@@ -279,7 +279,10 @@ pixel d'interface). Le fond passe avant les objets, les bulles après.
   résultat à droite ; en tête, les découvertes du codex et le prochain déblocage. L'état et la
   découverte passent par les valeurs libres du menu, « LANCER LE SCAN » par un bouton du menu.
   Le bouton **LE CODEX** ouvre `CodexScreen` (à la taille de la coque) : les quinze plantes en
-  losanges par rareté, et la fiche de la plante choisie. Botaniste, `PALAMOD.md` § 49.
+  losanges par rareté, et la fiche de la plante choisie. Botaniste, `PALAMOD.md` § 49. Depuis les
+  finitions (§ 53), la fiche d'une plante découverte la montre **en 3D dans son pot**, à la
+  variante choisie, tournant doucement au-dessus du losange : un rendu dans une image à part
+  (`PlantPreviewRenderer`, comme les aperçus d'entités du jeu), posé dans l'écran.
 - **Centrifugeuse** (`CentrifugeScreen`, 262 x 236, sur `MachineMenu`) : la graine au centre d'un
   hexagone de six cases d'objets, reliées par des rayons ; à côté, le cœur donne la chance de
   mutation (le pourcentage, un anneau de seize points qui suit la centrifugation, violet à 100 %) ;

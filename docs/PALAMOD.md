@@ -4962,8 +4962,8 @@ configuration du serveur de Paladium. Valeurs retenues (`Mutation`, `Need`) :
   cuite et terre ; il n'a pas de recette dans JobsReborn) et se pose où l'on veut.
 - **Déraciner** : JobsReborn le fait au clic maintenu ; ici, deux clics droits accroupi, main vide,
   à moins de trois secondes.
-- **L'arrosoir et la guitare** sont des icônes plates en main : JobsReborn a aussi leurs modèles
-  3D tenus en main et leurs animations d'usage, pas encore repris.
+- ~~**L'arrosoir et la guitare** sont des icônes plates en main~~ : en 3D depuis les finitions
+  (§ 53).
 - **La boule de neige** réclamée par la givrelune n'a pas d'icône de besoin dans le jar : c'est
   l'objet lui-même qui flotte au-dessus de la plante.
 
@@ -5100,9 +5100,8 @@ que son maître peut planter (son niveau de Fermier).
   pas de recette.
 - **Le scanner est réduit à deux blocs** : son modèle fait plus de quatre blocs de haut dans le
   laboratoire de JobsReborn.
-- **Le codex n'a pas l'aperçu 3D** de la plante : la fiche montre sa graine en grand, dans le
-  losange du kit.
-- **Le filet est une icône plate en main**, comme l'arrosoir et la guitare.
+- ~~**Le codex n'a pas l'aperçu 3D** de la plante~~ : il l'a depuis les finitions (§ 53).
+- ~~**Le filet est une icône plate en main**~~ : en 3D depuis les finitions (§ 53).
 - **Les nibblers restent près du pot** (à 10 blocs au plus) : dans JobsReborn, ils apparaissent au
   hasard dans les murs du laboratoire, qui les retiennent.
 - **Niveaux, chances et XP par rareté**, et non par plante comme dans la configuration de
@@ -5354,3 +5353,50 @@ son rendu, `ItemGoldCoin`, `LoyaltyConfig`, `LoyaltyReward`, `LoyaltyRarity`,
 - **Pas de conditions d'éligibilité** (`DailyRewardCondition`) : tout le monde a son cycle.
 - **Pas d'annonce entre serveurs** (RabbitMQ) : un seul serveur, l'annonce va à ses joueurs.
 - **Les gains ne sont pas des commandes** : de l'argent et des objets seulement.
+
+## 53. Le Botaniste, finitions : les outils en 3D, l'aperçu du codex, les machines à la pioche (2026-11-28)
+
+Demandé le 2026-11-28 (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie ») : ce que les
+lots 2a à 2c laissaient de côté (§ 48 à 50, écarts), et un défaut trouvé en chemin.
+
+### Ce qui vient du jar
+
+- **Les trois outils en 3D** (`ILindwormItem` de JobsReborn) : l'arrosoir, la guitare et le filet
+  ont chacun leur modèle (`models/botanist/items/<outil>/model.json`), leurs animations et leur
+  réglage d'affichage de Blockbench (`display.json` : en main à la première et à la troisième
+  personne, au sol, dans un cadre).
+- **Leurs gestes** (`animate`, `fill`, `grab`) : l'arrosoir verse (`action`, l'eau qui coule —
+  l'os `bone`, caché au repos — et sa texture animée, cinq images d'un tick) et se remplit
+  (`fill`) ; la guitare joue (`action`) ; le filet attrape (`grab`) et, au repos, gigote (`idle`),
+  le nibbler qu'il porte n'étant là que s'il en a attrapé (la liste noire d'os `nibbler`).
+- **Leurs sons** : l'arrosoir qui verse (`botanist.watering_can.pour`, trois prises) et la guitare
+  (`botanist.guitar.note`, treize notes).
+- **L'aperçu 3D du codex** (`UIBotanistCodex`) : la plante à l'état choisi.
+
+### Ce qui est adapté
+
+- **Les outils** : un modèle spécial de l'objet (`palamod:botanist_tool`, `BotanistToolRenderer`)
+  dessine le modèle de JobsReborn avec le moteur des monstres, à la place de l'icône, partout sauf
+  dans les inventaires, qui gardent l'icône plate (plus lisible parmi les autres objets).
+- **Le geste voyage avec l'objet** (`ToolAction` : l'animation et son début, envoyés avec l'objet,
+  jamais sauvegardés) : la main du joueur et celles que voient les autres le jouent toutes, sans
+  paquet de plus. Verser, se remplir, jouer, attraper ne font plus redescendre l'objet en main
+  (`shouldCauseReequipAnimation`).
+- **L'arrosoir verse avec le son du jar** au lieu du seau qui se vide ; **la guitare** joue l'une
+  des treize notes du jar, et garde son accord pris au hasard en dessous, plus doux.
+- **L'aperçu du codex** : la plante dans son pot, à la variante choisie (I à IV), vue un peu de
+  haut et tournant doucement, à la place de la graine en grand ; une plante pas encore découverte
+  garde sa silhouette. Dessiné comme les aperçus du jeu (`GuiEntityRenderer`), dans une image à
+  part (`PlantPreviewRenderer`).
+- **Les machines du laboratoire tombent à la pioche** : le scanner de Genis, la centrifugeuse, la
+  réserve de graines et le centre de contrôle demandaient le bon outil sans être dans
+  `mineable/pickaxe` — cassées en survie, elles ne rendaient rien. Le générateur
+  (`tools/botanist_lab_assets.py --check`) le vérifie désormais, comme pour le Gashapon.
+
+### Écarts
+
+- **Les inventaires gardent l'icône plate** : JobsReborn y dessine aussi le modèle (`gui` de
+  `display.json`).
+- **Le geste vient du serveur** : il ne se joue que pour un geste qui a servi (une plante arrosée,
+  un air joué, un arrosoir rempli, un nibbler attrapé), pas pour un clic refusé.
+

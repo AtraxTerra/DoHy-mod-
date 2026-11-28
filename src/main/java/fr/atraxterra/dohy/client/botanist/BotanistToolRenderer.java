@@ -160,9 +160,22 @@ public final class BotanistToolRenderer implements SpecialModelRenderer<Botanist
         pose.popPose();
     }
 
+    /**
+     * La boite du modele dans la case de l'objet : le jeu s'en sert pour poser l'objet au sol (sans
+     * elle, l'arrosoir flotterait). Les pixels du modele, depuis son origine au milieu de la case.
+     */
     @Override
     public void getExtents(Consumer<Vector3fc> output) {
-        output.accept(new Vector3f(0.0f, 0.0f, 0.0f));
-        output.accept(new Vector3f(1.0f, 1.0f, 1.0f));
+        BedrockModel model = BotanistModels.tool(tool);
+        if (model == null) {
+            output.accept(new Vector3f(0.0f, 0.0f, 0.0f));
+            output.accept(new Vector3f(1.0f, 1.0f, 1.0f));
+            return;
+        }
+        BedrockModel.Bounds bounds = model.bounds();
+        output.accept(new Vector3f(0.5f + bounds.minX() / 16.0f, 0.51f + bounds.minY() / 16.0f,
+                0.5f + bounds.minZ() / 16.0f));
+        output.accept(new Vector3f(0.5f + bounds.maxX() / 16.0f, 0.51f + bounds.maxY() / 16.0f,
+                0.5f + bounds.maxZ() / 16.0f));
     }
 }

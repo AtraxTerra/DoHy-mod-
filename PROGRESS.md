@@ -127,6 +127,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 29 | **Botaniste de JobsReborn, lot 2c** : centrifugeuse (une graine de mutation et six objets de centrifugation, chacun sa chance ; réussite : une mutation inconnue, à 100 % la graine boostée), réserve de graines (dix par plante, la même depuis n'importe quel bloc, XP à la première graine rangée), centre de contrôle (un module par climat : les pots suivis, leurs besoins, un boost par jour, trois améliorations de pousse) ; au Fermier (niveaux 10 et 25) — voir § 50 | fait (en validation) |
 | 30 | **Aventurier de JobsReborn** : ses deux XP de fin de palier vont au métier du donjon ; terminer un palier rapporte 10 % de plus en note A et 25 % en S, et la première victoire d'un palier (tous modes confondus) rapporte son XP une seconde fois ; paliers conquis sur l'écran des paliers, dans l'onglet XP des métiers et l'encyclopédie — voir § 51 | fait (en validation) |
 | 31 | **PalaLoyalty** : calendrier de fidélité de sept jours (un jour de plus à chaque premier passage d'un nouveau jour, quatorze jours pour tout réclamer, l'écran du jar au style du kit, ouvert à la connexion, `/fidelite`, carte de l'accueil) et Gashapon (modèle, animations, texture animée et sons du jar ; une pièce dorée, un tirage parmi douze gains de quatre raretés, jackpot annoncé à tous) — voir § 52 | fait (en validation) |
+| 32 | **Botaniste, finitions** : l'arrosoir, la guitare et le filet en 3D en main, au sol et dans un cadre (modèles, animations et sons de JobsReborn ; l'arrosoir verse et se remplit, la guitare joue, le filet attrape et porte ses nibblers), la plante en 3D dans son pot dans la fiche du codex, et les quatre machines du laboratoire qui ne tombaient pas à la pioche — voir § 53 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -198,6 +199,21 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-11-28 — le Botaniste, finitions : outils en 3D, aperçu du codex, machines à la pioche
+
+**Demande** : la deuxième des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).
+
+- **Les outils en 3D** : l'arrosoir, la guitare et le filet avec leurs modèles de JobsReborn, en
+  main, au sol et dans un cadre (un modèle spécial de l'objet) ; l'icône plate reste dans les
+  inventaires. Leur geste voyage avec l'objet et joue son animation : l'arrosoir verse (l'eau qui
+  coule, animée) et se remplit, la guitare joue, le filet attrape ; le filet gigote et ne montre
+  son nibbler que s'il en porte. Plus de « redescente » de l'objet en main à chaque usage.
+- **Les sons du jar** : l'arrosoir qui verse, les treize notes de la guitare.
+- **Le codex** : la plante découverte en 3D dans son pot, à la variante choisie, qui tourne.
+- **Un défaut trouvé en chemin** : le scanner, la centrifugeuse, la réserve et le centre de
+  contrôle n'étaient pas dans `mineable/pickaxe` et ne tombaient pas en survie ; ajoutés, et
+  vérifiés par le générateur. Description : `PALAMOD.md` § 53.
 
 ### 2026-11-28 — PalaLoyalty : le calendrier de fidélité et le Gashapon
 
