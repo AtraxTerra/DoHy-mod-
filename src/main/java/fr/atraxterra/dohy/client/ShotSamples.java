@@ -260,7 +260,7 @@ final class ShotSamples {
                     player.level().getServer().getLevel(DoHySpawn.DIMENSION).getBlockState(SEAT));
             look(player, 4.5, FLOOR + 2.5, 36.5, -126.0f, -12.0f);
         }));
-        ShotHarness.SHOTS.add(server("a2_loin", 40, player -> look(player, 44.5, FLOOR + 9.0, 34.5, 118.6f, 10.0f)));
+        ShotHarness.SHOTS.add(server("a2_loin", 40, player -> look(player, 30.5, FLOOR + 10.0, 4.5, 24.0f, 14.0f)));
         ShotHarness.SHOTS.add(server("a3_ateliers", 40, player -> look(player, 6.5, FLOOR + 2.6, 22.5, -90.0f, 8.0f)));
         ShotHarness.SHOTS.add(server("a4_atelier_pres", 30, player -> look(player, 12.8, FLOOR + 1.8, 17.5, -90.0f,
                 18.0f)));
@@ -381,7 +381,7 @@ final class ShotSamples {
         ShotHarness.SHOTS.add(server("e0_nuit", 40, player -> {
             command(player, "time set midnight");
             setCrystal(player, Crystal.CHARGING, 35.0d, 0L, "");
-            look(player, 44.5, FLOOR + 9.0, 34.5, 118.6f, 10.0f);
+            look(player, 30.5, FLOOR + 10.0, 4.5, 24.0f, 14.0f);
         }));
         ShotHarness.SHOTS.add(serverMenu("e1_accueil", 40, MenuScreen.class, 4.0d, 4.0d, player -> {
             command(player, "time set noon");
