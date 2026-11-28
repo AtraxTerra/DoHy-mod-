@@ -19,7 +19,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -263,14 +267,14 @@ public final class Foundry {
         if (done.result().getCount() > 1) {
             item.append(Component.literal(" x" + done.result().getCount()).withStyle(ChatFormatting.DARK_GRAY));
         }
-        ItemStack shown = done.result().copy();
+        MutableComponent hover = hover(done.result());
         MutableComponent line = Component.literal("[").withStyle(ChatFormatting.DARK_GRAY)
                 .append(Component.literal("Fonderie").withStyle(ChatFormatting.GOLD))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(Component.literal(done.name()).withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(" a forge ").withStyle(ChatFormatting.GRAY))
                 .append(item.withStyle(style -> style.withColor(ChatFormatting.GOLD)
-                        .withHoverEvent(new HoverEvent.ShowItem(shown))))
+                        .withHoverEvent(new HoverEvent.ShowText(hover))))
                 .append(Component.literal(" a la ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("Fonderie ancestrale").withStyle(ChatFormatting.GOLD))
                 .append(Component.literal(".").withStyle(ChatFormatting.GRAY));
@@ -287,6 +291,30 @@ public final class Foundry {
      * Un refus : une notification par-dessus l'ecran de la forge (la « Notification » d'erreur du jar,
      * titree « Fonderie »), la barre d'action sinon.
      */
+    /**
+     * Ce que montre le survol de l'annonce (le {@code tooltip} du jar) : le nom en or, la quantite,
+     * les enchantements, puis les lignes de l'objet.
+     */
+    private static MutableComponent hover(ItemStack stack) {
+        MutableComponent text = stack.getHoverName().copy().withStyle(ChatFormatting.GOLD);
+        if (stack.getCount() > 1) {
+            text.append(Component.literal(" x" + stack.getCount()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+            text.append(Component.literal("\n"))
+                    .append(Enchantment.getFullname(entry.getKey(), entry.getIntValue()).copy()
+                            .withStyle(ChatFormatting.GRAY));
+        }
+        ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore != null) {
+            for (Component line : lore.lines()) {
+                text.append(Component.literal("\n")).append(line);
+            }
+        }
+        return text;
+    }
+
     private static void refuse(ServerPlayer player, String message) {
         if (UiNet.isOpen(player, FoundryView.ID)) {
             Toasts.send(player, new ItemStack(PalaFoundry.FORGE_ITEM.get()), "FONDERIE", message, "", 0xFFEF3926,

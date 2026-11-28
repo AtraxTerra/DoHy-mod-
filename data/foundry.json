@@ -412,7 +412,8 @@
       },
       "name": "Elixir du prospecteur",
       "lore": [
-        "Pour les longues journees sous terre."
+        "Pour les longues journees sous terre.",
+        "Hate II et vision nocturne, 8 minutes."
       ],
       "text_color": "#FFFFFF",
       "outline_color": "#EC4FB5",
@@ -473,7 +474,8 @@
       },
       "name": "Elixir ancestral",
       "lore": [
-        "Le breuvage des forgerons d'autrefois."
+        "Le breuvage des forgerons d'autrefois.",
+        "Force II, resistance, regeneration, feu : 8 minutes."
       ],
       "text_color": "#FFD27A",
       "outline_color": "#EC4FB5",
@@ -558,7 +560,7 @@
       },
       "name": "Quintessence",
       "lore": [
-        "Huit effets en une gorgee."
+        "Huit effets en une gorgee, pour 10 minutes."
       ],
       "text_color": "#FFC14A",
       "outline_color": "#EC4FB5",
