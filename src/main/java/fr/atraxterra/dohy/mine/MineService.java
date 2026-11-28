@@ -20,7 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
@@ -97,7 +96,8 @@ import java.util.stream.Stream;
  *       ardoise des abimes, ni granite, diorite, andesite ou tuf ;</li>
  *   <li>mourir a la Mine ne fait rien perdre : l'inventaire et l'experience
  *       sont rendus a la reapparition ;</li>
- *   <li>aucun monstre, hors ceux des salles a spawner ({@link MineSpawnerRoomFeature}) ;</li>
+ *   <li>aucune creature : ni monstre, ni creature des salles a spawner ({@link MineSpawnerRoomFeature}),
+ *       dont les spawners restent a casser ;</li>
  *   <li>on ne sort pas de la zone en cours.</li>
  * </ul>
  *
@@ -418,22 +418,30 @@ public final class MineService {
         tell(player, "Mort a la Mine : rien n'est perdu.", ChatFormatting.GREEN);
     }
 
-    /** Aucun monstre a la Mine, hors ceux de ses salles a spawner ({@link MineSpawnerRoomFeature}). */
+    /**
+     * Aucune creature n'apparait a la Mine : ni monstre, ni creature de spawner, bete comprise.
+     *
+     * <p>Demande du joueur (2026-11-28, l'apres-midi) : « desactive l'apparition des mobs ». Les
+     * salles a spawner ({@link MineSpawnerRoomFeature}) restent, leurs spawners ne font plus rien
+     * naitre ; on y vient pour le marteau des cavernes (une ame pour un spawner customise) et l'XP de
+     * Chasseur d'un spawner casse. Celles deja nees avant (gardees dans la sauvegarde de la zone en
+     * cours) sont retirees a leur chargement. Restent admis : ce que le joueur amene ou fait naitre
+     * lui-meme (son familier, un oeuf de bete), le biome n'en faisant naitre aucune
+     * ({@code dohy:mine}, listes vides).
+     */
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof Enemy && !event.loadedFromDisk()
-                && event.getLevel().dimension() == DIMENSION && !fromSpawner(event.getEntity())) {
+        if (event.getLevel().dimension() == DIMENSION && refused(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
     /**
-     * Ne d'un spawner ({@link SpawnerBirth}) : la creature elle-meme, son cavalier (le squelette
-     * d'une araignee chevauchee, monte avant d'entrer dans le monde), ou un petit cube de magma, ne
-     * de la mort d'un plus gros — la Mine n'en fait naitre aucun autrement.
+     * Un monstre, ou une creature nee d'un spawner ({@link SpawnerBirth}) : elle-meme ou sa monture
+     * (le squelette d'une araignee chevauchee, monte avant d'entrer dans le monde).
      */
-    private static boolean fromSpawner(Entity entity) {
-        return SpawnerBirth.of(entity.getRootVehicle()) || entity.getType() == EntityTypes.MAGMA_CUBE;
+    static boolean refused(Entity entity) {
+        return entity instanceof Enemy || SpawnerBirth.of(entity) || SpawnerBirth.of(entity.getRootVehicle());
     }
 
     // -- Le menage au demarrage --------------------------------------------------------

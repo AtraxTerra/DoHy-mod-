@@ -200,6 +200,20 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-11-28 — la Mine sans créatures
+
+**Demande** : « corrige l'apparition des mobs dans la Mine », précisée en « désactive l'apparition
+des mobs ».
+
+- `MineService.onJoin` refuse désormais toute créature à la Mine : les monstres (comme avant) et
+  toute créature de spawner, bêtes des salles comprises ; celles déjà nées dans la zone en cours
+  sont retirées à leur chargement. Les salles à spawner restent, pour le marteau des cavernes et
+  l'XP de Chasseur d'un spawner cassé. Restent admis ce que le joueur amène ou fait naître (son
+  familier, un œuf de bête).
+- **Un défaut trouvé en chemin** : une pierre de capture relâchée là où sa créature est refusée
+  (un monstre à la Mine) se vidait pour rien ; elle garde désormais sa créature, avec un message.
+  Voir `docs/CONTENU_DOHY.md`, « Les règles » de la Mine.
+
 ### 2026-11-28 — le Botaniste, finitions : outils en 3D, aperçu du codex, machines à la pioche
 
 **Demande** : la deuxième des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).

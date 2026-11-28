@@ -4215,7 +4215,8 @@
             "- Un redemarrage du serveur ne la remet pas a neuf.",
             "- Minerais du jeu, du PalaMod et des mods presents (zinc de Create, minerais et calcaire de NTM NEXT).",
             "- Pas de lumiere du jour.",
-            "- Pierre et ardoise ne donnent pas de cobblestone."
+            "- Pierre et ardoise ne donnent pas de cobblestone.",
+            "- Aucune creature n'y apparait : les salles a spawner gardent leurs spawners, a casser au marteau des cavernes (une ame, et de l'XP de Chasseur)."
           ]
         }
       ],

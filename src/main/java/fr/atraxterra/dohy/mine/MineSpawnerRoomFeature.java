@@ -26,7 +26,12 @@ import java.util.Arrays;
  * uniquement des spawners pour les mobs des metiers de chasseur et alchimiste, un taux assez
  * commun mais pas trop ». Une salle close de 7 x 7 sur 4 de haut, taillee dans la roche comme les
  * cryptes de la dimension du Mineur ({@link MinerRuinFeature.Site}), le spawner du jeu au milieu,
- * aux materiaux de sa creature. Le tirage, sur 100 :
+ * aux materiaux de sa creature.
+ *
+ * <p><b>Plus aucune creature n'en sort</b> (demande du meme jour, l'apres-midi : « desactive
+ * l'apparition des mobs ») : la Mine refuse toute creature de spawner ({@link MineService#onJoin}).
+ * Les salles restent pour leurs spawners, a casser au marteau des cavernes (une ame pour un spawner
+ * customise, et l'XP de Chasseur d'un spawner casse). Le tirage, sur 100 :
  * <ul>
  *   <li>les monstres, dans le noir : zombie 15, squelette 13, araignee 12, araignee venimeuse 9,
  *       creeper 8, sorciere 5, cube de magma 5, blaze 3 ;</li>
