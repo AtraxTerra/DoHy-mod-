@@ -528,7 +528,10 @@ public class MasteryScreen extends UiScreen implements ViewScreen<MasteryView> {
         }
     }
 
-    /** « LA VOIE DU MINEUR », au bout de la voie, au-dela de son dernier noeud. */
+    /**
+     * « LA VOIE DU MINEUR », au bout de la voie : au-dela de son dernier noeud pour une voie verticale,
+     * au-dessus de lui pour une voie horizontale (a cote, le libelle sortirait de la toile).
+     */
     private void label(UiGraphics g, MasteryView.Branch branch) {
         if (branch.nodes().isEmpty() || zoom < 0.38f) {
             return;
@@ -546,12 +549,7 @@ public class MasteryScreen extends UiScreen implements ViewScreen<MasteryView> {
         float y = screenY(last.y());
         int color = Paint.mix(branch.color(), 0xFFFFFFFF, 0.2f);
         if (Math.abs(last.x()) >= Math.abs(last.y())) {
-            float textY = y - textSize / 2.0f;
-            if (last.x() > 0) {
-                g.text(Ui.WIDE, text, x + gap, textY, textSize, color);
-            } else {
-                g.right(Ui.WIDE, text, x - gap, textY, textSize, color);
-            }
+            g.centered(Ui.WIDE, text, x, y - gap - textSize, textSize, color);
         } else {
             g.centered(Ui.WIDE, text, x, last.y() < 0 ? y - gap - textSize : y + gap, textSize, color);
         }

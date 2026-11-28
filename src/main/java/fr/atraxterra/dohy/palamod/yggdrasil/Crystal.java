@@ -328,7 +328,7 @@ public final class Crystal {
         broadcast(server, Component.literal("L'Eveil commence : ").withStyle(ChatFormatting.LIGHT_PURPLE)
                 .append(Component.literal(event.name()).withColor(event.color() & 0xFFFFFF)
                         .withStyle(ChatFormatting.BOLD))
-                .append(Component.literal(event.description().isEmpty() ? "" : " " + event.description())
+                .append(Component.literal(event.description().isEmpty() ? "." : ". " + event.description())
                         .withStyle(ChatFormatting.GRAY)));
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));

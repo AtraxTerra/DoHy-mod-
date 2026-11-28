@@ -346,7 +346,7 @@
     {
       "id": "chasseur",
       "name": "La voie du chasseur",
-      "color": "#2F5BEA",
+      "color": "#4D7CFF",
       "icon": "minecraft:bow",
       "nodes": [
         {

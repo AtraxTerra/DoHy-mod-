@@ -273,8 +273,8 @@ public final class HubController extends MenuController {
             default -> {
                 int target = fr.atraxterra.dohy.palamod.yggdrasil.Crystal.target(server);
                 int percent = (int) Math.min(100L, Math.round(data.charge() * 100.0d / Math.max(1, target)));
-                yield Card.of(icon, "Grand cristal", List.of("Eveil a " + percent + " %"))
-                        .badge(percent + " %").accent(0xFFC38BFF);
+                yield Card.of(icon, "Grand cristal", List.of("Charge " + (int) Math.min(target, data.charge())
+                                + " / " + target)).badge(percent + " %").accent(0xFFC38BFF);
             }
         };
         return card.action("masteries");

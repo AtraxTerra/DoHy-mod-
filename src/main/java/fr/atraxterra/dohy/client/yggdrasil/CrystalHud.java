@@ -108,7 +108,7 @@ final class CrystalHud implements GuiLayer {
                     line = sync.maxPerDay() > 0 && sync.today() >= sync.maxPerDay() ? "Plein : plus d'eveil aujourd'hui"
                             : sync.window() ? "Plein : l'eveil approche" : "Plein : il attend ses heures";
                 } else {
-                    line = charge + " / " + target + "  ·  chaque gemme depensee le charge";
+                    line = "Charge " + charge + " / " + target;
                 }
                 fill = charge / (float) target;
             }

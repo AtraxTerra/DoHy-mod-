@@ -5400,3 +5400,98 @@ lots 2a à 2c laissaient de côté (§ 48 à 50, écarts), et un défaut trouvé
 - **Le geste vient du serveur** : il ne se joue que pour un geste qui a servi (une plante arrosée,
   un air joué, un arrosoir rempli, un nibbler attrapé), pas pour un clic refusé.
 
+## 54. Yggdrasil : l'Atelier des maîtrises et le Grand cristal d'arcanium (2026-11-28)
+
+Demandé le 2026-11-28 (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie ») : le troisième
+des quatre. Le jar Yggdrasil 1.11.0 (au bytecode) donne le moteur — un arbre de nœuds achetés en
+gemmes d'arcanium, la réinitialisation, des verrous d'objets, et le Grand cristal qui s'éveille en
+évènement de serveur — mais **aucun arbre** : ses voies, ses nœuds et ses récompenses viennent de
+la configuration du serveur de Paladium, absente du jar comme du wiki. L'arbre est donc dessiné
+pour DoHy, sur les métiers du mod.
+
+### Ce qui vient du jar
+
+- **Le Grand cristal** (`geometry.colossal_crystal`, 191 os : le cristal, son collier, douze
+  cristaux en orbite sur trois anneaux, quatre chaînes de dix-huit maillons et leurs ancres) et son
+  animation (`idle`, 24 s) ; **l'Atelier des maîtrises** (`geometry.workbench_magic`) et ses trois
+  animations (`idle`, `open`, `active`) ; leurs textures et les deux sons de l'atelier (`idle`,
+  `open`), passés en mono.
+- **L'écran** (`YggdrasilScreen`) : une toile qu'on attrape et qu'on zoome, le cœur au milieu, des
+  nœuds en losange, carré ou étoile selon leur palier, la gemme, le cadenas, la coche ; « TES
+  GEMMES », « PALIER », « COÛT », « DÉBLOQUER », « MAINTENIR POUR DÉBLOQUER… », « MAÎTRISE
+  ACQUISE », « Débloque d'abord », « Prérequis non remplis », « Gemmes manquantes »,
+  « RÉINITIALISER » et sa phrase (« Réinitialiser l'arbre te rend toutes les gemmes d'arcanium
+  dépensées pour repartir sur une nouvelle voie »), « VUE D'ENSEMBLE », « Attrape pour bouger »,
+  « Scroll pour zoomer ».
+- **Le cristal** (`CrystalManager`) : la charge des gemmes dépensées, la surcharge et son compte à
+  rebours, l'éveil (un évènement tiré au poids, pour une durée), le repos ; une fenêtre d'heures et
+  un maximum par jour ; ses annonces (« Le Cristal s'éveille lentement. », « Des veines de lumière
+  parcourent le Cristal. », « Surcharge du Cristal ! Éveil dans… », « L'Éveil commence : … », « Le
+  Cristal est éveillé : … (encore …) », « Le Cristal retombe dans le silence. ») et son HUD
+  (« ÉVEIL DU CRISTAL », « PALIER x/4 », « SURCHARGE », « EVENT DANS », « EVENT EN COURS », « FIN
+  DANS », « EVENT TERMINÉ »).
+- **L'atelier, un joueur à la fois** : « Cet atelier est déjà utilisé par… ».
+
+### Ce qui est dessiné pour DoHy
+
+- **L'arbre** (`data/yggdrasil.json`) : un cœur et quatre voies, une par métier — le Mineur en
+  haut, le Fermier à droite, le Chasseur en bas, l'Alchimiste à gauche —, de sept nœuds chacune :
+  un nœud de palier 1 (4 gemmes, niveau 10 du métier), deux chemins de deux nœuds (paliers 2 et 3 :
+  6 et 9 gemmes, niveaux 20 et 35), qui se rejoignent au palier 4 (14 gemmes, niveau 50, un carré)
+  puis au palier 5 (22 gemmes, niveau 70, une étoile). Un nœud s'ouvre dès qu'**un** de ses parents
+  est acquis : on peut ne prendre qu'un des deux chemins.
+- **Les bonus**, qui s'additionnent et ne verrouillent rien de ce qui existait :
+  `job_xp.<métier>` (l'XP du métier, avec les autres bonus de `JobApi.grant`), `contract.money`
+  (l'argent des contrats, dans `ContractApi.rewardFor` : l'écran annonce le montant exact),
+  `daily.money` (la récompense du jour du spawn, `SpawnDaily.amount`), `botanist.growth` (la pousse
+  au pot, `BotanistLab.growth`) et `botanist.mutation` (les points de chance de mutation). Une voie
+  du Mineur, du Chasseur ou de l'Alchimiste porte jusqu'à +23 % d'XP de son métier, +7 % d'argent
+  des contrats et +5 % sur la récompense du jour ; celle du Fermier +18 % d'XP, +13 % de pousse et
+  +5 points de mutation.
+- **Les gemmes viennent de la progression déjà faite** : une tous les cinq niveaux de métier
+  (renaissances comprises), une tous les dix paliers de donjon conquis, deux par gardien de métier
+  vaincu (les dix premières victoires de chaque métier). Ce qui est dû est compté à la connexion
+  puis toutes les cinq secondes, jamais repris : un joueur qui avait déjà progressé reçoit ses
+  gemmes d'un coup, avec un message.
+- **On ne débloque qu'à l'Atelier**, au spawn : deux ateliers de part et d'autre du Grand cristal,
+  en face de l'autel des offrandes. `/maitrises` et la carte du cristal dans l'agenda de l'accueil
+  ouvrent l'arbre en lecture seule. Une maîtrise de palier 5 s'annonce au serveur.
+- **La réinitialisation** : la première gratuite, puis 25 000 $, le double à chaque fois, 1,6 M au
+  plus (`reset` : `free`, `price`, `growth`, `max_price`, et `limit`, sans limite par défaut).
+- **Les évènements du cristal** : **Floraison d'Yggdrasil** (la pousse au pot multipliée par deux,
+  +3 points de chance de mutation), **Souffle des métiers** (l'XP de métier multipliée par 1,5,
+  potions comprises) et **Pluie d'arcanium** (5 gemmes à chaque joueur connecté pendant l'éveil,
+  une fois, même connecté en cours de route). Vingt minutes chacun, tirés 35 / 40 / 25.
+- **La charge** : chaque gemme dépensée pour la première fois (`spill`, une par gemme ; celles que
+  rend une réinitialisation ne rechargent pas), plus un point par joueur connecté toutes les trois
+  minutes. Plein à 40 + 10 par joueur connecté ; de midi à minuit, trois éveils par jour au plus ;
+  plein en dehors, il attend. Surcharge de deux minutes (annonces à 60, 30, 10 et 5 secondes),
+  repos d'une demi-heure.
+- **Au spawn** (`SpawnBuilder`, version 12) : le cristal à 0,5 (18 blocs de large ancres comprises,
+  10 de haut), sur un parvis dallé, un muret de pierre noire sous le cristal (on ne passe pas
+  dessous) ; il luit de lui-même. L'atelier, à 0,62, tient sur son bloc.
+
+### Ce qu'on voit
+
+- Au spawn : le colosse qui tourne lentement, ses chaînes ancrées dans le parvis ; en surcharge il
+  tremble et crépite, éveillé il sème des étincelles, au repos il pâlit. Les ateliers respirent,
+  s'ouvrent quand on s'y installe, travaillent (et font leur bruit) tant qu'on s'en sert.
+- L'écran « ATELIER DES MAÎTRISES » : la toile (vue d'ensemble, glisser, molette), la fiche du
+  nœud choisi (sa voie, son palier, sa description, ses prérequis, son coût, le bouton à maintenir)
+  et celle du cœur (les gemmes, les bonus actifs, d'où viennent les gemmes, la réinitialisation et
+  sa confirmation).
+- Le HUD du cristal sous les barres de boss : sa charge près de lui, sa surcharge et son éveil
+  partout ; la carte « Grand cristal » de l'agenda de l'accueil.
+- La fiche « Les maîtrises » de l'encyclopédie ; l'atelier et le cristal dans l'onglet Palamod.
+  Commandes d'opérateur : `/maitrises admin gemmes <joueurs> <nombre>`, `vider`, `cristal charge
+  <points>`, `eveil`, `fin`, `etat`.
+
+### Écarts
+
+- **Pas de verrous sur l'existant** : le moteur d'Yggdrasil sait verrouiller l'usage, la
+  fabrication ou la pose d'objets derrière un nœud (`locks`, `restrictions`). Ici, aucun objet qui
+  se fabriquait ne cesse de se fabriquer ; les verrous n'iront qu'à du contenu nouveau (la Fonderie
+  ancestrale, prochain lot).
+- **Les évènements sont ceux de DoHy** : ceux du jar (`JobCrystalBoost`, `DungeonCrystalBoost`)
+  dépendent d'autres mods de Paladium.
+- **Pas de serveur central** : la charge est celle de ce serveur, pas de tout le réseau.

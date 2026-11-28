@@ -587,6 +587,28 @@ hôtel des ventes qui marche en solo.
 - **Dans le monde** : le Gashapon (`GashaponRenderer`), son modèle de PalaLoyalty, sa texture animée
   et ses animations, et sa musique d'attente (`GashaponSound`). Description : `PALAMOD.md` § 52.
 
+## Les maîtrises (Yggdrasil, 2026-11-28)
+
+- **L'Atelier des maîtrises** (`MasteryScreen`, vue `dohy:masteries`) : l'écran `YggdrasilScreen`
+  au style du kit, 540 × 340. À gauche, la toile de l'arbre : on l'attrape pour la déplacer, la
+  molette zoome autour de la souris (30 à 160 %), VUE D'ENSEMBLE remet tout l'arbre en vue ; le
+  zoom et la place sont gardés d'une ouverture à l'autre. Le cœur (la gemme) au milieu, les quatre
+  voies autour, reliées à angle droit ; un nœud a la forme de son palier (losange, carré, étoile,
+  les images du jar), la couleur de sa voie une fois acquis (et une coche), sombre et lumineux sur
+  son bord quand il s'ouvre, gris avec un cadenas sinon. LA VOIE DU … au bout de chaque voie. À
+  droite, la fiche : la voie, l'icône, le nom, le palier, la description, les prérequis (coche ou
+  croix), le coût et ce qu'on a, et le bouton DEBLOQUER — survolé ou maintenu, MAINTENIR POUR
+  DEBLOQUER... et sa jauge (0,8 s) — ou MAITRISE ACQUISE, ou la raison du refus. La fiche du
+  cœur : les gemmes, x / 28 maîtrises, les bonus actifs, d'où viennent les gemmes, et
+  REINITIALISER avec son prix et une confirmation. TES GEMMES en haut à droite. Hors d'un atelier,
+  LECTURE SEULE en tête de la toile.
+- **Le HUD du Grand cristal** (`CrystalHud`) : une carte du HUD en haut, sous les barres de boss —
+  l'icône du cristal, EVEIL DU CRISTAL et PALIER x/4 avec sa jauge près d'un cristal, SURCHARGE et
+  EVENT DANS 1:42, EVENT EN COURS, l'évènement à sa couleur et FIN DANS 18:20 (partout), EVENT
+  TERMINE et le repos près du cristal.
+- **L'accueil** : la carte « Grand cristal » de l'agenda (sa charge, sa surcharge, l'évènement
+  éveillé ou son repos) ouvre l'arbre en lecture seule. Description : `PALAMOD.md` § 54.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde

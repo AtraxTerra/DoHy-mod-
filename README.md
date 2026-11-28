@@ -74,6 +74,10 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Fidélité** (le Gashapon, son modèle 3D, ses animations, sa texture animée et ses sons ; la pièce
   dorée ; les rubans, le cadenas et le motif de l'écran du calendrier ; l'icône du Gashapon est
   rendue depuis son modèle) : le jar PalaLoyalty 1.7.0, de Paladium Games.
+- **Maîtrises** (le Grand cristal d'arcanium et l'Atelier des maîtrises, leurs modèles 3D,
+  animations, textures et sons ; la gemme, le cadenas, la coche et les formes des nœuds de l'écran ;
+  les icônes du cristal et de l'atelier sont rendues depuis leurs modèles) : le jar Yggdrasil
+  1.11.0, de Paladium Games.
 - **Écrans du jeu** (les runes et le losange XP de la table d'enchantement ; le tracé, les bulles et
   la flèche de l'alambic) : le jar PalaVanillaGui 6.6.1, de Paladium Games.
 - **Interfaces** (polices, hexagones des métiers, boutons, bannière) : les jars Paladium-UI et
