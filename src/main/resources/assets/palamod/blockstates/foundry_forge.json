@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "palamod:block/foundry_forge"
+    },
+    "facing=south": {
+      "model": "palamod:block/foundry_forge"
+    },
+    "facing=west": {
+      "model": "palamod:block/foundry_forge"
+    },
+    "facing=east": {
+      "model": "palamod:block/foundry_forge"
+    }
+  }
+}

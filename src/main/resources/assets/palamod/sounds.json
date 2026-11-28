@@ -388,5 +388,60 @@
         "stream": true
       }
     ]
+  },
+  "foundry.open": {
+    "sounds": [
+      {
+        "name": "palamod:foundry/open",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "foundry.music": {
+    "sounds": [
+      {
+        "name": "palamod:foundry/music",
+        "volume": 0.45,
+        "stream": true
+      }
+    ]
+  },
+  "foundry.navigate": {
+    "sounds": [
+      {
+        "name": "palamod:foundry/whoosh1",
+        "volume": 0.55
+      },
+      {
+        "name": "palamod:foundry/whoosh2",
+        "volume": 0.55
+      },
+      {
+        "name": "palamod:foundry/whoosh3",
+        "volume": 0.55
+      },
+      {
+        "name": "palamod:foundry/whoosh4",
+        "volume": 0.55
+      }
+    ]
+  },
+  "foundry.forge": {
+    "sounds": [
+      {
+        "name": "palamod:foundry/forge",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "foundry.recover": {
+    "sounds": [
+      {
+        "name": "palamod:foundry/recover",
+        "volume": 0.9
+      }
+    ]
   }
 }

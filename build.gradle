@@ -126,6 +126,10 @@ tasks.named('processResources', ProcessResources).configure {
     from(rootProject.file('data/yggdrasil.json')) {
         into "data/${mod_id}"
     }
+    // PalaFoundry : les recettes de la Fonderie ancestrale.
+    from(rootProject.file('data/foundry.json')) {
+        into "data/${mod_id}"
+    }
     from(rootProject.file('data/crates.json')) {
         into "data/${mod_id}"
     }

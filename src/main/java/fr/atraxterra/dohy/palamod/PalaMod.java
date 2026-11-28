@@ -105,6 +105,7 @@ public final class PalaMod {
         fr.atraxterra.dohy.palamod.botanist.PalaBotanist.register(modBus);
         fr.atraxterra.dohy.palamod.loyalty.PalaLoyalty.register(modBus);
         fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.register(modBus);
+        fr.atraxterra.dohy.palamod.foundry.PalaFoundry.register(modBus);
         PalaXpPotions.register(modBus);
         fr.atraxterra.dohy.palamod.lucky.PalaLucky.register(modBus);
         PalaAchievements.register(modBus);

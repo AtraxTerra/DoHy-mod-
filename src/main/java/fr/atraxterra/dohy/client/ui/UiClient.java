@@ -48,6 +48,10 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.palamod.yggdrasil.MasteryView.ID,
                 view -> new fr.atraxterra.dohy.client.yggdrasil.MasteryScreen(
                         (fr.atraxterra.dohy.palamod.yggdrasil.MasteryView) view));
+        // PalaFoundry : la Fonderie ancestrale.
+        SCREENS.put(fr.atraxterra.dohy.palamod.foundry.FoundryView.ID,
+                view -> new fr.atraxterra.dohy.client.foundry.FoundryScreen(
+                        (fr.atraxterra.dohy.palamod.foundry.FoundryView) view));
         // Les familiers : le menu, la roue des actives et l'apprivoisement.
         SCREENS.put(fr.atraxterra.dohy.palamod.pet.PetView.ID,
                 view -> new fr.atraxterra.dohy.client.pet.PetScreen((fr.atraxterra.dohy.palamod.pet.PetView) view));

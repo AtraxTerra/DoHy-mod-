@@ -74,7 +74,10 @@ ITEMLESS_BLOCKS = ("void_stone", "angelic_water",
                    "tomb",
                    # Le racinier (lot des objets de deblocage) : son feuillage et sa
                    # racine naissent de la graine et ne rendent rien.
-                   "root_leaves", "root_inferior", "root_last")
+                   "root_leaves", "root_inferior", "root_last",
+                   # Les parties de la Fonderie ancestrale : elles naissent de la forge
+                   # posee et disparaissent avec elle.
+                   "foundry_forge_part")
 
 errors = []
 
@@ -210,6 +213,9 @@ MODEL_TEXTURES = {
     # d'Yggdrasil (tools/yggdrasil_assets.py), illisibles en 16 x 16.
     "item/yggdrasil_crystal.png": (32, 32),
     "item/yggdrasil_seat.png": (32, 32),
+    # La Fonderie ancestrale : icone rendue en 32 x 32 depuis le modele 3D de PalaFoundry
+    # (tools/palafoundry_assets.py) ; cinq blocs de large, illisible en 16 x 16.
+    "item/foundry_forge.png": (32, 32),
     # Les tetes de wither, le laser de ciblage et le receptacle : icones rendues en 32 x 32
     # depuis leurs modeles 3D de PalaWither (tools/palawither_assets.py).
     "item/passive_wither_head.png": (32, 32),

@@ -1,0 +1,598 @@
+{
+  "_comment": "La Fonderie ancestrale (PalaFoundry 1.5.0). Le jar ne livre aucune recette : celles-ci sont dessinees pour DoHy. Une recette donne un objet (item, count, components : enchantements, effets d'une potion), un nom et des lignes d'infobulle (l'objet forge porte en plus la ligne de la fonderie et sa marque), deux couleurs pour l'ecran (text_color, outline_color), la maitrise d'Yggdrasil qui l'ouvre (mastery, l'identifiant d'un noeud de data/yggdrasil.json) et jusqu'a six ingredients (item, count, et en option name, text_color, outline_color). duration : la duree du rituel en secondes (la forge est occupee pendant ce temps, puis l'annonce part) ; max_distance : la distance a la forge, en blocs. Relu au demarrage du monde.",
+  "_valeurs": "Le cout des ingredients, en prix de base (data/prices.csv) : environ 9 a 13 k au palier 2 (niveau 20), 50 a 75 k au palier 4 (niveau 50, une pepite d'endium), 115 a 130 k au palier 5 (niveau 70, deux pepites et une etoile du Nether ou un coeur de la mer). Chaque objet de base est utilisable au niveau du noeud qui ouvre sa recette (les verrous de data/jobs.json). Voir docs/BALANCE.md.",
+  "duration": 5.4,
+  "max_distance": 8.0,
+  "recipes": [
+    {
+      "id": "pioche_du_prospecteur",
+      "item": "palamod:paladium_pickaxe",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:efficiency": 6,
+          "minecraft:unbreaking": 4,
+          "minecraft:fortune": 2
+        }
+      },
+      "name": "Pioche du prospecteur",
+      "lore": [
+        "Taillee pour suivre les filons."
+      ],
+      "text_color": "#FFFFFF",
+      "outline_color": "#EF3926",
+      "mastery": "mineur_2a",
+      "ingredients": [
+        {
+          "item": "palamod:paladium_pickaxe",
+          "count": 1
+        },
+        {
+          "item": "palamod:findium",
+          "count": 12
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 4
+        },
+        {
+          "item": "palamod:titane_ingot",
+          "count": 32
+        },
+        {
+          "item": "minecraft:diamond",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "marteau_ancestral",
+      "item": "palamod:paladium_hammer",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:efficiency": 6,
+          "minecraft:unbreaking": 5,
+          "minecraft:mending": 1
+        }
+      },
+      "name": "Marteau ancestral",
+      "lore": [
+        "Trois sur trois, sans fatigue."
+      ],
+      "text_color": "#FFD27A",
+      "outline_color": "#EF3926",
+      "mastery": "mineur_4",
+      "ingredients": [
+        {
+          "item": "palamod:paladium_hammer",
+          "count": 1
+        },
+        {
+          "item": "palamod:green_paladium_ingot",
+          "count": 24
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 16
+        },
+        {
+          "item": "minecraft:netherite_scrap",
+          "count": 2,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        },
+        {
+          "item": "palamod:endium_nugget",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        }
+      ]
+    },
+    {
+      "id": "pioche_ancestrale",
+      "item": "palamod:green_paladium_pickaxe",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:efficiency": 7,
+          "minecraft:unbreaking": 6,
+          "minecraft:fortune": 3,
+          "minecraft:mending": 1
+        }
+      },
+      "name": "Pioche ancestrale",
+      "lore": [
+        "La pierre s'ouvre devant elle."
+      ],
+      "text_color": "#FFC14A",
+      "outline_color": "#EF3926",
+      "mastery": "mineur_5",
+      "ingredients": [
+        {
+          "item": "palamod:green_paladium_pickaxe",
+          "count": 1
+        },
+        {
+          "item": "palamod:endium_nugget",
+          "count": 2,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 24
+        },
+        {
+          "item": "palamod:findium",
+          "count": 32
+        },
+        {
+          "item": "minecraft:nether_star",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        }
+      ]
+    },
+    {
+      "id": "houe_des_racines",
+      "item": "palamod:amethyst_radius_hoe",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:unbreaking": 5,
+          "minecraft:mending": 1
+        }
+      },
+      "name": "Houe des racines",
+      "lore": [
+        "Elle ne s'use presque plus."
+      ],
+      "text_color": "#FFFFFF",
+      "outline_color": "#FAC400",
+      "mastery": "fermier_2a",
+      "ingredients": [
+        {
+          "item": "palamod:amethyst_radius_hoe",
+          "count": 1
+        },
+        {
+          "item": "palamod:findium",
+          "count": 8
+        },
+        {
+          "item": "palamod:paladium_ingot",
+          "count": 48
+        },
+        {
+          "item": "minecraft:honey_bottle",
+          "count": 8
+        },
+        {
+          "item": "minecraft:glow_berries",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "pomme_d_or_ancestrale",
+      "item": "minecraft:enchanted_golden_apple",
+      "count": 2,
+      "name": "Pomme d'or ancestrale",
+      "lore": [
+        "Le fruit le plus rare du verger."
+      ],
+      "text_color": "#FFD27A",
+      "outline_color": "#FAC400",
+      "mastery": "fermier_4",
+      "ingredients": [
+        {
+          "item": "minecraft:gold_block",
+          "count": 8
+        },
+        {
+          "item": "minecraft:apple",
+          "count": 16
+        },
+        {
+          "item": "minecraft:honey_bottle",
+          "count": 16
+        },
+        {
+          "item": "minecraft:glow_berries",
+          "count": 64
+        },
+        {
+          "item": "palamod:endium_nugget",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        }
+      ]
+    },
+    {
+      "id": "houe_ancestrale",
+      "item": "palamod:paladium_radius_hoe",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:unbreaking": 6,
+          "minecraft:mending": 1,
+          "minecraft:efficiency": 5
+        }
+      },
+      "name": "Houe ancestrale",
+      "lore": [
+        "Treize sur treize, et toujours neuve."
+      ],
+      "text_color": "#FFC14A",
+      "outline_color": "#FAC400",
+      "mastery": "fermier_5",
+      "ingredients": [
+        {
+          "item": "palamod:paladium_radius_hoe",
+          "count": 1
+        },
+        {
+          "item": "palamod:endium_nugget",
+          "count": 2,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 24
+        },
+        {
+          "item": "palamod:green_paladium_ingot",
+          "count": 16
+        },
+        {
+          "item": "minecraft:heart_of_the_sea",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        }
+      ]
+    },
+    {
+      "id": "arc_du_traqueur",
+      "item": "minecraft:bow",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:power": 6,
+          "minecraft:punch": 2,
+          "minecraft:flame": 1,
+          "minecraft:infinity": 1,
+          "minecraft:unbreaking": 4
+        }
+      },
+      "name": "Arc du traqueur",
+      "lore": [
+        "Chaque fleche trouve sa cible."
+      ],
+      "text_color": "#FFFFFF",
+      "outline_color": "#4D7CFF",
+      "mastery": "chasseur_2a",
+      "ingredients": [
+        {
+          "item": "minecraft:bow",
+          "count": 1
+        },
+        {
+          "item": "palamod:findium",
+          "count": 8
+        },
+        {
+          "item": "minecraft:phantom_membrane",
+          "count": 4
+        },
+        {
+          "item": "minecraft:feather",
+          "count": 32
+        },
+        {
+          "item": "minecraft:rabbit_foot",
+          "count": 2
+        },
+        {
+          "item": "minecraft:string",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "bottes_de_la_traque",
+      "item": "palamod:green_paladium_boots",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:protection": 5,
+          "minecraft:feather_falling": 6,
+          "minecraft:depth_strider": 3,
+          "minecraft:unbreaking": 6,
+          "minecraft:mending": 1
+        }
+      },
+      "name": "Bottes de la traque",
+      "lore": [
+        "On ne les entend pas venir."
+      ],
+      "text_color": "#FFD27A",
+      "outline_color": "#4D7CFF",
+      "mastery": "chasseur_4",
+      "ingredients": [
+        {
+          "item": "palamod:green_paladium_boots",
+          "count": 1
+        },
+        {
+          "item": "minecraft:rabbit_foot",
+          "count": 8
+        },
+        {
+          "item": "minecraft:phantom_membrane",
+          "count": 8
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 16
+        },
+        {
+          "item": "palamod:endium_nugget",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        }
+      ]
+    },
+    {
+      "id": "epee_ancestrale",
+      "item": "palamod:green_paladium_sword",
+      "components": {
+        "minecraft:enchantments": {
+          "minecraft:sharpness": 7,
+          "minecraft:looting": 3,
+          "minecraft:fire_aspect": 2,
+          "minecraft:sweeping_edge": 3,
+          "minecraft:unbreaking": 6,
+          "minecraft:mending": 1
+        }
+      },
+      "name": "Epee ancestrale",
+      "lore": [
+        "Trempee dans le feu des gardiens."
+      ],
+      "text_color": "#FFC14A",
+      "outline_color": "#4D7CFF",
+      "mastery": "chasseur_5",
+      "ingredients": [
+        {
+          "item": "palamod:green_paladium_sword",
+          "count": 1
+        },
+        {
+          "item": "palamod:endium_nugget",
+          "count": 2,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        },
+        {
+          "item": "minecraft:wither_skeleton_skull",
+          "count": 3
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 24
+        },
+        {
+          "item": "minecraft:nether_star",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        }
+      ]
+    },
+    {
+      "id": "elixir_du_prospecteur",
+      "item": "minecraft:potion",
+      "count": 3,
+      "components": {
+        "minecraft:potion_contents": {
+          "custom_color": 16761162,
+          "custom_effects": [
+            {
+              "id": "minecraft:haste",
+              "amplifier": 1,
+              "duration": 9600
+            },
+            {
+              "id": "minecraft:night_vision",
+              "amplifier": 0,
+              "duration": 9600
+            }
+          ]
+        }
+      },
+      "name": "Elixir du prospecteur",
+      "lore": [
+        "Pour les longues journees sous terre."
+      ],
+      "text_color": "#FFFFFF",
+      "outline_color": "#EC4FB5",
+      "mastery": "alchimiste_2a",
+      "ingredients": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 3
+        },
+        {
+          "item": "palamod:findium",
+          "count": 6
+        },
+        {
+          "item": "palamod:amethyst_ingot",
+          "count": 24
+        },
+        {
+          "item": "minecraft:sugar",
+          "count": 16
+        },
+        {
+          "item": "minecraft:glowstone_dust",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "elixir_ancestral",
+      "item": "minecraft:potion",
+      "count": 2,
+      "components": {
+        "minecraft:potion_contents": {
+          "custom_color": 15220762,
+          "custom_effects": [
+            {
+              "id": "minecraft:strength",
+              "amplifier": 1,
+              "duration": 9600
+            },
+            {
+              "id": "minecraft:resistance",
+              "amplifier": 0,
+              "duration": 9600
+            },
+            {
+              "id": "minecraft:regeneration",
+              "amplifier": 0,
+              "duration": 9600
+            },
+            {
+              "id": "minecraft:fire_resistance",
+              "amplifier": 0,
+              "duration": 9600
+            }
+          ]
+        }
+      },
+      "name": "Elixir ancestral",
+      "lore": [
+        "Le breuvage des forgerons d'autrefois."
+      ],
+      "text_color": "#FFD27A",
+      "outline_color": "#EC4FB5",
+      "mastery": "alchimiste_4",
+      "ingredients": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 2
+        },
+        {
+          "item": "minecraft:blaze_rod",
+          "count": 16
+        },
+        {
+          "item": "minecraft:ghast_tear",
+          "count": 8
+        },
+        {
+          "item": "minecraft:magma_cream",
+          "count": 8
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 8
+        },
+        {
+          "item": "palamod:green_paladium_ingot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "quintessence",
+      "item": "minecraft:potion",
+      "count": 2,
+      "components": {
+        "minecraft:potion_contents": {
+          "custom_color": 15486901,
+          "custom_effects": [
+            {
+              "id": "minecraft:speed",
+              "amplifier": 1,
+              "duration": 12000
+            },
+            {
+              "id": "minecraft:haste",
+              "amplifier": 1,
+              "duration": 12000
+            },
+            {
+              "id": "minecraft:strength",
+              "amplifier": 1,
+              "duration": 12000
+            },
+            {
+              "id": "minecraft:resistance",
+              "amplifier": 1,
+              "duration": 12000
+            },
+            {
+              "id": "minecraft:regeneration",
+              "amplifier": 1,
+              "duration": 12000
+            },
+            {
+              "id": "minecraft:fire_resistance",
+              "amplifier": 0,
+              "duration": 12000
+            },
+            {
+              "id": "minecraft:night_vision",
+              "amplifier": 0,
+              "duration": 12000
+            },
+            {
+              "id": "minecraft:water_breathing",
+              "amplifier": 0,
+              "duration": 12000
+            }
+          ]
+        }
+      },
+      "name": "Quintessence",
+      "lore": [
+        "Huit effets en une gorgee."
+      ],
+      "text_color": "#FFC14A",
+      "outline_color": "#EC4FB5",
+      "mastery": "alchimiste_5",
+      "ingredients": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 2
+        },
+        {
+          "item": "minecraft:dragon_breath",
+          "count": 4
+        },
+        {
+          "item": "minecraft:ghast_tear",
+          "count": 16
+        },
+        {
+          "item": "palamod:trixium",
+          "count": 16
+        },
+        {
+          "item": "minecraft:nether_star",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        },
+        {
+          "item": "palamod:endium_nugget",
+          "count": 1,
+          "text_color": "#FFD27A",
+          "outline_color": "#FF8A2A"
+        }
+      ]
+    }
+  ]
+}

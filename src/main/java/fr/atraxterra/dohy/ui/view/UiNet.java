@@ -248,6 +248,9 @@ public final class UiNet {
         register(fr.atraxterra.dohy.palamod.yggdrasil.MasteryView.ID,
                 fr.atraxterra.dohy.palamod.yggdrasil.MasteryView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.yggdrasil.Mastery::handle);
+        register(fr.atraxterra.dohy.palamod.foundry.FoundryView.ID,
+                fr.atraxterra.dohy.palamod.foundry.FoundryView.STREAM_CODEC,
+                fr.atraxterra.dohy.palamod.foundry.Foundry::handle);
         register(fr.atraxterra.dohy.palamod.pet.TamingView.ID, fr.atraxterra.dohy.palamod.pet.TamingView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.pet.PetTaming::handle);
         for (fr.atraxterra.dohy.ui.menu.MenuController menu : fr.atraxterra.dohy.ui.menu.Menus.all()) {
