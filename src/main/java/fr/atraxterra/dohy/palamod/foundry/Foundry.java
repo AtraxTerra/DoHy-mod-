@@ -45,10 +45,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p><b>Ouvrir</b> : un clic droit sur la forge envoie ses recettes, et pour chacune la maitrise qui
  * la ferme encore au joueur. <b>Forger</b> : l'ecran demande une recette ; le serveur verifie la forge
- * (la meme, a huit blocs au plus), la recette (« Les recettes de la Fonderie ont change, rouvre-la »),
- * la maitrise, que personne ne forge deja (« La Fonderie ancestrale est deja utilisee »), et les
- * ingredients (« Il te manque des ressources pour forger cet objet »). Il les prend, donne l'objet
- * tout de suite — fermer l'ecran pendant le rituel ne fait rien perdre — et lance le rituel.
+ * (la meme, a huit blocs au plus), la recette, la maitrise, que personne ne forge deja (« La Fonderie
+ * est occupee »), et les ingredients (« Il te manque des ressources »). Il les prend, donne l'objet
+ * tout de suite (fermer l'ecran pendant le rituel ne fait rien perdre) et lance le rituel.
  *
  * <p>Comme dans le jar, il n'y a qu'un rituel a la fois sur le serveur : pendant ses 5,4 secondes la
  * forge est occupee. A la fin, tout le serveur l'apprend : « [Fonderie] X a forge Y a la Fonderie
@@ -78,7 +77,7 @@ public final class Foundry {
 
     public static void open(ServerPlayer player, BlockPos pos) {
         if (FoundryConfig.recipes().isEmpty()) {
-            refuse(player, "La Fonderie ancestrale n'a aucune recette pour l'instant");
+            refuse(player, "La Fonderie ancestrale n'a aucune recette pour l'instant", "");
             return;
         }
         SESSIONS.put(player.getUUID(), pos.immutable());
@@ -138,30 +137,33 @@ public final class Foundry {
         if (pos == null || !player.level().getBlockState(pos).is(PalaFoundry.FORGE.get())
                 || player.distanceToSqr(pos.getX() + 0.5d, pos.getY() + 0.5d, pos.getZ() + 0.5d)
                 > FoundryConfig.maxDistance() * FoundryConfig.maxDistance()) {
-            refuse(player, "Approche-toi de la Fonderie ancestrale");
+            refuse(player, "Trop loin de la Fonderie",
+                    "Approche-toi a moins de " + Math.round(FoundryConfig.maxDistance()) + " blocs");
             return;
         }
         FoundryConfig.Recipe recipe = FoundryConfig.recipe(action.argument());
         if (recipe == null) {
-            refuse(player, "Les recettes de la Fonderie ont change, rouvre-la");
+            refuse(player, "Les recettes ont change", "La liste vient d'etre mise a jour");
             show(player);
             return;
         }
         if (recipe.mastery().isPresent() && !Mastery.unlocked(player).contains(recipe.mastery().get())) {
             MasteryConfig.Node node = MasteryConfig.node(recipe.mastery().get());
-            refuse(player, "Il te faut la maitrise " + (node == null ? recipe.mastery().get() : node.name()));
+            refuse(player, "Il te faut une maitrise", node == null ? recipe.mastery().get() : node.name());
             show(player);
             return;
         }
         Forging current = forging;
         if (current != null && System.currentTimeMillis() < current.releaseAt()) {
-            refuse(player, current.player().equals(player.getUUID())
-                    ? "Ton rituel n'est pas fini"
-                    : "La Fonderie ancestrale est deja utilisee par " + current.name());
+            if (current.player().equals(player.getUUID())) {
+                refuse(player, "Ton rituel n'est pas fini", "");
+            } else {
+                refuse(player, "La Fonderie est occupee", current.name() + " forge en ce moment");
+            }
             return;
         }
         if (!player.getAbilities().instabuild && !consume(player, recipe.ingredients())) {
-            refuse(player, "Il te manque des ressources pour forger cet objet");
+            refuse(player, "Il te manque des ressources", "Les quantites en rouge te manquent");
             show(player);
             return;
         }
@@ -315,12 +317,17 @@ public final class Foundry {
         return text;
     }
 
-    private static void refuse(ServerPlayer player, String message) {
+    /**
+     * Un refus : une notification quand l'ecran est ouvert (le titre court en gras, le detail
+     * dessous, pour tenir dans la carte), la barre d'action sinon.
+     */
+    private static void refuse(ServerPlayer player, String title, String detail) {
         if (UiNet.isOpen(player, FoundryView.ID)) {
-            Toasts.send(player, new ItemStack(PalaFoundry.FORGE_ITEM.get()), "FONDERIE", message, "", 0xFFEF3926,
+            Toasts.send(player, new ItemStack(PalaFoundry.FORGE_ITEM.get()), "FONDERIE", title, detail, 0xFFEF3926,
                     "foundry");
             return;
         }
+        String message = detail.isEmpty() ? title : title + ". " + detail;
         player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(message)
                 .withStyle(ChatFormatting.RED)));
     }

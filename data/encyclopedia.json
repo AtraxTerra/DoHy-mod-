@@ -1604,6 +1604,7 @@
       ],
       "see": [
         "metiers",
+        "fonderie",
         "boss_metier",
         "donjons",
         "spawn"
@@ -1616,6 +1617,61 @@
         ],
         "views": [
           "dohy:masteries"
+        ]
+      }
+    },
+    {
+      "id": "fonderie",
+      "category": "metiers",
+      "order": 12,
+      "icon": "palamod:foundry_forge",
+      "title": "La fonderie",
+      "card": [
+        "Des objets uniques",
+        "Ouverts par les maitrises"
+      ],
+      "summary": [
+        "Au spawn, sur le parvis ouest, la Fonderie ancestrale forge des objets qu'on ne trouve nulle part ailleurs : des outils enchantes au-dela des limites, des bottes de traque, des pommes d'or, des elixirs. Chaque recette attend une maitrise de l'Atelier, et tout le serveur apprend ce que tu forges."
+      ],
+      "sections": [
+        {
+          "title": "Forger",
+          "text": [
+            "- Clic droit sur la forge : les recettes defilent en losanges. Fleches, molette, clavier (gauche, droite) ou tire le carrousel ; FORGER, Entree ou Espace pour forger.",
+            "- En haut a droite : la maitrise demandee (PREREQUIS) et les six ingredients, leur quantite en rouge quand il t'en manque.",
+            "- Le rituel dure 5,4 secondes. L'objet est dans ton inventaire des le debut : fermer l'ecran ne fait rien perdre.",
+            "- Un seul rituel a la fois sur le serveur : si quelqu'un forge, attends la fin.",
+            "! Pour un outil, la forge prend d'abord le moins precieux : jamais un objet deja forge s'il y en a un autre, un outil sans enchantement avant un enchante, le plus use d'abord."
+          ]
+        },
+        {
+          "title": "Les recettes",
+          "text": [
+            "- Mineur : Pioche du prospecteur (Filon clair), Marteau ancestral (Coeur de pierre), Pioche ancestrale (Maitre mineur).",
+            "- Fermier : Houe des racines (Racines vives), deux Pommes d'or ancestrales (Jardin d'Yggdrasil), Houe ancestrale (Maitre fermier).",
+            "- Chasseur : Arc du traqueur (Pas feutre), Bottes de la traque (Coeur sauvage), Epee ancestrale (Maitre chasseur).",
+            "- Alchimiste : trois Elixirs du prospecteur (Distillation), deux Elixirs ancestraux (Coeur d'arcanium), deux Quintessences (Maitre alchimiste).",
+            "! Chaque outil de base s'utilise au niveau de la maitrise qui ouvre sa recette."
+          ]
+        },
+        {
+          "title": "L'annonce",
+          "text": [
+            "A la fin du rituel, tout le serveur lit que tu as forge ton objet a la Fonderie ancestrale ; son survol montre ses enchantements et ses lignes."
+          ]
+        }
+      ],
+      "see": [
+        "maitrises",
+        "spawn"
+      ],
+      "discover": {
+        "always": true,
+        "items": [
+          "palamod:foundry_forge"
+        ],
+        "views": [
+          "dohy:foundry"
         ]
       }
     },

@@ -202,7 +202,7 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
         }
     }
 
-    /** Une bulle de lave qui monte, grossit et crève a la surface. */
+    /** Une bulle de lave qui monte, grossit et creve a la surface. */
     private static final class Bubble {
         float x;
         float depth;
@@ -304,6 +304,23 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
                 startForge(next.recipes().indexOf(recipe), recipe);
             }
         }
+    }
+
+    /**
+     * La maquette du jar est l'ecran entier, ses marges comprises : elle remplit la fenetre, sans la
+     * marge des autres ecrans du kit. A 1920 x 1080, une unite fait trois pixels : les images du jar
+     * (le fond, les boutons, le titre) tombent a leur taille.
+     */
+    @Override
+    protected void init() {
+        super.init();
+        int guiScale = Math.max(1, minecraft.getWindow().getGuiScale());
+        float fit = Math.min(width / (float) W, height / (float) H);
+        float physical = (float) Math.floor(fit * guiScale);
+        scale = physical >= 1.0f ? physical / guiScale : fit;
+        originX = Math.round((width - W * scale) / 2.0f * guiScale) / (float) guiScale;
+        originY = Math.round((height - H * scale) / 2.0f * guiScale) / (float) guiScale;
+        Ui.drawUnit(unit());
     }
 
     @Override
@@ -886,20 +903,20 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
         p.rect(x, y + 0.34f, PREREQ_W, 9.67f, Paint.alpha(BOX_FILL, alpha));
         p.rect(x, y + 10.0f, PREREQ_W, 0.5f, Paint.alpha(BOX_EDGE, alpha));
         p.rect(x, y + 10.34f, PREREQ_W, 1.0f, Paint.alpha(BOX_SHADE, alpha));
-        g.text(Ui.PIXEL, "PREREQUIS", x + 3.7f, y + 2.6f, 4.8f, Paint.alpha(0xFFFFFFFF, alpha));
+        g.text(Ui.PIXEL, "PREREQUIS", x + 3.7f, y + 1.4f, 6.0f, Paint.alpha(0xFFFFFFFF, alpha));
         float right = x + PREREQ_W - 3.7f;
         if (recipe.mastery().isEmpty()) {
-            g.right(Ui.PIXEL, "AUCUN", right, y + 2.6f, 4.8f, Paint.alpha(Ui.MUTED, alpha));
+            g.right(Ui.PIXEL, "AUCUN", right, y + 1.4f, 6.0f, Paint.alpha(Ui.MUTED, alpha));
             return;
         }
-        String name = g.fit(Ui.PIXEL, recipe.mastery().toUpperCase(Locale.ROOT), 4.8f, 92.0f);
-        float nameW = g.width(Ui.PIXEL, name, 4.8f);
+        String name = g.fit(Ui.PIXEL, recipe.mastery().toUpperCase(Locale.ROOT), 6.0f, 92.0f);
+        float nameW = g.width(Ui.PIXEL, name, 6.0f);
         if (recipe.locked()) {
-            g.right(Ui.PIXEL, name, right, y + 2.6f, 4.8f, Paint.alpha(0xFFFFFFFF, alpha));
+            g.right(Ui.PIXEL, name, right, y + 1.4f, 6.0f, Paint.alpha(0xFFFFFFFF, alpha));
             p.image(LOCK, right - nameW - 7.5f, y + 1.8f, 5.5f, 5.5f, 0.0f, 0.0f, 32, 32, 32, 32,
                     Paint.alpha(RED, alpha));
         } else {
-            g.right(Ui.PIXEL, name, right, y + 2.6f, 4.8f, Paint.alpha(GREEN, alpha));
+            g.right(Ui.PIXEL, name, right, y + 1.4f, 6.0f, Paint.alpha(GREEN, alpha));
             p.check(right - nameW - 4.5f, y + 4.6f, 5.0f, Paint.alpha(GREEN, alpha));
         }
         // La voie et le niveau, en dessous, quand la maitrise manque.
@@ -1368,14 +1385,19 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
             float back = clamp((float) (elapsed() / BACK_DURATION));
             y = CENTER_Y + 41.0f + (NAME_Y - CENTER_Y - 41.0f) * inOutCubic(back);
         }
-        float change = clamp((float) ((now() - titleChangedAt) / 0.35d));
-        if (change < 1.0f && previousTitle >= 0 && previousTitle < recipes.size() && previousTitle != titleIndex) {
-            drawName(g, recipes.get(previousTitle), -titleDirection * 16.0f * outCubic(change), y + bob,
-                    alpha * (1.0f - change));
+        // L'un apres l'autre, jamais les deux a la fois : deux noms superposes ne se lisent plus.
+        float change = clamp((float) ((now() - titleChangedAt) / 0.4d));
+        boolean switching = change < 1.0f && previousTitle >= 0 && previousTitle < recipes.size()
+                && previousTitle != titleIndex;
+        if (switching && change < 0.5f) {
+            float out = change / 0.5f;
+            drawName(g, recipes.get(previousTitle), -titleDirection * 20.0f * out * out, y + bob,
+                    alpha * (1.0f - out));
         }
         if (titleIndex >= 0 && titleIndex < recipes.size()) {
-            drawName(g, recipes.get(titleIndex), titleDirection * 16.0f * (1.0f - outCubic(change)), y + bob,
-                    alpha * change);
+            float in = switching ? clamp((change - 0.5f) / 0.5f) : 1.0f;
+            drawName(g, recipes.get(titleIndex), titleDirection * 20.0f * (1.0f - outCubic(in)), y + bob,
+                    alpha * in);
         }
     }
 
@@ -1385,7 +1407,7 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
         }
         String label = (recipe.name().isEmpty() ? recipe.result().getHoverName().getString() : recipe.name())
                 .toUpperCase(Locale.FRENCH);
-        float size = 9.0f;
+        float size = 10.0f;
         List<String> lines = g.wrap(Ui.PIXEL, label, size, 150.0f);
         if (lines.size() > 2) {
             lines = List.of(lines.get(0), g.fit(Ui.PIXEL, String.join(" ", lines.subList(1, lines.size())), size,
@@ -1393,7 +1415,7 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
         }
         int outline = Paint.alpha(Paint.mix(recipe.outlineColor(), 0xFF000000, 0.35f), alpha);
         int text = Paint.alpha(recipe.textColor(), alpha);
-        float lineHeight = 10.5f;
+        float lineHeight = 12.5f;
         float top = y - (lines.size() - 1) * lineHeight / 2.0f;
         for (int index = 0; index < lines.size(); index++) {
             String line = lines.get(index);
@@ -1425,15 +1447,15 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
         p.rect(x, y, ARROW_SIZE, ARROW_SIZE, Paint.alpha(fill, a));
         p.rect(x, y, ARROW_SIZE, 1.0f, Paint.alpha(0xFF6A6976, a));
         p.rect(x, y + ARROW_SIZE - 1.4f, ARROW_SIZE, 1.4f, Paint.alpha(BOX_SHADE, a));
-        // Le chevron, en pixels.
-        float cx = x + ARROW_SIZE / 2.0f;
-        float cy = y + ARROW_SIZE / 2.0f - 0.4f;
-        float px = 1.2f;
+        // Le chevron, en pixels entiers de l'ecran : la pointe du cote ou l'on va (« < » a gauche).
+        float unit = p.unit();
+        float px = Math.max(1, Math.round(1.2f * unit)) / unit;
+        float cx = Math.round((x + ARROW_SIZE / 2.0f) * unit) / unit;
+        float cy = Math.round((y + ARROW_SIZE / 2.0f - 0.4f) * unit) / unit;
         int color = Paint.alpha(0xFFFFFFFF, a);
         for (int row = -2; row <= 2; row++) {
-            float offset = (2 - Math.abs(row)) * px;
-            float bx = left ? cx - 1.5f * px + offset - px : cx + 1.5f * px - offset;
-            p.rect(bx, cy + row * px - px / 2.0f, px * 1.5f, px, color);
+            int column = left ? Math.abs(row) : 2 - Math.abs(row);
+            p.rect(cx + (column - 2) * px, cy + row * px - px / 2.0f, 2.0f * px, px, color);
         }
     }
 
