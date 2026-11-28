@@ -220,6 +220,18 @@ chacun. Ici, PalaLoyalty.
 - **Chiffres** : ~0,19 M la semaine, dont quatre pièces (~35 k chacune en espérance) —
   `BALANCE.md` § 6 quadragesies ; description : `PALAMOD.md` § 52.
 
+**Vérifié** : compilation CI, contrôles locaux ; captures du Gashapon posé (face, trois quarts,
+dos), d'un vrai tour en survie (une pièce prise sur trois, « [Gashapon] Commune : 5 000 $ »), des
+deux refus dans la barre d'action, des quatre ouvertures (boules verte, bleue, violette, et dorée
+avec les lettres JACKPOT) et du titre « JACKPOT ! » avec « Cle Saharia » ; du calendrier dans ses
+états (jour III ouvert, survol et bulle, jour III récupéré qui s'illumine puis passe au gris,
+septième jour à récupérer, tout récupéré, hors délai) ; de la carte « Fidélité » de l'accueil (six
+cartes en deux rangées de trois) ; de l'écran qui s'ouvre de lui-même trois secondes après la
+connexion.
+
+**Non vérifié en jeu** : les sons (la machine de capture n'a pas de carte son) ; une vraie
+connexion (l'attente de la connexion est posée à la main).
+
 ### 2026-11-28 — l'Aventurier de JobsReborn : terminer et conquérir les paliers
 
 **Demande** : « continue », puis, au choix proposé (Mineur, finitions du Botaniste, Aventurier),
