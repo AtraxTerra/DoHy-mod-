@@ -143,33 +143,8 @@ final class ShotSamples {
             command(player, String.format("fill %d %d %d %d %d %d minecraft:air", X - 6, Y, Z - 6, X + 10, Y + 6, Z + 10));
             look(player, X + 0.5, Y, Z + 0.5, 0.0f, 12.0f);
         }));
-
-        // -- L'arrosoir ---------------------------------------------------------------------------
-        ShotHarness.SHOTS.add(server("b1_arrosoir", 30, player -> hold(player, can())));
-        ShotHarness.SHOTS.add(server("b2_arrosoir_verse", -20, player -> gesture(player, ToolAction.ACTION)));
-        ShotHarness.SHOTS.add(server("b3_arrosoir_remplit", -24, player -> gesture(player, ToolAction.FILL)));
-
-        // -- La guitare -----------------------------------------------------------------------------
-        ShotHarness.SHOTS.add(server("c1_guitare", 30, player -> hold(player, new ItemStack(PalaBotanist.GUITAR.get()))));
-        ShotHarness.SHOTS.add(server("c2_guitare_joue", -20, player -> gesture(player, ToolAction.ACTION)));
-
-        // -- Le filet -------------------------------------------------------------------------------
-        ShotHarness.SHOTS.add(server("d1_filet_vide", 30, player -> hold(player, net(0))));
-        ShotHarness.SHOTS.add(server("d2_filet_plein", 30, player -> hold(player, net(3))));
-        ShotHarness.SHOTS.add(server("d3_filet_attrape", -24, player -> gesture(player, ToolAction.GRAB)));
-
-        // -- Vus de face (troisieme personne) ---------------------------------------------------------
-        ShotHarness.SHOTS.add(client("e0_camera", 10,
-                () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
-        ShotHarness.SHOTS.add(server("e1_face_arrosoir", 30, player -> hold(player, can())));
-        ShotHarness.SHOTS.add(server("e2_face_verse", -18, player -> gesture(player, ToolAction.ACTION)));
-        ShotHarness.SHOTS.add(server("e3_face_guitare", 30, player -> hold(player, new ItemStack(PalaBotanist.GUITAR.get()))));
-        ShotHarness.SHOTS.add(server("e4_face_filet", 30, player -> hold(player, net(3))));
-        ShotHarness.SHOTS.add(client("e5_camera", 10,
-                () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON)));
-
-        // -- Au sol ------------------------------------------------------------------------------------
-        ShotHarness.SHOTS.add(server("f1_sol", 50, player -> {
+        // -- Au sol, puis dans des cadres ---------------------------------------------------------------
+        ShotHarness.SHOTS.add(server("f1_sol", 60, player -> {
             hold(player, ItemStack.EMPTY);
             ServerLevel level = (ServerLevel) player.level();
             List<ItemStack> tools = List.of(can(), new ItemStack(PalaBotanist.GUITAR.get()), net(3));
@@ -181,40 +156,25 @@ final class ShotSamples {
             }
             look(player, X + 0.7, Y, Z + 0.4, 0.0f, 35.0f);
         }));
-
-        // -- Le codex : la plante en 3D ----------------------------------------------------------------
-        ShotHarness.SHOTS.add(server("g0_decouvertes", 20, player -> {
-            for (Mutation mutation : List.of(Mutation.IRONWHEAT, Mutation.SAND_CORAL, Mutation.PUFFBLOOM,
-                    Mutation.JADE_MAW, Mutation.MOTHERROOT, Mutation.EMBER_ORCHID)) {
-                BotanistCodex.discover(player, mutation);
-            }
-        }));
-        ShotHarness.SHOTS.add(codex("g1_codex_corail", Mutation.SAND_CORAL, 3));
-        ShotHarness.SHOTS.add(codex("g2_codex_orchidee_bourgeon", Mutation.EMBER_ORCHID, 2));
-        ShotHarness.SHOTS.add(codex("g3_codex_racine_fanee", Mutation.MOTHERROOT, 4));
-        ShotHarness.SHOTS.add(codex("g4_codex_gueule_graine", Mutation.JADE_MAW, 1));
-        ShotHarness.SHOTS.add(codex("g5_codex_inconnue", Mutation.ARCANIUM, 3));
-        ShotHarness.SHOTS.add(client("g6_fermer", 10, () -> Minecraft.getInstance().gui.setScreen(null)));
-
-        // -- Les machines tombent a la pioche (survie) ------------------------------------------------
-        ShotHarness.SHOTS.add(server("h1_pioche", 40, player -> {
+        ShotHarness.SHOTS.add(server("f2_sol_bas", 30, player -> look(player, X + 0.7, Y - 0.6, Z + 1.2, 0.0f, 8.0f)));
+        ShotHarness.SHOTS.add(server("f3_cadres", 60, player -> {
             ServerLevel level = (ServerLevel) player.level();
-            player.setGameMode(GameType.SURVIVAL);
-            hold(player, new ItemStack(Items.DIAMOND_PICKAXE));
-            List<Block> machines = List.of(PalaBotanist.GENE_SCANNER.get(), PalaBotanist.MUTATION_CENTRIFUGE.get());
-            for (int index = 0; index < machines.size(); index++) {
-                Block block = machines.get(index);
-                BlockPos pos = new BlockPos(X + 4 + index * 3, Y, Z + 2);
-                BlockState state = block.defaultBlockState().setValue(TallMachineBlock.FACING, Direction.NORTH);
-                level.setBlock(pos, state, Block.UPDATE_ALL);
-                block.setPlacedBy(level, pos, state, player, new ItemStack(block.asItem()));
-                boolean broken = player.gameMode.destroyBlock(pos);
-                Item item = block.asItem();
-                int dropped = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2.0d),
-                        entity -> entity.getItem().is(item)).size();
-                LOG.info("dohy-shots: {} casse = {}, objets tombes = {}", item, broken, dropped);
+            List<ItemStack> tools = List.of(can(), new ItemStack(PalaBotanist.GUITAR.get()), net(3));
+            for (int index = 0; index < tools.size(); index++) {
+                BlockPos wall = new BlockPos(X - 2 + index * 2, Y + 1, Z + 8);
+                level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                net.minecraft.world.entity.decoration.ItemFrame frame = new net.minecraft.world.entity.decoration.ItemFrame(
+                        level, wall.north(), Direction.NORTH);
+                frame.setItem(tools.get(index), false);
+                level.addFreshEntity(frame);
             }
-            player.setGameMode(GameType.CREATIVE);
+            look(player, X + 0.5, Y, Z + 4.5, 0.0f, -4.0f);
         }));
+        // L'arrosoir verse, vu de pres (premiere personne).
+        ShotHarness.SHOTS.add(server("g1_arrosoir", 30, player -> {
+            look(player, X + 0.5, Y, Z + 0.5, 0.0f, 12.0f);
+            hold(player, can());
+        }));
+        ShotHarness.SHOTS.add(server("g2_verse", -22, player -> gesture(player, ToolAction.ACTION)));
     }
 }
