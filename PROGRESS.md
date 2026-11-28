@@ -126,6 +126,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 28 | **Botaniste de JobsReborn, lot 2b** : douze plantes de plus (quinze, cinq par climat, sur quatre raretés), mutation à la floraison vers une plante plus rare, mutation inconnue, scanner de Genis (charbon, scan de 15 ou 45 s, découverte et XP), codex des mutations, nibblers (panique, fuite) et filet pour les attraper et les relâcher ; au Fermier (niveaux 10, 25, 45, 70) — voir § 49 | fait (en validation) |
 | 29 | **Botaniste de JobsReborn, lot 2c** : centrifugeuse (une graine de mutation et six objets de centrifugation, chacun sa chance ; réussite : une mutation inconnue, à 100 % la graine boostée), réserve de graines (dix par plante, la même depuis n'importe quel bloc, XP à la première graine rangée), centre de contrôle (un module par climat : les pots suivis, leurs besoins, un boost par jour, trois améliorations de pousse) ; au Fermier (niveaux 10 et 25) — voir § 50 | fait (en validation) |
 | 30 | **Aventurier de JobsReborn** : ses deux XP de fin de palier vont au métier du donjon ; terminer un palier rapporte 10 % de plus en note A et 25 % en S, et la première victoire d'un palier (tous modes confondus) rapporte son XP une seconde fois ; paliers conquis sur l'écran des paliers, dans l'onglet XP des métiers et l'encyclopédie — voir § 51 | fait (en validation) |
+| 31 | **PalaLoyalty** : calendrier de fidélité de sept jours (un jour de plus à chaque premier passage d'un nouveau jour, quatorze jours pour tout réclamer, l'écran du jar au style du kit, ouvert à la connexion, `/fidelite`, carte de l'accueil) et Gashapon (modèle, animations, texture animée et sons du jar ; une pièce dorée, un tirage parmi douze gains de quatre raretés, jackpot annoncé à tous) — voir § 52 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -197,6 +198,27 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-11-28 — PalaLoyalty : le calendrier de fidélité et le Gashapon
+
+**Demande** : « PalaLoyalty, finition botaniste, Yggdrasil + Fonderie », dans cet ordre, une PR
+chacun. Ici, PalaLoyalty.
+
+- **Le jar PalaLoyalty 1.7.0** (au bytecode) : le calendrier de sept jours (`DailyRewardManager`)
+  et son écran, le Gashapon et la pièce dorée ; les kits du jar ne sont pas repris (le mod a les
+  siens).
+- **Le calendrier** : un jour de plus à la première connexion de chaque nouveau jour (5 h), sans
+  remise à zéro pour un jour manqué ; quatorze jours pour tout réclamer ; un nouveau cycle le
+  lendemain d'un cycle fini. L'écran s'ouvre à la connexion quand un jour attend (pas par-dessus
+  un coffre : un rappel dans le chat), `/fidelite`, la carte « Fidélité » de l'accueil.
+- **L'écran** : les rubans, le cadenas et le motif du jar, la progression en sept segments, six
+  cartes et la grande carte du septième jour, le compte à rebours (`%dh:%02dmin`).
+- **Le Gashapon** : modèle, cinq animations, texture animée (31 images) et sons du jar (passés en
+  mono), musique d'attente en boucle ; une pièce dorée, un tirage au poids parmi douze gains de
+  quatre raretés, donné tout de suite et annoncé à la fin du tour, « JACKPOT ! » et une annonce à
+  tous pour un légendaire. Il se fabrique et se casse à la pioche.
+- **Chiffres** : ~0,19 M la semaine, dont quatre pièces (~35 k chacune en espérance) —
+  `BALANCE.md` § 6 quadragesies ; description : `PALAMOD.md` § 52.
 
 ### 2026-11-28 — l'Aventurier de JobsReborn : terminer et conquérir les paliers
 

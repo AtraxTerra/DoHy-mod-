@@ -319,5 +319,33 @@
     "sounds": [
       "palamod:botanist/control_center/construction"
     ]
+  },
+  "loyalty.gashapon.idle": {
+    "sounds": [
+      {
+        "name": "palamod:loyalty/gashapon/idle",
+        "stream": true
+      }
+    ]
+  },
+  "loyalty.gashapon.open_green": {
+    "sounds": [
+      "palamod:loyalty/gashapon/open_green"
+    ]
+  },
+  "loyalty.gashapon.open_blue": {
+    "sounds": [
+      "palamod:loyalty/gashapon/open_blue"
+    ]
+  },
+  "loyalty.gashapon.open_purple": {
+    "sounds": [
+      "palamod:loyalty/gashapon/open_purple"
+    ]
+  },
+  "loyalty.gashapon.open_gold": {
+    "sounds": [
+      "palamod:loyalty/gashapon/open_gold"
+    ]
   }
 }

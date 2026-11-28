@@ -553,6 +553,11 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                     if (columns == 4 && cards.size() == 5 && namesFit(cards, (columnWidth - GAP * 4) / 5)) {
                         columns = 5;
                     }
+                    // Six cartes (l'accueil, avec la fidelite) : une rangee si les noms tiennent,
+                    // sinon deux rangees de trois plutot que quatre et deux.
+                    if (columns == 4 && cards.size() == 6) {
+                        columns = namesFit(cards, (columnWidth - GAP * 5) / 6) ? 6 : 3;
+                    }
                     float cardWidth = (columnWidth - GAP * (columns - 1)) / columns;
                     for (int start = 0; start < cards.size(); start += columns) {
                         float rowHeight = 0;

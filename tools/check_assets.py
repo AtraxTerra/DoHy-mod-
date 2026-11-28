@@ -203,6 +203,9 @@ MODEL_TEXTURES = {
     # L'icone de la cage a familier : rendue en 32 x 32 depuis le modele 3D de PalaPet
     # (tools/palapet_assets.py), illisible en 16 x 16.
     "item/pet_cage.png": (32, 32),
+    # L'icone du Gashapon : rendue en 32 x 32 depuis le modele 3D de PalaLoyalty
+    # (tools/palaloyalty_assets.py), illisible en 16 x 16.
+    "item/gashapon.png": (32, 32),
     # Les tetes de wither, le laser de ciblage et le receptacle : icones rendues en 32 x 32
     # depuis leurs modeles 3D de PalaWither (tools/palawither_assets.py).
     "item/passive_wither_head.png": (32, 32),

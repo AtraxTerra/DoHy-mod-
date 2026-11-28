@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "palamod:block/gashapon"
+    },
+    "facing=north,half=upper": {
+      "model": "palamod:block/gashapon"
+    },
+    "facing=south,half=lower": {
+      "model": "palamod:block/gashapon"
+    },
+    "facing=south,half=upper": {
+      "model": "palamod:block/gashapon"
+    },
+    "facing=west,half=lower": {
+      "model": "palamod:block/gashapon"
+    },
+    "facing=west,half=upper": {
+      "model": "palamod:block/gashapon"
+    },
+    "facing=east,half=lower": {
+      "model": "palamod:block/gashapon"
+    },
+    "facing=east,half=upper": {
+      "model": "palamod:block/gashapon"
+    }
+  }
+}

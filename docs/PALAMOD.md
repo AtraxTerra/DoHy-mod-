@@ -5282,3 +5282,75 @@ bloc, pas d'objet, pas d'écran.
   dont on ne sait rien ; nos paliers n'ont pas de chrono, et récompenser la vitesse pousserait à
   courir dans les salles.
 - **La difficulté** passe par le facteur du mode, déjà appliqué à l'XP des donjons.
+
+## 52. PalaLoyalty : le calendrier de fidélité et le Gashapon (2026-11-28)
+
+Choisi le 2026-11-28 (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie ») : **PalaLoyalty
+1.7.0** (Paladium Games), au bytecode : `DailyRewardManager`, `DailyRewardPlayer`,
+`DailyRewardConfig`, `DailyRewardLoginListener`, l'écran `UIDailyReward` et ses nœuds
+(`DailyRewardCardNode`, `DailyRewardProgressNode`), `BlockGashapon`, `TileEntityBlockGashapon` et
+son rendu, `ItemGoldCoin`, `LoyaltyConfig`, `LoyaltyReward`, `LoyaltyRarity`,
+`RBPacketGashaponReward`.
+
+### Ce qui vient du jar
+
+- **Le calendrier** : sept jours, numérotés I à VII. Le premier s'ouvre au début du cycle, le
+  suivant à la première connexion d'un autre jour (`isFirstConnectionOfDay`, puis
+  `updateProgression` : un jour de plus, sans remise à zéro pour un jour manqué). Un jour ouvert se
+  réclame quand on veut, tant que le cycle court (`completionDelayDays`).
+- **L'écran** : « Connecte-toi 7 jours d'affilée pour récupérer des récompenses exclusives »,
+  « TA PROGRESSION » et « x/7 », une carte par jour avec le ruban de son état (vert : à récupérer,
+  gris : déjà récupéré, rouge : pas encore ouvert), « Récupérer », « Déjà récupéré », « DISPONIBLE
+  DANS » et son compte à rebours (`%dh:%02dmin`), la grande carte du septième jour sur son motif.
+  Il s'ouvre de lui-même à la connexion quand un jour attend (`DailyRewardLoginListener`).
+- **Le Gashapon** (`BlockGashapon`) : son modèle GeckoLib, ses cinq animations (l'attente en
+  boucle, puis une ouverture par rareté : la boule verte, bleue, violette, ou dorée avec les lettres
+  du jackpot), sa texture animée (31 images, deux ticks chacune), sa musique d'attente en boucle
+  (volume 0,4) et ses quatre sons d'ouverture. Une pièce dorée en main (`ItemGoldCoin`), un clic
+  droit : un gain tiré au poids (`LoyaltyReward.pickRandom`), une animation de trois secondes, et
+  les refus du jar dans la barre d'action (« Il te faut une pièce dorée pour utiliser ce
+  gashapon », « Ce gashapon est déjà utilisé », « Aucun gain disponible pour ce gashapon »).
+- **L'annonce d'un gain légendaire** (`RBPacketGashaponReward`) : « Le joueur X a gagné un objet
+  légendaire dans un Gashapon. »
+- Le modèle, les textures, les rubans, le cadenas, le motif et les sons sont ceux du jar, repris
+  par `tools/palaloyalty_assets.py` (crédit dans le README).
+
+### Ce qui est adapté
+
+- **Les récompenses** : dans PalaLoyalty, ce sont des commandes de la configuration du serveur ;
+  ici, de l'argent et des objets, dans `data/loyalty.json` (le calendrier, et les douze gains du
+  Gashapon avec leur rareté et leur poids). Chiffres : `BALANCE.md` § 6 quadragesies.
+- **Un cycle pour tous, en boucle** : PalaLoyalty n'en donne qu'aux nouveaux joueurs et à ceux qui
+  reviennent après une absence (`NEW_PLAYER`, `INACTIVE_SINCE`) ; sur notre serveur, il ne
+  servirait qu'une fois. Ici, chaque joueur a son cycle, et un cycle fini (tout récupéré, ou
+  expiré quatorze jours après son début) en commence un autre le lendemain.
+- **Le jour** est celui des contrats (5 h, heure de Paris).
+- **L'écran ne s'ouvre pas par-dessus un coffre ou une machine** : un rappel dans le chat à la
+  place. `/fidelite` et la carte « Fidélité » de l'accueil (« 2 jours à réclamer », « Reviens
+  demain », x / 7) le rouvrent ; le jour qui change pendant qu'on joue donne aussi un rappel.
+- **Le gain du Gashapon est donné au début du tour** (rien ne se perd si l'on s'en va), annoncé à
+  la fin : la rareté et le gain dans le chat, des particules, et pour un gain légendaire
+  « JACKPOT ! » en titre et l'annonce à tous les joueurs du serveur.
+- **Le Gashapon se fabrique** (le jar le pose au spawn de Paladium) : du verre, un bloc d'or, du
+  béton rouge et un distributeur. Il se casse à la pioche ; deux blocs de haut, comme les machines
+  du botaniste. Le modèle est réduit à 0,72 pour y tenir (près de trois blocs dans le jar).
+- **Les sons passent en mono** : un son stéréo ne se place pas dans le monde.
+
+### Ce qu'on voit
+
+- L'écran « FIDÉLITÉ » : l'en-tête et sa phrase, la progression en sept segments (vert :
+  récupéré, jaune : à récupérer, gris : à venir) et le compteur, les six cartes et celle du
+  septième jour (l'icône, l'argent et les objets dans la langue du joueur, la bulle détaille le
+  gain). Un clic sur une carte verte, ou Entrée, récupère ; la carte s'illumine, son ruban passe
+  au gris. Un jour que le cycle n'atteindra plus est marqué « HORS DÉLAI POUR CE CYCLE ».
+- Dans le monde : le Gashapon qui attend en musique, puis tourne et ouvre la boule de la rareté.
+- La fiche « La fidélité » de l'encyclopédie ; le Gashapon et la pièce dorée dans l'onglet
+  Palamod.
+
+### Écarts
+
+- **Pas de kits** (`KitService`, `/kit`, ses récompenses à la commande) : le mod a les siens
+  (§ 43).
+- **Pas de conditions d'éligibilité** (`DailyRewardCondition`) : tout le monde a son cycle.
+- **Pas d'annonce entre serveurs** (RabbitMQ) : un seul serveur, l'annonce va à ses joueurs.
+- **Les gains ne sont pas des commandes** : de l'argent et des objets seulement.

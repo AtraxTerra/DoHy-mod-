@@ -1444,5 +1444,10 @@
   "message.palamod.botanist_lab3.catch_up": "Machines du laboratoire, pour tes niveaux de Fermier :",
   "block.palamod.mutation_centrifuge": "Centrifugeuse",
   "block.palamod.seed_reserve": "Reserve de graines",
-  "block.palamod.lab_control": "Centre de controle"
+  "block.palamod.lab_control": "Centre de controle",
+  "block.palamod.gashapon": "Gashapon",
+  "item.palamod.gold_token": "Piece doree",
+  "tooltip.palamod.gashapon.use": "Clic droit avec une piece doree : un tirage.",
+  "tooltip.palamod.gashapon.prizes": "Argent, lingots, cles : du commun au legendaire.",
+  "tooltip.palamod.gold_token.use": "Fait tourner un Gashapon. Se gagne avec le calendrier de fidelite (/fidelite)."
 }
