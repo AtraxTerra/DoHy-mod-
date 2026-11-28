@@ -215,6 +215,15 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
   contrôle n'étaient pas dans `mineable/pickaxe` et ne tombaient pas en survie ; ajoutés, et
   vérifiés par le générateur. Description : `PALAMOD.md` § 53.
 
+**Vérifié** : compilation CI, contrôles locaux ; captures des trois outils en main à la première
+personne (au repos, l'arrosoir qui verse avec son eau puis qui se remplit, la guitare qui joue, le
+filet vide, plein avec son nibbler, qui attrape), vus de face à la troisième personne, posés au
+sol et dans des cadres ; du codex (quatre plantes découvertes, une par variante, et une inconnue
+en silhouette) ; un scanner et une centrifugeuse cassés à la pioche en survie rendent chacun leur
+objet.
+
+**Non vérifié en jeu** : les sons (pas de carte son sur la machine de capture).
+
 ### 2026-11-28 — PalaLoyalty : le calendrier de fidélité et le Gashapon
 
 **Demande** : « PalaLoyalty, finition botaniste, Yggdrasil + Fonderie », dans cet ordre, une PR
