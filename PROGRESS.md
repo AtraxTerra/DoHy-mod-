@@ -214,6 +214,14 @@ des mobs ».
   (un monstre à la Mine) se vidait pour rien ; elle garde désormais sa créature, avec un message.
   Voir `docs/CONTENU_DOHY.md`, « Les règles » de la Mine.
 
+**Vérifié** : compilation CI ; capture à la Mine — 116 salles comptées sur 29 × 29 chunks autour de
+l'arrivée, une salle de chacune des treize créatures visitée deux cents ticks : aucune créature
+dedans, et les spawners essaient bien (26 naissances refusées en tout, au moins une par créature,
+bêtes comprises).
+
+**Non vérifié en jeu** : la pierre de capture refusée (aucune créature capturée sur la machine de
+capture).
+
 ### 2026-11-28 — le Botaniste, finitions : outils en 3D, aperçu du codex, machines à la pioche
 
 **Demande** : la deuxième des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).
