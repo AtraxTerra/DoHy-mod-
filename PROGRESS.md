@@ -202,6 +202,40 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-11-28 — la Fonderie ancestrale
+
+**Demande** : la dernière des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).
+
+- **Le jar PalaFoundry 1.5.0** donne la forge (modèle, texture), l'écran (fond, boutons, bannière),
+  la cinématique d'ouverture, la musique et les sons, le minutage du rituel et les règles du
+  service, mais aucune recette : les douze recettes sont dessinées pour DoHy (`data/foundry.json`),
+  trois par voie, chacune ouverte par une maîtrise d'Yggdrasil (paliers 2, 4 et 5). Rien de ce qui
+  existait n'est verrouillé : la Fonderie ajoute des versions enchantées au-delà des limites.
+- **La forge** fait cinq blocs de large, trois de profondeur, deux de haut : vingt-deux blocs
+  porteurs tiennent sa forme et partent avec elle ; elle refuse de se poser sans la place.
+- **Au spawn** (version 13) : une cour de pierre noire sur le parvis ouest, la forge face à
+  l'allée, hauts fourneaux allumés, chaudrons de lave, enclumes, deux panneaux.
+- **L'écran** remplit la fenêtre comme dans le jar (trois pixels par unité en 1920 × 1080) ; les
+  refus arrivent en notification, un titre court et son détail. L'objet est donné tout de suite,
+  l'annonce part à la fin du rituel pour tout le serveur. L'arbre des maîtrises dit ce que chaque
+  nœud ouvre à la Fonderie. Description : `PALAMOD.md` § 55, chiffres : `BALANCE.md` § 6
+  duoquadragesies, écrans : `INTERFACES.md`.
+
+**Vérifié** : compilation CI, contrôles locaux ; captures au spawn (la cour, la forge de face, de
+côté, de dessus, de dos, de nuit), de l'écran (cinématique, carrousel, maîtrise acquise et
+manquante, survol d'un ingrédient, quantités qui manquent, glissement d'une recette à l'autre :
+un seul nom à la fois), du rituel (vol des ingrédients, charge, implosion, éclat, or, révélation
+et son infobulle, retour au carrousel), des refus en notification, de l'arbre des maîtrises (le
+nœud nomme sa recette). Côté serveur : 12 recettes chargées ; la forge du spawn tournée vers
+l'est avec ses 22 blocs ; forger prend les ingrédients et donne l'objet avec ses enchantements,
+son nom, ses lignes et sa marque ; une pioche déjà forgée n'est pas reprise comme ingrédient ;
+une seconde forge est refusée pendant le rituel, comme les ressources et la maîtrise
+manquantes ; l'annonce arrive dans le chat ; casser un bloc porteur retire la forge entière ; la
+place manque contre la forge du spawn, pas sur le pont.
+
+**Non vérifié en jeu** : les sons et la musique (pas de carte son sur la machine de capture) ; à
+plusieurs joueurs (la forge occupée par un autre) ; le survol de l'annonce dans le chat.
+
 ### 2026-11-28 — Yggdrasil : l'Atelier des maîtrises et le Grand cristal
 
 **Demande** : la troisième des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).

@@ -64,7 +64,8 @@
       "ingredients": [
         {
           "item": "palamod:paladium_hammer",
-          "count": 1
+          "count": 1,
+          "name": "Marteau paladium"
         },
         {
           "item": "palamod:green_paladium_ingot",
@@ -77,6 +78,7 @@
         {
           "item": "minecraft:netherite_scrap",
           "count": 2,
+          "name": "Fragments netherite",
           "text_color": "#FFD27A",
           "outline_color": "#FF8A2A"
         },
@@ -168,7 +170,8 @@
         },
         {
           "item": "minecraft:glow_berries",
-          "count": 32
+          "count": 32,
+          "name": "Baie lumineuse"
         }
       ]
     },
@@ -198,7 +201,8 @@
         },
         {
           "item": "minecraft:glow_berries",
-          "count": 64
+          "count": 64,
+          "name": "Baie lumineuse"
         },
         {
           "item": "palamod:endium_nugget",
@@ -282,7 +286,8 @@
         },
         {
           "item": "minecraft:phantom_membrane",
-          "count": 4
+          "count": 4,
+          "name": "Membrane phantom"
         },
         {
           "item": "minecraft:feather",
@@ -328,7 +333,8 @@
         },
         {
           "item": "minecraft:phantom_membrane",
-          "count": 8
+          "count": 8,
+          "name": "Membrane phantom"
         },
         {
           "item": "palamod:trixium",
@@ -429,7 +435,8 @@
         },
         {
           "item": "palamod:amethyst_ingot",
-          "count": 24
+          "count": 24,
+          "name": "Lingot amethyste"
         },
         {
           "item": "minecraft:sugar",

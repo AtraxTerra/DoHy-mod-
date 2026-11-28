@@ -978,11 +978,11 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
                     ? 0xFFFFFFFF : RED, local));
             String label = ingredient.name().isEmpty() ? ingredient.stack().getHoverName().getString()
                     : ingredient.name();
-            // Sur deux lignes au plus : « LINGOT DE / TITANE » se lit mieux que « LINGOT D... ».
+            // Sur trois lignes au plus : « LINGOT DE / TITANE » se lit mieux que « LINGOT D... ».
             float labelWidth = ORE_STEP - 1.0f;
             List<String> lines = g.wrap(Ui.PIXEL, label.toUpperCase(Locale.FRENCH), 3.6f, labelWidth);
-            if (lines.size() > 2) {
-                lines = List.of(lines.get(0), String.join(" ", lines.subList(1, lines.size())));
+            if (lines.size() > 3) {
+                lines = List.of(lines.get(0), lines.get(1), String.join(" ", lines.subList(2, lines.size())));
             }
             for (int line = 0; line < lines.size(); line++) {
                 g.centered(Ui.PIXEL, g.fit(Ui.PIXEL, lines.get(line), 3.6f, labelWidth), cx,

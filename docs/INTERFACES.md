@@ -612,12 +612,13 @@ hôtel des ventes qui marche en solo.
 ## La Fonderie ancestrale (PalaFoundry, 2026-11-28)
 
 - **L'écran de la forge** (`FoundryScreen`, vue `dohy:foundry`) : `UIFoundryForge` du jar, sa
-  maquette de 1920 × 1080 divisée par trois (640 × 360). Le fond quadrillé du jar au milieu ;
+  maquette de 1920 × 1080 divisée par trois (640 × 360), qui remplit la fenêtre sans la marge des
+  autres écrans (trois pixels par unité en 1920 × 1080). Le fond quadrillé du jar au milieu ;
   « FONDERIE » et « ANCESTRALE » (étirée à la même largeur) en haut à gauche ; en haut à droite le
   cadre PREREQUIS (la maîtrise, un cadenas rouge ou une coche verte, sa voie et son niveau dessous
   quand elle manque) et les six ingrédients en losanges (l'objet, « x12 » en rouge s'il en manque,
-  le nom, l'infobulle au survol). Au-dessus du carrousel, le nom de la recette, contouré de la
-  couleur de sa voie, qui glisse d'une recette à l'autre. Le carrousel : les recettes en losanges
+  le nom sur trois lignes au plus, l'infobulle au survol). Au-dessus du carrousel, le nom de la
+  recette, contouré de la couleur de sa voie : l'ancien s'en va, puis le nouveau arrive. Le carrousel : les recettes en losanges
   sur un arc, la choisie au milieu et grande, un cadenas sur celles qui sont fermées ; flèches,
   molette, gauche et droite (Q et D), tirer, cliquer une voisine. En bas, les deux flèches et
   FORGER (l'image du jar ; cadenassé, grisé ou prêt ; Entrée et Espace).
@@ -630,7 +631,7 @@ hôtel des ventes qui marche en solo.
 - **La cinématique** : la vidéo du jar en plein écran (149 images), entière à la première
   ouverture de la partie, sa fin seulement ensuite ; « Clic pour passer ». Les sons du jar ; la
   musique en boucle tant que l'écran est ouvert, plus basse pendant le rituel. Les refus sont des
-  notifications par-dessus l'écran. Description : `PALAMOD.md` § 55.
+  notifications par-dessus l'écran, un titre court et son détail. Description : `PALAMOD.md` § 55.
 
 ## Vérification
 
