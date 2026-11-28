@@ -1,5 +1,6 @@
 package fr.atraxterra.dohy.client.botanist;
 
+import fr.atraxterra.dohy.client.ui.Anim;
 import fr.atraxterra.dohy.client.ui.ContainerStyle;
 import fr.atraxterra.dohy.client.ui.Paint;
 import fr.atraxterra.dohy.client.ui.Ui;
@@ -24,7 +25,8 @@ import java.util.Locale;
  * Le codex des mutations ({@code UIBotanistCodex} de JobsReborn), au style du kit : les quinze
  * plantes rangees par categorie (ici leur rarete), chacune dans le losange du kit du botaniste —
  * sa graine si elle est decouverte, sa silhouette et « ??? A DECOUVRIR » sinon — et, a droite, la
- * fiche de la plante choisie : famille, variete, role, ses quatre variantes (les etats de la
+ * fiche de la plante choisie : la plante en 3D dans son pot, a la variante choisie, qui tourne
+ * ({@link PlantPreviewRenderer}), famille, variete, role, ses quatre variantes (les etats de la
  * plante, avec leurs durees en bulle), le niveau requis, et les plantes dont la floraison peut la
  * donner (« Peut aussi apparaitre a la floraison de »).
  *
@@ -50,6 +52,10 @@ public final class CodexScreen extends UiScreen {
     private static final int CHIP_Y = 214;
     private static final int CHIP_W = 40;
     private static final int CHIP_H = 16;
+    /** L'apercu 3D de la plante : sa place dans la fiche, et sa rotation (degres par seconde). */
+    private static final float PREVIEW_W = 84.0f;
+    private static final float PREVIEW_H = 80.0f;
+    private static final double PREVIEW_SPIN = 30.0d;
     private static final Identifier DIAMOND = Identifier.fromNamespaceAndPath("palamod",
             "textures/botanist/need/badge.png");
     private static final Identifier DIAMOND_OUTLINE = Identifier.fromNamespaceAndPath("palamod",
@@ -203,8 +209,11 @@ public final class CodexScreen extends UiScreen {
         g.raw().blit(RenderPipelines.GUI_TEXTURED, DIAMOND_OUTLINE, Math.round(cx - 34), SHEET_Y + 12, 0.0f, 0.0f, 68,
                 68, 48, 48, 48, 48, known ? accent : 0xFF3A3C42);
         ItemStack seed = seedOf(mutation);
-        g.item(seed, cx - 16, SHEET_Y + 30, 32, false);
-        if (!known) {
+        if (known) {
+            // La plante en 3D dans son pot, a la variante choisie, qui tourne doucement (finitions).
+            preview(g, mutation, cx);
+        } else {
+            g.item(seed, cx - 16, SHEET_Y + 30, 32, false);
             p.rect(cx - 16, SHEET_Y + 30, 32, 32, 0xE6101114);
             g.centered(Ui.PIXEL, "?", cx, SHEET_Y + 40, 10.0f, 0xFF6A6C74);
         }
@@ -277,6 +286,27 @@ public final class CodexScreen extends UiScreen {
                         Component.literal(stageLine(mutation, index + 1)).withColor(0xAAAAAA)));
             }
         }
+    }
+
+    /**
+     * L'apercu 3D ({@link PlantPreviewState}) au-dessus du losange : 84 x 80 unites de la maquette,
+     * converties en pixels de l'interface (l'image se pose sans le repere de l'ecran).
+     */
+    private void preview(UiGraphics g, Mutation mutation, float cx) {
+        float top = SHEET_Y + 4 + lift();
+        int x0 = Math.round(originX + (cx - PREVIEW_W / 2.0f) * scale);
+        int y0 = Math.round(originY + top * scale);
+        int x1 = Math.round(originX + (cx + PREVIEW_W / 2.0f) * scale);
+        int y1 = Math.round(originY + (top + PREVIEW_H) * scale);
+        if (x1 <= x0 || y1 <= y0) {
+            return;
+        }
+        // Le pot et la plus grande plante font 37 pixels (2,3 blocs) : un peu de marge autour.
+        float pixelsPerBlock = (y1 - y0) / 2.7f;
+        float seconds = (float) (Anim.now() % 3600.0d);
+        float yaw = (float) ((Anim.now() * PREVIEW_SPIN) % 360.0d);
+        g.raw().submitPictureInPictureRenderState(new PlantPreviewState(mutation, variant, seconds, yaw, x0, y0, x1,
+                y1, pixelsPerBlock, g.raw().peekScissorStack()));
     }
 
     private static void row(UiGraphics g, String key, String value, float x, float y) {

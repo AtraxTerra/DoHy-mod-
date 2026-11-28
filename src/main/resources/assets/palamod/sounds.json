@@ -347,5 +347,29 @@
     "sounds": [
       "palamod:loyalty/gashapon/open_gold"
     ]
+  },
+  "botanist.watering_can.pour": {
+    "sounds": [
+      "palamod:botanist/watering_can/pour1",
+      "palamod:botanist/watering_can/pour2",
+      "palamod:botanist/watering_can/pour3"
+    ]
+  },
+  "botanist.guitar.note": {
+    "sounds": [
+      "palamod:botanist/guitar/note1",
+      "palamod:botanist/guitar/note2",
+      "palamod:botanist/guitar/note3",
+      "palamod:botanist/guitar/note4",
+      "palamod:botanist/guitar/note5",
+      "palamod:botanist/guitar/note6",
+      "palamod:botanist/guitar/note7",
+      "palamod:botanist/guitar/note8",
+      "palamod:botanist/guitar/note9",
+      "palamod:botanist/guitar/note10",
+      "palamod:botanist/guitar/note11",
+      "palamod:botanist/guitar/note12",
+      "palamod:botanist/guitar/note13"
+    ]
   }
 }

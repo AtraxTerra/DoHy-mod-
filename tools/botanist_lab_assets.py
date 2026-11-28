@@ -36,7 +36,11 @@ Ce que --import reprend :
     --check) ;
   - lot 2c : la centrifugeuse, la reserve de graines et le centre de controle
     (modeles, textures, animations, icones d'objet), et les sons de la
-    centrifugeuse et du centre de controle.
+    centrifugeuse et du centre de controle ;
+  - finitions : l'arrosoir, la guitare et le filet en 3D (modeles, animations,
+    textures ; la bande de l'arrosoir decoupee en cinq images ; leurs reglages
+    d'affichage de Blockbench, d'ou sortent leurs modeles de base), et les sons
+    de l'arrosoir qui verse et des notes de la guitare.
 
 Ecrit aussi le JSON (blockstates, modeles des blocs reduits a leurs particules :
 le pot, sa plante et le scanner sont dessines par leurs rendus), les objets, les
@@ -92,6 +96,10 @@ TOOLS = {
     "guitar": ("Guitare", "Guitar"),
     "net": ("Filet", "Net"),
 }
+# Les outils en 3D dans la main (finitions) : la taille de la texture de leur modele. Celle de
+# l'arrosoir est une bande de cinq images (l'eau qui coule, une image par tick) : decoupee ici.
+TOOL_TEXTURES = {"watering_can": (48, 240), "guitar": (48, 48), "net": (64, 64)}
+WATERING_FRAMES = 5
 # Les objets plats du lot 2b : (nom fr, nom en).
 LOOSE = {
     "unknown_mutation": ("Mutation inconnue", "Unknown Mutation"),
@@ -113,6 +121,8 @@ SOUNDS = {
     "centrifuge": ["idle", "direct_mutation", "boosted_seed", "finished", "finished_mutated", "finished_boosted",
                    "finished_boosted_mutated"],
     "control_center": ["alert", "construction"],
+    "watering_can": ["pour1", "pour2", "pour3"],
+    "guitar": ["note%d" % n for n in range(1, 14)],
 }
 # Les evenements sonores (sounds.json) : nom -> fichiers sous palamod:botanist/.
 SOUND_EVENTS = {
@@ -138,6 +148,8 @@ SOUND_EVENTS = {
     "botanist.centrifuge.finished_boosted_mutated": ["centrifuge/finished_boosted_mutated"],
     "botanist.control_center.alert": ["control_center/alert"],
     "botanist.control_center.construction": ["control_center/construction"],
+    "botanist.watering_can.pour": ["watering_can/pour1", "watering_can/pour2", "watering_can/pour3"],
+    "botanist.guitar.note": ["guitar/note%d" % n for n in range(1, 14)],
 }
 NEED_SIZE = 32
 # Le losange du kit d'interface du botaniste (kit/diamond.svg) : le fond de l'icone de besoin.
@@ -151,6 +163,7 @@ JAR_ENTITIES = "assets/jobs/models/botanist/entities/"
 JAR_NEEDS = "assets/jobs/textures/needs/botanist/"
 JAR_KIT = "assets/jobs/textures/ui/botanist/kit/"
 JAR_SOUNDS = "assets/jobs/sounds/botanist/"
+JAR_TOOLS = "assets/jobs/models/botanist/items/"
 
 
 def _short(machine):
@@ -193,7 +206,18 @@ def copies():
     for folder, names in SOUNDS.items():
         for name in names:
             pairs.append((JAR_SOUNDS + "%s/%s.ogg" % (folder, name), "sounds/botanist/%s/%s.ogg" % (folder, name), "ogg"))
+    # Finitions : les outils en 3D (geometrie, et le reglage d'affichage de Blockbench, lu par outputs()).
+    for tool, size in TOOL_TEXTURES.items():
+        pairs.append((JAR_TOOLS + tool + "/model.json", "botanist/tool/%s/model.json" % tool, None))
+        pairs.append((JAR_TOOLS + tool + "/display.json", "botanist/tool/%s/display.json" % tool, None))
+        if tool != "watering_can":
+            pairs.append((JAR_TOOLS + tool + "/texture.png", "textures/botanist/tool/%s.png" % tool, size))
     return pairs
+
+
+def tool_frames():
+    """Les images de la texture de l'arrosoir, decoupees de sa bande."""
+    return ["textures/botanist/tool/watering_can_%d.png" % index for index in range(WATERING_FRAMES)]
 
 
 def animations():
@@ -206,6 +230,8 @@ def animations():
     pairs.append((JAR_ENTITIES + "nibbler/animation.json", "botanist/nibbler/animation.json"))
     for machine, _fr, _en, folder, _icon, _side in MACHINES:
         pairs.append((JAR_MODELS + folder + "/animation.json", "botanist/%s/animation.json" % _short(machine)))
+    for tool in TOOL_TEXTURES:
+        pairs.append((JAR_TOOLS + tool + "/animation.json", "botanist/tool/%s/animation.json" % tool))
     return pairs
 
 
@@ -219,7 +245,7 @@ def need_icons():
 
 def imported_paths():
     return [target for _source, target, _size in copies()] + [target for _source, target in animations()] \
-        + [target for _source, target, _size in need_icons()]
+        + [target for _source, target, _size in need_icons()] + tool_frames()
 
 
 def png_size(data):
@@ -270,6 +296,19 @@ def import_from(jar):
                 handle.write(read(source))
             converted = rpg_entities.convert_animations(raw)
             write_bytes(target, (json.dumps(converted, separators=(",", ":")) + "\n").encode("utf-8"))
+        # L'arrosoir : sa bande de cinq images, une texture par image (le moteur des modeles ne lit pas
+        # les .mcmeta) ; WateringCan les fait defiler pendant qu'il verse.
+        from PIL import Image
+        import io
+        strip = Image.open(io.BytesIO(read(JAR_TOOLS + "watering_can/texture.png"))).convert("RGBA")
+        if strip.size != TOOL_TEXTURES["watering_can"]:
+            raise SystemExit("texture de l'arrosoir : %s au lieu de %s" % (strip.size, TOOL_TEXTURES["watering_can"]))
+        side = strip.size[0]
+        for index, target in enumerate(tool_frames()):
+            frame = strip.crop((0, index * side, side, (index + 1) * side))
+            buffer = io.BytesIO()
+            frame.save(buffer, format="PNG", optimize=True)
+            write_bytes(target, buffer.getvalue())
         for source, target, side in need_icons():
             svg = os.path.join(scratch, "need.svg")
             png = os.path.join(scratch, "need.png")
@@ -306,6 +345,25 @@ def outputs():
         item(mutation + "_seed")
     for tool in TOOLS:
         item(tool, "minecraft:item/handheld")
+    # Finitions : l'arrosoir, la guitare et le filet en 3D dans la main, au sol et dans un cadre (leur
+    # modele de JobsReborn, BotanistToolRenderer) ; l'icone plate reste dans les inventaires. Le modele
+    # de base ne porte que les reglages d'affichage de Blockbench (display.json du jar) et les particules.
+    for tool in TOOL_TEXTURES:
+        display_path = os.path.join(ASSETS, "botanist", "tool", tool, "display.json")
+        if not os.path.exists(display_path):
+            continue
+        with open(display_path, encoding="utf-8") as handle:
+            display = json.load(handle)["display"]
+        put(ASSETS, "models/item/%s_3d.json" % tool, {
+            "textures": {"particle": "%s:item/%s" % (NS, tool)},
+            "gui_light": "front",
+            "display": {context: display[context] for context in sorted(display) if context != "gui"}})
+        put(ASSETS, "items/%s.json" % tool, {"model": {
+            "type": "minecraft:select",
+            "property": "minecraft:display_context",
+            "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, tool)}}],
+            "fallback": {"type": "minecraft:special", "base": "%s:item/%s_3d" % (NS, tool),
+                         "model": {"type": "%s:botanist_tool" % NS, "tool": tool}}}})
     for name in LOOSE:
         item(name)
     # Le scanner : deux blocs de haut, sans modele propre (dessine par GeneScannerRenderer) ; l'objet
@@ -502,6 +560,15 @@ def check_sounds():
     return problems
 
 
+def check_pickaxe():
+    """Les machines se cassent a la pioche (requiresCorrectToolForDrops) : sans le tag, elles ne tombent pas."""
+    path = os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    with open(path, encoding="utf-8") as handle:
+        values = json.load(handle)["values"]
+    machines = [SCANNER[0]] + [machine[0] for machine in MACHINES]
+    return ["%s:%s manque a mineable/pickaxe" % (NS, name) for name in machines if "%s:%s" % (NS, name) not in values]
+
+
 def main():
     check = "--check" in sys.argv
     jar = sys.argv[sys.argv.index("--import") + 1] if "--import" in sys.argv else None
@@ -531,6 +598,7 @@ def main():
             json.dump(lang, handle, indent=2, ensure_ascii=False)
             handle.write("\n")
     stale.extend(check_sounds())
+    stale.extend(check_pickaxe())
     if jar and not check:
         import_from(jar)
     for relative in imported_paths():

@@ -137,6 +137,8 @@ public class Nibbler extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
         NetItem.setNibblers(held, NetItem.nibblers(held) + 1);
+        // Le filet se referme sur lui (l'animation grab de son modele 3D).
+        ToolAction.play(held, ToolAction.GRAB, level);
         level.playSound(null, getX(), getY(), getZ(), PalaBotanist.NET_GRAB.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         level.playSound(null, getX(), getY(), getZ(), PalaBotanist.NET_NIBBLERS.get(), SoundSource.PLAYERS, 1.0f,
                 0.9f + getRandom().nextFloat() * 0.2f);
