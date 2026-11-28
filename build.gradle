@@ -122,6 +122,10 @@ tasks.named('processResources', ProcessResources).configure {
     from(rootProject.file('data/loyalty.json')) {
         into "data/${mod_id}"
     }
+    // Yggdrasil : l'arbre des maitrises, ses gemmes et le Grand cristal.
+    from(rootProject.file('data/yggdrasil.json')) {
+        into "data/${mod_id}"
+    }
     from(rootProject.file('data/crates.json')) {
         into "data/${mod_id}"
     }

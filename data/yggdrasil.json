@@ -1,0 +1,719 @@
+{
+  "_comment": "Yggdrasil, l'Atelier des maitrises (docs/PALAMOD.md, section 54). Les gemmes d'arcanium s'achetent des maitrises dans l'arbre : un coeur, et une voie par metier. Chaque noeud a son prix en gemmes, ses parents (il suffit d'en avoir debloque un), ses prerequis de niveau de metier et ses valeurs, des bonus qui s'additionnent : job_xp.<metier> (XP du metier), contract.money (argent des contrats), daily.money (recompense du jour du spawn), botanist.growth (vitesse de pousse au pot), botanist.mutation (points de chance de mutation). x et y : la place du noeud sur l'ecran, en unites de la maquette, le coeur en 0, 0. Le palier dit la forme : 1 a 3 un losange, 4 un carre, 5 une etoile.",
+  "_valeurs": "Calibrage (docs/BALANCE.md, section 6 unquadragesies) : 70 gemmes par voie, 280 pour tout l'arbre. Les gemmes : une tous les cinq niveaux de metier (80 au niveau 100 des quatre metiers, 20 de plus par renaissance), une tous les dix paliers de donjon conquis (40 au plus), deux par gardien vaincu (les dix premieres victoires de chaque metier, 80 au plus), et la pluie d'arcanium du Cristal.",
+  "core": {
+    "name": "Coeur des maitrises",
+    "icon": "minecraft:amethyst_cluster"
+  },
+  "gems": {
+    "levels_per_gem": 5,
+    "paliers_per_gem": 10,
+    "boss_gems": 2,
+    "boss_victories": 10
+  },
+  "reset": {
+    "limit": 0,
+    "free": 1,
+    "price": 25000,
+    "growth": 2.0,
+    "max_price": 1600000
+  },
+  "branches": [
+    {
+      "id": "mineur",
+      "name": "La voie du mineur",
+      "color": "#EF3926",
+      "icon": "minecraft:iron_pickaxe",
+      "nodes": [
+        {
+          "id": "mineur_1",
+          "name": "Pioche affutee",
+          "description": "+3 % d'XP de Mineur.",
+          "icon": "minecraft:stone_pickaxe",
+          "tier": 1,
+          "x": 0,
+          "y": -62,
+          "price": 4,
+          "parents": [],
+          "requirements": [
+            {
+              "job": "miner",
+              "level": 10
+            }
+          ],
+          "values": {
+            "job_xp.miner": 0.03
+          }
+        },
+        {
+          "id": "mineur_2a",
+          "name": "Filon clair",
+          "description": "+3 % d'XP de Mineur.",
+          "icon": "minecraft:iron_ore",
+          "tier": 2,
+          "x": -40,
+          "y": -120,
+          "price": 6,
+          "parents": [
+            "mineur_1"
+          ],
+          "requirements": [
+            {
+              "job": "miner",
+              "level": 20
+            }
+          ],
+          "values": {
+            "job_xp.miner": 0.03
+          }
+        },
+        {
+          "id": "mineur_2b",
+          "name": "Contrats de la mine",
+          "description": "+3 % d'argent des contrats.",
+          "icon": "minecraft:writable_book",
+          "tier": 2,
+          "x": 40,
+          "y": -120,
+          "price": 6,
+          "parents": [
+            "mineur_1"
+          ],
+          "requirements": [
+            {
+              "job": "miner",
+              "level": 20
+            }
+          ],
+          "values": {
+            "contract.money": 0.03
+          }
+        },
+        {
+          "id": "mineur_3a",
+          "name": "Veine profonde",
+          "description": "+4 % d'XP de Mineur.",
+          "icon": "minecraft:deepslate_diamond_ore",
+          "tier": 3,
+          "x": -48,
+          "y": -178,
+          "price": 9,
+          "parents": [
+            "mineur_2a"
+          ],
+          "requirements": [
+            {
+              "job": "miner",
+              "level": 35
+            }
+          ],
+          "values": {
+            "job_xp.miner": 0.04
+          }
+        },
+        {
+          "id": "mineur_3b",
+          "name": "Pause du mineur",
+          "description": "+5 % sur la recompense du jour du spawn.",
+          "icon": "minecraft:sunflower",
+          "tier": 3,
+          "x": 48,
+          "y": -178,
+          "price": 9,
+          "parents": [
+            "mineur_2b"
+          ],
+          "requirements": [
+            {
+              "job": "miner",
+              "level": 35
+            }
+          ],
+          "values": {
+            "daily.money": 0.05
+          }
+        },
+        {
+          "id": "mineur_4",
+          "name": "Coeur de pierre",
+          "description": "+5 % d'XP de Mineur.",
+          "icon": "minecraft:amethyst_cluster",
+          "tier": 4,
+          "x": 0,
+          "y": -236,
+          "price": 14,
+          "parents": [
+            "mineur_3a",
+            "mineur_3b"
+          ],
+          "requirements": [
+            {
+              "job": "miner",
+              "level": 50
+            }
+          ],
+          "values": {
+            "job_xp.miner": 0.05
+          }
+        },
+        {
+          "id": "mineur_5",
+          "name": "Maitre mineur",
+          "description": "+8 % d'XP de Mineur, +4 % d'argent des contrats.",
+          "icon": "minecraft:netherite_pickaxe",
+          "tier": 5,
+          "x": 0,
+          "y": -300,
+          "price": 22,
+          "parents": [
+            "mineur_4"
+          ],
+          "requirements": [
+            {
+              "job": "miner",
+              "level": 70
+            }
+          ],
+          "values": {
+            "job_xp.miner": 0.08,
+            "contract.money": 0.04
+          }
+        }
+      ]
+    },
+    {
+      "id": "fermier",
+      "name": "La voie du fermier",
+      "color": "#FAC400",
+      "icon": "minecraft:wheat",
+      "nodes": [
+        {
+          "id": "fermier_1",
+          "name": "Main verte",
+          "description": "+3 % d'XP de Fermier.",
+          "icon": "minecraft:wheat_seeds",
+          "tier": 1,
+          "x": 62,
+          "y": 0,
+          "price": 4,
+          "parents": [],
+          "requirements": [
+            {
+              "job": "farmer",
+              "level": 10
+            }
+          ],
+          "values": {
+            "job_xp.farmer": 0.03
+          }
+        },
+        {
+          "id": "fermier_2a",
+          "name": "Racines vives",
+          "description": "+5 % de vitesse de pousse au pot du botaniste.",
+          "icon": "palamod:ironwheat_seed",
+          "tier": 2,
+          "x": 120,
+          "y": -40,
+          "price": 6,
+          "parents": [
+            "fermier_1"
+          ],
+          "requirements": [
+            {
+              "job": "farmer",
+              "level": 20
+            }
+          ],
+          "values": {
+            "botanist.growth": 0.05
+          }
+        },
+        {
+          "id": "fermier_2b",
+          "name": "Seve abondante",
+          "description": "+3 % d'XP de Fermier.",
+          "icon": "minecraft:bone_meal",
+          "tier": 2,
+          "x": 120,
+          "y": 40,
+          "price": 6,
+          "parents": [
+            "fermier_1"
+          ],
+          "requirements": [
+            {
+              "job": "farmer",
+              "level": 20
+            }
+          ],
+          "values": {
+            "job_xp.farmer": 0.03
+          }
+        },
+        {
+          "id": "fermier_3a",
+          "name": "Graines curieuses",
+          "description": "+2 points de chance de mutation.",
+          "icon": "palamod:unknown_mutation",
+          "tier": 3,
+          "x": 178,
+          "y": -48,
+          "price": 9,
+          "parents": [
+            "fermier_2a"
+          ],
+          "requirements": [
+            {
+              "job": "farmer",
+              "level": 35
+            }
+          ],
+          "values": {
+            "botanist.mutation": 0.02
+          }
+        },
+        {
+          "id": "fermier_3b",
+          "name": "Recoltes pleines",
+          "description": "+4 % d'XP de Fermier.",
+          "icon": "minecraft:hay_block",
+          "tier": 3,
+          "x": 178,
+          "y": 48,
+          "price": 9,
+          "parents": [
+            "fermier_2b"
+          ],
+          "requirements": [
+            {
+              "job": "farmer",
+              "level": 35
+            }
+          ],
+          "values": {
+            "job_xp.farmer": 0.04
+          }
+        },
+        {
+          "id": "fermier_4",
+          "name": "Jardin d'Yggdrasil",
+          "description": "+8 % de vitesse de pousse au pot du botaniste.",
+          "icon": "palamod:arcanium_seed",
+          "tier": 4,
+          "x": 236,
+          "y": 0,
+          "price": 14,
+          "parents": [
+            "fermier_3a",
+            "fermier_3b"
+          ],
+          "requirements": [
+            {
+              "job": "farmer",
+              "level": 50
+            }
+          ],
+          "values": {
+            "botanist.growth": 0.08
+          }
+        },
+        {
+          "id": "fermier_5",
+          "name": "Maitre fermier",
+          "description": "+8 % d'XP de Fermier, +3 points de chance de mutation.",
+          "icon": "minecraft:golden_hoe",
+          "tier": 5,
+          "x": 300,
+          "y": 0,
+          "price": 22,
+          "parents": [
+            "fermier_4"
+          ],
+          "requirements": [
+            {
+              "job": "farmer",
+              "level": 70
+            }
+          ],
+          "values": {
+            "job_xp.farmer": 0.08,
+            "botanist.mutation": 0.03
+          }
+        }
+      ]
+    },
+    {
+      "id": "chasseur",
+      "name": "La voie du chasseur",
+      "color": "#2F5BEA",
+      "icon": "minecraft:bow",
+      "nodes": [
+        {
+          "id": "chasseur_1",
+          "name": "Oeil vif",
+          "description": "+3 % d'XP de Chasseur.",
+          "icon": "minecraft:spider_eye",
+          "tier": 1,
+          "x": 0,
+          "y": 62,
+          "price": 4,
+          "parents": [],
+          "requirements": [
+            {
+              "job": "hunter",
+              "level": 10
+            }
+          ],
+          "values": {
+            "job_xp.hunter": 0.03
+          }
+        },
+        {
+          "id": "chasseur_2a",
+          "name": "Pas feutre",
+          "description": "+3 % d'XP de Chasseur.",
+          "icon": "minecraft:leather_boots",
+          "tier": 2,
+          "x": 40,
+          "y": 120,
+          "price": 6,
+          "parents": [
+            "chasseur_1"
+          ],
+          "requirements": [
+            {
+              "job": "hunter",
+              "level": 20
+            }
+          ],
+          "values": {
+            "job_xp.hunter": 0.03
+          }
+        },
+        {
+          "id": "chasseur_2b",
+          "name": "Primes de chasse",
+          "description": "+3 % d'argent des contrats.",
+          "icon": "minecraft:writable_book",
+          "tier": 2,
+          "x": -40,
+          "y": 120,
+          "price": 6,
+          "parents": [
+            "chasseur_1"
+          ],
+          "requirements": [
+            {
+              "job": "hunter",
+              "level": 20
+            }
+          ],
+          "values": {
+            "contract.money": 0.03
+          }
+        },
+        {
+          "id": "chasseur_3a",
+          "name": "Traque",
+          "description": "+4 % d'XP de Chasseur.",
+          "icon": "minecraft:crossbow",
+          "tier": 3,
+          "x": 48,
+          "y": 178,
+          "price": 9,
+          "parents": [
+            "chasseur_2a"
+          ],
+          "requirements": [
+            {
+              "job": "hunter",
+              "level": 35
+            }
+          ],
+          "values": {
+            "job_xp.hunter": 0.04
+          }
+        },
+        {
+          "id": "chasseur_3b",
+          "name": "Repos du chasseur",
+          "description": "+5 % sur la recompense du jour du spawn.",
+          "icon": "minecraft:sunflower",
+          "tier": 3,
+          "x": -48,
+          "y": 178,
+          "price": 9,
+          "parents": [
+            "chasseur_2b"
+          ],
+          "requirements": [
+            {
+              "job": "hunter",
+              "level": 35
+            }
+          ],
+          "values": {
+            "daily.money": 0.05
+          }
+        },
+        {
+          "id": "chasseur_4",
+          "name": "Coeur sauvage",
+          "description": "+5 % d'XP de Chasseur.",
+          "icon": "minecraft:rabbit_foot",
+          "tier": 4,
+          "x": 0,
+          "y": 236,
+          "price": 14,
+          "parents": [
+            "chasseur_3a",
+            "chasseur_3b"
+          ],
+          "requirements": [
+            {
+              "job": "hunter",
+              "level": 50
+            }
+          ],
+          "values": {
+            "job_xp.hunter": 0.05
+          }
+        },
+        {
+          "id": "chasseur_5",
+          "name": "Maitre chasseur",
+          "description": "+8 % d'XP de Chasseur, +4 % d'argent des contrats.",
+          "icon": "minecraft:netherite_sword",
+          "tier": 5,
+          "x": 0,
+          "y": 300,
+          "price": 22,
+          "parents": [
+            "chasseur_4"
+          ],
+          "requirements": [
+            {
+              "job": "hunter",
+              "level": 70
+            }
+          ],
+          "values": {
+            "job_xp.hunter": 0.08,
+            "contract.money": 0.04
+          }
+        }
+      ]
+    },
+    {
+      "id": "alchimiste",
+      "name": "La voie de l'alchimiste",
+      "color": "#EC4FB5",
+      "icon": "minecraft:brewing_stand",
+      "nodes": [
+        {
+          "id": "alchimiste_1",
+          "name": "Fioles propres",
+          "description": "+3 % d'XP de Alchimiste.",
+          "icon": "minecraft:glass_bottle",
+          "tier": 1,
+          "x": -62,
+          "y": 0,
+          "price": 4,
+          "parents": [],
+          "requirements": [
+            {
+              "job": "alchemist",
+              "level": 10
+            }
+          ],
+          "values": {
+            "job_xp.alchemist": 0.03
+          }
+        },
+        {
+          "id": "alchimiste_2a",
+          "name": "Distillation",
+          "description": "+3 % d'XP de Alchimiste.",
+          "icon": "minecraft:blaze_powder",
+          "tier": 2,
+          "x": -120,
+          "y": 40,
+          "price": 6,
+          "parents": [
+            "alchimiste_1"
+          ],
+          "requirements": [
+            {
+              "job": "alchemist",
+              "level": 20
+            }
+          ],
+          "values": {
+            "job_xp.alchemist": 0.03
+          }
+        },
+        {
+          "id": "alchimiste_2b",
+          "name": "Commandes de l'alambic",
+          "description": "+3 % d'argent des contrats.",
+          "icon": "minecraft:writable_book",
+          "tier": 2,
+          "x": -120,
+          "y": -40,
+          "price": 6,
+          "parents": [
+            "alchimiste_1"
+          ],
+          "requirements": [
+            {
+              "job": "alchemist",
+              "level": 20
+            }
+          ],
+          "values": {
+            "contract.money": 0.03
+          }
+        },
+        {
+          "id": "alchimiste_3a",
+          "name": "Quintessence",
+          "description": "+4 % d'XP de Alchimiste.",
+          "icon": "minecraft:dragon_breath",
+          "tier": 3,
+          "x": -178,
+          "y": 48,
+          "price": 9,
+          "parents": [
+            "alchimiste_2a"
+          ],
+          "requirements": [
+            {
+              "job": "alchemist",
+              "level": 35
+            }
+          ],
+          "values": {
+            "job_xp.alchemist": 0.04
+          }
+        },
+        {
+          "id": "alchimiste_3b",
+          "name": "Repos de l'alchimiste",
+          "description": "+5 % sur la recompense du jour du spawn.",
+          "icon": "minecraft:sunflower",
+          "tier": 3,
+          "x": -178,
+          "y": -48,
+          "price": 9,
+          "parents": [
+            "alchimiste_2b"
+          ],
+          "requirements": [
+            {
+              "job": "alchemist",
+              "level": 35
+            }
+          ],
+          "values": {
+            "daily.money": 0.05
+          }
+        },
+        {
+          "id": "alchimiste_4",
+          "name": "Coeur d'arcanium",
+          "description": "+5 % d'XP de Alchimiste.",
+          "icon": "minecraft:amethyst_shard",
+          "tier": 4,
+          "x": -236,
+          "y": 0,
+          "price": 14,
+          "parents": [
+            "alchimiste_3a",
+            "alchimiste_3b"
+          ],
+          "requirements": [
+            {
+              "job": "alchemist",
+              "level": 50
+            }
+          ],
+          "values": {
+            "job_xp.alchemist": 0.05
+          }
+        },
+        {
+          "id": "alchimiste_5",
+          "name": "Maitre alchimiste",
+          "description": "+8 % d'XP de Alchimiste, +4 % d'argent des contrats.",
+          "icon": "minecraft:brewing_stand",
+          "tier": 5,
+          "x": -300,
+          "y": 0,
+          "price": 22,
+          "parents": [
+            "alchimiste_4"
+          ],
+          "requirements": [
+            {
+              "job": "alchemist",
+              "level": 70
+            }
+          ],
+          "values": {
+            "job_xp.alchemist": 0.08,
+            "contract.money": 0.04
+          }
+        }
+      ]
+    }
+  ],
+  "crystal": {
+    "_comment": "Le Grand cristal d'arcanium, au spawn. Chaque gemme depensee pour la premiere fois le charge (spill), et chaque joueur connecte aussi, d'un point toutes les trickle_minutes minutes. Plein (target + per_player par joueur connecte), il entre en surcharge pendant countdown secondes (annonces aux secondes de broadcasts), puis s'eveille : un evenement tire au poids, pour duration minutes. Il se repose ensuite cooldown minutes. Il ne s'eveille qu'entre from et to heures (heure de Paris), max_per_day fois par jour au plus.",
+    "target": 40,
+    "per_player": 10,
+    "spill": 1.0,
+    "trickle_minutes": 3,
+    "from": 12,
+    "to": 24,
+    "countdown": 120,
+    "broadcasts": [
+      60,
+      30,
+      10,
+      5
+    ],
+    "cooldown": 30,
+    "max_per_day": 3,
+    "events": [
+      {
+        "id": "floraison",
+        "name": "Floraison d'Yggdrasil",
+        "color": "#86D84A",
+        "weight": 35,
+        "duration": 20,
+        "description": "Les plantes du botaniste poussent deux fois plus vite, +3 points de chance de mutation.",
+        "growth": 2.0,
+        "mutation": 0.03
+      },
+      {
+        "id": "souffle",
+        "name": "Souffle des metiers",
+        "color": "#8FB8FF",
+        "weight": 40,
+        "duration": 20,
+        "description": "XP de metier x1,5 pour tout le serveur.",
+        "job_xp": 1.5
+      },
+      {
+        "id": "pluie",
+        "name": "Pluie d'arcanium",
+        "color": "#C38BFF",
+        "weight": 25,
+        "duration": 20,
+        "description": "5 gemmes d'arcanium pour chaque joueur connecte pendant l'eveil.",
+        "gems": 5
+      }
+    ]
+  }
+}

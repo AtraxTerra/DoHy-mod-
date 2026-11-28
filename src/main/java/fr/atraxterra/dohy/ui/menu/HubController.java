@@ -135,6 +135,7 @@ public final class HubController extends MenuController {
         long contractMinutes = ContractApi.minutesUntilDailyReset();
         agenda.add(Card.of(new ItemStack(Items.WRITABLE_BOOK), "Nouveaux contrats", List.of())
                 .badge(hour(now.plusMinutes(contractMinutes))).accent(0xFF2F5BEA));
+        agenda.add(crystalCard(player));
         TrixiumContest.catchUp(player);
         TrixiumData trixium = TrixiumContest.data(player);
         long daysLeft = daysLeftInMonth();
@@ -245,6 +246,38 @@ public final class HubController extends MenuController {
         java.time.ZonedDateTime now = fr.atraxterra.dohy.pass.PassSeason.now();
         java.time.ZonedDateTime end = now.withDayOfMonth(1).toLocalDate().plusMonths(1).atStartOfDay(now.getZone());
         return Math.max(0L, java.time.Duration.between(now, end).toDays());
+    }
+
+    /**
+     * Le Grand cristal d'arcanium (Yggdrasil) : sa charge, sa surcharge ou l'evenement eveille. Un clic
+     * ouvre l'arbre des maitrises (lecture seule : on debloque a l'Atelier).
+     */
+    private static Card crystalCard(ServerPlayer player) {
+        net.minecraft.server.MinecraftServer server = player.level().getServer();
+        fr.atraxterra.dohy.palamod.yggdrasil.Crystal.Data data = fr.atraxterra.dohy.palamod.yggdrasil.Crystal.data(server);
+        long left = Math.max(0L, data.until() - System.currentTimeMillis());
+        ItemStack icon = new ItemStack(fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.CRYSTAL_ITEM.get());
+        Card card = switch (data.phase()) {
+            case fr.atraxterra.dohy.palamod.yggdrasil.Crystal.ACTIVE -> {
+                fr.atraxterra.dohy.palamod.yggdrasil.MasteryConfig.Event event =
+                        fr.atraxterra.dohy.palamod.yggdrasil.MasteryConfig.crystal().event(data.event());
+                yield Card.of(icon, event == null ? "Eveil du cristal" : event.name(),
+                                List.of("Fin dans " + until(Math.max(1L, left / 60_000L))))
+                        .badge("EVEIL").accent(event == null ? 0xFFC38BFF : event.color())
+                        .state(MenuView.DONE);
+            }
+            case fr.atraxterra.dohy.palamod.yggdrasil.Crystal.OVERCHARGE -> Card.of(icon, "Surcharge du cristal",
+                    List.of("Eveil dans " + Math.max(1L, left / 1000L) + " s")).badge("IMMINENT").accent(0xFFC38BFF);
+            case fr.atraxterra.dohy.palamod.yggdrasil.Crystal.COOLDOWN -> Card.of(icon, "Grand cristal",
+                    List.of("Au repos, encore " + until(Math.max(1L, left / 60_000L)))).accent(0xFF8A7FA8);
+            default -> {
+                int target = fr.atraxterra.dohy.palamod.yggdrasil.Crystal.target(server);
+                int percent = (int) Math.min(100L, Math.round(data.charge() * 100.0d / Math.max(1, target)));
+                yield Card.of(icon, "Grand cristal", List.of("Eveil a " + percent + " %"))
+                        .badge(percent + " %").accent(0xFFC38BFF);
+            }
+        };
+        return card.action("masteries");
     }
 
     /** Le clicker : ses ClicCoins et sa production, s'il a deja servi. */
@@ -419,6 +452,7 @@ public final class HubController extends MenuController {
             case "grades" -> fr.atraxterra.dohy.grade.GradesController.INSTANCE.open(player);
             case "kits" -> fr.atraxterra.dohy.kits.PlayerKitsMenu.INSTANCE.open(player);
             case "loyalty" -> fr.atraxterra.dohy.palamod.loyalty.DailyRewards.open(player);
+            case "masteries" -> fr.atraxterra.dohy.palamod.yggdrasil.Mastery.openReadOnly(player);
             case "pet" -> fr.atraxterra.dohy.palamod.pet.PetMenu.open(player);
             case "rpg" -> {
                 UiNet.forget(player);

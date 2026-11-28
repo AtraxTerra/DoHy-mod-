@@ -43,7 +43,7 @@ import java.util.List;
 final class SpawnBuilder {
 
     /** A augmenter des que le dessin change : un spawn d'une autre version est reconstruit. */
-    static final int VERSION = 11;
+    static final int VERSION = 12;
 
     /** Le niveau du sol du parvis : on marche a {@code FLOOR + 1}. */
     static final int FLOOR = 200;
@@ -52,6 +52,9 @@ final class SpawnBuilder {
     /** Le centre de l'autel des offrandes, sur le parvis, a gauche de l'allee en arrivant. */
     static final int ALTAR_X = -22;
     static final int ALTAR_Z = 22;
+    /** Le pied du Grand cristal d'arcanium (Yggdrasil), en face de l'autel, de l'autre cote de l'allee. */
+    static final int CRYSTAL_X = 22;
+    static final int CRYSTAL_Z = 22;
     /** En dessous, un joueur est tombe : il est remis sur la plateforme. */
     static final int VOID_Y = 140;
     /**
@@ -469,6 +472,7 @@ final class SpawnBuilder {
         builder.bridge();
         builder.blackMarket();
         builder.altar();
+        builder.crystal();
         builder.pad();
         builder.tiers();
         builder.core();
@@ -634,7 +638,8 @@ final class SpawnBuilder {
             int x = (int) Math.round(Math.cos(angle) * 42.0d);
             int z = -6 + (int) Math.round(Math.sin(angle) * 34.0d);
             if (reach(0, x, z) > TIERS[0][2] + 10.5d && Math.abs(x) > 7
-                    && Math.hypot(x - ALTAR_X, z - ALTAR_Z) > 8.0d) {
+                    && Math.hypot(x - ALTAR_X, z - ALTAR_Z) > 8.0d
+                    && Math.hypot(x - CRYSTAL_X, z - CRYSTAL_Z) > 12.0d) {
                 lampPost(x, FLOOR + 1, z, 3);
             }
         }
@@ -643,7 +648,8 @@ final class SpawnBuilder {
             for (int z = -34; z <= 34; z++) {
                 if (plaza(x, z) > 0.84d || reach(0, x, z) < TIERS[0][2] + 10.5d || Math.abs(x) < 7
                         || (x < -36 && z > -26 && z < -6) || Math.hypot(x - 35, z + 15) < 16.5d
-                        || Math.hypot(x - ALTAR_X, z - ALTAR_Z) < 9.5d) {
+                        || Math.hypot(x - ALTAR_X, z - ALTAR_Z) < 9.5d
+                        || Math.hypot(x - CRYSTAL_X, z - CRYSTAL_Z) < 13.0d) {
                     continue;
                 }
                 int roll = hash(x, 13, z) % 1000;
@@ -802,6 +808,52 @@ final class SpawnBuilder {
         labels.add(new Label(new BlockPos(ALTAR_X, FLOOR + 7, ALTAR_Z), "AUTEL DES OFFRANDES", 0xFF8A3D, 1.4f));
         labels.add(new Label(new BlockPos(ALTAR_X, FLOOR + 6, ALTAR_Z), "Une offrande, une heure, un gardien",
                 0xFAC400, 0.7f));
+    }
+
+    /**
+     * Le Grand cristal d'arcanium (Yggdrasil), en face de l'autel des offrandes : le colosse sur un
+     * parvis dalle de dix blocs de rayon, ses chaines ancrees a neuf blocs du pied (son rendu). Un
+     * muret de pierre noire l'entoure, des lanternes dessus : on ne passe pas sous le cristal. Deux
+     * Ateliers des maitrises, de part et d'autre, tournes vers l'allee.
+     */
+    private void crystal() {
+        BlockState amethyst = block("amethyst_block");
+        BlockState ring = block("polished_blackstone_wall");
+        BlockState standing = with(block("lantern"), "hanging", "false");
+        for (int dx = -11; dx <= 11; dx++) {
+            for (int dz = -11; dz <= 11; dz++) {
+                double distance = Math.sqrt(dx * dx + dz * dz);
+                if (distance > 10.5d) {
+                    continue;
+                }
+                int x = CRYSTAL_X + dx;
+                int z = CRYSTAL_Z + dz;
+                carve(x, FLOOR + 1, z, x, FLOOR + 4, z);
+                put(x, FLOOR, z, distance > 9.6d ? rib : distance <= 3.5d ? amethyst
+                        : Math.floorMod(dx + dz, 2) == 0 ? paving : edge);
+                if (distance > 3.0d && distance <= 4.0d) {
+                    put(x, FLOOR + 1, z, ring);
+                    if (Math.abs(dx) == Math.abs(dz) || dx == 0 || dz == 0) {
+                        put(x, FLOOR + 2, z, standing);
+                    }
+                }
+            }
+        }
+        put(CRYSTAL_X, FLOOR + 1, CRYSTAL_Z, fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.CRYSTAL.get()
+                .defaultBlockState().setValue(fr.atraxterra.dohy.palamod.yggdrasil.YggdrasilCrystalBlock.FACING,
+                        Direction.WEST));
+        for (int side = -1; side <= 1; side += 2) {
+            int x = CRYSTAL_X - 6;
+            int z = CRYSTAL_Z + 5 * side;
+            put(x, FLOOR + 1, z, fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.SEAT.get().defaultBlockState()
+                    .setValue(fr.atraxterra.dohy.palamod.yggdrasil.YggdrasilSeatBlock.FACING, Direction.WEST));
+            labels.add(new Label(new BlockPos(x, FLOOR + 4, z), "ATELIER DES MAITRISES", 0xB98BFF, 0.9f));
+            labels.add(new Label(new BlockPos(x, FLOOR + 3, z), "Tes gemmes, tes maitrises", 0xFAC400, 0.6f));
+        }
+        labels.add(new Label(new BlockPos(CRYSTAL_X, FLOOR + 13, CRYSTAL_Z), "GRAND CRISTAL D'ARCANIUM", 0xB98BFF,
+                1.6f));
+        labels.add(new Label(new BlockPos(CRYSTAL_X, FLOOR + 12, CRYSTAL_Z),
+                "Chaque gemme depensee le charge ; plein, il s'eveille", 0xFAC400, 0.8f));
     }
 
     private void pad() {

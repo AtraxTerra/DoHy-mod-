@@ -206,6 +206,10 @@ MODEL_TEXTURES = {
     # L'icone du Gashapon : rendue en 32 x 32 depuis le modele 3D de PalaLoyalty
     # (tools/palaloyalty_assets.py), illisible en 16 x 16.
     "item/gashapon.png": (32, 32),
+    # Le Grand cristal et l'Atelier des maitrises : icones rendues en 32 x 32 depuis les modeles 3D
+    # d'Yggdrasil (tools/yggdrasil_assets.py), illisibles en 16 x 16.
+    "item/yggdrasil_crystal.png": (32, 32),
+    "item/yggdrasil_seat.png": (32, 32),
     # Les tetes de wither, le laser de ciblage et le receptacle : icones rendues en 32 x 32
     # depuis leurs modeles 3D de PalaWither (tools/palawither_assets.py).
     "item/passive_wither_head.png": (32, 32),

@@ -44,6 +44,10 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.palamod.loyalty.LoyaltyView.ID,
                 view -> new fr.atraxterra.dohy.client.loyalty.DailyRewardScreen(
                         (fr.atraxterra.dohy.palamod.loyalty.LoyaltyView) view));
+        // Yggdrasil : l'Atelier des maitrises.
+        SCREENS.put(fr.atraxterra.dohy.palamod.yggdrasil.MasteryView.ID,
+                view -> new fr.atraxterra.dohy.client.yggdrasil.MasteryScreen(
+                        (fr.atraxterra.dohy.palamod.yggdrasil.MasteryView) view));
         // Les familiers : le menu, la roue des actives et l'apprivoisement.
         SCREENS.put(fr.atraxterra.dohy.palamod.pet.PetView.ID,
                 view -> new fr.atraxterra.dohy.client.pet.PetScreen((fr.atraxterra.dohy.palamod.pet.PetView) view));

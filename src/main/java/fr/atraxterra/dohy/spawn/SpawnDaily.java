@@ -79,7 +79,9 @@ public final class SpawnDaily extends MenuController {
     public static long amount(ServerPlayer player, int index) {
         SpawnConfig.Daily daily = SpawnConfig.config().daily();
         long base = daily.amounts().get(Math.floorMod(index, daily.amounts().size()));
-        return Math.round(base * (1.0d + ContractApi.globalLevel(player) * daily.levelBonus()));
+        // Les maitrises de l'Atelier (Yggdrasil) s'ajoutent au bonus du niveau global.
+        return Math.round(base * (1.0d + ContractApi.globalLevel(player) * daily.levelBonus()
+                + fr.atraxterra.dohy.palamod.yggdrasil.Mastery.dailyMoney(player)));
     }
 
     /** Prend la recompense du jour ; faux si elle l'est deja ou si le joueur n'est pas au spawn. */
