@@ -978,8 +978,16 @@ public class FoundryScreen extends UiScreen implements ViewScreen<FoundryView> {
                     ? 0xFFFFFFFF : RED, local));
             String label = ingredient.name().isEmpty() ? ingredient.stack().getHoverName().getString()
                     : ingredient.name();
-            String shown = g.fit(Ui.PIXEL, label.toUpperCase(Locale.FRENCH), 3.6f, ORE_STEP - 1.0f);
-            g.centered(Ui.PIXEL, shown, cx, cy + 11.5f, 3.6f, Paint.alpha(ingredient.textColor(), local));
+            // Sur deux lignes au plus : « LINGOT DE / TITANE » se lit mieux que « LINGOT D... ».
+            float labelWidth = ORE_STEP - 1.0f;
+            List<String> lines = g.wrap(Ui.PIXEL, label.toUpperCase(Locale.FRENCH), 3.6f, labelWidth);
+            if (lines.size() > 2) {
+                lines = List.of(lines.get(0), String.join(" ", lines.subList(1, lines.size())));
+            }
+            for (int line = 0; line < lines.size(); line++) {
+                g.centered(Ui.PIXEL, g.fit(Ui.PIXEL, lines.get(line), 3.6f, labelWidth), cx,
+                        cy + 11.5f + line * 4.8f, 3.6f, Paint.alpha(ingredient.textColor(), local));
+            }
             if (Math.abs(mouseX - cx) + Math.abs(mouseY - cy) <= size / 2.0f && alpha > 0.5f) {
                 g.tooltip(ingredient.stack());
             }
