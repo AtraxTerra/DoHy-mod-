@@ -388,7 +388,7 @@ public class PetScreen extends UiScreen implements ViewScreen<PetView> {
     }
 
     private static float pillWidth(UiGraphics g, String text) {
-        return Math.max(8.0f, g.width(Ui.PIXEL, text, 3.3f) + 5.4f);
+        return Shell.pillWidth(g, text);
     }
 
     /** Une case chiffree de la fiche, comme celles d'un metier. */

@@ -585,7 +585,8 @@ public final class AtlasScreen extends Screen {
             g.text(Ui.BOLD, g.fit(Ui.BOLD, country, 5.33f, INFO - 18.0f - (holder == null ? 0.0f : 52.0f)),
                     x + 9.0f, line, 5.33f, Ui.Theme.TEXT2);
             if (holder != null) {
-                Shell.pill(g, p, g.fit(Ui.PIXEL, holder.toUpperCase(Locale.ROOT), 3.3f, 44.0f), x + INFO - 9.0f,
+                Shell.pill(g, p, g.fit(Ui.CAPTION, holder.toUpperCase(Locale.ROOT), Ui.CAPTION_SIZE, 44.0f),
+                        x + INFO - 9.0f,
                         line - 1.3f, holderColor, false);
             }
             line += 10.0f;

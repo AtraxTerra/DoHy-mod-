@@ -145,7 +145,7 @@ public final class Shell {
         float y = 28.0f;
         for (Nav.Group group : Nav.GROUPS) {
             if (!group.label().isEmpty()) {
-                g.text(Ui.PIXEL, group.label(), 10.0f, y + 4.0f, 3.6f, Ui.Theme.DIM);
+                g.text(Ui.CAPTION, group.label(), 10.0f, y + 4.0f, Ui.CAPTION_SIZE, Ui.Theme.HINT);
                 y += GROUP_HEIGHT;
             }
             for (Nav.Item item : group.items()) {
@@ -200,10 +200,10 @@ public final class Shell {
         String name = minecraft.player == null ? "Joueur" : minecraft.player.getName().getString();
         g.text(Ui.BOLD, g.fit(Ui.BOLD, name, 5.0f, 42.0f), x + 18.7f, y + 4.6f, 5.0f, Ui.Theme.TEXT);
         if (Nav.level() >= 0) {
-            g.text(Ui.PIXEL, "NIVEAU GLOBAL " + Nav.level(), x + 18.7f, y + 11.6f, 3.2f, Ui.Theme.MUTED);
+            g.text(Ui.CAPTION, "NIVEAU GLOBAL " + Nav.level(), x + 18.7f, y + 11.5f, 3.7f, Ui.Theme.MUTED);
         }
-        g.right(Ui.PIXEL, "ECHAP", x + width - 4.0f, y + 5.4f, 3.2f, Ui.Theme.DIM);
-        g.right(Ui.PIXEL, "FERMER", x + width - 4.0f, y + 10.6f, 3.2f, Ui.Theme.DIM);
+        g.right(Ui.CAPTION, "ECHAP", x + width - 4.0f, y + 5.3f, 3.7f, Ui.Theme.HINT);
+        g.right(Ui.CAPTION, "FERMER", x + width - 4.0f, y + 10.5f, 3.7f, Ui.Theme.HINT);
     }
 
     /** Le fil d'Ariane : Accueil, le groupe, l'entree. */
@@ -279,11 +279,11 @@ public final class Shell {
             for (int index = stats.size() - 1; index >= 0; index--) {
                 MenuView.Stat stat = stats.get(index);
                 float valueWidth = g.width(Ui.WIDE, stat.value(), 7.0f);
-                float labelWidth = g.width(Ui.PIXEL, stat.label(), 3.3f);
+                float labelWidth = g.width(Ui.CAPTION, stat.label(), Ui.CAPTION_SIZE);
                 float chipWidth = Math.max(valueWidth, labelWidth) + 13.4f;
                 float chipX = chipRight - chipWidth;
                 p.framed(chipX, TOP - 2.0f, chipWidth, 21.3f, 4.7f, Ui.Theme.CARD, 0xFF2E3035, 1);
-                g.text(Ui.PIXEL, stat.label(), chipX + 6.7f, TOP + 3.6f, 3.3f, Ui.Theme.MUTED);
+                g.text(Ui.CAPTION, stat.label(), chipX + 6.7f, TOP + 3.5f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
                 g.text(Ui.WIDE, stat.value(), chipX + 6.7f, TOP + 9.4f, 7.0f,
                         stat.color() == 0xFFFFFFFF ? Ui.Theme.TEXT : stat.color());
                 chipRight = chipX - 4.0f;
@@ -322,7 +322,7 @@ public final class Shell {
             for (MenuView.Tab tab : tabs) {
                 float labelWidth = g.width(Ui.BOLD, tab.label(), size);
                 float countWidth = !counts || tab.count().isEmpty() ? 0.0f
-                        : g.width(Ui.PIXEL, tab.count(), 3.6f) + 3.3f;
+                        : g.width(Ui.CAPTION, tab.count(), Ui.CAPTION_SIZE) + 3.3f;
                 float tabWidth = labelWidth + countWidth + pad;
                 boxes.add(new float[] {cursor, tabWidth});
                 cursor += tabWidth + 2.7f;
@@ -362,7 +362,7 @@ public final class Shell {
                     color);
             if (showCounts && !tab.count().isEmpty()) {
                 float labelWidth = g.width(Ui.BOLD, tab.label(), labelSize);
-                g.text(Ui.PIXEL, tab.count(), tabX + labelPad + labelWidth + 3.3f, tabY + 6.0f, 3.6f,
+                g.text(Ui.CAPTION, tab.count(), tabX + labelPad + labelWidth + 3.3f, tabY + 5.7f, Ui.CAPTION_SIZE,
                         tab.active() ? 0xCCFFFFFF : Ui.Theme.MUTED);
             }
             if (!tab.active()) {
@@ -388,8 +388,8 @@ public final class Shell {
         g.text(Ui.WIDE, title, cursor, y + 1.7f, 6.3f, Ui.Theme.TEXT);
         cursor += g.width(Ui.WIDE, title, 6.3f) + 4.0f;
         if (!count.isEmpty()) {
-            g.text(Ui.PIXEL, count, cursor, y + 3.0f, 3.7f, Ui.Theme.MUTED);
-            cursor += g.width(Ui.PIXEL, count, 3.7f) + 4.0f;
+            g.text(Ui.CAPTION, count, cursor, y + 3.0f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
+            cursor += g.width(Ui.CAPTION, count, Ui.CAPTION_SIZE) + 4.0f;
         }
         if (x + width - cursor > 4) {
             p.gradientH(cursor, y + 4.2f, x + width - cursor, 0.34f, 0xFF34363C, 0x0034363C);
@@ -397,20 +397,28 @@ public final class Shell {
     }
 
     /**
-     * Une pastille : fond de couleur, texte en police pixel, halo. {@code right} est
-     * son bord droit.
+     * Une pastille : fond de couleur, texte en legende, halo. {@code right} est son bord
+     * droit. Une pastille neutre ({@link Ui.Theme#NEUTRAL}) n'a ni halo ni texte blanc :
+     * c'est une etiquette, elle ne reclame rien.
      */
     public static float pill(UiGraphics g, Paint p, String text, float right, float y, int color, boolean glow) {
-        float textWidth = g.width(Ui.PIXEL, text, 3.3f);
-        float width = Math.max(8.0f, textWidth + 5.4f);
+        float textWidth = g.width(Ui.CAPTION, text, Ui.CAPTION_SIZE);
+        float width = pillWidth(g, text);
         float x = right - width;
-        if (glow) {
+        boolean neutral = color == Ui.Theme.NEUTRAL;
+        if (glow && !neutral) {
             p.glow(x + width / 2, y + 4.0f, width / 2 + 5.0f, Paint.alpha(color, 0.45f));
         }
         p.round(x, y, width, 8.0f, 4.0f, color);
         boolean dark = color == Ui.Theme.YELLOW;
-        g.text(Ui.PIXEL, text, x + (width - textWidth) / 2.0f, y + 2.6f, 3.3f, dark ? 0xFF2A1E00 : Ui.Theme.TEXT);
+        g.text(Ui.CAPTION, text, x + (width - textWidth) / 2.0f, y + 1.9f, Ui.CAPTION_SIZE,
+                dark ? 0xFF2A1E00 : neutral ? Ui.Theme.TEXT2 : Ui.Theme.TEXT);
         return width;
+    }
+
+    /** La largeur d'une pastille, pour placer ce qui l'entoure. */
+    public static float pillWidth(UiGraphics g, String text) {
+        return Math.max(8.0f, g.width(Ui.CAPTION, text, Ui.CAPTION_SIZE) + 5.4f);
     }
 
     // -- Clics --------------------------------------------------------------------------

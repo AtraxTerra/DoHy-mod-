@@ -157,8 +157,8 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
         float left = content.contentLeft();
         float y = shell.contentTop();
         float cursor = left;
-        g.text(Ui.PIXEL, "ALLER A", cursor, y + 3.9f, 3.3f, Ui.Theme.MUTED);
-        cursor += g.width(Ui.PIXEL, "ALLER A", 3.3f) + 4.7f;
+        g.text(Ui.CAPTION, "ALLER A", cursor, y + 3.8f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
+        cursor += g.width(Ui.CAPTION, "ALLER A", Ui.CAPTION_SIZE) + 4.7f;
         String reading = content.reading();
         for (Content.Spot spot : content.spots()) {
             String label = spot.label();
@@ -169,7 +169,7 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 label = label.substring(0, bar);
             }
             float labelWidth = g.width(Ui.BOLD, label, 4.7f);
-            float countWidth = count.isEmpty() ? 0.0f : g.width(Ui.PIXEL, count, 3.3f) + 3.3f;
+            float countWidth = count.isEmpty() ? 0.0f : g.width(Ui.CAPTION, count, Ui.CAPTION_SIZE) + 3.3f;
             float width = labelWidth + countWidth + 9.4f;
             if (cursor + width > shell.mainRight()) {
                 break;
@@ -183,7 +183,8 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
             p.framed(cursor, y, width, ANCHOR_HEIGHT, 3.3f, fill, edge, 1);
             g.text(Ui.BOLD, label, cursor + 4.7f, y + 3.4f, 4.7f, on ? Ui.Theme.TEXT : Ui.Theme.TEXT2);
             if (!count.isEmpty()) {
-                g.text(Ui.PIXEL, count, cursor + 4.7f + labelWidth + 3.3f, y + 4.1f, 3.3f, Ui.Theme.MUTED);
+                g.text(Ui.CAPTION, count, cursor + 4.7f + labelWidth + 3.3f, y + 3.9f, Ui.CAPTION_SIZE,
+                        Ui.Theme.MUTED);
             }
             anchorHits.add(new AnchorHit(cursor, y, width, spot.y()));
             cursor += width + 3.3f;
@@ -227,7 +228,7 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 Ui.Theme.RED_DD, 1.0f);
         cursor += titleSize + 4.0f;
         if (!hero.badge().isEmpty()) {
-            float badgeWidth = Math.max(8.0f, g.width(Ui.PIXEL, hero.badge(), 3.3f) + 5.4f);
+            float badgeWidth = Shell.pillWidth(g, hero.badge());
             Shell.pill(g, p, hero.badge(), center + badgeWidth / 2.0f, cursor, accent, true);
             cursor += 13.0f;
         }
@@ -246,9 +247,9 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 int bar = hero.legend().indexOf('|');
                 String leftText = bar < 0 ? hero.legend() : hero.legend().substring(0, bar);
                 String rightText = bar < 0 ? "" : hero.legend().substring(bar + 1);
-                g.text(Ui.PIXEL, leftText, barX, cursor, 3.3f, Ui.Theme.MUTED);
+                g.text(Ui.CAPTION, leftText, barX, cursor, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
                 if (!rightText.isEmpty()) {
-                    g.right(Ui.PIXEL, rightText, barX + barWidth, cursor, 3.3f, Ui.Theme.MUTED);
+                    g.right(Ui.CAPTION, rightText, barX + barWidth, cursor, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
                 }
                 cursor += 6.0f;
             }
@@ -260,8 +261,8 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
             float boxX = x + 8.0f + (index % 2) * (boxWidth + 4.0f);
             float boxY = cursor + (index / 2) * 22.0f;
             p.framed(boxX, boxY, boxWidth, 19.3f, 3.3f, 0xFF16171A, 0xFF2A2C31, 1);
-            g.text(Ui.PIXEL, g.fit(Ui.PIXEL, stat.label(), 3.3f, boxWidth - 8.0f), boxX + 4.7f, boxY + 3.6f, 3.3f,
-                    Ui.Theme.MUTED);
+            g.text(Ui.CAPTION, g.fit(Ui.CAPTION, stat.label(), Ui.CAPTION_SIZE, boxWidth - 8.0f), boxX + 4.7f,
+                    boxY + 3.5f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
             int color = stat.color() == 0xFFFFFFFF ? Ui.Theme.TEXT : 0xFF000000 | stat.color();
             g.text(Ui.WIDE, g.fit(Ui.WIDE, stat.value(), 6.0f, boxWidth - 8.0f), boxX + 4.7f, boxY + 9.6f, 6.0f, color);
         }
@@ -271,7 +272,7 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 break;
             }
             if (line.startsWith("#")) {
-                g.text(Ui.PIXEL, line.substring(1), x + 8.0f, cursor + 1.0f, 3.3f, Ui.Theme.MUTED);
+                g.text(Ui.CAPTION, line.substring(1), x + 8.0f, cursor + 1.0f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
                 cursor += 7.0f;
                 continue;
             }
@@ -354,11 +355,44 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
         return out;
     }
 
+    /**
+     * Les etiquettes qui ne reclament rien : un niveau, une duree, un multiplicateur, un
+     * palier, une part (0/3), un pourcentage, « nouveau ». En rouge, une page qui en porte
+     * trente (l'encyclopedie et ses « nouveau ») criait partout ; le rouge reste aux
+     * nombres a traiter et aux alertes.
+     */
+    private static final java.util.regex.Pattern LABEL_BADGE = java.util.regex.Pattern.compile(
+            "x\\d.*|\\d+ ?/ ?\\d+|[-+]?\\d+([.,]\\d+)? ?%|\\d+ ?(J|H|MIN|S)|(NIV|RANG|PALIER|JEU|TOI).*"
+                    + "|NOUVEAU|EXCLUSIF|UNESCO|MERVEILLE|A VENIR|PROCHAIN|EN VENTE|OFFRE|ACTUEL|CHOISI|ICI|A TOI");
+
+    /**
+     * La couleur d'une pastille : verte une fois acquise, grise si la carte est eteinte,
+     * jaune quand c'est pret (et les lois : legale en vert, toleree en jaune), neutre
+     * pour une simple etiquette ; sinon {@code fallback} (rouge en grille, la couleur de
+     * la ligne en liste).
+     */
+    private static int badgeColor(MenuView.Card card, int fallback) {
+        String badge = card.badge();
+        if (card.state() == MenuView.DONE) {
+            return Ui.Theme.GREEN;
+        }
+        if (card.state() == MenuView.DISABLED) {
+            return 0xFF3A3C42;
+        }
+        if (badge.startsWith("PRET") || badge.startsWith("TOLER")) {
+            return Ui.Theme.YELLOW;
+        }
+        if (badge.startsWith("LEGAL")) {
+            return Ui.Theme.GREEN;
+        }
+        return LABEL_BADGE.matcher(badge).matches() ? Ui.Theme.NEUTRAL : fallback;
+    }
+
     /** La place du nom dans une carte de grille de cette largeur, pastille deduite. */
     private static float titleRoom(MenuView.Card card, float cardWidth) {
         Font font = Minecraft.getInstance().font;
         float badge = card.badge().isEmpty() ? (card.state() == MenuView.DONE ? 11.0f : 0.0f)
-                : Math.max(8.0f, UiGraphics.measure(font, Ui.PIXEL, card.badge(), 3.3f) + 5.4f) + 3.0f;
+                : Math.max(8.0f, UiGraphics.measure(font, Ui.CAPTION, card.badge(), Ui.CAPTION_SIZE) + 5.4f) + 3.0f;
         return cardWidth - 6.0f - 19.3f - 4.7f - 5.0f - badge;
     }
 
@@ -583,7 +617,8 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
         private boolean namesFit(List<MenuView.Card> cards, float cardWidth) {
             for (MenuView.Card card : cards) {
                 float badge = card.badge().isEmpty() ? (card.state() == MenuView.DONE ? 11.0f : 0.0f)
-                        : Math.max(8.0f, UiGraphics.measure(font, Ui.PIXEL, card.badge(), 3.3f) + 5.4f) + 3.0f;
+                        : Math.max(8.0f, UiGraphics.measure(font, Ui.CAPTION, card.badge(), Ui.CAPTION_SIZE) + 5.4f)
+                        + 3.0f;
                 float needed = 6.0f + 19.3f + 4.7f + UiGraphics.measure(font, Ui.BOLD, card.title(), 6.3f) + badge
                         + 5.0f;
                 if (needed > cardWidth) {
@@ -664,8 +699,8 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
             g.text(Ui.WIDE, header.title(), cursor, headerY + 1.7f, 6.3f, Ui.Theme.TEXT);
             cursor += g.width(Ui.WIDE, header.title(), 6.3f) + 4.0f;
             if (!header.count().isEmpty()) {
-                g.text(Ui.PIXEL, header.count(), cursor, headerY + 3.0f, 3.7f, Ui.Theme.MUTED);
-                cursor += g.width(Ui.PIXEL, header.count(), 3.7f) + 4.0f;
+                g.text(Ui.CAPTION, header.count(), cursor, headerY + 3.0f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
+                cursor += g.width(Ui.CAPTION, header.count(), Ui.CAPTION_SIZE) + 4.0f;
             }
             float lineWidth = headerX + header.width() - cursor;
             if (lineWidth > 4) {
@@ -751,11 +786,7 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 badgeWidth = 11.0f;
             }
             if (!card.badge().isEmpty()) {
-                int badgeColor = card.state() == MenuView.DONE ? Ui.Theme.GREEN
-                        : card.badge().startsWith("PRET") ? Ui.Theme.YELLOW : off ? 0xFF3A3C42
-                        // les lois (lot 24d) : legale en vert, toleree en jaune, interdite en rouge
-                        : card.badge().startsWith("LEGAL") ? Ui.Theme.GREEN
-                        : card.badge().startsWith("TOLER") ? Ui.Theme.YELLOW : Ui.Theme.RED;
+                int badgeColor = badgeColor(card, Ui.Theme.RED);
                 float pulse = card.badge().startsWith("PRET") ? Anim.pulse(1.6d) : 0.0f;
                 badgeWidth = Shell.pill(g, p, card.badge(), cardX + cardWidth - 4.7f, top + 5.3f,
                         Paint.mix(badgeColor, 0xFFFFFFFF, 0.12f * pulse), !off) + 3.0f;
@@ -797,11 +828,12 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 float sparkY = below + SPARK_GAP;
                 p.round(cardX + 4.0f, sparkY - 1.3f, cardWidth - 8.0f, SPARK_HEIGHT + 2.6f, 3.0f, 0x40000000);
                 Charts.spark(g, chart, cardX + 6.0f, sparkY, cardWidth - 12.0f, SPARK_HEIGHT, off ? 1.0f : bars);
-                float legendY = sparkY + SPARK_HEIGHT + 2.3f;
-                g.text(Ui.PIXEL, chart.size() > 1 ? Charts.span(chart.span()) : "PREMIER RELEVE", cardX + 6.0f,
-                        legendY, 3.3f, Ui.Theme.DIM);
+                float legendY = sparkY + SPARK_HEIGHT + 2.2f;
+                // Un seul releve ne dit encore rien : pas de legende plutot qu'un « premier releve »
+                // repete sur chaque carte.
                 if (chart.size() > 1) {
-                    g.right(Ui.PIXEL, Charts.change(chart), cardX + cardWidth - 6.0f, legendY, 3.3f,
+                    g.text(Ui.CAPTION, Charts.span(chart.span()), cardX + 6.0f, legendY, 3.7f, Ui.Theme.MUTED);
+                    g.right(Ui.CAPTION, Charts.change(chart), cardX + cardWidth - 6.0f, legendY, 3.7f,
                             Charts.trend(chart));
                 }
                 return;
@@ -814,9 +846,10 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                     int bar = legend.indexOf('|');
                     String leftText = bar < 0 ? legend : legend.substring(0, bar);
                     String rightText = bar < 0 ? "" : legend.substring(bar + 1);
-                    g.text(Ui.PIXEL, leftText, cardX + 6.0f, barY + 5.3f, 3.3f, Ui.Theme.MUTED);
+                    g.text(Ui.CAPTION, leftText, cardX + 6.0f, barY + 5.2f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
                     if (!rightText.isEmpty()) {
-                        g.right(Ui.PIXEL, rightText, cardX + cardWidth - 6.0f, barY + 5.3f, 3.3f, Ui.Theme.MUTED);
+                        g.right(Ui.CAPTION, rightText, cardX + cardWidth - 6.0f, barY + 5.2f, Ui.CAPTION_SIZE,
+                                Ui.Theme.MUTED);
                     }
                 }
             } else if (lines.size() >= 3) {
@@ -863,13 +896,13 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 g.right(Ui.WIDE, last, right, cardY + 6.3f, 8.0f, Ui.Theme.TEXT);
                 if (chart.size() > 1) {
                     String change = Charts.change(chart) + " · " + Charts.span(chart.span());
-                    float pillWidth = g.width(Ui.PIXEL, change, 3.3f) + 6.0f;
+                    float pillWidth = g.width(Ui.CAPTION, change, 3.7f) + 6.0f;
                     p.round(right - pillWidth, cardY + 16.0f, pillWidth, 6.3f, 2.0f, Paint.alpha(color, 0.18f));
-                    g.text(Ui.PIXEL, change, right - pillWidth + 3.0f, cardY + 17.6f, 3.3f, color);
+                    g.text(Ui.CAPTION, change, right - pillWidth + 3.0f, cardY + 17.2f, 3.7f, color);
                     String range = "HAUT " + Charts.value(chart, chart.high()) + "   BAS "
                             + Charts.value(chart, chart.low());
-                    g.right(Ui.PIXEL, range, right, cardY + 24.3f, 3.0f, Ui.Theme.DIM);
-                    valueWidth = Math.max(valueWidth, Math.max(pillWidth, g.width(Ui.PIXEL, range, 3.0f)));
+                    g.right(Ui.CAPTION, range, right, cardY + 24.2f, 3.7f, Ui.Theme.MUTED);
+                    valueWidth = Math.max(valueWidth, Math.max(pillWidth, g.width(Ui.CAPTION, range, 3.7f)));
                 }
             }
             float room = right - valueWidth - 6.0f - textX;
@@ -933,11 +966,13 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                 right -= 14.0f;
             }
             if (!card.badge().isEmpty()) {
-                if (card.badge().startsWith("NIV") || card.badge().length() > 6) {
+                // Un montant ou un niveau se lit comme une valeur, a droite ; une pastille
+                // reste pour les courtes etiquettes.
+                if (card.badge().startsWith("NIV") || card.badge().length() > 6 || card.badge().contains("$")) {
                     g.right(Ui.WIDE, card.badge(), right, rowY + rowHeight / 2.0f - 2.6f, 5.3f, Ui.Theme.TEXT2);
                     right -= g.width(Ui.WIDE, card.badge(), 5.3f) + 6.0f;
                 } else {
-                    int color = done ? Ui.Theme.GREEN : off ? 0xFF3A3C42 : accent;
+                    int color = badgeColor(card, accent);
                     right -= Shell.pill(g, p, card.badge(), right, rowY + rowHeight / 2.0f - 4.0f, color, !off) + 4.0f;
                 }
             }

@@ -90,8 +90,16 @@ public final class Ui {
         public static final int INSET = 0xFF141518;
         public static final int TEXT = 0xFFFFFFFF;
         public static final int TEXT2 = 0xFFC1C1C1;
-        public static final int MUTED = 0xFF8B8E95;
+        /**
+         * Le texte secondaire. Eclairci (il etait a 0xFF8B8E95) : sur les cartes, le
+         * contraste passe de 4,7 a 5,7 pour 1, et les lignes de detail se lisent sans forcer.
+         */
+        public static final int MUTED = 0xFF9B9EA5;
         public static final int DIM = 0xFF5D6068;
+        /** Les intertitres et rappels discrets (groupes de la barre laterale) : lisibles sur son fond. */
+        public static final int HINT = 0xFF7A7D85;
+        /** Le fond d'une pastille neutre : une simple etiquette, qui ne reclame rien. */
+        public static final int NEUTRAL = 0xFF3D4047;
         public static final int RED = 0xFFEF3926;
         public static final int RED_LIGHT = 0xFFF2492F;
         public static final int RED_D = 0xFFC92C1B;
@@ -123,6 +131,14 @@ public final class Ui {
     /** Le texte courant. */
     public static final FontDescription BODY = font("body");
     public static final FontDescription BOLD = font("bold");
+    /**
+     * Les petites legendes des menus : chiffres des puces, intertitres de la barre
+     * laterale, compteurs, pastilles, echelles des courbes. La police pixel y tombait a
+     * un pixel par texel (sept pixels de haut en 1080p) ; Montserrat reste nette a toute
+     * echelle, a la meme largeur.
+     */
+    public static final FontDescription CAPTION = BOLD;
+    public static final float CAPTION_SIZE = 4.0f;
 
     /** La taille a laquelle chaque police est definie (font/*.json). */
     public static final float FONT_BASE = 8.0f;
