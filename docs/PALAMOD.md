@@ -1569,7 +1569,15 @@ ni dans PalaMod ni dans PalaJobs.
   métal, la vitesse multipliée par (niveau de vitesse + 1). Seul le bloc visé use l'outil.
   Fusion : chaque objet lâché sort cuit, avec l'XP de métier et l'XP verte du four — celle de la
   recette, 0,7 par lingot de fer, 1 par lingot de paladium (demande du 2026-11-21). Fortune :
-  l'enchantement vanilla, posé par le grinder.
+  l'enchantement vanilla, posé par le grinder (ou la table). **Correction du 2026-11-29** : les
+  minerais de PalaMod (paladium, titane, améthyste, findium, trixium) se lâchent eux-mêmes, et la
+  Fortune vanilla ne multiplie pas un bloc qui se lâche lui-même — elle n'y faisait rien, fusion ou
+  non. Le marteau leur applique maintenant la formule des minerais du vanilla (celle du fer brut) :
+  ×1,33 en moyenne en Fortune I, ×1,75 en II, ×2,2 en III ; avec la fusion, autant de lingots.
+  Sans fusion, seulement sur un minerai naturel : un minerai posé qui en rendrait plusieurs se
+  multiplierait sans fin. Rien avec le Toucher de soie. **Écart** : PalaMod ne doublait qu'avec
+  la fusion, et moins (`1 + (F − r) / 2`, ×1,67 en Fortune III, rien en Fortune I — la formule
+  que garde la pioche des dieux).
 - **Broadswords** : 7,7 / 8,2 / 9 de dégâts, +2,8 par niveau de dommage. **Fastswords** : 6 / 5 /
   7, +1,5 par niveau ; tenue en main, Célérité IV ; la cible ne reste invulnérable que 18 ticks.
   Flamme : la cible brûle 10 secondes ; recul : un demi-bloc par niveau.
@@ -2086,7 +2094,7 @@ Chaque machine qui produit a été relevée (entrées, sorties, cadence, automat
 | Dimension du Mineur | 1 000 points par session : au plus 1 000 minerais de paladium, une pépite d'endium |
 
 **Achat → conversion → revente**, vérifié pour chaque objet achetable : un minerai acheté puis
-cassé à Fortune III rend 2,2 lingots (améthyste 400 $ → 66 $, paladium 1 100 $ → 158 $) ; 32
+cassé au marteau à fusion en Fortune III rend 2,2 lingots (améthyste 400 $ → 66 $, paladium 1 100 $ → 158 $) ; 32
 aubergines achetées (1 920 $) font 5 améthystes au crusher (150 $) ; 720 cobbles (8 640 $) font
 1,6 diamant au cobblebreaker ; 100 pierres (1 200 $) une obsidienne. Aucune boucle. Les
 croquettes de la boîte à golem coûtent presque rien, achetées ou cultivées : c'est une ferme, pas

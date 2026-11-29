@@ -203,6 +203,21 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-11-29 — la Fortune du marteau sur les minerais de PalaMod
+
+**Demande** : « Corrige le modificateur fortune sur le hammer qui ne fonctionne pas ».
+
+- **La cause** : les minerais de PalaMod (paladium, titane, améthyste, findium, trixium) se
+  lâchent eux-mêmes, et la Fortune vanilla — celle que le grinder pose sur le marteau — ne
+  multiplie pas un bloc qui se lâche lui-même. Elle n'y faisait rien, avec ou sans fusion, alors
+  que le succès « minerai dupliqué » se comptait.
+- **La correction** (`SmelteryEvents`) : sur ces minerais, le marteau applique la formule des
+  minerais du vanilla (×1,33 en moyenne en Fortune I, ×1,75 en II, ×2,2 en III), au niveau le plus
+  haut de l'enchantement et du modificateur ; avec la fusion, autant de lingots. Sans fusion,
+  seulement sur un minerai naturel (un minerai posé qui en rendrait plusieurs serait une boucle) ;
+  rien avec le Toucher de soie. Le charbon, le diamant, le fer brut gardent la Fortune de leur table.
+  Description : `PALAMOD.md` (les marteaux).
+
 ### 2026-11-29 — les contrats d'exploration sur la carte de la Terre
 
 **Demande** : « 2, 4 » (suite) : les contrats d'exploration, après les quêtes de métier.
