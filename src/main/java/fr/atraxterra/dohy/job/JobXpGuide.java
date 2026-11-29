@@ -32,6 +32,7 @@ import fr.atraxterra.dohy.ui.view.JobDetailView;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.upgrade.UpgradeApi;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -248,7 +249,7 @@ public final class JobXpGuide {
             ItemStack stack = new ItemStack(DoHyAgri.bread(bread));
             machines.add(stack, MenuView.text(stack.getHoverName()), plus(batch.xp()), "par fournee",
                     Math.max(batch.minLevel(), oven), batch.xp(),
-                    "A la machine a pain : " + batch.count() + " pain(s) par fournee");
+                    "A la machine a pain : " + Plural.of(batch.count(), "pain") + " par fournee");
         }
         AgriConfig.Gmo gmo = agri.gmo();
         int lab = Math.max(gmo.minLevel(), gate(Job.FARMER, JobGate.of(DoHyAgri.GMO_MACHINE_ITEM.get())));
@@ -303,7 +304,7 @@ public final class JobXpGuide {
             int flasks = Math.max(1, tier.required() / Sap.FLASK_UNITS);
             brewing.add(output, MenuView.text(Component.literal("Portail : ").append(output.getHoverName())),
                     plus(xp), "par objet rendu", tier.xpLevel(), xp,
-                    MenuView.text(Component.literal(flasks + " fiole(s) par objet : ").append(tier.sap().displayName())));
+                    MenuView.text(Component.literal(Plural.of(flasks, "fiole") + " par objet : ").append(tier.sap().displayName())));
         }
 
         int cauldron = gate(Job.ALCHEMIST, JobGate.of(PalaAlchemist.CAULDRON_CORE_ITEM.get()));
@@ -524,7 +525,7 @@ public final class JobXpGuide {
             names.append(members.get(index).getName());
         }
         if (members.size() > TAG_NAMES) {
-            names.append(" et " + (members.size() - TAG_NAMES) + " autre(s)");
+            names.append(" et " + Plural.of(members.size() - TAG_NAMES, "autre"));
         }
         String title = TAG_TITLES.get(key);
         reward(section, icon(members.get(0), fallback), title != null ? title : MenuView.text(names), reward, unit, 0,

@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.faction.war.NationTraits;
 import fr.atraxterra.dohy.faction.war.WarData;
 import fr.atraxterra.dohy.faction.war.WarStrategy;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 
@@ -198,7 +199,7 @@ public final class Police {
             String text = hits == 0 ? "L'operation de police " + traits.de() + " ne trouve rien : tes affaires visees "
                     + "etaient fermees" : "L'operation de police " + traits.de() + " frappe " + hits + " de tes affaires";
             sim.events.add(new Payout.Event(time, text, hits == 0 ? 0xFF22E558 : 0xFFEF3826,
-                    "Operation de police", traits.name() + " : " + hits + " affaire(s) touchee(s)"));
+                    "Operation de police", traits.name() + " : " + Plural.of(hits, "affaire touchee", "affaires touchees")));
         }
     }
 
@@ -310,7 +311,7 @@ public final class Police {
             holdings.replace(enterprise.closedUntil(Math.max(until, enterprise.closedUntil())));
         }
         holdings.justice.put(operation.as(Operation.State.AU_VERT));
-        holdings.log(System.currentTimeMillis(), "Au vert : " + targets.size() + " affaire(s) fermee(s) jusqu'apres "
+        holdings.log(System.currentTimeMillis(), "Au vert : " + Plural.of(targets.size(), "affaire fermee", "affaires fermees") + " jusqu'apres "
                 + "l'operation " + NationTraits.of(operation.nation()).de());
         return null;
     }

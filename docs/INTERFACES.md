@@ -181,6 +181,7 @@ police du jeu en secours :
 | `dohy:wide` | Minecraft (large) | libellés : MINEUR, VOTRE ARGENT, boutons |
 | `dohy:pixel` | Pixel NES | intertitres des machines |
 | `dohy:body`, `dohy:bold` | Montserrat SemiBold et Bold | texte courant |
+| `dohy:caption` | Montserrat Bold, en capitales | légendes des menus (`Ui.CAPTION`) : cases du haut, compteurs, pastilles, échelles |
 
 ### Ressources
 
@@ -677,6 +678,56 @@ hôtel des ventes qui marche en solo.
   « CARNET DE VOYAGE » (un lieu de plus, son pays et le compte ; une seule à la fois, la suivante
   la remplace), et la prime d'un palier. Une ligne dans la barre d'action pour chaque lieu au
   carnet.
+
+## La lisibilité des menus (2026-11-29)
+
+Demande : « épure et facilite la lecture des menus, que ce soit compréhensible ».
+
+- **Les légendes** (`Ui.CAPTION`, police `dohy:caption` : Montserrat Bold, en capitales, 4 unités)
+  remplacent la police pixel dans les petites étiquettes des menus : chiffres des cases du haut,
+  intertitres de la barre latérale, pied (niveau global, ÉCHAP), compteurs des sections et des
+  onglets, rangée « Aller à », légendes sous les barres, pastilles, fiche d'un métier, échelles et
+  étiquettes des courbes, commerce (catégories, prix à l'unité, quantité, total, cours), familier,
+  fondation d'une nation. La police pixel tombait à un pixel par texel jusqu'à 5,3 unités (sept
+  pixels de haut en 1080p) ; Montserrat reste nette à toute échelle, à la même largeur en 1080p.
+  La légende s'écrit en capitales comme la police pixel (« 7 j » s'affiche « 7 J ») ; la mesure
+  passe par le même chemin que le dessin (`Ui.text`). Les machines gardent la police pixel de leurs
+  intertitres.
+- **Le texte secondaire** (`Theme.MUTED`) passe de #8B8E95 à #9B9EA5 : 5,7 pour 1 de contraste
+  sur une carte au lieu de 4,7. Les intertitres de la barre latérale et les rappels discrets
+  prennent `Theme.HINT`.
+- **Les pastilles** (`MenuScreen.badgeColor`) : neutres, grises et sans halo, pour une simple
+  étiquette — multiplicateur (x2), part (0/3), durée (7 J, 24 H), pourcentage, niveau, rang (R2,
+  P1), palier, gain (+7 ELO, un montant), NOUVEAU, EXCLUSIF, UNESCO… Le rouge reste aux nombres à
+  traiter et aux alertes, le jaune
+  à PRET (et aux lois tolérées), le vert à l'acquis. En liste, un montant (avec « $ ») se lit
+  comme une valeur à droite, plus en pastille de couleur.
+- **Les montants courts** (`MoneyFormat.shortForm`, HUD et chat compris) perdent leurs zéros
+  inutiles : 9k, 1.5M, 110k ; 27.28k et 1.24M gardent leurs décimales.
+- **Les pluriels** s'accordent (`util.Plural`) : « 2 charges », « 1 pièce », plutôt que
+  « charge(s) » dans les menus : banque, boutique, musée, collections, pass, améliorations, nation
+  (vue d'ensemble, territoire, organisation, diplomatie, technologies, entreprises, guerre,
+  notation, rapport d'absence), marché noir, coffre de vente, golem, monture, donjons, mine
+  dimensionnelle, laboratoire, plans, guide de l'XP.
+- **Page par page** :
+  - Contrats : la récompense n'est écrite qu'une fois (à droite ; le montant exact en bulle) ;
+    la commande de trixium tient en « 0 / 256 · sur toi : 0 · serie 0 / 7 » (le prochain
+    changement en bulle) ; les cases du haut disent « Nouveaux contrats » et « Nouvel hebdo » ;
+    les délais perdent leur « 0 min ».
+  - Accueil : chaque métier annonce son prochain déblocage, « Au niv. 15 : Excavatrice en
+    améthyste » ; le concours Trixium compte « 1.2k trixium ce mois ».
+  - Vendre : en liste, ce que la vente rapporte se lit à droite ; « bonus compris » quand le total
+    dépasse le prix à l'unité fois la quantité (première vente, demande du jour, booster), « prix
+    bas » dans la ligne ; le coffre de vente : « Ferme-le : tout est vendu » ; l'hôtel des ventes :
+    « Prix conseillé : 35 000 $ » et ce qu'on en porte.
+  - Banque : « $ » sur chaque montant ; plus de pastille rouge « 0 » sur l'assurance (le nombre
+    de charges est dans la ligne). Même chose sur la carte de l'assurance de la boutique, où les
+    clés disent « Aucune clé » plutôt que la consigne de clic.
+  - Kits : un kit prêt porte la pastille PRET (jaune) et dit quand il revient (« Revient tous les
+    24 h », « Une seule fois ») ; la durée des autres est une étiquette neutre.
+  - Pass : « 4 récompenses en attente », « Fais les quêtes pour monter » ; Succès : plus de « Voir
+    le détail » (l'infobulle dit déjà le clic) ; Autel : « +20 000 XP », « CHOISI » sur le gardien
+    affiché ; Nation : « Globale 5 (Gouvernement) » ne se coupe plus.
 
 ## Vérification
 

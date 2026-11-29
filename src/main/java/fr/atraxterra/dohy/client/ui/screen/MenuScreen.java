@@ -357,13 +357,15 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
 
     /**
      * Les etiquettes qui ne reclament rien : un niveau, une duree, un multiplicateur, un
-     * palier, une part (0/3), un pourcentage, « nouveau ». En rouge, une page qui en porte
+     * palier, une part (0/3), un pourcentage, « nouveau », un gain. En rouge, une page qui en porte
      * trente (l'encyclopedie et ses « nouveau ») criait partout ; le rouge reste aux
      * nombres a traiter et aux alertes.
      */
     private static final java.util.regex.Pattern LABEL_BADGE = java.util.regex.Pattern.compile(
-            "X\\d.*|\\d+ ?/ ?\\d+|[-+]?\\d+([.,]\\d+)? ?%|\\d+ ?(J|H|MIN|S)|(NIV|RANG|PALIER|JEU|TOI).*"
-                    + "|NOUVEAU|EXCLUSIF|UNESCO|MERVEILLE|A VENIR|PROCHAIN|EN VENTE|OFFRE|ACTUEL|CHOISI|ICI|A TOI");
+            "X\\d.*|[RP]\\d+|\\d+ ?/ ?\\d+|[-+]?\\d+([.,]\\d+)? ?%|\\d+ ?(J|H|MIN|S)|(NIV|RANG|PALIER|JEU|TOI).*"
+                    + "|NOUVEAU|EXCLUSIF|UNESCO|MERVEILLE|A VENIR|PROCHAIN|EN VENTE|OFFRE|ACTUEL|CHOISI|ICI|A TOI"
+                    // ce qu'une carte rapporte (« +7 ELO », « 10K ELO », un montant) : une valeur, pas une alerte
+                    + "|.*ELO|.*\\$");
 
     /**
      * La couleur d'une pastille : verte une fois acquise, grise si la carte est eteinte,

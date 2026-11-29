@@ -222,7 +222,7 @@ public final class ResearchLabMenu extends MenuController {
         if (moved == 0) {
             return full ? "!Le laboratoire est plein : 18 cases au plus" : "!Tu ne portes aucune piece des paliers";
         }
-        return moved + " piece(s) deposee(s)" + (full ? " ; le laboratoire est plein, le reste est sur toi" : "");
+        return Plural.of(moved, "piece deposee", "pieces deposees") + (full ? " ; le laboratoire est plein, le reste est sur toi" : "");
     }
 
     /** Rend au joueur une pile, ou tout, de cet objet ; ce qui ne tient pas tombe a ses pieds. */
@@ -242,7 +242,7 @@ public final class ResearchLabMenu extends MenuController {
                 player.drop(stack, false);
             }
         }
-        return taken + " piece(s) reprise(s)";
+        return Plural.of(taken, "piece reprise", "pieces reprises");
     }
 
     /** Le detail du multiplicateur : vitesse de recherche, pays, capitale. */

@@ -2,6 +2,7 @@ package fr.atraxterra.dohy.museum;
 
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.ui.KitMenus;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -100,8 +101,8 @@ public final class MuseumMenu extends ChestMenu {
                         .withStyle(ChatFormatting.GRAY));
             } else {
                 int finalDonated = donated;
-                player.sendSystemMessage(Component.literal(finalDonated
-                                + " piece(s) exposee(s) — " + MuseumApi.exposed(player)
+                player.sendSystemMessage(Component.literal(
+                                Plural.of(finalDonated, "piece exposee", "pieces exposees") + ", " + MuseumApi.exposed(player)
                                 + " au total.")
                         .withStyle(ChatFormatting.AQUA));
             }

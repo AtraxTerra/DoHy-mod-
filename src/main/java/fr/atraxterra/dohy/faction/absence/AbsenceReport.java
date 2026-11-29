@@ -14,6 +14,7 @@ import fr.atraxterra.dohy.faction.market.WorldMarket;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.util.MoneyFormat;
 import fr.atraxterra.dohy.util.RealClock;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -210,7 +211,7 @@ public final class AbsenceReport {
             return 1;
         }
         int claims = base.spots().size();
-        FactionApi.tell(player, "Base allumee : " + base.kept() + " / " + claims + " chunk(s), " + base.boxes()
+        FactionApi.tell(player, "Base allumee : " + base.kept() + " / " + Plural.of(claims, "chunk") + ", " + base.boxes()
                 + " machines et coffres (/f charge off).", ChatFormatting.GREEN);
         return 1;
     }
@@ -279,7 +280,7 @@ public final class AbsenceReport {
         if (report.kept() <= 0) {
             return "ta base ne tournait pas.";
         }
-        return gained > 0 ? "ta base a produit " + MoneyFormat.exact(gained) + " objet(s)."
+        return gained > 0 ? "ta base a produit " + MoneyFormat.exact(gained) + " " + Plural.word(gained, "objet", "objets") + "."
                 : "ta base a tourne, sans rien ranger de plus.";
     }
 
@@ -359,14 +360,14 @@ public final class AbsenceReport {
                 lines.add("+" + MoneyFormat.exact(business.dirty()) + " $ d'argent sale");
             }
             if (business.raids() > 0) {
-                lines.add(business.raids() + " descente(s) de police");
+                lines.add(Plural.of(business.raids(), "descente") + " de police");
             }
             money.add(new AbsenceData.Line(id(Items.EMERALD_BLOCK), "Entreprises", lines, 0xFF22E558,
                     "enterprises"));
         }
         if (caught.restored() > 0) {
-            money.add(new AbsenceData.Line(id(Items.PAPER), "Prix de vente", List.of(caught.restored()
-                    + " objet(s) revenus", "au plein tarif"), 0xFFAAAAAA, ""));
+            money.add(new AbsenceData.Line(id(Items.PAPER), "Prix de vente", List.of(
+                    Plural.of(caught.restored(), "objet revenu", "objets revenus"), "au plein tarif"), 0xFFAAAAAA, ""));
         }
 
         // -- les nations
@@ -378,7 +379,7 @@ public final class AbsenceReport {
         goods.sort(Comparator.comparingDouble((Identifier good) ->
                 -Math.abs(WorldMarket.factor(server, good) - rates.get(good))));
         List<String> marketLines = new ArrayList<>();
-        marketLines.add(moves.size() + " gros lot(s) des nations");
+        marketLines.add(Plural.of(moves.size(), "gros lot", "gros lots") + " des nations");
         if (!moves.isEmpty()) {
             marketLines.add(clip(moves.get(0).text(), 40));
         }
@@ -467,7 +468,7 @@ public final class AbsenceReport {
         if (count == 0) {
             lines.add("Aucun event manque");
         } else {
-            lines.add(count + " manque(s) : " + String.join(", ", missed) + (count > missed.size() ? "..." : ""));
+            lines.add(Plural.of(count, "manque") + " : " + String.join(", ", missed) + (count > missed.size() ? "..." : ""));
         }
         if (nextKind != null) {
             lines.add("Prochain : " + nextKind.label() + " " + when(next, until));

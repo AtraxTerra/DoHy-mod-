@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -107,7 +108,7 @@ public final class DungeonMenus {
             }
             List<Card> info = List.of(
                     Card.of(new ItemStack(Items.PLAYER_HEAD), "Groupe", List.of(
-                                    party.size() + " / " + DungeonManager.MAX_PARTY + " joueur(s)", "A 6 blocs de vous"))
+                                    party.size() + " / " + Plural.of(DungeonManager.MAX_PARTY, "joueur"), "A 6 blocs de vous"))
                             .accent(color(dungeon.color())).tooltip(members),
                     Card.of(new ItemStack(Items.BOOK), "Regles", List.of("Mort ou sortie : palier echoue",
                                     "La cle est consommee a l'entree"))

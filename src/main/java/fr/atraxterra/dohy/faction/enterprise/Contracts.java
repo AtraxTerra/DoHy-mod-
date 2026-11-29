@@ -2,6 +2,7 @@ package fr.atraxterra.dohy.faction.enterprise;
 
 import fr.atraxterra.dohy.faction.FactionApi;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -144,10 +145,10 @@ public final class Contracts {
     /** « 64 unites de cocaine », « 8 caisses d'armes ». */
     public static String label(String key, long units) {
         if (key.equals(Enterprises.CRATES)) {
-            return MoneyFormat.exact(units) + " caisse(s) d'armes";
+            return MoneyFormat.exact(units) + " " + Plural.word(units, "caisse", "caisses") + " d'armes";
         }
         Line line = line(key);
-        return MoneyFormat.exact(units) + " unite(s) " + (line == null ? "de produit"
+        return MoneyFormat.exact(units) + " " + Plural.word(units, "unite", "unites") + " " + (line == null ? "de produit"
                 : "de " + line.label().toLowerCase());
     }
 

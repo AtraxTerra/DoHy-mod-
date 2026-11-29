@@ -4,6 +4,7 @@ import fr.atraxterra.dohy.faction.FactionApi;
 import fr.atraxterra.dohy.faction.enterprise.Enterprises;
 import fr.atraxterra.dohy.faction.enterprise.Line;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -170,30 +171,35 @@ public final class Goods {
         return new Moved(moved, full);
     }
 
-    /** « 12 unite(s) de poudre, 2 caisse(s) ». */
+    /** « 12 unites de poudre, 1 caisse ». */
     static String describe(Map<String, Long> units) {
         StringBuilder text = new StringBuilder();
         for (Map.Entry<String, Long> entry : units.entrySet()) {
             if (!text.isEmpty()) {
                 text.append(", ");
             }
-            text.append(MoneyFormat.exact(entry.getValue())).append(' ').append(label(entry.getKey()));
+            text.append(MoneyFormat.exact(entry.getValue())).append(' ').append(label(entry.getKey(), entry.getValue()));
         }
         return text.toString();
     }
 
     /** « unites de poudre », « caisses ». */
     public static String label(String key) {
+        return label(key, 2L);
+    }
+
+    /** Le nom accorde au nombre : « 1 caisse », « 12 unites de poudre ». */
+    static String label(String key, long count) {
         if (key.equals(Enterprises.CRATES)) {
-            return "caisse(s)";
+            return Plural.word(count, "caisse", "caisses");
         }
         int colon = key.indexOf(':');
         Line line = colon < 0 ? null : Line.of(key.substring(colon + 1));
         if (line == null) {
             return key;
         }
-        return key.startsWith("raw:") ? line.rawLabel().toLowerCase() : "unite(s) de " + line.productLabel()
-                .toLowerCase();
+        return key.startsWith("raw:") ? line.rawLabel().toLowerCase()
+                : Plural.word(count, "unite", "unites") + " de " + line.productLabel().toLowerCase();
     }
 
     /**
