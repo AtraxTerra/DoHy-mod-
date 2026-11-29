@@ -97,9 +97,8 @@ public final class HubController extends MenuController {
             } else {
                 Component name = next.label().<Component>map(Component::literal).orElseGet(() ->
                         fr.atraxterra.dohy.ui.Gui.displayName(net.minecraft.resources.Identifier.parse(next.id())));
-                // « Prochain : » dit ce que c'est : le prochain deblocage du metier, et son niveau.
-                line = MenuView.text(Component.literal("Prochain : ").append(name)
-                        .append(" (niv. " + next.level() + ")"));
+                // « Au niv. 15 : » dit ce que c'est : le prochain deblocage du metier, et quand.
+                line = MenuView.text(Component.literal("Au niv. " + next.level() + " : ").append(name));
             }
             double progress = level >= JobApi.maxLevel() ? 1.0d : JobApi.progress(player, job);
             jobs.add(Card.of(new ItemStack(jobIcon(job)), job.display(), List.of(line))

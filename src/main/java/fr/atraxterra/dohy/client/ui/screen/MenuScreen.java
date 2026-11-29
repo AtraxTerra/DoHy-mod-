@@ -362,7 +362,7 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
      * nombres a traiter et aux alertes.
      */
     private static final java.util.regex.Pattern LABEL_BADGE = java.util.regex.Pattern.compile(
-            "x\\d.*|\\d+ ?/ ?\\d+|[-+]?\\d+([.,]\\d+)? ?%|\\d+ ?(J|H|MIN|S)|(NIV|RANG|PALIER|JEU|TOI).*"
+            "X\\d.*|\\d+ ?/ ?\\d+|[-+]?\\d+([.,]\\d+)? ?%|\\d+ ?(J|H|MIN|S)|(NIV|RANG|PALIER|JEU|TOI).*"
                     + "|NOUVEAU|EXCLUSIF|UNESCO|MERVEILLE|A VENIR|PROCHAIN|EN VENTE|OFFRE|ACTUEL|CHOISI|ICI|A TOI");
 
     /**
@@ -372,7 +372,7 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
      * la ligne en liste).
      */
     private static int badgeColor(MenuView.Card card, int fallback) {
-        String badge = card.badge();
+        String badge = card.badge().toUpperCase(java.util.Locale.ROOT);
         if (card.state() == MenuView.DONE) {
             return Ui.Theme.GREEN;
         }

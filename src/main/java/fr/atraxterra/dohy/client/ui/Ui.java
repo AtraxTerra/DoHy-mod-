@@ -135,9 +135,10 @@ public final class Ui {
      * Les petites legendes des menus : chiffres des puces, intertitres de la barre
      * laterale, compteurs, pastilles, echelles des courbes. La police pixel y tombait a
      * un pixel par texel (sept pixels de haut en 1080p) ; Montserrat reste nette a toute
-     * echelle, a la meme largeur.
+     * echelle, a la meme largeur. Elle s'ecrit en capitales, comme la police pixel
+     * qu'elle remplace (font/caption.json : Montserrat Bold, a part pour etre reconnue).
      */
-    public static final FontDescription CAPTION = BOLD;
+    public static final FontDescription CAPTION = font("caption");
     public static final float CAPTION_SIZE = 4.0f;
 
     /** La taille a laquelle chaque police est definie (font/*.json). */
@@ -204,6 +205,9 @@ public final class Ui {
 
     /** Un texte dans une police du kit. */
     public static MutableComponent text(FontDescription font, String text) {
-        return Component.literal(text).withStyle(Style.EMPTY.withFont(font));
+        // La legende en capitales : « 7 j » ou « 1 fois » s'affichaient en capitales dans la
+        // police pixel, et la mesure passe par ici comme le dessin.
+        String shown = CAPTION.equals(font) ? text.toUpperCase(java.util.Locale.ROOT) : text;
+        return Component.literal(shown).withStyle(Style.EMPTY.withFont(font));
     }
 }
