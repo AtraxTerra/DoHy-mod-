@@ -175,6 +175,31 @@ Les drogues, toutes **abstraites** (des unités, aucun procédé) :
 Chaque stock tient 300 unités, plus ce qu'ajoutent les entrepôts ; le surplus se revend au
 fournisseur avec un accord (75 % du gros, 70 % de la matière, 400 $ la caisse), se perd sinon.
 
+### Les caisses au marché international (2026-11-29)
+
+> Demande du joueur : « ajoute la vente des caisses d'armes de l'entreprise au marché
+> international qui fluctue ».
+
+Les caisses d'armes sont cotées au marché international (`faction/market/WorldMarket`), hors
+boutique, comme une 26ᵉ ressource : prix de base **500 $** (le gros), stock de référence **400
+caisses**, cours (référence / stock)^0,6 entre 0,4 et 2 comme le reste. Les nations rivales en
+achètent et en vendent par lots (15 à 40 % de la référence, 60 à 160 caisses), la dépêche passe
+dans le chat, et le stock revient vers sa référence au rythme commun : le cours fluctue.
+
+- **Vendre** : un clic sur la carte « Caisses d'armes » du marché (ou sur la carte des caisses
+  dans les stocks de l'onglet Entreprises, qui y mène) vend tout, d'abord les caisses scellées
+  que porte le joueur, puis les stocks des entreprises, autant que le marché absorbe ; payé à
+  l'intégrale du cours, taxe du rang déduite.
+- **L'argent** est **sale** (il rejoint celui de la nation, au journal et aux comptes du jour, à
+  blanchir) ; **propre**, sur le compte du joueur comme toute vente du marché, si la nation a
+  rendu les armes **légales** dans ses lois.
+- **Le marché les achète, il n'en vend pas.** Pas de caisse dans les lots de récompense de la
+  notation.
+
+Ce que cela rapporte : `BALANCE.md` § 6 quinquadragesies — environ 400 $ la caisse en petite
+quantité, la moitié de la rue d'un trafic (900 $) et autour du rachat du Lotus (400 $) : un
+débouché pour le surplus, pas une rente de plus.
+
 ### L'heure
 
 `Payout` fait tourner les entreprises heure pleine par heure pleine, **une semaine au plus hors

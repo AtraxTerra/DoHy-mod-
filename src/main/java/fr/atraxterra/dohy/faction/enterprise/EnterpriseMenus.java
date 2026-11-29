@@ -1024,8 +1024,9 @@ public final class EnterpriseMenus {
             long crates = holdings.stock(Enterprises.CRATES);
             if (crates > 0L) {
                 stocks.add(Card.of(new ItemStack(Items.CHEST), "Caisses d'armes", List.of(crates + " / "
-                                + world.capacity, "Vendues par tes trafics"))
-                        .accent(0xFF9AA0A6).progress(crates, Math.max(1L, world.capacity)));
+                                + world.capacity, "Tes trafics, ou le marche international"))
+                        .accent(0xFF9AA0A6).progress(crates, Math.max(1L, world.capacity))
+                        .action("market:crates|au marche international"));
             }
 
             // sortir des stocks des objets (lot 24c) : des colis, des sachets, des caisses scellees
@@ -1111,6 +1112,9 @@ public final class EnterpriseMenus {
         protected void card(ServerPlayer player, String key, int button) {
             if (key.startsWith("open:")) {
                 Detail.INSTANCE.show(player, key.substring(5));
+            } else if (key.equals("market:crates")) {
+                // les caisses se vendent aussi au marche international, a son cours (2026-11-29)
+                fr.atraxterra.dohy.faction.market.WorldMarketMenu.INSTANCE.open(player);
             } else if (key.startsWith("withdraw:")) {
                 String[] parts = key.split(":");
                 net.minecraft.world.item.Item item = null;

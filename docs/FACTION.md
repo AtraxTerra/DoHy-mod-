@@ -657,8 +657,13 @@ international » de la page de faction, ou `/f marche`.
 - **Le retour.** Entre deux lots, chaque stock revient vers sa référence : 10 % de l'écart par
   vingt minutes de jeu, le rythme d'oubli des ventes à la boutique.
 - **Notation** : le volume échangé fait le critère Commerce.
+- **Les caisses d'armes** (2026-11-29) : les caisses des ateliers d'armes (`docs/ORGANISATIONS.md`)
+  sont cotées au bout de la liste, hors boutique — base 500 $, référence 400 caisses, lots des
+  nations comme le reste. Elles se vendent depuis l'inventaire puis les stocks des entreprises,
+  pour de l'argent sale (propre si les armes sont légales dans les lois de la nation), et ne
+  s'achètent pas.
 
-Chiffrage et garde-fous : `docs/BALANCE.md` § 6 vicies. Code : `faction/market/WorldMarket`,
+Chiffrage et garde-fous : `docs/BALANCE.md` § 6 vicies (les caisses : § 6 quinquadragesies). Code : `faction/market/WorldMarket`,
 `WorldMarketMenu` ; l'état est sur le monde principal (`world_market`).
 
 ## Pays à prendre (22i)

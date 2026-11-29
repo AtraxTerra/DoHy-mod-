@@ -203,6 +203,21 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-11-29 — les caisses d'armes au marché international
+
+**Demande** : « ajoute la vente des caisses d'armes de l'entreprise au marché international qui
+fluctue ».
+
+- Les caisses d'armes sont cotées au marché international, hors boutique, au bout de la liste :
+  base 500 $ (le gros), référence 400 caisses, et les nations rivales en achètent et en vendent
+  par lots comme le reste (dépêches, courbe, indice, rapport d'absence) : le cours fluctue.
+- Un clic sur leur carte vend tout : les caisses scellées portées, puis les stocks des
+  entreprises (la carte des caisses dans les stocks mène au marché). Argent sale, au journal et
+  aux comptes du jour ; propre si les armes sont légales dans les lois de la nation. Le marché ne
+  vend pas de caisses ; elles ne sont pas dans les lots de récompense.
+- Description : `ORGANISATIONS.md` (« Les caisses au marché international ») et `FACTION.md` ;
+  chiffres : `BALANCE.md` § 6 quinquadragesies ; fiche « Marché mondial ».
+
 ### 2026-11-29 — la dynamite de PalaMod sans palier
 
 **Demande** : « enlève la restriction de palier uniquement sur la dynamite du palamod ».

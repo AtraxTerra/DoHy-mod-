@@ -2249,6 +2249,37 @@ Leviers : `data/exploration.json` — `per_block` (2,5), `minimum` (1 500), `fir
 (`milestones`), `daily` (3) —, relu au démarrage du monde. `python3 -I tools/exploration_places.py
 --build <ne_10m_populated_places.geojson>` réécrit le fichier depuis les réglages du script.
 
+## 6 quinquadragesies. Les caisses d'armes au marché international (2026-11-29)
+
+Règles : `docs/ORGANISATIONS.md`, « Les caisses au marché international ». Base 500 $ (le gros),
+référence R = 400 caisses, cours (R / stock)^0,6 dans [0,4 ; 2] ; saturé à 1 842 caisses en
+stock mondial.
+
+| Vendu d'un coup, stock à la référence, taxe 12 % | Cours après | Reçu | Par caisse |
+|---|---|---|---|
+| 16 | -2 % | 6 960 $ | 435 $ |
+| 50 | -7 % | 21 200 $ | 425 $ |
+| 100 | -13 % | 41 100 $ | 411 $ |
+| 400 | -34 % | 140 600 $ | 351 $ |
+| 1 442 (jusqu'à saturation) | -60 % | 370 500 $ | 257 $ |
+
+**Où cela se range** : un trafic d'armes vend 900 $ la caisse (1 260 en guerre), mais 5 caisses
+par heure au niveau 1 ; le Lotus rachète le surplus 400 $ (avec un accord), qui se perdait sans.
+Le marché paie autour de 400 $ en petite quantité : le débouché du surplus et des nations sans
+trafic, deux fois moins que la rue. Un atelier au niveau 5 monte ~17 caisses par heure, ~400 par
+jour : vendues d'un coup, 140 000 $ (sales) ; le stock revient presque entièrement vers la
+référence en une journée (10 % de l'écart par vingt minutes de jeu), le cours aussi.
+
+**Les lots des nations** : 60 à 160 caisses, le cours de ×0,82 à ×1,36 quand il part de la
+référence. Une caisse revient une fois sur 26 tirages, un peu plus de quatre heures de jeu en
+moyenne.
+
+**Pas de boucle** : le marché n'en vend pas (rien à racheter pour revendre) ; une caisse coûte
+2 fers du coffre de la banque ou 150 $ sales de pièces, et rapporte au mieux 1 000 $ moins la
+taxe en pénurie — la marge de l'atelier, qui existait déjà par les trafics. L'argent est sale
+tant que les armes ne sont pas légales : il passe par le blanchiment (15 à 20 % de commission),
+et ne contourne donc ni les sociétés écrans ni les casinos.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

@@ -44,7 +44,8 @@ public final class Enterprises {
     static final double[] LEVEL_PRICE = {0.0d, 0.8d, 1.2d, 1.8d, 2.6d};
     /** La cle de stock des caisses d'armes. */
     public static final String CRATES = "crates";
-    static final long CRATE_WHOLESALE = 500L;
+    /** Le prix de gros d'une caisse : aussi son prix de base au marche international. */
+    public static final long CRATE_WHOLESALE = 500L;
     static final long CRATE_STREET = 900L;
     /** Les pieces d'une caisse achetees faute de fer, en argent sale. */
     static final long CRATE_PARTS = 150L;
@@ -59,6 +60,38 @@ public final class Enterprises {
 
     public static Holdings of(ServerPlayer player) {
         return player.getData(Factions.ENTERPRISES.get());
+    }
+
+    // -- Les caisses au marche international (2026-11-29) ---------------------------------------
+
+    /** Prend au plus {@code wanted} caisses d'armes dans les stocks ; rend combien. */
+    public static long takeCrates(ServerPlayer player, long wanted) {
+        Holdings holdings = of(player);
+        long taken = Math.max(0L, Math.min(wanted, holdings.stock(CRATES)));
+        if (taken > 0L) {
+            holdings.add(CRATES, -taken);
+        }
+        return taken;
+    }
+
+    /**
+     * De l'argent sale gagne hors d'un versement, une vente de caisses au marche international :
+     * il rejoint l'argent sale de la nation, son journal et les comptes du jour.
+     */
+    public static void earnDirty(ServerPlayer player, long amount, String text) {
+        if (amount <= 0L) {
+            return;
+        }
+        Holdings holdings = of(player);
+        long now = System.currentTimeMillis();
+        holdings.dirty += amount;
+        holdings.book(Payout.day(now), 0L, amount, 0L, 0L, 0L);
+        holdings.log(now, text);
+    }
+
+    /** Vrai si les armes sont legales dans les lois de la nation : ses ventes d'armes sont propres. */
+    public static boolean armsLegal(ServerPlayer player) {
+        return law(player, Law.Topic.ARMES) == Law.Status.LEGAL;
     }
 
     /** Combien d'entreprises la nation peut tenir : 4, plus 2 par niveau de Gouvernement. */

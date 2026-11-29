@@ -71,6 +71,15 @@ import java.util.Random;
  *       plus cher que toute revente (au marche comme a la boutique, jour de
  *       demande compris), moins cher que la boutique tant que le stock est la.</li>
  * </ul>
+ *
+ * <h2>Les caisses d'armes (2026-11-29)</h2>
+ *
+ * <p>Les caisses d'armes des entreprises ({@link #CRATE}) sont cotees comme le
+ * reste, hors boutique : prix de base 500 $ (le gros), stock de reference de
+ * 400 caisses, et les nations en achetent et en vendent par lots. Le marche
+ * ne fait que les acheter : elles se vendent depuis l'inventaire puis depuis
+ * les stocks des entreprises, et rapportent de l'argent sale — propre si la
+ * nation a rendu les armes legales dans ses lois.
  */
 @EventBusSubscriber
 public final class WorldMarket {
@@ -83,6 +92,11 @@ public final class WorldMarket {
             "minecraft:carrot", "minecraft:sugar_cane", "minecraft:leather", "minecraft:bone", "minecraft:string",
             "minecraft:gunpowder", "minecraft:slime_ball", "minecraft:ender_pearl", "minecraft:blaze_rod",
             "palamod:amethyst_ingot", "palamod:titane_ingot", "palamod:paladium_ingot"};
+
+    /** La caisse d'armes scellee des entreprises : cotee hors boutique, le marche ne fait que l'acheter. */
+    public static final Identifier CRATE = Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "sealed_crate");
+    /** Le stock de reference des caisses : a 500 $ piece, 200 000 $ de caisses. */
+    private static final double CRATE_REFERENCE = 400.0d;
 
     private static final double K = 0.6d;
     public static final double MIN_FACTOR = 0.4d;
@@ -283,8 +297,7 @@ public final class WorldMarket {
                 }
                 sum += chart.values().get(index);
                 count++;
-                long base = Prices.book().entry(goods.get(good)).map(PriceEntry::basePrice).orElse(0L);
-                money += chart.volumes().get(index) * base;
+                money += chart.volumes().get(index) * base(goods.get(good));
             }
             if (count > 0) {
                 values.add(Math.round(sum / (double) count));
@@ -308,7 +321,7 @@ public final class WorldMarket {
 
     // -- Lire le marche ---------------------------------------------------------------------
 
-    /** Les ressources cotees dans cette partie. */
+    /** Les ressources cotees dans cette partie, les caisses d'armes au bout. */
     public static List<Identifier> goods() {
         List<Identifier> out = new ArrayList<>();
         for (String name : GOODS) {
@@ -317,6 +330,9 @@ public final class WorldMarket {
                 out.add(id);
             }
         }
+        if (BuiltInRegistries.ITEM.getOptional(CRATE).isPresent()) {
+            out.add(CRATE);
+        }
         return out;
     }
 
@@ -324,7 +340,15 @@ public final class WorldMarket {
         return Prices.book().entry(id).filter(PriceEntry::sellable).orElse(null);
     }
 
+    /** Vrai pour la caisse d'armes. */
+    public static boolean crate(Identifier id) {
+        return CRATE.equals(id);
+    }
+
     public static boolean traded(Identifier id) {
+        if (crate(id)) {
+            return BuiltInRegistries.ITEM.getOptional(CRATE).isPresent();
+        }
         for (String name : GOODS) {
             if (name.equals(id.toString())) {
                 return entry(id) != null;
@@ -333,8 +357,20 @@ public final class WorldMarket {
         return false;
     }
 
+    /** Le prix de base d'une ressource cotee : celui de sa fiche, ou le prix de gros d'une caisse. */
+    public static long base(Identifier id) {
+        if (crate(id)) {
+            return fr.atraxterra.dohy.faction.enterprise.Enterprises.CRATE_WHOLESALE;
+        }
+        PriceEntry entry = entry(id);
+        return entry == null ? 0L : entry.basePrice();
+    }
+
     /** Le stock de reference : celui ou le cours vaut 1. */
     public static double reference(Identifier id) {
+        if (crate(id)) {
+            return CRATE_REFERENCE;
+        }
         PriceEntry entry = entry(id);
         return entry == null ? 0.0d : Math.max(1, entry.halfSaturation()) * REFERENCE_PER_S0;
     }
@@ -367,16 +403,15 @@ public final class WorldMarket {
 
     /** Ce que touche le joueur pour une unite vendue maintenant, taxe deduite. */
     public static long sellUnit(ServerPlayer player, Identifier id) {
-        PriceEntry entry = entry(id);
-        return entry == null ? 0L : Math.max(1L, Math.round(entry.basePrice() * factor(player.level().getServer(), id)
+        long base = base(id);
+        return base <= 0L ? 0L : Math.max(1L, Math.round(base * factor(player.level().getServer(), id)
                 * (1.0d - NationRank.fee(player))));
     }
 
-    /** Ce que paie le joueur pour une unite achetee maintenant. */
+    /** Ce que paie le joueur pour une unite achetee maintenant ; 0 pour une caisse, qui ne s'achete pas. */
     public static long buyUnit(MinecraftServer server, Identifier id) {
-        PriceEntry entry = entry(id);
-        return entry == null ? 0L : Math.max(1L, Math.round(entry.basePrice()
-                * Math.max(BUY_FLOOR, BUY_MARKUP * factor(server, id))));
+        long base = crate(id) ? 0L : base(id);
+        return base <= 0L ? 0L : Math.max(1L, Math.round(base * Math.max(BUY_FLOOR, BUY_MARKUP * factor(server, id))));
     }
 
     /** La quantite que le marche peut encore absorber avant d'etre sature. */
@@ -384,8 +419,11 @@ public final class WorldMarket {
         return (int) Math.max(0.0d, Math.floor(maxStock(id) - stock(server, id)));
     }
 
-    /** La quantite qu'on peut encore acheter avant la penurie. */
+    /** La quantite qu'on peut encore acheter avant la penurie ; aucune caisse. */
     public static int available(MinecraftServer server, Identifier id) {
+        if (crate(id)) {
+            return 0;
+        }
         return (int) Math.max(0.0d, Math.floor(stock(server, id) - minStock(id)));
     }
 
@@ -396,19 +434,19 @@ public final class WorldMarket {
 
     /** Ce que rapporterait la vente de cette quantite, taxe deduite ; 0 si le marche ne peut pas tout prendre. */
     public static long sellQuote(ServerPlayer player, Identifier id, int quantity) {
-        PriceEntry entry = entry(id);
+        long base = base(id);
         MinecraftServer server = player.level().getServer();
-        if (entry == null || quantity <= 0 || quantity > room(server, id)) {
+        if (base <= 0L || quantity <= 0 || quantity > room(server, id)) {
             return 0L;
         }
         double stock = stock(server, id);
-        return Math.max(1L, Math.round(integral(entry.basePrice(), reference(id), stock, stock + quantity)
+        return Math.max(1L, Math.round(integral(base, reference(id), stock, stock + quantity)
                 * (1.0d - NationRank.fee(player))));
     }
 
     /** Ce que couterait l'achat de cette quantite ; 0 si le stock n'y suffit pas. */
     public static long buyQuote(MinecraftServer server, Identifier id, int quantity) {
-        PriceEntry entry = entry(id);
+        PriceEntry entry = crate(id) ? null : entry(id);
         if (entry == null || quantity <= 0 || quantity > available(server, id)) {
             return 0L;
         }
@@ -466,6 +504,9 @@ public final class WorldMarket {
         if (refusal != null) {
             return refusal;
         }
+        if (crate(id)) {
+            return sellCrates(player, quantity);
+        }
         MinecraftServer server = player.level().getServer();
         Item item = BuiltInRegistries.ITEM.getOptional(id).orElseThrow();
         int have = count(player, item);
@@ -507,6 +548,9 @@ public final class WorldMarket {
         if (refusal != null) {
             return refusal;
         }
+        if (crate(id)) {
+            return "Le marche international achete les caisses d'armes, il n'en vend pas";
+        }
         MinecraftServer server = player.level().getServer();
         int available = available(server, id);
         if (available <= 0) {
@@ -534,6 +578,74 @@ public final class WorldMarket {
         FactionApi.stat(player, VOLUME, cost);
         FactionApi.tell(player, "Achete : " + MoneyFormat.exact(bought) + " x " + name(id) + " pour "
                 + MoneyFormat.exact(cost) + " $. Cours : " + percent(factor(server, id)) + ".", ChatFormatting.GREEN);
+        return null;
+    }
+
+    /** Les caisses que la nation peut vendre : celles que porte le joueur, et ses stocks. */
+    public static long crates(ServerPlayer player) {
+        return count(player, BuiltInRegistries.ITEM.getOptional(CRATE).orElseThrow())
+                + fr.atraxterra.dohy.faction.enterprise.Enterprises.of(player).stock(
+                        fr.atraxterra.dohy.faction.enterprise.Enterprises.CRATES);
+    }
+
+    /**
+     * Vend au plus {@code quantity} caisses d'armes : celles que porte le joueur d'abord, puis les
+     * stocks des entreprises, autant que le marche peut en absorber. L'argent est sale (il rejoint
+     * celui de la nation, a blanchir) ; propre, sur le compte du joueur comme toute vente du marche,
+     * si les armes sont legales dans les lois de la nation.
+     */
+    private static String sellCrates(ServerPlayer player, int quantity) {
+        MinecraftServer server = player.level().getServer();
+        Item item = BuiltInRegistries.ITEM.getOptional(CRATE).orElseThrow();
+        int carried = count(player, item);
+        long have = crates(player);
+        if (have <= 0L) {
+            return "Aucune caisse d'armes : ni sur toi, ni dans les stocks de tes entreprises";
+        }
+        int room = room(server, CRATE);
+        if (room <= 0) {
+            return "Le marche est sature : plus personne n'achete de caisses pour l'instant";
+        }
+        int sold = (int) Math.min(Math.min((long) quantity, have), room);
+        long payout = sellQuote(player, CRATE, sold);
+        int left = Math.min(sold, carried);
+        for (int slot = 0; slot < player.getInventory().getContainerSize() && left > 0; slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (plain(stack, item)) {
+                int taken = Math.min(left, stack.getCount());
+                stack.shrink(taken);
+                left -= taken;
+            }
+        }
+        long fromStock = fr.atraxterra.dohy.faction.enterprise.Enterprises.takeCrates(player,
+                sold - Math.min(sold, carried));
+        int done = Math.min(sold, carried) + (int) fromStock;
+        if (done < sold) {
+            // les stocks ont bouge entre le compte et la prise : on ne paie que ce qui est parti
+            payout = done <= 0 ? 0L : sellQuote(player, CRATE, done);
+            sold = done;
+        }
+        if (sold <= 0) {
+            return "Aucune caisse d'armes a vendre";
+        }
+        Map<Identifier, Double> stocks = stocks(server);
+        stocks.put(CRATE, stock(server, CRATE) + sold);
+        State state = state(server);
+        save(server, stocks, state.news(), state.minutes());
+        tally(server, CRATE, sold);
+        FactionApi.stat(player, VOLUME, payout);
+        boolean legal = fr.atraxterra.dohy.faction.enterprise.Enterprises.armsLegal(player);
+        String what = MoneyFormat.exact(sold) + " caisse(s) d'armes";
+        if (legal) {
+            Economy.credit(player, payout);
+        } else {
+            fr.atraxterra.dohy.faction.enterprise.Enterprises.earnDirty(player, payout,
+                    "Marche international : " + what + " vendues, " + MoneyFormat.exact(payout) + " $ d'argent sale");
+        }
+        FactionApi.tell(player, "Vendu : " + what + " pour " + MoneyFormat.exact(payout) + " $ "
+                + (legal ? "propres (armes legales)" : "d'argent sale") + " (taxe "
+                + Math.round(NationRank.fee(player) * 100.0d) + " %). Cours : " + percent(factor(server, CRATE)) + "."
+                + (sold < Math.min((long) quantity, have) ? " Le marche est sature." : ""), ChatFormatting.GREEN);
         return null;
     }
 
@@ -616,12 +728,11 @@ public final class WorldMarket {
         stocks.put(id, after);
         EventRun.Rival nation = EventRun.rivalPool().get(random.nextInt(EventRun.rivalPool().size()));
         double factor = factorAt(after, reference);
-        PriceEntry entry = entry(id);
         boolean plural = nation.name().startsWith("Les ");
         String line = nation.name() + (sells ? (plural ? " vendent " : " vend ") : (plural ? " achetent " : " achete "))
                 + MoneyFormat.exact(moved) + " x " + name(id)
                 + " : le cours " + (sells ? "tombe" : "monte") + " a " + percent(factor) + " ("
-                + MoneyFormat.exact(Math.round(entry.basePrice() * factor)) + " $)";
+                + MoneyFormat.exact(Math.round(base(id) * factor)) + " $)";
         List<String> news = new ArrayList<>(state(server).news());
         news.add(0, line);
         while (news.size() > NEWS_KEPT) {
@@ -644,7 +755,8 @@ public final class WorldMarket {
 
     /** Un lot de recompense : pour {@code value} dollars au prix de base d'une ressource tiree au sort. */
     public static ItemStack lot(Random random, long value) {
-        List<Identifier> goods = goods();
+        List<Identifier> goods = new ArrayList<>(goods());
+        goods.remove(CRATE);
         if (goods.isEmpty()) {
             return ItemStack.EMPTY;
         }
