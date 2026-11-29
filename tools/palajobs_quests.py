@@ -21,6 +21,7 @@ Les textes sont ceux du jar, sans accents (regle des chaines du mod).
 """
 import json
 import os
+import struct
 import sys
 import unicodedata
 import zipfile
@@ -440,8 +441,14 @@ def write_json(path, value):
         handle.write(json.dumps(value, indent=2) + "\n")
 
 
+def png_size(path):
+    """La taille d'un PNG, lue dans son en-tete (la CI n'a pas Pillow)."""
+    with open(path, "rb") as handle:
+        head = handle.read(24)
+    return struct.unpack(">II", head[16:24])
+
+
 def check():
-    from PIL import Image
     problems = []
     with open(OUT, encoding="utf-8") as handle:
         data = json.load(handle)
@@ -462,7 +469,7 @@ def check():
             problems.append("accent dans " + text)
     for item in ICONS:
         path = os.path.join(ASSETS, "textures", "item", item + ".png")
-        if not os.path.exists(path) or Image.open(path).size != (ICON_SIZE, ICON_SIZE):
+        if not os.path.exists(path) or png_size(path) != (ICON_SIZE, ICON_SIZE):
             problems.append("icone manquante ou de mauvaise taille : " + item)
         for other in (os.path.join(ASSETS, "models", "item", item + ".json"),
                       os.path.join(ASSETS, "items", item + ".json")):
