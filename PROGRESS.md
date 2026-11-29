@@ -218,6 +218,14 @@ fluctue ».
 - Description : `ORGANISATIONS.md` (« Les caisses au marché international ») et `FACTION.md` ;
   chiffres : `BALANCE.md` § 6 quinquadragesies ; fiche « Marché mondial ».
 
+**Vérifié** : compilation CI ; en jeu (client de CI) : 26 ressources cotées, la caisse au bout ;
+10 caisses portées et 50 en stock, cours +0 %, 425 $ la caisse, devis 24 436 $ ; la vente prend
+tout (inventaire puis stocks), paie exactement le devis en argent sale (au journal), le cours
+tombe à -8 % ; revendre sans caisse et acheter sont refusés ; armes rendues légales, 5 caisses
+paient 1 948 $ propres sur le compte ; le lot d'une nation (« Valkyr achète 135 caisses ») fait
+monter le cours à +12 % et paraît dans les dépêches ; aucune caisse dans 50 lots de récompense.
+Capture de la carte « Caisses d'armes » du marché, sale puis propre.
+
 ### 2026-11-29 — la dynamite de PalaMod sans palier
 
 **Demande** : « enlève la restriction de palier uniquement sur la dynamite du palamod ».
