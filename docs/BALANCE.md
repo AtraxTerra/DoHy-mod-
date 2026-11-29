@@ -2213,6 +2213,42 @@ Leviers : `data/job_quests.json` — le nombre de quêtes par jour (`daily`), l'
 les poids des raretés et chaque récompense —, relu au démarrage du monde. Il se régénère depuis le
 relevé : `python3 -I tools/palajobs_quests.py --build`.
 
+## 6 quaterquadragesies. Les contrats d'exploration — ce que vaut un voyage (2026-11-29)
+
+Description : `docs/CONTENU_DOHY.md`, « Les contrats d'exploration ». Chiffres pris sur la carte du
+serveur (Earth40k, 111,952 blocs par degré, projection de Miller : un bloc vaut à peu près un
+kilomètre) : Paris–Londres fait 473 blocs, Paris–Lyon 521, Paris–Rome 1 493, Paris–Moscou 4 083,
+Paris–New York 8 617.
+
+| Éloignement | Distance | Argent au niveau 0 | XP globale | Trajet en courant (~5,6 blocs/s) |
+|---|---|---|---|---|
+| Proche | 150 à 1 000 blocs | 1 500 à 2 500 $ (1 900 en moyenne) | 5 | 0,5 à 3 min |
+| Lointaine | 1 000 à 3 000 | 2 500 à 7 500 $ (5 200) | 10 | 3 à 9 min |
+| Expédition | 3 000 à 8 000 | 7 500 à 20 000 $ (13 700) | 15 | 9 à 24 min |
+
+Les moyennes viennent de 400 tirages simulés depuis les lieux eux-mêmes (là où l'on vit). **Une
+journée** rapporte ~20 800 $ au niveau 0, ~31 000 $ si les trois lieux sont nouveaux, pour une
+vingtaine de minutes de route à l'aller : un peu moins que les trois contrats du jour (27 000 $),
+pour moins de temps, et borné à trois par jour. Comme les contrats, l'argent suit le niveau global
+(+35 % par niveau) et les maîtrises : ×2,75 en semaine 1, ×15 en semaine 16 (~310 000 $ par jour),
+toujours sous la moitié des contrats de la même semaine (§ 6 novovicies).
+
+- **L'XP globale** : 30 par jour au plus, ~3 400 en seize semaines — 16 % de plus que les autres
+  sources du tableau du § 6 novovicies (20 600), soit six à sept niveaux de plus à la semaine 16.
+- **Le carnet** paie 4,13 M en tout, pour 400 lieux : 20 000 $ à 10, 60 000 à 25, 150 000 à 50,
+  400 000 à 100, 1 M à 200, 2,5 M à 400. Trois destinations par jour et les lieux croisés en route
+  font ~100 lieux en un mois (400 000 $, deux à quatre heures du revenu d'alors), 400 en quelques
+  mois : la récompense de qui a fait le tour du monde, comme les mines (§ 6 sexvicies).
+- **Pas de boucle** : la récompense est fixée au tirage par la distance depuis le joueur, pas par
+  le chemin ; un lieu n'entre qu'une fois au carnet ; changer de destination se fait une fois par
+  jour et garde l'éloignement. Le saut (le puits du spawn) pose sur une terre au hasard : il peut
+  tomber près d'une destination, rarement, et remplit le carnet sans le payer plus.
+
+Leviers : `data/exploration.json` — `per_block` (2,5), `minimum` (1 500), `first_visit` (0,5),
+`radius` (48 blocs), les éloignements (`bands` : bornes, XP globale, couleur), les paliers
+(`milestones`), `daily` (3) —, relu au démarrage du monde. `python3 -I tools/exploration_places.py
+--build <ne_10m_populated_places.geojson>` réécrit le fichier depuis les réglages du script.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

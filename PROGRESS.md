@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-11-28
+Dernière mise à jour : 2026-11-29
 
 ---
 
@@ -202,6 +202,41 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-11-29 — les contrats d'exploration sur la carte de la Terre
+
+**Demande** : « 2, 4 » (suite) : les contrats d'exploration, après les quêtes de métier.
+
+- **Trois destinations par jour** sur la carte de la Terre, à l'heure des contrats : une proche
+  (150 à 1 000 blocs), une lointaine (1 000 à 3 000) et une expédition (3 000 à 8 000), tirées
+  autour du joueur parmi 1 192 lieux réels — les capitales et les villes de rang 0 à 4 de Natural
+  Earth (domaine public) et 54 sites choisis (`tools/exploration_places.py`,
+  `data/exploration.json`). Un lieu que la grille met en mer glisse sur la terre la plus proche.
+- **Y aller paie** selon la distance (2,5 $ par bloc, 1 500 au moins), avec le bonus du niveau
+  global et des maîtrises comme un contrat, 50 % de plus pour une première visite, et 5 à 15 XP
+  globale. Une destination se change une fois par jour (clic droit).
+- **Le carnet de voyage** : tout lieu passé à 48 blocs y entre ; primes à 10, 25, 50, 100, 200 et
+  400 lieux.
+- **Dans l'atlas**, les destinations sont des points de passage envoyés par le serveur (minicarte,
+  grande carte, écran, visibles de toute distance) ; **dans la page Contrats**, les sections
+  EXPLORATION et CARNET DE VOYAGE ; la pastille des contrats compte les destinations. Description :
+  `CONTENU_DOHY.md` (« Les contrats d'exploration »), chiffres : `BALANCE.md` § 6
+  quaterquadragesies, écrans : `INTERFACES.md`.
+
+**Vérifié** : compilation CI, contrôles locaux ; en jeu (client de CI, grille Earth24k sur un monde
+plat) : 1 192 lieux posés, aucun hors des terres ; tirage à la connexion, puis depuis Paris (grotte
+de Lascaux à 550 blocs, Riga à 2 714, Arusha à 7 387), pas de second tirage le même jour ; Paris au
+carnet dès l'arrivée ; chaque destination atteinte paie ce que la page annonçait (2 250, 27 702 et
+4 883 $, première visite comprise) et son XP globale (5, 15, 10) ; le changement (Riga devient
+Constantine) puis ses refus (une deuxième fois, une destination atteinte, un indice faux) ; à 110
+blocs, le repère descend sur le sol ; « destinations du jour atteintes » après la troisième ; le
+palier de 10 lieux paie 20 000 $, une fois ; le lendemain, trois destinations jamais visitées.
+Captures : page Contrats (au tirage, après le changement, tout atteint, le lendemain), atlas (de
+près et le monde), repères à l'écran (7 km, puis 114 m), notifications.
+
+**Non vérifié** : sur la vraie carte Earth40k du serveur (relief, côtes : un lieu que la carte
+dessine en mer et la grille sur terre reste atteignable en bateau), le changement de jour à
+l'horloge réelle.
 
 ### 2026-11-29 — les quêtes du jour et les jetons de métier
 
