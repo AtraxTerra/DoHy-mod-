@@ -179,7 +179,7 @@ final class AtlasHud implements GuiLayer {
         double tangent = Math.tan(Math.toRadians(minecraft.options.fov().get()) / 2.0d);
         UiGraphics ui = new UiGraphics(graphics, minecraft.font, 0, 0);
         Paint paint = new Paint(graphics, unit);
-        for (Waypoints.Point point : Waypoints.all()) {
+        for (Waypoints.Point point : Waypoints.visible()) {
             if (!point.dimension().equals(dimension)) {
                 continue;
             }
@@ -187,7 +187,8 @@ final class AtlasHud implements GuiLayer {
             double dy = point.y() + 1.0d - eye.y;
             double dz = point.z() + 0.5d - eye.z;
             double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (distance > MAX_MARKER_DISTANCE || distance < 2.0d) {
+            // une destination du jour se voit de partout : c'est une boussole
+            if ((distance > MAX_MARKER_DISTANCE && !Waypoints.shared(point)) || distance < 2.0d) {
                 continue;
             }
             double depth = dx * fx + dy * fy + dz * fz;

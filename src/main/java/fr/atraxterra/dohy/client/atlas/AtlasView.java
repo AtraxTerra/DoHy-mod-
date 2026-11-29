@@ -692,7 +692,7 @@ final class AtlasView {
 
     private static void waypoints(GuiGraphicsExtractor graphics, UiGraphics ui, Paint paint, Frame frame,
                                   Style style, String dimension, boolean labels) {
-        for (Waypoints.Point point : Waypoints.all()) {
+        for (Waypoints.Point point : Waypoints.visible()) {
             if (!point.dimension().equals(dimension)) {
                 continue;
             }
