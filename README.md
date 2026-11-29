@@ -81,6 +81,9 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Fonderie ancestrale** (la forge, son modèle 3D et sa texture ; le fond, les boutons et le
   titre de son écran ; sa cinématique d'ouverture et ses sons ; l'icône de la forge est rendue
   depuis son modèle) : le jar PalaFoundry 1.5.0, de Paladium Games (Leclowndu93150).
+- **Quêtes et jetons de métier** (les icônes des jetons : l'hexagone de chaque métier, l'argent et
+  l'XP de l'écran des jetons) : le jar PalaJobs 8.0.0, de Paladium Games ; les quêtes et les
+  récompenses sont relevées dans PalaJobs et PalaMod 10.3.0.
 - **Écrans du jeu** (les runes et le losange XP de la table d'enchantement ; le tracé, les bulles et
   la flèche de l'alambic) : le jar PalaVanillaGui 6.6.1, de Paladium Games.
 - **Interfaces** (polices, hexagones des métiers, boutons, bannière) : les jars Paladium-UI et

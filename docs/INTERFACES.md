@@ -633,6 +633,27 @@ hôtel des ventes qui marche en solo.
   musique en boucle tant que l'écran est ouvert, plus basse pendant le rituel. Les refus sont des
   notifications par-dessus l'écran, un titre court et son détail. Description : `PALAMOD.md` § 55.
 
+## Les quêtes du jour et les jetons de métier (PalaJobs, 2026-11-29)
+
+- **Dans la page Métiers**, en tête, avant la renaissance (pas d'écran à part ; PalaJobs les
+  montrait dans son interface des métiers) :
+  - **QUÊTES DU JOUR** : les trois quêtes, les mêmes sur chaque onglet — l'icône du jar, le nom, la
+    description, le compte et l'XP (« 1 200 / 5 000 · +178 XP »), la barre à la couleur du métier
+    (le métier est dans la bulle), verte une fois faite (« FAITE »). Pas de pastille avant : le nom
+    garde la largeur. Une quête à donner porte « Donner » : un clic donne ce que le joueur porte, la
+    bulle dit combien il en a. La quatrième carte est l'**assiduité** (+N %, sa barre sur 3 %,
+    l'heure des nouvelles quêtes).
+  - **JETONS** : ceux du métier affiché (le titre compte ceux des autres métiers). Fermé, un jeton
+    montre l'hexagone de son métier (l'icône du jar), le métier, son niveau et « Ouvrir ». Ouvert, il
+    laisse place à ses trois récompenses, au liseré de la rareté tirée (vert, bleu, violet) : la
+    liasse de billets pour l'argent, les orbes pour l'XP, ou l'objet lui-même (« x10 · Épique ») ;
+    « Choisir » en prend une. La barre latérale compte les jetons pas encore pris sur « Métiers ».
+  - Le cartouche du haut ajoute « QUÊTES DU JOUR n / 3 », et le bonus de la fiche compte
+    l'assiduité.
+- **Les notifications** (le kit, par-dessus le jeu) : une quête finie (« QUÊTE DU JOUR », son nom,
+  l'XP gagnée), l'assiduité gagnée (« ASSIDUITÉ »), un jeton reçu (« JETON DE MÉTIER », l'hexagone
+  du métier). Une ligne dans la barre d'action tous les dix pour cent d'une quête.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde

@@ -55,6 +55,15 @@ public final class NavBadges {
             // pas de pastille
         }
         try {
+            // Les jetons de metier pas encore pris (PalaJobs) : a ouvrir dans la page Metiers.
+            int tokens = fr.atraxterra.dohy.job.quest.JobQuests.data(player).tokens().size();
+            if (tokens > 0) {
+                badges.put("metiers", String.valueOf(tokens));
+            }
+        } catch (RuntimeException ignored) {
+            // pas de pastille
+        }
+        try {
             int points = fr.atraxterra.dohy.palamod.dungeon.Rpg.available(player);
             if (points > 0) {
                 badges.put("rpg", "+" + points);

@@ -365,15 +365,17 @@ public final class JobsMenu extends MenuController {
             }
             Job owner = quest.jobType();
             List<String> tooltip = new ArrayList<>();
-            tooltip.add(owner.display() + " \u00B7 +" + quest.xp() + " XP de metier");
+            tooltip.add(owner.display() + " : +" + quest.xp() + " XP de metier");
+            // Pas de pastille tant qu'elle n'est pas faite : le nom garde toute la largeur ; le metier se lit
+            // a la couleur, et dans la bulle.
             Card card = Card.of(quest.iconStack(), quest.name(), List.of(quest.description(),
-                            owner.display() + " \u00B7 +" + quest.xp() + " XP"))
+                            MoneyFormat.exact(state.progress()) + " / " + MoneyFormat.exact(quest.amount())
+                                    + " \u00B7 +" + quest.xp() + " XP"))
                     .accent(JobQuests.color(owner))
                     .progress(state.progress(), quest.amount());
             if (state.done()) {
                 card = card.badge("FAITE").state(MenuView.DONE);
             } else {
-                card = card.badge(MoneyFormat.exact(state.progress()) + " / " + MoneyFormat.exact(quest.amount()));
                 if (JobQuests.Kind.of(quest.type()) == JobQuests.Kind.GIVE) {
                     long carried = JobQuests.carried(player, quest);
                     tooltip.add("Dans ton inventaire : " + MoneyFormat.exact(carried));
@@ -385,7 +387,7 @@ public final class JobsMenu extends MenuController {
         }
         double streak = data.streak();
         cards.add(Card.of(JobQuestRegistry.xp(), "Assiduite", List.of(JobQuests.percent(streak) + " d'XP de metier",
-                        "Nouvelles quetes dans " + JobQuests.untilReset()))
+                        "Nouvelles dans " + JobQuests.untilReset()))
                 .accent(0xFFFAC400)
                 .badge(JobQuests.percent(streak))
                 .progress(Math.round(streak * 100.0d), Math.round(JobQuestConfig.config().streak().max() * 100.0d))
@@ -411,8 +413,8 @@ public final class JobsMenu extends MenuController {
             }
             mine++;
             if (!token.opened()) {
-                cards.add(Card.of(JobQuestRegistry.token(job), "Jeton de metier", List.of(
-                                job.display() + " \u00B7 niveau " + token.level(), "Trois recompenses au choix"))
+                cards.add(Card.of(JobQuestRegistry.token(job), job.display(), List.of(
+                                "Jeton du niveau " + token.level(), "Trois recompenses au choix"))
                         .accent(color).badge("NIV. " + token.level())
                         .action("jt:open:" + index + ":" + token.job() + ":" + token.level() + "|Ouvrir")
                         .tooltip(List.of("Commun 70 %, rare 25 %, epique 5 %", "Argent, XP de metier ou objet")));
@@ -428,15 +430,16 @@ public final class JobsMenu extends MenuController {
         }
         if (cards.isEmpty()) {
             int level = JobApi.progressLevel(player, job);
-            String next = "Plus aucun avant une renaissance";
+            String next = "Plus avant renaissance";
             for (int candidate : JobQuestConfig.config().tokens().levels()) {
                 if (candidate > level) {
-                    next = "Le prochain au niveau " + candidate;
+                    next = "Prochain au niv. " + candidate;
                     break;
                 }
             }
-            cards.add(Card.of(JobQuestRegistry.token(job), "Aucun jeton", List.of(next,
-                    "Niveaux 10 a 50, puis tous les 5")).accent(color).state(MenuView.DISABLED));
+            cards.add(Card.of(JobQuestRegistry.token(job), "Aucun jeton", List.of(next, "Puis tous les 5"))
+                    .accent(color).state(MenuView.DISABLED)
+                    .tooltip(List.of("Un jeton aux niveaux 10, 20, 30, 40, 50", "puis tous les cinq jusqu'au 100")));
         }
         int others = tokens.size() - mine;
         return new MenuView.Section("JETONS|" + mine + (others > 0 ? " \u00B7 " + others + " dans les autres metiers" : ""),
@@ -455,11 +458,13 @@ public final class JobsMenu extends MenuController {
                     List.of("XP de " + job.display(), rarity.label() + " \u00B7 " + level));
         } else {
             ItemStack stack = reward.stack();
-            card = Card.of(stack, MenuView.text(Component.literal(stack.getCount() + "x ").append(stack.getHoverName())),
-                    List.of(rarity.label(), level));
+            card = Card.of(stack, MenuView.text(stack.getHoverName()),
+                    List.of("x" + stack.getCount() + " \u00B7 " + rarity.label(), level));
         }
-        return card.accent(rarity.color()).badge(rarity.label().toUpperCase(Locale.ROOT))
-                .tooltip(List.of("Clique pour prendre cette recompense", "Le jeton est alors utilise"));
+        // La rarete se lit a la couleur et sur la carte ; pas de pastille, le titre garde sa largeur.
+        return card.accent(rarity.color())
+                .tooltip(List.of(rarity.label() + " \u00B7 " + level, "Clique pour prendre cette recompense",
+                        "Le jeton est alors utilise"));
     }
 
     private static int done(List<JobDetailView.Row> rows) {

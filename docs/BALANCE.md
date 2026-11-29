@@ -2172,6 +2172,47 @@ comme avant ; seules les douze recettes de la fonderie attendent une maîtrise.
 Leviers : `data/foundry.json` — les recettes (objet, composants, ingrédients, maîtrise), la durée
 du rituel (`duration`) et la distance à la forge (`max_distance`) —, relu au démarrage du monde.
 
+## 6 tresquadragesies. Les quêtes et les jetons de métier — ce que valent une journée et un jeton (2026-11-29)
+
+Description : `docs/PALAMOD.md` § 56. Les chiffres sont ceux de PalaJobs 8.0.0 et de PalaMod
+10.3.0, convertis : niveaux × 5, XP × 0,357 (§ 1 de PALAMOD.md), argent à la part de la paie du
+niveau.
+
+**Une journée de quêtes** : trois quêtes de 179 à 357 XP (268 en moyenne), soit ~800 XP de
+métier, répartis sur les métiers tirés. C'est peu — un demi-niveau au niveau 10 (3 981 XP), 1,5 %
+d'un niveau au 50 (52 282 XP) — comme dans PalaJobs, où une quête valait quelques millièmes d'un
+niveau. Le vrai gain est l'**assiduité** : après trois jours complets, +3 % sur toute l'XP de
+métier, quêtes comprises ; à 15 k XP/h (§ 2), c'est ~450 XP/h de plus, tant qu'on ne manque pas de
+jour. Un jour manqué en coûte la moitié.
+
+**Un jeton**, selon son niveau (l'argent moyen pondère les trois raretés, 70/25/5) :
+
+| Niveau | Argent offert (commun → épique) | Argent moyen | XP offerte |
+|---|---|---|---|
+| 10 | 6 300 → 7 800 $ | 6,8 k | 230 → 710 |
+| 30 | 24 700 → 30 300 $ | 26,5 k | 890 → 2 860 |
+| 50 | 40 300 → 49 100 $ | 43,1 k | 1 610 → 4 640 |
+| 75 | 107 k → 131 k $ | 114 k | 3 750 → 10 710 |
+| 100 | 162 k → 198 k $ | 173 k | 5 180 → 15 170 |
+
+- **Le tiers d'un niveau** : l'argent d'un jeton vaut 0,33 à 0,42 fois la paie de son niveau,
+  comme dans PalaMod (335 $ pour 1 000 $ au niveau 2). L'XP, 6 à 10 % du niveau suivant.
+- **Quinze jetons par métier** : pris toujours en argent, ~1,3 M par métier mené au 100, 5,3 M
+  pour les quatre — 6,6 % des 20 M que paient les niveaux d'un métier (§ 2). Un bonus, pas un
+  revenu.
+- **Les objets** gardent les quantités du jar, et valent souvent moins que l'argent aux petits
+  niveaux (deux lingots d'améthyste au niveau 10) : ils sont là pour ce qu'on ne trouve pas
+  ailleurs à ce moment (livres Experience Bottler et Overwhelmed II, pioches enchantées, étoiles du
+  Nether, potions de Double XP, bonbons à déballer, fragments d'endium au 100).
+- **Les jetons rattrapés** : une sauvegarde qui a déjà des niveaux reçoit d'un coup les jetons de
+  son cycle en cours — au plus 60 pour quatre métiers au 100, ~5 M en argent s'ils sont tous pris
+  ainsi : quelques heures du revenu d'une partie installée (200 k/h).
+
+Leviers : `data/job_quests.json` — le nombre de quêtes par jour (`daily`), l'assiduité
+(`streak` : `per_day`, `max`, `reset_below`), chaque quête (quantité, XP), les niveaux des jetons,
+les poids des raretés et chaque récompense —, relu au démarrage du monde. Il se régénère depuis le
+relevé : `python3 -I tools/palajobs_quests.py --build`.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
