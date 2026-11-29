@@ -33,6 +33,10 @@ public class XpBerryItem extends Item {
                 experience += player.getRandom().nextInt(2) + 2;
             }
             ExperienceOrb.award(server, new Vec3(player.getX(), player.getY() + 1.0d, player.getZ()), experience);
+            // La quete du jour « Yummi ! » (PalaJobs) : une baie compressee compte pour ses neuf baies.
+            if (player instanceof net.minecraft.server.level.ServerPlayer eater) {
+                fr.atraxterra.dohy.job.quest.JobQuests.action(eater, "use:palamod:xp_berry", berries);
+            }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

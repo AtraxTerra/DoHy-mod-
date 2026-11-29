@@ -51,6 +51,8 @@ public class DynamiteItem extends Item implements ProjectileItem {
         dynamite.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, 1.2f, 1.0f);
         level.addFreshEntity(dynamite);
         FactionApi.stat(server, kind.key(), 1);
+        // La quete du jour « Creusage rapide » (PalaJobs) : toutes les dynamites comptent.
+        fr.atraxterra.dohy.job.quest.JobQuests.action(server, "throw:dynamite", 1L);
         // La ninja dynamite s'allume sans bruit.
         if (!kind.silent()) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TNT_PRIMED,

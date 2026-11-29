@@ -1459,5 +1459,11 @@
   "block.palamod.foundry_forge": "Ancestral Foundry",
   "block.palamod.foundry_forge_part": "Ancestral Foundry",
   "tooltip.palamod.foundry_forge.use": "Right-click: forge unique items. Each recipe needs a mastery.",
-  "tooltip.palamod.foundry_forge.size": "Five blocks wide, three deep, two high."
+  "tooltip.palamod.foundry_forge.size": "Five blocks wide, three deep, two high.",
+  "item.palamod.miner_token": "Job token: Miner",
+  "item.palamod.farmer_token": "Job token: Farmer",
+  "item.palamod.hunter_token": "Job token: Hunter",
+  "item.palamod.alchemist_token": "Job token: Alchemist",
+  "item.palamod.token_money": "Money reward",
+  "item.palamod.token_xp": "Job XP"
 }

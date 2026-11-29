@@ -233,6 +233,8 @@ public final class ContractApi {
         advance(player, data, data.weekly(), true, type, targetTest, delta);
         // Le pass du mois compte les memes gestes, avec ses propres quetes.
         fr.atraxterra.dohy.pass.PassApi.progress(player, type, targetTest, delta);
+        // Les quetes du jour des metiers (PalaJobs) aussi : minage, creatures, peche, fonte.
+        fr.atraxterra.dohy.job.quest.JobQuests.contract(player, type, targetTest, delta);
     }
 
     private static void advance(ServerPlayer player, ContractData data, List<ActiveContract> list,

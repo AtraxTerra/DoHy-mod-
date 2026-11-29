@@ -11,6 +11,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -161,17 +163,31 @@ public final class ContractEvents {
         ContractApi.progress(player, ContractType.KILL_ENTITY, entityTest(event.getEntity()), 1L);
     }
 
+    /**
+     * Une prise : un pas par prise. La cible, quand un objectif en a une, est l'un des objets peches
+     * (les quetes du jour des metiers : quinze morues, huit saumons) ; les contrats n'en ont pas.
+     */
     @SubscribeEvent
     public static void onItemFished(ItemFishedEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ContractApi.progress(player, ContractType.FISH, target -> true, 1L);
+            List<ItemStack> drops = List.copyOf(event.getDrops());
+            ContractApi.progress(player, ContractType.FISH, target -> {
+                for (ItemStack drop : drops) {
+                    if (fr.atraxterra.dohy.job.quest.JobQuests.itemTest(drop).test(target)) {
+                        return true;
+                    }
+                }
+                return false;
+            }, 1L);
         }
     }
 
+    /** Une fournee sortie du four ; la cible, quand il y en a une, est l'objet cuit. */
     @SubscribeEvent
     public static void onItemSmelted(PlayerEvent.ItemSmeltedEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ContractApi.progress(player, ContractType.SMELT, target -> true,
+            ContractApi.progress(player, ContractType.SMELT,
+                    fr.atraxterra.dohy.job.quest.JobQuests.itemTest(event.getSmelting()),
                     Math.max(1, event.getSmelting().getCount()));
         }
     }

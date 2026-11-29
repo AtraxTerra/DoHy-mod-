@@ -106,6 +106,8 @@ public final class PalaMod {
         fr.atraxterra.dohy.palamod.loyalty.PalaLoyalty.register(modBus);
         fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.register(modBus);
         fr.atraxterra.dohy.palamod.foundry.PalaFoundry.register(modBus);
+        // Les quetes du jour et les jetons de metier (PalaJobs) : la sauvegarde et les icones.
+        fr.atraxterra.dohy.palamod.jobquest.JobQuestRegistry.register(modBus);
         PalaXpPotions.register(modBus);
         fr.atraxterra.dohy.palamod.lucky.PalaLucky.register(modBus);
         PalaAchievements.register(modBus);

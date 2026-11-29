@@ -1,12 +1,18 @@
 package fr.atraxterra.dohy.job;
 
+import fr.atraxterra.dohy.job.quest.JobQuestConfig;
+import fr.atraxterra.dohy.job.quest.JobQuestData;
+import fr.atraxterra.dohy.job.quest.JobQuests;
+import fr.atraxterra.dohy.job.quest.JobTokens;
 import fr.atraxterra.dohy.palamod.defense.Amulets;
+import fr.atraxterra.dohy.palamod.jobquest.JobQuestRegistry;
 import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.JobDetailView;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.upgrade.UpgradeApi;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,6 +73,19 @@ public final class JobsMenu extends MenuController {
             report(player, JobRebirth.rebirth(player, shown(player)), "");
             return;
         }
+        // Les quetes du jour et les jetons de metier : « jq:give:indice:quete », « jt:open:indice:metier:niveau »,
+        // « jt:pick:indice:recompense ». L'indice est verifie contre ce qu'il designe : une liste qui a
+        // change entre l'affichage et le clic ne fait pas prendre autre chose.
+        if (key.startsWith("jq:") || key.startsWith("jt:")) {
+            String refusal = quests(player, key.split(":", 5));
+            if (refusal == null) {
+                success(player);
+            } else {
+                failure(player);
+                player.sendSystemMessage(Component.literal(refusal).withStyle(net.minecraft.ChatFormatting.RED));
+            }
+            return;
+        }
         if (key.startsWith("job:")) {
             try {
                 SHOWN.put(player.getUUID(), Job.valueOf(key.substring(4)));
@@ -101,9 +120,11 @@ public final class JobsMenu extends MenuController {
                     (rank.isEmpty() ? "" : rank + " ") + "NIV. " + level));
         }
         levels = JobApi.totalLevels(player);
+        JobQuestData questData = JobQuests.refresh(player);
         List<MenuView.Stat> stats = List.of(
                 new MenuView.Stat("NIVEAUX CUMULES", Integer.toString(levels), 0xFFFFFFFF),
-                new MenuView.Stat("DEBLOCAGES", unlocked + " / " + unlockTotal, 0xFF22E558));
+                new MenuView.Stat("DEBLOCAGES", unlocked + " / " + unlockTotal, 0xFF22E558),
+                new MenuView.Stat("QUETES DU JOUR", questData.done() + " / " + questData.quests().size(), 0xFFFAC400));
 
         // La fiche, a gauche.
         int unlocksDone = done(detail.unlocks());
@@ -114,7 +135,7 @@ public final class JobsMenu extends MenuController {
                 + detail.progress() / 10 + " %";
         List<String> lines = new ArrayList<>();
         long bonus = Math.round((UpgradeApi.bonus(player, UpgradeApi.JOB_XP_BONUS) + Amulets.xpBonus(player, job)
-                + JobApi.rebirthBonus(player, job)) * 100.0d);
+                + JobApi.rebirthBonus(player, job) + JobQuests.xpBonus(player)) * 100.0d);
         if (bonus > 0) {
             lines.add("#TES BONUS");
             lines.add("+" + bonus + " % d'XP sur chaque gain");
@@ -136,6 +157,8 @@ public final class JobsMenu extends MenuController {
                 lines);
 
         List<MenuView.Section> sections = new ArrayList<>();
+        sections.add(questSection(player, questData));
+        sections.add(tokenSection(player, job, color));
         sections.add(new MenuView.Section("RENAISSANCE" + (rebirths > 0 ? "|" + rebirths : ""), "upgrade",
                 MenuView.GRID, rebirth(player, job, detail, color)));
         String unlockCount = unlocksDone + " / " + detail.unlocks().size();
@@ -303,6 +326,140 @@ public final class JobsMenu extends MenuController {
         MenuView.Section section = new MenuView.Section((first ? "XP PAR ACTION · " : "") + title + "|"
                 + sectionOpen + " / " + cards.size(), first ? "melt" : "", MenuView.ROWS, cards);
         return first ? section.anchor("XP par action|" + open + "/" + total) : section;
+    }
+
+    // -- Les quetes du jour et les jetons de metier (PalaJobs) ----------------------------------------------
+
+    /** Un clic sur une quete ou un jeton ; rend le refus, ou {@code null}. */
+    private static String quests(ServerPlayer player, String[] parts) {
+        try {
+            if (parts.length >= 4 && parts[0].equals("jq") && parts[1].equals("give")) {
+                return JobQuests.give(player, Integer.parseInt(parts[2]), parts[3]);
+            }
+            if (parts.length >= 5 && parts[0].equals("jt") && parts[1].equals("open")) {
+                return JobTokens.open(player, Integer.parseInt(parts[2]), parts[3], Integer.parseInt(parts[4]));
+            }
+            if (parts.length >= 4 && parts[0].equals("jt") && parts[1].equals("pick")) {
+                return JobTokens.pick(player, Integer.parseInt(parts[2]), parts[3]);
+            }
+        } catch (NumberFormatException malformed) {
+            // une action venue du client : on l'ignore
+        }
+        return "Action inconnue";
+    }
+
+    /**
+     * Les trois quetes du jour, pour tous les metiers (la meme section sur chaque onglet), et l'assiduite.
+     * Une quete a donner se donne d'un clic, avec ce que le joueur porte.
+     */
+    private static MenuView.Section questSection(ServerPlayer player, JobQuestData data) {
+        List<Card> cards = new ArrayList<>();
+        List<JobQuestData.QuestState> states = data.quests();
+        for (int index = 0; index < states.size(); index++) {
+            JobQuestData.QuestState state = states.get(index);
+            JobQuestConfig.Quest quest = JobQuestConfig.quest(state.id());
+            if (quest == null || quest.jobType() == null) {
+                cards.add(Card.of(new ItemStack(Items.BARRIER), "Quete retiree", List.of("Elle n'est plus au fichier",
+                        "Remplacee demain")).state(MenuView.DISABLED));
+                continue;
+            }
+            Job owner = quest.jobType();
+            List<String> tooltip = new ArrayList<>();
+            tooltip.add(owner.display() + " \u00B7 +" + quest.xp() + " XP de metier");
+            Card card = Card.of(quest.iconStack(), quest.name(), List.of(quest.description(),
+                            owner.display() + " \u00B7 +" + quest.xp() + " XP"))
+                    .accent(JobQuests.color(owner))
+                    .progress(state.progress(), quest.amount());
+            if (state.done()) {
+                card = card.badge("FAITE").state(MenuView.DONE);
+            } else {
+                card = card.badge(MoneyFormat.exact(state.progress()) + " / " + MoneyFormat.exact(quest.amount()));
+                if (JobQuests.Kind.of(quest.type()) == JobQuests.Kind.GIVE) {
+                    long carried = JobQuests.carried(player, quest);
+                    tooltip.add("Dans ton inventaire : " + MoneyFormat.exact(carried));
+                    tooltip.add("Clique pour donner ce que tu portes");
+                    card = card.action("jq:give:" + index + ":" + quest.id() + "|Donner");
+                }
+            }
+            cards.add(card.tooltip(tooltip));
+        }
+        double streak = data.streak();
+        cards.add(Card.of(JobQuestRegistry.xp(), "Assiduite", List.of(JobQuests.percent(streak) + " d'XP de metier",
+                        "Nouvelles quetes dans " + JobQuests.untilReset()))
+                .accent(0xFFFAC400)
+                .badge(JobQuests.percent(streak))
+                .progress(Math.round(streak * 100.0d), Math.round(JobQuestConfig.config().streak().max() * 100.0d))
+                .tooltip(List.of("Les quetes du jour toutes faites : +1 % d'XP", "Sur tous les metiers, 3 % au plus",
+                        "Un jour ou il en manque : divisee par deux")));
+        int done = data.done();
+        return new MenuView.Section("QUETES DU JOUR|" + done + " / " + states.size(), "craft", MenuView.GRID, cards)
+                .anchor("Quetes|" + done + "/" + states.size());
+    }
+
+    /**
+     * Les jetons du metier affiche : fermes, un clic les ouvre ; ouverts, leurs trois recompenses, un clic
+     * en prend une.
+     */
+    private static MenuView.Section tokenSection(ServerPlayer player, Job job, int color) {
+        List<JobQuestData.Token> tokens = JobQuests.data(player).tokens();
+        List<Card> cards = new ArrayList<>();
+        int mine = 0;
+        for (int index = 0; index < tokens.size(); index++) {
+            JobQuestData.Token token = tokens.get(index);
+            if (!token.job().equals(job.key())) {
+                continue;
+            }
+            mine++;
+            if (!token.opened()) {
+                cards.add(Card.of(JobQuestRegistry.token(job), "Jeton de metier", List.of(
+                                job.display() + " \u00B7 niveau " + token.level(), "Trois recompenses au choix"))
+                        .accent(color).badge("NIV. " + token.level())
+                        .action("jt:open:" + index + ":" + token.job() + ":" + token.level() + "|Ouvrir")
+                        .tooltip(List.of("Commun 70 %, rare 25 %, epique 5 %", "Argent, XP de metier ou objet")));
+                continue;
+            }
+            JobQuestConfig.Rarity rarity = JobQuestConfig.rarity(token.rarity());
+            for (String id : token.offers()) {
+                JobQuestConfig.Reward reward = JobQuestConfig.reward(id);
+                if (reward != null) {
+                    cards.add(rewardCard(reward, job, token, rarity).action("jt:pick:" + index + ":" + id + "|Choisir"));
+                }
+            }
+        }
+        if (cards.isEmpty()) {
+            int level = JobApi.progressLevel(player, job);
+            String next = "Plus aucun avant une renaissance";
+            for (int candidate : JobQuestConfig.config().tokens().levels()) {
+                if (candidate > level) {
+                    next = "Le prochain au niveau " + candidate;
+                    break;
+                }
+            }
+            cards.add(Card.of(JobQuestRegistry.token(job), "Aucun jeton", List.of(next,
+                    "Niveaux 10 a 50, puis tous les 5")).accent(color).state(MenuView.DISABLED));
+        }
+        int others = tokens.size() - mine;
+        return new MenuView.Section("JETONS|" + mine + (others > 0 ? " \u00B7 " + others + " dans les autres metiers" : ""),
+                "resources", MenuView.GRID, cards).anchor("Jetons|" + mine);
+    }
+
+    private static Card rewardCard(JobQuestConfig.Reward reward, Job job, JobQuestData.Token token,
+                                   JobQuestConfig.Rarity rarity) {
+        String level = "Jeton niveau " + token.level();
+        Card card;
+        if (reward.money() > 0) {
+            card = Card.of(JobQuestRegistry.money(), MoneyFormat.exact(reward.money()) + " $",
+                    List.of(rarity.label(), level));
+        } else if (reward.xp() > 0) {
+            card = Card.of(JobQuestRegistry.xp(), "+" + MoneyFormat.exact(reward.xp()) + " XP",
+                    List.of("XP de " + job.display(), rarity.label() + " \u00B7 " + level));
+        } else {
+            ItemStack stack = reward.stack();
+            card = Card.of(stack, MenuView.text(Component.literal(stack.getCount() + "x ").append(stack.getHoverName())),
+                    List.of(rarity.label(), level));
+        }
+        return card.accent(rarity.color()).badge(rarity.label().toUpperCase(Locale.ROOT))
+                .tooltip(List.of("Clique pour prendre cette recompense", "Le jeton est alors utilise"));
     }
 
     private static int done(List<JobDetailView.Row> rows) {

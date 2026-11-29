@@ -197,7 +197,9 @@ public final class JobApi {
                 + fr.atraxterra.dohy.grade.Grades.jobXpBonus(player)
                 + rebirthBonus(player, job)
                 + techXpBonus(player, job)
-                + fr.atraxterra.dohy.palamod.yggdrasil.Mastery.jobXp(player, job))
+                + fr.atraxterra.dohy.palamod.yggdrasil.Mastery.jobXp(player, job)
+                // L'assiduite des quetes du jour (PalaJobs) : 1 % par jour de quetes toutes faites, 3 % au plus.
+                + fr.atraxterra.dohy.job.quest.JobQuests.xpBonus(player))
                 * fr.atraxterra.dohy.palamod.boost.PalaXpPotions.multiplier(player)
                 * fr.atraxterra.dohy.palamod.yggdrasil.Crystal.jobXpMultiplier()
                 // « Divise XP » (lucky block en findium) : moitie moins pendant quinze minutes.
@@ -220,6 +222,8 @@ public final class JobApi {
                 reward(player, job, level);
                 // Le familier gagne de l'XP a chaque niveau de metier franchi.
                 fr.atraxterra.dohy.palamod.pet.PetApi.onJobLevel(player, level);
+                // Les jetons de metier de PalaJobs : aux niveaux 10, 20, 30, 40, 50 puis tous les cinq.
+                fr.atraxterra.dohy.job.quest.JobTokens.onLevel(player, job, level);
             }
             ContractApi.grantGlobalXp(player, (after - before) * 20L, "niveau de metier");
             ContractApi.progress(player, ContractType.JOB_LEVELS, target -> true, after - before);
@@ -331,7 +335,7 @@ public final class JobApi {
     }
 
     /** Donne une pile, decoupee a la taille maximale, et lache ce qui ne rentre pas. */
-    private static void give(ServerPlayer player, ItemStack stack) {
+    public static void give(ServerPlayer player, ItemStack stack) {
         int remaining = stack.getCount();
         int max = Math.max(1, stack.getMaxStackSize());
         List<ItemStack> parts = new ArrayList<>();
