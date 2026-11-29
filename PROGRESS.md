@@ -213,6 +213,10 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
   verrous, comme tout le reste. Le compteur des lancers (`use:dynamite`, pour les succès et la
   quête du palier 2) ne change pas. Fiche « Le pillage » et `FACTION.md` à jour.
 
+**Vérifié** : compilation CI ; en jeu (client de CI), un joueur sans nation : la dynamite part
+(une de moins en main, une dynamite lancée), la ninja et la big sont refusées (« Il te faut une
+nation et ses technologies »), rien n'est consommé.
+
 ### 2026-11-29 — la Fortune du marteau sur les minerais de PalaMod
 
 **Demande** : « Corrige le modificateur fortune sur le hammer qui ne fonctionne pas ».
