@@ -203,6 +203,39 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-11-29 — les quêtes du jour et les jetons de métier
+
+**Demande** : « Que faire d'autre ? » puis « 2, 4 » : les quêtes et les jetons de métier, puis les
+contrats d'exploration (PR suivante).
+
+- **Tout vient des jars**, le wiki n'en parlant plus : PalaJobs 8.0.0 pour les règles, PalaMod
+  10.3.0 pour les 54 quêtes et les objets des jetons, relevés au bytecode
+  (`tools/extract_job_quests.py`, `tools/data/palajobs_quests_raw.json`) et traduits par
+  `tools/palajobs_quests.py --build` (`data/job_quests.json`).
+- **Trois quêtes par jour en tout** (pas par métier, comme je l'avais d'abord annoncé : c'est la
+  règle du jar), tirées parmi 53 (le lance-potion n'est pas dans DoHy). Elles se comptent comme
+  les contrats (minage, créatures, pêche, fonte) ou par leurs propres gestes (fabriquer, nourrir,
+  bêcher, poudre d'os, manger, arc, baies d'XP, dynamites) ; celles à donner se donnent d'un clic.
+- **L'assiduité** : +1 % d'XP de métier par jour complet, 3 % au plus, divisée par deux un jour
+  manqué. **Les jetons** : aux niveaux 10, 20, 30, 40, 50 puis tous les cinq, une rareté tirée
+  (70/25/5) et trois récompenses au choix ; ceux des niveaux déjà passés arrivent une fois.
+- **Dans la page Métiers** : les quêtes et l'assiduité en tête, les jetons du métier affiché ;
+  la barre latérale compte les jetons pas encore pris. Description : `PALAMOD.md` § 56,
+  chiffres : `BALANCE.md` § 6 tresquadragesies, écrans : `INTERFACES.md`.
+
+**Vérifié** : compilation CI, contrôles locaux ; captures de la page Métiers (quêtes en cours, à
+donner, faites ; assiduité ; jetons fermés, ouverts, aucun) et des messages. Côté serveur : 53
+quêtes chargées, trois tirées à la connexion ; les jetons à la montée (mineur 55 : six jetons) et
+ceux des niveaux déjà passés, une seule fois ; donner prend 256 graines sur 300 et finit la quête
+(+178 XP de fermier), refus d'une quête faite et d'un indice périmé ; un jeton ouvert tire sa
+rareté (sur 800 tirages : 69 % commun, 25 % rare, 5 % épique) et trois récompenses, le choix donne la
+récompense (dix lingots d'améthyste) et use le jeton ; les trois quêtes faites donnent +1 %
+(bonus 0,01) ; nourrir une vache, fabriquer du papier (trois par fournée) et cuire du fer comptent
+(l'or non) ; le lendemain d'une journée incomplète, l'assiduité passe de 2 à 1, et de 0,5 à 0.
+
+**Non vérifié en jeu** : bêcher et la poudre d'os (des gestes du client, non simulés), les vraies
+prises de pêche, une semaine d'assiduité à l'horloge réelle.
+
 ### 2026-11-28 — la Fonderie ancestrale
 
 **Demande** : la dernière des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).

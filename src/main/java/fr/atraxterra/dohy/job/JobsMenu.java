@@ -433,7 +433,7 @@ public final class JobsMenu extends MenuController {
             String next = "Plus avant renaissance";
             for (int candidate : JobQuestConfig.config().tokens().levels()) {
                 if (candidate > level) {
-                    next = "Prochain au niv. " + candidate;
+                    next = "Au niveau " + candidate;
                     break;
                 }
             }
