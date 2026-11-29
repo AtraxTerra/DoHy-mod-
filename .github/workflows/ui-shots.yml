@@ -3,7 +3,7 @@ name: ui-shots
 # dedie, puis client sous Xvfb ; pousse le tout sur shots-out.
 on:
   push:
-    branches: [tmp/shots-foundry]
+    branches: [tmp/shots-trio]
 permissions:
   contents: write
 jobs:
@@ -50,7 +50,7 @@ jobs:
           for i in $(seq 1 120); do grep -qE 'Done \(|fin du serveur' /tmp/server.log && break; sleep 5; done
           grep -q 'Done (' /tmp/server.log || { grep -vE '^\s+at ' /tmp/server.log | tail -80; exit 1; }
           sleep 20
-          grep -niE "zephyr|pipeline|shader|ERROR|Exception" /tmp/server.log | grep -v DEBUG | head -40
+          grep -niE "marche|ERROR|Exception" /tmp/server.log | grep -v DEBUG | head -40
           python3 /tmp/rcon.py "stop" || true
           for i in $(seq 1 90); do grep -q 'fin du serveur' /tmp/server.log && break; sleep 2; done
           mkdir -p run/saves && cp -r run/world run/saves/shots

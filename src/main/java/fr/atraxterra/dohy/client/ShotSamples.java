@@ -1,47 +1,54 @@
 package fr.atraxterra.dohy.client;
 
 import com.mojang.logging.LogUtils;
-import fr.atraxterra.dohy.client.foundry.FoundryScreen;
-import fr.atraxterra.dohy.client.ui.UiScreen;
-import fr.atraxterra.dohy.client.yggdrasil.MasteryScreen;
-import fr.atraxterra.dohy.palamod.foundry.Foundry;
-import fr.atraxterra.dohy.palamod.foundry.FoundryForgeBlock;
-import fr.atraxterra.dohy.palamod.foundry.FoundryShape;
-import fr.atraxterra.dohy.palamod.foundry.FoundryView;
-import fr.atraxterra.dohy.palamod.foundry.PalaFoundry;
-import fr.atraxterra.dohy.palamod.yggdrasil.Mastery;
-import fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil;
-import fr.atraxterra.dohy.spawn.DoHySpawn;
-import fr.atraxterra.dohy.spawn.SpawnApi;
-import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.client.ui.screen.MenuScreen;
+import fr.atraxterra.dohy.economy.Economy;
+import fr.atraxterra.dohy.faction.FactionApi;
+import fr.atraxterra.dohy.faction.enterprise.Enterprises;
+import fr.atraxterra.dohy.faction.enterprise.Holdings;
+import fr.atraxterra.dohy.faction.enterprise.Law;
+import fr.atraxterra.dohy.faction.market.WorldMarket;
+import fr.atraxterra.dohy.faction.market.WorldMarketMenu;
+import fr.atraxterra.dohy.palamod.PalaBlocks;
+import fr.atraxterra.dohy.palamod.PalaItems;
+import fr.atraxterra.dohy.palamod.defense.DefenseGate;
+import fr.atraxterra.dohy.palamod.pillage.DynamiteEntity;
+import fr.atraxterra.dohy.palamod.pillage.PalaPillage;
+import fr.atraxterra.dohy.palamod.smeltery.GrinderModifier;
+import fr.atraxterra.dohy.palamod.smeltery.PalaSmeltery;
+import fr.atraxterra.dohy.palamod.smeltery.ToolModifiers;
+import fr.atraxterra.dohy.underground.DoHyUnderground;
+import fr.atraxterra.dohy.world.PlacedBlocks;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
-/** Temporaire : la Fonderie ancestrale (la forge au spawn, l'ecran, la cinematique, le rituel). */
+/** Temporaire : la Fortune du marteau, la dynamite sans palier, les caisses au marche international. */
 final class ShotSamples {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final int FLOOR = 200;
-    private static final BlockPos FORGE = new BlockPos(-35, FLOOR + 1, 16);
+    private static final int TRIALS = 400;
 
     private ShotSamples() {
     }
@@ -61,33 +68,23 @@ final class ShotSamples {
         });
     }
 
-    /** Un ecran ouvert par le serveur ; la souris va ou on le dit (maquette), une fois l'ecran ouvert. */
-    private static ShotHarness.Shot serverMenu(String name, int extra, Class<?> screen, double designX, double designY,
-                                               int settle, Consumer<ServerPlayer> action) {
+    /** Un menu ouvert par le serveur ; la capture attend l'ecran, puis defile de {@code scroll}. */
+    private static ShotHarness.Shot serverMenu(String name, int extra, double scroll, Consumer<ServerPlayer> action) {
         ShotHarness.Shot base = server(name, extra, action);
         return new ShotHarness.Shot(name, () -> {
             net.minecraft.client.gui.screens.Screen opened = base.screen().get();
             int[] parked = {0};
             ShotHarness.until = () -> {
-                if (screen.isInstance(Minecraft.getInstance().gui.screen())) {
-                    design(designX, designY);
-                    return ++parked[0] >= settle;
+                if (Minecraft.getInstance().gui.screen() instanceof MenuScreen) {
+                    cursor(4, 4);
+                    if (++parked[0] == 3 && scroll != 0) {
+                        scroll(scroll);
+                    }
+                    return parked[0] >= 10;
                 }
                 return false;
             };
             return opened;
-        });
-    }
-
-    private static ShotHarness.Shot client(String name, int extra, Runnable action) {
-        return new ShotHarness.Shot(name, () -> {
-            ShotHarness.extraWait = extra;
-            try {
-                action.run();
-            } catch (Throwable t) {
-                LOG.error("dohy-shots: ECHEC client " + name, t);
-            }
-            return null;
         });
     }
 
@@ -96,17 +93,6 @@ final class ShotSamples {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
     }
 
-    private static void as(ServerPlayer player, String command) {
-        MinecraftServer server = player.level().getServer();
-        server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), command);
-    }
-
-    private static void look(ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
-        command(player, String.format(Locale.ROOT, "execute in dohy:spawn run tp @a %.2f %.2f %.2f %.1f %.1f", x, y,
-                z, yaw, pitch));
-    }
-
-    /** Place la souris, en pixels de la fenetre. */
     private static void cursor(double x, double y) {
         var handler = Minecraft.getInstance().mouseHandler;
         try {
@@ -121,263 +107,219 @@ final class ShotSamples {
         }
     }
 
-    /** La souris sur un point de la maquette de l'ecran ouvert (echelle et origine lues dans l'ecran). */
-    private static void design(double designX, double designY) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof UiScreen screen)) {
-            cursor(designX, designY);
-            return;
-        }
+    private static void scroll(double amount) {
         try {
-            float scale = field(UiScreen.class, "scale").getFloat(screen);
-            float originX = field(UiScreen.class, "originX").getFloat(screen);
-            float originY = field(UiScreen.class, "originY").getFloat(screen);
-            int gui = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
-            cursor((originX + designX * scale) * gui, (originY + designY * scale) * gui);
-        } catch (ReflectiveOperationException e) {
-            LOG.warn("dohy-shots: maquette illisible", e);
-        }
-    }
-
-    private static Field field(Class<?> type, String name) throws ReflectiveOperationException {
-        Field field = type.getDeclaredField(name);
-        field.setAccessible(true);
-        return field;
-    }
-
-    private static FoundryScreen foundry() {
-        return Minecraft.getInstance().gui.screen() instanceof FoundryScreen screen ? screen : null;
-    }
-
-    /** Recale l'horloge de l'ecran : son mode a commence il y a {@code seconds} secondes. */
-    private static void at(double seconds) {
-        FoundryScreen screen = foundry();
-        try {
-            field(FoundryScreen.class, "modeStart").setDouble(screen, System.nanoTime() / 1.0e9d - seconds);
-            LOG.info("dohy-shots: horloge a {} s, mode {}", seconds, field(FoundryScreen.class, "mode").get(screen));
-        } catch (ReflectiveOperationException | NullPointerException e) {
-            LOG.error("dohy-shots: horloge", e);
-        }
-    }
-
-    private static Object call(String name, Class<?>[] types, Object... args) {
-        FoundryScreen screen = foundry();
-        try {
-            Method method = FoundryScreen.class.getDeclaredMethod(name, types);
+            var screen = Minecraft.getInstance().gui.screen();
+            var field = screen.getClass().getDeclaredField("content");
+            field.setAccessible(true);
+            Object content = field.get(screen);
+            var method = content.getClass().getMethod("mouseScrolled", double.class, double.class, double.class);
             method.setAccessible(true);
-            return method.invoke(screen, args);
-        } catch (ReflectiveOperationException | NullPointerException e) {
-            LOG.error("dohy-shots: appel " + name, e);
-            return null;
+            method.invoke(content, 0.0, 0.0, amount);
+        } catch (Throwable t) {
+            LOG.error("dohy-shots: ECHEC defilement", t);
         }
     }
 
-    private static void navigate(int index) {
-        call("navigate", new Class<?>[]{int.class}, index);
+    // -- La Fortune du marteau ----------------------------------------------------------------
+
+    private static ItemStack enchanted(ServerLevel level, ItemStack stack, net.minecraft.resources.ResourceKey<
+            net.minecraft.world.item.enchantment.Enchantment> key, int value) {
+        level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key)
+                .ifPresent(holder -> stack.enchant(holder, value));
+        return stack;
     }
 
-    private static void click(double x, double y) {
-        LOG.info("dohy-shots: clic {} {} = {}", x, y, call("backgroundClicked",
-                new Class<?>[]{double.class, double.class, int.class}, x, y, 0));
+    private static ItemStack modified(ItemStack stack, GrinderModifier... modifiers) {
+        stack.set(PalaSmeltery.MODIFIERS.get(), new ToolModifiers(3, List.of(modifiers)));
+        return stack;
     }
 
-    private static void useForge(ServerPlayer player) {
-        ServerLevel level = (ServerLevel) player.level();
-        BlockState state = level.getBlockState(FORGE);
-        var result = state.useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(FORGE), Direction.EAST,
-                FORGE, false));
-        LOG.info("dohy-shots: forge {} : clic = {}, vue ouverte = {}", state, result,
-                UiNet.isOpen(player, FoundryView.ID));
-    }
-
-    private static int count(ServerPlayer player, String id) {
-        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
-        int count = 0;
-        for (int slot = 0; slot < 36; slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (stack.is(item)) {
-                count += stack.getCount();
+    /** Casse {@link #TRIALS} fois ce bloc avec cet outil, par la chute des objets ; rend les objets tombes. */
+    private static Map<String, Integer> breakMany(ServerPlayer player, BlockPos pos, BlockState state, ItemStack tool,
+                                                  boolean placed) {
+        ServerLevel level = player.level();
+        Map<String, Integer> drops = new TreeMap<>();
+        AABB box = new AABB(pos).inflate(3.0d);
+        for (int trial = 0; trial < TRIALS; trial++) {
+            level.setBlock(pos, state, 3);
+            if (placed) {
+                PlacedBlocks.mark(level, pos);
+            }
+            Block.dropResources(state, level, pos, null, player, tool);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
+                ItemStack stack = item.getItem();
+                drops.merge(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), stack.getCount(), Integer::sum);
+                item.discard();
             }
         }
-        return count;
+        return drops;
     }
 
-    private static void inventory(ServerPlayer player, String when) {
-        LOG.info("dohy-shots: {} : pioche en paladium {}, findium {}, trixium {}, titane {}, diamants {}", when,
-                count(player, "palamod:paladium_pickaxe"), count(player, "palamod:findium"),
-                count(player, "palamod:trixium"), count(player, "palamod:titane_ingot"),
-                count(player, "minecraft:diamond"));
-        for (int slot = 0; slot < 36; slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (Foundry.forged(stack)) {
-                LOG.info("dohy-shots: {} : objet forge en {} : {} x{} ; composants {}", when, slot,
-                        stack.getHoverName().getString(), stack.getCount(), stack.getComponentsPatch());
-            }
+    private static void fortune(ServerPlayer player, String label, BlockPos pos, BlockState state, ItemStack tool,
+                                boolean placed) {
+        Map<String, Integer> drops = breakMany(player, pos, state, tool, placed);
+        StringBuilder text = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : drops.entrySet()) {
+            text.append(entry.getKey()).append(' ').append(entry.getValue()).append(" (")
+                    .append(String.format(java.util.Locale.ROOT, "%.2f", entry.getValue() / (double) TRIALS))
+                    .append(" par bloc) ");
+        }
+        LOG.info("dohy-shots: FORTUNE {} : {} casses -> {}", label, TRIALS, text);
+    }
+
+    // -- Les caisses --------------------------------------------------------------------------
+
+    private static void stockCrates(ServerPlayer player, long amount) {
+        try {
+            Method add = Holdings.class.getDeclaredMethod("add", String.class, long.class);
+            add.setAccessible(true);
+            add.invoke(Enterprises.of(player), Enterprises.CRATES, amount);
+        } catch (ReflectiveOperationException e) {
+            LOG.error("dohy-shots: stock", e);
         }
     }
 
-    private static void forge(ServerPlayer player, String recipe) {
-        Foundry.handle(player, new UiNet.Action(FoundryView.ID, "forge", recipe, 0));
-        LOG.info("dohy-shots: forger {} demande", recipe);
+    private static void legalArms(ServerPlayer player) {
+        try {
+            Field field = Holdings.class.getDeclaredField("justice");
+            field.setAccessible(true);
+            Object justice = field.get(Enterprises.of(player));
+            Method set = justice.getClass().getDeclaredMethod("set", Law.Topic.class, Law.Status.class, long.class);
+            set.setAccessible(true);
+            set.invoke(justice, Law.Topic.ARMES, Law.Status.LEGAL, System.currentTimeMillis());
+        } catch (ReflectiveOperationException e) {
+            LOG.error("dohy-shots: loi", e);
+        }
     }
 
-    private static void giveProspector(ServerPlayer player) {
-        command(player, "give @a palamod:paladium_pickaxe 1");
-        command(player, "give @a palamod:findium 12");
-        command(player, "give @a palamod:trixium 4");
-        command(player, "give @a palamod:titane_ingot 32");
-        command(player, "give @a minecraft:diamond 4");
+    private static void market(ServerPlayer player, String when) {
+        MinecraftServer server = player.level().getServer();
+        Holdings holdings = Enterprises.of(player);
+        LOG.info("dohy-shots: CAISSES {} : sur soi {}, en stock {}, total {}, cours {} ({}), stock mondial {}, vente "
+                        + "unitaire {} $, devis pour tout {} $, argent sale {}, solde {}, armes legales {}", when,
+                WorldMarket.count(player, DoHyUnderground.SEALED_CRATE.get()), holdings.stock(Enterprises.CRATES),
+                WorldMarket.crates(player), String.format(java.util.Locale.ROOT, "%.3f",
+                        WorldMarket.factor(server, WorldMarket.CRATE)),
+                WorldMarket.percent(WorldMarket.factor(server, WorldMarket.CRATE)),
+                Math.round(WorldMarket.stock(server, WorldMarket.CRATE)), WorldMarket.sellUnit(player, WorldMarket.CRATE),
+                WorldMarket.sellQuote(player, WorldMarket.CRATE, (int) Math.min(WorldMarket.crates(player),
+                        WorldMarket.room(server, WorldMarket.CRATE))), holdings.dirty(), Economy.balance(player),
+                Enterprises.armsLegal(player));
     }
 
     static void register() {
-        ShotHarness.SHOTS.add(server("a0_depart", 40, player -> {
+        ShotHarness.SHOTS.add(server("t0_fortune", 40, player -> {
             command(player, "time set noon");
             command(player, "weather clear");
             command(player, "gamerule doDaylightCycle false");
-            player.setGameMode(GameType.CREATIVE);
-            player.getAbilities().flying = true;
-            player.onUpdateAbilities();
-            SpawnApi.enter(player);
-            ShotHarness.until = () -> !SpawnApi.building() && Minecraft.getInstance().level != null
-                    && Minecraft.getInstance().level.dimension() == DoHySpawn.DIMENSION;
+            command(player, "gamemode survival @a");
+            ServerLevel level = player.level();
+            BlockPos pos = player.blockPosition().offset(6, 0, 0);
+            BlockState paladium = PalaBlocks.PALADIUM_ORE.get().defaultBlockState();
+            BlockState titane = PalaBlocks.TITANE_ORE.get().defaultBlockState();
+            BlockState iron = Blocks.IRON_ORE.defaultBlockState();
+            // A : le marteau du grinder, fusion et fortune III (enchantement pose comme par le grinder)
+            ItemStack smeltFortune = enchanted(level, modified(new ItemStack(PalaSmeltery.PALADIUM_HAMMER.get()),
+                    GrinderModifier.MORE, GrinderModifier.SMELT, GrinderModifier.FORTUNE, GrinderModifier.FORTUNE,
+                    GrinderModifier.FORTUNE), Enchantments.FORTUNE, 3);
+            fortune(player, "A fusion+fortune III, minerai de paladium naturel", pos, paladium, smeltFortune, false);
+            fortune(player, "A' fusion+fortune III, minerai de paladium pose", pos, paladium, smeltFortune, true);
+            // B : fortune III par le modificateur seul, sans l'enchantement, sans fusion
+            ItemStack fortuneOnly = modified(new ItemStack(PalaSmeltery.PALADIUM_HAMMER.get()), GrinderModifier.FORTUNE,
+                    GrinderModifier.FORTUNE, GrinderModifier.FORTUNE);
+            fortune(player, "B fortune III (modificateur seul), paladium naturel", pos, paladium, fortuneOnly, false);
+            fortune(player, "C fortune III sans fusion, paladium pose", pos, paladium, fortuneOnly, true);
+            // D : le fer garde sa fortune vanilla, fondu par la fusion (pas de double bonus)
+            fortune(player, "D fusion+fortune III, minerai de fer", pos, iron, smeltFortune, false);
+            // E : le marteau en amethyste, Fortune III de la table
+            ItemStack amethyst = enchanted(level, new ItemStack(PalaSmeltery.AMETHYST_HAMMER.get()),
+                    Enchantments.FORTUNE, 3);
+            fortune(player, "E marteau en amethyste fortune III, titane naturel", pos, titane, amethyst, false);
+            // F : Fortune I et II
+            ItemStack one = modified(new ItemStack(PalaSmeltery.PALADIUM_HAMMER.get()), GrinderModifier.FORTUNE);
+            fortune(player, "F fortune I, paladium naturel", pos, paladium, one, false);
+            ItemStack two = modified(new ItemStack(PalaSmeltery.PALADIUM_HAMMER.get()), GrinderModifier.FORTUNE,
+                    GrinderModifier.FORTUNE);
+            fortune(player, "F' fortune II, paladium naturel", pos, paladium, two, false);
+            // G : toucher de soie, marteau sans fortune, pioche en diamant fortune III
+            ItemStack silk = enchanted(level, modified(new ItemStack(PalaSmeltery.PALADIUM_HAMMER.get()),
+                    GrinderModifier.FORTUNE, GrinderModifier.FORTUNE, GrinderModifier.FORTUNE), Enchantments.SILK_TOUCH, 1);
+            fortune(player, "G toucher de soie + fortune III, paladium", pos, paladium, silk, false);
+            fortune(player, "G' marteau sans fortune, paladium", pos, paladium,
+                    new ItemStack(PalaSmeltery.PALADIUM_HAMMER.get()), false);
+            fortune(player, "G'' pioche en diamant fortune III, paladium", pos, paladium,
+                    enchanted(level, new ItemStack(Items.DIAMOND_PICKAXE), Enchantments.FORTUNE, 3), false);
+            player.getInventory().add(smeltFortune.copy());
         }));
-        ShotHarness.SHOTS.add(server("a1_parvis", 60, player -> {
-            ServerLevel spawn = player.level().getServer().getLevel(DoHySpawn.DIMENSION);
-            LOG.info("dohy-shots: forge posee = {}", spawn.getBlockState(FORGE));
-            int parts = 0;
-            for (Map.Entry<BlockPos, BlockState> part : FoundryShape.parts(FORGE, Direction.EAST).entrySet()) {
-                if (spawn.getBlockState(part.getKey()).equals(part.getValue())) {
-                    parts++;
+        ShotHarness.SHOTS.add(server("t1_dynamite", 40, player -> {
+            ServerLevel level = player.level();
+            LOG.info("dohy-shots: DYNAMITE verrous : dynamite {}, ninja {}, big {} ; nation {}",
+                    DefenseGate.key(PalaPillage.DYNAMITE.get()), DefenseGate.key(PalaPillage.NINJA_DYNAMITE.get()),
+                    DefenseGate.key(PalaPillage.BIG_DYNAMITE.get()), FactionApi.has(player));
+            player.setXRot(-70.0f);
+            for (var item : List.of(PalaPillage.DYNAMITE, PalaPillage.NINJA_DYNAMITE, PalaPillage.BIG_DYNAMITE)) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item.get(), 4));
+                var result = item.get().use(level, player, InteractionHand.MAIN_HAND);
+                List<DynamiteEntity> thrown = level.getEntitiesOfClass(DynamiteEntity.class,
+                        player.getBoundingBox().inflate(8.0d));
+                LOG.info("dohy-shots: DYNAMITE {} : {} ; en main {} ; lancees {}", BuiltInRegistries.ITEM.getKey(item.get()).getPath(), result,
+                        player.getMainHandItem().getCount(), thrown.size());
+                thrown.forEach(DynamiteEntity::discard);
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PalaPillage.DYNAMITE.get(), 3));
+        }));
+        ShotHarness.SHOTS.add(server("t2_nation", 40, player -> {
+            player.getInventory().add(new ItemStack(PalaItems.PALADIUM_INGOT.get(), 64));
+            player.getInventory().add(new ItemStack(PalaItems.PALADIUM_INGOT.get(), 64));
+            LOG.info("dohy-shots: NATION fondee : refus = {}", FactionApi.create(player, "Testeurs", "", List.of(), 3));
+            player.getInventory().add(new ItemStack(DoHyUnderground.SEALED_CRATE.get(), 10));
+            stockCrates(player, 50L);
+            market(player, "avant la vente");
+        }));
+        ShotHarness.SHOTS.add(serverMenu("t3_marche", 30, -4000, player -> WorldMarketMenu.INSTANCE.open(player)));
+        ShotHarness.SHOTS.add(serverMenu("t4_vente", 40, -4000, player -> {
+            LOG.info("dohy-shots: CAISSES vente : refus = {}", WorldMarket.sell(player, WorldMarket.CRATE,
+                    Integer.MAX_VALUE));
+            market(player, "apres la vente (armes interdites)");
+            LOG.info("dohy-shots: CAISSES revente immediate : refus = {}", WorldMarket.sell(player, WorldMarket.CRATE,
+                    Integer.MAX_VALUE));
+            LOG.info("dohy-shots: CAISSES achat : refus = {}", WorldMarket.buy(player, WorldMarket.CRATE, 16));
+            List<String> journal = Enterprises.of(player).journal();
+            LOG.info("dohy-shots: CAISSES journal : {}", journal.isEmpty() ? "vide" : journal.getLast());
+            WorldMarketMenu.INSTANCE.open(player);
+        }));
+        ShotHarness.SHOTS.add(server("t5_legal", 40, player -> {
+            legalArms(player);
+            player.getInventory().add(new ItemStack(DoHyUnderground.SEALED_CRATE.get(), 5));
+            market(player, "armes legales, 5 caisses");
+            LOG.info("dohy-shots: CAISSES vente legale : refus = {}", WorldMarket.sell(player, WorldMarket.CRATE,
+                    Integer.MAX_VALUE));
+            market(player, "apres la vente legale");
+        }));
+        ShotHarness.SHOTS.add(serverMenu("t6_lot", 40, -4000, player -> {
+            MinecraftServer server = player.level().getServer();
+            Random first = new Random(7L) {
+                private int calls;
+
+                @Override
+                public int nextInt(int bound) {
+                    return calls++ == 0 ? bound - 1 : super.nextInt(bound);
+                }
+            };
+            LOG.info("dohy-shots: CAISSES ressources cotees {}, la derniere {}", WorldMarket.goods().size(),
+                    WorldMarket.goods().getLast());
+            LOG.info("dohy-shots: CAISSES lot d'une nation : {}", WorldMarket.move(server, first));
+            market(player, "apres le lot");
+            for (int index = 0; index < 50; index++) {
+                ItemStack lot = WorldMarket.lot(new Random(index), 30_000L);
+                if (lot.is(DoHyUnderground.SEALED_CRATE.get())) {
+                    LOG.warn("dohy-shots: CAISSES une caisse dans un lot de recompense !");
                 }
             }
-            LOG.info("dohy-shots: parties en place = {} / {}", parts, FoundryShape.CELLS.size() - 1);
-            look(player, -21.5, FLOOR + 3.2, 16.5, 90.0f, 9.0f);
+            LOG.info("dohy-shots: CAISSES 50 lots de recompense tires");
+            WorldMarketMenu.INSTANCE.open(player);
         }));
-        ShotHarness.SHOTS.add(server("a2_face", 40, player -> look(player, -28.8, FLOOR + 2.4, 16.5, 90.0f, 12.0f)));
-        ShotHarness.SHOTS.add(server("a3_cote", 40, player -> look(player, -35.5, FLOOR + 3.0, 25.5, 180.0f, 12.0f)));
-        ShotHarness.SHOTS.add(server("a4_dessus", 40, player -> look(player, -34.5, FLOOR + 16.0, 16.5, 90.0f, 90.0f)));
-        ShotHarness.SHOTS.add(server("a5_dos", 40, player -> look(player, -42.5, FLOOR + 3.0, 16.5, -90.0f, 12.0f)));
-
-        // -- L'ecran : trois maitrises du palier 2, les ingredients de la pioche du prospecteur -----------
-        ShotHarness.SHOTS.add(server("b0_maitrises", 20, player -> {
-            player.setData(PalaYggdrasil.MASTERY.get(), new Mastery.State(0, 30, 30, 30, 0,
-                    List.of("mineur_1", "mineur_2a", "chasseur_1", "chasseur_2a", "alchimiste_1", "alchimiste_2a")));
-            giveProspector(player);
-            inventory(player, "avant");
-            look(player, -30.5, FLOOR + 1.0, 16.5, 90.0f, 10.0f);
-        }));
-        ShotHarness.SHOTS.add(serverMenu("b1_intro_salle", -25, FoundryScreen.class, 4.0d, 4.0d, 6,
-                ShotSamples::useForge));
-        ShotHarness.SHOTS.add(client("b2_intro_porte", -26, () -> at(2.75d)));
-        ShotHarness.SHOTS.add(client("b3_intro_ouverture", -26, () -> at(4.05d)));
-        ShotHarness.SHOTS.add(client("b4_choix", 10, () -> {
-            call("endIntro", new Class<?>[0]);
-            design(320.0d, 285.0d);
-        }));
-        ShotHarness.SHOTS.add(client("b5_verrou", 10, () -> {
-            navigate(1);
-            design(320.0d, 285.0d);
-        }));
-        ShotHarness.SHOTS.add(client("b6_ingredient", 10, () -> {
-            navigate(0);
-            design(480.7d, 97.7d);
-        }));
-        ShotHarness.SHOTS.add(client("b7_ressources", 10, () -> {
-            navigate(9);
-            design(320.0d, 285.0d);
-        }));
-        ShotHarness.SHOTS.add(client("b8_glisse", -24, () -> {
-            navigate(0);
-            design(4.0d, 4.0d);
-        }));
-
-        // -- Le rituel -------------------------------------------------------------------------------------
-        ShotHarness.SHOTS.add(server("c0_forge", -20, player -> {
-            player.setGameMode(GameType.SURVIVAL);
-            forge(player, "pioche_du_prospecteur");
-            inventory(player, "apres la forge");
-        }));
-        ShotHarness.SHOTS.add(client("c1_vol", -26, () -> at(1.3d)));
-        ShotHarness.SHOTS.add(client("c2_charge", -26, () -> at(2.75d)));
-        ShotHarness.SHOTS.add(client("c3_implosion", -26, () -> at(3.62d)));
-        ShotHarness.SHOTS.add(client("c4_eclat", -26, () -> at(3.86d)));
-        ShotHarness.SHOTS.add(client("c5_or", -26, () -> at(4.55d)));
-        ShotHarness.SHOTS.add(client("c6_revelation", 10, () -> {
-            at(5.7d);
-            design(320.0d, 186.0d);
-        }));
-        ShotHarness.SHOTS.add(client("c7_retour", 16, () -> {
-            click(320.0d, 285.0d);
-            design(4.0d, 4.0d);
-        }));
-        ShotHarness.SHOTS.add(client("c8_annonce", -18, () -> Minecraft.getInstance().gui.setScreen(null)));
-        ShotHarness.SHOTS.add(server("c9_objet", 10, player -> inventory(player, "apres l'annonce")));
-
-        // -- Les refus : la forge occupee, les ressources manquantes ---------------------------------------
-        ShotHarness.SHOTS.add(serverMenu("d0_rouvert", -24, FoundryScreen.class, 4.0d, 4.0d, 4,
-                ShotSamples::useForge));
-        ShotHarness.SHOTS.add(client("d1_choix", 10, () -> call("endIntro", new Class<?>[0])));
-        // Deux forges de suite : la seconde est refusee tant que le rituel n'est pas fini (5,4 s).
-        ShotHarness.SHOTS.add(server("d2_occupe", 4, player -> {
-            giveProspector(player);
-            forge(player, "pioche_du_prospecteur");
-            forge(player, "pioche_du_prospecteur");
-            inventory(player, "deux forges de suite");
-        }));
-        ShotHarness.SHOTS.add(server("d3_attente", 110, player -> LOG.info("dohy-shots: attente de la forge")));
-        ShotHarness.SHOTS.add(server("d4_ressources", 20, player -> forge(player, "elixir_du_prospecteur")));
-        ShotHarness.SHOTS.add(server("d5_maitrise", 20, player -> forge(player, "marteau_ancestral")));
-        ShotHarness.SHOTS.add(client("d6_ferme", 10, () -> Minecraft.getInstance().gui.setScreen(null)));
-
-        // -- L'arbre des maitrises : le noeud dit ce qu'il ouvre a la fonderie -------------------------------
-        ShotHarness.SHOTS.add(serverMenu("e0_arbre", 20, MasteryScreen.class, 4.0d, 4.0d, 20, player -> {
-            player.setGameMode(GameType.CREATIVE);
-            as(player, "maitrises");
-        }));
-        ShotHarness.SHOTS.add(client("e1_noeud", 10, () -> {
-            try {
-                if (Minecraft.getInstance().gui.screen() instanceof MasteryScreen screen) {
-                    field(MasteryScreen.class, "selected").set(screen, "mineur_2a");
-                }
-            } catch (ReflectiveOperationException e) {
-                LOG.error("dohy-shots: noeud", e);
-            }
-            design(4.0d, 4.0d);
-        }));
-        ShotHarness.SHOTS.add(client("e2_ferme", 10, () -> Minecraft.getInstance().gui.setScreen(null)));
-
-        // -- Une seconde forge, posee puis cassee par une partie ---------------------------------------------
-        ShotHarness.SHOTS.add(server("f0_pose", 40, player -> {
-            ServerLevel spawn = player.level().getServer().getLevel(DoHySpawn.DIMENSION);
-            BlockPos test = new BlockPos(0, FLOOR + 1, 54);
-            LOG.info("dohy-shots: place pour une forge sur le pont (sud) = {}", FoundryShape.fits(spawn, test,
-                    Direction.SOUTH));
-            LOG.info("dohy-shots: place pour une forge contre la forge du spawn = {}", FoundryShape.fits(spawn,
-                    FORGE.east(2), Direction.EAST));
-            spawn.setBlock(test, PalaFoundry.FORGE.get().defaultBlockState().setValue(FoundryForgeBlock.FACING,
-                    Direction.SOUTH), Block.UPDATE_ALL);
-            for (Map.Entry<BlockPos, BlockState> part : FoundryShape.parts(test, Direction.SOUTH).entrySet()) {
-                spawn.setBlock(part.getKey(), part.getValue(), Block.UPDATE_ALL);
-            }
-            look(player, 0.5, FLOOR + 3.0, 62.5, 180.0f, 14.0f);
-        }));
-        ShotHarness.SHOTS.add(server("f1_casse", 30, player -> {
-            ServerLevel spawn = player.level().getServer().getLevel(DoHySpawn.DIMENSION);
-            BlockPos test = new BlockPos(0, FLOOR + 1, 54);
-            BlockPos part = FoundryShape.toWorld(test, Direction.SOUTH, 2, 0, 1);
-            LOG.info("dohy-shots: partie cassee en {} : {}", part, spawn.getBlockState(part));
-            spawn.destroyBlock(part, false);
-            int left = 0;
-            for (Map.Entry<BlockPos, BlockState> cell : FoundryShape.parts(test, Direction.SOUTH).entrySet()) {
-                if (spawn.getBlockState(cell.getKey()).is(PalaFoundry.PART.get())) {
-                    left++;
-                }
-            }
-            LOG.info("dohy-shots: apres la casse : forge = {}, parties restantes = {}", spawn.getBlockState(test), left);
-        }));
-        ShotHarness.SHOTS.add(server("f2_nuit", 50, player -> {
-            command(player, "time set midnight");
-            look(player, -27.5, FLOOR + 2.6, 13.5, 70.0f, 8.0f);
-        }));
-        ShotHarness.SHOTS.add(server("f3_fin", 10, player -> command(player, "time set noon")));
     }
 }
