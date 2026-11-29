@@ -218,6 +218,14 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
   rien avec le Toucher de soie. Le charbon, le diamant, le fer brut gardent la Fortune de leur table.
   Description : `PALAMOD.md` (les marteaux).
 
+**Vérifié** : compilation CI ; en jeu (client de CI), 400 casses par cas : marteau à fusion et
+Fortune III sur du minerai de paladium, 2,16 lingots par bloc (2,24 sur un minerai posé, permis
+avec la fusion) ; Fortune III par le seul modificateur, sans fusion, 2,25 minerais, et 1,00 sur un
+minerai posé ; Fortune I 1,35, Fortune II 1,76 ; minerai de fer à fusion et Fortune III, 2,16
+lingots (la Fortune de sa table, pas de double bonus) ; marteau en améthyste en Fortune III de la
+table sur du titane, 2,22 ; Toucher de soie, marteau sans Fortune et pioche en diamant en
+Fortune III, 1,00.
+
 ### 2026-11-29 — les contrats d'exploration sur la carte de la Terre
 
 **Demande** : « 2, 4 » (suite) : les contrats d'exploration, après les quêtes de métier.
