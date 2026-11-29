@@ -57,8 +57,8 @@ public final class DefenseGate {
         KEYS.put("pistol_tank", "use:pistol_tank");
         KEYS.put("home_remover", "use:home_remover");
         KEYS.put("voyance_amulet", "craft:voyance_amulet");
-        // Le pillage (lot 22d).
-        KEYS.put("dynamite", "use:dynamite");
+        // Le pillage (lot 22d). La dynamite simple se lance sans palier (demande du 2026-11-29) ;
+        // la ninja et la big gardent le leur.
         KEYS.put("ninja_dynamite", "use:ninja_dynamite");
         KEYS.put("big_dynamite", "use:big_dynamite");
         KEYS.put("hood_helmet", "craft:hood_helmet");

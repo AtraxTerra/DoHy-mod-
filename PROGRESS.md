@@ -203,6 +203,16 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-11-29 — la dynamite de PalaMod sans palier
+
+**Demande** : « enlève la restriction de palier uniquement sur la dynamite du palamod ».
+
+- La dynamite simple (`palamod:dynamite`) se lance sans palier, sans nation ni technologie : elle
+  sort des verrous de l'arbre (`DefenseGate`), et le palier 1 de la branche Pillage ne débloque
+  plus que la cagoule. La ninja dynamite (palier 3) et la big dynamite (palier 7) gardent leurs
+  verrous, comme tout le reste. Le compteur des lancers (`use:dynamite`, pour les succès et la
+  quête du palier 2) ne change pas. Fiche « Le pillage » et `FACTION.md` à jour.
+
 ### 2026-11-29 — la Fortune du marteau sur les minerais de PalaMod
 
 **Demande** : « Corrige le modificateur fortune sur le hammer qui ne fonctionne pas ».

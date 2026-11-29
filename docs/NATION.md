@@ -600,7 +600,7 @@ La CI ne charge pas NTM NEXT (ses jars ne sont pas publics) : ce qui suit se vé
 |---|---|---|
 | Globale (12 paliers) | Gouvernement | anciens paliers 1-2 → palier I, 3-4 → II… 11-12 → VI |
 | Défense (12) | Défense | idem |
-| Pillage (12) | Défense | idem, les déverrouillages d'objets (`use:dynamite`, `craft:hood_helmet`…) suivent |
+| Pillage (12) | Défense | idem, les déverrouillages d'objets (`use:ninja_dynamite`, `craft:hood_helmet`…) suivent |
 | Économie (6) | Économie | palier pour palier |
 
 - **Rien ne se perd** : chaque ancien palier acquis garde sa récompense (claims, homes, blason,
