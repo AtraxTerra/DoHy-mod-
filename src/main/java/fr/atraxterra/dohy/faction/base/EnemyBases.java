@@ -7,6 +7,7 @@ import fr.atraxterra.dohy.faction.FactionData;
 import fr.atraxterra.dohy.faction.Factions;
 import fr.atraxterra.dohy.palamod.box.CrateKeys;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -534,7 +535,7 @@ public final class EnemyBases {
         };
         if (keys > 0) {
             CrateKeys.give(player, "saharia", keys);
-            FactionApi.tell(player, "Dans leurs coffres : " + keys + " cle(s) Saharia.", ChatFormatting.GREEN);
+            FactionApi.tell(player, "Dans leurs coffres : " + Plural.of(keys, "cle") + " Saharia.", ChatFormatting.GREEN);
         }
         if (EnemyBaseRegen.schedule(level.getServer(), player, base)) {
             FactionApi.tell(player, "La base s'efface dans 5 minutes.", ChatFormatting.YELLOW);

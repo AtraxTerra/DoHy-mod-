@@ -7,6 +7,7 @@ import fr.atraxterra.dohy.client.ui.UiGraphics;
 import fr.atraxterra.dohy.cryo.CryoChamberBlockEntity;
 import fr.atraxterra.dohy.cryo.Dna;
 import fr.atraxterra.dohy.palamod.machine.MachineMenu;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -220,7 +221,7 @@ public final class CryoChamberScreen extends UiContainerScreen<MachineMenu> {
         if (Dna.type(dna).isPresent()) {
             int grade = Dna.grade(dna);
             tip(g, mouseX, mouseY, TUBE_X, TUBE_Y, TUBE_W, TUBE_H, List.of(dna.getHoverName().getString(),
-                    "Un cycle : " + Dna.cycle(grade) / 20 + " s, " + Dna.rolls(grade) + " tirage(s) de butin",
+                    "Un cycle : " + Dna.cycle(grade) / 20 + " s, " + Plural.of(Dna.rolls(grade), "tirage") + " de butin",
                     grade < Dna.MAX_GRADE ? "Fusionne " + Dna.FUSION + " fioles pour le grade "
                             + Dna.roman(grade + 1) : "Grade maximal"));
         }

@@ -7,6 +7,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -50,7 +51,7 @@ public final class AbsenceMenu extends MenuController {
             produced.add(Card.of(new ItemStack(report.kept() > 0 ? Items.CHEST : Items.BARRIER),
                     report.kept() > 0 ? "Rien de plus dans tes coffres" : "Ta base ne tournait pas",
                     List.of("", ""))
-                    .tooltip(List.of(report.kept() + " chunk(s) tenus, " + report.boxes() + " machines et coffres")));
+                    .tooltip(List.of(Plural.of(report.kept(), "chunk tenu", "chunks tenus") + ", " + report.boxes() + " machines et coffres")));
             sections.add(new MenuView.Section("TA BASE", "resources", MenuView.GRID, produced));
         } else {
             sections.add(new MenuView.Section("PRODUIT", "resources", MenuView.TILES, produced));

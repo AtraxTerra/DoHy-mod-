@@ -14,6 +14,7 @@ import fr.atraxterra.dohy.faction.NationRank;
 import fr.atraxterra.dohy.faction.event.EventRun;
 import fr.atraxterra.dohy.ui.view.PriceChart;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -635,7 +636,7 @@ public final class WorldMarket {
         tally(server, CRATE, sold);
         FactionApi.stat(player, VOLUME, payout);
         boolean legal = fr.atraxterra.dohy.faction.enterprise.Enterprises.armsLegal(player);
-        String what = MoneyFormat.exact(sold) + " caisse(s) d'armes";
+        String what = MoneyFormat.exact(sold) + " " + Plural.word(sold, "caisse", "caisses") + " d'armes";
         if (legal) {
             Economy.credit(player, payout);
         } else {

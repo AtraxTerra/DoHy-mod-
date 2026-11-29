@@ -12,6 +12,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -138,7 +139,7 @@ public final class DiplomacyMenus {
             List<Card> war = new ArrayList<>();
             war.add(Card.of(new ItemStack(Items.IRON_SWORD), "La guerre des nations", List.of(
                             nation.besieged() ? "Assaut en cours" : nation.conflict().isPresent() ? "Un conflit en cours"
-                                    : "En paix", nation.hostiles() + " nation(s) hostile(s)"))
+                                    : "En paix", Plural.of(nation.hostiles(), "nation hostile", "nations hostiles")))
                     .accent(nation.besieged() || nation.conflict().isPresent() ? 0xFFEF3826 : 0xFF55545C)
                     .badge(FactionMenus.warBadge(nation)).action("war|ouvrir"));
             war.add(FactionMenus.enemyBaseCard(player));

@@ -10,6 +10,7 @@ import fr.atraxterra.dohy.faction.org.Treaty;
 import fr.atraxterra.dohy.faction.war.NationTraits;
 import fr.atraxterra.dohy.faction.war.WarData;
 import fr.atraxterra.dohy.faction.war.WarStrategy;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -77,7 +78,7 @@ public final class Influence {
             }
             int claimed = claims.getOrDefault(country, 0);
             if (claimed > 0) {
-                parts.add(new Part(claimed + " claim(s)", Math.min(15, claimed)));
+                parts.add(new Part(Plural.of(claimed, "claim"), Math.min(15, claimed)));
             }
             int levels = 0;
             for (Enterprise enterprise : holdings.enterprises) {
