@@ -7,6 +7,7 @@ import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -105,7 +106,7 @@ public final class DimMinerMenus {
                     Card.of(new ItemStack(Items.CLOCK), "Temps passe", List.of(
                             DimMinerManager.clock(stats.minutes() * 60L), "Dans la dimension")).accent(0xFFFAC400),
                     Card.of(new ItemStack(Items.DIAMOND_ORE), "Minerais", List.of(
-                            ores.isEmpty() ? "Aucun" : ores.size() + " sorte(s)", "Detail dans la bulle"))
+                            ores.isEmpty() ? "Aucun" : Plural.of(ores.size(), "sorte"), "Detail dans la bulle"))
                             .accent(0xFF2F5BEA).tooltip(ores.isEmpty() ? List.of("Aucun") : ores),
                     Card.of(new ItemStack(Items.IRON_PICKAXE), "Metier mineur", List.of(
                             level >= JobApi.maxLevel() ? "Niveau max" : "Niveau " + level,

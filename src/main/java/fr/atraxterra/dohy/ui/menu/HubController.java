@@ -375,7 +375,7 @@ public final class HubController extends MenuController {
         return Card.of(new ItemStack(PalaItems.TRIXIUM.get()), "Concours Trixium", List.of(
                         data.deposited() > 0 ? "Rang " + TrixiumContest.rank(player) + " / "
                                 + (TrixiumRivals.COUNT + 1) : "Pas encore de depot",
-                        MoneyFormat.shortForm(data.deposited()) + " depose(s) ce mois"))
+                        MoneyFormat.shortForm(data.deposited()) + " trixium ce mois"))
                 .accent(0xFF2BC4C4).action("trixium").badge(claimable > 0 ? "+" + claimable : "");
     }
 

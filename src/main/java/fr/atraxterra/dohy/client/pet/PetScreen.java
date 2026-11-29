@@ -333,9 +333,9 @@ public class PetScreen extends UiScreen implements ViewScreen<PetView> {
         float done = max ? 1.0f : Math.min(1.0f, view.xp() / (float) view.xpNext());
         bar(p, barX, cursor, barWidth, 2.7f, done * appear, max ? Ui.Theme.YELLOW : PINK);
         cursor += 5.3f;
-        g.text(Ui.PIXEL, max ? "NIVEAU MAXIMUM" : view.xp() + " / " + view.xpNext() + " XP", barX, cursor, 3.3f,
-                Ui.Theme.MUTED);
-        g.right(Ui.PIXEL, Math.round(done * 100.0f) + " %", barX + barWidth, cursor, 3.3f, Ui.Theme.MUTED);
+        g.text(Ui.CAPTION, max ? "NIVEAU MAXIMUM" : view.xp() + " / " + view.xpNext() + " XP", barX, cursor,
+                Ui.CAPTION_SIZE, Ui.Theme.MUTED);
+        g.right(Ui.CAPTION, Math.round(done * 100.0f) + " %", barX + barWidth, cursor, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
         cursor += 9.0f;
 
         // Le bonheur et ce qu'il fait aux competences.
@@ -366,7 +366,7 @@ public class PetScreen extends UiScreen implements ViewScreen<PetView> {
 
         // Les quetes du jour.
         cursor = toggleY + TOGGLE_H + 9.0f;
-        g.text(Ui.PIXEL, "QUETES DU JOUR", barX, cursor, 3.3f, Ui.Theme.MUTED);
+        g.text(Ui.CAPTION, "QUETES DU JOUR", barX, cursor, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
         g.right(Ui.BODY, "remise a zero dans " + duration(view.resetMs()), barX + barWidth, cursor - 0.4f, 4.0f,
                 Ui.Theme.DIM);
         cursor += 8.0f;
@@ -395,7 +395,8 @@ public class PetScreen extends UiScreen implements ViewScreen<PetView> {
     private static void statBox(UiGraphics g, Paint p, float x, float y, float width, String label, String value,
                                 int color) {
         p.framed(x, y, width, 19.3f, 3.3f, 0xFF16171A, 0xFF2A2C31, 1);
-        g.text(Ui.PIXEL, g.fit(Ui.PIXEL, label, 3.3f, width - 8.0f), x + 4.7f, y + 3.6f, 3.3f, Ui.Theme.MUTED);
+        g.text(Ui.CAPTION, g.fit(Ui.CAPTION, label, Ui.CAPTION_SIZE, width - 8.0f), x + 4.7f, y + 3.5f, Ui.CAPTION_SIZE,
+                Ui.Theme.MUTED);
         g.text(Ui.WIDE, g.fit(Ui.WIDE, value, 5.7f, width - 8.0f), x + 4.7f, y + 8.6f, 5.7f, color);
     }
 
@@ -422,8 +423,8 @@ public class PetScreen extends UiScreen implements ViewScreen<PetView> {
             boolean overSlot = over(mx, my, x, y, SLOT, SLOT);
             if (!unlocked) {
                 p.framed(x, y, SLOT, SLOT, 4.0f, 0xFF121316, 0xFF1F2124, 1);
-                g.centered(Ui.PIXEL, "NIV. " + (index + 1) * 5, x + SLOT / 2.0f, y + SLOT / 2.0f - 1.7f, 3.3f,
-                        Ui.Theme.DIM);
+                g.centered(Ui.CAPTION, "NIV. " + (index + 1) * 5, x + SLOT / 2.0f, y + SLOT / 2.0f - 1.8f, 3.7f,
+                        Ui.Theme.HINT);
                 if (overSlot) {
                     tip.add(Component.literal("S'ouvre au niveau " + (index + 1) * 5));
                 }
@@ -549,11 +550,12 @@ public class PetScreen extends UiScreen implements ViewScreen<PetView> {
         }
         String number = Integer.toString(count);
         float labelWidth = g.width(Ui.BOLD, label, 5.3f);
-        float numberWidth = g.width(Ui.PIXEL, number, 3.6f);
+        float numberWidth = g.width(Ui.CAPTION, number, Ui.CAPTION_SIZE);
         float textX = x + (TAB_W - labelWidth - 3.3f - numberWidth) / 2.0f;
         g.text(Ui.BOLD, label, textX, y + 4.0f, 5.3f,
                 on ? Ui.Theme.TEXT : Paint.mix(Ui.Theme.TEXT2, Ui.Theme.TEXT, hover));
-        g.text(Ui.PIXEL, number, textX + labelWidth + 3.3f, y + 5.0f, 3.6f, on ? 0xCCFFFFFF : Ui.Theme.MUTED);
+        g.text(Ui.CAPTION, number, textX + labelWidth + 3.3f, y + 4.9f, Ui.CAPTION_SIZE,
+                on ? 0xCCFFFFFF : Ui.Theme.MUTED);
     }
 
     /** Une competence de la liste : le lisere a sa couleur, l'icone, le nom, et ce qu'elle vaut. */

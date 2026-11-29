@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.upgrade.UpgradeApi;
 import fr.atraxterra.dohy.upgrade.UpgradeConfig;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,7 +78,7 @@ public final class UpgradesController extends MenuController {
             case UpgradeApi.SHOP_DISCOUNT -> "-" + Math.round(amount * 100) + " % a l'achat";
             case UpgradeApi.AUTOSELL_INTERVAL_CUT -> "Autosell toutes les " + Math.max(1, 5 - (int) amount) + " min";
             case UpgradeApi.BANK_CAP_MULTIPLIER -> "Plafond bancaire x" + (long) amount;
-            case UpgradeApi.DAILY_CONTRACT_SLOTS -> "+" + (int) amount + " contrat(s) par jour";
+            case UpgradeApi.DAILY_CONTRACT_SLOTS -> "+" + Plural.of((int) amount, "contrat") + " par jour";
             case UpgradeApi.BOOSTER_MINUTES -> "+" + (int) amount + " min de booster";
             case UpgradeApi.FLOOR_BONUS -> "+" + Math.round(amount * 100) + " points de plancher";
             case UpgradeApi.JOB_XP_BONUS -> "+" + Math.round(amount * 100) + " % d'XP de metier";

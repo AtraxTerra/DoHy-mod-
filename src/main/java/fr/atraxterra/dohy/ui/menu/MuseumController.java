@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.museum.MuseumMenu;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -91,8 +92,8 @@ public final class MuseumController extends MenuController {
             }
             wing.rewards().forEach(reward -> tooltip.add((full ? "Acquis : " : "A la cle : ")
                     + MuseumApi.describe(reward)));
-            Card card = Card.of(icon(wing), wing.name(), List.of(done + " / " + total
-                            + " piece(s)", full ? "Aile complete" : "Bonus a la cle"))
+            Card card = Card.of(icon(wing), wing.name(), List.of(done + " / "
+                            + Plural.of(total, "piece"), full ? "Aile complete" : "Bonus a la cle"))
                     .accent(patron ? 0xFFEC4FB5 : 0xFFFAC400).progress(done, total)
                     .action("wing:" + key + "|voir les vitrines").tooltip(tooltip);
             cards.add(full ? card.state(MenuView.DONE) : card);

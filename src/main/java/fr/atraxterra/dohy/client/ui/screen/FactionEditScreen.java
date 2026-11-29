@@ -119,12 +119,13 @@ public class FactionEditScreen extends UiScreen implements ViewScreen<FactionEdi
         float x = left();
         float width = columnWidth();
         Shell.section(g, p, x, top(), width, "craft", "IDENTITE", "");
-        g.text(Ui.PIXEL, "NOM", x, top() + 14.0f, 3.3f, Ui.Theme.MUTED);
-        g.text(Ui.PIXEL, "DESCRIPTION", x, top() + 40.0f, 3.3f, Ui.Theme.MUTED);
+        g.text(Ui.CAPTION, "NOM", x, top() + 14.0f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
+        g.text(Ui.CAPTION, "DESCRIPTION", x, top() + 40.0f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
         if (view.motdUnlocked()) {
-            g.text(Ui.PIXEL, "MOTD", x, top() + 66.0f, 3.3f, Ui.Theme.MUTED);
+            g.text(Ui.CAPTION, "MOTD", x, top() + 66.0f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
         } else if (!view.create()) {
-            g.text(Ui.PIXEL, "MOTD : PALIER 6 DE LA BRANCHE GLOBALE", x, top() + 66.0f, 3.3f, Ui.Theme.DIM);
+            g.text(Ui.CAPTION, "MOTD : PALIER 6 DE LA BRANCHE GLOBALE", x, top() + 66.0f, Ui.CAPTION_SIZE,
+                    Ui.Theme.HINT);
         }
         Shell.section(g, p, x, top() + 98.0f, width, "resources", "TAGS", tags.size() + " / 2");
 

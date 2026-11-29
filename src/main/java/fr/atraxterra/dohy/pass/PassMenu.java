@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -62,8 +63,8 @@ public final class PassMenu extends MenuController {
                 .badge(level >= config.levels() ? "OBTENUE" : ""));
         int claimable = PassApi.claimable(player);
         top.add(Card.of(new ItemStack(Items.CHEST), "Tout recuperer", List.of(
-                        claimable > 0 ? claimable + " recompense(s) en attente" : "Rien en attente",
-                        "Monte de niveau avec les quetes"))
+                        claimable > 0 ? Plural.of(claimable, "recompense") + " en attente" : "Rien en attente",
+                        "Fais les quetes pour monter"))
                 .accent(GOLD).state(claimable > 0 ? MenuView.NORMAL : MenuView.DISABLED)
                 .badge(claimable > 0 ? "+" + claimable : "").action(claimable > 0 ? "all|tout recuperer" : ""));
         sections.add(new MenuView.Section(theme == null ? "CE MOIS" : theme.name().toUpperCase(), "upgrade",
@@ -136,7 +137,7 @@ public final class PassMenu extends MenuController {
         } else if ("all".equals(key)) {
             int count = PassApi.claimAll(player);
             if (count > 0) {
-                report(player, null, count + " recompense(s) recuperee(s).");
+                report(player, null, Plural.of(count, "recompense recuperee", "recompenses recuperees") + ".");
             } else {
                 failure(player);
             }

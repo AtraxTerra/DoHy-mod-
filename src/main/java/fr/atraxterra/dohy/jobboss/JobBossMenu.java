@@ -91,7 +91,7 @@ public final class JobBossMenu extends MenuController {
                 ready++;
                 card = card.badge("PRET").action("fight:" + job.name() + "|combattre");
             } else {
-                card = card.badge(state == JobBossApi.State.COMING ? "EN ROUTE" : job == selected ? "VU" : "")
+                card = card.badge(state == JobBossApi.State.COMING ? "EN ROUTE" : job == selected ? "CHOISI" : "")
                         .action("select:" + job.name() + "|voir l'offrande");
             }
             if (job == selected && state != JobBossApi.State.READY) {
@@ -139,7 +139,7 @@ public final class JobBossMenu extends MenuController {
         int level = guardian.level();
         List<Card> rewards = List.of(
                 Card.of(new ItemStack(Items.EXPERIENCE_BOTTLE), "XP de " + selected.display(), List.of(
-                        "Des que le gardien tombe")).badge("+" + MoneyFormat.exact(JobBossApi.xpReward(level))),
+                        "Des que le gardien tombe")).badge("+" + MoneyFormat.exact(JobBossApi.xpReward(level)) + " XP"),
                 Card.of(new ItemStack(Items.GOLD_INGOT), "Argent", List.of("Des que le gardien tombe"))
                         .badge("+" + MoneyFormat.exact(JobBossApi.moneyReward(level)) + " $"),
                 Card.of(new ItemStack(Items.ENDER_CHEST), "Coffre du gardien", List.of(

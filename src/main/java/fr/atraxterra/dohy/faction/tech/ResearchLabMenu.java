@@ -8,6 +8,7 @@ import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -143,8 +144,8 @@ public final class ResearchLabMenu extends MenuController {
             hint.addAll(needs);
         }
         cards.add(Card.of(new ItemStack(Items.HOPPER), "Deposer tes pieces", List.of(
-                        carried > 0 ? carried + " piece(s) des paliers sur toi" : "Aucune piece des paliers sur toi",
-                        lab.freePartSlots() + " case(s) libre(s) sur " + ResearchLabBlockEntity.PART_SLOTS))
+                        carried > 0 ? Plural.of(carried, "piece") + " des paliers sur toi" : "Aucune piece des paliers sur toi",
+                        Plural.of(lab.freePartSlots(), "case libre", "cases libres") + " sur " + ResearchLabBlockEntity.PART_SLOTS))
                 .accent(carried > 0 ? GREEN : 0xFF55545C).action("deposit|deposer").tooltip(hint));
         for (Map.Entry<Item, Integer> entry : lab.partsByItem().entrySet()) {
             ItemStack icon = new ItemStack(entry.getKey());

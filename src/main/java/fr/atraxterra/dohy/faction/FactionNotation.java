@@ -4,6 +4,7 @@ import fr.atraxterra.dohy.economy.Economy;
 import fr.atraxterra.dohy.earth.EarthNations;
 import fr.atraxterra.dohy.museum.MuseumApi;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -193,7 +194,7 @@ public final class FactionNotation {
         double contracts = Math.min(activity.contractsMax(), daily * activity.perDaily()
                 + weekly * activity.perWeekly() + orders * activity.perOrder());
         lines.add(new Line(Criterion.ACTIVITY, cap(played + contracts, activity.total()), activity.total(),
-                days + " jour(s), " + (daily + weekly + orders) + " contrat(s)"));
+                Plural.of(days, "jour") + ", " + Plural.of(daily + weekly + orders, "contrat")));
 
         long earned = earned(player, data);
         lines.add(new Line(Criterion.ECONOMY, round(config.economy().points(earned)), config.economy().max(),
@@ -206,7 +207,7 @@ public final class FactionNotation {
         NotationConfig.Military military = config.military();
         int wins = data.ranking().weekWins();
         lines.add(new Line(Criterion.MILITARY, cap(wins * military.perWin(), military.max()), military.max(),
-                wins + " victoire(s) ELO"));
+                Plural.of(wins, "victoire") + " ELO"));
 
         NotationConfig.Territory territory = config.territory();
         int pieces = 0;
@@ -227,12 +228,12 @@ public final class FactionNotation {
                     + territory.countries() * Math.min(1.0d, Math.sqrt((double) countries
                     / Math.max(1, territory.fullCountries())))
                     + territory.claims() * claimPart + territory.museum() * museumPart;
-            measure = countries + " pays, " + claims + " claim(s)" + (capital ? ", capitale" : ", sans capitale");
+            measure = countries + " pays, " + Plural.of(claims, "claim") + (capital ? ", capitale" : ", sans capitale");
         } else {
             // sans carte de la Terre, les points de la capitale et des pays vont aux claims et au musee
             double spare = (territory.capital() + territory.countries()) / 2.0d;
             points = (territory.claims() + spare) * claimPart + (territory.museum() + spare) * museumPart;
-            measure = claims + " claim(s), " + exposed + " / " + pieces + " au musee";
+            measure = Plural.of(claims, "claim") + ", " + exposed + " / " + pieces + " au musee";
         }
         // Le patrimoine mondial (lot 28) : un point par emplacement UNESCO, trois de plus pour la merveille.
         int prestige = fr.atraxterra.dohy.faction.unesco.Unesco.prestige(player);

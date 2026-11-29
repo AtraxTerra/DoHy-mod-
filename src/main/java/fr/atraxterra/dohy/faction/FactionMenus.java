@@ -16,6 +16,7 @@ import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.DyeColor;
@@ -268,9 +269,9 @@ public final class FactionMenus {
             List<String> homeLines = new ArrayList<>();
             if (perks.homes() <= 0) {
                 homeLines.add("Verrouille");
-                homeLines.add("Etape Globale 5 (Gouvernement)");
+                homeLines.add("Globale 5 (Gouvernement)");
             } else {
-                homeLines.add(data.homes().size() + " / " + perks.homes() + " pose(s)");
+                homeLines.add(data.homes().size() + " / " + perks.homes() + " " + Plural.word(perks.homes(), "pose", "poses"));
                 homeLines.add("Delai : " + perks.homeDelay() + " s immobile");
             }
             Card home = Card.of(new ItemStack(Items.BED.pick(DyeColor.RED)), "F home", homeLines).accent(0xFF2F5BEA);
@@ -373,7 +374,7 @@ public final class FactionMenus {
         long now = System.currentTimeMillis();
         boolean ripe = reserve.investments().stream().anyMatch(investment -> investment.ripe(now));
         List<String> lines = reserve.exists()
-                ? List.of("Palier " + reserve.tier() + " · " + reserve.investments().size() + " placement(s)",
+                ? List.of("Palier " + reserve.tier() + " · " + Plural.of(reserve.investments().size(), "placement"),
                         MoneyFormat.shortForm(reserve.invested()) + " $ places")
                 : List.of("Place l'argent de la banque");
         return Card.of(new ItemStack(Items.GOLD_BLOCK), "Reserve d'or", lines).accent(0xFFFAC400)
@@ -1036,7 +1037,7 @@ public final class FactionMenus {
             Card custom = Card.of(data.bannerItem().isEmpty() ? new ItemStack(Items.FLOWER_BANNER_PATTERN)
                     : data.bannerItem(), "Blason personnalise", perks.customBanner()
                     ? List.of("Clic : copier la banniere tenue", "Clic droit : retirer")
-                    : List.of("Verrouille", "Etape Globale 4 (Gouvernement)"));
+                    : List.of("Verrouille", "Globale 4 (Gouvernement)"));
             custom = perks.customBanner() ? custom.accent(0xFFEC4FB5).action("custom|copier la banniere en main")
                     .right("uncustom|retirer le blason personnalise") : custom.state(MenuView.DISABLED);
             List<Card> cards = List.of(custom,

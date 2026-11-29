@@ -8,6 +8,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +61,7 @@ public final class BlackMarketMenu extends MenuController {
             }
             List<String> tooltip = new ArrayList<>();
             tooltip.add(listing.lot() + " " + name);
-            tooltip.add(MoneyFormat.exact(listing.price()) + " $ le lot · " + left + " lot(s) aujourd'hui");
+            tooltip.add(MoneyFormat.exact(listing.price()) + " $ le lot · " + Plural.of(left, "lot") + " aujourd'hui");
             tooltip.add("Valeur boutique : " + MoneyFormat.exact(listing.offer().value() * listing.lot()) + " $");
             if (listing.stolen()) {
                 NationTraits traits = NationTraits.of(listing.nation());
@@ -91,7 +92,7 @@ public final class BlackMarketMenu extends MenuController {
                     .accent(GOLD).badge(left > 0 ? "" : "VENDU")
                     .tooltip(List.of("Contenu au hasard",
                             "",
-                            left + " lot(s) aujourd'hui"));
+                            Plural.of(left, "lot") + " aujourd'hui"));
             contraband.add(left <= 0 ? card.state(MenuView.DISABLED) : card.action("lot|ouvrir un lot"));
         }
 

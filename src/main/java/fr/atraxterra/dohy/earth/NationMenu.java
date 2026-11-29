@@ -9,6 +9,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -89,7 +90,7 @@ public final class NationMenu extends MenuController {
         }
         own.add(Card.of(new ItemStack(Items.FILLED_MAP), mine.size() + " pays", List.of(
                         mine.isEmpty() ? "Aucun pour l'instant" : NationCommand.names(mine, 2),
-                        "+" + mine.size() + " claim(s)"))
+                        "+" + Plural.of(mine.size(), "claim")))
                 .accent(0xFFFAC400).tooltip(held.isEmpty() ? List.of("+1 claim par pays") : heldTooltip(held)));
         if (target == 0) {
             own.add(Card.of(new ItemStack(Items.IRON_SWORD), "Aucune cible", List.of(

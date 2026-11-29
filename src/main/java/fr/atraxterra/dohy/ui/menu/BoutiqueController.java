@@ -14,6 +14,7 @@ import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -76,8 +77,7 @@ public final class BoutiqueController extends MenuController {
             ItemStack icon = kind != null ? new ItemStack(PalaBoxes.key(kind))
                     : new ItemStack(keys > 0 ? Items.ENDER_CHEST : Items.TRAPPED_CHEST);
             crates.add(Card.of(icon, Crates.title(tier), List.of("Cle : " + MoneyFormat.exact(crate.price()) + " $",
-                            keys > 0 ? keys + (keys > 1 ? " cles · clic droit : ouvrir" : " cle · clic droit : ouvrir")
-                                    : "Clic : acheter une cle"))
+                            keys > 0 ? Plural.of(keys, "cle") + " · clic droit : ouvrir" : "Aucune cle"))
                     .accent(0xFFEF3826).badge(keys > 0 ? keys + " CLE" : "")
                     .action("key:" + tier + "|acheter une cle")
                     .right(keys > 0 ? "crate:" + tier + "|ouvrir a la roulette" : "")
@@ -169,7 +169,7 @@ public final class BoutiqueController extends MenuController {
                         MoneyFormat.exact(Bank.insurancePrice()) + " $ la charge", charges > 0
                                 ? charges + (charges > 1 ? " charges : tu perds moitie moins a la mort"
                                 : " charge : tu perds moitie moins a la mort") : "Tu perds moitie moins a la mort"))
-                .accent(0xFF2F5BEA).badge(String.valueOf(charges)).action("insurance|acheter une charge")
+                .accent(0xFF2F5BEA).action("insurance|acheter une charge")
                 .tooltip(List.of("Perte a la mort / 2", "Une charge par mort")));
         if (!data.autosellUnlocked()) {
             long missing = Autosell.UNLOCK_PRICE - Economy.balance(player);
@@ -317,8 +317,8 @@ public final class BoutiqueController extends MenuController {
                 case "insurance" -> {
                     if (Bank.buyInsurance(player)) {
                         success(player);
-                        player.sendSystemMessage(Component.literal("Assurance achetee — "
-                                + Bank.insuranceCharges(player) + " charge(s).").withStyle(ChatFormatting.GREEN));
+                        player.sendSystemMessage(Component.literal("Assurance achetee : "
+                                + Plural.of(Bank.insuranceCharges(player), "charge") + ".").withStyle(ChatFormatting.GREEN));
                     } else {
                         failure(player);
                         player.sendSystemMessage(Component.literal("Il te faut "

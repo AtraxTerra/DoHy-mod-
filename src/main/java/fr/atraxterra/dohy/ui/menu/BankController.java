@@ -7,6 +7,7 @@ import fr.atraxterra.dohy.economy.PlayerEconomy;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,22 +59,23 @@ public final class BankController extends MenuController {
         boolean insured = data.insurance() > 0;
         int freeLeft = Math.max(0, DeathPenalty.freeDeaths() - data.deaths());
         List<Card> account = List.of(
-                Card.of(new ItemStack(Items.CLOCK), "Interets", List.of(MoneyFormat.exact(perDay) + " par jour",
-                        MoneyFormat.exact(perDay * 7) + " par semaine"))
+                Card.of(new ItemStack(Items.CLOCK), "Interets", List.of(MoneyFormat.exact(perDay) + " $ par jour",
+                        MoneyFormat.exact(perDay * 7) + " $ par semaine"))
                         .accent(0xFF22E558)
                         .tooltip(data.interestTotal() > 0
-                                ? List.of("Percus a ce jour : " + MoneyFormat.exact(data.interestTotal()),
+                                ? List.of("Percus a ce jour : " + MoneyFormat.exact(data.interestTotal()) + " $",
                                 "Meme hors ligne")
                                 : List.of("Meme hors ligne")),
                 Card.of(new ItemStack(Items.SKELETON_SKULL), "A la mort", List.of(
-                        freeLeft > 0 ? freeLeft + " mort(s) sans penalite"
-                                : "Perte : " + MoneyFormat.exact(insured ? loss / 2 : loss),
+                        freeLeft > 0 ? Plural.of(freeLeft, "mort") + " sans penalite"
+                                : "Perte : " + MoneyFormat.exact(insured ? loss / 2 : loss) + " $",
                         ""))
                         .accent(freeLeft > 0 ? 0xFF22E558 : 0xFFEF3826),
                 Card.of(new ItemStack(Items.TOTEM_OF_UNDYING), "Assurance", List.of(
-                        MoneyFormat.exact(Bank.insurancePrice()) + " la charge",
-                        data.insurance() + " charge(s)"))
-                        .accent(0xFFFAC400).badge(String.valueOf(data.insurance()))
+                        MoneyFormat.exact(Bank.insurancePrice()) + " $ la charge",
+                        data.insurance() > 0 ? Plural.of(data.insurance(), "charge") : "Aucune charge"))
+                        // Le nombre de charges est dans la ligne : une pastille rouge « 0 » sonnait comme une alerte.
+                        .accent(0xFFFAC400)
                         .action("insurance|acheter une charge")
                         .tooltip(List.of("Perte a la mort / 2",
                                 "Une charge par mort")));
@@ -85,14 +87,14 @@ public final class BankController extends MenuController {
     }
 
     private static Card depositCard(Item icon, String title, long amount, int fee, String key) {
-        return Card.of(new ItemStack(icon), title, List.of(MoneyFormat.exact(amount),
-                        "Frais " + MoneyFormat.exact(Bank.feeFor(amount)) + " (" + fee + " %)"))
+        return Card.of(new ItemStack(icon), title, List.of(MoneyFormat.exact(amount) + " $",
+                        "Frais " + MoneyFormat.exact(Bank.feeFor(amount)) + " $ (" + fee + " %)"))
                 .accent(0xFFEF3826).action(key + "|deposer")
                 .state(amount <= 0 ? MenuView.DISABLED : MenuView.NORMAL);
     }
 
     private static Card withdrawCard(Item icon, String title, long amount, String key) {
-        return Card.of(new ItemStack(icon), title, List.of(MoneyFormat.exact(amount), "Sans frais"))
+        return Card.of(new ItemStack(icon), title, List.of(MoneyFormat.exact(amount) + " $", "Sans frais"))
                 .accent(0xFF22E558).action(key + "|retirer")
                 .state(amount <= 0 ? MenuView.DISABLED : MenuView.NORMAL);
     }
@@ -110,8 +112,8 @@ public final class BankController extends MenuController {
             case "insurance" -> {
                 if (Bank.buyInsurance(player)) {
                     success(player);
-                    player.sendSystemMessage(Component.literal("Assurance achetee — "
-                            + Bank.insuranceCharges(player) + " charge(s).").withStyle(ChatFormatting.GREEN));
+                    player.sendSystemMessage(Component.literal("Assurance achetee : "
+                            + Plural.of(Bank.insuranceCharges(player), "charge") + ".").withStyle(ChatFormatting.GREEN));
                 } else {
                     failure(player);
                     player.sendSystemMessage(Component.literal("Il te faut "
