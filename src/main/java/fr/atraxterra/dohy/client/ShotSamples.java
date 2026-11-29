@@ -1,47 +1,46 @@
 package fr.atraxterra.dohy.client;
 
 import com.mojang.logging.LogUtils;
-import fr.atraxterra.dohy.client.foundry.FoundryScreen;
 import fr.atraxterra.dohy.client.ui.UiScreen;
-import fr.atraxterra.dohy.client.yggdrasil.MasteryScreen;
-import fr.atraxterra.dohy.palamod.foundry.Foundry;
-import fr.atraxterra.dohy.palamod.foundry.FoundryForgeBlock;
-import fr.atraxterra.dohy.palamod.foundry.FoundryShape;
-import fr.atraxterra.dohy.palamod.foundry.FoundryView;
-import fr.atraxterra.dohy.palamod.foundry.PalaFoundry;
-import fr.atraxterra.dohy.palamod.yggdrasil.Mastery;
-import fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil;
-import fr.atraxterra.dohy.spawn.DoHySpawn;
-import fr.atraxterra.dohy.spawn.SpawnApi;
-import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.client.ui.screen.MenuScreen;
+import fr.atraxterra.dohy.contract.ContractApi;
+import fr.atraxterra.dohy.contract.ContractType;
+import fr.atraxterra.dohy.economy.Economy;
+import fr.atraxterra.dohy.job.Job;
+import fr.atraxterra.dohy.job.JobApi;
+import fr.atraxterra.dohy.job.JobsMenu;
+import fr.atraxterra.dohy.job.quest.JobQuestConfig;
+import fr.atraxterra.dohy.job.quest.JobQuestData;
+import fr.atraxterra.dohy.job.quest.JobQuests;
+import fr.atraxterra.dohy.job.quest.JobTokens;
+import fr.atraxterra.dohy.palamod.jobquest.JobQuestRegistry;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.slf4j.Logger;
 
-/** Temporaire : la Fonderie ancestrale (la forge au spawn, l'ecran, la cinematique, le rituel). */
+/** Temporaire : les quetes du jour et les jetons de metier (PalaJobs). */
 final class ShotSamples {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final int FLOOR = 200;
-    private static final BlockPos FORGE = new BlockPos(-35, FLOOR + 1, 16);
 
     private ShotSamples() {
     }
@@ -61,15 +60,15 @@ final class ShotSamples {
         });
     }
 
-    /** Un ecran ouvert par le serveur ; la souris va ou on le dit (maquette), une fois l'ecran ouvert. */
-    private static ShotHarness.Shot serverMenu(String name, int extra, Class<?> screen, double designX, double designY,
-                                               int settle, Consumer<ServerPlayer> action) {
+    /** La page Metiers ouverte par le serveur ; la souris va ou on le dit (maquette), une fois l'ecran ouvert. */
+    private static ShotHarness.Shot serverMenu(String name, int extra, double designX, double designY, int settle,
+                                               Consumer<ServerPlayer> action) {
         ShotHarness.Shot base = server(name, extra, action);
         return new ShotHarness.Shot(name, () -> {
             net.minecraft.client.gui.screens.Screen opened = base.screen().get();
             int[] parked = {0};
             ShotHarness.until = () -> {
-                if (screen.isInstance(Minecraft.getInstance().gui.screen())) {
+                if (Minecraft.getInstance().gui.screen() instanceof MenuScreen) {
                     design(designX, designY);
                     return ++parked[0] >= settle;
                 }
@@ -79,31 +78,9 @@ final class ShotSamples {
         });
     }
 
-    private static ShotHarness.Shot client(String name, int extra, Runnable action) {
-        return new ShotHarness.Shot(name, () -> {
-            ShotHarness.extraWait = extra;
-            try {
-                action.run();
-            } catch (Throwable t) {
-                LOG.error("dohy-shots: ECHEC client " + name, t);
-            }
-            return null;
-        });
-    }
-
     private static void command(ServerPlayer player, String command) {
         MinecraftServer server = player.level().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
-    }
-
-    private static void as(ServerPlayer player, String command) {
-        MinecraftServer server = player.level().getServer();
-        server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), command);
-    }
-
-    private static void look(ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
-        command(player, String.format(Locale.ROOT, "execute in dohy:spawn run tp @a %.2f %.2f %.2f %.1f %.1f", x, y,
-                z, yaw, pitch));
     }
 
     /** Place la souris, en pixels de la fenetre. */
@@ -121,10 +98,10 @@ final class ShotSamples {
         }
     }
 
-    /** La souris sur un point de la maquette de l'ecran ouvert (echelle et origine lues dans l'ecran). */
+    /** La souris sur un point de la maquette de l'ecran ouvert ; negatif : dans le coin, hors de tout. */
     private static void design(double designX, double designY) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof UiScreen screen)) {
-            cursor(designX, designY);
+        if (designX < 0 || !(Minecraft.getInstance().gui.screen() instanceof UiScreen screen)) {
+            cursor(4, 4);
             return;
         }
         try {
@@ -144,51 +121,6 @@ final class ShotSamples {
         return field;
     }
 
-    private static FoundryScreen foundry() {
-        return Minecraft.getInstance().gui.screen() instanceof FoundryScreen screen ? screen : null;
-    }
-
-    /** Recale l'horloge de l'ecran : son mode a commence il y a {@code seconds} secondes. */
-    private static void at(double seconds) {
-        FoundryScreen screen = foundry();
-        try {
-            field(FoundryScreen.class, "modeStart").setDouble(screen, System.nanoTime() / 1.0e9d - seconds);
-            LOG.info("dohy-shots: horloge a {} s, mode {}", seconds, field(FoundryScreen.class, "mode").get(screen));
-        } catch (ReflectiveOperationException | NullPointerException e) {
-            LOG.error("dohy-shots: horloge", e);
-        }
-    }
-
-    private static Object call(String name, Class<?>[] types, Object... args) {
-        FoundryScreen screen = foundry();
-        try {
-            Method method = FoundryScreen.class.getDeclaredMethod(name, types);
-            method.setAccessible(true);
-            return method.invoke(screen, args);
-        } catch (ReflectiveOperationException | NullPointerException e) {
-            LOG.error("dohy-shots: appel " + name, e);
-            return null;
-        }
-    }
-
-    private static void navigate(int index) {
-        call("navigate", new Class<?>[]{int.class}, index);
-    }
-
-    private static void click(double x, double y) {
-        LOG.info("dohy-shots: clic {} {} = {}", x, y, call("backgroundClicked",
-                new Class<?>[]{double.class, double.class, int.class}, x, y, 0));
-    }
-
-    private static void useForge(ServerPlayer player) {
-        ServerLevel level = (ServerLevel) player.level();
-        BlockState state = level.getBlockState(FORGE);
-        var result = state.useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(FORGE), Direction.EAST,
-                FORGE, false));
-        LOG.info("dohy-shots: forge {} : clic = {}, vue ouverte = {}", state, result,
-                UiNet.isOpen(player, FoundryView.ID));
-    }
-
     private static int count(ServerPlayer player, String id) {
         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
         int count = 0;
@@ -201,183 +133,197 @@ final class ShotSamples {
         return count;
     }
 
-    private static void inventory(ServerPlayer player, String when) {
-        LOG.info("dohy-shots: {} : pioche en paladium {}, findium {}, trixium {}, titane {}, diamants {}", when,
-                count(player, "palamod:paladium_pickaxe"), count(player, "palamod:findium"),
-                count(player, "palamod:trixium"), count(player, "palamod:titane_ingot"),
-                count(player, "minecraft:diamond"));
-        for (int slot = 0; slot < 36; slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (Foundry.forged(stack)) {
-                LOG.info("dohy-shots: {} : objet forge en {} : {} x{} ; composants {}", when, slot,
-                        stack.getHoverName().getString(), stack.getCount(), stack.getComponentsPatch());
-            }
+    // -- Les quetes ---------------------------------------------------------------------------------------
+
+    private static JobQuestData data(ServerPlayer player) {
+        return JobQuests.data(player);
+    }
+
+    /** Un tirage choisi (draw est reserve au paquet) : des captures qui disent toujours la meme chose. */
+    private static void draw(ServerPlayer player, String... ids) {
+        try {
+            Method draw = JobQuestData.class.getDeclaredMethod("draw", long.class, List.class);
+            draw.setAccessible(true);
+            draw.invoke(data(player), ContractApi.today(), List.of(ids));
+        } catch (ReflectiveOperationException e) {
+            LOG.error("dohy-shots: tirage", e);
+        }
+        state(player, "tirage");
+    }
+
+    private static void setDay(ServerPlayer player, long day) {
+        try {
+            field(JobQuestData.class, "day").setLong(data(player), day);
+        } catch (ReflectiveOperationException e) {
+            LOG.error("dohy-shots: jour", e);
         }
     }
 
-    private static void forge(ServerPlayer player, String recipe) {
-        Foundry.handle(player, new UiNet.Action(FoundryView.ID, "forge", recipe, 0));
-        LOG.info("dohy-shots: forger {} demande", recipe);
+    private static void setStreak(ServerPlayer player, double streak) {
+        try {
+            field(JobQuestData.class, "streak").setDouble(data(player), streak);
+        } catch (ReflectiveOperationException e) {
+            LOG.error("dohy-shots: assiduite", e);
+        }
     }
 
-    private static void giveProspector(ServerPlayer player) {
-        command(player, "give @a palamod:paladium_pickaxe 1");
-        command(player, "give @a palamod:findium 12");
-        command(player, "give @a palamod:trixium 4");
-        command(player, "give @a palamod:titane_ingot 32");
-        command(player, "give @a minecraft:diamond 4");
+    private static void addToken(ServerPlayer player, String job, int level) {
+        try {
+            Method add = JobQuestData.class.getDeclaredMethod("addToken", JobQuestData.Token.class);
+            add.setAccessible(true);
+            add.invoke(data(player), new JobQuestData.Token(job, level, "", List.of()));
+        } catch (ReflectiveOperationException e) {
+            LOG.error("dohy-shots: jeton", e);
+        }
+    }
+
+    private static void state(ServerPlayer player, String when) {
+        JobQuestData data = data(player);
+        StringBuilder quests = new StringBuilder();
+        for (JobQuestData.QuestState quest : data.quests()) {
+            JobQuestConfig.Quest config = JobQuestConfig.quest(quest.id());
+            quests.append(quest.id()).append(' ').append(quest.progress()).append('/')
+                    .append(config == null ? "?" : config.amount()).append(quest.done() ? " FAITE" : "").append(" ; ");
+        }
+        LOG.info("dohy-shots: {} : jour {}, quetes [{}], assiduite {} (bonus {}), jetons {}", when, data.day(),
+                quests, data.streak(), JobQuests.xpBonus(player), data.tokens());
+    }
+
+    private static void xp(ServerPlayer player, String when) {
+        LOG.info("dohy-shots: {} : XP mineur {}, fermier {}, chasseur {}, alchimiste {}, solde {}", when,
+                JobApi.xp(player, Job.MINER), JobApi.xp(player, Job.FARMER), JobApi.xp(player, Job.HUNTER),
+                JobApi.xp(player, Job.ALCHEMIST), Economy.balance(player));
+    }
+
+    private static void menu(ServerPlayer player, Job job) {
+        JobsMenu.INSTANCE.open(player, job);
     }
 
     static void register() {
-        ShotHarness.SHOTS.add(server("a0_depart", 40, player -> {
+        ShotHarness.SHOTS.add(server("q0_depart", 60, player -> {
             command(player, "time set noon");
             command(player, "weather clear");
             command(player, "gamerule doDaylightCycle false");
-            player.setGameMode(GameType.CREATIVE);
-            player.getAbilities().flying = true;
-            player.onUpdateAbilities();
-            SpawnApi.enter(player);
-            ShotHarness.until = () -> !SpawnApi.building() && Minecraft.getInstance().level != null
-                    && Minecraft.getInstance().level.dimension() == DoHySpawn.DIMENSION;
+            command(player, "gamemode survival @a");
+            LOG.info("dohy-shots: fichier : {} quetes, {} par jour, assiduite {}, niveaux des jetons {}, {} "
+                            + "recompenses", JobQuestConfig.quests().size(), JobQuestConfig.config().daily(),
+                    JobQuestConfig.config().streak(), JobQuestConfig.config().tokens().levels(),
+                    JobQuestConfig.config().tokens().rewards().size());
+            state(player, "a la connexion");
+            // Les jetons a la montee : 55 niveaux de mineur, des jetons aux 10, 20, 30, 40, 50 et 55.
+            player.setData(JobQuestRegistry.DATA.get(), new JobQuestData());
+            JobApi.grantLevels(player, Job.MINER, 55);
+            JobApi.grantLevels(player, Job.FARMER, 12);
+            state(player, "apres 55 niveaux de mineur et 12 de fermier");
+            // Les jetons d'avant : une sauvegarde neuve, les niveaux deja la.
+            player.setData(JobQuestRegistry.DATA.get(), new JobQuestData());
+            JobTokens.giveMissed(player);
+            state(player, "jetons des niveaux deja passes");
+            JobTokens.giveMissed(player);
+            state(player, "seconde connexion (rien de plus)");
+            command(player, "clear @a");
         }));
-        ShotHarness.SHOTS.add(server("a1_parvis", 60, player -> {
-            ServerLevel spawn = player.level().getServer().getLevel(DoHySpawn.DIMENSION);
-            LOG.info("dohy-shots: forge posee = {}", spawn.getBlockState(FORGE));
-            int parts = 0;
-            for (Map.Entry<BlockPos, BlockState> part : FoundryShape.parts(FORGE, Direction.EAST).entrySet()) {
-                if (spawn.getBlockState(part.getKey()).equals(part.getValue())) {
-                    parts++;
+        ShotHarness.SHOTS.add(serverMenu("q1_page", 30, -1, -1, 8, player -> {
+            draw(player, "itemgive.wheatseed", "blockbreak.stone", "itemuse.cookies");
+            command(player, "give @a minecraft:wheat_seeds 300");
+            JobQuests.contract(player, ContractType.MINE_BLOCK,
+                    target -> target.equals("#minecraft:base_stone_overworld"), 1200);
+            for (int bite = 0; bite < 4; bite++) {
+                NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Finish(player, new ItemStack(Items.COOKIE), 0,
+                        ItemStack.EMPTY));
+            }
+            state(player, "page");
+            menu(player, Job.MINER);
+        }));
+        ShotHarness.SHOTS.add(serverMenu("q2_donne", 30, -1, -1, 8, player -> {
+            xp(player, "avant de donner");
+            LOG.info("dohy-shots: donner : refus = {}", JobQuests.give(player, 0, "itemgive.wheatseed"));
+            LOG.info("dohy-shots: donner encore : refus = {}", JobQuests.give(player, 0, "itemgive.wheatseed"));
+            LOG.info("dohy-shots: mauvais indice : refus = {}", JobQuests.give(player, 1, "itemgive.wheatseed"));
+            LOG.info("dohy-shots: graines restantes {}", count(player, "minecraft:wheat_seeds"));
+            xp(player, "apres avoir donne");
+            state(player, "donne");
+            menu(player, Job.MINER);
+        }));
+        ShotHarness.SHOTS.add(serverMenu("q3_jeton", 30, -1, -1, 8, player -> {
+            List<JobQuestData.Token> tokens = data(player).tokens();
+            LOG.info("dohy-shots: ouvrir le premier jeton : refus = {}", JobTokens.open(player, 0,
+                    tokens.get(0).job(), tokens.get(0).level()));
+            LOG.info("dohy-shots: ouvrir avec un faux niveau : refus = {}", JobTokens.open(player, 1, "miner", 99));
+            state(player, "jeton ouvert");
+            menu(player, Job.MINER);
+        }));
+        ShotHarness.SHOTS.add(serverMenu("q4_choisi", 30, -1, -1, 8, player -> {
+            JobQuestData.Token token = data(player).tokens().get(0);
+            xp(player, "avant le choix");
+            String reward = token.offers().get(0);
+            LOG.info("dohy-shots: choix {} ({}) : refus = {}", reward, JobQuestConfig.reward(reward),
+                    JobTokens.pick(player, 0, reward));
+            LOG.info("dohy-shots: choisir encore : refus = {}", JobTokens.pick(player, 0, reward));
+            xp(player, "apres le choix");
+            // La part de chaque rarete, sur 400 jetons du mineur au niveau 50 (ouverts puis retires).
+            java.util.Map<String, Integer> rolls = new java.util.TreeMap<>();
+            for (int roll = 0; roll < 400; roll++) {
+                addToken(player, "miner", 50);
+                int last = data(player).tokens().size() - 1;
+                JobTokens.open(player, last, "miner", 50);
+                JobQuestData.Token opened = data(player).tokens().get(last);
+                rolls.merge(opened.rarity() + " x" + opened.offers().size(), 1, Integer::sum);
+                try {
+                    Method remove = JobQuestData.class.getDeclaredMethod("removeToken", int.class);
+                    remove.setAccessible(true);
+                    remove.invoke(data(player), last);
+                } catch (ReflectiveOperationException e) {
+                    LOG.error("dohy-shots: retrait", e);
                 }
             }
-            LOG.info("dohy-shots: parties en place = {} / {}", parts, FoundryShape.CELLS.size() - 1);
-            look(player, -21.5, FLOOR + 3.2, 16.5, 90.0f, 9.0f);
+            LOG.info("dohy-shots: raretes sur 400 jetons du niveau 50 : {}", rolls);
+            state(player, "apres le choix");
+            menu(player, Job.MINER);
         }));
-        ShotHarness.SHOTS.add(server("a2_face", 40, player -> look(player, -28.8, FLOOR + 2.4, 16.5, 90.0f, 12.0f)));
-        ShotHarness.SHOTS.add(server("a3_cote", 40, player -> look(player, -35.5, FLOOR + 3.0, 25.5, 180.0f, 12.0f)));
-        ShotHarness.SHOTS.add(server("a4_dessus", 40, player -> look(player, -34.5, FLOOR + 16.0, 16.5, 90.0f, 90.0f)));
-        ShotHarness.SHOTS.add(server("a5_dos", 40, player -> look(player, -42.5, FLOOR + 3.0, 16.5, -90.0f, 12.0f)));
-
-        // -- L'ecran : trois maitrises du palier 2, les ingredients de la pioche du prospecteur -----------
-        ShotHarness.SHOTS.add(server("b0_maitrises", 20, player -> {
-            player.setData(PalaYggdrasil.MASTERY.get(), new Mastery.State(0, 30, 30, 30, 0,
-                    List.of("mineur_1", "mineur_2a", "chasseur_1", "chasseur_2a", "alchimiste_1", "alchimiste_2a")));
-            giveProspector(player);
-            inventory(player, "avant");
-            look(player, -30.5, FLOOR + 1.0, 16.5, 90.0f, 10.0f);
-        }));
-        ShotHarness.SHOTS.add(serverMenu("b1_intro_salle", -25, FoundryScreen.class, 4.0d, 4.0d, 6,
-                ShotSamples::useForge));
-        ShotHarness.SHOTS.add(client("b2_intro_porte", -26, () -> at(2.75d)));
-        ShotHarness.SHOTS.add(client("b3_intro_ouverture", -26, () -> at(4.05d)));
-        ShotHarness.SHOTS.add(client("b4_choix", 10, () -> {
-            call("endIntro", new Class<?>[0]);
-            design(320.0d, 285.0d);
-        }));
-        ShotHarness.SHOTS.add(client("b5_verrou", 10, () -> {
-            navigate(1);
-            design(320.0d, 285.0d);
-        }));
-        ShotHarness.SHOTS.add(client("b6_ingredient", 10, () -> {
-            navigate(0);
-            design(480.7d, 97.7d);
-        }));
-        ShotHarness.SHOTS.add(client("b7_ressources", 10, () -> {
-            navigate(9);
-            design(320.0d, 285.0d);
-        }));
-        ShotHarness.SHOTS.add(client("b8_glisse", -24, () -> {
-            navigate(0);
-            design(4.0d, 4.0d);
-        }));
-
-        // -- Le rituel -------------------------------------------------------------------------------------
-        ShotHarness.SHOTS.add(server("c0_forge", -20, player -> {
-            player.setGameMode(GameType.SURVIVAL);
-            forge(player, "pioche_du_prospecteur");
-            inventory(player, "apres la forge");
-        }));
-        ShotHarness.SHOTS.add(client("c1_vol", -26, () -> at(1.3d)));
-        ShotHarness.SHOTS.add(client("c2_charge", -26, () -> at(2.75d)));
-        ShotHarness.SHOTS.add(client("c3_implosion", -26, () -> at(3.62d)));
-        ShotHarness.SHOTS.add(client("c4_eclat", -26, () -> at(3.86d)));
-        ShotHarness.SHOTS.add(client("c5_or", -26, () -> at(4.55d)));
-        ShotHarness.SHOTS.add(client("c6_revelation", 10, () -> {
-            at(5.7d);
-            design(320.0d, 186.0d);
-        }));
-        ShotHarness.SHOTS.add(client("c7_retour", 16, () -> {
-            click(320.0d, 285.0d);
-            design(4.0d, 4.0d);
-        }));
-        ShotHarness.SHOTS.add(client("c8_annonce", -18, () -> Minecraft.getInstance().gui.setScreen(null)));
-        ShotHarness.SHOTS.add(server("c9_objet", 10, player -> inventory(player, "apres l'annonce")));
-
-        // -- Les refus : la forge occupee, les ressources manquantes ---------------------------------------
-        ShotHarness.SHOTS.add(serverMenu("d0_rouvert", -24, FoundryScreen.class, 4.0d, 4.0d, 4,
-                ShotSamples::useForge));
-        ShotHarness.SHOTS.add(client("d1_choix", 10, () -> call("endIntro", new Class<?>[0])));
-        // Deux forges de suite : la seconde est refusee tant que le rituel n'est pas fini (5,4 s).
-        ShotHarness.SHOTS.add(server("d2_occupe", 4, player -> {
-            giveProspector(player);
-            forge(player, "pioche_du_prospecteur");
-            forge(player, "pioche_du_prospecteur");
-            inventory(player, "deux forges de suite");
-        }));
-        ShotHarness.SHOTS.add(server("d3_attente", 110, player -> LOG.info("dohy-shots: attente de la forge")));
-        ShotHarness.SHOTS.add(server("d4_ressources", 20, player -> forge(player, "elixir_du_prospecteur")));
-        ShotHarness.SHOTS.add(server("d5_maitrise", 20, player -> forge(player, "marteau_ancestral")));
-        ShotHarness.SHOTS.add(client("d6_ferme", 10, () -> Minecraft.getInstance().gui.setScreen(null)));
-
-        // -- L'arbre des maitrises : le noeud dit ce qu'il ouvre a la fonderie -------------------------------
-        ShotHarness.SHOTS.add(serverMenu("e0_arbre", 20, MasteryScreen.class, 4.0d, 4.0d, 20, player -> {
-            player.setGameMode(GameType.CREATIVE);
-            as(player, "maitrises");
-        }));
-        ShotHarness.SHOTS.add(client("e1_noeud", 10, () -> {
-            try {
-                if (Minecraft.getInstance().gui.screen() instanceof MasteryScreen screen) {
-                    field(MasteryScreen.class, "selected").set(screen, "mineur_2a");
-                }
-            } catch (ReflectiveOperationException e) {
-                LOG.error("dohy-shots: noeud", e);
+        ShotHarness.SHOTS.add(server("q5_fini", 80, player -> {
+            player.closeContainer();
+            for (int bite = 0; bite < 6; bite++) {
+                NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Finish(player, new ItemStack(Items.COOKIE), 0,
+                        ItemStack.EMPTY));
             }
-            design(4.0d, 4.0d);
+            JobQuests.contract(player, ContractType.MINE_BLOCK,
+                    target -> target.equals("#minecraft:base_stone_overworld"), 3800);
+            state(player, "toutes faites");
+            xp(player, "toutes faites");
         }));
-        ShotHarness.SHOTS.add(client("e2_ferme", 10, () -> Minecraft.getInstance().gui.setScreen(null)));
-
-        // -- Une seconde forge, posee puis cassee par une partie ---------------------------------------------
-        ShotHarness.SHOTS.add(server("f0_pose", 40, player -> {
-            ServerLevel spawn = player.level().getServer().getLevel(DoHySpawn.DIMENSION);
-            BlockPos test = new BlockPos(0, FLOOR + 1, 54);
-            LOG.info("dohy-shots: place pour une forge sur le pont (sud) = {}", FoundryShape.fits(spawn, test,
-                    Direction.SOUTH));
-            LOG.info("dohy-shots: place pour une forge contre la forge du spawn = {}", FoundryShape.fits(spawn,
-                    FORGE.east(2), Direction.EAST));
-            spawn.setBlock(test, PalaFoundry.FORGE.get().defaultBlockState().setValue(FoundryForgeBlock.FACING,
-                    Direction.SOUTH), Block.UPDATE_ALL);
-            for (Map.Entry<BlockPos, BlockState> part : FoundryShape.parts(test, Direction.SOUTH).entrySet()) {
-                spawn.setBlock(part.getKey(), part.getValue(), Block.UPDATE_ALL);
-            }
-            look(player, 0.5, FLOOR + 3.0, 62.5, 180.0f, 14.0f);
+        ShotHarness.SHOTS.add(serverMenu("q6_page_finie", 30, -1, -1, 8, player -> menu(player, Job.FARMER)));
+        ShotHarness.SHOTS.add(server("q7_autres_gestes", 60, player -> {
+            player.closeContainer();
+            draw(player, "feed.cow", "craft.paper", "blockbreak.ironore");
+            // Nourrir : la vache entre en amour ; c'est vu a la fin du tick.
+            Animal cow = (Animal) EntityTypes.COW.create(player.level(), EntitySpawnReason.COMMAND);
+            cow.setPos(player.getX() + 2, player.getY(), player.getZ());
+            player.level().addFreshEntity(cow);
+            NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, InteractionHand.MAIN_HAND, cow,
+                    cow.position()));
+            cow.setInLove(player);
+            // Fabriquer : trois papiers par fournee.
+            NeoForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, new ItemStack(Items.PAPER, 3),
+                    new SimpleContainer(9)));
+            // Cuire : la fonte passe par les contrats ; l'or ne compte pas pour le fer.
+            ContractApi.progress(player, ContractType.SMELT, JobQuests.itemTest(new ItemStack(Items.IRON_INGOT)), 5);
+            ContractApi.progress(player, ContractType.SMELT, JobQuests.itemTest(new ItemStack(Items.GOLD_INGOT)), 5);
+            // Tirer a l'arc : une fleche trop peu tendue ne compte pas (pas de quete d'arc ici, rien ne bouge).
+            NeoForge.EVENT_BUS.post(new ArrowLooseEvent(player, new ItemStack(Items.BOW), player.level(), 2, true));
         }));
-        ShotHarness.SHOTS.add(server("f1_casse", 30, player -> {
-            ServerLevel spawn = player.level().getServer().getLevel(DoHySpawn.DIMENSION);
-            BlockPos test = new BlockPos(0, FLOOR + 1, 54);
-            BlockPos part = FoundryShape.toWorld(test, Direction.SOUTH, 2, 0, 1);
-            LOG.info("dohy-shots: partie cassee en {} : {}", part, spawn.getBlockState(part));
-            spawn.destroyBlock(part, false);
-            int left = 0;
-            for (Map.Entry<BlockPos, BlockState> cell : FoundryShape.parts(test, Direction.SOUTH).entrySet()) {
-                if (spawn.getBlockState(cell.getKey()).is(PalaFoundry.PART.get())) {
-                    left++;
-                }
-            }
-            LOG.info("dohy-shots: apres la casse : forge = {}, parties restantes = {}", spawn.getBlockState(test), left);
+        ShotHarness.SHOTS.add(server("q8_gestes_comptes", 20, player -> {
+            state(player, "nourrir, fabriquer, cuire");
+            // Le lendemain : deux quetes sur trois, l'assiduite de 2 tombe a 1 ; de 0,5, elle tombe a 0.
+            setStreak(player, 2.0d);
+            setDay(player, ContractApi.today() - 1);
+            JobQuests.refresh(player);
+            state(player, "lendemain, assiduite 2 et quetes pas toutes faites");
+            setStreak(player, 0.5d);
+            setDay(player, ContractApi.today() - 1);
+            JobQuests.refresh(player);
+            state(player, "lendemain, assiduite 0,5");
         }));
-        ShotHarness.SHOTS.add(server("f2_nuit", 50, player -> {
-            command(player, "time set midnight");
-            look(player, -27.5, FLOOR + 2.6, 13.5, 70.0f, 8.0f);
-        }));
-        ShotHarness.SHOTS.add(server("f3_fin", 10, player -> command(player, "time set noon")));
+        ShotHarness.SHOTS.add(serverMenu("q9_lendemain", 30, -1, -1, 8, player -> menu(player, Job.HUNTER)));
     }
 }
