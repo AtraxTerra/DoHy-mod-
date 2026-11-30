@@ -29,7 +29,7 @@ jobs:
           echo "WORLD=$(dirname "$level")" >> "$GITHUB_ENV"
       - name: Lecture
         run: |
-          python3 tools/spawn_map_probe.py "$WORLD" /tmp/out 192
+          python3 tools/spawn_map_probe.py "$WORLD" /tmp/out 224 -430 -265
           ls -la /tmp/out /tmp/out/slices | head -50
       - name: Publier
         run: |

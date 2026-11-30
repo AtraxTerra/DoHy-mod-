@@ -320,6 +320,44 @@ def write_png(path, width, height, pixels, scale=1):
         handle.write(data)
 
 
+
+DIGITS = {
+    "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"],
+    "2": ["111", "001", "111", "100", "111"], "3": ["111", "001", "111", "001", "111"],
+    "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "111", "001", "111"],
+    "6": ["111", "100", "111", "101", "111"], "7": ["111", "001", "010", "010", "010"],
+    "8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "111"],
+    "-": ["000", "000", "111", "000", "000"],
+}
+
+
+def draw_text(pixels, x, y, text, rgb=(255, 255, 0)):
+    for index, char in enumerate(text):
+        glyph = DIGITS.get(char)
+        if glyph is None:
+            continue
+        for row, line in enumerate(glyph):
+            for col, bit in enumerate(line):
+                if bit == "1":
+                    px, py = x + index * 4 + col, y + row
+                    if 0 <= py < len(pixels) and 0 <= px < len(pixels[0]):
+                        pixels[py][px] = rgb
+
+
+ARTIFICIAL = ("planks", "stairs", "slab", "bricks", "glass", "wool", "fence", "door", "trapdoor", "lantern",
+              "torch", "wall", "stripped", "carpet", "bed", "chest", "barrel", "bookshelf", "terracotta",
+              "concrete", "chain", "bars", "sign", "banner", "bell", "ladder", "scaffolding", "_wood",
+              "cobblestone", "smooth_stone", "polished", "hay_block", "crafting", "furnace", "campfire",
+              "lectern", "loom", "anvil", "pot", "candle", "button", "pressure_plate", "lever", "rail",
+              "iron_block", "dark_oak_log", "spruce_log")
+
+
+def artificial(name):
+    short = name.split(":", 1)[-1]
+    if short in ("cobblestone", "mossy_cobblestone") :
+        return True
+    return any(key in short for key in ARTIFICIAL)
+
 # -- Lecture --------------------------------------------------------------------------
 
 
@@ -457,17 +495,28 @@ def main():
                 factor += 0.06 * max(-3, min(3, h - heights[j - 1][i - 1]))
             out_row.append(shade(rgb, factor))
         shaded.append(out_row)
-    # reperes : le centre en rouge, une croix tous les 32 blocs
+    # reperes : le centre en rouge, une ligne tous les 64 blocs, un point tous les 16
     for j in range(size):
         for i in range(size):
             x, z = sx - radius + i, sz - radius + j
-            if (x % 32 == 0 and z % 32 == 0):
+            if x % 64 == 0 or z % 64 == 0:
+                shaded[j][i] = shade(shaded[j][i], 0.55)
+            elif x % 16 == 0 and z % 16 == 0:
                 shaded[j][i] = (255, 255, 255)
     for d in range(-3, 4):
         if 0 <= radius + d < size:
             shaded[radius][radius + d] = (255, 0, 0)
             shaded[radius + d][radius] = (255, 0, 0)
-    write_png(os.path.join(out, "top.png"), size, size, shaded, 2)
+    big = [[rgb for rgb in row for _ in range(2)] for row in shaded for _ in range(2)]
+    for i in range(size):
+        x = sx - radius + i
+        if x % 64 == 0:
+            draw_text(big, i * 2 + 2, 2, str(x))
+    for j in range(size):
+        z = sz - radius + j
+        if z % 64 == 0:
+            draw_text(big, 2, j * 2 + 2, str(z))
+    write_png(os.path.join(out, "top.png"), size * 2, size * 2, big, 1)
     gray = [[(0, 0, 0) if h is None else (int(255 * (h - low) / max(1, high - low)),) * 3 for h in row]
             for row in heights]
     write_png(os.path.join(out, "height.png"), size, size, gray, 1)
@@ -482,6 +531,60 @@ def main():
     base = max(near, key=near.get) if near else sy
     info["ground_mode_near_centre"] = base
     info["top_blocks"] = sorted(block_counts.items(), key=lambda kv: -kv[1])[:60]
+
+    # les batiments : une colonne qui porte des blocs faits de main d'homme au-dessus du sol
+    mask = [[False] * size for _ in range(size)]
+    for j in range(size):
+        for i in range(size):
+            x, z = sx - radius + i, sz - radius + j
+            chunk = chunks.get((x >> 4, z >> 4))
+            g = ground[j][i]
+            if chunk is None or g is None:
+                continue
+            top_y = heights[j][i]
+            for y in range(g - 2, min(top_y, g + 30) + 1):
+                if artificial(chunk.block(x, y, z)):
+                    mask[j][i] = True
+                    break
+    seen = [[False] * size for _ in range(size)]
+    clusters = []
+    for j in range(size):
+        for i in range(size):
+            if not mask[j][i] or seen[j][i]:
+                continue
+            stack, cells = [(i, j)], []
+            seen[j][i] = True
+            while stack:
+                ci, cj = stack.pop()
+                cells.append((ci, cj))
+                for di in (-2, -1, 0, 1, 2):
+                    for dj in (-2, -1, 0, 1, 2):
+                        ni, nj = ci + di, cj + dj
+                        if 0 <= ni < size and 0 <= nj < size and mask[nj][ni] and not seen[nj][ni]:
+                            seen[nj][ni] = True
+                            stack.append((ni, nj))
+            if len(cells) >= 12:
+                xs = [sx - radius + c[0] for c in cells]
+                zs = [sz - radius + c[1] for c in cells]
+                clusters.append({"cells": len(cells), "x": [min(xs), max(xs)], "z": [min(zs), max(zs)],
+                                 "centre": [sum(xs) // len(xs), sum(zs) // len(zs)]})
+    clusters.sort(key=lambda c: -c["cells"])
+    info["clusters"] = clusters[:80]
+    mpix = [[(230, 120, 40) if mask[j][i] else shade(top[j][i], 0.45) for i in range(size)] for j in range(size)]
+    big = [[rgb for rgb in row for _ in range(2)] for row in mpix for _ in range(2)]
+    for i in range(size):
+        x = sx - radius + i
+        if x % 64 == 0:
+            for j in range(size * 2):
+                big[j][i * 2] = (90, 90, 90)
+            draw_text(big, i * 2 + 2, 2, str(x))
+    for j in range(size):
+        z = sz - radius + j
+        if z % 64 == 0:
+            for i in range(size * 2):
+                big[j * 2][i] = (90, 90, 90)
+            draw_text(big, 2, j * 2 + 2, str(z))
+    write_png(os.path.join(out, "buildings.png"), size * 2, size * 2, big, 1)
 
     # coupes horizontales autour du centre, du sol au-dessus des toits
     core = min(radius, 96)
