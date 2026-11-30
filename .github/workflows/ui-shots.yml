@@ -1,9 +1,9 @@
 name: ui-shots
-# Temporaire : tour des ecrans avant leur epuration.
-# dedie, puis client sous Xvfb ; pousse le tout sur shots-out.
+# Temporaire : le spawn du village (Gendry's Tavern), vu sous tous les angles.
+# La carte est telechargee a chaque passage et n'est jamais poussee : seules les captures partent.
 on:
   push:
-    branches: [tmp/shots-foundry]
+    branches: [tmp/shots-village]
 permissions:
   contents: write
 jobs:
@@ -26,9 +26,24 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
           fi
+      - name: Carte du village
+        run: |
+          mkdir -p /tmp/map && cd /tmp/map
+          for url in "https://www.curseforge.com/api/v1/mods/1378520/files/7768650/download" \
+                     "https://mediafilez.forgecdn.net/files/7768/650/Gendrys%20Tavern%20-%20v1.2.zip" \
+                     "https://edge.forgecdn.net/files/7768/650/Gendrys%20Tavern%20-%20v1.2.zip"; do
+            curl -sSL -A "Mozilla/5.0 (X11; Linux x86_64)" -o map.zip "$url" || true
+            if unzip -tq map.zip > /dev/null 2>&1; then echo "telecharge depuis $url"; break; fi
+            echo "echec : $url"
+          done
+          unzip -q map.zip -d world
+          level=$(find /tmp/map/world -name level.dat | head -1)
+          echo "MAPWORLD=$(dirname "$level")" >> "$GITHUB_ENV"
       - name: Monde
         run: |
-          mkdir -p run
+          mkdir -p run/world/datapacks
+          git fetch -q --depth 1 origin datapack-terre
+          git show FETCH_HEAD:dohy_terre.zip > run/world/datapacks/dohy_terre.zip
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nenable-rcon=true\nrcon.password=shots\nrcon.port=25575\nlevel-seed=dohy\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
           cat > /tmp/rcon.py <<'RCON'
@@ -54,13 +69,16 @@ jobs:
           python3 /tmp/rcon.py "stop" || true
           for i in $(seq 1 90); do grep -q 'fin du serveur' /tmp/server.log && break; sleep 2; done
           mkdir -p run/saves && cp -r run/world run/saves/shots
+          mkdir -p run/saves/shots/dohy_spawn_map
+          cp -r "$MAPWORLD/region" "$MAPWORLD/entities" run/saves/shots/dohy_spawn_map/
+          du -sh run/saves/shots/dohy_spawn_map
       - name: Client
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          printf 'lang:fr_fr\nonboardAccessibility:false\nnarrator:0\ntutorialStep:none\njoinedFirstServer:true\nsoundCategory_master:0.0\nguiScale:0\nfullscreen:false\nrenderDistance:6\nsimulationDistance:6\n' > run/options.txt
+          printf 'lang:fr_fr\nonboardAccessibility:false\nnarrator:0\ntutorialStep:none\njoinedFirstServer:true\nsoundCategory_master:0.0\nguiScale:0\nfullscreen:false\nrenderDistance:12\nsimulationDistance:8\n' > run/options.txt
           ( timeout 2400 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient --no-daemon > /tmp/client.log 2>&1; echo "fin du client : $?" >> /tmp/client.log ) || true
-          grep -nE "dohy-shots|Zephyr|zephyr|shader|Shader|pipeline|ERROR|Exception|Caused by|fin du client|BUILD" /tmp/client.log | grep -v DEBUG | grep -v "Missing translations" | head -300
+          grep -nE "dohy-shots|Spawn :|ERROR|Exception|Caused by|fin du client|BUILD|error:" /tmp/client.log | grep -v DEBUG | grep -v "Missing translations" | head -300
           ls -la run/screenshots || true
       - name: Pousser
         if: always()
