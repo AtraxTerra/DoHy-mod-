@@ -92,6 +92,10 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Équipement, essences et armure antique des donjons** (textures et modèles 3D de l'antique) :
   *Palamod Recreated*, de SILWOX et Solea Pixel (mod de fans pour 1.21, « All Rights Reserved »). Ces textures ne doivent pas être redistribuées
   publiquement sans leur accord.
+- **Le village du spawn** : la carte *Gendry's Tavern – Medieval Village*, de TryzzMC (CurseForge,
+  projet 1378520, « All Rights Reserved »). Elle n'est ni dans ce dépôt ni dans le jar : chaque
+  serveur la télécharge sur CurseForge et la pose dans son monde (`dohy_spawn_map/`), le mod la
+  recopie en île au spawn.
 
 ## État
 

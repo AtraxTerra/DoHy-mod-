@@ -959,6 +959,11 @@ l'attelage des wagonnets notamment, n'est pas repris par Create Fly.
 Un lieu à part, comme le spawn des serveurs dont le mod s'inspire : on y vient ouvrir ses box et
 passer aux guichets. Thème **brutaliste et industriel** : béton brut, acier, cheminées, tuyaux.
 
+**Depuis le 2026-11-30, deux lieux possibles** : si la carte *Gendry's Tavern* est posée dans le
+monde, le spawn est son **village médiéval**, en île flottante, avec une place du marché qui
+rassemble les mêmes services (voir « Le village de Gendry's Tavern ») ; sinon, c'est le dessin
+brutaliste décrit ci-dessous.
+
 ### Y aller, en revenir
 
 - **`/spawn`**, ou la carte « Spawn » du menu : on arrive sur la plateforme ronde. La même commande,
@@ -1044,10 +1049,79 @@ de sa tête.
   plan dit au journal (« Spawn : le PNJ … est dans un bloc », « … n'a pas de sol », « l'enseigne …
   remplace un bloc du dessin ») ce qui serait mal posé.
 
+### Le village de Gendry's Tavern (2026-11-30)
+
+Demandé le 2026-11-30 (« Refais le spawn, voici le lien du nouveau spawn ») : le spawn devient le
+village de la carte **Gendry's Tavern – Medieval Village** (TryzzMC, CurseForge, projet 1378520,
+version 1.2, fichier 7768650), recopié en **île flottante** au-dessus des nuages, comme l'ancien
+massif.
+
+- **La carte n'est ni dans le dépôt ni dans le jar** : sa licence est « tous droits réservés ». Le
+  serveur la garde dans le dossier du monde, sous **`dohy_spawn_map/`** (les dossiers `region/` et
+  `entities/` de la carte, tels quels). Dès qu'elle y est, le spawn est le village ; sans elle,
+  l'ancien dessin brutaliste reste (rien n'est perdu : retirer le dossier le fait revenir).
+- **L'île** : un disque d'environ 140 blocs autour du village (centre de la carte en −425, −262,
+  au bord un peu bosselé), dont le dessous s'arrondit en dôme (4 blocs d'épaisseur au bord, 45 au
+  centre). Le sol du village tombe vers y 200–205. Les données de la carte (1.21.11) sont mises à
+  jour par le jeu lui-même avant d'être posées, un tronçon par tick, du centre vers le bord : la
+  première visite construit le lieu en une vingtaine de secondes. La roche pleine que rien ne
+  montre n'est pas posée (1,2 million de blocs de moins), sauf sous la place et le ponton, où l'on
+  taille.
+- **Ce qui ne vient pas avec la carte** : les coffres, tonneaux, fourneaux, entonnoirs sont vides ;
+  générateurs de créatures, blocs de commande, blocs de structure et cadres de portail deviennent
+  de la pierre ; le feu et les barrières s'en vont ; la lave devient du magma ; l'eau qui fuirait
+  par le bord est bouchée ; le sable sans appui devient du grès ; aucun texte (panneau, livre) ne
+  garde d'action au clic. Des entités, seuls les tableaux (et cadres, socles d'armure s'il y en
+  avait) passent, figés et invulnérables.
+- **Le biome du spawn** prend l'herbe et les feuilles des plaines (humidité 0,4) : le village garde
+  ses couleurs.
+
+**La place du marché**, posée sur le pré au sud-est de la taverne, mise de niveau (y 205) : un
+remblai tenu par un mur de pierre à l'ouest, une tranchée parementée de pierre à l'est, des
+galets, de la pierre taillée et de la mousse, une allée de pierre taillée au milieu, des
+réverbères de bois. On y arrive au sud de l'allée, tourné vers la halle (et la taverne derrière).
+
+| Où | Quoi |
+|---|---|
+| Au fond (nord) | **La halle des box** : une halle à pans de bois, toit d'ardoise sombre, ouverte sur la place ; les six box le long des murets (trois de chaque côté), chacune devant un pan de laine à sa couleur ; au fond, les deux tableaux (concours de trixium, profil) |
+| Devant la halle | l'Hôtesse (RÉCOMPENSE) et le Gardien des donjons (DONJONS) |
+| À l'ouest de l'allée | l'**autel des offrandes** et la **Fonderie ancestrale**, tournés vers l'allée |
+| À l'est de l'allée | le **Grand cristal d'arcanium** et ses deux Ateliers des maîtrises |
+| Au sud-ouest | trois étals rayés (COMMERCE) : le Marchand, la Boutiquière, le Commissaire-priseur |
+| Au sud-est | trois étals rayés (CARRIÈRE) : le Banquier, l'Agent des contrats, la Conservatrice |
+| À l'arrivée, devant | l'Intendant (KITS) à gauche, le Contremaître (MINE) à droite |
+| À l'arrivée, derrière | le Passeur (RETOUR) et le Pilote (NAVETTE, Arrakis) |
+| Sous la place | la planque du **Receleur** (MARCHÉ NOIR), par une trappe dans le pavé, au sud-ouest |
+| Au sud | un **ponton** de bois à travers le bois, jusqu'au bord de l'île puis au-dessus du vide : la **carte du monde** et son puits de saut |
+
+- Des escaliers de pierre mènent hors de la place : vers la taverne (nord-ouest), vers le chemin de
+  l'est (il monte dans la colline), vers les champs et la rivière (ouest). Le reste du village se
+  visite : la taverne, les maisons, le moulin, les champs.
+- **En décembre**, le sapin, ses cadeaux, le Père Noël et son calendrier de l'Avent se posent au
+  sud-est de la place (entre le cristal et les étals de la carrière), les guirlandes sur les
+  réverbères de l'allée, et la neige couvre le pré autour, jusqu'à la taverne.
+- **Les règles du village** : en plus de l'habituel (rien ne se casse ni ne se pose), le décor ne
+  se prend ni ne se change. Les blocs du jeu de base ne s'ouvrent pas (coffres, tonneaux, pupitres,
+  pots, panneaux, lits…), sauf les portes, trappes, portillons, boutons, leviers, cloches et les
+  établis (table de craft, tailleur de pierre, métier à tisser, table de cartographie, meule, table
+  d'enchantement) ; aucun objet du jeu de base n'agit sur un bloc (seau, briquet, poudre d'os,
+  houe, pelle, hache…) ; ni seau, ni bateau, ni œuf d'apparition ; les tableaux, cadres et socles
+  d'armure ne se frappent ni ne se vident ; les champs ne se piétinent pas. Le créatif échappe à
+  tout cela.
+- **Reconstruire sous les pieds de personne** : quand le spawn doit être refait (nouvelle version,
+  carte posée ou retirée), ceux qui y sont en sont sortis le temps des travaux et y reviennent à la
+  fin ; quelqu'un qui se reconnecte dans un spawn d'une autre version le fait refaire.
+- **Installer** : sur le serveur, la carte (CurseForge, projet 1378520, fichier 7768650) est
+  installée à part, puis ses dossiers `region/` et `entities/` sont déplacés dans
+  `<monde>/dohy_spawn_map/` ; le spawn se reconstruit à la visite suivante (ou dès que quelqu'un
+  s'y trouve). Rien d'autre à faire, ni datapack ni réglage.
+
 ### Les règles
 
 - On n'y casse rien et on n'y pose rien (sauf en créatif), les explosions n'abîment rien.
-- On n'y prend aucun dégât. Qui tombe dans le vide est reposé sur la plateforme d'arrivée.
+- On n'y prend aucun dégât. Qui tombe dans le vide est reposé au point d'arrivée (la plateforme,
+  ou l'arrivée de la place du village).
+- Au village, le décor ne se prend ni ne se change (voir « Le village de Gendry's Tavern »).
 - Aucune créature n'y apparaît (les guichetiers ne sont pas des créatures du jeu : seuls leurs
   postes les font venir).
 
@@ -1062,6 +1136,12 @@ de sa tête.
   `open(joueur, service)` pour les PNJ), `SpawnNpc` (`dohy:spawn_npc` et ses rôles), `NpcPostBlock`
   / `NpcPostBlockEntity` (`dohy:npc_post`), `HologramBlock` (`dohy:hologram`, les textes flottants) ;
   côté client, `client/spawn/SpawnNpcRenderer`.
+- `SpawnVillage` : le village (carte dans `<monde>/dohy_spawn_map/`) — la forme de l'île, la
+  lecture des fichiers de région de la carte, leur mise à jour par le jeu, la recopie tronçon par
+  tronçon et ce qui ne passe pas ; `SpawnBuilder.village(...)` tire la place du marché du terrain
+  posé (`VILLAGE_VERSION` à augmenter pour la refaire, `SpawnVillage.VERSION` pour l'île) ;
+  `SpawnBuilder.Layout` dit où sont l'arrivée, les tableaux et la carte du monde selon le lieu ;
+  `SpawnChristmas.Spot` où se pose le décor de Noël.
 - `data/dohy/dimension/spawn.json`, `dimension_type/spawn.json`, `worldgen/biome/spawn.json`,
   écrits par `tools/dohy_assets.py`.
 
