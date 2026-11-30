@@ -104,5 +104,24 @@ final class ShotSamples {
         ShotHarness.SHOTS.add(view("v17_dessous", 200, 20.5, 120.0, 190.5, 180.0f, -22.0f));
         ShotHarness.SHOTS.add(view("v18_sortie_est", 60, 104.5, 206.6, 26.5, -90.0f, 4.0f));
         ShotHarness.SHOTS.add(view("v19_sortie_ouest", 60, 62.5, 206.6, 46.5, 90.0f, 10.0f));
+        ShotHarness.SHOTS.add(view("v20_escalier_est", 60, 108.5, 207.6, 26.5, -90.0f, -12.0f));
+        ShotHarness.SHOTS.add(view("v21_ponton_bois", 60, 84.5, 214.0, 96.5, 180.0f, 12.0f));
+        // Noel : le 5 decembre, le decor se pose a la verification suivante, la neige cinq secondes apres
+        ShotHarness.SHOTS.add(server("w00_noel", 40, player -> {
+            try {
+                java.lang.reflect.Field day = fr.atraxterra.dohy.noel.AdventCalendar.class
+                        .getDeclaredField("forcedDay");
+                day.setAccessible(true);
+                day.set(null, java.time.LocalDate.of(2026, 12, 5));
+            } catch (ReflectiveOperationException e) {
+                LOG.error("dohy-shots: jour force", e);
+            }
+            ServerLevel spawn = player.level().getServer().getLevel(DoHySpawn.DIMENSION);
+            ShotHarness.until = () -> spawn.getData(DoHySpawn.CHRISTMAS.get()).snowed();
+            look(player, 84.5, 206.0, 66.5, 180.0f, 4.0f);
+        }));
+        ShotHarness.SHOTS.add(view("w01_noel_arrivee", 80, 84.5, 206.0, 66.5, 180.0f, 4.0f));
+        ShotHarness.SHOTS.add(view("w02_noel_sapin", 60, 84.5, 207.0, 62.5, -110.0f, -14.0f));
+        ShotHarness.SHOTS.add(view("w03_noel_haut", 120, 84.5, 246.0, 112.5, 180.0f, 34.0f));
     }
 }
