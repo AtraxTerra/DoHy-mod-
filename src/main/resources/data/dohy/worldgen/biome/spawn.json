@@ -4,7 +4,7 @@
     "minecraft:visual/fog_color": "#c9d8ee"
   },
   "carvers": [],
-  "downfall": 0.0,
+  "downfall": 0.4,
   "effects": {
     "water_color": "#3f76e4"
   },

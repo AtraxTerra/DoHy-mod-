@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,12 +65,12 @@ final class SpawnBuilder {
     /** En dessous, un joueur est tombe : il est remis sur la plateforme. */
     static final int VOID_Y = 140;
     /**
-     * Le volume ou le spawn a pu batir, toutes versions confondues : il est
-     * vide avant une reconstruction, pitons compris.
+     * Le volume ou le spawn a pu batir, toutes versions confondues (l'ancien dessin et le
+     * village, sa carte du monde comprise) : il est vide avant une reconstruction.
      */
-    static final int CLEAR_X = 118;
-    static final int CLEAR_Z_MIN = -118;
-    static final int CLEAR_Z_MAX = 164;
+    static final int CLEAR_X = 152;
+    static final int CLEAR_Z_MIN = -152;
+    static final int CLEAR_Z_MAX = 232;
     static final int CLEAR_Y_MIN = 106;
     static final int CLEAR_Y_MAX = 300;
 
@@ -103,18 +104,19 @@ final class SpawnBuilder {
 
     // -- La palette --------------------------------------------------------------------
 
-    private final BlockState concrete = block("light_gray_concrete");
-    private final BlockState darkConcrete = block("gray_concrete");
-    private final BlockState black = block("black_concrete");
-    private final BlockState yellow = block("yellow_concrete");
+    /** Beton, acier, lampes : le village en fait de la pierre, du bois, des lanternes ({@link #medieval}). */
+    private BlockState concrete = block("light_gray_concrete");
+    private BlockState darkConcrete = block("gray_concrete");
+    private BlockState black = block("black_concrete");
+    private BlockState yellow = block("yellow_concrete");
     private final BlockState white = block("white_concrete");
     private final BlockState red = block("red_concrete");
-    private final BlockState steel = block("polished_deepslate");
+    private BlockState steel = block("polished_deepslate");
     private final BlockState iron = block("iron_block");
     private final BlockState bars = block("iron_bars");
-    private final BlockState post = block("polished_deepslate_wall");
+    private BlockState post = block("polished_deepslate_wall");
     private final BlockState pipe = block("waxed_exposed_copper");
-    private final BlockState lamp = with(block("waxed_copper_bulb"), "lit", "true");
+    private BlockState lamp = with(block("waxed_copper_bulb"), "lit", "true");
     private final BlockState flood = block("sea_lantern");
     private final BlockState stone = block("stone");
     private final BlockState andesite = block("andesite");
@@ -173,12 +175,38 @@ final class SpawnBuilder {
 
     // -- Les gestes ------------------------------------------------------------------------
 
+    /**
+     * Le decalage de ce qui se dessine : un service de l'ancien dessin (l'autel, le cristal, la
+     * fonderie, la planque du receleur) se repose tel quel ailleurs, sur la place du village.
+     */
+    private int ox;
+    private int oy;
+    private int oz;
+    /**
+     * Le village : le terrain est deja la, recopie de la carte. Creuser y pose de l'air au lieu
+     * d'effacer du plan, et le sol se lit dans le monde.
+     */
+    private boolean solidCarve;
+    private ServerLevel world;
+
+    private void at(int x, int y, int z) {
+        ox = x;
+        oy = y;
+        oz = z;
+    }
+
     private void put(int x, int y, int z, BlockState state) {
-        blocks.put(BlockPos.asLong(x, y, z), state);
+        blocks.put(BlockPos.asLong(x + ox, y + oy, z + oz), state);
     }
 
     private boolean has(int x, int y, int z) {
-        return blocks.containsKey(BlockPos.asLong(x, y, z));
+        BlockState state = blocks.get(BlockPos.asLong(x + ox, y + oy, z + oz));
+        return state != null && !state.isAir();
+    }
+
+    /** Une etiquette du dessin, decalee comme le reste. */
+    private void label(BlockPos pos, String text, int color, float scale) {
+        labels.add(new Label(pos.offset(ox, oy, oz), text, color, scale));
     }
 
     private void fill(int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
@@ -191,12 +219,16 @@ final class SpawnBuilder {
         }
     }
 
-    /** Creuse : ce qui etait dessine la redevient du vide. */
+    /** Creuse : ce qui etait dessine la redevient du vide (au village, ce qui est dans le monde aussi). */
     private void carve(int x1, int y1, int z1, int x2, int y2, int z2) {
         for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
             for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
                 for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
-                    blocks.remove(BlockPos.asLong(x, y, z));
+                    if (solidCarve) {
+                        put(x, y, z, Blocks.AIR.defaultBlockState());
+                    } else {
+                        blocks.remove(BlockPos.asLong(x + ox, y + oy, z + oz));
+                    }
                 }
             }
         }
@@ -298,16 +330,34 @@ final class SpawnBuilder {
         return block(MAP_TINTS[Math.max(0, Math.min(tint, MAP_TINTS.length - 1))]);
     }
 
+    /**
+     * Ou sont les choses du spawn : l'ancien dessin ou le village. Le point d'arrivee (les pieds,
+     * le regard), les deux tableaux, et la dalle de la carte du monde (son axe en x, sa premiere
+     * ligne en z, son niveau).
+     */
+    record Layout(double x, double y, double z, float yaw, BlockPos boardContest, BlockPos boardProfile,
+                  int mapX, int mapZ, int mapFloor) {
+    }
+
+    /** L'ancien dessin : la plateforme ronde, l'atrium, la carte derriere la plateforme. */
+    static final Layout BRUTALIST = new Layout(0.5d, FLOOR + 1.0d, PAD_Z + 0.5d, 180.0f, BOARD_CONTEST,
+            BOARD_PROFILE, 0, MAP_Z, FLOOR);
+
     /** Ou tombe la carte dans le spawn, et ou s'ouvre son puits. */
-    record MapSite(int width, int height, int pitX, int pitZ) {
+    record MapSite(int width, int height, int pitX, int pitZ, int centerX, int startZ, int floor) {
         /** Le x du pixel le plus a l'ouest : la carte est centree, l'ouest a la gauche de qui arrive. */
         int west() {
-            return (width - 1) / 2;
+            return centerX + (width - 1) / 2;
         }
 
         /** Le z du pixel le plus au nord : le nord est au fond. */
         int north() {
-            return MAP_Z + height - 1;
+            return startZ + height - 1;
+        }
+
+        /** Le bloc d'un pixel de la carte. */
+        BlockPos pixel(int column, int row) {
+            return new BlockPos(west() - column, floor, north() - row);
         }
 
         /** La colonne de la carte sous ce x, ou -1. */
@@ -332,7 +382,7 @@ final class SpawnBuilder {
      * Le puits s'ouvre dans la plus grande etendue de mer proche du centre : on
      * ne perce pas un continent.
      */
-    static MapSite site(int[][] mosaic) {
+    static MapSite site(int[][] mosaic, Layout layout) {
         if (mosaic == null || mosaic.length == 0 || mosaic[0].length == 0) {
             return null;
         }
@@ -363,18 +413,21 @@ final class SpawnBuilder {
                 }
             }
         }
-        MapSite site = new MapSite(width, height, 0, 0);
-        return new MapSite(width, height, site.west() - bestColumn, site.north() - bestRow);
+        MapSite site = new MapSite(width, height, 0, 0, layout.mapX(), layout.mapZ(), layout.mapFloor());
+        return new MapSite(width, height, site.west() - bestColumn, site.north() - bestRow, layout.mapX(),
+                layout.mapZ(), layout.mapFloor());
     }
 
     /**
-     * La carte du monde : une dalle posee derriere la plateforme d'arrivee,
+     * La carte du monde : une dalle posee derriere le point d'arrivee,
      * un pixel par bloc, chaque pays d'une des sept teintes d'une carte
      * politique, la mer en bleu. On y entre par le sud, le nord au fond : elle
      * se lit a l'endroit en arrivant. Un puits y est ouvert dans l'ocean.
+     *
+     * @param approach l'ancien dessin : la place faite dans les pitons, et la passerelle depuis
+     *                 la plateforme (au village, le ponton du sud y mene)
      */
-    private void worldMap(int[][] mosaic) {
-        MapSite site = site(mosaic);
+    private void worldMap(MapSite site, int[][] mosaic, boolean approach) {
         if (site == null) {
             return;
         }
@@ -387,31 +440,36 @@ final class SpawnBuilder {
         BlockState seaLight = block("blue_stained_glass");
         int west = site.west();
         int east = west - site.width() + 1;
-        int south = MAP_Z;
+        int south = site.startZ();
         int north = site.north();
-        // la place d'abord : aucun piton ne traverse la dalle ni ne la surplombe
-        carve(east - 3, FLOOR - 1, PAD_Z + 15, west + 3, CLEAR_Y_MAX, north + 3);
-        // la passerelle, de la plateforme a la dalle
-        for (int z = PAD_Z + 12; z < south - 2; z++) {
-            for (int x = -3; x <= 3; x++) {
-                put(x, FLOOR, z, Math.abs(x) == 3 ? steel : x == 0 && Math.floorMod(z, 4) < 2 ? yellow : concrete);
-                put(x, FLOOR - 1, z, Math.abs(x) == 3 ? steel : darkConcrete);
+        int floor = site.floor();
+        int mid = site.centerX();
+        if (approach) {
+            // la place d'abord : aucun piton ne traverse la dalle ni ne la surplombe
+            carve(east - 3, floor - 1, PAD_Z + 15, west + 3, CLEAR_Y_MAX, north + 3);
+            // la passerelle, de la plateforme a la dalle
+            for (int z = PAD_Z + 12; z < south - 2; z++) {
+                for (int x = -3; x <= 3; x++) {
+                    put(mid + x, floor, z, Math.abs(x) == 3 ? steel
+                            : x == 0 && Math.floorMod(z, 4) < 2 ? yellow : concrete);
+                    put(mid + x, floor - 1, z, Math.abs(x) == 3 ? steel : darkConcrete);
+                }
+                put(mid + 3, floor + 1, z, darkConcrete);
+                put(mid - 3, floor + 1, z, darkConcrete);
             }
-            put(3, FLOOR + 1, z, darkConcrete);
-            put(-3, FLOOR + 1, z, darkConcrete);
+            carve(mid - 2, floor + 1, PAD_Z + 12, mid + 2, floor + 2, PAD_Z + 14);
         }
-        carve(-2, FLOOR + 1, PAD_Z + 12, 2, FLOOR + 2, PAD_Z + 14);
         // la dalle : un cadre d'acier, un marchepied tout autour, la carte au milieu
         for (int x = east - 3; x <= west + 3; x++) {
             for (int z = south - 3; z <= north + 3; z++) {
                 boolean frame = x < east - 1 || x > west + 1 || z < south - 1 || z > north + 1;
                 boolean rim = x == east - 3 || x == west + 3 || z == south - 3 || z == north + 3;
-                put(x, FLOOR - 1, z, rim || Math.floorMod(x + z, 8) == 0 ? steel : darkConcrete);
-                put(x, FLOOR, z, rim ? steel : frame ? concrete : darkConcrete);
-                if (rim && !(z == south - 3 && Math.abs(x) <= 2)) {
-                    put(x, FLOOR + 1, z, darkConcrete);
+                put(x, floor - 1, z, rim || Math.floorMod(x + z, 8) == 0 ? steel : darkConcrete);
+                put(x, floor, z, rim ? steel : frame ? concrete : darkConcrete);
+                if (rim && !(z == south - 3 && Math.abs(x - mid) <= 2)) {
+                    put(x, floor + 1, z, darkConcrete);
                     if (Math.floorMod(x + z, 6) == 0) {
-                        put(x, FLOOR + 2, z, lamp);
+                        put(x, floor + 2, z, lamp);
                     }
                 }
             }
@@ -422,7 +480,7 @@ final class SpawnBuilder {
                 int z = north - row;
                 int tint = mosaic[row][column];
                 if (tint > 0) {
-                    put(x, FLOOR, z, tints[Math.min(tint, tints.length - 1)]);
+                    put(x, floor, z, tints[Math.min(tint, tints.length - 1)]);
                     continue;
                 }
                 boolean coast = false;
@@ -433,10 +491,10 @@ final class SpawnBuilder {
                 }
                 // la mer : plus claire le long des cotes, eclairee par en dessous de loin en loin
                 if (!coast && Math.floorMod(x, 7) == 3 && Math.floorMod(z, 7) == 3) {
-                    put(x, FLOOR, z, seaLight);
-                    put(x, FLOOR - 1, z, flood);
+                    put(x, floor, z, seaLight);
+                    put(x, floor - 1, z, flood);
                 } else {
-                    put(x, FLOOR, z, coast ? shallows : sea);
+                    put(x, floor, z, coast ? shallows : sea);
                 }
             }
         }
@@ -447,24 +505,24 @@ final class SpawnBuilder {
             for (int z = pitZ - PIT_HALF - 1; z <= pitZ + PIT_HALF + 1; z++) {
                 boolean hole = Math.abs(x - pitX) <= PIT_HALF && Math.abs(z - pitZ) <= PIT_HALF;
                 if (hole) {
-                    carve(x, FLOOR - 1, z, x, FLOOR, z);
+                    carve(x, floor - 1, z, x, floor, z);
                 } else {
-                    put(x, FLOOR, z, Math.floorMod(x + z, 2) == 0 ? yellow : black);
-                    put(x, FLOOR - 1, z, steel);
+                    put(x, floor, z, Math.floorMod(x + z, 2) == 0 ? yellow : black);
+                    put(x, floor - 1, z, steel);
                 }
             }
         }
         for (int corner = 0; corner < 4; corner++) {
             int x = pitX + (corner % 2 == 0 ? -1 : 1) * (PIT_HALF + 1);
             int z = pitZ + (corner < 2 ? -1 : 1) * (PIT_HALF + 1);
-            lampPost(x, FLOOR + 1, z, 2);
+            lampPost(x, floor + 1, z, 2);
         }
-        labels.add(new Label(new BlockPos(pitX, FLOOR + 5, pitZ), "SAUT", 0xFAC400, 3.0f));
-        labels.add(new Label(new BlockPos(pitX, FLOOR + 3, pitZ), "Saute : tu seras parachute au hasard sur la Terre",
-                0xFFFFFF, 1.0f));
-        labels.add(new Label(new BlockPos(0, FLOOR + 4, south - 4), "LA TERRE", 0xFFFFFF, 2.5f));
-        labels.add(new Label(new BlockPos(0, FLOOR + 2, south - 4), "Marche sur la carte : elle te dit le pays",
-                0xFAC400, 1.0f));
+        label(new BlockPos(pitX, floor + 5, pitZ), "SAUT", 0xFAC400, 3.0f);
+        label(new BlockPos(pitX, floor + 3, pitZ), "Saute : tu seras parachute au hasard sur la Terre",
+                0xFFFFFF, 1.0f);
+        label(new BlockPos(mid, floor + 4, south - 4), "LA TERRE", 0xFFFFFF, 2.5f);
+        label(new BlockPos(mid, floor + 2, south - 4), "Marche sur la carte : elle te dit le pays",
+                0xFAC400, 1.0f);
     }
 
     /**
@@ -495,7 +553,7 @@ final class SpawnBuilder {
         builder.ring();
         builder.pylon();
         builder.industry();
-        builder.worldMap(mosaic);
+        builder.worldMap(site(mosaic, BRUTALIST), mosaic, true);
         builder.checkNpcs();
         return new Plan(builder.blocks, builder.labels, builder.npcs);
     }
@@ -766,7 +824,7 @@ final class SpawnBuilder {
         put(2, bottom + 2, 45, with(block("candle"), "lit", "true"));
         npc(3, bottom + 1, 45, 90.0f, SpawnNpc.Role.BLACK_MARKET, new BlockPos(3, top - 1, 45));
         // sur le pont, un mot discret au-dessus de la trappe
-        labels.add(new Label(new BlockPos(-2, FLOOR + 2, 45), "trappe du receleur", 0x9B6BFF, 0.6f));
+        label(new BlockPos(-2, FLOOR + 2, 45), "trappe du receleur", 0x9B6BFF, 0.6f);
     }
 
     private void lampPost(int x, int y, int z, int height) {
@@ -809,14 +867,14 @@ final class SpawnBuilder {
             put(x, FLOOR + 1, z, chiseled);
             put(x, FLOOR + 2, z, block(tops[i]));
             put(x, FLOOR + 3, z, postLantern);
-            labels.add(new Label(new BlockPos(x, FLOOR + 4, z), names[i], 0xE0E0E0, 0.6f));
+            label(new BlockPos(x, FLOOR + 4, z), names[i], 0xE0E0E0, 0.6f);
         }
         // la pretresse, sur son socle, tournee vers l'allee
         put(ALTAR_X, FLOOR + 1, ALTAR_Z, rib);
         npc(ALTAR_X, FLOOR + 2, ALTAR_Z, -90.0f, SpawnNpc.Role.JOB_ALTAR, new BlockPos(ALTAR_X, FLOOR + 5, ALTAR_Z));
-        labels.add(new Label(new BlockPos(ALTAR_X, FLOOR + 7, ALTAR_Z), "AUTEL DES OFFRANDES", 0xFF8A3D, 1.4f));
-        labels.add(new Label(new BlockPos(ALTAR_X, FLOOR + 6, ALTAR_Z), "Une offrande, une heure, un gardien",
-                0xFAC400, 0.7f));
+        label(new BlockPos(ALTAR_X, FLOOR + 7, ALTAR_Z), "AUTEL DES OFFRANDES", 0xFF8A3D, 1.4f);
+        label(new BlockPos(ALTAR_X, FLOOR + 6, ALTAR_Z), "Une offrande, une heure, un gardien",
+                0xFAC400, 0.7f);
     }
 
     /**
@@ -856,13 +914,13 @@ final class SpawnBuilder {
             int z = CRYSTAL_Z + 5 * side;
             put(x, FLOOR + 1, z, fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.SEAT.get().defaultBlockState()
                     .setValue(fr.atraxterra.dohy.palamod.yggdrasil.YggdrasilSeatBlock.FACING, Direction.WEST));
-            labels.add(new Label(new BlockPos(x, FLOOR + 4, z), "ATELIER DES MAITRISES", 0xB98BFF, 0.9f));
-            labels.add(new Label(new BlockPos(x, FLOOR + 3, z), "Tes gemmes, tes maitrises", 0xFAC400, 0.6f));
+            label(new BlockPos(x, FLOOR + 4, z), "ATELIER DES MAITRISES", 0xB98BFF, 0.9f);
+            label(new BlockPos(x, FLOOR + 3, z), "Tes gemmes, tes maitrises", 0xFAC400, 0.6f);
         }
-        labels.add(new Label(new BlockPos(CRYSTAL_X, FLOOR + 13, CRYSTAL_Z), "GRAND CRISTAL D'ARCANIUM", 0xB98BFF,
-                1.6f));
-        labels.add(new Label(new BlockPos(CRYSTAL_X, FLOOR + 12, CRYSTAL_Z),
-                "Chaque gemme depensee le charge ; plein, il s'eveille", 0xFAC400, 0.8f));
+        label(new BlockPos(CRYSTAL_X, FLOOR + 13, CRYSTAL_Z), "GRAND CRISTAL D'ARCANIUM", 0xB98BFF,
+                1.6f);
+        label(new BlockPos(CRYSTAL_X, FLOOR + 12, CRYSTAL_Z),
+                "Chaque gemme depensee le charge ; plein, il s'eveille", 0xFAC400, 0.8f);
     }
 
     /**
@@ -917,9 +975,9 @@ final class SpawnBuilder {
                 .parts(forge, Direction.EAST).entrySet()) {
             put(part.getKey().getX(), part.getKey().getY(), part.getKey().getZ(), part.getValue());
         }
-        labels.add(new Label(new BlockPos(FOUNDRY_X, FLOOR + 5, FOUNDRY_Z), "FONDERIE ANCESTRALE", 0xFF8A2A, 1.3f));
-        labels.add(new Label(new BlockPos(FOUNDRY_X, FLOOR + 4, FOUNDRY_Z),
-                "Des objets uniques, ouverts par les maitrises", 0xFAC400, 0.7f));
+        label(new BlockPos(FOUNDRY_X, FLOOR + 5, FOUNDRY_Z), "FONDERIE ANCESTRALE", 0xFF8A2A, 1.3f);
+        label(new BlockPos(FOUNDRY_X, FLOOR + 4, FOUNDRY_Z),
+                "Des objets uniques, ouverts par les maitrises", 0xFAC400, 0.7f);
     }
 
     private void pad() {
@@ -954,15 +1012,15 @@ final class SpawnBuilder {
         npc(5, FLOOR + 1, PAD_Z + 5, 180.0f, SpawnNpc.Role.RETURN, new BlockPos(5, FLOOR + 4, PAD_Z + 5));
         // le pilote de la navette d'Arrakis, en face du passeur
         npc(-5, FLOOR + 1, PAD_Z + 5, 180.0f, SpawnNpc.Role.SHUTTLE, new BlockPos(-5, FLOOR + 4, PAD_Z + 5));
-        labels.add(new Label(new BlockPos(-5, FLOOR + 5, PAD_Z + 5), "Arrakis", 0xE8C27A, 0.7f));
+        label(new BlockPos(-5, FLOOR + 5, PAD_Z + 5), "Arrakis", 0xE8C27A, 0.7f);
         // l'intendant des kits : devant l'arrivant (dans son champ de vision, tourne vers le pont), a
         // gauche de l'allee, et tourne vers lui
         npc(-4, FLOOR + 1, PAD_Z - 6, -34.0f, SpawnNpc.Role.KITS, new BlockPos(-4, FLOOR + 4, PAD_Z - 6));
-        labels.add(new Label(new BlockPos(-4, FLOOR + 5, PAD_Z - 6), "Ton kit de depart, et les autres", 0xFAC400,
-                0.7f));
-        labels.add(new Label(new BlockPos(0, FLOOR + 5, PAD_Z - 9), "SPAWN", 0xFFFFFF, 3.0f));
-        labels.add(new Label(new BlockPos(0, FLOOR + 3, PAD_Z - 9), "Le hall des box est au bout du pont", 0xFAC400,
-                1.0f));
+        label(new BlockPos(-4, FLOOR + 5, PAD_Z - 6), "Ton kit de depart, et les autres", 0xFAC400,
+                0.7f);
+        label(new BlockPos(0, FLOOR + 5, PAD_Z - 9), "SPAWN", 0xFFFFFF, 3.0f);
+        label(new BlockPos(0, FLOOR + 3, PAD_Z - 9), "Le hall des box est au bout du pont", 0xFAC400,
+                1.0f);
     }
 
     /**
@@ -970,8 +1028,8 @@ final class SpawnBuilder {
      * et son enseigne, le mot de l'ancienne borne dans sa couleur.
      */
     private void npc(int x, int y, int z, float facing, SpawnNpc.Role role, BlockPos label) {
-        npcs.add(new Npc(new BlockPos(x, y, z), role, facing));
-        labels.add(new Label(label, role.label(), role.color(), 1.0f));
+        npcs.add(new Npc(new BlockPos(x + ox, y + oy, z + oz), role, facing));
+        label(label, role.label(), role.color(), 1.0f);
     }
 
     private BlockState accent(BoxKind kind) {
@@ -1283,7 +1341,7 @@ final class SpawnBuilder {
         fill(-9, CORE_TOP + 2, CORE_NORTH + 1, -9, CORE_TOP + 4, CORE_NORTH + 1, steel);
         fill(-9, CORE_TOP + 5, CORE_NORTH + 1, -9, CORE_TOP + 16, CORE_NORTH + 1, bars);
         put(-9, CORE_TOP + 17, CORE_NORTH + 1, red);
-        labels.add(new Label(new BlockPos(0, FLOOR + 13, -24), HologramBlockEntity.BRAND, 0xEF3826, 6.0f));
+        label(new BlockPos(0, FLOOR + 13, -24), HologramBlockEntity.BRAND, 0xEF3826, 6.0f);
     }
 
     /** Une jardiniere de pierre taillee, de trois blocs de cote, plantee en son milieu. */
@@ -1373,12 +1431,12 @@ final class SpawnBuilder {
                     .setValue(BoxBlock.FACING, side < 0 ? Direction.EAST : Direction.WEST));
             put(6 * side, FLOOR, z - 1, lamp);
             put(6 * side, FLOOR, z + 1, lamp);
-            labels.add(new Label(new BlockPos(8 * side, FLOOR + 4, z), "BOX " + kind.label().toUpperCase(),
-                    accentColor(kind), 1.6f));
+            label(new BlockPos(8 * side, FLOOR + 4, z), "BOX " + kind.label().toUpperCase(),
+                    accentColor(kind), 1.6f);
         }
-        labels.add(new Label(new BlockPos(0, FLOOR + 5, CORE_SOUTH + 2), "HALL DES BOX", 0xFFFFFF, 2.2f));
-        labels.add(new Label(new BlockPos(0, FLOOR + 4, CORE_SOUTH + 2),
-                "Clic sur une box avec sa cle  -  les cles sont a la BOUTIQUE", 0xC9D2DA, 0.8f));
+        label(new BlockPos(0, FLOOR + 5, CORE_SOUTH + 2), "HALL DES BOX", 0xFFFFFF, 2.2f);
+        label(new BlockPos(0, FLOOR + 4, CORE_SOUTH + 2),
+                "Clic sur une box avec sa cle  -  les cles sont a la BOUTIQUE", 0xC9D2DA, 0.8f);
     }
 
     /**
@@ -1412,8 +1470,8 @@ final class SpawnBuilder {
                 npc(x, FLOOR + 1, -19, 0.0f, roles[index][slot], new BlockPos(x, FLOOR + 5, -20));
                 put(x, FLOOR, -18, lamp);
             }
-            labels.add(new Label(new BlockPos(20 * side, FLOOR + 5, CORE_SOUTH + 2),
-                    index == 0 ? "COMMERCE" : "CARRIERE", 0xFFFFFF, 2.0f));
+            label(new BlockPos(20 * side, FLOOR + 5, CORE_SOUTH + 2),
+                    index == 0 ? "COMMERCE" : "CARRIERE", 0xFFFFFF, 2.0f);
             stair(side, -29, -28, 19, FLOOR + 1);
             stair(side, -21, -20, 19, FLOOR + 1 + STOREY);
             // un banc de bois sur la premiere galerie, face a l'atrium
@@ -1442,9 +1500,9 @@ final class SpawnBuilder {
         }
         labels.add(new Label(BOARD_CONTEST, "...", 0xFFFFFF, BOARD_SCALE));
         labels.add(new Label(BOARD_PROFILE, "...", 0xFFFFFF, BOARD_SCALE));
-        labels.add(new Label(new BlockPos(BOARD_CONTEST.getX(), FLOOR + 12, -19), "CONCOURS DE TRIXIUM", 0xC77DFF,
-                1.1f));
-        labels.add(new Label(new BlockPos(BOARD_PROFILE.getX(), FLOOR + 12, -19), "TON PROFIL", 0xFAC400, 1.1f));
+        label(new BlockPos(BOARD_CONTEST.getX(), FLOOR + 12, -19), "CONCOURS DE TRIXIUM", 0xC77DFF,
+                1.1f);
+        label(new BlockPos(BOARD_PROFILE.getX(), FLOOR + 12, -19), "TON PROFIL", 0xFAC400, 1.1f);
     }
 
     /**
@@ -1621,7 +1679,7 @@ final class SpawnBuilder {
                 }
             }
         }
-        labels.add(new Label(new BlockPos(0, FLOOR + 11, 13), HologramBlockEntity.BRAND, 0xEF3826, 5.0f));
+        label(new BlockPos(0, FLOOR + 11, 13), HologramBlockEntity.BRAND, 0xEF3826, 5.0f);
     }
 
     /**
@@ -1833,6 +1891,461 @@ final class SpawnBuilder {
             put(tx, FLOOR + 9, cz, iron);
             put(tx + 6 * side, FLOOR + 9, cz, iron);
             fill(tx, FLOOR + 1, cz, tx, FLOOR + 8, cz, post);
+        }
+    }
+
+    // -- Le village -------------------------------------------------------------------------
+
+    /** A augmenter des que ce qui est pose sur le village change : le spawn est reconstruit. */
+    static final int VILLAGE_VERSION = 1;
+    /** Le niveau de la place du village, son pave : on y marche un bloc au-dessus. */
+    static final int SQUARE = FLOOR + 5;
+    /** La place : le pre en pente douce au sud-est de la taverne, mis de niveau. */
+    private static final int SQUARE_X1 = 56;
+    private static final int SQUARE_X2 = 112;
+    private static final int SQUARE_Z1 = 20;
+    private static final int SQUARE_Z2 = 76;
+    /** L'allee, de la halle au ponton du sud : son axe ; on arrive dessus, au sud, tourne vers la halle. */
+    static final int ALLEY_X = 84;
+    static final int ARRIVAL_Z = 66;
+    /** La halle des box, au fond (au nord) de la place. */
+    private static final int HALL_X1 = 72;
+    private static final int HALL_X2 = 96;
+    private static final int HALL_Z1 = 20;
+    private static final int HALL_Z2 = 33;
+    /** Les box : trois de chaque cote de la halle, a ces z. */
+    private static final int[] HALL_BOXES = {23, 27, 31};
+    /** La carte du monde du village : au sud de l'ile, au bout du ponton. */
+    private static final int VILLAGE_MAP_Z = 140;
+
+    static final Layout VILLAGE = new Layout(ALLEY_X + 0.5d, SQUARE + 1.0d, ARRIVAL_Z + 0.5d, 180.0f,
+            new BlockPos(79, SQUARE + 4, HALL_Z1 + 3), new BlockPos(89, SQUARE + 4, HALL_Z1 + 3), ALLEY_X,
+            VILLAGE_MAP_Z, SQUARE);
+
+    /**
+     * Ce qui se pose sur le village recopie ({@link SpawnVillage}) : la place du marche, de
+     * niveau sur le pre au sud-est de la taverne. Au fond, la halle des box et les deux tableaux ;
+     * de part et d'autre de l'allee, l'autel des offrandes et la Fonderie ancestrale (a l'ouest),
+     * le Grand cristal (a l'est) ; au sud, les six etals des guichets, le point d'arrivee et ses
+     * guichetiers ; sous la place, la planque du receleur ; au sud, un ponton de bois a travers
+     * le bois mene a la carte du monde, posee dans le vide au-dela de l'ile.
+     *
+     * <p>Le terrain est lu dans le monde : ce plan se tire une fois le village pose.
+     */
+    static Plan village(int[][] mosaic, ServerLevel world) {
+        SpawnBuilder builder = new SpawnBuilder();
+        builder.world = world;
+        builder.solidCarve = true;
+        builder.medieval();
+        builder.square();
+        builder.hall();
+        int up = SQUARE - FLOOR;
+        // les services de l'ancien parvis, tels quels, de part et d'autre de l'allee
+        builder.at(66 - ALTAR_X, up, 42 - ALTAR_Z);
+        builder.altar();
+        builder.at(100 - CRYSTAL_X, up, 47 - CRYSTAL_Z);
+        builder.crystal();
+        builder.at(66 - FOUNDRY_X, up, 56 - FOUNDRY_Z);
+        builder.foundry();
+        // la planque du receleur : sous le coin sud-ouest de la place, sa trappe dans le pave
+        builder.at(63, up, 25);
+        builder.blackMarket();
+        builder.at(0, 0, 0);
+        builder.stalls();
+        builder.arrival();
+        builder.villageLamps();
+        builder.exits();
+        MapSite site = site(mosaic, VILLAGE);
+        builder.boardwalk(site);
+        builder.worldMap(site, mosaic, false);
+        builder.checkNpcs();
+        return new Plan(builder.blocks, builder.labels, builder.npcs);
+    }
+
+    /** Le village : la pierre, le bois et les lanternes au lieu du beton, de l'acier et des lampes. */
+    private void medieval() {
+        steel = block("stone_bricks");
+        concrete = block("polished_andesite");
+        darkConcrete = block("cobblestone");
+        black = block("polished_blackstone");
+        yellow = block("yellow_terracotta");
+        post = block("spruce_fence");
+        lamp = with(block("lantern"), "hanging", "false");
+    }
+
+    /**
+     * Le sol naturel sous ce point : le premier bloc plein en descendant, qui ne soit ni un tronc
+     * ni du feuillage. Lu dans le monde (le village vient d'y etre pose).
+     */
+    private int ground(int x, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = SQUARE + 30; y >= SQUARE - 40; y--) {
+            BlockState state = world.getBlockState(pos.set(x, y, z));
+            if (state.isSolidRender() && !state.is(net.minecraft.tags.BlockTags.LOGS)) {
+                return y;
+            }
+        }
+        return SQUARE - 40;
+    }
+
+    /** Vide ce qui se dresse dans cette colonne, de {@code from} a {@code to} : le monde le dit. */
+    private void clearColumn(int x, int z, int from, int to) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = from; y <= to; y++) {
+            if (!world.getBlockState(pos.set(x, y, z)).isAir()) {
+                put(x, y, z, Blocks.AIR.defaultBlockState());
+            }
+        }
+    }
+
+    private static boolean onSquare(int x, int z) {
+        return x >= SQUARE_X1 && x <= SQUARE_X2 && z >= SQUARE_Z1 && z <= SQUARE_Z2;
+    }
+
+    /** Les passages dans le muret de la place : l'allee au sud, la taverne au nord-ouest, les escaliers. */
+    private static boolean opening(int x, int z) {
+        return z == SQUARE_Z2 && Math.abs(x - ALLEY_X) <= 3
+                || z == SQUARE_Z1 && x >= SQUARE_X1 && x <= SQUARE_X1 + 6
+                || x == SQUARE_X2 && z >= 24 && z <= 28
+                || x == SQUARE_X1 && z >= 45 && z <= 47;
+    }
+
+    /** Le pave de la place : des galets, des pierres taillees, un peu de mousse et de pierre fendue. */
+    private BlockState cobbles(int x, int z) {
+        int roll = hash(x, 17, z) % 100;
+        if (Math.abs(x - ALLEY_X) <= 3) {
+            // l'allee : des pierres taillees, bordees de dalles
+            return Math.abs(x - ALLEY_X) == 3 ? paving : roll < 70 ? rib : roll < 85 ? block("mossy_stone_bricks")
+                    : block("cracked_stone_bricks");
+        }
+        return roll < 46 ? cobble : roll < 62 ? rib : roll < 76 ? andesite : roll < 90 ? block("mossy_cobblestone")
+                : block("cracked_stone_bricks");
+    }
+
+    /**
+     * La place : le pre mis de niveau. Ou il etait plus bas, un remblai tenu par un mur de pierre
+     * et un muret dessus ; ou il etait plus haut, une tranchee dont le bord est habille de
+     * pierre. Tout ce qui se dressait sur la place (arbres, barrieres du chemin) s'en va.
+     */
+    private void square() {
+        for (int x = SQUARE_X1 - 1; x <= SQUARE_X2 + 1; x++) {
+            for (int z = SQUARE_Z1 - 1; z <= SQUARE_Z2 + 1; z++) {
+                int ground = ground(x, z);
+                if (!onSquare(x, z)) {
+                    // le bord de la tranchee : un parement de pierre la ou le pre domine la place
+                    if (ground > SQUARE) {
+                        fill(x, SQUARE + 1, z, x, ground, z, rib);
+                    }
+                    continue;
+                }
+                boolean ring = x == SQUARE_X1 || x == SQUARE_X2 || z == SQUARE_Z1 || z == SQUARE_Z2;
+                for (int y = ground + 1; y < SQUARE; y++) {
+                    put(x, y, z, ring ? rib : dirt);
+                }
+                put(x, SQUARE, z, ring ? rib : cobbles(x, z));
+                clearColumn(x, z, SQUARE + 1, SQUARE + 24);
+            }
+        }
+        // le muret, la ou la place domine le pre de deux blocs ou plus
+        for (int x = SQUARE_X1; x <= SQUARE_X2; x++) {
+            for (int z = SQUARE_Z1; z <= SQUARE_Z2; z++) {
+                if (!(x == SQUARE_X1 || x == SQUARE_X2 || z == SQUARE_Z1 || z == SQUARE_Z2) || opening(x, z)) {
+                    continue;
+                }
+                int outX = x == SQUARE_X1 ? x - 1 : x == SQUARE_X2 ? x + 1 : x;
+                int outZ = z == SQUARE_Z1 ? z - 1 : z == SQUARE_Z2 ? z + 1 : z;
+                if (ground(outX, outZ) <= SQUARE - 2) {
+                    put(x, SQUARE + 1, z, lowWall);
+                }
+            }
+        }
+    }
+
+    /**
+     * Les sorties de la place : vers la taverne au nord-ouest, vers le chemin de l'est (qui monte),
+     * vers la riviere a l'ouest. Des marches de pierre, tant que le pre n'est pas rejoint.
+     */
+    private void exits() {
+        steps(SQUARE_X1, SQUARE_Z1, SQUARE_X1 + 6, SQUARE_Z1, 0, -1);
+        steps(SQUARE_X2, 24, SQUARE_X2, 28, 1, 0);
+        steps(SQUARE_X1, 45, SQUARE_X1, 47, -1, 0);
+    }
+
+    /**
+     * Un escalier depuis le bord de la place ({@code x1..x2}, {@code z1..z2}), vers l'exterieur
+     * ({@code dx}, {@code dz}) : il descend vers un pre plus bas, ou monte dans un pre plus haut
+     * entre deux joues de pierre, une marche par bloc, jusqu'a rejoindre le sol.
+     */
+    private void steps(int x1, int z1, int x2, int z2, int dx, int dz) {
+        String out = dx > 0 ? "east" : dx < 0 ? "west" : dz > 0 ? "south" : "north";
+        String in = dx > 0 ? "west" : dx < 0 ? "east" : dz > 0 ? "north" : "south";
+        int total = 0;
+        int count = 0;
+        for (int x = x1; x <= x2; x++) {
+            for (int z = z1; z <= z2; z++) {
+                total += ground(x + dx, z + dz);
+                count++;
+            }
+        }
+        boolean down = total / count < SQUARE;
+        BlockState stair = with(block("stone_brick_stairs"), "facing", down ? in : out);
+        for (int i = 1; i <= 12; i++) {
+            boolean any = false;
+            for (int x = x1; x <= x2; x++) {
+                for (int z = z1; z <= z2; z++) {
+                    int sx = x + dx * i;
+                    int sz = z + dz * i;
+                    int ground = ground(sx, sz);
+                    int tread = down ? SQUARE - i : SQUARE + i;
+                    if (down ? tread <= ground : tread >= ground) {
+                        continue;
+                    }
+                    any = true;
+                    if (down) {
+                        fill(sx, ground + 1, sz, sx, tread - 1, sz, cobble);
+                    }
+                    put(sx, tread, sz, stair);
+                    clearColumn(sx, sz, tread + 1, tread + 5);
+                }
+            }
+            if (!any) {
+                break;
+            }
+            if (!down) {
+                // les joues : la terre de part et d'autre, tenue par la pierre
+                int[][] cheeks = dx != 0
+                        ? new int[][] {{x1 + dx * i, z1 - 1}, {x1 + dx * i, z2 + 1}}
+                        : new int[][] {{x1 - 1, z1 + dz * i}, {x2 + 1, z1 + dz * i}};
+                for (int[] cheek : cheeks) {
+                    int ground = ground(cheek[0], cheek[1]);
+                    if (ground > SQUARE + i) {
+                        fill(cheek[0], SQUARE + i, cheek[1], cheek[0], ground, cheek[1], rib);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Un reverbere de village : un poteau de bois, une lanterne dessus. */
+    private void villageLamp(int x, int z) {
+        lampPost(x, SQUARE + 1, z, 3);
+    }
+
+    private void villageLamps() {
+        // le long de l'allee, par paires : en decembre, les guirlandes de Noel s'y accrochent
+        for (int z = 40; z <= 52; z += 6) {
+            villageLamp(ALLEY_X - 4, z);
+            villageLamp(ALLEY_X + 4, z);
+        }
+        int[][] spots = {{61, 25}, {107, 25}, {61, 36}, {62, 50}, {107, 58}, {75, 76 - 3}, {93, 76 - 3}};
+        for (int[] spot : spots) {
+            villageLamp(spot[0], spot[1]);
+        }
+    }
+
+    /**
+     * La halle des box : une halle de marche a pans de bois, ouverte sur la place au sud. Un
+     * soubassement de pierre, des poteaux, un toit a deux pans d'ardoise sombre. Les six box le
+     * long des deux murets, chacune devant un pan de laine a sa couleur ; au fond, les deux
+     * tableaux (le concours, le profil) ; a l'entree, l'hotesse et le gardien des donjons.
+     */
+    private void hall() {
+        int y = SQUARE;
+        BlockState postLog = with(block("stripped_spruce_log"), "axis", "y");
+        BlockState beamX = with(block("stripped_spruce_log"), "axis", "x");
+        BlockState beamZ = with(block("stripped_spruce_log"), "axis", "z");
+        BlockState planks = block("spruce_planks");
+        BlockState roofNorth = with(block("dark_oak_stairs"), "facing", "south");
+        BlockState roofSouth = with(block("dark_oak_stairs"), "facing", "north");
+        BlockState hanging = with(block("lantern"), "hanging", "true");
+        // le sol : des dalles bordees de pierre, un tapis rouge dans l'allee
+        for (int x = HALL_X1; x <= HALL_X2; x++) {
+            for (int z = HALL_Z1; z <= HALL_Z2; z++) {
+                boolean border = x == HALL_X1 || x == HALL_X2 || z == HALL_Z1 || z == HALL_Z2;
+                put(x, y, z, border ? rib : tile);
+            }
+        }
+        fill(ALLEY_X - 1, y + 1, HALL_Z1 + 5, ALLEY_X + 1, y + 1, HALL_Z2, block("red_carpet"));
+        // le mur du fond : de la pierre, des planches au-dessus ; les murets des cotes
+        fill(HALL_X1, y + 1, HALL_Z1, HALL_X2, y + 2, HALL_Z1, rib);
+        fill(HALL_X1, y + 3, HALL_Z1, HALL_X2, y + 4, HALL_Z1, planks);
+        fill(HALL_X1, y + 1, HALL_Z1, HALL_X1, y + 2, HALL_Z2 - 1, rib);
+        fill(HALL_X2, y + 1, HALL_Z1, HALL_X2, y + 2, HALL_Z2 - 1, rib);
+        // les poteaux : un pied de pierre, du bois dessus
+        int[][] posts = {{HALL_X1, HALL_Z1}, {HALL_X2, HALL_Z1}, {HALL_X1, HALL_Z2}, {HALL_X2, HALL_Z2},
+                {HALL_X1, 26}, {HALL_X2, 26}, {78, HALL_Z2}, {90, HALL_Z2}, {78, HALL_Z1}, {84, HALL_Z1},
+                {90, HALL_Z1}};
+        for (int[] p : posts) {
+            put(p[0], y + 1, p[1], rib);
+            fill(p[0], y + 2, p[1], p[0], y + 4, p[1], postLog);
+        }
+        // les sablieres, et trois entraits en travers
+        fill(HALL_X1, y + 5, HALL_Z1, HALL_X2, y + 5, HALL_Z1, beamX);
+        fill(HALL_X1, y + 5, HALL_Z2, HALL_X2, y + 5, HALL_Z2, beamX);
+        fill(HALL_X1, y + 5, HALL_Z1, HALL_X1, y + 5, HALL_Z2, beamZ);
+        fill(HALL_X2, y + 5, HALL_Z1, HALL_X2, y + 5, HALL_Z2, beamZ);
+        for (int x = 78; x <= 90; x += 6) {
+            fill(x, y + 5, HALL_Z1 + 1, x, y + 5, HALL_Z2 - 1, beamZ);
+            put(x, y + 4, 24, hanging);
+            put(x, y + 4, 30, hanging);
+        }
+        // le toit : deux pans, du debord (un bloc au-dela des murs) au faitage
+        for (int z = HALL_Z1 - 1; z <= HALL_Z2 + 1; z++) {
+            boolean north = z <= (HALL_Z1 + HALL_Z2) / 2;
+            int rise = north ? z - (HALL_Z1 - 1) : HALL_Z2 + 1 - z;
+            for (int x = HALL_X1 - 1; x <= HALL_X2 + 1; x++) {
+                put(x, y + 5 + rise, z, north ? roofNorth : roofSouth);
+            }
+            // les pignons, fermes de planches sous le toit
+            for (int x : new int[] {HALL_X1, HALL_X2}) {
+                if (z >= HALL_Z1 && z <= HALL_Z2 && rise >= 2) {
+                    fill(x, y + 6, z, x, y + 4 + rise, z, z == 26 || z == 27 ? postLog : planks);
+                }
+            }
+        }
+        // les box, chacune devant son pan de laine
+        List<DeferredBlock<BoxBlock>> boxes = PalaBoxes.BOXES;
+        for (int index = 0; index < boxes.size() && index < 6; index++) {
+            int side = index < 3 ? -1 : 1;
+            int z = HALL_BOXES[index % 3];
+            int x = side < 0 ? HALL_X1 + 2 : HALL_X2 - 2;
+            BoxBlock box = boxes.get(index).get();
+            BoxKind kind = box.kind();
+            fill(x + side, y + 1, z - 1, x + side, y + 3, z + 1, wool(accent(kind)));
+            put(x, y + 1, z, pot);
+            put(x, y + 2, z, box.defaultBlockState().setValue(BoxBlock.FACING, side < 0 ? Direction.EAST
+                    : Direction.WEST));
+            label(new BlockPos(x, y + 4, z), "BOX " + kind.label().toUpperCase(), accentColor(kind), 1.2f);
+        }
+        // les deux tableaux, au fond, devant leurs panneaux sombres
+        BlockState board = block("dark_oak_planks");
+        for (BlockPos spot : new BlockPos[] {VILLAGE.boardContest(), VILLAGE.boardProfile()}) {
+            fill(spot.getX() - 2, y + 2, HALL_Z1 + 1, spot.getX() + 2, y + 5, HALL_Z1 + 1, board);
+        }
+        labels.add(new Label(VILLAGE.boardContest(), "...", 0xFFFFFF, BOARD_SCALE));
+        labels.add(new Label(VILLAGE.boardProfile(), "...", 0xFFFFFF, BOARD_SCALE));
+        label(VILLAGE.boardContest().above(3), "CONCOURS DE TRIXIUM", 0xC77DFF, 1.1f);
+        label(VILLAGE.boardProfile().above(3), "TON PROFIL", 0xFAC400, 1.1f);
+        // a l'entree : l'hotesse de la recompense du jour, le gardien des depart pour les donjons
+        npc(78, y + 1, HALL_Z2 + 2, 0.0f, SpawnNpc.Role.DAILY, new BlockPos(78, y + 4, HALL_Z2 + 2));
+        npc(90, y + 1, HALL_Z2 + 2, 0.0f, SpawnNpc.Role.PORTALS, new BlockPos(90, y + 4, HALL_Z2 + 2));
+        label(new BlockPos(ALLEY_X, y + 7, HALL_Z2 + 2), "HALLE DES BOX", 0xFFFFFF, 2.0f);
+        label(new BlockPos(ALLEY_X, y + 6, HALL_Z2 + 2),
+                "Clic sur une box avec sa cle  -  les cles sont a la BOUTIQUE", 0xC9D2DA, 0.8f);
+    }
+
+    /** Le bloc de laine de la couleur d'un beton ou d'une terre cuite. */
+    private static BlockState wool(BlockState colored) {
+        String id = BuiltInRegistries.BLOCK.getKey(colored.getBlock()).getPath();
+        String color = id.replace("_concrete", "").replace("_terracotta", "");
+        return block(color + "_wool", "white_wool");
+    }
+
+    /**
+     * Les etals du marche, au sud de la place : le commerce a l'ouest, la carriere a l'est, trois
+     * de chaque cote, tournes vers l'allee.
+     */
+    private void stalls() {
+        SpawnNpc.Role[] west = {SpawnNpc.Role.SHOP, SpawnNpc.Role.BOUTIQUE, SpawnNpc.Role.MARKET};
+        SpawnNpc.Role[] east = {SpawnNpc.Role.BANK, SpawnNpc.Role.CONTRACTS, SpawnNpc.Role.MUSEUM};
+        for (int index = 0; index < 3; index++) {
+            int z = 63 + 5 * index;
+            stall(SQUARE_X1 + 2, z, 1, west[index]);
+            stall(SQUARE_X2 - 2, z, -1, east[index]);
+        }
+        label(new BlockPos(SQUARE_X1 + 2, SQUARE + 8, 68), "COMMERCE", 0xFFFFFF, 1.6f);
+        label(new BlockPos(SQUARE_X2 - 2, SQUARE + 8, 68), "CARRIERE", 0xFFFFFF, 1.6f);
+    }
+
+    /**
+     * Un etal : le guichetier derriere son comptoir (deux tonneaux, une planche), sous un auvent
+     * raye de blanc et de la couleur de son guichet.
+     *
+     * @param toward +1 : il regarde l'est ; -1 : l'ouest
+     */
+    private void stall(int x, int z, int toward, SpawnNpc.Role role) {
+        int y = SQUARE;
+        BlockState cloth = wool(accentFor(role.service()));
+        BlockState stripe = block("white_wool");
+        BlockState fence = block("spruce_fence");
+        BlockState barrel = with(block("barrel"), "facing", "up");
+        int front = x + toward;
+        int back = x - toward;
+        put(front, y + 1, z - 1, barrel);
+        put(front, y + 1, z + 1, barrel);
+        put(front, y + 1, z, with(block("spruce_slab"), "type", "top"));
+        for (int side = -2; side <= 2; side += 4) {
+            fill(front, y + 1, z + side, front, y + 3, z + side, fence);
+            fill(back, y + 1, z + side, back, y + 3, z + side, fence);
+        }
+        for (int dx = Math.min(front, back); dx <= Math.max(front, back); dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                put(dx, y + 4, z + dz, Math.floorMod(dz, 2) == 0 ? cloth : stripe);
+            }
+        }
+        npc(x, y + 1, z, toward > 0 ? -90.0f : 90.0f, role, new BlockPos(x, y + 5, z));
+    }
+
+    /**
+     * L'arrivee, au sud de l'allee : le passeur et le pilote d'Arrakis derriere soi, l'intendant
+     * des kits et le contremaitre de la Mine devant, de part et d'autre, tournes vers l'arrivant.
+     */
+    private void arrival() {
+        int y = SQUARE + 1;
+        int z = ARRIVAL_Z;
+        npc(ALLEY_X + 5, y, z + 5, 180.0f, SpawnNpc.Role.RETURN, new BlockPos(ALLEY_X + 5, y + 3, z + 5));
+        npc(ALLEY_X - 5, y, z + 5, 180.0f, SpawnNpc.Role.SHUTTLE, new BlockPos(ALLEY_X - 5, y + 3, z + 5));
+        label(new BlockPos(ALLEY_X - 5, y + 4, z + 5), "Arrakis", 0xE8C27A, 0.7f);
+        npc(ALLEY_X - 4, y, z - 6, -34.0f, SpawnNpc.Role.KITS, new BlockPos(ALLEY_X - 4, y + 3, z - 6));
+        label(new BlockPos(ALLEY_X - 4, y + 4, z - 6), "Ton kit de depart, et les autres", 0xFAC400, 0.7f);
+        npc(ALLEY_X + 4, y, z - 6, 34.0f, SpawnNpc.Role.MINE, new BlockPos(ALLEY_X + 4, y + 3, z - 6));
+        label(new BlockPos(ALLEY_X, y + 4, z - 9), "SPAWN", 0xFFFFFF, 3.0f);
+        label(new BlockPos(ALLEY_X, y + 2, z - 9), "La halle des box est au fond de la place", 0xFAC400, 1.0f);
+        label(new BlockPos(ALLEY_X, y + 2, SQUARE_Z2 - 1), "La carte du monde : au bout du ponton, au sud",
+                0xC9D2DA, 0.7f);
+    }
+
+    /**
+     * Le ponton : du sud de la place, un platelage de bois sur poteaux a travers le bois jusqu'au
+     * bord de l'ile, puis au-dessus du vide jusqu'a la carte du monde. Sans carte, il s'arrete au
+     * bord, en belvedere.
+     */
+    private void boardwalk(MapSite site) {
+        int y = SQUARE;
+        int end = SQUARE_Z2 + 1;
+        while (SpawnVillage.onIsland(ALLEY_X, end + 1) && end < SQUARE_Z2 + 120) {
+            end++;
+        }
+        int last = site == null ? end + 2 : site.startZ() - 4;
+        BlockState deck = block("spruce_planks");
+        BlockState rim = with(block("spruce_log"), "axis", "z");
+        BlockState log = with(block("spruce_log"), "axis", "y");
+        BlockState fence = block("spruce_fence");
+        for (int z = SQUARE_Z2 + 1; z <= last; z++) {
+            for (int dx = -4; dx <= 4; dx++) {
+                clearColumn(ALLEY_X + dx, z, y + 1, y + 14);
+            }
+            for (int dx = -3; dx <= 3; dx++) {
+                put(ALLEY_X + dx, y, z, Math.abs(dx) == 3 ? rim : deck);
+            }
+            for (int side = -1; side <= 1; side += 2) {
+                int x = ALLEY_X + 3 * side;
+                put(x, y + 1, z, fence);
+                if (Math.floorMod(z, 6) == 0 && z <= end) {
+                    // un poteau jusqu'au sol, tant qu'il y a du sol
+                    int ground = ground(x, z);
+                    if (ground > SQUARE - 40 && ground < y - 1) {
+                        fill(x, ground + 1, z, x, y - 1, z, log);
+                    }
+                }
+                if (Math.floorMod(z, 8) == 0) {
+                    put(x, y + 2, z, fence);
+                    put(x, y + 3, z, lamp);
+                }
+            }
+        }
+        if (site == null) {
+            fill(ALLEY_X - 3, y + 1, last, ALLEY_X + 3, y + 1, last, fence);
         }
     }
 }

@@ -11,13 +11,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -50,6 +53,8 @@ public final class SpawnApi {
     /** Le pays de chaque pixel de la carte du monde (0 : la mer), pour y dessiner les pays pris. */
     private static int[][] mapCountries;
     private static SpawnBuilder.MapSite mapSite;
+    /** Le lieu pour lequel {@link #mapSite} a ete calcule : le village ou l'ancien dessin. */
+    private static boolean mapVillage;
     /** Ceux qu'il faut envoyer au spawn au prochain tick : une connexion ou une reapparition n'est pas le moment. */
     private static final Set<UUID> ARRIVALS = new LinkedHashSet<>();
 
@@ -62,7 +67,7 @@ public final class SpawnApi {
         if (earth != mapSource) {
             mapSource = earth;
             mapMosaic = earth == null ? null : earth.mosaic(MOSAIC_COLUMNS);
-            mapSite = SpawnBuilder.site(mapMosaic);
+            mapSite = null;
             mapCountries = null;
             if (mapMosaic != null) {
                 mapCountries = new int[mapMosaic.length][];
@@ -80,14 +85,36 @@ public final class SpawnApi {
     }
 
     /** Ou la carte du monde est posee dans le spawn ; {@code null} si ce monde n'a pas de carte de la Terre. */
-    static SpawnBuilder.MapSite mapSite() {
-        mosaic();
-        return mapSite;
+    static SpawnBuilder.MapSite mapSite(MinecraftServer server) {
+        int[][] mosaic = mosaic();
+        boolean village = village(server);
+        if (mosaic != null && (mapSite == null || mapVillage != village)) {
+            mapSite = SpawnBuilder.site(mosaic, layout(village));
+            mapVillage = village;
+        }
+        return mosaic == null ? null : mapSite;
+    }
+
+    /**
+     * Le spawn est-il le village ? Oui des que la carte du village est posee dans le dossier du
+     * monde ({@link SpawnVillage#FOLDER}) ; sinon, l'ancien dessin.
+     */
+    static boolean village(MinecraftServer server) {
+        return SpawnVillage.present(server);
+    }
+
+    static SpawnBuilder.Layout layout(boolean village) {
+        return village ? SpawnBuilder.VILLAGE : SpawnBuilder.BRUTALIST;
+    }
+
+    /** Ou sont les choses du spawn de ce serveur : l'arrivee, les tableaux, la carte du monde. */
+    static SpawnBuilder.Layout layout(MinecraftServer server) {
+        return layout(village(server));
     }
 
     /** Le pays dessine sous ce point de la dalle, ou {@code null} (la mer, ou hors de la carte). */
-    static EarthData.Country countryOnMap(double x, double z) {
-        SpawnBuilder.MapSite site = mapSite();
+    static EarthData.Country countryOnMap(MinecraftServer server, double x, double z) {
+        SpawnBuilder.MapSite site = mapSite(server);
         EarthData earth = EarthData.get();
         if (site == null || earth == null) {
             return null;
@@ -107,13 +134,13 @@ public final class SpawnApi {
      */
     public static void paintNations(MinecraftServer server) {
         int[][] mosaic = mosaic();
-        SpawnBuilder.MapSite site = mapSite;
+        SpawnBuilder.MapSite site = mapSite(server);
         EarthData earth = EarthData.get();
         if (mosaic == null || site == null || earth == null || job != null) {
             return;
         }
         ServerLevel level = server.getLevel(DoHySpawn.DIMENSION);
-        if (level == null || level.getData(DoHySpawn.BUILT.get()) != target()) {
+        if (level == null || level.getData(DoHySpawn.BUILT.get()) != target(server)) {
             return;
         }
         Set<Integer> held = new java.util.HashSet<>();
@@ -142,7 +169,7 @@ public final class SpawnApi {
                 }
                 BlockState wanted = capitals.contains(row << 12 | column) ? red
                         : held.contains(mapCountries[row][column]) ? gold : SpawnBuilder.mapTint(tint);
-                BlockPos pos = new BlockPos(site.west() - column, SpawnBuilder.FLOOR, site.north() - row);
+                BlockPos pos = site.pixel(column, row);
                 if (!level.getBlockState(pos).equals(wanted)) {
                     level.setBlock(pos, wanted, Block.UPDATE_CLIENTS);
                     changed++;
@@ -158,10 +185,15 @@ public final class SpawnApi {
     /**
      * La version du spawn que ce monde doit avoir : celle du dessin, plus mille
      * quand une carte de la Terre s'y ajoute — poser ou retirer le datapack
-     * d'une carte fait donc redessiner le lieu.
+     * d'une carte fait donc redessiner le lieu. Le village a ses propres numeros, bien au-dela :
+     * poser ou retirer sa carte, ou changer ce qui s'y pose, le fait reconstruire.
      */
-    static int target() {
-        return SpawnBuilder.VERSION + (mosaic() == null ? 0 : 1000);
+    static int target(MinecraftServer server) {
+        int map = mosaic() == null ? 0 : 1000;
+        if (village(server)) {
+            return 1_000_000 + SpawnVillage.VERSION * 10_000 + SpawnBuilder.VILLAGE_VERSION * 10 + map / 1000;
+        }
+        return SpawnBuilder.VERSION + map;
     }
 
     public static boolean inSpawn(net.minecraft.world.entity.Entity entity) {
@@ -207,11 +239,9 @@ public final class SpawnApi {
             tell(player, "Le spawn n'existe pas dans ce monde.", ChatFormatting.RED);
             return;
         }
-        if (level.getData(DoHySpawn.BUILT.get()) != target()) {
+        if (level.getData(DoHySpawn.BUILT.get()) != target(server)) {
             if (job == null) {
-                job = new Job(level, level.getData(DoHySpawn.BUILT.get()) > 0);
-                DoHy.LOGGER.info("Spawn : construction de la version {} ({} blocs)", target(),
-                        job.plan.blocks().size());
+                start(level);
             }
             job.waiting.add(player.getUUID());
             tell(player, "Le spawn se construit, tu y seras envoye dans quelques secondes.", ChatFormatting.GOLD);
@@ -233,12 +263,31 @@ public final class SpawnApi {
         tell(player, "Bienvenue au spawn. /spawn pour repartir.", ChatFormatting.GREEN);
     }
 
-    /** Pose le joueur au centre de la plateforme d'arrivee, tourne vers le pont. */
+    /**
+     * Pose le joueur au point d'arrivee : au centre de la plateforme, tourne vers le pont ; au
+     * village, au sud de la place, tourne vers la halle.
+     */
     static void toPad(ServerPlayer player, ServerLevel level) {
+        SpawnBuilder.Layout layout = layout(level.getServer());
         player.fallDistance = 0.0f;
-        player.teleport(new TeleportTransition(level,
-                new Vec3(0.5d, SpawnBuilder.FLOOR + 1.0d, SpawnBuilder.PAD_Z + 0.5d), Vec3.ZERO, 180.0f, 0.0f,
-                TeleportTransition.DO_NOTHING));
+        player.teleport(new TeleportTransition(level, new Vec3(layout.x(), layout.y(), layout.z()), Vec3.ZERO,
+                layout.yaw(), 0.0f, TeleportTransition.DO_NOTHING));
+    }
+
+    /**
+     * Lance la construction. Qui est au spawn en est sorti (renvoye d'ou il venait) le temps des
+     * travaux, et y revient a la fin : on ne reconstruit pas sous les pieds de quelqu'un.
+     */
+    private static void start(ServerLevel level) {
+        job = new Job(level, level.getData(DoHySpawn.BUILT.get()) > 0);
+        DoHy.LOGGER.info("Spawn : construction de la version {} ({})", job.version,
+                job.importing != null ? "le village, " + job.importing.chunkCount() + " troncons de carte"
+                        : job.plan.blocks().size() + " blocs");
+        for (ServerPlayer player : List.copyOf(level.players())) {
+            job.waiting.add(player.getUUID());
+            leave(player);
+            tell(player, "Le spawn se reconstruit : tu y reviendras dans quelques secondes.", ChatFormatting.GOLD);
+        }
     }
 
     /** Ramene le joueur d'ou il venait. */
@@ -281,6 +330,13 @@ public final class SpawnApi {
             NpcPostBlockEntity.upkeep();
         }
         if (job == null && server.getTickCount() % 100 == 0) {
+            // quelqu'un est dans un spawn d'une autre version (il s'y etait deconnecte) : on le refait
+            ServerLevel spawn = server.getLevel(DoHySpawn.DIMENSION);
+            if (spawn != null && !spawn.players().isEmpty()
+                    && spawn.getData(DoHySpawn.BUILT.get()) != target(server)) {
+                start(spawn);
+                return;
+            }
             // le decor de Noel, du 1er decembre au 6 janvier
             SpawnChristmas.tick(server);
         }
@@ -314,6 +370,7 @@ public final class SpawnApi {
         mapMosaic = null;
         mapCountries = null;
         mapSite = null;
+        mapVillage = false;
     }
 
     /** Vrai tant qu'une construction est en cours. */
@@ -321,15 +378,21 @@ public final class SpawnApi {
         return job != null;
     }
 
-    /** Une construction en cours : vider l'ancien, poser le nouveau, raccorder, etiqueter, poster les PNJ. */
+    /**
+     * Une construction en cours : vider l'ancien, poser le nouveau, raccorder, etiqueter, poster
+     * les PNJ. Au village, le nouveau vient en deux temps : le village recopie de sa carte
+     * ({@link SpawnVillage.Import}), puis ce qui s'y pose, tire du terrain une fois la ({@link
+     * SpawnBuilder#village}).
+     */
     private static final class Job {
         private final ServerLevel level;
-        private final SpawnBuilder.Plan plan;
-        /** La version en cours de construction : celle du moment ou le plan a ete tire. */
+        /** La version en cours de construction : celle du moment ou la construction a commence. */
         private final int version;
         private final Set<UUID> waiting = new LinkedHashSet<>();
-        private final ObjectIterator<Long2ObjectMap.Entry<BlockState>> placing;
         private final List<BlockPos> shaped = new ArrayList<>();
+        private SpawnVillage.Import importing;
+        private SpawnBuilder.Plan plan;
+        private ObjectIterator<Long2ObjectMap.Entry<BlockState>> placing;
         private boolean clearing;
         private int clearX = -SpawnBuilder.CLEAR_X;
         private int shapeIndex;
@@ -337,10 +400,27 @@ public final class SpawnApi {
 
         Job(ServerLevel level, boolean rebuild) {
             this.level = level;
-            this.version = target();
-            this.plan = SpawnBuilder.plan(mosaic());
-            this.placing = plan.blocks().long2ObjectEntrySet().iterator();
+            this.version = target(level.getServer());
+            if (village(level.getServer())) {
+                this.importing = new SpawnVillage.Import(level, version);
+            } else {
+                this.plan = SpawnBuilder.plan(mosaic());
+                this.placing = plan.blocks().long2ObjectEntrySet().iterator();
+            }
             this.clearing = rebuild;
+            if (rebuild) {
+                // le decor d'un village precedent : retire avant ses murs, sinon il tomberait en objets
+                int removed = 0;
+                AABB volume = new AABB(-SpawnBuilder.CLEAR_X, SpawnBuilder.CLEAR_Y_MIN, SpawnBuilder.CLEAR_Z_MIN,
+                        SpawnBuilder.CLEAR_X + 1, SpawnBuilder.CLEAR_Y_MAX + 1, SpawnBuilder.CLEAR_Z_MAX + 1);
+                for (Entity entity : level.getEntities((Entity) null, volume, SpawnVillage::isDecor)) {
+                    entity.discard();
+                    removed++;
+                }
+                if (removed > 0) {
+                    DoHy.LOGGER.info("Spawn : {} decor(s) du village precedent retire(s)", removed);
+                }
+            }
         }
 
         /** Avance d'un tick ; vrai quand tout est fini. */
@@ -349,20 +429,31 @@ public final class SpawnApi {
                 clear();
                 return false;
             }
+            if (importing != null) {
+                if (importing.step(PER_TICK)) {
+                    importing = null;
+                    plan = SpawnBuilder.village(mosaic(), level);
+                    placing = plan.blocks().long2ObjectEntrySet().iterator();
+                    DoHy.LOGGER.info("Spawn : la place du village ({} blocs, {} enseignes, {} guichetiers)",
+                            plan.blocks().size(), plan.labels().size(), plan.npcs().size());
+                }
+                return false;
+            }
             if (placing.hasNext()) {
                 for (int count = 0; count < PER_TICK && placing.hasNext(); count++) {
                     Long2ObjectMap.Entry<BlockState> entry = placing.next();
                     BlockPos pos = BlockPos.of(entry.getLongKey());
                     BlockState state = entry.getValue();
                     level.setBlock(pos, state, Block.UPDATE_CLIENTS);
-                    if (state.getBlock() instanceof IronBarsBlock || state.getBlock() instanceof WallBlock) {
+                    if (state.getBlock() instanceof IronBarsBlock || state.getBlock() instanceof WallBlock
+                            || state.getBlock() instanceof FenceBlock) {
                         shaped.add(pos);
                     }
                 }
                 return false;
             }
             if (shapeIndex < shaped.size()) {
-                // Barreaux et murets : leur forme depend de leurs voisins, connus maintenant.
+                // Barreaux, murets et barrieres : leur forme depend de leurs voisins, connus maintenant.
                 for (int count = 0; count < PER_TICK && shapeIndex < shaped.size(); count++) {
                     BlockPos pos = shaped.get(shapeIndex++);
                     BlockState state = level.getBlockState(pos);
@@ -396,16 +487,19 @@ public final class SpawnApi {
         /**
          * Vide tout le volume ou une version du spawn a pu batir, quelques
          * tranches de x par tick : ce qui n'est pas dans le nouveau plan
-         * redevient de l'air, pitons de l'ancien dessin compris.
+         * redevient de l'air, pitons de l'ancien dessin compris. Le village, lui,
+         * se repose sur un volume entierement vide.
          */
         private void clear() {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            BlockState air = Blocks.AIR.defaultBlockState();
             for (int slice = 0; slice < CLEAR_SLICES && clearX <= SpawnBuilder.CLEAR_X; slice++, clearX++) {
                 for (int z = SpawnBuilder.CLEAR_Z_MIN; z <= SpawnBuilder.CLEAR_Z_MAX; z++) {
                     for (int y = SpawnBuilder.CLEAR_Y_MIN; y <= SpawnBuilder.CLEAR_Y_MAX; y++) {
                         pos.set(clearX, y, z);
-                        if (!level.getBlockState(pos).isAir() && !plan.blocks().containsKey(pos.asLong())) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        if (!level.getBlockState(pos).isAir()
+                                && (plan == null || !plan.blocks().containsKey(pos.asLong()))) {
+                            level.setBlock(pos, air, Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
                         }
                     }
                 }

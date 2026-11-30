@@ -17,10 +17,10 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.List;
 
 /**
- * Les deux tableaux de l'atrium : le classement du concours de trixium (le
- * joueur parmi ses rivaux) et son profil. Ce sont des textes flottants dont
- * le contenu est recalcule de temps en temps, tant qu'il y a quelqu'un au
- * spawn ; ils ne sont reecrits que s'ils ont change.
+ * Les deux tableaux de l'atrium (au village, au fond de la halle des box) : le
+ * classement du concours de trixium (le joueur parmi ses rivaux) et son profil.
+ * Ce sont des textes flottants dont le contenu est recalcule de temps en temps,
+ * tant qu'il y a quelqu'un au spawn ; ils ne sont reecrits que s'ils ont change.
  *
  * <p>Le mod se joue seul : un classement « des plus riches » n'aurait qu'une
  * ligne. Le concours de trixium, lui, a deja ses rivaux.
@@ -45,8 +45,9 @@ final class SpawnBoards {
         }
         ServerPlayer viewer = level.players().get(0);
         try {
-            write(level, SpawnBuilder.BOARD_CONTEST, contest(viewer), 0xFFFFFF);
-            write(level, SpawnBuilder.BOARD_PROFILE, profile(viewer), 0xFFFFFF);
+            SpawnBuilder.Layout layout = SpawnApi.layout(server);
+            write(level, layout.boardContest(), contest(viewer), 0xFFFFFF);
+            write(level, layout.boardProfile(), profile(viewer), 0xFFFFFF);
         } catch (RuntimeException error) {
             if (!failed) {
                 failed = true;
@@ -96,6 +97,6 @@ final class SpawnBoards {
                 + "Metiers  " + JobApi.totalLevels(player) + " niveaux\n"
                 + "RPG  niveau " + Rpg.level(Rpg.data(player).xp()) + '\n'
                 + "Donjons  " + paliers + " paliers\n"
-                + "Serie du jour  " + SpawnDaily.streak(player) + " jour(s)";
+                + "Serie du jour  " + fr.atraxterra.dohy.util.Plural.of(SpawnDaily.streak(player), "jour");
     }
 }
