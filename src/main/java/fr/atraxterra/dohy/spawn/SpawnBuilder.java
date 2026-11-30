@@ -1988,14 +1988,35 @@ final class SpawnBuilder {
         return SQUARE - 40;
     }
 
-    /** Vide ce qui se dresse dans cette colonne, de {@code from} a {@code to} : le monde le dit. */
+    /** Vide cette colonne, de {@code from} a {@code to} : ce que le monde y a, et ce que le plan y a mis. */
     private void clearColumn(int x, int z, int from, int to) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = from; y <= to; y++) {
-            if (!world.getBlockState(pos.set(x, y, z)).isAir()) {
+            if (!world.getBlockState(pos.set(x, y, z)).isAir() || has(x, y, z)) {
                 put(x, y, z, Blocks.AIR.defaultBlockState());
             }
         }
+    }
+
+    /** Abat les arbres de cette colonne (troncs, feuillage, plantes), de {@code from} a {@code to}. */
+    private void clearTrees(int x, int z, int from, int to) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = from; y <= to; y++) {
+            BlockState state = world.getBlockState(pos.set(x, y, z));
+            if (state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES)
+                    || state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock) {
+                put(x, y, z, Blocks.AIR.defaultBlockState());
+            }
+        }
+    }
+
+    /**
+     * Les abords de ce qui se pose sur le village : la place et ses escaliers, le ponton jusqu'au
+     * bord de l'ile. La roche y est recopiee pleine ({@link SpawnVillage}) : on y creuse.
+     */
+    static boolean worked(int x, int z) {
+        return x >= SQUARE_X1 - 18 && x <= SQUARE_X2 + 18 && z >= SQUARE_Z1 - 16 && z <= SQUARE_Z2 + 18
+                || Math.abs(x - ALLEY_X) <= 10 && z >= SQUARE_Z2 && z <= SQUARE_Z2 + 50;
     }
 
     private static boolean onSquare(int x, int z) {
@@ -2043,7 +2064,15 @@ final class SpawnBuilder {
                     put(x, y, z, ring ? rib : dirt);
                 }
                 put(x, SQUARE, z, ring ? rib : cobbles(x, z));
-                clearColumn(x, z, SQUARE + 1, SQUARE + 24);
+                clearColumn(x, z, SQUARE + 1, SQUARE + 45);
+            }
+        }
+        // autour, les arbres dont le feuillage pendrait sur la place sans son tronc
+        for (int x = SQUARE_X1 - 5; x <= SQUARE_X2 + 5; x++) {
+            for (int z = SQUARE_Z1 - 5; z <= SQUARE_Z2 + 5; z++) {
+                if (x < SQUARE_X1 - 1 || x > SQUARE_X2 + 1 || z < SQUARE_Z1 - 1 || z > SQUARE_Z2 + 1) {
+                    clearTrees(x, z, SQUARE + 1, SQUARE + 45);
+                }
             }
         }
         // le muret, la ou la place domine le pre de deux blocs ou plus
@@ -2322,8 +2351,12 @@ final class SpawnBuilder {
         BlockState log = with(block("spruce_log"), "axis", "y");
         BlockState fence = block("spruce_fence");
         for (int z = SQUARE_Z2 + 1; z <= last; z++) {
-            for (int dx = -4; dx <= 4; dx++) {
-                clearColumn(ALLEY_X + dx, z, y + 1, y + 14);
+            for (int dx = -7; dx <= 7; dx++) {
+                if (Math.abs(dx) <= 4) {
+                    clearColumn(ALLEY_X + dx, z, y + 1, y + 45);
+                } else {
+                    clearTrees(ALLEY_X + dx, z, y + 1, y + 45);
+                }
             }
             for (int dx = -3; dx <= 3; dx++) {
                 put(ALLEY_X + dx, y, z, Math.abs(dx) == 3 ? rim : deck);
