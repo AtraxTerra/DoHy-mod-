@@ -1,0 +1,39 @@
+name: spawn-map
+# Temporaire : etude de la carte du nouveau spawn (Gendry's Tavern, CurseForge 1378520).
+# La carte est telechargee a chaque passage et n'est jamais poussee : seules des vues
+# et des listes de reperes partent sur spawn-out.
+on:
+  push:
+    branches: [tmp/spawn-map]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Carte
+        run: |
+          mkdir -p /tmp/map && cd /tmp/map
+          for url in "https://www.curseforge.com/api/v1/mods/1378520/files/7768650/download" \
+                     "https://mediafilez.forgecdn.net/files/7768/650/Gendrys%20Tavern%20-%20v1.2.zip" \
+                     "https://edge.forgecdn.net/files/7768/650/Gendrys%20Tavern%20-%20v1.2.zip"; do
+            curl -sSL -A "Mozilla/5.0 (X11; Linux x86_64)" -o map.zip "$url" || true
+            if unzip -tq map.zip > /dev/null 2>&1; then echo "telecharge depuis $url"; break; fi
+            echo "echec : $url ($(stat -c %s map.zip 2>/dev/null) octets)"; head -c 300 map.zip; echo
+          done
+          ls -la map.zip
+          unzip -q map.zip -d world
+          find world -maxdepth 3 -not -path "*/region/*" -not -path "*/entities/*" -not -path "*/poi/*" | head -60
+          level=$(find world -name level.dat | head -1)
+          echo "WORLD=$(dirname "$level")" >> "$GITHUB_ENV"
+      - name: Lecture
+        run: |
+          python3 tools/spawn_map_probe.py "$WORLD" /tmp/out 192
+          ls -la /tmp/out /tmp/out/slices | head -50
+      - name: Publier
+        run: |
+          cd /tmp/out
+          git init -q && git checkout -q -b spawn-out && git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "spawn ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" spawn-out
