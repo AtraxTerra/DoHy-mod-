@@ -665,6 +665,26 @@ def main():
                             record["villager"] = entity["VillagerData"]
                         features["entities"].append(record)
         info["entity_kinds_all"] = kinds
+    # les hauteurs du sol (sans feuillage) et le bloc du dessus, colonne par colonne
+    surface = {"origin": [sx - radius, sz - radius], "size": size, "ground": [], "top": [], "names": []}
+    names = {}
+    for z in range(sz - radius, sz + radius + 1):
+        grow, trow = [], []
+        for x in range(sx - radius, sx + radius + 1):
+            chunk = chunks.get((x >> 4, z >> 4))
+            y = None if chunk is None else chunk.surface(x, z, "MOTION_BLOCKING_NO_LEAVES")
+            grow.append(y)
+            if y is None:
+                trow.append(-1)
+                continue
+            name = chunk.block(x, y, z)
+            if name not in names:
+                names[name] = len(names)
+                surface["names"].append(name)
+            trow.append(names[name])
+        surface["ground"].append(grow)
+        surface["top"].append(trow)
+    json.dump(surface, open(os.path.join(out, "surface.json"), "w"), separators=(",", ":"))
     json.dump(info, open(os.path.join(out, "info.json"), "w"), indent=1, default=str)
     json.dump(features, open(os.path.join(out, "features.json"), "w"), indent=1, default=str)
     print(json.dumps(info, indent=1, default=str)[:4000])
