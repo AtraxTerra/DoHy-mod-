@@ -1,0 +1,958 @@
+{
+ "level": {
+  "LevelName": "Gendry's Tavern",
+  "DataVersion": 4671,
+  "SpawnX": null,
+  "SpawnY": null,
+  "SpawnZ": null,
+  "SpawnAngle": null,
+  "GameType": 1,
+  "hardcore": 0,
+  "Difficulty": 1,
+  "version": "1.21.11",
+  "spawn": {
+   "pos": [
+    -344,
+    106,
+    -244
+   ],
+   "pitch": 0.0,
+   "dimension": "minecraft:overworld",
+   "yaw": 0.0
+  },
+  "datapacks": {
+   "Enabled": [
+    "vanilla",
+    "axiom",
+    "fabric-convention-tags-v2",
+    "limitlessenchantments"
+   ],
+   "Disabled": [
+    "minecart_improvements",
+    "redstone_experiments",
+    "trade_rebalance"
+   ]
+  }
+ },
+ "centre": [
+  -425,
+  106,
+  -262
+ ],
+ "regions": {
+  "r.-1.-1.mca": 9068544,
+  "r.-1.-2.mca": 8945664,
+  "r.-1.-3.mca": 7188480,
+  "r.-1.0.mca": 8454144,
+  "r.-1.1.mca": 6270976,
+  "r.-2.-1.mca": 7995392,
+  "r.-2.-2.mca": 7757824,
+  "r.-2.-3.mca": 6320128,
+  "r.-2.0.mca": 8400896,
+  "r.-2.1.mca": 6819840,
+  "r.-3.-1.mca": 7475200,
+  "r.-3.-2.mca": 7974912,
+  "r.-3.-3.mca": 5369856,
+  "r.-3.0.mca": 7684096,
+  "r.-3.1.mca": 6086656,
+  "r.-4.-1.mca": 667648,
+  "r.-4.-2.mca": 688128,
+  "r.-4.-3.mca": 421888,
+  "r.-4.0.mca": 421888,
+  "r.-4.1.mca": 106496,
+  "r.0.-1.mca": 7790592,
+  "r.0.-2.mca": 8269824,
+  "r.0.-3.mca": 6828032,
+  "r.0.0.mca": 8802304,
+  "r.0.1.mca": 5996544,
+  "r.1.-1.mca": 7901184,
+  "r.1.-2.mca": 7925760,
+  "r.1.-3.mca": 5910528,
+  "r.1.0.mca": 8142848,
+  "r.1.1.mca": 5120000,
+  "r.2.-1.mca": 405504,
+  "r.2.-2.mca": 389120,
+  "r.2.-3.mca": 167936,
+  "r.2.0.mca": 405504,
+  "r.2.1.mca": 110592
+ },
+ "folders": {
+  "entities": [
+   "r.-1.-1.mca",
+   "r.-1.-2.mca",
+   "r.-1.-3.mca",
+   "r.-1.0.mca",
+   "r.-1.1.mca",
+   "r.-2.-1.mca",
+   "r.-2.-2.mca",
+   "r.-2.-3.mca",
+   "r.-2.0.mca",
+   "r.-2.1.mca",
+   "r.-3.-1.mca",
+   "r.-3.-2.mca",
+   "r.-3.-3.mca",
+   "r.-3.0.mca",
+   "r.-3.1.mca",
+   "r.0.-1.mca",
+   "r.0.-2.mca",
+   "r.0.-3.mca",
+   "r.0.0.mca",
+   "r.0.1.mca",
+   "r.1.-1.mca",
+   "r.1.-2.mca",
+   "r.1.-3.mca",
+   "r.1.0.mca",
+   "r.1.1.mca"
+  ],
+  "poi": [
+   "r.-1.-1.mca",
+   "r.-1.-2.mca",
+   "r.-1.-3.mca",
+   "r.-1.0.mca",
+   "r.-1.1.mca",
+   "r.-2.-1.mca",
+   "r.-2.-2.mca",
+   "r.-2.-3.mca",
+   "r.-2.0.mca",
+   "r.-2.1.mca",
+   "r.-3.-1.mca",
+   "r.-3.-2.mca",
+   "r.-3.-3.mca",
+   "r.-3.0.mca",
+   "r.-3.1.mca",
+   "r.-4.-1.mca",
+   "r.-4.-2.mca",
+   "r.-4.-3.mca",
+   "r.-4.0.mca",
+   "r.-4.1.mca",
+   "r.0.-1.mca",
+   "r.0.-2.mca",
+   "r.0.-3.mca",
+   "r.0.0.mca",
+   "r.0.1.mca",
+   "r.1.-1.mca",
+   "r.1.-2.mca",
+   "r.1.-3.mca",
+   "r.1.0.mca",
+   "r.1.1.mca",
+   "r.2.-1.mca",
+   "r.2.-2.mca",
+   "r.2.-3.mca",
+   "r.2.0.mca",
+   "r.2.1.mca"
+  ],
+  "data": [
+   "Mansion_index.dat",
+   "Mineshaft_index.dat",
+   "Monument_index.dat",
+   "Stronghold_index.dat",
+   "Temple_index.dat",
+   "Village_index.dat",
+   "chunks.dat",
+   "idcounts.dat",
+   "map_0.dat",
+   "map_1.dat",
+   "map_10.dat",
+   "map_11.dat",
+   "map_12.dat",
+   "map_13.dat",
+   "map_14.dat",
+   "map_2.dat",
+   "map_3.dat",
+   "map_4.dat",
+   "map_5.dat",
+   "map_6.dat",
+   "map_7.dat",
+   "map_8.dat",
+   "map_9.dat",
+   "raids.dat",
+   "random_sequences.dat",
+   "scoreboard.dat",
+   "stopwatches.dat",
+   "world_border.dat"
+  ],
+  "datapacks": [],
+  "DIM-1": [
+   "data"
+  ],
+  "DIM1": [
+   "data"
+  ]
+ },
+ "chunks_total": 25402,
+ "generated_bounds_chunks": [
+  -101,
+  -94,
+  66,
+  60
+ ],
+ "statuses_window": {
+  "minecraft:full": 441
+ },
+ "chunk_data_version": 4671,
+ "min_section": -4,
+ "height_range": [
+  74,
+  154
+ ],
+ "ground_mode_near_centre": 99,
+ "top_blocks": [
+  [
+   "minecraft:grass_block",
+   57099
+  ],
+  [
+   "minecraft:wheat",
+   15392
+  ],
+  [
+   "minecraft:birch_leaves",
+   6788
+  ],
+  [
+   "minecraft:spruce_leaves",
+   4169
+  ],
+  [
+   "minecraft:coarse_dirt",
+   3040
+  ],
+  [
+   "minecraft:water",
+   2959
+  ],
+  [
+   "minecraft:spruce_slab",
+   2277
+  ],
+  [
+   "minecraft:stone",
+   1902
+  ],
+  [
+   "minecraft:gravel",
+   1494
+  ],
+  [
+   "minecraft:spruce_planks",
+   1447
+  ],
+  [
+   "minecraft:stone_bricks",
+   784
+  ],
+  [
+   "minecraft:dirt_path",
+   648
+  ],
+  [
+   "minecraft:andesite",
+   569
+  ],
+  [
+   "minecraft:cobblestone",
+   497
+  ],
+  [
+   "minecraft:stone_brick_slab",
+   458
+  ],
+  [
+   "minecraft:dark_oak_slab",
+   432
+  ],
+  [
+   "minecraft:cobblestone_slab",
+   404
+  ],
+  [
+   "minecraft:cracked_stone_bricks",
+   404
+  ],
+  [
+   "minecraft:mossy_cobblestone",
+   392
+  ],
+  [
+   "minecraft:spruce_fence",
+   304
+  ],
+  [
+   "minecraft:oak_leaves",
+   278
+  ],
+  [
+   "minecraft:stripped_spruce_wood",
+   268
+  ],
+  [
+   "minecraft:oak_button",
+   162
+  ],
+  [
+   "minecraft:oak_log",
+   111
+  ],
+  [
+   "minecraft:cyan_terracotta",
+   69
+  ],
+  [
+   "minecraft:dark_oak_stairs",
+   66
+  ],
+  [
+   "minecraft:carrots",
+   37
+  ],
+  [
+   "minecraft:podzol",
+   36
+  ],
+  [
+   "minecraft:dark_oak_planks",
+   34
+  ],
+  [
+   "minecraft:dirt",
+   33
+  ],
+  [
+   "minecraft:potatoes",
+   33
+  ],
+  [
+   "minecraft:oak_wood",
+   26
+  ],
+  [
+   "minecraft:oak_wall_sign",
+   23
+  ],
+  [
+   "minecraft:spruce_trapdoor",
+   23
+  ],
+  [
+   "minecraft:oak_stairs",
+   22
+  ],
+  [
+   "minecraft:red_tulip",
+   22
+  ],
+  [
+   "minecraft:dark_oak_trapdoor",
+   22
+  ],
+  [
+   "minecraft:lilac",
+   21
+  ],
+  [
+   "minecraft:oak_trapdoor",
+   21
+  ],
+  [
+   "minecraft:rose_bush",
+   18
+  ],
+  [
+   "minecraft:cobblestone_wall",
+   18
+  ],
+  [
+   "minecraft:iron_bars",
+   18
+  ],
+  [
+   "minecraft:farmland",
+   17
+  ],
+  [
+   "minecraft:hay_block",
+   16
+  ],
+  [
+   "minecraft:spruce_stairs",
+   15
+  ],
+  [
+   "minecraft:stone_button",
+   14
+  ],
+  [
+   "minecraft:beetroots",
+   14
+  ],
+  [
+   "minecraft:stone_brick_stairs",
+   13
+  ],
+  [
+   "minecraft:cobblestone_stairs",
+   13
+  ],
+  [
+   "minecraft:allium",
+   11
+  ],
+  [
+   "minecraft:spruce_button",
+   10
+  ],
+  [
+   "minecraft:chest",
+   10
+  ],
+  [
+   "minecraft:spruce_log",
+   10
+  ],
+  [
+   "minecraft:white_wool",
+   10
+  ],
+  [
+   "minecraft:rail",
+   10
+  ],
+  [
+   "minecraft:oak_pressure_plate",
+   8
+  ],
+  [
+   "minecraft:azure_bluet",
+   5
+  ],
+  [
+   "minecraft:coal_ore",
+   4
+  ],
+  [
+   "minecraft:white_tulip",
+   4
+  ],
+  [
+   "minecraft:pink_tulip",
+   4
+  ]
+ ],
+ "clusters": [
+  {
+   "cells": 2454,
+   "x": [
+    -564,
+    -339
+   ],
+   "z": [
+    -254,
+    -143
+   ],
+   "centre": [
+    -470,
+    -185
+   ]
+  },
+  {
+   "cells": 2156,
+   "x": [
+    -488,
+    -414
+   ],
+   "z": [
+    -338,
+    -202
+   ],
+   "centre": [
+    -457,
+    -280
+   ]
+  },
+  {
+   "cells": 1843,
+   "x": [
+    -384,
+    -335
+   ],
+   "z": [
+    -312,
+    -251
+   ],
+   "centre": [
+    -362,
+    -282
+   ]
+  },
+  {
+   "cells": 198,
+   "x": [
+    -305,
+    -265
+   ],
+   "z": [
+    -117,
+    -102
+   ],
+   "centre": [
+    -281,
+    -109
+   ]
+  },
+  {
+   "cells": 197,
+   "x": [
+    -406,
+    -364
+   ],
+   "z": [
+    -422,
+    -399
+   ],
+   "centre": [
+    -382,
+    -413
+   ]
+  },
+  {
+   "cells": 188,
+   "x": [
+    -307,
+    -265
+   ],
+   "z": [
+    -290,
+    -247
+   ],
+   "centre": [
+    -290,
+    -274
+   ]
+  },
+  {
+   "cells": 149,
+   "x": [
+    -493,
+    -460
+   ],
+   "z": [
+    -248,
+    -219
+   ],
+   "centre": [
+    -479,
+    -235
+   ]
+  },
+  {
+   "cells": 113,
+   "x": [
+    -341,
+    -310
+   ],
+   "z": [
+    -243,
+    -231
+   ],
+   "centre": [
+    -325,
+    -237
+   ]
+  },
+  {
+   "cells": 95,
+   "x": [
+    -345,
+    -326
+   ],
+   "z": [
+    -412,
+    -393
+   ],
+   "centre": [
+    -337,
+    -403
+   ]
+  },
+  {
+   "cells": 90,
+   "x": [
+    -286,
+    -265
+   ],
+   "z": [
+    -132,
+    -119
+   ],
+   "centre": [
+    -274,
+    -124
+   ]
+  },
+  {
+   "cells": 70,
+   "x": [
+    -284,
+    -265
+   ],
+   "z": [
+    -200,
+    -188
+   ],
+   "centre": [
+    -275,
+    -195
+   ]
+  },
+  {
+   "cells": 61,
+   "x": [
+    -585,
+    -569
+   ],
+   "z": [
+    -181,
+    -172
+   ],
+   "centre": [
+    -578,
+    -177
+   ]
+  },
+  {
+   "cells": 44,
+   "x": [
+    -284,
+    -265
+   ],
+   "z": [
+    -154,
+    -147
+   ],
+   "centre": [
+    -274,
+    -152
+   ]
+  },
+  {
+   "cells": 42,
+   "x": [
+    -295,
+    -279
+   ],
+   "z": [
+    -196,
+    -184
+   ],
+   "centre": [
+    -288,
+    -189
+   ]
+  },
+  {
+   "cells": 20,
+   "x": [
+    -299,
+    -288
+   ],
+   "z": [
+    -391,
+    -381
+   ],
+   "centre": [
+    -294,
+    -385
+   ]
+  },
+  {
+   "cells": 19,
+   "x": [
+    -415,
+    -406
+   ],
+   "z": [
+    -351,
+    -336
+   ],
+   "centre": [
+    -410,
+    -344
+   ]
+  },
+  {
+   "cells": 19,
+   "x": [
+    -426,
+    -418
+   ],
+   "z": [
+    -262,
+    -244
+   ],
+   "centre": [
+    -424,
+    -253
+   ]
+  },
+  {
+   "cells": 18,
+   "x": [
+    -310,
+    -304
+   ],
+   "z": [
+    -419,
+    -410
+   ],
+   "centre": [
+    -307,
+    -416
+   ]
+  },
+  {
+   "cells": 18,
+   "x": [
+    -346,
+    -329
+   ],
+   "z": [
+    -129,
+    -120
+   ],
+   "centre": [
+    -339,
+    -124
+   ]
+  },
+  {
+   "cells": 16,
+   "x": [
+    -523,
+    -508
+   ],
+   "z": [
+    -286,
+    -282
+   ],
+   "centre": [
+    -517,
+    -284
+   ]
+  },
+  {
+   "cells": 15,
+   "x": [
+    -527,
+    -515
+   ],
+   "z": [
+    -345,
+    -336
+   ],
+   "centre": [
+    -522,
+    -341
+   ]
+  },
+  {
+   "cells": 15,
+   "x": [
+    -457,
+    -451
+   ],
+   "z": [
+    -204,
+    -198
+   ],
+   "centre": [
+    -455,
+    -201
+   ]
+  },
+  {
+   "cells": 14,
+   "x": [
+    -481,
+    -478
+   ],
+   "z": [
+    -375,
+    -363
+   ],
+   "centre": [
+    -480,
+    -369
+   ]
+  },
+  {
+   "cells": 14,
+   "x": [
+    -391,
+    -385
+   ],
+   "z": [
+    -288,
+    -275
+   ],
+   "centre": [
+    -389,
+    -282
+   ]
+  },
+  {
+   "cells": 14,
+   "x": [
+    -273,
+    -265
+   ],
+   "z": [
+    -208,
+    -200
+   ],
+   "centre": [
+    -270,
+    -205
+   ]
+  },
+  {
+   "cells": 14,
+   "x": [
+    -296,
+    -289
+   ],
+   "z": [
+    -129,
+    -123
+   ],
+   "centre": [
+    -292,
+    -127
+   ]
+  },
+  {
+   "cells": 13,
+   "x": [
+    -286,
+    -276
+   ],
+   "z": [
+    -383,
+    -378
+   ],
+   "centre": [
+    -282,
+    -381
+   ]
+  },
+  {
+   "cells": 13,
+   "x": [
+    -364,
+    -351
+   ],
+   "z": [
+    -334,
+    -327
+   ],
+   "centre": [
+    -357,
+    -330
+   ]
+  },
+  {
+   "cells": 13,
+   "x": [
+    -506,
+    -500
+   ],
+   "z": [
+    -321,
+    -312
+   ],
+   "centre": [
+    -503,
+    -318
+   ]
+  },
+  {
+   "cells": 13,
+   "x": [
+    -497,
+    -493
+   ],
+   "z": [
+    -214,
+    -208
+   ],
+   "centre": [
+    -495,
+    -212
+   ]
+  },
+  {
+   "cells": 13,
+   "x": [
+    -474,
+    -466
+   ],
+   "z": [
+    -204,
+    -201
+   ],
+   "centre": [
+    -470,
+    -203
+   ]
+  },
+  {
+   "cells": 12,
+   "x": [
+    -285,
+    -277
+   ],
+   "z": [
+    -402,
+    -397
+   ],
+   "centre": [
+    -281,
+    -400
+   ]
+  },
+  {
+   "cells": 12,
+   "x": [
+    -279,
+    -275
+   ],
+   "z": [
+    -393,
+    -388
+   ],
+   "centre": [
+    -277,
+    -391
+   ]
+  },
+  {
+   "cells": 12,
+   "x": [
+    -513,
+    -502
+   ],
+   "z": [
+    -333,
+    -332
+   ],
+   "centre": [
+    -508,
+    -333
+   ]
+  }
+ ],
+ "entity_kinds_all": {
+  "minecraft:chest_minecart": 17,
+  "minecraft:item": 1,
+  "minecraft:painting": 12
+ }
+}

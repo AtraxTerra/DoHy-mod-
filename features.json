@@ -1,0 +1,6776 @@
+{
+ "block_entities": [
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -451,
+    105,
+    -321
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -452,
+    105,
+    -321
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -451,
+    106,
+    -321
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -452,
+    106,
+    -321
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -453,
+    105,
+    -321
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -453,
+    106,
+    -321
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -454,
+    105,
+    -321
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -471,
+    102,
+    -312
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -472,
+    102,
+    -313
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -466,
+    103,
+    -312
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -465,
+    103,
+    -313
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -467,
+    103,
+    -312
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -465,
+    103,
+    -314
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -470,
+    102,
+    -312
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -468,
+    103,
+    -313
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -469,
+    102,
+    -313
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -466,
+    103,
+    -315
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -476,
+    104,
+    -309
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -466,
+    105,
+    -318
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -477,
+    104,
+    -308
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -465,
+    105,
+    -319
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -478,
+    104,
+    -308
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -467,
+    105,
+    -318
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -476,
+    104,
+    -310
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -468,
+    105,
+    -319
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -454,
+    101,
+    -314
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -454,
+    101,
+    -315
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -452,
+    105,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -453,
+    105,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -452,
+    105,
+    -314
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -454,
+    105,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -449,
+    105,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -450,
+    105,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -451,
+    105,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -454,
+    105,
+    -318
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -455,
+    105,
+    -317
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -461,
+    103,
+    -313
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -461,
+    103,
+    -314
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -460,
+    103,
+    -315
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -454,
+    105,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -454,
+    105,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -455,
+    105,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -449,
+    105,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -455,
+    105,
+    -314
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -450,
+    105,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -455,
+    105,
+    -315
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -451,
+    105,
+    -320
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -455,
+    105,
+    -316
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -451,
+    106,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -452,
+    106,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -453,
+    106,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -449,
+    106,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -450,
+    106,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -454,
+    106,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -454,
+    104,
+    -315
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -449,
+    106,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -454,
+    106,
+    -316
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -450,
+    106,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -464,
+    104,
+    -317
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -463,
+    104,
+    -318
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -462,
+    104,
+    -315
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -461,
+    104,
+    -316
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -463,
+    104,
+    -315
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -464,
+    104,
+    -316
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -445,
+    105,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -442,
+    105,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:brewing_stand",
+   "pos": [
+    -446,
+    101,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -443,
+    105,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -444,
+    105,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -443,
+    102,
+    -310
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -443,
+    102,
+    -306
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -445,
+    102,
+    -314
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -447,
+    102,
+    -308
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -446,
+    102,
+    -312
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -444,
+    102,
+    -314
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -433,
+    101,
+    -306
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -446,
+    106,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -447,
+    106,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -448,
+    106,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -447,
+    106,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -448,
+    106,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:daylight_detector",
+   "pos": [
+    -445,
+    103,
+    -307
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -441,
+    101,
+    -314
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -443,
+    105,
+    -314
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -442,
+    105,
+    -316
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -446,
+    105,
+    -312
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -447,
+    105,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -443,
+    105,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -446,
+    105,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -447,
+    105,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -448,
+    105,
+    -312
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -442,
+    105,
+    -318
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -445,
+    105,
+    -318
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -448,
+    105,
+    -320
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -445,
+    102,
+    -309
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -447,
+    102,
+    -307
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -444,
+    106,
+    -311
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -446,
+    102,
+    -313
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -445,
+    106,
+    -311
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -446,
+    106,
+    -311
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -446,
+    102,
+    -309
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -444,
+    106,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -445,
+    106,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -443,
+    106,
+    -319
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -434,
+    101,
+    -313
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -445,
+    105,
+    -311
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -443,
+    105,
+    -313
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -446,
+    105,
+    -311
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -442,
+    105,
+    -315
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -442,
+    105,
+    -317
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:daylight_detector",
+   "pos": [
+    -444,
+    103,
+    -312
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -443,
+    105,
+    -311
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -444,
+    105,
+    -311
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -432,
+    101,
+    -307
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -372,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -373,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -305
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -374,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -369,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -370,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -371,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -372,
+    105,
+    -305
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -365,
+    105,
+    -305
+   ],
+   "items": 18
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -368,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -364,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -365,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -366,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -367,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -366,
+    107,
+    -305
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -305
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -306
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -470,
+    108,
+    -292
+   ],
+   "items": 17
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -472,
+    110,
+    -290
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -474,
+    103,
+    -301
+   ],
+   "items": 16
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -471,
+    104,
+    -303
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -472,
+    104,
+    -303
+   ]
+  },
+  {
+   "id": "minecraft:daylight_detector",
+   "pos": [
+    -473,
+    114,
+    -292
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -473,
+    113,
+    -293
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -477,
+    110,
+    -293
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -469,
+    110,
+    -294
+   ],
+   "items": 16
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -474,
+    105,
+    -294
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -476,
+    108,
+    -290
+   ],
+   "items": 24
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -471,
+    110,
+    -293
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -475,
+    105,
+    -294
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -476,
+    108,
+    -291
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -471,
+    110,
+    -294
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -473,
+    110,
+    -292
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -474,
+    110,
+    -292
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -477,
+    104,
+    -304
+   ],
+   "items": 16
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -450,
+    103,
+    -292
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -458,
+    102,
+    -301
+   ],
+   "items": 5
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -450,
+    103,
+    -295
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -439,
+    103,
+    -291
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -441,
+    103,
+    -301
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -441,
+    103,
+    -298
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -375,
+    106,
+    -295
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -375,
+    106,
+    -290
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -375,
+    106,
+    -291
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -372,
+    108,
+    -303
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -369,
+    112,
+    -303
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -375,
+    106,
+    -296
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -372,
+    106,
+    -302
+   ],
+   "items": 13
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -369,
+    112,
+    -304
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -375,
+    107,
+    -291
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -289
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -290
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -375,
+    107,
+    -290
+   ],
+   "items": 1
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -369,
+    109,
+    -303
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -295
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -296
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -297
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -298
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -291
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -292
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -374,
+    105,
+    -299
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -293
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -294
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -303
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -304
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -299
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -300
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -301
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -302
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -366,
+    106,
+    -303
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -367,
+    112,
+    -302
+   ],
+   "items": 4
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -368,
+    112,
+    -302
+   ],
+   "items": 6
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -362,
+    105,
+    -290
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -360,
+    105,
+    -293
+   ],
+   "items": 13
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -291
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -292
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -293
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -294
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -289
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -290
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -299
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -364,
+    107,
+    -303
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -300
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -367,
+    111,
+    -297
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -301
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -302
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -295
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -296
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -297
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -365,
+    109,
+    -297
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -298
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -303
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -304
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -360,
+    104,
+    -297
+   ],
+   "items": 17
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -362,
+    108,
+    -293
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -470,
+    110,
+    -285
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -469,
+    110,
+    -286
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -466,
+    102,
+    -282
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -470,
+    110,
+    -286
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -480,
+    102,
+    -286
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -472,
+    110,
+    -286
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -474,
+    105,
+    -282
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -475,
+    105,
+    -282
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -476,
+    105,
+    -282
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -469,
+    110,
+    -285
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -470,
+    110,
+    -280
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -447,
+    103,
+    -285
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -439,
+    103,
+    -287
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -444,
+    103,
+    -285
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -422,
+    100,
+    -284
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -419,
+    100,
+    -287
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -420,
+    100,
+    -288
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -421,
+    100,
+    -283
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -287
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -288
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -283
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -284
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -285
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -373,
+    126,
+    -274
+   ],
+   "items": 12
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -375,
+    111,
+    -286
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -370,
+    107,
+    -273
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -377,
+    107,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -375,
+    107,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -369,
+    114,
+    -282
+   ]
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -371,
+    113,
+    -282
+   ]
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -372,
+    111,
+    -284
+   ]
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -371,
+    114,
+    -282
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -378,
+    112,
+    -278
+   ],
+   "items": 18
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -378,
+    107,
+    -277
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -378,
+    107,
+    -278
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -369,
+    113,
+    -282
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -358,
+    107,
+    -274
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -362,
+    107,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -360,
+    107,
+    -274
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -368,
+    107,
+    -273
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -364,
+    107,
+    -279
+   ],
+   "items": 3
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -364,
+    107,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -364,
+    109,
+    -284
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -283
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -284
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -285
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -286
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -282
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -287
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -353,
+    108,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -363,
+    111,
+    -288
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -367,
+    113,
+    -282
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -357,
+    108,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -356,
+    108,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -356,
+    108,
+    -274
+   ],
+   "items": 18
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -354,
+    114,
+    -276
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -355,
+    114,
+    -274
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -354,
+    114,
+    -274
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -355,
+    114,
+    -276
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -362,
+    108,
+    -288
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -366,
+    106,
+    -284
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -366,
+    108,
+    -282
+   ],
+   "items": 14
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -367,
+    114,
+    -282
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -352,
+    114,
+    -274
+   ],
+   "items": 11
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -345,
+    108,
+    -275
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -340,
+    114,
+    -276
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -352,
+    108,
+    -275
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -350,
+    109,
+    -275
+   ],
+   "items": 16
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -456,
+    103,
+    -268
+   ],
+   "items": 14
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -455,
+    102,
+    -270
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -458,
+    102,
+    -270
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -376,
+    107,
+    -272
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -370,
+    107,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -373,
+    106,
+    -264
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -373,
+    106,
+    -262
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -378,
+    107,
+    -272
+   ]
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -371,
+    107,
+    -270
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -370,
+    107,
+    -269
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -378,
+    106,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -371,
+    107,
+    -272
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -376,
+    106,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -371,
+    126,
+    -268
+   ],
+   "items": 12
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -371,
+    107,
+    -271
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -364,
+    107,
+    -268
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -355,
+    114,
+    -268
+   ]
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -355,
+    119,
+    -270
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -355,
+    117,
+    -272
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -355,
+    116,
+    -271
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -364,
+    107,
+    -270
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -353,
+    108,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -362,
+    126,
+    -269
+   ],
+   "items": 17
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -357,
+    108,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -359,
+    107,
+    -266
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -356,
+    108,
+    -268
+   ],
+   "items": 13
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -356,
+    108,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -354,
+    114,
+    -268
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -361,
+    107,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -355,
+    114,
+    -266
+   ]
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -359,
+    107,
+    -268
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -354,
+    114,
+    -266
+   ]
+  },
+  {
+   "id": "minecraft:hopper",
+   "pos": [
+    -359,
+    107,
+    -267
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -361,
+    107,
+    -265
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -345,
+    110,
+    -265
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -344,
+    114,
+    -266
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -347,
+    109,
+    -267
+   ],
+   "items": 12
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -348,
+    110,
+    -265
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -342,
+    114,
+    -266
+   ],
+   "items": 18
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -347,
+    114,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -352,
+    108,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -345,
+    114,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -345,
+    114,
+    -266
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -344,
+    114,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -350,
+    114,
+    -268
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -350,
+    115,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -350,
+    114,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -342,
+    117,
+    -272
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -347,
+    115,
+    -268
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -342,
+    116,
+    -272
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -347,
+    115,
+    -267
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -347,
+    114,
+    -268
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -342,
+    119,
+    -272
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -350,
+    115,
+    -268
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -302,
+    114,
+    -258
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -302,
+    113,
+    -259
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -451,
+    99,
+    -241
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -454,
+    99,
+    -241
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -372,
+    112,
+    -255
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -372,
+    112,
+    -254
+   ],
+   "front_text": [
+    "Gendry's Tavern",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -372,
+    112,
+    -253
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -370,
+    112,
+    -255
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -370,
+    112,
+    -254
+   ],
+   "front_text": [
+    "Gendry's Tavern",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -370,
+    112,
+    -253
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -354,
+    105,
+    -251
+   ],
+   "items": 12
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -359,
+    104,
+    -251
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -508,
+    93,
+    -230
+   ],
+   "items": 13
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -449,
+    99,
+    -240
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -456,
+    99,
+    -232
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -454,
+    99,
+    -239
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -449,
+    101,
+    -226
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -454,
+    99,
+    -238
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -449,
+    101,
+    -225
+   ]
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -454,
+    101,
+    -236
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -456,
+    99,
+    -235
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -454,
+    99,
+    -237
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -449,
+    102,
+    -238
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -455,
+    98,
+    -227
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -446,
+    99,
+    -240
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -447,
+    98,
+    -228
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -443,
+    98,
+    -238
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -443,
+    98,
+    -236
+   ],
+   "items": 12
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -451,
+    101,
+    -220
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -455,
+    95,
+    -220
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -456,
+    98,
+    -215
+   ],
+   "items": 5
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -452,
+    100,
+    -222
+   ]
+  },
+  {
+   "id": "minecraft:banner",
+   "pos": [
+    -450,
+    100,
+    -223
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -446,
+    103,
+    -212
+   ],
+   "items": 16
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -386,
+    98,
+    -212
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -385,
+    99,
+    -214
+   ],
+   "items": 5
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -386,
+    98,
+    -214
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -385,
+    99,
+    -213
+   ],
+   "items": 7
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -384,
+    98,
+    -214
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -384,
+    98,
+    -212
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -504,
+    92,
+    -196
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -502,
+    92,
+    -195
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -503,
+    92,
+    -195
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -504,
+    95,
+    -194
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -505,
+    95,
+    -194
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -482,
+    93,
+    -193
+   ],
+   "items": 11
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -465,
+    97,
+    -193
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -465,
+    97,
+    -194
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -468,
+    97,
+    -194
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -469,
+    97,
+    -193
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -469,
+    97,
+    -194
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -466,
+    97,
+    -194
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -467,
+    97,
+    -194
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -471,
+    97,
+    -195
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -472,
+    97,
+    -195
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -470,
+    97,
+    -195
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -475,
+    97,
+    -195
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -473,
+    97,
+    -195
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -474,
+    97,
+    -195
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -478,
+    97,
+    -196
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -480,
+    97,
+    -194
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -479,
+    97,
+    -196
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -480,
+    97,
+    -195
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -476,
+    97,
+    -196
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -477,
+    97,
+    -196
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -480,
+    97,
+    -193
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -480,
+    97,
+    -196
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -470,
+    92,
+    -193
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -470,
+    92,
+    -196
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -473,
+    92,
+    -196
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -479,
+    92,
+    -197
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -476,
+    92,
+    -197
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -506,
+    90,
+    -178
+   ],
+   "items": 14
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -508,
+    92,
+    -179
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -507,
+    90,
+    -182
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -507,
+    90,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -510,
+    94,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -506,
+    92,
+    -189
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -507,
+    92,
+    -189
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -508,
+    92,
+    -188
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -510,
+    94,
+    -181
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -509,
+    92,
+    -191
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -508,
+    92,
+    -189
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -508,
+    92,
+    -190
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -509,
+    89,
+    -181
+   ],
+   "items": 14
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -509,
+    93,
+    -177
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -509,
+    93,
+    -178
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -510,
+    89,
+    -178
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -508,
+    93,
+    -182
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -512,
+    89,
+    -182
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -509,
+    93,
+    -182
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -508,
+    93,
+    -180
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -509,
+    93,
+    -179
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -508,
+    93,
+    -181
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -511,
+    93,
+    -183
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:daylight_detector",
+   "pos": [
+    -507,
+    93,
+    -187
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -512,
+    93,
+    -183
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -510,
+    93,
+    -182
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -504,
+    91,
+    -191
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -508,
+    95,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -504,
+    95,
+    -192
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -505,
+    95,
+    -192
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -507,
+    95,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -507,
+    91,
+    -192
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -481,
+    92,
+    -182
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -486,
+    92,
+    -178
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -487,
+    92,
+    -177
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -481,
+    97,
+    -191
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -481,
+    97,
+    -192
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -486,
+    92,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -481,
+    97,
+    -189
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -481,
+    97,
+    -190
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -481,
+    97,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -480,
+    98,
+    -191
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -471,
+    93,
+    -179
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -466,
+    97,
+    -189
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -466,
+    97,
+    -187
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -472,
+    95,
+    -188
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -471,
+    97,
+    -187
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -472,
+    97,
+    -187
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -465,
+    97,
+    -191
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -475,
+    97,
+    -187
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -476,
+    97,
+    -187
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -473,
+    97,
+    -187
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -469,
+    97,
+    -191
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -474,
+    97,
+    -187
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -476,
+    99,
+    -190
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -474,
+    96,
+    -177
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -473,
+    96,
+    -177
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -476,
+    96,
+    -179
+   ],
+   "items": 18
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -467,
+    98,
+    -188
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -468,
+    98,
+    -188
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -475,
+    96,
+    -189
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -468,
+    98,
+    -192
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -479,
+    96,
+    -189
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -474,
+    98,
+    -192
+   ],
+   "items": 16
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -480,
+    92,
+    -189
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -479,
+    98,
+    -192
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -480,
+    98,
+    -192
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -473,
+    91,
+    -181
+   ],
+   "items": 11
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -466,
+    97,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -468,
+    97,
+    -186
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -465,
+    97,
+    -190
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -469,
+    97,
+    -186
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -466,
+    97,
+    -186
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -467,
+    97,
+    -186
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -470,
+    97,
+    -186
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -465,
+    97,
+    -192
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -469,
+    97,
+    -192
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -478,
+    97,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -479,
+    97,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -477,
+    97,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -480,
+    97,
+    -188
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -474,
+    96,
+    -178
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -475,
+    96,
+    -178
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -472,
+    92,
+    -186
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -468,
+    98,
+    -189
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -477,
+    92,
+    -186
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -479,
+    92,
+    -182
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -467,
+    98,
+    -189
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -473,
+    96,
+    -188
+   ],
+   "items": 14
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -477,
+    96,
+    -190
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -478,
+    96,
+    -190
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -480,
+    92,
+    -190
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -479,
+    98,
+    -191
+   ]
+  },
+  {
+   "id": "minecraft:daylight_detector",
+   "pos": [
+    -462,
+    96,
+    -181
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -461,
+    96,
+    -183
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -463,
+    93,
+    -184
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -459,
+    93,
+    -185
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -461,
+    96,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -459,
+    93,
+    -186
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -464,
+    92,
+    -182
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -463,
+    93,
+    -187
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -461,
+    96,
+    -184
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -456,
+    93,
+    -178
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -455,
+    93,
+    -183
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -458,
+    93,
+    -178
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -460,
+    93,
+    -177
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -459,
+    93,
+    -178
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -461,
+    93,
+    -181
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -458,
+    93,
+    -184
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -457,
+    96,
+    -183
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -464,
+    92,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -461,
+    93,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -457,
+    93,
+    -184
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -455,
+    93,
+    -186
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -458,
+    96,
+    -180
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -433,
+    91,
+    -178
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -429,
+    96,
+    -181
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -426,
+    91,
+    -178
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -429,
+    91,
+    -177
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -429,
+    95,
+    -179
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -430,
+    95,
+    -178
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -428,
+    95,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -428,
+    95,
+    -181
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -430,
+    95,
+    -177
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -506,
+    90,
+    -176
+   ],
+   "items": 12
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -511,
+    93,
+    -171
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -510,
+    93,
+    -172
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -510,
+    93,
+    -173
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -511,
+    93,
+    -169
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -512,
+    93,
+    -169
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -511,
+    93,
+    -170
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -501,
+    91,
+    -163
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -503,
+    91,
+    -161
+   ],
+   "items": 8
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -502,
+    91,
+    -163
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -503,
+    92,
+    -165
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -505,
+    91,
+    -164
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -505,
+    91,
+    -161
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -511,
+    89,
+    -168
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -506,
+    90,
+    -172
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -484,
+    96,
+    -175
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -485,
+    96,
+    -175
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -487,
+    92,
+    -174
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -491,
+    91,
+    -163
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -472,
+    92,
+    -175
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -474,
+    92,
+    -173
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -475,
+    92,
+    -173
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -471,
+    93,
+    -176
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -472,
+    92,
+    -173
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -475,
+    96,
+    -173
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -475,
+    96,
+    -174
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -476,
+    96,
+    -173
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -473,
+    96,
+    -176
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -474,
+    96,
+    -176
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -476,
+    96,
+    -174
+   ]
+  },
+  {
+   "id": "minecraft:daylight_detector",
+   "pos": [
+    -458,
+    94,
+    -176
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -456,
+    93,
+    -176
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -460,
+    93,
+    -176
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -457,
+    90,
+    -173
+   ],
+   "loot": "minecraft:chests/simple_dungeon"
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -425,
+    91,
+    -173
+   ]
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -427,
+    92,
+    -171
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -432,
+    91,
+    -173
+   ],
+   "items": 16
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -429,
+    91,
+    -173
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -431,
+    91,
+    -171
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -426,
+    89,
+    -168
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -431,
+    95,
+    -173
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -430,
+    95,
+    -172
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -430,
+    95,
+    -173
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -431,
+    95,
+    -172
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -508,
+    92,
+    -156
+   ],
+   "items": 15
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -499,
+    91,
+    -155
+   ]
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -493,
+    91,
+    -160
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -496,
+    91,
+    -157
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -491,
+    91,
+    -160
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -496,
+    91,
+    -155
+   ]
+  },
+  {
+   "id": "minecraft:chest",
+   "pos": [
+    -494,
+    91,
+    -146
+   ],
+   "items": 10
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -494,
+    91,
+    -160
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -515,
+    93,
+    -179
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -515,
+    93,
+    -180
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -514,
+    93,
+    -181
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -516,
+    89,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -515,
+    93,
+    -177
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -515,
+    93,
+    -178
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -514,
+    93,
+    -182
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -513,
+    93,
+    -183
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -514,
+    93,
+    -183
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:furnace",
+   "pos": [
+    -513,
+    89,
+    -182
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -514,
+    90,
+    -180
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -516,
+    89,
+    -177
+   ]
+  },
+  {
+   "id": "minecraft:sign",
+   "pos": [
+    -514,
+    89,
+    -168
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -513,
+    93,
+    -169
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -514,
+    93,
+    -169
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -516,
+    93,
+    -170
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -515,
+    94,
+    -171
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -517,
+    93,
+    -170
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -515,
+    93,
+    -170
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:skull",
+   "pos": [
+    -513,
+    95,
+    -170
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -516,
+    93,
+    -174
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -516,
+    93,
+    -175
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -517,
+    93,
+    -171
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:bed",
+   "pos": [
+    -515,
+    94,
+    -172
+   ]
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -516,
+    93,
+    -173
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -517,
+    93,
+    -172
+   ],
+   "items": 0
+  },
+  {
+   "id": "minecraft:dispenser",
+   "pos": [
+    -516,
+    93,
+    -176
+   ],
+   "items": 0
+  }
+ ],
+ "notable": {
+  "dispenser": {
+   "count": 207,
+   "sample": [
+    [
+     -454,
+     105,
+     -321
+    ],
+    [
+     -453,
+     105,
+     -321
+    ],
+    [
+     -452,
+     105,
+     -321
+    ],
+    [
+     -451,
+     105,
+     -321
+    ],
+    [
+     -453,
+     106,
+     -321
+    ],
+    [
+     -452,
+     106,
+     -321
+    ],
+    [
+     -451,
+     106,
+     -321
+    ],
+    [
+     -454,
+     105,
+     -320
+    ],
+    [
+     -450,
+     105,
+     -320
+    ],
+    [
+     -449,
+     105,
+     -320
+    ],
+    [
+     -454,
+     105,
+     -319
+    ],
+    [
+     -454,
+     105,
+     -318
+    ],
+    [
+     -455,
+     105,
+     -317
+    ],
+    [
+     -455,
+     105,
+     -316
+    ],
+    [
+     -455,
+     105,
+     -315
+    ],
+    [
+     -455,
+     105,
+     -314
+    ],
+    [
+     -455,
+     105,
+     -313
+    ],
+    [
+     -454,
+     105,
+     -313
+    ],
+    [
+     -453,
+     105,
+     -313
+    ],
+    [
+     -452,
+     105,
+     -313
+    ]
+   ]
+  },
+  "oak_wall_sign": {
+   "count": 174,
+   "sample": [
+    [
+     -472,
+     102,
+     -313
+    ],
+    [
+     -469,
+     102,
+     -313
+    ],
+    [
+     -471,
+     102,
+     -312
+    ],
+    [
+     -470,
+     102,
+     -312
+    ],
+    [
+     -466,
+     103,
+     -315
+    ],
+    [
+     -465,
+     103,
+     -314
+    ],
+    [
+     -468,
+     103,
+     -313
+    ],
+    [
+     -465,
+     103,
+     -313
+    ],
+    [
+     -467,
+     103,
+     -312
+    ],
+    [
+     -466,
+     103,
+     -312
+    ],
+    [
+     -476,
+     104,
+     -310
+    ],
+    [
+     -476,
+     104,
+     -309
+    ],
+    [
+     -478,
+     104,
+     -308
+    ],
+    [
+     -477,
+     104,
+     -308
+    ],
+    [
+     -468,
+     105,
+     -319
+    ],
+    [
+     -465,
+     105,
+     -319
+    ],
+    [
+     -467,
+     105,
+     -318
+    ],
+    [
+     -466,
+     105,
+     -318
+    ],
+    [
+     -460,
+     103,
+     -315
+    ],
+    [
+     -461,
+     103,
+     -314
+    ]
+   ]
+  },
+  "water_cauldron": [
+   [
+    -453,
+    101,
+    -319
+   ],
+   [
+    -453,
+    101,
+    -318
+   ],
+   [
+    -343,
+    104,
+    -304
+   ],
+   [
+    -343,
+    104,
+    -303
+   ],
+   [
+    -364,
+    106,
+    -285
+   ],
+   [
+    -364,
+    106,
+    -284
+   ]
+  ],
+  "anvil": [
+   [
+    -454,
+    101,
+    -317
+   ],
+   [
+    -454,
+    101,
+    -316
+   ],
+   [
+    -366,
+    106,
+    -302
+   ],
+   [
+    -369,
+    126,
+    -266
+   ],
+   [
+    -370,
+    126,
+    -265
+   ],
+   [
+    -369,
+    126,
+    -265
+   ],
+   [
+    -368,
+    126,
+    -265
+   ],
+   [
+    -368,
+    126,
+    -264
+   ],
+   [
+    -462,
+    96,
+    -178
+   ],
+   [
+    -474,
+    101,
+    -174
+   ]
+  ],
+  "furnace": [
+   [
+    -454,
+    101,
+    -315
+   ],
+   [
+    -454,
+    101,
+    -314
+   ],
+   [
+    -475,
+    105,
+    -294
+   ],
+   [
+    -474,
+    105,
+    -294
+   ],
+   [
+    -375,
+    106,
+    -296
+   ],
+   [
+    -375,
+    106,
+    -295
+   ],
+   [
+    -375,
+    106,
+    -291
+   ],
+   [
+    -375,
+    106,
+    -290
+   ],
+   [
+    -375,
+    107,
+    -291
+   ],
+   [
+    -375,
+    107,
+    -290
+   ],
+   [
+    -454,
+    99,
+    -239
+   ],
+   [
+    -454,
+    99,
+    -238
+   ],
+   [
+    -454,
+    99,
+    -237
+   ],
+   [
+    -480,
+    92,
+    -190
+   ],
+   [
+    -480,
+    92,
+    -189
+   ],
+   [
+    -475,
+    92,
+    -173
+   ],
+   [
+    -474,
+    92,
+    -173
+   ],
+   [
+    -427,
+    92,
+    -171
+   ]
+  ],
+  "cauldron": [
+   [
+    -449,
+    101,
+    -307
+   ],
+   [
+    -374,
+    106,
+    -293
+   ],
+   [
+    -447,
+    98,
+    -238
+   ],
+   [
+    -452,
+    103,
+    -211
+   ],
+   [
+    -447,
+    98,
+    -218
+   ],
+   [
+    -466,
+    92,
+    -190
+   ],
+   [
+    -477,
+    96,
+    -177
+   ],
+   [
+    -431,
+    91,
+    -178
+   ],
+   [
+    -473,
+    92,
+    -176
+   ],
+   [
+    -479,
+    92,
+    -174
+   ]
+  ],
+  "brewing_stand": [
+   [
+    -446,
+    101,
+    -319
+   ]
+  ],
+  "chest": {
+   "count": 70,
+   "sample": [
+    [
+     -441,
+     101,
+     -314
+    ],
+    [
+     -372,
+     105,
+     -305
+    ],
+    [
+     -365,
+     105,
+     -305
+    ],
+    [
+     -474,
+     103,
+     -301
+    ],
+    [
+     -477,
+     104,
+     -304
+    ],
+    [
+     -470,
+     108,
+     -292
+    ],
+    [
+     -476,
+     108,
+     -290
+    ],
+    [
+     -469,
+     110,
+     -294
+    ],
+    [
+     -477,
+     110,
+     -293
+    ],
+    [
+     -473,
+     113,
+     -293
+    ],
+    [
+     -458,
+     102,
+     -301
+    ],
+    [
+     -374,
+     105,
+     -299
+    ],
+    [
+     -372,
+     106,
+     -302
+    ],
+    [
+     -372,
+     108,
+     -303
+    ],
+    [
+     -369,
+     109,
+     -303
+    ],
+    [
+     -360,
+     104,
+     -297
+    ],
+    [
+     -360,
+     105,
+     -293
+    ],
+    [
+     -362,
+     105,
+     -290
+    ],
+    [
+     -367,
+     111,
+     -297
+    ],
+    [
+     -368,
+     112,
+     -302
+    ]
+   ]
+  },
+  "spruce_door": [
+   [
+    -360,
+    104,
+    -305
+   ],
+   [
+    -360,
+    105,
+    -305
+   ],
+   [
+    -369,
+    107,
+    -260
+   ],
+   [
+    -369,
+    108,
+    -260
+   ],
+   [
+    -449,
+    98,
+    -231
+   ],
+   [
+    -449,
+    99,
+    -231
+   ],
+   [
+    -445,
+    97,
+    -233
+   ],
+   [
+    -445,
+    98,
+    -233
+   ],
+   [
+    -454,
+    98,
+    -214
+   ],
+   [
+    -454,
+    99,
+    -214
+   ],
+   [
+    -513,
+    94,
+    -178
+   ],
+   [
+    -513,
+    95,
+    -178
+   ],
+   [
+    -513,
+    94,
+    -173
+   ],
+   [
+    -513,
+    95,
+    -173
+   ]
+  ],
+  "oak_sign": [
+   [
+    -366,
+    107,
+    -305
+   ],
+   [
+    -366,
+    106,
+    -303
+   ]
+  ],
+  "light_blue_bed": [
+   [
+    -471,
+    110,
+    -294
+   ],
+   [
+    -471,
+    110,
+    -293
+   ]
+  ],
+  "green_bed": [
+   [
+    -474,
+    110,
+    -292
+   ],
+   [
+    -473,
+    110,
+    -292
+   ],
+   [
+    -353,
+    108,
+    -275
+   ],
+   [
+    -355,
+    114,
+    -276
+   ],
+   [
+    -354,
+    114,
+    -276
+   ],
+   [
+    -352,
+    108,
+    -275
+   ],
+   [
+    -357,
+    108,
+    -267
+   ],
+   [
+    -356,
+    108,
+    -267
+   ],
+   [
+    -510,
+    94,
+    -181
+   ],
+   [
+    -510,
+    94,
+    -180
+   ],
+   [
+    -468,
+    98,
+    -189
+   ],
+   [
+    -467,
+    98,
+    -189
+   ],
+   [
+    -468,
+    98,
+    -188
+   ],
+   [
+    -467,
+    98,
+    -188
+   ]
+  ],
+  "jungle_door": [
+   [
+    -475,
+    110,
+    -291
+   ],
+   [
+    -471,
+    110,
+    -289
+   ],
+   [
+    -475,
+    111,
+    -291
+   ],
+   [
+    -471,
+    111,
+    -289
+   ],
+   [
+    -473,
+    110,
+    -285
+   ],
+   [
+    -473,
+    111,
+    -285
+   ],
+   [
+    -478,
+    96,
+    -178
+   ],
+   [
+    -478,
+    97,
+    -178
+   ],
+   [
+    -475,
+    98,
+    -191
+   ],
+   [
+    -469,
+    98,
+    -190
+   ],
+   [
+    -475,
+    99,
+    -191
+   ],
+   [
+    -469,
+    99,
+    -190
+   ],
+   [
+    -482,
+    96,
+    -176
+   ],
+   [
+    -482,
+    97,
+    -176
+   ],
+   [
+    -479,
+    96,
+    -176
+   ],
+   [
+    -479,
+    97,
+    -176
+   ]
+  ],
+  "hopper": [
+   [
+    -472,
+    110,
+    -290
+   ],
+   [
+    -476,
+    105,
+    -282
+   ],
+   [
+    -475,
+    105,
+    -282
+   ],
+   [
+    -474,
+    105,
+    -282
+   ],
+   [
+    -472,
+    110,
+    -286
+   ],
+   [
+    -378,
+    107,
+    -278
+   ],
+   [
+    -378,
+    107,
+    -277
+   ],
+   [
+    -371,
+    107,
+    -272
+   ],
+   [
+    -371,
+    107,
+    -271
+   ],
+   [
+    -371,
+    107,
+    -270
+   ],
+   [
+    -359,
+    107,
+    -268
+   ],
+   [
+    -359,
+    107,
+    -267
+   ],
+   [
+    -359,
+    107,
+    -266
+   ]
+  ],
+  "dark_oak_door": [
+   [
+    -369,
+    112,
+    -300
+   ],
+   [
+    -369,
+    113,
+    -300
+   ],
+   [
+    -368,
+    112,
+    -300
+   ],
+   [
+    -368,
+    113,
+    -300
+   ],
+   [
+    -469,
+    105,
+    -282
+   ],
+   [
+    -469,
+    106,
+    -282
+   ],
+   [
+    -355,
+    108,
+    -273
+   ],
+   [
+    -355,
+    109,
+    -273
+   ],
+   [
+    -353,
+    114,
+    -273
+   ],
+   [
+    -353,
+    115,
+    -273
+   ],
+   [
+    -341,
+    108,
+    -275
+   ],
+   [
+    -351,
+    108,
+    -273
+   ],
+   [
+    -341,
+    109,
+    -275
+   ],
+   [
+    -351,
+    109,
+    -273
+   ],
+   [
+    -355,
+    108,
+    -269
+   ],
+   [
+    -355,
+    109,
+    -269
+   ],
+   [
+    -353,
+    114,
+    -269
+   ],
+   [
+    -353,
+    115,
+    -269
+   ],
+   [
+    -351,
+    108,
+    -269
+   ],
+   [
+    -346,
+    108,
+    -269
+   ],
+   [
+    -351,
+    109,
+    -269
+   ],
+   [
+    -346,
+    109,
+    -269
+   ],
+   [
+    -341,
+    114,
+    -271
+   ],
+   [
+    -348,
+    114,
+    -269
+   ],
+   [
+    -343,
+    114,
+    -269
+   ],
+   [
+    -341,
+    115,
+    -271
+   ],
+   [
+    -348,
+    115,
+    -269
+   ],
+   [
+    -343,
+    115,
+    -269
+   ],
+   [
+    -507,
+    91,
+    -195
+   ],
+   [
+    -507,
+    92,
+    -195
+   ],
+   [
+    -467,
+    92,
+    -194
+   ],
+   [
+    -467,
+    93,
+    -194
+   ],
+   [
+    -476,
+    92,
+    -180
+   ],
+   [
+    -476,
+    93,
+    -180
+   ],
+   [
+    -429,
+    91,
+    -182
+   ],
+   [
+    -429,
+    92,
+    -182
+   ],
+   [
+    -505,
+    91,
+    -175
+   ]
+  ],
+  "cyan_bed": [
+   [
+    -470,
+    110,
+    -286
+   ],
+   [
+    -469,
+    110,
+    -286
+   ],
+   [
+    -470,
+    110,
+    -285
+   ],
+   [
+    -469,
+    110,
+    -285
+   ],
+   [
+    -357,
+    108,
+    -275
+   ],
+   [
+    -356,
+    108,
+    -275
+   ],
+   [
+    -474,
+    96,
+    -177
+   ],
+   [
+    -473,
+    96,
+    -177
+   ],
+   [
+    -480,
+    98,
+    -192
+   ],
+   [
+    -479,
+    98,
+    -192
+   ],
+   [
+    -480,
+    98,
+    -191
+   ],
+   [
+    -479,
+    98,
+    -191
+   ],
+   [
+    -474,
+    96,
+    -176
+   ],
+   [
+    -473,
+    96,
+    -176
+   ],
+   [
+    -515,
+    94,
+    -172
+   ],
+   [
+    -515,
+    94,
+    -171
+   ]
+  ],
+  "light_gray_banner": [
+   [
+    -371,
+    113,
+    -282
+   ]
+  ],
+  "black_banner": [
+   [
+    -369,
+    113,
+    -282
+   ]
+  ],
+  "green_banner": [
+   [
+    -367,
+    113,
+    -282
+   ]
+  ],
+  "light_gray_bed": [
+   [
+    -355,
+    114,
+    -274
+   ],
+   [
+    -354,
+    114,
+    -274
+   ],
+   [
+    -355,
+    114,
+    -268
+   ],
+   [
+    -354,
+    114,
+    -268
+   ],
+   [
+    -355,
+    114,
+    -266
+   ],
+   [
+    -354,
+    114,
+    -266
+   ],
+   [
+    -350,
+    114,
+    -268
+   ],
+   [
+    -347,
+    114,
+    -268
+   ],
+   [
+    -350,
+    114,
+    -267
+   ],
+   [
+    -347,
+    114,
+    -267
+   ],
+   [
+    -350,
+    115,
+    -268
+   ],
+   [
+    -347,
+    115,
+    -268
+   ],
+   [
+    -350,
+    115,
+    -267
+   ],
+   [
+    -347,
+    115,
+    -267
+   ],
+   [
+    -476,
+    96,
+    -174
+   ],
+   [
+    -475,
+    96,
+    -174
+   ],
+   [
+    -476,
+    96,
+    -173
+   ],
+   [
+    -475,
+    96,
+    -173
+   ]
+  ],
+  "red_bed": [
+   [
+    -353,
+    108,
+    -267
+   ],
+   [
+    -352,
+    108,
+    -267
+   ]
+  ],
+  "blue_bed": [
+   [
+    -345,
+    114,
+    -267
+   ],
+   [
+    -344,
+    114,
+    -267
+   ],
+   [
+    -345,
+    114,
+    -266
+   ],
+   [
+    -344,
+    114,
+    -266
+   ]
+  ],
+  "yellow_wall_banner": [
+   [
+    -449,
+    101,
+    -226
+   ],
+   [
+    -452,
+    100,
+    -222
+   ]
+  ],
+  "light_gray_wall_banner": [
+   [
+    -449,
+    101,
+    -225
+   ]
+  ],
+  "white_wall_banner": [
+   [
+    -450,
+    100,
+    -223
+   ],
+   [
+    -451,
+    101,
+    -220
+   ]
+  ],
+  "crafting_table": [
+   [
+    -446,
+    103,
+    -211
+   ]
+  ],
+  "white_bed": [
+   [
+    -485,
+    96,
+    -175
+   ],
+   [
+    -484,
+    96,
+    -175
+   ],
+   [
+    -431,
+    95,
+    -173
+   ],
+   [
+    -430,
+    95,
+    -173
+   ],
+   [
+    -431,
+    95,
+    -172
+   ],
+   [
+    -430,
+    95,
+    -172
+   ]
+  ]
+ },
+ "entities": [
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -373.5,
+    -35.9,
+    -404.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -336.5,
+    -38.9,
+    -410.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -380.5,
+    -35.9,
+    -395.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -341.5,
+    -41.9,
+    -371.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -386.5,
+    -35.9,
+    -363.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -358.5,
+    -34.9,
+    -363.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -370.5,
+    -43.9,
+    -341.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -381.5,
+    -42.9,
+    -341.5
+   ]
+  },
+  {
+   "id": "minecraft:item",
+   "pos": [
+    -503.4,
+    93.9,
+    -322.2
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -468.0,
+    111.5,
+    -290.0
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -471.0,
+    112.0,
+    -292.5
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -469.0,
+    107.0,
+    -287.5
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -472.5,
+    107.0,
+    -281.0
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -476.0,
+    107.5,
+    -283.5
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -472.5,
+    112.0,
+    -281.0
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -509.0,
+    95.5,
+    -179.5
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -466.0,
+    94.0,
+    -187.5
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -475.0,
+    94.0,
+    -188.5
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -430.0,
+    96.5,
+    -177.0
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -344.5,
+    -41.9,
+    -117.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -323.5,
+    -42.9,
+    -117.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -343.5,
+    -28.9,
+    -110.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -310.5,
+    -30.9,
+    -107.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -549.5,
+    -28.9,
+    -328.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -575.5,
+    -17.9,
+    -297.5
+   ]
+  },
+  {
+   "id": "minecraft:chest_minecart",
+   "pos": [
+    -557.5,
+    -24.9,
+    -280.5
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -514.0,
+    95.5,
+    -175.0
+   ]
+  },
+  {
+   "id": "minecraft:painting",
+   "pos": [
+    -513.5,
+    95.5,
+    -172.0
+   ]
+  }
+ ]
+}
