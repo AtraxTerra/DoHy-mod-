@@ -25,7 +25,7 @@ jobs:
           ls -la map.zip
           unzip -q map.zip -d world
           find world -maxdepth 3 -not -path "*/region/*" -not -path "*/entities/*" -not -path "*/poi/*" | head -60
-          level=$(find world -name level.dat | head -1)
+          level=$(find /tmp/map/world -name level.dat | head -1)
           echo "WORLD=$(dirname "$level")" >> "$GITHUB_ENV"
       - name: Lecture
         run: |
