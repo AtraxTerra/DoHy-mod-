@@ -63,7 +63,8 @@ import java.util.zip.InflaterInputStream;
  * ({@link SpawnBuilder#FLOOR}). Les donnees de la carte (1.21.11) sont mises a jour par le jeu
  * lui-meme ({@link DataFixTypes}) avant d'etre posees. L'interieur plein de l'ile (la roche
  * qu'aucune face ne montre) n'est pas pose : on ne creuse pas au spawn, et l'ile se pose trois
- * fois plus vite.
+ * fois plus vite. Sauf la ou la place du village est taillee dans le pre ({@link
+ * SpawnBuilder#worked}) : la, tout est pose, pour que les tranchees ne s'ouvrent sur aucun creux.
  *
  * <p>Ce qui ne doit pas venir avec le village : les coffres, tonneaux et fourneaux sont vides ;
  * les generateurs de creatures, blocs de commande, blocs de structure et cadres de portail
@@ -384,7 +385,8 @@ final class SpawnVillage {
          * Sauf s'il porte du sable ou du gravier, qui tomberaient dans le creux.
          */
         private static boolean hidden(Source source, int sx, int sy, int sz, BlockState state) {
-            if (!state.isSolidRender() || state.hasBlockEntity() || sy - 1 < bottom(sx, sz)) {
+            if (!state.isSolidRender() || state.hasBlockEntity() || sy - 1 < bottom(sx, sz)
+                    || SpawnBuilder.worked(sx + SHIFT_X, sz + SHIFT_Z)) {
                 return false;
             }
             if (source.get(sx, sy + 1, sz).getBlock() instanceof FallingBlock) {
