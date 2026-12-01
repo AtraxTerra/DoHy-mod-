@@ -24,13 +24,14 @@ import java.util.List;
 public enum MarksGoal {
 
     MINE("mine", "Miner", "Mine", "blocs", "bloc mine", 1000L, 1L, Items.IRON_PICKAXE,
-            List.of("dohy:mine", "palamod:miner"), "la Mine ou la dimension du Mineur", "Mine, Mineur"),
+            List.of("dohy:landes", "dohy:fallendor", "palamod:miner"),
+            "les Landes, les grottes de Fallendor ou la dimension du Mineur", "Landes, Fallendor, Mineur"),
     WOOD("bois", "Couper du bois", "Coupe", "buches", "buche", 250L, 4L, Items.IRON_AXE,
-            List.of("minecraft:overworld", "palamod:miner"), "l'overworld ou la dimension du Mineur",
-            "Overworld, Mineur"),
+            List.of("minecraft:overworld", "dohy:landes", "palamod:miner"),
+            "l'overworld, les Landes ou la dimension du Mineur", "Overworld, Landes, Mineur"),
     KILL("creatures", "Tuer des creatures", "Tue", "creatures", "creature", 50L, 20L, Items.IRON_SWORD,
-            List.of("dohy:farmland", "palamod:miner"), "la Farmland ou la dimension du Mineur",
-            "Farmland, Mineur"),
+            List.of("dohy:farmland", "dohy:landes", "palamod:miner"),
+            "la Farmland, les Landes ou la dimension du Mineur", "Farmland, Landes, Mineur"),
     FISH("peche", "Pecher", "Peche", "prises", "prise", 25L, 40L, Items.FISHING_ROD,
             List.of("dohy:farmland", "palamod:miner"), "la Farmland ou la dimension du Mineur",
             "Farmland, Mineur");

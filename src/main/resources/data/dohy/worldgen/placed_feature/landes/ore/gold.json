@@ -1,0 +1,31 @@
+{
+  "feature": "minecraft:ore_gold_buried",
+  "placement": [
+    {
+      "type": "dohy:in_dimension",
+      "dimension": "dohy:landes"
+    },
+    {
+      "type": "minecraft:count",
+      "count": 4
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:trapezoid",
+        "min_inclusive": {
+          "absolute": -64
+        },
+        "max_inclusive": {
+          "absolute": 32
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

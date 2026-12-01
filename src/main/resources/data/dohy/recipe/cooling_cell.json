@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:ice",
+    "minecraft:water_bucket",
+    "palamod:paladium_ingot"
+  ],
+  "result": {
+    "id": "dohy:cooling_cell",
+    "count": 4
+  }
+}

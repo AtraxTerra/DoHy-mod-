@@ -89,9 +89,15 @@ public class GodPickaxeItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
-        if (!level.isClientSide() && miner instanceof Player
-                && (state.isSolidRender() || state.is(BlockTags.LEAVES))
-                && state.getDestroySpeed(level, pos) > 0.0f) {
+        if (level.isClientSide() || !(miner instanceof Player)) {
+            return true;
+        }
+        // Dans les Grottes de Fallendor, la pioche gagne l'XP de la ressource (bareme de la V13).
+        double fallendor = fr.atraxterra.dohy.fallendor.Fallendor.godPickaxeXp(level, state);
+        if (fallendor > 0.0d) {
+            addXp(stack, fr.atraxterra.dohy.palamod.unlock.PetHooks.godPickaxeXp(miner, fallendor),
+                    level.registryAccess());
+        } else if ((state.isSolidRender() || state.is(BlockTags.LEAVES)) && state.getDestroySpeed(level, pos) > 0.0f) {
             // Le familier : « Pioche experimentee », plus d'XP par bloc.
             addXp(stack, fr.atraxterra.dohy.palamod.unlock.PetHooks.godPickaxeXp(miner, 1.0d), level.registryAccess());
         }

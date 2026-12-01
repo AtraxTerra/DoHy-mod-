@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#dohy:landes",
+  "features": "dohy:landes/spawner_room",
+  "step": "underground_structures"
+}

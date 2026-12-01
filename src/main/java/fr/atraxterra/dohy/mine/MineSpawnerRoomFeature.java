@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import java.util.Arrays;
 
 /**
- * Les salles a spawner de la Mine.
+ * Les salles a spawner du Chasseur, aux Landes (dans l'ancienne Mine jusqu'au 2026-12-01).
  *
  * <p>Demande du joueur (2026-11-28) : « dans la mine ajoute la generation des spawners a mobs,
  * uniquement des spawners pour les mobs des metiers de chasseur et alchimiste, un taux assez
@@ -29,7 +29,8 @@ import java.util.Arrays;
  * aux materiaux de sa creature.
  *
  * <p><b>Plus aucune creature n'en sort</b> (demande du meme jour, l'apres-midi : « desactive
- * l'apparition des mobs ») : la Mine refuse toute creature de spawner ({@link MineService#onJoin}).
+ * l'apparition des mobs ») : les Landes refusent toute creature de spawner ({@link Landes#onJoin}),
+ * comme l'ancienne Mine.
  * Les salles restent pour leurs spawners, a casser au marteau des cavernes (une ame pour un spawner
  * customise, et l'XP de Chasseur d'un spawner casse). Le tirage, sur 100 :
  * <ul>
@@ -137,12 +138,12 @@ public class MineSpawnerRoomFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /**
-     * A l'ecart des salles d'arrivee : il y en a une par tranche, en z = 0, tous les
-     * {@link MineService#SPACING} blocs en x ({@link MineService#base}).
+     * A l'ecart du centre des zones : il y en a un par tranche, en z = 0, tous les
+     * {@link Landes#SPACING} blocs en x ({@link Landes#base}), pres de la plateforme d'arrivee.
      */
     private static boolean nearArrival(BlockPos origin) {
-        int offset = Math.floorMod(origin.getX() - MineService.base(0), MineService.SPACING);
-        int dx = Math.min(offset, MineService.SPACING - offset);
+        int offset = Math.floorMod(origin.getX() - Landes.base(0), Landes.SPACING);
+        int dx = Math.min(offset, Landes.SPACING - offset);
         return dx <= CLEARANCE && Math.abs(origin.getZ()) <= CLEARANCE;
     }
 

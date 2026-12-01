@@ -1,0 +1,424 @@
+package fr.atraxterra.dohy.mine;
+
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.spawn.DoHySpawn;
+import fr.atraxterra.dohy.spawn.HologramBlockEntity;
+import fr.atraxterra.dohy.spawn.SpawnApi;
+import fr.atraxterra.dohy.spawn.SpawnTerminalBlock;
+import fr.atraxterra.dohy.util.RealClock;
+import fr.atraxterra.dohy.world.SpawnerBirth;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Les Landes (dimension {@code dohy:landes}, demande du 2026-12-01) : « un monde overworld basique
+ * avec Biomes O' Plenty (monde de farm en surface), avec des structures de spawner pour le metier
+ * de chasseur ». Elles reprennent le calendrier de l'ancienne Mine, que les Grottes de Fallendor
+ * remplacent.
+ *
+ * <h2>Le monde</h2>
+ * Le generateur de l'overworld (type de dimension {@code minecraft:overworld}, biomes multi-noise
+ * du preset overworld) : TerraBlender y ajoute les biomes de Biomes O' Plenty comme a l'overworld.
+ * Les salles a spawner du Chasseur ({@link MineSpawnerRoomFeature}) et les minerais y sont poses
+ * par des copies filtrees sur la dimension ({@link InDimensionFilter}) : le datapack de la Terre
+ * retire les minerais du jeu, le zinc de Create et ceux de NTM NEXT de tous les biomes de
+ * l'overworld, et les copies ne se posent qu'ici.
+ *
+ * <h2>Le calendrier (celui de l'ancienne Mine)</h2>
+ * Une zone de 2 000 x 2 000 blocs, neuve a 5 h, 10 h, 15 h, 20 h et 1 h (heure de Paris) : chaque
+ * tranche a la sienne, 20 000 blocs plus loin en x. Les joueurs presents sont prevenus dix, cinq
+ * et une minute avant, puis ramenes au spawn ; les fichiers des zones passees sont effaces au
+ * demarrage suivant. Un redemarrage ne remet rien a neuf : la plateforme d'arrivee de la tranche
+ * est gardee sur la dimension.
+ *
+ * <h2>Les regles</h2>
+ * <ul>
+ *   <li>on y entre par le contremaitre du spawn ou {@code /landes} ; on en sort par la borne
+ *       RETOUR de la plateforme ou {@code /spawn} ;</li>
+ *   <li>mourir aux Landes ne fait rien perdre ({@link KeepOnDeath}) ;</li>
+ *   <li>les creatures du monde apparaissent comme a l'overworld ; celles des spawners des salles,
+ *       non (la regle de l'ancienne Mine, demandee le 2026-11-28) : on y vient casser les spawners
+ *       au marteau des cavernes, pour leur ame et l'XP de Chasseur ;</li>
+ *   <li>pas de point de reapparition aux Landes (lit, ancre) : la zone change ;</li>
+ *   <li>on ne sort pas de la zone en cours.</li>
+ * </ul>
+ * La pierre donne de nouveau sa cobblestone : la regle de l'ancienne Mine (« la pierre ne donne
+ * rien ») venait d'un monde tout en roche, qu'on creusait sans fin ; les Landes sont un monde de
+ * surface.
+ */
+@EventBusSubscriber
+public final class Landes {
+
+    public static final ResourceKey<Level> DIMENSION =
+            ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "landes"));
+
+    /** La demi-largeur de la zone en cours : 2 000 x 2 000 blocs. */
+    static final int HALF = 1000;
+    /** L'heure de la premiere remise a neuf de la journee. */
+    static final int RESET_HOUR = 5;
+    /** Les remises a neuf, en heures apres 5 h : 5 h, 10 h, 15 h, 20 h et 1 h. */
+    static final int[] RESET_OFFSETS = {0, 5, 10, 15, 20};
+    /** L'ecart entre les zones de deux tranches. */
+    static final int SPACING = 20_000;
+    /** Les avertissements avant la remise a neuf, en minutes. */
+    private static final int[] WARNINGS = {10, 5, 1};
+    /** Les essais pour poser la plateforme au sec, autour du centre de la zone. */
+    private static final int[][] PROBES = {{0, 0}, {64, 0}, {0, 64}, {-64, 0}, {0, -64}, {128, 128}, {-128, 128},
+            {128, -128}, {-128, -128}, {256, 0}, {0, 256}, {-256, 0}, {0, -256}, {384, 384}, {-384, -384}};
+
+    /** Les tranches avancees par {@code /fallendor admin landes remise}, pour essayer sans attendre l'heure. */
+    private static int shift;
+
+    private static long lastPeriod = Long.MIN_VALUE;
+    private static long arrivalPeriod = Long.MIN_VALUE;
+    private static BlockPos arrival;
+    private static int warned = Integer.MAX_VALUE;
+    private static int ticks;
+
+    private Landes() {
+    }
+
+    // -- Le calendrier et la zone en cours ------------------------------------------------------
+
+    /** La tranche des Landes : elle change a 5 h, 10 h, 15 h, 20 h et 1 h. */
+    static long period() {
+        return RealClock.slotKey(RESET_HOUR, RESET_OFFSETS) + shift;
+    }
+
+    /** Les minutes avant la prochaine remise a neuf : l'agenda de l'accueil. */
+    public static long minutesUntilReset() {
+        return RealClock.minutesUntilNextSlot(RESET_HOUR, RESET_OFFSETS);
+    }
+
+    /** L'heure de la prochaine remise a neuf, pour les messages et les ecrans (pause, liste des joueurs). */
+    public static int nextResetHour() {
+        return RealClock.nextSlot(RESET_HOUR, RESET_OFFSETS).getHour();
+    }
+
+    /** Le centre, en x, de la zone d'une tranche. */
+    static int base(long period) {
+        return 200_000 + (int) Math.floorMod(period, 500L) * SPACING;
+    }
+
+    public static ServerLevel level(MinecraftServer server) {
+        return server.getLevel(DIMENSION);
+    }
+
+    public static boolean inLandes(Entity entity) {
+        return entity.level().dimension() == DIMENSION;
+    }
+
+    /** Le centre de la zone en cours. */
+    static BlockPos center() {
+        return new BlockPos(base(period()), 0, 0);
+    }
+
+    static boolean contains(BlockPos middle, double x, double z) {
+        return Math.abs(x - middle.getX()) <= HALF && Math.abs(z - middle.getZ()) <= HALF;
+    }
+
+    // -- Entrer, sortir -----------------------------------------------------------------------------
+
+    /** Le contremaitre, ou {@code /landes} : vers la plateforme de la zone en cours. */
+    public static void enter(ServerPlayer player) {
+        ServerLevel level = level(player.level().getServer());
+        if (level == null) {
+            tell(player, "Les Landes n'existent pas dans ce monde.", ChatFormatting.RED);
+            return;
+        }
+        if (inLandes(player)) {
+            tell(player, "Tu es deja aux Landes.", ChatFormatting.GRAY);
+            return;
+        }
+        BlockPos pad = prepare(level);
+        player.closeContainer();
+        player.fallDistance = 0.0f;
+        player.teleport(new TeleportTransition(level, new Vec3(pad.getX() + 0.5d, pad.getY(), pad.getZ() + 0.5d),
+                Vec3.ZERO, 180.0f, 0.0f, TeleportTransition.DO_NOTHING));
+        tell(player, "Les Landes : remise a neuf a " + nextResetHour() + " h.", ChatFormatting.GOLD);
+        tell(player, "Sortie : la borne RETOUR ou /spawn.", ChatFormatting.GRAY);
+    }
+
+    /** La borne RETOUR de la plateforme, ou {@code /spawn} : vers la plateforme du spawn. */
+    public static void leave(ServerPlayer player) {
+        player.closeContainer();
+        SpawnApi.backToPad(player);
+    }
+
+    /**
+     * La plateforme de la tranche : 7 x 7 en planches de sapin, au sec, pres du centre de la zone ;
+     * quatre lanternes, la borne RETOUR au nord, le panneau au-dessus. Posee une fois par tranche,
+     * gardee sur la dimension : un redemarrage ne la deplace pas.
+     */
+    private static BlockPos prepare(ServerLevel level) {
+        long period = period();
+        if (arrival != null && arrivalPeriod == period) {
+            return arrival;
+        }
+        LandesArrival saved = level.getData(DoHyLandes.ARRIVAL.get());
+        if (saved.period() == period) {
+            arrival = BlockPos.of(saved.pos());
+            arrivalPeriod = period;
+            return arrival;
+        }
+        BlockPos middle = center();
+        BlockPos at = null;
+        for (int[] probe : PROBES) {
+            int x = middle.getX() + probe[0];
+            int z = middle.getZ() + probe[1];
+            level.getChunk(x >> 4, z >> 4);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos here = new BlockPos(x, y, z);
+            if (at == null) {
+                at = here;
+            }
+            BlockState top = level.getBlockState(here.below());
+            if (top.getFluidState().isEmpty() && (top.is(BlockTags.DIRT) || top.is(BlockTags.SAND)
+                    || top.is(BlockTags.BASE_STONE_OVERWORLD) || top.is(Blocks.SNOW_BLOCK) || top.is(Blocks.GRAVEL))) {
+                at = here;
+                break;
+            }
+        }
+        build(level, at, period);
+        arrival = at;
+        arrivalPeriod = period;
+        level.setData(DoHyLandes.ARRIVAL.get(), new LandesArrival(period, at.asLong()));
+        DoHy.LOGGER.info("Landes : zone de la tranche {} autour de {} {}, plateforme en {}", period, middle.getX(),
+                middle.getZ(), at.toShortString());
+        return at;
+    }
+
+    private static void build(ServerLevel level, BlockPos at, long period) {
+        BlockState floor = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                level.setBlock(at.offset(dx, -1, dz), floor, Block.UPDATE_ALL);
+                for (int dy = 0; dy <= 5; dy++) {
+                    BlockPos pos = at.offset(dx, dy, dz);
+                    if (!level.getBlockState(pos).isAir()) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+                for (int dy = -2; dy >= -4; dy--) {
+                    BlockPos pos = at.offset(dx, dy, dz);
+                    BlockState below = level.getBlockState(pos);
+                    if (below.isAir() || !below.getFluidState().isEmpty()) {
+                        level.setBlock(pos, Blocks.SPRUCE_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+            }
+        }
+        for (int dx = -3; dx <= 3; dx += 6) {
+            for (int dz = -3; dz <= 3; dz += 6) {
+                level.setBlock(at.offset(dx, 0, dz), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(at.offset(dx, 1, dz), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        level.setBlock(at.offset(0, 0, -3), DoHySpawn.TERMINAL.get().defaultBlockState()
+                .setValue(SpawnTerminalBlock.FACING, Direction.SOUTH)
+                .setValue(SpawnTerminalBlock.KIND, SpawnTerminalBlock.Kind.RETURN), Block.UPDATE_ALL);
+        BlockPos sign = at.above(3);
+        level.setBlock(sign, DoHySpawn.HOLOGRAM.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (level.getBlockEntity(sign) instanceof HologramBlockEntity hologram) {
+            hologram.set("Les Landes \u00B7 remise a neuf a " + nextResetHour() + " h", 0x22E558, 1.0f);
+        }
+    }
+
+    // -- Chaque seconde : remise a neuf, avertissements, bords --------------------------------------
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (++ticks % 20 != 0) {
+            return;
+        }
+        ServerLevel level = level(event.getServer());
+        if (level == null) {
+            return;
+        }
+        long period = period();
+        if (lastPeriod == Long.MIN_VALUE) {
+            lastPeriod = period;
+        }
+        if (period != lastPeriod) {
+            lastPeriod = period;
+            warned = Integer.MAX_VALUE;
+            for (ServerPlayer player : List.copyOf(level.players())) {
+                tell(player, "Les Landes sont remises a neuf : une nouvelle zone vous attend.", ChatFormatting.RED);
+                leave(player);
+            }
+            DoHy.LOGGER.info("Landes : remise a neuf (tranche {})", period);
+            return;
+        }
+        long minutes = minutesUntilReset();
+        for (int warning : WARNINGS) {
+            if (minutes < warning && warning < warned) {
+                warned = warning;
+                for (ServerPlayer player : level.players()) {
+                    tell(player, "Les Landes seront remises a neuf dans " + warning + " minute"
+                            + (warning > 1 ? "s" : "") + " : ressors avant, ou tu seras ramene au spawn.",
+                            ChatFormatting.GOLD);
+                }
+            }
+        }
+        BlockPos middle = center();
+        for (ServerPlayer player : level.players()) {
+            if (player.isCreative() || player.isSpectator() || contains(middle, player.getX(), player.getZ())) {
+                continue;
+            }
+            int x = (int) Math.floor(Math.clamp(player.getX(), middle.getX() - HALF + 1.0d,
+                    middle.getX() + HALF - 1.0d));
+            int z = (int) Math.floor(Math.clamp(player.getZ(), middle.getZ() - HALF + 1.0d,
+                    middle.getZ() + HALF - 1.0d));
+            int y = Math.max((int) Math.floor(player.getY()),
+                    level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
+            player.teleportTo(x + 0.5d, y, z + 0.5d);
+            tell(player, "C'est le bord des Landes.", ChatFormatting.RED);
+        }
+    }
+
+    /** Reconnecte dans une zone qui a change depuis : retour au spawn. */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && inLandes(player)
+                && !contains(center(), player.getX(), player.getZ())) {
+            tell(player, "Les Landes ont ete remises a neuf pendant ton absence.", ChatFormatting.GOLD);
+            leave(player);
+        }
+    }
+
+    // -- Les regles --------------------------------------------------------------------------------
+
+    /**
+     * Les creatures des spawners des salles n'apparaissent pas (la regle de l'ancienne Mine) : on y
+     * vient pour l'ame d'un spawner et l'XP de Chasseur. Celles du monde, si.
+     */
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().dimension() == DIMENSION
+                && (SpawnerBirth.of(event.getEntity()) || SpawnerBirth.of(event.getEntity().getRootVehicle()))) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Pas de point de reapparition aux Landes : la zone change toutes les cinq heures. */
+    @SubscribeEvent
+    public static void onSetSpawn(PlayerSetSpawnEvent event) {
+        if (!event.isForced() && event.getSpawnLevel() == DIMENSION) {
+            event.setCanceled(true);
+            if (event.getEntity() instanceof ServerPlayer player) {
+                tell(player, "Pas de point de reapparition aux Landes : la zone change toutes les cinq heures.",
+                        ChatFormatting.GRAY);
+            }
+        }
+    }
+
+    // -- Le menage au demarrage -----------------------------------------------------------------------
+
+    /**
+     * Avant l'ouverture des mondes : efface les fichiers des zones des tranches passees (regions,
+     * entites, points d'interet). Seule la bande en cours est gardee, et seulement dans le dossier
+     * des Landes.
+     */
+    @SubscribeEvent
+    public static void onAboutToStart(ServerAboutToStartEvent event) {
+        lastPeriod = Long.MIN_VALUE;
+        arrivalPeriod = Long.MIN_VALUE;
+        arrival = null;
+        shift = 0;
+        Path folder = event.getServer().getWorldPath(LevelResource.ROOT).resolve("dimensions")
+                .resolve(DoHy.MOD_ID).resolve("landes");
+        if (!Files.isDirectory(folder)) {
+            return;
+        }
+        int start = base(period());
+        int minRegionX = Math.floorDiv(start - HALF, 512) - 1;
+        int maxRegionX = Math.floorDiv(start + HALF, 512) + 1;
+        int minRegionZ = Math.floorDiv(-HALF, 512) - 1;
+        int maxRegionZ = Math.floorDiv(HALF, 512) + 1;
+        int removed = 0;
+        Pattern name = Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mca");
+        for (String sub : new String[] {"region", "entities", "poi"}) {
+            Path dir = folder.resolve(sub);
+            if (!Files.isDirectory(dir)) {
+                continue;
+            }
+            try (Stream<Path> files = Files.list(dir)) {
+                for (Path file : files.toList()) {
+                    Matcher match = name.matcher(file.getFileName().toString());
+                    if (!match.matches()) {
+                        continue;
+                    }
+                    int x = Integer.parseInt(match.group(1));
+                    int z = Integer.parseInt(match.group(2));
+                    if (x < minRegionX || x > maxRegionX || z < minRegionZ || z > maxRegionZ) {
+                        Files.deleteIfExists(file);
+                        removed++;
+                    }
+                }
+            } catch (IOException error) {
+                DoHy.LOGGER.warn("Landes : menage incomplet dans {}", dir, error);
+            }
+        }
+        if (removed > 0) {
+            DoHy.LOGGER.info("Landes : {} fichiers des zones passees effaces", removed);
+        }
+    }
+
+    // -- L'administration : /fallendor admin landes ---------------------------------------------------
+
+    public static LiteralArgumentBuilder<CommandSourceStack> admin() {
+        return Commands.literal("landes")
+                .then(Commands.literal("remise").executes(context -> {
+                    shift++;
+                    context.getSource().sendSuccess(() -> Component.literal(
+                            "Landes remises a neuf a la main (tranche " + period() + ")."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("info").executes(context -> {
+                    String where = arrival == null ? "pas encore posee" : arrival.toShortString();
+                    context.getSource().sendSuccess(() -> Component.literal("Landes : tranche " + period()
+                            + ", centre " + center().getX() + " 0, plateforme " + where + ", remise a neuf dans "
+                            + minutesUntilReset() + " min, a " + nextResetHour() + " h."), false);
+                    return 1;
+                }));
+    }
+
+    private static void tell(ServerPlayer player, String text, ChatFormatting color) {
+        player.sendSystemMessage(Component.literal(text).withStyle(color));
+    }
+}

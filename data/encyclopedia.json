@@ -225,7 +225,7 @@
         {
           "title": "Les heures",
           "text": [
-            "Contrats : 5 h. Mine : 5 h, 10 h, 15 h, 20 h, 1 h. Classement de faction : lundi minuit. Events : calendrier de Paladium."
+            "Contrats : 5 h. Landes : 5 h, 10 h, 15 h, 20 h, 1 h. Classement de faction : lundi minuit. Events : calendrier de Paladium."
           ]
         }
       ],
@@ -839,7 +839,7 @@
         {
           "title": "Les trois grades",
           "text": [
-            "- Heros, 10 M : 5 homes, 5 /rtp par mois, 36 cases d'Ender Chest, +5 % d'XP de metier et du pass, +10 % d'XP classique, /craft, /minage et /farmland.",
+            "- Heros, 10 M : 5 homes, 5 /rtp par mois, 36 cases d'Ender Chest, +5 % d'XP de metier et du pass, +10 % d'XP classique, /craft, /minage, /landes et /farmland.",
             "- Legende, 100 M : 10 homes, 10 /rtp, 45 cases, +10 % et +20 %, -10 % de taxe au marche international, teleportation sans attente, emojis, /feed, /furnace, /rangement et /tptoggle.",
             "- Divinite, 1 G : 15 homes, 10 /rtp, 54 cases, +15 % et +30 %, -20 % de taxe, /condense, /hat et /deathlocate.",
             "Chaque grade inclut ceux d'en dessous, le pseudo et le chat en couleur, l'XP gardee a la mort et dix annonces de plus a l'hotel des ventes.",
@@ -866,7 +866,7 @@
           "title": "Sans grade",
           "text": [
             "Deux homes, un /rtp par mois. Teleportation apres trois secondes immobile ; jamais en combat, ni depuis un donjon, une arene, Arrakis ou la dimension du Mineur.",
-            "Homes : Overworld, Nether ou End, hors spawn et Mine."
+            "Homes : Overworld, Nether ou End, hors spawn et Landes."
           ]
         }
       ],
@@ -881,7 +881,8 @@
         "/tpahere joueur : le faire venir",
         "/tpaccept ou /tpdeny : repondre",
         "/craft : un etabli partout (Heros)",
-        "/minage : direct a la Mine (Heros)",
+        "/minage : direct a ta grotte de Fallendor (Heros)",
+        "/landes : direct aux Landes (Heros)",
         "/farmland : direct a la farmland (Heros)",
         "/feed : rassasie, toutes les 5 min (Legende)",
         "/furnace : cuit ce que tu tiens (Legende)",
@@ -3809,9 +3810,9 @@
         {
           "title": "Les objectifs",
           "text": [
-            "Miner 1 000 blocs a la pioche : la Mine ou la dimension du Mineur.",
-            "Couper 250 buches : l'overworld ou la dimension du Mineur.",
-            "Tuer 50 creatures : la Farmland ou la dimension du Mineur.",
+            "Miner 1 000 blocs a la pioche : les Landes, les grottes de Fallendor ou la dimension du Mineur.",
+            "Couper 250 buches : l'overworld, les Landes ou la dimension du Mineur.",
+            "Tuer 50 creatures : la Farmland, les Landes ou la dimension du Mineur.",
             "Pecher 25 prises (cannes du jeu ou de PalaMod) : la Farmland ou la dimension du Mineur.",
             "Aux points : 1 000 points, chaque action compte dans ses mondes (bloc mine 1, buche 4, creature 20, prise 40)."
           ]
@@ -3833,8 +3834,9 @@
           "dohy:faction_events"
         ],
         "dimensions": [
-          "dohy:mine",
-          "dohy:farmland"
+          "dohy:landes",
+          "dohy:farmland",
+          "dohy:fallendor"
         ]
       }
     },
@@ -4347,7 +4349,7 @@
             "Clic droit : son service, comme dans le menu. Son enseigne flotte au-dessus.",
             "- Plateforme d'arrivee : intendant des kits, passeur (RETOUR), pilote de la navette d'Arrakis.",
             "- Nef : marchand (SHOP), boutiquiere (BOUTIQUE), commissaire-priseur (MARCHE), banquier (BANQUE), agent des contrats (CONTRATS), conservatrice (MUSEE).",
-            "- Devant l'atrium : hotesse de la recompense du jour, gardien des donjons ; a la sortie, passeur et contremaitre de la Mine.",
+            "- Devant l'atrium : hotesse de la recompense du jour, gardien des donjons ; a la sortie, passeur et contremaitre (grottes de Fallendor, Landes).",
             "- Hall des boxes : chaque box s'ouvre avec sa cle."
           ]
         },
@@ -4442,35 +4444,96 @@
       "id": "mine",
       "category": "lieux",
       "order": 1,
-      "icon": "minecraft:deepslate_iron_ore",
-      "title": "La Mine",
+      "icon": "dohy:geode",
+      "title": "Fallendor",
       "card": [
-        "Neuve chaque matin",
-        "Sous terre"
+        "Ta grotte, cinq strates",
+        "Les ressources repoussent"
       ],
       "summary": [
-        "Un monde de minage souterrain, remis a neuf toutes les cinq heures. Entree : le contremaitre du spawn (MINE)."
+        "Une grotte a toi, cinq strates de plus en plus profondes : seules les ressources se cassent, et elles repoussent. Entree : le contremaitre du spawn (MINE), ou /minage (Heros)."
+      ],
+      "sections": [
+        {
+          "title": "Les strates",
+          "text": [
+            "- 1 Plaine et 2 Pierre : sans equipement.",
+            "- 3 Toxique : masque a gaz et filtres a gaz (5 min chacun).",
+            "- 4 Aquatique, sous l'eau : scaphandre complet et bouteilles d'oxygene (10 min chacune).",
+            "- 5 Volcanique : combinaison thermique et cellules de refroidissement (5 min chacune).",
+            "! Le mur de fin d'une strate ne cede qu'a la pioche des dieux niv. 5, 15, 30 puis 50 ; la strate suivante reste ouverte."
+          ]
+        },
+        {
+          "title": "Les regles",
+          "text": [
+            "- Seules les ressources se cassent ; une ressource cassee repousse ailleurs dans la strate, parfois en geode ou en buisson d'XP. Plus on descend, plus elles sont rares.",
+            "- XP de Mineur fixe (bareme de la V13) : charbon 9, fer 16, buisson d'XP 17, redstone 18, or 26, geode 28, amethyste 36, titane et emeraude 43, diamant 50, paladium 64, findium 90, invoker 105, trixium 120, paladium vert 135.",
+            "- La pioche des dieux gagne autant d'XP que la ressource.",
+            "- Des creatures arrivent pres de toi : 10 XP de Mineur chacune. Mourir ici ne fait rien perdre.",
+            "- Parfois une zone secrete s'ouvre dans la paroi : un coffre, 20 minutes avant qu'elle se referme."
+          ]
+        },
+        {
+          "title": "Les geodes",
+          "text": [
+            "Le concasseur de geodes les broie en endium tellurique (une geode en main, clic droit ; accroupi, toute la pile). L'endium tellurique donne un fragment d'endium a l'etabli."
+          ]
+        }
+      ],
+      "commands": [
+        "/minage : direct a ta grotte (Heros)",
+        "/spawn : en sortir"
+      ],
+      "see": [
+        "spawn",
+        "landes",
+        "gisements"
+      ],
+      "discover": {
+        "dimensions": [
+          "dohy:fallendor"
+        ]
+      }
+    },
+    {
+      "id": "landes",
+      "category": "lieux",
+      "order": 2,
+      "icon": "minecraft:oak_sapling",
+      "title": "Les Landes",
+      "card": [
+        "Monde de farm en surface",
+        "Neuves toutes les 5 h"
+      ],
+      "summary": [
+        "Un monde comme l'overworld, aux biomes de Biomes O' Plenty, remis a neuf toutes les cinq heures. Entree : le contremaitre du spawn (MINE), ou /landes (Heros)."
       ],
       "sections": [
         {
           "title": "Les regles",
           "text": [
             "- Remise a neuf a 5 h, 10 h, 15 h, 20 h et 1 h ; les joueurs presents reviennent au spawn (annonce 10, 5 et 1 minute avant).",
-            "- Un redemarrage du serveur ne la remet pas a neuf.",
-            "- Minerais du jeu, du PalaMod et des mods presents (zinc de Create, minerais et calcaire de NTM NEXT).",
-            "- Pas de lumiere du jour.",
-            "- Pierre et ardoise ne donnent pas de cobblestone.",
-            "- Aucune creature n'y apparait : les salles a spawner gardent leurs spawners, a casser au marteau des cavernes (une ame, et de l'XP de Chasseur)."
+            "- Un redemarrage du serveur ne les remet pas a neuf.",
+            "- Minerais du jeu, du PalaMod et des mods presents (zinc de Create, minerais de NTM NEXT).",
+            "- Sous terre, les salles a spawner du Chasseur : leurs spawners ne font rien naitre, a casser au marteau des cavernes (une ame, et de l'XP de Chasseur).",
+            "- Mourir aux Landes ne fait rien perdre ; pas de point de reapparition.",
+            "- Une zone de 2 000 x 2 000 blocs : on n'en sort pas."
           ]
         }
       ],
+      "commands": [
+        "/landes : direct aux Landes (Heros)",
+        "/spawn : en sortir"
+      ],
       "see": [
+        "mine",
         "spawn",
-        "gisements"
+        "farmland"
       ],
       "discover": {
         "dimensions": [
-          "dohy:mine"
+          "dohy:landes"
         ]
       }
     },

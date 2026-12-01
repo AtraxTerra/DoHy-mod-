@@ -4,7 +4,7 @@ import fr.atraxterra.dohy.client.ui.ContainerStyle;
 import fr.atraxterra.dohy.client.ui.Paint;
 import fr.atraxterra.dohy.client.ui.Ui;
 import fr.atraxterra.dohy.client.ui.UiGraphics;
-import fr.atraxterra.dohy.mine.MineService;
+import fr.atraxterra.dohy.mine.Landes;
 import fr.atraxterra.dohy.util.RealClock;
 
 import java.time.ZonedDateTime;
@@ -95,8 +95,8 @@ public final class MenuStyle {
         return now.getHour() + " H " + String.format(Locale.ROOT, "%02d", now.getMinute());
     }
 
-    /** L'heure de la prochaine remise a neuf de la Mine : « 20 H ». */
-    public static String mineReset() {
-        return MineService.nextResetHour() + " H";
+    /** L'heure de la prochaine remise a neuf des Landes : « 20 H ». */
+    public static String landesReset() {
+        return Landes.nextResetHour() + " H";
     }
 }

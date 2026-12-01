@@ -1,7 +1,7 @@
 package fr.atraxterra.dohy.grade;
 
 import fr.atraxterra.dohy.earth.EarthData;
-import fr.atraxterra.dohy.mine.MineService;
+import fr.atraxterra.dohy.mine.Landes;
 import fr.atraxterra.dohy.palamod.trixium.CombatTag;
 import fr.atraxterra.dohy.spawn.DoHySpawn;
 import net.minecraft.ChatFormatting;
@@ -30,12 +30,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Les teleportations des grades : {@code /home}, {@code /rtp}, {@code /minage}, {@code /farmland} et les demandes
+ * Les teleportations des grades : {@code /home}, {@code /rtp}, {@code /minage}, {@code /landes},
+ * {@code /farmland} et les demandes
  * {@code /tpa}.
  *
  * <p>Comme sur Paladium, on attend trois secondes sans bouger ni prendre de coup avant de partir ;
  * a partir de Legende, on part tout de suite. Jamais en combat, et seulement entre les lieux ou
- * l'on circule librement : l'Overworld, le Nether, l'End, la Terre, le spawn et la Mine. Ni d'un
+ * l'on circule librement : l'Overworld, le Nether, l'End, la Terre, le spawn et les Landes. Ni d'un
  * donjon, d'une arene, de la dimension du Mineur ou d'Arrakis : on en sort par leurs propres
  * portes, qui ont leurs regles.
  */
@@ -64,11 +65,11 @@ public final class GradeTeleports {
     /** Vrai pour les dimensions ou l'on circule librement. */
     static boolean travelLevel(ServerLevel level) {
         ResourceKey<Level> dimension = level.dimension();
-        return homeLevel(level) || dimension == DoHySpawn.DIMENSION || dimension == MineService.DIMENSION
+        return homeLevel(level) || dimension == DoHySpawn.DIMENSION || dimension == Landes.DIMENSION
                 || dimension == fr.atraxterra.dohy.farmland.Farmland.DIMENSION;
     }
 
-    /** Vrai la ou un home peut se poser : pas au spawn, ni a la Mine, remise a neuf toutes les cinq heures. */
+    /** Vrai la ou un home peut se poser : pas au spawn, ni aux Landes, remises a neuf toutes les cinq heures. */
     static boolean homeLevel(ServerLevel level) {
         ResourceKey<Level> dimension = level.dimension();
         if (dimension == Level.OVERWORLD || dimension == Level.NETHER || dimension == Level.END) {
@@ -80,7 +81,9 @@ public final class GradeTeleports {
 
     /** Le joueur peut-il partir d'ici ? Sinon, il est prevenu. */
     static boolean canLeave(ServerPlayer player) {
-        if (!(player.level() instanceof ServerLevel level) || !travelLevel(level)) {
+        // des grottes de Fallendor, on peut partir ; on ne s'y fait pas teleporter (elles sont a chacun)
+        if (!(player.level() instanceof ServerLevel level)
+                || !travelLevel(level) && level.dimension() != fr.atraxterra.dohy.fallendor.Fallendor.DIMENSION) {
             tell(player, "On ne se teleporte pas d'ici : sors par la porte du lieu.", ChatFormatting.RED);
             return false;
         }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les minerais de NTM NEXT dans la Mine (`dohy:mine`).
+"""Les minerais de NTM NEXT aux Landes (`dohy:landes`), autrefois dans la Mine (`dohy:mine`).
 
 Usage :
     python3 -I tools/mine_ntm_ores.py chemin/vers/hbm.jar
@@ -14,11 +14,15 @@ Ce script lit les placed features dans le jar de NTM NEXT, retire `overworld_ore
 placement (les autres interrupteurs restent : le coltan garde `coltan_spawn`, coupe par defaut dans
 NTM), et ecrit des copies sous `data/dohy/worldgen/placed_feature/mine/hbm/`. Elles pointent sur
 les configured features de NTM, ne se chargent que si NTM NEXT est la (`neoforge:conditions`), et
-le tag `dohy:mine_mod_ores` (ecrit par `tools/dohy_assets.py`) les reference en entrees
-facultatives.
+le tag `dohy:landes_ores` (ecrit par `tools/fallendor_assets.py`, d'apres
+`tools/data/landes_ntm_ores.txt`) les reference en entrees facultatives.
+
+Depuis le 2026-12-01 (les Landes remplacent la Mine), les copies sont sous `landes/hbm/` et
+commencent par le placement `dohy:in_dimension` : ajoutees a tous les biomes de l'overworld, elles
+ne se posent qu'aux Landes, jamais sur la Terre.
 
 Absents volontairement : l'australium (NTM ne le pose que dans un anneau de 350 a 700 blocs du
-centre du monde, et les zones de la Mine sont a 200 000 blocs et plus), les gisements de bedrock et
+centre du monde, et les zones des Landes sont a 200 000 blocs et plus), les gisements de bedrock et
 de petrole (pour des machines, inutiles dans une mine remise a neuf toutes les cinq heures) et les
 poches de gaz inflammable (un danger, pas un minerai).
 
@@ -31,9 +35,10 @@ import sys
 import zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-OUT = os.path.join(ROOT, "src", "main", "resources", "data", "dohy", "worldgen", "placed_feature", "mine", "hbm")
+OUT = os.path.join(ROOT, "src", "main", "resources", "data", "dohy", "worldgen", "placed_feature", "landes", "hbm")
 TAG = os.path.join(ROOT, "src", "main", "resources", "data", "dohy", "tags", "worldgen", "placed_feature",
-                   "mine_mod_ores.json")
+                   "landes_ores.json")
+LANDES = {"type": "dohy:in_dimension", "dimension": "dohy:landes"}
 
 # Dans l'ordre de pose : les strates d'abord (le gneiss avant les minerais qui le remplacent),
 # comme NTM les pose a l'etape des modifications locales, avant celle des minerais.
@@ -56,7 +61,7 @@ CONDITIONS = [{"type": "neoforge:mod_loaded", "modid": "hbm"}]
 
 def copy(placed):
     """La copie d'une placed feature : le meme placement, sans l'interrupteur des minerais d'overworld."""
-    placement = []
+    placement = [LANDES]
     for modifier in placed["placement"]:
         if modifier.get("type") == "hbm:world_config":
             switches = [name for name in modifier.get("switches", []) if name != SWITCH]
@@ -84,9 +89,10 @@ def main():
     for name in stale:
         os.remove(os.path.join(OUT, name + ".json"))
     tag = {entry["id"] for entry in json.load(open(TAG, encoding="utf-8"))["values"]}
-    missing = [name for name in NAMES if "dohy:mine/hbm/" + name not in tag]
+    missing = [name for name in NAMES if "dohy:landes/hbm/" + name not in tag]
     if missing:
-        sys.exit("absents du tag mine_mod_ores (relancer tools/dohy_assets.py) : " + ", ".join(missing))
+        sys.exit("absents du tag landes_ores (ajouter a tools/data/landes_ntm_ores.txt, relancer "
+                 "tools/fallendor_assets.py) : " + ", ".join(missing))
     print("%d copies ecrites, toutes dans le tag" % len(NAMES))
 
 

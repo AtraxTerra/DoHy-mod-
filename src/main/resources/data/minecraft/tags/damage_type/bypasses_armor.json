@@ -1,5 +1,7 @@
 {
   "values": [
-    "dohy:dehydration"
+    "dohy:dehydration",
+    "dohy:fallendor_gas",
+    "dohy:fallendor_heat"
   ]
 }

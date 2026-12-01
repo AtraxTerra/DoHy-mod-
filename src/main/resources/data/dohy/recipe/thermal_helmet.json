@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "B B"
+  ],
+  "key": {
+    "L": "palamod:lava_obsidian",
+    "B": "palamod:green_paladium_block"
+  },
+  "result": {
+    "id": "dohy:thermal_helmet",
+    "count": 1
+  }
+}

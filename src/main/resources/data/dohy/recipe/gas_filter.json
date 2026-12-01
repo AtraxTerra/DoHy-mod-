@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:charcoal",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "dohy:gas_filter",
+    "count": 1
+  }
+}

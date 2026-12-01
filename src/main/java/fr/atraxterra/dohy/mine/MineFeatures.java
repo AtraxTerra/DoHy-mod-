@@ -7,7 +7,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Les features de la Mine. */
+/** Les features des Landes : les salles a spawner du Chasseur. */
 public final class MineFeatures {
 
     private static final DeferredRegister<Feature<?>> FEATURES =
@@ -15,8 +15,8 @@ public final class MineFeatures {
 
     /**
      * Les salles a spawner ({@link MineSpawnerRoomFeature}), posees par
-     * {@code worldgen/placed_feature/mine/spawner_room} parmi les structures souterraines du biome
-     * {@code dohy:mine}.
+     * {@code worldgen/placed_feature/landes/spawner_room} parmi les structures souterraines des biomes
+     * de l'overworld, aux Landes seulement ({@link InDimensionFilter}).
      */
     public static final DeferredHolder<Feature<?>, MineSpawnerRoomFeature> SPAWNER_ROOM =
             FEATURES.register("mine_spawner_room", () -> new MineSpawnerRoomFeature());

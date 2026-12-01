@@ -157,9 +157,9 @@ public final class KitTabList implements GuiLayer {
             ping(p, rowX + rowW - 13.5f, rowY + 10.5f, info.getLatency());
         }
 
-        // Pied : la Mine, les joueurs qui ne tiennent pas, la saison.
+        // Pied : les Landes, les joueurs qui ne tiennent pas, la saison.
         float footY = rowsTop + shown * ROW_PITCH + 1.5f;
-        String foot = "MINE : " + MenuStyle.mineReset();
+        String foot = "LANDES : " + MenuStyle.landesReset();
         if (players.size() > shown) {
             foot += "   \u00B7   +" + (players.size() - shown) + " JOUEURS";
         }

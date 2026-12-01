@@ -27,6 +27,8 @@
     "palamod:travel_boots",
     "palamod:vitalys_boots",
     "palamod:vitalys_legendary_boots",
-    "palamod:vitalys_reinforced_boots"
+    "palamod:vitalys_reinforced_boots",
+    "dohy:diving_boots",
+    "dohy:thermal_boots"
   ]
 }

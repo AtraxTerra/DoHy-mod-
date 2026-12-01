@@ -15,7 +15,8 @@ import java.util.function.Supplier;
  */
 public enum GradeCommand {
     CRAFT("craft", PlayerGrade.HEROS, false, "Un etabli, partout", () -> Items.CRAFTING_TABLE),
-    MINAGE("minage", PlayerGrade.HEROS, false, "Direct a la Mine", () -> Items.IRON_PICKAXE),
+    MINAGE("minage", PlayerGrade.HEROS, false, "Direct a ta grotte", () -> Items.IRON_PICKAXE),
+    LANDES("landes", PlayerGrade.HEROS, false, "Direct aux Landes", () -> Items.OAK_SAPLING),
     FARMLAND("farmland", PlayerGrade.HEROS, false, "Direct a la farmland", () -> Items.BONE),
     FEED("feed", PlayerGrade.LEGENDE, false, "Rassasie d'un coup", () -> Items.COOKED_BEEF),
     FURNACE("furnace", PlayerGrade.LEGENDE, false, "Cuit ce que tu tiens", () -> Items.FURNACE),
