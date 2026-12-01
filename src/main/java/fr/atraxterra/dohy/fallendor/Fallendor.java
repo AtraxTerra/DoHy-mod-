@@ -127,6 +127,35 @@ public final class Fallendor {
         return data.slot == FallendorData.NO_SLOT ? null : new CaveShape(data.slot);
     }
 
+    /** La grotte du joueur est creusee, a la version en cours. */
+    public static boolean ready(ServerPlayer player) {
+        FallendorData data = data(player);
+        return data.slot != FallendorData.NO_SLOT && data.built == VERSION;
+    }
+
+    /** L'arrivee d'une strate de la grotte du joueur ; {@code null} sans grotte. */
+    public static BlockPos arrival(ServerPlayer player, int stratum) {
+        CaveShape shape = shape(player);
+        return shape == null ? null : shape.arrival(stratum);
+    }
+
+    /** Le milieu du bas du mur de fin d'une strate ; {@code null} sans grotte ou pour la derniere. */
+    public static BlockPos wall(ServerPlayer player, int stratum) {
+        CaveShape shape = shape(player);
+        if (shape == null || stratum < 0 || stratum >= Stratum.COUNT - 1) {
+            return null;
+        }
+        int z = shape.wallZ(stratum);
+        return new BlockPos(shape.cx, shape.tunnelFloor(stratum, z), z);
+    }
+
+    /** Le centre d'une caverne, a hauteur de son sol ; {@code null} sans grotte. */
+    public static BlockPos center(ServerPlayer player, int stratum) {
+        CaveShape shape = shape(player);
+        return shape == null ? null
+                : new BlockPos(shape.cx, shape.floor(stratum, shape.cx, shape.cz(stratum)), shape.cz(stratum));
+    }
+
     // -- Entrer, sortir ---------------------------------------------------------------------------
 
     /** La derniere strate visitee : {@code /minage}. */
