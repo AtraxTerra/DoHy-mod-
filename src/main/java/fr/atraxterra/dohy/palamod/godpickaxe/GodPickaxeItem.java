@@ -201,16 +201,6 @@ public class GodPickaxeItem extends Item {
                                     .withStyle(ChatFormatting.GRAY))
                     .withStyle(ChatFormatting.YELLOW));
         }
-        // Ce que donne le palier, comme la V13 l'ecrit.
-        GodPickaxeLevels.Tier tier = GodPickaxeLevels.tier(level);
-        if (tier.efficiency() > 0) {
-            tooltip.accept(Component.translatable("item.palamod.god_pickaxe.tooltip.efficiency", tier.efficiency())
-                    .withStyle(ChatFormatting.GRAY));
-        }
-        if (tier.fortune() > 0) {
-            tooltip.accept(Component.translatable("item.palamod.god_pickaxe.tooltip.fortune", tier.fortune())
-                    .withStyle(ChatFormatting.GRAY));
-        }
         if (data.autoSmelt()) {
             tooltip.accept(Component.translatable("item.palamod.god_pickaxe.tooltip.auto_smelt")
                     .withStyle(ChatFormatting.GREEN));

@@ -216,8 +216,14 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
   dans les inventaires, le **modèle 3D** dans la main, au sol et dans un cadre (réglages d'affichage
   de Blockbench) ; la vingtième s'anime (`idle`, le cristal flottant et les étincelles) :
   `BedrockItemRenderer` prend désormais une animation et un clip, joués à l'heure de l'horloge.
-- Son **nom** prend la couleur de l'apparence (`colors` de la V13) ; sa description ajoute
-  l'Efficacité et la Fortune du palier, et au niveau 100 le geste du Toucher de soie.
+- Son **nom** prend la couleur de l'apparence (`colors` de la V13) ; au niveau 100, sa description
+  rappelle le geste du Toucher de soie (l'Efficacité et la Fortune sont déjà dans ses
+  enchantements).
+
+**Vérifié en CI** (capture) : les pioches des niveaux 1, 26, 46, 56, 71 et 100 en 3D sur des
+mannequins et au sol, la 100 animée en main (deux images), la 56 en main, la 100 vue de face ; la
+barre d'action montre neuf icônes de la V13. Les noms aux couleurs de la V13 (#89563E au niveau 1,
+#75749B au 41, #4AEDD9 au 66, #446BFF au 100), la `custom_model_data` 0, 8, 13 et 19.
 - La définition d'objet `palamod:god_pickaxe` est écrite par `tools/fallendor_assets.py` ;
   `tools/palamod_assets.py` n'en écrit plus que les noms (ses anciennes textures du PalaMod sont
   retirées).

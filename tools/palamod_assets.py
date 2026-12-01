@@ -2593,8 +2593,6 @@ def main():
     label("item", "god_pickaxe.tooltip.level", "Niveau %s", "Level %s")
     label("item", "god_pickaxe.tooltip.max", "Niveau max", "Max level")
     label("item", "god_pickaxe.tooltip.next", "Prochain niveau dans : %s exp", "Next level in: %s xp")
-    label("item", "god_pickaxe.tooltip.efficiency", "Efficacite %s", "Efficiency %s")
-    label("item", "god_pickaxe.tooltip.fortune", "Fortune %s", "Fortune %s")
     label("item", "god_pickaxe.tooltip.silk", "Accroupi + clic droit : Toucher de soie",
           "Sneak + right-click: Silk Touch")
     label("item", "god_pickaxe.tooltip.auto_smelt", "⚫ Auto smelt (I)", "⚫ Auto smelt (I)")

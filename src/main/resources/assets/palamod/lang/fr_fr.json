@@ -363,8 +363,6 @@
   "item.palamod.god_pickaxe.level": " (Niveau %s)",
   "item.palamod.god_pickaxe.silk": " [Silk]",
   "item.palamod.god_pickaxe.tooltip.auto_smelt": "⚫ Auto smelt (I)",
-  "item.palamod.god_pickaxe.tooltip.efficiency": "Efficacite %s",
-  "item.palamod.god_pickaxe.tooltip.fortune": "Fortune %s",
   "item.palamod.god_pickaxe.tooltip.level": "Niveau %s",
   "item.palamod.god_pickaxe.tooltip.max": "Niveau max",
   "item.palamod.god_pickaxe.tooltip.next": "Prochain niveau dans : %s exp",
