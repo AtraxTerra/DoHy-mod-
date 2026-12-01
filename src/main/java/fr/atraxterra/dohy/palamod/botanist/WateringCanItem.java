@@ -58,13 +58,20 @@ public class WateringCanItem extends Item {
             }
             return InteractionResult.FAIL;
         }
-        if (!level.isClientSide()) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
             setCharges(stack, CAPACITY);
+            ToolAction.play(stack, ToolAction.FILL, server);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_FILL,
                     SoundSource.PLAYERS, 1.0f, 1.1f);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, hit.getBlockPos());
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Verser ou se remplir change l'objet (charges, usure, geste) : pas de quoi le faire redescendre. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
     @Override

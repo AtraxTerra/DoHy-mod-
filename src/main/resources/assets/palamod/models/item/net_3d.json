@@ -1,0 +1,100 @@
+{
+  "textures": {
+    "particle": "palamod:item/net"
+  },
+  "gui_light": "front",
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        -55.039999999999964,
+        -31.449999999999818,
+        -13.449999999999818
+      ],
+      "translation": [
+        4.75,
+        -0.25,
+        1.5
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -55.039999999999964,
+        -31.449999999999818,
+        -13.449999999999818
+      ],
+      "translation": [
+        4.75,
+        -0.25,
+        1.5
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -90,
+        45,
+        90
+      ],
+      "translation": [
+        3.25,
+        -2.5,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        6.25,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        -0.25,
+        1.5
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        -0.25,
+        1.5
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  }
+}

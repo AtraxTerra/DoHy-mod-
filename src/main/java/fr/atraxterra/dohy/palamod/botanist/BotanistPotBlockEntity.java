@@ -575,8 +575,11 @@ public class BotanistPotBlockEntity extends BlockEntity {
                 return true;
             }
             WateringCanItem.setCharges(stack, WateringCanItem.charges(stack) - 1);
+            // L'arrosoir verse (son modele 3D, et le son de JobsReborn), avant l'usure qui peut le casser.
+            ToolAction.play(stack, ToolAction.ACTION, server);
             stack.hurtAndBreak(1, player, hand);
-            fulfil(server, player, SoundEvents.BUCKET_EMPTY, 1.2f, ParticleTypes.SPLASH);
+            fulfil(server, player, PalaBotanist.WATERING_CAN_POUR.get(), 0.9f + server.getRandom().nextFloat() * 0.2f,
+                    ParticleTypes.SPLASH);
             return true;
         }
         if (stack.getItem() instanceof GuitarItem) {
@@ -584,6 +587,7 @@ public class BotanistPotBlockEntity extends BlockEntity {
                 refuse(player);
                 return true;
             }
+            ToolAction.play(stack, ToolAction.ACTION, server);
             stack.hurtAndBreak(1, player, hand);
             GuitarItem.strum(server, worldPosition, server.getRandom());
             fulfil(server, player, SoundEvents.NOTE_BLOCK_GUITAR.value(), 1.0f, ParticleTypes.NOTE);

@@ -34,6 +34,8 @@ public final class BotanistModels {
     private static Optional<BedrockModel> seedReserve;
     private static Optional<BedrockModel> labControl;
     private static final Map<Mutation, Optional<BedrockModel>> PLANTS = new EnumMap<>(Mutation.class);
+    /** Les outils en 3D (finitions) : l'arrosoir, la guitare, le filet. */
+    private static final Map<String, Optional<BedrockModel>> TOOLS = new java.util.HashMap<>();
     private static final Map<Mutation, Identifier> TEXTURES = new EnumMap<>(Mutation.class);
 
     private BotanistModels() {
@@ -96,6 +98,12 @@ public final class BotanistModels {
                 id("botanist/mutation/" + key.id() + "/animation.json")))).orElse(null);
     }
 
+    /** Le modele d'un outil ({@code watering_can}, {@code guitar}, {@code net}), lu au premier affichage. */
+    static synchronized BedrockModel tool(String tool) {
+        return TOOLS.computeIfAbsent(tool, key -> Optional.ofNullable(BedrockModel.load(
+                id("botanist/tool/" + key + "/model.json"), id("botanist/tool/" + key + "/animation.json")))).orElse(null);
+    }
+
     public static synchronized Identifier texture(Mutation mutation) {
         return TEXTURES.computeIfAbsent(mutation, key -> id("textures/botanist/mutation/" + key.id() + ".png"));
     }
@@ -109,5 +117,6 @@ public final class BotanistModels {
         seedReserve = null;
         labControl = null;
         PLANTS.clear();
+        TOOLS.clear();
     }
 }

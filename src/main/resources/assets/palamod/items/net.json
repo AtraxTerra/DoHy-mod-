@@ -1,6 +1,23 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "palamod:item/net"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "palamod:item/net"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "palamod:item/net_3d",
+      "model": {
+        "type": "palamod:botanist_tool",
+        "tool": "net"
+      }
+    }
   }
 }

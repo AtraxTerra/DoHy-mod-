@@ -37,22 +37,33 @@ public class GuitarItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level instanceof ServerLevel server) {
+            ToolAction.play(stack, ToolAction.ACTION, server);
             strum(server, player.blockPosition(), server.getRandom());
         }
         player.getCooldowns().addCooldown(stack, 10);
         return InteractionResult.SUCCESS;
     }
 
-    /** Un accord pris au hasard sur le manche, et ses notes en l'air. */
+    /**
+     * Une note de la guitare de JobsReborn ({@code botanist.guitar.note}, l'une de ses treize prises,
+     * au volume de 0,8), un accord pris au hasard sur le manche en dessous, et ses notes en l'air.
+     */
     static void strum(ServerLevel level, BlockPos pos, RandomSource random) {
+        level.playSound(null, pos, PalaBotanist.GUITAR_NOTE.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
         int root = random.nextInt(12);
         for (int interval : CHORD) {
             float pitch = (float) Math.pow(2.0d, (root + interval - 12) / 12.0d);
-            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_GUITAR.value(), SoundSource.PLAYERS, 0.9f,
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_GUITAR.value(), SoundSource.PLAYERS, 0.35f,
                     Math.max(0.5f, Math.min(2.0f, pitch * 1.5f)));
         }
         level.sendParticles(ParticleTypes.NOTE, pos.getX() + 0.5d, pos.getY() + 1.4d, pos.getZ() + 0.5d, 3, 0.4d,
                 0.2d, 0.4d, 0.5d);
+    }
+
+    /** Jouer use la guitare et pose son geste : pas de quoi la faire redescendre. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
     @Override

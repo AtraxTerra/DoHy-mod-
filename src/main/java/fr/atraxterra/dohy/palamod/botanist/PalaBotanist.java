@@ -100,6 +100,14 @@ public final class PalaBotanist {
                     .persistent(Codec.STRING)
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /**
+     * Le dernier geste d'un outil (finitions) : l'animation de son modele 3D et son debut. Envoye avec
+     * l'objet, jamais sauvegarde.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ToolAction>> TOOL_ACTION =
+            COMPONENTS.registerComponentType("botanist_tool_action", builder -> builder
+                    .networkSynchronized(ToolAction.STREAM_CODEC));
+
     /** Le codex des mutations du joueur ({@link BotanistCodex}), garde a la mort. */
     public static final Supplier<AttachmentType<List<String>>> CODEX = ATTACHMENTS.register(
             "botanist_codex", () -> AttachmentType.<List<String>>builder(() -> List.of())
@@ -193,6 +201,13 @@ public final class PalaBotanist {
     public static final DeferredHolder<SoundEvent, SoundEvent> CONTROL_ALERT = sound("botanist.control_center.alert");
     public static final DeferredHolder<SoundEvent, SoundEvent> CONTROL_CONSTRUCTION =
             sound("botanist.control_center.construction");
+
+    // -- Les sons des outils (finitions, ceux de JobsReborn) ----------------------------------
+
+    /** L'arrosoir qui verse ({@code botanist.watering_can.pour}, trois prises). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATERING_CAN_POUR = sound("botanist.watering_can.pour");
+    /** Une note de la guitare ({@code botanist.guitar.note}, treize notes). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUITAR_NOTE = sound("botanist.guitar.note");
 
     // -- Les plants -------------------------------------------------------------
 

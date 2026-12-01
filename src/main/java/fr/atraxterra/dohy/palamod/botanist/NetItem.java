@@ -58,6 +58,12 @@ public class NetItem extends Item {
         }
     }
 
+    /** Attraper ou relacher change l'objet (nibblers, usure, geste) : pas de quoi le faire redescendre. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
