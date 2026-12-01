@@ -274,14 +274,16 @@ final class CaveBuilder {
      * enseigne au-dessus. Son poste le fait venir, comme les guichetiers du spawn.
      */
     private void npc(int stratum, BlockPos at, float scale) {
-        int[][] spots = stratum == Stratum.AQUATIQUE.ordinal()
-                ? new int[][] {{CaveShape.TUNNEL, 2}, {-CaveShape.TUNNEL, 2}, {CaveShape.TUNNEL, -2},
-                        {-CaveShape.TUNNEL, -2}}
+        boolean tunnel = stratum == Stratum.AQUATIQUE.ordinal();
+        // dans la strate aquatique, le tunnel descend sous l'eau au sud de l'arrivee : on reste au nord
+        int[][] spots = tunnel
+                ? new int[][] {{CaveShape.TUNNEL, -2}, {-CaveShape.TUNNEL, -2}, {CaveShape.TUNNEL, -3},
+                        {-CaveShape.TUNNEL, -3}, {CaveShape.TUNNEL, -4}, {-CaveShape.TUNNEL, -4}}
                 : new int[][] {{3, 3}, {-3, 3}, {4, 5}, {-4, 5}, {2, 6}, {-2, 6}};
         for (int[] spot : spots) {
             int x = shape.cx + spot[0];
             int z = at.getZ() + spot[1];
-            int y = stratum == Stratum.AQUATIQUE.ordinal() ? at.getY() : shape.floor(stratum, x, z);
+            int y = tunnel ? shape.tunnelFloor(stratum - 1, z) : shape.floor(stratum, x, z);
             BlockPos feet = new BlockPos(x, y, z);
             if (!level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir()
                     || !level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) {

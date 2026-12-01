@@ -1028,7 +1028,10 @@ de sa tête.
   sacoche de l'agent, la conservatrice à chignon et lunettes, l'uniforme rouge de chef de gare du
   passeur, l'hôtesse en jaune et son foulard, la robe violette à capuche du gardien, le casque et le
   gilet du contremaître, la capuche et le masque du receleur, la robe orange et l'étole de la
-  prêtresse, la combinaison et le casque du pilote, l'uniforme blanc et rouge de l'intendant.
+  prêtresse, la combinaison et le casque du pilote, l'uniforme blanc et rouge de l'intendant. Et
+  cinq de plus pour les PNJ des strates de Fallendor (ci-dessous, « Les PNJ des strates ») : la
+  prospectrice en toile verte et casque de spéléo, le tailleur de pierre en tablier de cuir, la
+  chimiste sous son masque à gaz, le scaphandrier et la fondeuse dans les combinaisons de la V13.
 - **Ils ne bougent pas** : invulnérables, ni poussés ni tenus en laisse ; ils suivent des yeux qui
   approche à moins de huit blocs et, seuls, regardent devant leur guichet. Déplacés (un piston, une
   commande), ils reviennent à leur poste.
@@ -1464,6 +1467,34 @@ Paladium (articles Mineur et Grottes de Fallendor).
 - Les grottes passent en **version 4** : chacune est recreusée à la prochaine descente de son
   mineur, pour y poser les panneaux.
 
+### Les PNJ des strates et leurs commandes (V13)
+
+`StratumOrders` (les « Commandes du Mineur » de la V13, `jobs:miner_quests` : la strate du PNJ qui
+la propose, l'objet à livrer, sa quantité et l'XP de Mineur donnée ; l'identifiant est tiré de
+l'objet et de la quantité). La V13 lit ces commandes dans la configuration du serveur de Paladium
+(absente du jar) et passe par PalaNPC ; ici, les PNJ, leurs mots et les commandes sont de DoHy.
+
+- **Un PNJ par strate**, à l'arrivée, un peu en avant (dans la strate aquatique, au sec, au nord de
+  l'arrivée dans le tunnel), tourné vers elle, l'enseigne « COMMANDES » au-dessus : la
+  **Prospectrice** (plaine), le **Tailleur de pierre**, la **Chimiste** (toxique), le **Scaphandrier**
+  (aquatique) et la **Fondeuse** (volcanique). Ce sont des PNJ du spawn (`SpawnNpc`, rôles
+  `CAVE_*`), venus par un poste invisible (`NpcPostBlock`) : jamais sauvegardés, un seul par poste.
+- **Un clic droit** : il salue dans le chat (le message de la V13), puis ouvre ses **commandes du
+  jour** : trois, tirées des siennes, les mêmes pour tous, qui changent à 5 h. Chacune se livre
+  **une fois par jour**, depuis le sac (LIVRER quand on a tout, sinon la barre de ce qu'on a) ; elle
+  rapporte **l'XP de Mineur** qu'ont valu, au barème de la V13, les minerais qu'elle demande.
+
+  | Strate | Ses commandes (trois par jour) |
+  |---|---|
+  | Plaine | 64 charbon (576 XP), 32 fer brut (512), 48 redstone (198), 16 or brut (416), 8 minerais d'améthyste (288) |
+  | Pierre | 48 fer brut (768), 32 or brut (832), 16 minerais d'améthyste (576), 8 émeraudes (344), 4 géodes (112), 64 redstone (252) |
+  | Toxique | 16 minerais de titane (688), 24 minerais d'améthyste (864), 8 diamants (400), 12 émeraudes (516), 6 géodes (168), 32 or brut (832) |
+  | Aquatique | 12 minerais de paladium (768), 12 diamants (600), 24 minerais de titane (1 032), 6 minerais de findium (540), 8 géodes (224) |
+  | Volcanique | 12 minerais de findium (1 080), 8 minerais de trixium (960), 6 minerais de paladium vert (810), 8 minerais d'invoker (840), 16 minerais de paladium (1 024), 16 diamants (800) |
+
+- Les grottes passent en **version 5** : chacune est recreusée à la prochaine descente de son
+  mineur, pour y poser les PNJ.
+
 ### Le boost de grotte : le Filon riche (V13)
 
 `CaveBoost` (`MinerBoostManager` dans la V13). Sous la coupe de l'écran des strates, la carte
@@ -1503,7 +1534,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
   zone secrète, créatures ; les ressources cassées, les murs, les crochets d'XP), `FallendorEvents`
   (règles, commande), `CaveShape` (la forme), `CaveBuilder` (le creusement, 320 colonnes par tick),
   `Stratum`, `Creature` (une créature de Paladium ; son modèle est posé par
-  `palamod/dungeon/RpgSkins.dressNatural`), `CaveBoost` (le Filon riche), `Resource`, `FallendorData`,
+  `palamod/dungeon/RpgSkins.dressNatural`), `CaveBoost` (le Filon riche), `StratumOrders` (les PNJ des
+  strates et leurs commandes ; leurs postes sont posés par `CaveBuilder.npc`), `Resource`, `FallendorData`,
   `ForemanMenu` (le contremaître), `GeodeCrusherBlock`,
   `StrataPanelBlock` (le panneau), `StrataScreens` et `StrataView` (l'écran des strates, côté
   serveur ; `client/fallendor/StrataScreen` pour l'écran), `SecretChestBlock` (le coffre secret),
