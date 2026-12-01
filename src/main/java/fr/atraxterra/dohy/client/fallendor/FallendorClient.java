@@ -2,7 +2,9 @@ package fr.atraxterra.dohy.client.fallendor;
 
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.client.rpg.BedrockItemRenderer;
+import fr.atraxterra.dohy.client.ui.screen.MachineKitScreen;
 import fr.atraxterra.dohy.fallendor.DoHyFallendor;
+import fr.atraxterra.dohy.palamod.machine.MachineMenu;
 import fr.atraxterra.dohy.underground.DoHyUnderground;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -17,6 +19,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -25,9 +28,9 @@ import java.util.Set;
 
 /**
  * Le cote client des Grottes de Fallendor, avec les modeles de la V13 (JobsReborn 1.111.1) : le
- * concasseur et sa roue, les objets en 3D dans la main ({@link BedrockItemRenderer}), et les armures
- * portees en 3D, le scaphandre, la combinaison thermique et le masque a gaz. Une armure dont le
- * modele ne se lit pas garde sa couche plate.
+ * concasseur et sa roue, le broyeur et son etau, les objets en 3D dans la main
+ * ({@link BedrockItemRenderer}), et les armures portees en 3D, le scaphandre, la combinaison thermique
+ * et le masque a gaz. Une armure dont le modele ne se lit pas garde sa couche plate.
  */
 @EventBusSubscriber(Dist.CLIENT)
 public final class FallendorClient {
@@ -45,6 +48,14 @@ public final class FallendorClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(DoHyFallendor.CRUSHER_TYPE.get(), GeodeCrusherRenderer::new);
+        event.registerBlockEntityRenderer(DoHyFallendor.CRACKER_TYPE.get(), GeodeCrackerRenderer::new);
+    }
+
+    /** L'ecran du broyeur de geodes : l'etau de la V13 ({@link FallendorScreens#CRACKER}). */
+    @SubscribeEvent
+    public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.<MachineMenu, MachineKitScreen>register(DoHyFallendor.CRACKER_MENU.get(),
+                (menu, inventory, title) -> new MachineKitScreen(menu, inventory, title, FallendorScreens.CRACKER));
     }
 
     /** Les objets en 3D de la V13 : le type de modele special de leurs objets. */

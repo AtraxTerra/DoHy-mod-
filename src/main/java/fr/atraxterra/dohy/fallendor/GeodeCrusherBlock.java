@@ -226,7 +226,8 @@ public class GeodeCrusherBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof GeodeItem geode)) {
+        // Seules les geodes fermees : une pre-ouverte s'ouvre d'un clic droit, elle ne se broie plus.
+        if (!(stack.getItem() instanceof GeodeItem geode) || geode.opened()) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (level instanceof ServerLevel server) {

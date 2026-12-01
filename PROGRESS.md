@@ -208,6 +208,32 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : les raretés des géodes et le broyeur de la V13
+
+**Demande** : « Tout », puis « Sauf 11 12 13 » : les points 1 à 10 de la liste de ce qui manque à
+Fallendor face à la V13, une PR par point, empilées après la #252.
+
+**Fait — 1, les raretés** (`feat/fallendor-geodes`) : quatre géodes (commune, rare, épique,
+légendaire, `GeodeRarity` aux couleurs de `MinerGeodeRarity`), tirées à la pose selon la strate ; la
+géode cassée garde sa grotte (composant `dohy:geode_stratum`) ; le concasseur en tire 1, 1, 2 ou 3
+endiums telluriques.
+
+**Fait — 2, le broyeur** (`feat/fallendor-broyeur`) :
+- **Broyeur de géodes** (`GeodeCrackerBlock`, `GeodeCrackerBlockEntity`, deux blocs de haut) : la
+  logique de `TileEntityMinerGeodeCracker` — une case d'une géode fermée, le bouton « Resserrer »
+  (`MachineMenu.Buttons`), 40 ticks, la géode ressort pré-ouverte (`GeodeItem.preopen`, composants
+  gardés) ; la case est verrouillée pendant le broyage (`MachineMenu.SlotLocks`, nouveau) et le
+  travail s'arrête si la géode n'y est plus. Sons de la V13 (le sien, puis l'enclume).
+- **Écran** (`FallendorScreens.CRACKER`) : l'étau de la V13 (`vise.png`), ses quatre lignes d'état,
+  les mâchoires qui se referment et tremblent, les fissures de la géode (les étapes de casse du jeu,
+  dessinées après les objets : `Design.front`, nouveau, dans `MachineKitScreen`).
+- **Modèle** (`GeodeCrackerRenderer`) : celui du jar, animation `on` depuis l'appui, `off` sinon.
+- **Géodes pré-ouvertes** (quatre objets) : clic droit, le butin saute devant le joueur
+  (`GeodeLoot` : cinq paliers par grotte, tirages et poids par rareté, un endium tellurique parfois) ;
+  la description donne le butin possible. Le concasseur ne prend plus que les géodes fermées.
+- Recette de la V13 (fer, piston, pierre) ; `check_assets.py` cherche l'entité d'une disposition
+  d'interface dans toute la source du mod.
+
 ### 2026-12-01 (suite) — Fallendor prend l'apparence de la V13
 
 **Demande** : « voici le lien des mods jar pour continuer » (le dossier `.paladium\mods` de son

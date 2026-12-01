@@ -1,9 +1,11 @@
 package fr.atraxterra.dohy.client.ui.screen;
 
+import fr.atraxterra.dohy.client.ui.ContainerStyle;
 import fr.atraxterra.dohy.client.ui.Ui;
 import fr.atraxterra.dohy.client.ui.UiContainerScreen;
 import fr.atraxterra.dohy.client.ui.UiGraphics;
 import fr.atraxterra.dohy.palamod.machine.MachineMenu;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -39,12 +41,18 @@ public final class MachineKitScreen extends UiContainerScreen<MachineMenu> {
      *
      * @param big   les cases de sortie, a grand cadre
      * @param hints la bulle d'une case vide : ce qu'on y pose
+     * @param front ce qui se dessine par-dessus les objets des cases (les fissures de la geode du
+     *              broyeur), ou nul
      */
     public record Design(Set<Integer> big, Painter painter, Map<Integer, List<String>> hints,
-                         List<Button> buttons) {
+                         List<Button> buttons, Painter front) {
 
         public Design(Set<Integer> big, Painter painter, Map<Integer, List<String>> hints) {
-            this(big, painter, hints, List.of());
+            this(big, painter, hints, List.of(), null);
+        }
+
+        public Design(Set<Integer> big, Painter painter, Map<Integer, List<String>> hints, List<Button> buttons) {
+            this(big, painter, hints, buttons, null);
         }
     }
 
@@ -81,6 +89,19 @@ public final class MachineKitScreen extends UiContainerScreen<MachineMenu> {
         playerFrames(g, machineSlots());
         inventoryLabel(g, machineSlots());
         design.painter().paint(g, menu, mouseX, mouseY);
+    }
+
+    /**
+     * Les objets des cases, puis le {@link Design#front} : dessine apres eux, il passe dessus (le jeu
+     * empile chaque element au-dessus de ceux qu'il recouvre deja).
+     */
+    @Override
+    protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        super.extractSlots(graphics, mouseX, mouseY);
+        if (design.front() != null) {
+            UiGraphics g = ContainerStyle.begin(graphics, font, mouseX, mouseY);
+            design.front().paint(g, menu, mouseX - getLeftPos(), mouseY - getTopPos());
+        }
     }
 
     @Override

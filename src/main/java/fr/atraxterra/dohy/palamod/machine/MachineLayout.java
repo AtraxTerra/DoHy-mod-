@@ -42,6 +42,10 @@ public record MachineLayout(List<SlotPos> slots) {
             new SlotPos(178, 102, true),
             new SlotPos(228, 79, false)));
 
+    /** Le broyeur de geodes (Fallendor) : la geode au centre, entre les deux machoires de l'etau. */
+    public static final MachineLayout GEODE_CRACKER = new MachineLayout(List.of(
+            new SlotPos(123, 72, true)));
+
     /** La voidstone : une case au centre, et rien d'autre. */
     public static final MachineLayout VOIDSTONE = new MachineLayout(List.of(
             new SlotPos(123, 76, true)));

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "dohy:block/geode_cracker"
+    },
+    "facing=north,half=upper": {
+      "model": "dohy:block/geode_cracker"
+    },
+    "facing=south,half=lower": {
+      "model": "dohy:block/geode_cracker"
+    },
+    "facing=south,half=upper": {
+      "model": "dohy:block/geode_cracker"
+    },
+    "facing=west,half=lower": {
+      "model": "dohy:block/geode_cracker"
+    },
+    "facing=west,half=upper": {
+      "model": "dohy:block/geode_cracker"
+    },
+    "facing=east,half=lower": {
+      "model": "dohy:block/geode_cracker"
+    },
+    "facing=east,half=upper": {
+      "model": "dohy:block/geode_cracker"
+    }
+  }
+}

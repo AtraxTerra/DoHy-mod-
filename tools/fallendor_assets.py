@@ -17,7 +17,7 @@ Ce que ce script ecrit (et lui seul) :
   (`dohy:in_dimension`) : les minerais du jeu, le zinc de Create et ceux de NTM NEXT (le datapack
   de la Terre les retire de tous les biomes de l'overworld), et les salles a spawner du Chasseur ;
 - `dohy:mine` : l'ancienne Mine, gardee vide pour qu'un joueur deconnecte la-bas en revienne ;
-- les recettes de l'equipement de la V13, le concasseur, l'endium tellurique ;
+- les recettes de l'equipement de la V13, le concasseur, le broyeur, l'endium tellurique ;
 - les modeles des objets et des blocs de la V13.
 
 Les textures, les modeles 3D et les sons de la V13 sont ceux du jar JobsReborn 1.111.1 (Paladium
@@ -33,12 +33,16 @@ reprend :
   sa texture, lus par le mod (`GeodeCrusherRenderer`) ; son icone d'objet est rendue ici, en
   logiciel, depuis sa geometrie (`tools/palapet_assets.py`) ; la texture de bloc du jar sert aux
   particules ;
+- le broyeur de geodes, de meme (`GeodeCrackerRenderer`), son icone rendue sans la geode, le faisceau
+  ni la fumee de son animation ; l'etau de son ecran (`vise.png`, reduit, et une copie en miroir pour
+  la machoire de gauche) ; les icones des geodes pre-ouvertes ;
 - la cellule de refroidissement, le filtre, le masque a gaz et la bouteille d'oxygene en 3D, dans la
   main, au sol et dans un cadre (modeles, reglages d'affichage de Blockbench, textures) ; l'icone
   plate reste dans les inventaires ;
 - les armures portees en 3D : le scaphandre, la combinaison thermique et le masque a gaz (modeles,
   textures) ;
-- le bruit du concasseur, et les bruits d'ambiance des strates pierre, toxique et volcanique.
+- les bruits du concasseur et du broyeur, et les bruits d'ambiance des strates pierre, toxique et
+  volcanique.
 
 Seules les couches plates des armures (le rendu de secours, si leur modele 3D ne se lit pas)
 restent tirees du PalaMod deja dans le depot, recolorees aux teintes de la V13 : le titane en rouge
@@ -405,6 +409,10 @@ def recipes():
     shaped("geode_crusher", ["ITI", "IGI", "SSS"],
            {"I": "minecraft:iron_ingot", "T": ctit, "G": "minecraft:grindstone", "S": "minecraft:smooth_stone"},
            "dohy:geode_crusher", category="misc")
+    # Le broyeur de la V13 : fer, piston, pierre.
+    shaped("geode_cracker", ["IPI", "S S", "III"],
+           {"I": "minecraft:iron_ingot", "P": "minecraft:piston", "S": "minecraft:stone"}, "dohy:geode_cracker",
+           category="misc")
 
 
 def loot():
@@ -422,6 +430,17 @@ def loot():
                       "formula": "minecraft:ore_drops"},
                      {"function": "minecraft:explosion_decay"},
                  ]} for rarity in RARITIES]}],
+        }],
+    })
+    # Le broyeur tient sur deux blocs : l'objet tombe de la moitie basse seulement.
+    write("data/%s/loot_table/blocks/geode_cracker.json" % NS, {
+        "type": "minecraft:block",
+        "pools": [{
+            "rolls": 1,
+            "entries": [{"type": "minecraft:item", "name": "dohy:geode_cracker"}],
+            "conditions": [{"condition": "minecraft:survives_explosion"},
+                           {"condition": "minecraft:block_state_property", "block": "dohy:geode_cracker",
+                            "properties": {"half": "lower"}}],
         }],
     })
     # Le concasseur tient sur six cases : l'objet tombe de la partie principale seulement.
@@ -447,8 +466,8 @@ def geode_item(rarity):
     return "geode" if rarity == "common" else "geode_%s" % rarity
 
 
-PLAIN_ITEMS = [geode_item(rarity) for rarity in RARITIES] + ["telluric_endium", "gas_filter", "oxygen_bottle",
-                                                            "cooling_cell"]
+PLAIN_ITEMS = [geode_item(rarity) for rarity in RARITIES] + [geode_item(rarity) + "_opened" for rarity in RARITIES] \
+    + ["telluric_endium", "gas_filter", "oxygen_bottle", "cooling_cell"]
 ARMOR = ["helmet", "chestplate", "leggings", "boots"]
 SUITS = ("diving", "thermal")
 
@@ -477,6 +496,12 @@ GEODES = ("a", "b")
 # Le concasseur : six cases (la principale, celle de devant, celle de derriere, et les trois du dessus).
 CRUSHER_PARTS = ["main", "front", "back", "main_top", "front_top", "back_top"]
 CRUSHER_ICON = 32
+# Le broyeur : son icone, sans les os que son animation `off` cache (la geode, le faisceau, la fumee).
+CRACKER_ICON = 32
+CRACKER_HIDDEN = {"geode", "beam", "vfx_smoke"}
+# L'etau de l'ecran du broyeur : vise.png (1450 x 583) reduit a deux fois sa taille a l'ecran (80 x 32).
+VISE = JAR + "textures/ui/miner/geodecracker/vise.png"
+VISE_SIZE = (160, 64)
 
 
 def v13_files():
@@ -486,6 +511,8 @@ def v13_files():
         files.append((JAR_ITEMS + source + ".png", "textures/item/%s.png" % name, (16, 16)))
     for rarity in RARITIES:
         files.append((JAR_ITEMS + "geode/%s.png" % rarity, "textures/item/%s.png" % geode_item(rarity), (16, 16)))
+        files.append((JAR_ITEMS + "geode/%s_opened.png" % rarity, "textures/item/%s_opened.png" % geode_item(rarity),
+                      (16, 16)))
         files.append((JAR_BLOCKS + "geode/%s.png" % rarity, "textures/block/fallendor_geode_%s.png" % rarity, (16, 16)))
     files.append((JAR_BLOCKS + "machine/geode_crusher.png", "textures/block/geode_crusher.png", (16, 16)))
     for size in GEODES:
@@ -497,6 +524,11 @@ def v13_files():
     files.append((JAR_MODELS + "geode_crusher/animation.json", "fallendor/geode_crusher/animation.json",
                   "animation"))
     files.append((JAR_MODELS + "geode_crusher/texture.png", "textures/fallendor/geode_crusher.png", (80, 80)))
+    files.append((JAR_BLOCKS + "machine/geode_cracker.png", "textures/block/geode_cracker.png", (16, 16)))
+    files.append((JAR_MODELS + "geode_cracker/model.json", "fallendor/geode_cracker/model.json", "json"))
+    files.append((JAR_MODELS + "geode_cracker/animation.json", "fallendor/geode_cracker/animation.json",
+                  "animation"))
+    files.append((JAR_MODELS + "geode_cracker/texture.png", "textures/fallendor/geode_cracker.png", (64, 64)))
     for name, (folder, side) in ITEMS_3D.items():
         files.append((JAR_MODELS + "items/%s/model.json" % folder, "fallendor/item/%s/model.json" % name, "json"))
         files.append((JAR_MODELS + "items/%s/display.json" % folder, "fallendor/item/%s/display.json" % name, "json"))
@@ -507,6 +539,7 @@ def v13_files():
         files.append((JAR_MODELS + "armor/%s/texture.png" % suit, "textures/fallendor/armor/%s.png" % suit,
                       (side, side)))
     files.append((JAR_SOUNDS + "geode_crusher/working.ogg", "sounds/fallendor/crusher.ogg", "ogg"))
+    files.append((JAR_SOUNDS + "geode_cracker/working.ogg", "sounds/fallendor/cracker.ogg", "ogg"))
     for stratum, names in AMBIENCE.items():
         for name in names:
             files.append((JAR_SOUNDS + "ambience/%s/%s.ogg" % (stratum, name),
@@ -560,7 +593,36 @@ def import_from(jar):
         texture = Image.open(io.BytesIO(read_jar(JAR_MODELS + "geode_crusher/texture.png"))).convert("RGBA")
         icon = palapet_assets.render(geometry, texture, CRUSHER_ICON, yaw=-125.0, pitch=-28.0, margin=1)
         save("textures/item/geode_crusher.png", palapet_assets.png_bytes(icon))
-    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 1, os.path.basename(jar)))
+        # L'icone du broyeur, sa trappe a gauche et son levier a droite, au repos.
+        geometry = json.loads(read_jar(JAR_MODELS + "geode_cracker/model.json").decode("utf-8"))[
+            "minecraft:geometry"][0]
+        texture = Image.open(io.BytesIO(read_jar(JAR_MODELS + "geode_cracker/texture.png"))).convert("RGBA")
+        icon = palapet_assets.render(without(geometry, CRACKER_HIDDEN), texture, CRACKER_ICON, yaw=55.0,
+                                     pitch=-20.0, margin=1)
+        save("textures/item/geode_cracker.png", palapet_assets.png_bytes(icon))
+        # L'etau : la machoire de droite telle quelle (son plateau contre la geode), celle de gauche en miroir.
+        vise = Image.open(io.BytesIO(read_jar(VISE))).convert("RGBA")
+        if vise.size != (1450, 583):
+            raise SystemExit("%s : %s au lieu de 1450 x 583" % (VISE, vise.size))
+        vise = vise.resize(VISE_SIZE, Image.LANCZOS)
+        save("textures/gui/fallendor/vise.png", palapet_assets.png_bytes(vise))
+        save("textures/gui/fallendor/vise_left.png",
+             palapet_assets.png_bytes(vise.transpose(Image.FLIP_LEFT_RIGHT)))
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 4, os.path.basename(jar)))
+
+
+def without(geometry, hidden):
+    """La geometrie sans les os de `hidden` ni leurs enfants."""
+    bones = {bone["name"]: bone for bone in geometry["bones"]}
+
+    def gone(bone):
+        while bone is not None:
+            if bone["name"] in hidden:
+                return True
+            bone = bones.get(bone.get("parent"))
+        return False
+
+    return dict(geometry, bones=[bone for bone in geometry["bones"] if not gone(bone)])
 
 
 def read(path):
@@ -574,6 +636,8 @@ def sounds():
     events = read(path) if os.path.exists(os.path.join(RES, path)) else {}
     events["fallendor.crusher"] = {"sounds": ["%s:fallendor/crusher" % NS],
                                    "subtitle": "subtitles.%s.fallendor.crusher" % NS}
+    events["fallendor.cracker"] = {"sounds": ["%s:fallendor/cracker" % NS],
+                                   "subtitle": "subtitles.%s.fallendor.cracker" % NS}
     for stratum, names in AMBIENCE.items():
         events["fallendor.ambience.%s" % stratum] = {
             "sounds": [{"name": "%s:fallendor/%s/%s" % (NS, stratum, name), "volume": 0.6} for name in names]}
@@ -678,6 +742,15 @@ def models():
           {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/geode_crusher" % NS}})
     write("assets/%s/items/geode_crusher.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:item/geode_crusher" % NS}})
+    # Le broyeur, de meme : ses particules, son modele de la V13 par GeodeCrackerRenderer.
+    write("assets/%s/models/block/geode_cracker.json" % NS, {"textures": {"particle": "%s:block/geode_cracker" % NS}})
+    write("assets/%s/blockstates/geode_cracker.json" % NS, {"variants": {
+        "facing=%s,half=%s" % (facing, half): {"model": "%s:block/geode_cracker" % NS}
+        for facing in ("north", "south", "west", "east") for half in ("lower", "upper")}})
+    write("assets/%s/models/item/geode_cracker.json" % NS,
+          {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/geode_cracker" % NS}})
+    write("assets/%s/items/geode_cracker.json" % NS,
+          {"model": {"type": "minecraft:model", "model": "%s:item/geode_cracker" % NS}})
     write("assets/%s/items/fallendor_wall.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_wall" % NS}})
     write("assets/%s/items/fallendor_geode.json" % NS,
