@@ -51,6 +51,10 @@ reprend :
 - le boost de grotte (le Filon riche, `MinerBoostManager`) : l'eclair de son bouton, un SVG en pixels
   du jar, en PNG blanc pour l'ecran des strates (le mod le teinte) et en icone violette des effets en
   cours ;
+- l'ecran des strates de la V13 (`UIJobsMinerStrata`) : la carte des strates (le ciel et les cinq
+  bandes, a la moitie de leur taille, et le lisere de roche entre deux bandes), la pointe de
+  l'etiquette rouge de la strate choisie, la fleche du bouton « Se teleporter », la coche des
+  prerequis remplis, le cadenas et les chaines des strates fermees ;
 - la pioche des dieux de la V13 (`ItemMinerGodPickaxe`) : ses vingt apparences, une tous les cinq
   niveaux, en icone dans les inventaires et en 3D dans la main (modeles, reglages d'affichage,
   textures ; la derniere s'anime). Ce script ecrit la definition d'objet `palamod:god_pickaxe` ;
@@ -62,6 +66,9 @@ reprend :
   textures) ;
 - les bruits du concasseur et du broyeur, et les bruits d'ambiance des strates pierre, toxique et
   volcanique.
+
+Les portraits des cartes « MOBS » de l'ecran des strates sont rendus ici, en logiciel, depuis les
+modeles des monstres de donjon deja dans le depot (`assets/palarpg`, repris du jar PalaRPG).
 
 Seules les couches plates des armures (le rendu de secours, si leur modele 3D ne se lit pas)
 restent tirees du PalaMod deja dans le depot, recolorees aux teintes de la V13 : le titane en rouge
@@ -559,6 +566,20 @@ CHEST_HIDDEN = {"bubbles"}
 COMPASS_SHAPES = {"compass": ("boost/compass.svg", 40), "diamond": ("kit/diamond.svg", 64),
                   "diamond_ring": ("strata/diamond_ring.svg", 64)}
 MINER_UI = JAR + "textures/ui/miner/"
+# L'ecran des strates de la V13 : la carte (le ciel et les cinq bandes, la moitie de leur taille), la
+# pointe de l'etiquette rouge de la strate choisie et la fleche du bouton « Se teleporter ».
+MAP_BANDS = ("space", "plaine", "pierre", "toxique", "aquatique", "volcanique")
+STRATA_TAG = ("strata/tag_point.svg", 32, 64)
+STRATA_ARROW = "strata/arrow.svg"
+# La coche des prerequis remplis, le cadenas des strates fermees et les chaines tendues sur leur bande
+# (des points blancs a 75 %, comme dans le SVG), en PNG blancs que le mod teinte ; le lisere de roche
+# entre deux bandes de la carte, a la moitie de sa taille.
+STRATA_SHAPES = {"check": ("strata/check.svg", 56, 48, False), "lock": ("strata/lock.svg", 48, 50, False),
+                 "chains": ("strata/chains.svg", 1008, 181, True)}
+STRATA_SEPARATOR = ("strata/separator.png", (1920, 48), (960, 24))
+# Les portraits des creatures de Fallendor (les monstres des donjons, data/palarpg/rpg_skins.json) pour
+# les cartes « MOBS » de l'ecran des strates : leur modele Bedrock de trois quarts, rendu ici.
+PORTRAIT = 64
 # Le Filon riche : l'eclair du bouton de boost (un SVG de carres, 12 x 18 unites), blanc pour l'ecran,
 # violet (#C084FC, sa couleur dans la V13) dans les effets en cours.
 BOOST_BOLT = JAR + "textures/ui/botanist/control/button/boost.svg"
@@ -715,6 +736,26 @@ def import_from(jar):
         save("textures/gui/fallendor/boost.png",
              palapet_assets.png_bytes(bolt.resize((bolt.width * 2, bolt.height * 2), Image.NEAREST)))
         save("textures/mob_effect/filon_riche.png", palapet_assets.png_bytes(effect_icon(bolt)))
+        # La carte de l'ecran des strates : le ciel et les bandes, a la moitie de leur taille.
+        for name in MAP_BANDS:
+            source = STRATA_UI + ("%s.png" % name if name == "space" else "band/%s.png" % name)
+            band = Image.open(io.BytesIO(read_jar(source))).convert("RGBA")
+            size = (band.size[0] // 2, band.size[1] // 2)
+            save("textures/gui/fallendor/strata/map_%s.png" % name,
+                 palapet_assets.png_bytes(band.resize(size, Image.LANCZOS)))
+        tag = svg_shape(read_jar(MINER_UI + STRATA_TAG[0]), STRATA_TAG[1], STRATA_TAG[2])
+        save("textures/gui/fallendor/strata/tag_point.png", palapet_assets.png_bytes(tag))
+        arrow = svg_cells(read_jar(MINER_UI + STRATA_ARROW))
+        save("textures/gui/fallendor/strata/arrow.png",
+             palapet_assets.png_bytes(arrow.resize((arrow.width * 2, arrow.height * 2), Image.NEAREST)))
+        for name, (source, side, tall, union) in STRATA_SHAPES.items():
+            save("textures/gui/fallendor/strata/%s.png" % name,
+                 palapet_assets.png_bytes(svg_shape(read_jar(MINER_UI + source), side, tall, union)))
+        separator = Image.open(io.BytesIO(read_jar(MINER_UI + STRATA_SEPARATOR[0]))).convert("RGBA")
+        if separator.size != STRATA_SEPARATOR[1]:
+            raise SystemExit("%s : %s au lieu de %s" % (STRATA_SEPARATOR[0], separator.size, STRATA_SEPARATOR[1]))
+        save("textures/gui/fallendor/strata/separator.png",
+             palapet_assets.png_bytes(separator.resize(STRATA_SEPARATOR[2], Image.LANCZOS)))
         # La coupe de la grotte : le ciel et les cinq bandes, reduits.
         for name, size in STRATA_BANDS.items():
             source = STRATA_UI + ("%s.png" % name if name == "space" else "band/%s.png" % name)
@@ -731,31 +772,85 @@ def import_from(jar):
             box = (0, 212 - PRESS_KEEP, 235, 212) if half == "top" else (0, 0, 235, PRESS_KEEP)
             save("textures/gui/fallendor/press_%s.png" % half,
                  palapet_assets.png_bytes(press.crop(box).resize(PRESS_SIZE, Image.LANCZOS)))
-    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 10 + len(STRATA_BANDS) + len(COMPASS_SHAPES),
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 13 + len(STRATA_BANDS) + len(MAP_BANDS)
+                                                     + len(COMPASS_SHAPES) + len(STRATA_SHAPES),
                                                      os.path.basename(jar)))
 
 
-def svg_shape(data, side):
-    """Une forme d'un SVG de la V13 (des chemins M, L, Z, remplis pair-impair), blanche, de `side`
-    pixels : remplie huit fois plus grande, puis reduite (les bords lisses)."""
+def svg_paths(text):
+    """Les contours des chemins d'un SVG de la V13 (commandes absolues M, L, H, V, Z), dans le repere de
+    son viewBox : une liste de points par sous-chemin."""
+    import re
+    shapes = []
+    for path in re.findall(r'<path[^>]*\sd="([^"]+)"', text):
+        if re.search(r"[^MLHVZ0-9.\s,-]", path):
+            raise SystemExit("chemin SVG inattendu : %s" % path)
+        points, command, x, y = None, None, 0.0, 0.0
+        tokens = re.findall(r"[MLHVZ]|-?\d+(?:\.\d+)?", path)
+        index = 0
+        while index < len(tokens):
+            token = tokens[index]
+            if token in ("M", "L", "H", "V", "Z"):
+                command = token
+                index += 1
+                if command == "Z" and points:
+                    shapes.append(points)
+                    points = None
+                continue
+            if command == "M":
+                if points:
+                    shapes.append(points)
+                x, y = float(tokens[index]), float(tokens[index + 1])
+                points = [(x, y)]
+                command = "L"
+                index += 2
+            elif command == "L":
+                x, y = float(tokens[index]), float(tokens[index + 1])
+                points.append((x, y))
+                index += 2
+            elif command in ("H", "V"):
+                if command == "H":
+                    x = float(tokens[index])
+                else:
+                    y = float(tokens[index])
+                points.append((x, y))
+                index += 1
+            else:
+                raise SystemExit("chemin SVG inattendu : %s" % path)
+        if points:
+            shapes.append(points)
+    return shapes
+
+
+def svg_shape(data, side, height=None, union=False):
+    """Une forme d'un SVG de la V13 (des chemins M, L, H, V, Z), blanche, de `side` pixels de large (et
+    `height` de haut, `side` par defaut) : remplie plus grande, puis reduite (les bords lisses). Les
+    sous-chemins se remplissent pair-impair (les trous du cadenas), ou en union (`union`, les centaines
+    de points des chaines) ; l'opacite de remplissage du SVG est gardee."""
     import re
     from PIL import Image, ImageChops, ImageDraw
     text = data.decode("utf-8")
     view = [float(value) for value in re.search(r'viewBox="([^"]+)"', text).group(1).split()]
-    big = side * 8
-    mask = Image.new("L", (big, big), 0)
-    for path in re.findall(r'<path[^>]*\sd="([^"]+)"', text):
-        if re.search(r"[^MLZ0-9.\s,-]", path):
-            raise SystemExit("chemin SVG inattendu : %s" % path)
-        for sub in re.findall(r"M[^M]*", path):
-            numbers = [float(value) for value in re.findall(r"-?\d+(?:\.\d+)?", sub)]
-            points = [((numbers[i] - view[0]) / view[2] * big, (numbers[i + 1] - view[1]) / view[3] * big)
-                      for i in range(0, len(numbers), 2)]
-            layer = Image.new("L", (big, big), 0)
-            ImageDraw.Draw(layer).polygon(points, fill=255)
-            mask = ImageChops.difference(mask, layer)
-    image = Image.new("RGBA", (side, side), (255, 255, 255, 0))
-    image.putalpha(mask.resize((side, side), Image.LANCZOS))
+    opacity = re.search(r'fill-opacity="([0-9.]+)"', text)
+    opacity = float(opacity.group(1)) if opacity else 1.0
+    height = height or side
+    factor = 4 if union else 8
+    big = side * factor
+    tall = height * factor
+    mask = Image.new("L", (big, tall), 0)
+    for contour in svg_paths(text):
+        points = [((px - view[0]) / view[2] * big, (py - view[1]) / view[3] * tall) for px, py in contour]
+        if union:
+            ImageDraw.Draw(mask).polygon(points, fill=255)
+            continue
+        layer = Image.new("L", (big, tall), 0)
+        ImageDraw.Draw(layer).polygon(points, fill=255)
+        mask = ImageChops.difference(mask, layer)
+    alpha = mask.resize((side, height), Image.LANCZOS)
+    if opacity < 1.0:
+        alpha = alpha.point(lambda value: int(value * opacity + 0.5))
+    image = Image.new("RGBA", (side, height), (255, 255, 255, 0))
+    image.putalpha(alpha)
     return image
 
 
@@ -1004,6 +1099,41 @@ def god_pickaxe():
 PALAMOD = os.path.join(RES, "assets", "palamod", "textures")
 
 
+def portraits():
+    """Les portraits des creatures des strates (les cartes « MOBS » de l'ecran des strates) : chaque
+    monstre de donjon de `data/palarpg/rpg_skins.json`, son modele Bedrock (assets/palarpg/entity) dans
+    ses couleurs d'origine, de trois quarts ; un fichier par donjon et par type
+    (`textures/gui/fallendor/mobs/talikus_melee.png`), le nom que l'ecran tire de la creature."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("Pillow absent : portraits non rendus", file=sys.stderr)
+        return
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import palapet_assets  # nos outils : le rendu en logiciel d'un modele Bedrock
+    rpg = os.path.join(RES, "assets", "palarpg")
+    with open(os.path.join(RES, "data", "palarpg", "rpg_skins.json"), encoding="utf-8") as handle:
+        mobs = json.load(handle)["mobs"]
+    folder = os.path.join(RES, "assets", NS, "textures", "gui", "fallendor", "mobs")
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+    os.makedirs(folder)
+    count = 0
+    for dungeon, kinds in sorted(mobs.items()):
+        for kind, model in sorted(kinds.items()):
+            if kind == "split":
+                continue
+            with open(os.path.join(rpg, "entity", model, "model.json"), encoding="utf-8") as handle:
+                geometry = json.load(handle)["minecraft:geometry"][0]
+            textures = os.path.join(rpg, "textures", "entity", model)
+            name = "default.png" if os.path.exists(os.path.join(textures, "default.png")) else "default_0.png"
+            texture = Image.open(os.path.join(textures, name)).convert("RGBA")
+            image = palapet_assets.render(geometry, texture, PORTRAIT, yaw=-35.0, pitch=12.0, margin=3)
+            image.save(os.path.join(folder, "%s_%s.png" % (dungeon, kind)))
+            count += 1
+    print("Portraits des creatures : %d" % count)
+
+
 def textures():
     try:
         from PIL import Image
@@ -1069,6 +1199,7 @@ def main(argv):
     models()
     sounds()
     textures()
+    portraits()
     return 0
 
 
