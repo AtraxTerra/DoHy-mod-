@@ -43,7 +43,7 @@ import java.util.List;
 final class SpawnBuilder {
 
     /** A augmenter des que le dessin change : un spawn d'une autre version est reconstruit. */
-    static final int VERSION = 12;
+    static final int VERSION = 13;
 
     /** Le niveau du sol du parvis : on marche a {@code FLOOR + 1}. */
     static final int FLOOR = 200;
@@ -55,6 +55,12 @@ final class SpawnBuilder {
     /** Le pied du Grand cristal d'arcanium (Yggdrasil), en face de l'autel, de l'autre cote de l'allee. */
     static final int CRYSTAL_X = 22;
     static final int CRYSTAL_Z = 22;
+    /**
+     * Le bloc de la Fonderie ancestrale (PalaFoundry), sur le parvis ouest, entre l'autel et le
+     * jardin du batiment : le seul disque de cinq blocs et demi de rayon libre de ce cote.
+     */
+    static final int FOUNDRY_X = -35;
+    static final int FOUNDRY_Z = 16;
     /** En dessous, un joueur est tombe : il est remis sur la plateforme. */
     static final int VOID_Y = 140;
     /**
@@ -473,6 +479,7 @@ final class SpawnBuilder {
         builder.blackMarket();
         builder.altar();
         builder.crystal();
+        builder.foundry();
         builder.pad();
         builder.tiers();
         builder.core();
@@ -639,7 +646,8 @@ final class SpawnBuilder {
             int z = -6 + (int) Math.round(Math.sin(angle) * 34.0d);
             if (reach(0, x, z) > TIERS[0][2] + 10.5d && Math.abs(x) > 7
                     && Math.hypot(x - ALTAR_X, z - ALTAR_Z) > 8.0d
-                    && Math.hypot(x - CRYSTAL_X, z - CRYSTAL_Z) > 12.0d) {
+                    && Math.hypot(x - CRYSTAL_X, z - CRYSTAL_Z) > 12.0d
+                    && Math.hypot(x - FOUNDRY_X, z - FOUNDRY_Z) > 8.0d) {
                 lampPost(x, FLOOR + 1, z, 3);
             }
         }
@@ -649,7 +657,8 @@ final class SpawnBuilder {
                 if (plaza(x, z) > 0.84d || reach(0, x, z) < TIERS[0][2] + 10.5d || Math.abs(x) < 7
                         || (x < -36 && z > -26 && z < -6) || Math.hypot(x - 35, z + 15) < 16.5d
                         || Math.hypot(x - ALTAR_X, z - ALTAR_Z) < 9.5d
-                        || Math.hypot(x - CRYSTAL_X, z - CRYSTAL_Z) < 13.0d) {
+                        || Math.hypot(x - CRYSTAL_X, z - CRYSTAL_Z) < 13.0d
+                        || Math.hypot(x - FOUNDRY_X, z - FOUNDRY_Z) < 8.5d) {
                     continue;
                 }
                 int roll = hash(x, 13, z) % 1000;
@@ -854,6 +863,63 @@ final class SpawnBuilder {
                 1.6f));
         labels.add(new Label(new BlockPos(CRYSTAL_X, FLOOR + 12, CRYSTAL_Z),
                 "Chaque gemme depensee le charge ; plein, il s'eveille", 0xFAC400, 0.8f));
+    }
+
+    /**
+     * La Fonderie ancestrale (PalaFoundry), sur le parvis ouest, tournee vers l'allee : la forge de
+     * cinq blocs sur un dallage de pierre noire, deux chaudrons de lave a ses bouts, deux hauts
+     * fourneaux allumes derriere, deux enclumes devant, des lanternes sur leurs poteaux. On y forge
+     * les objets qu'ouvrent les maitrises de l'Atelier.
+     */
+    private void foundry() {
+        BlockState dark = block("polished_blackstone");
+        BlockState darkBricks = block("polished_blackstone_bricks");
+        BlockState cracked = block("cracked_polished_blackstone_bricks");
+        BlockState wallPost = block("polished_blackstone_wall");
+        BlockState postLantern = with(block("lantern"), "hanging", "false");
+        BlockState lava = block("lava_cauldron");
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                double distance = Math.sqrt(dx * dx + dz * dz);
+                if (distance > 5.5d) {
+                    continue;
+                }
+                int x = FOUNDRY_X + dx;
+                int z = FOUNDRY_Z + dz;
+                carve(x, FLOOR + 1, z, x, FLOOR + 6, z);
+                put(x, FLOOR, z, distance > 4.6d ? rib : hash(x, 9, z) % 7 == 0 ? cracked
+                        : Math.floorMod(dx + dz, 2) == 0 ? dark : darkBricks);
+            }
+        }
+        // les lanternes, aux quatre coins du dallage
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                int x = FOUNDRY_X + 3 * sx;
+                int z = FOUNDRY_Z + 4 * sz;
+                put(x, FLOOR + 1, z, wallPost);
+                put(x, FLOOR + 2, z, postLantern);
+            }
+        }
+        // les chaudrons de lave aux bouts de la forge, les hauts fourneaux derriere, les enclumes devant
+        put(FOUNDRY_X, FLOOR + 1, FOUNDRY_Z - 4, lava);
+        put(FOUNDRY_X, FLOOR + 1, FOUNDRY_Z + 4, lava);
+        BlockState furnace = with(with(block("blast_furnace"), "facing", "east"), "lit", "true");
+        put(FOUNDRY_X - 3, FLOOR + 1, FOUNDRY_Z - 1, furnace);
+        put(FOUNDRY_X - 3, FLOOR + 1, FOUNDRY_Z + 1, furnace);
+        put(FOUNDRY_X + 3, FLOOR + 1, FOUNDRY_Z - 2, with(block("anvil"), "facing", "south"));
+        put(FOUNDRY_X + 3, FLOOR + 1, FOUNDRY_Z + 2, with(block("chipped_anvil"), "facing", "north"));
+        // la forge et ses parties, la face vers l'allee
+        BlockPos forge = new BlockPos(FOUNDRY_X, FLOOR + 1, FOUNDRY_Z);
+        put(forge.getX(), forge.getY(), forge.getZ(), fr.atraxterra.dohy.palamod.foundry.PalaFoundry.FORGE.get()
+                .defaultBlockState().setValue(fr.atraxterra.dohy.palamod.foundry.FoundryForgeBlock.FACING,
+                        Direction.EAST));
+        for (java.util.Map.Entry<BlockPos, BlockState> part : fr.atraxterra.dohy.palamod.foundry.FoundryShape
+                .parts(forge, Direction.EAST).entrySet()) {
+            put(part.getKey().getX(), part.getKey().getY(), part.getKey().getZ(), part.getValue());
+        }
+        labels.add(new Label(new BlockPos(FOUNDRY_X, FLOOR + 5, FOUNDRY_Z), "FONDERIE ANCESTRALE", 0xFF8A2A, 1.3f));
+        labels.add(new Label(new BlockPos(FOUNDRY_X, FLOOR + 4, FOUNDRY_Z),
+                "Des objets uniques, ouverts par les maitrises", 0xFAC400, 0.7f));
     }
 
     private void pad() {

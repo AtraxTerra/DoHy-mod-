@@ -212,7 +212,10 @@ public final class Mastery {
         long percent = Math.round(value * 100.0d);
         if (key.startsWith("job_xp.")) {
             Job job = Job.byKey(key.substring("job_xp.".length()));
-            return "+" + percent + " % d'XP de " + (job == null ? key.substring(7) : job.display());
+            String name = job == null ? key.substring(7) : job.display();
+            // « d'XP d'Alchimiste », « d'XP de Mineur ».
+            boolean vowel = !name.isEmpty() && "AEIOUYaeiouy".indexOf(name.charAt(0)) >= 0;
+            return "+" + percent + " % d'XP " + (vowel ? "d'" : "de ") + name;
         }
         return switch (key) {
             case "contract.money" -> "+" + percent + " % d'argent des contrats";
@@ -505,7 +508,7 @@ public final class Mastery {
                 for (MasteryConfig.Requirement requirement : node.requirements()) {
                     requirements.add(requirement.job().display() + " niveau " + requirement.level());
                 }
-                nodes.add(new MasteryView.Node(node.id(), node.name(), node.description(),
+                nodes.add(new MasteryView.Node(node.id(), node.name(), description(node),
                         MasteryConfig.icon(node.icon()), node.tier(), node.x(), node.y(), node.price(),
                         List.copyOf(node.parents()), List.copyOf(requirements), flags));
             }
@@ -520,6 +523,16 @@ public final class Mastery {
         if (!atelier) {
             SESSIONS.remove(player.getUUID());
         }
+    }
+
+    /** La description d'un noeud, et les recettes de la Fonderie ancestrale qu'il ouvre. */
+    static String description(MasteryConfig.Node node) {
+        List<String> recipes = fr.atraxterra.dohy.palamod.foundry.FoundryConfig.unlockedBy(node.id());
+        if (recipes.isEmpty()) {
+            return node.description();
+        }
+        String opens = "Ouvre a la Fonderie ancestrale : " + String.join(", ", recipes) + ".";
+        return node.description().isEmpty() ? opens : node.description() + " " + opens;
     }
 
     /** Une action de l'ecran : « unlock » (le noeud en argument) ou « reset ». */

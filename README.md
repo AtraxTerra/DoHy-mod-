@@ -78,6 +78,9 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   animations, textures et sons ; la gemme, le cadenas, la coche et les formes des nœuds de l'écran ;
   les icônes du cristal et de l'atelier sont rendues depuis leurs modèles) : le jar Yggdrasil
   1.11.0, de Paladium Games.
+- **Fonderie ancestrale** (la forge, son modèle 3D et sa texture ; le fond, les boutons et le
+  titre de son écran ; sa cinématique d'ouverture et ses sons ; l'icône de la forge est rendue
+  depuis son modèle) : le jar PalaFoundry 1.5.0, de Paladium Games (Leclowndu93150).
 - **Écrans du jeu** (les runes et le losange XP de la table d'enchantement ; le tracé, les bulles et
   la flèche de l'alambic) : le jar PalaVanillaGui 6.6.1, de Paladium Games.
 - **Interfaces** (polices, hexagones des métiers, boutons, bannière) : les jars Paladium-UI et

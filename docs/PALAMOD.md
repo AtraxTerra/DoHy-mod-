@@ -5495,3 +5495,91 @@ pour DoHy, sur les métiers du mod.
 - **Les évènements sont ceux de DoHy** : ceux du jar (`JobCrystalBoost`, `DungeonCrystalBoost`)
   dépendent d'autres mods de Paladium.
 - **Pas de serveur central** : la charge est celle de ce serveur, pas de tout le réseau.
+
+## 55. La Fonderie ancestrale (PalaFoundry 1.5.0, 2026-11-28)
+
+Demandée le 2026-11-28 (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie ») : la dernière
+des quatre. Le jar PalaFoundry 1.5.0 (au bytecode) donne la forge, son écran, son rituel et son
+annonce, mais **aucune recette** : elles viennent de la configuration du serveur de Paladium
+(`FoundryForgeConfig`), absente du jar. Les recettes sont donc dessinées pour DoHy, et chacune
+attend une maîtrise d'Yggdrasil — le verrou du jar (`YggdrasilFoundryForgeLock`), qui demande à
+Yggdrasil le nœud manquant et l'affiche sous PRÉREQUIS.
+
+### Ce qui vient du jar
+
+- **La forge** (`geometry.ancestral_forge`, soixante et un cubes : cinq blocs de large, près de
+  deux de haut) et sa texture ; elle n'a pas d'animation. Posée, elle occupe cinq blocs sur trois
+  et deux de haut (`getParts`) ; il lui faut la place (« Pas assez de place pour poser la Fonderie
+  ancestrale »).
+- **L'écran** (`UIFoundryForge`, `FoundryForgeScene`, 1920 × 1080) : le fond quadrillé,
+  « FONDERIE ANCESTRALE », le cadre PRÉREQUIS et la maîtrise demandée, les six ingrédients
+  (`oreX` : tous les 76 pixels), le nom de la recette, le carrousel en losanges sur un arc
+  (`SLOT_KEYS` : la recette choisie au milieu, 186 pixels, ses voisines plus bas, 148 puis 120,
+  menées par un ressort), les flèches, FORGER, et à la fin « OBJET FORGÉ », son reflet et
+  RÉCUPÉRER.
+- **Le rituel**, au minutage du jar (`FORGE_*`, 5,4 secondes) : l'interface s'efface (0,2 s), la
+  lave monte (jusqu'à 0,85 s), les ingrédients s'allument l'un après l'autre (`ORE_IGNITION`, de
+  0,55 à 0,9 s) et volent dans le losange (départ à 1,05 s, 0,11 s d'écart, 0,6 s de vol), la
+  charge (1,9 à 3,55 s : l'anneau, la foudre, la chaleur du gris au blanc, `HEAT_COLORS`),
+  l'implosion (jusqu'à 3,92 s), le coup d'arrêt (0,09 s) et l'éclat (4,01 s : l'éclair, l'onde,
+  les étincelles et les éclats aux couleurs du jar, les fissures), puis l'or.
+- **La cinématique d'ouverture** (`foundry_intro.mp4`, 4,95 s : la salle, la forge, la porte du
+  foyer et ses runes, un trait de lumière qui s'ouvre sur l'écran) et **les sons** : l'ouverture,
+  la musique (plus basse pendant le rituel, 0,35), quatre souffles d'une recette à l'autre, la
+  forge, la récupération.
+- **Les règles du service** (`FoundryForgeService`) : forger à huit blocs au plus de la forge ; la
+  recette vérifiée ; **un seul rituel à la fois sur le serveur** ; les ingrédients ; en créatif,
+  rien n'est pris ; l'objet est donné tout de suite, et l'annonce part à la fin du rituel
+  (`FoundryForgeBroadcaster` : « X a forgé Y à la Fonderie ancestrale. », l'objet en survol, le son
+  de la récupération pour tous). Chez DoHy, chaque refus arrive en notification par-dessus
+  l'écran, un titre court et son détail pour tenir dans la carte : « Trop loin de la Fonderie » /
+  « Approche-toi à moins de 8 blocs », « Les recettes ont changé » / « La liste vient d'être mise
+  à jour », « Il te faut une maîtrise » / son nom, « Ton rituel n'est pas fini », « La Fonderie
+  est occupée » / « X forge en ce moment », « Il te manque des ressources » / « Les quantités en
+  rouge te manquent ».
+
+### Ce qui est dessiné pour DoHy
+
+- **Douze recettes** (`data/foundry.json`), trois par voie de maîtrise, aux nœuds des paliers 2, 4
+  et 5 (niveaux 20, 50 et 70 du métier) :
+
+  | Voie | Palier 2 | Palier 4 | Palier 5 |
+  |---|---|---|---|
+  | Mineur | Pioche du prospecteur (pioche en paladium, Efficacité VI, Solidité IV, Fortune II) | Marteau ancestral (marteau en paladium, Efficacité VI, Solidité V, Raccommodage) | Pioche ancestrale (pioche en paladium vert, Efficacité VII, Solidité VI, Fortune III, Raccommodage) |
+  | Fermier | Houe des racines (houe en améthyste, Solidité V, Raccommodage) | deux Pommes d'or ancestrales (pommes dorées enchantées) | Houe ancestrale (houe en paladium, Solidité VI, Efficacité V, Raccommodage) |
+  | Chasseur | Arc du traqueur (Puissance VI, Frappe II, Flamme, Infinité, Solidité IV) | Bottes de la traque (bottes en paladium vert, Protection V, Chute amortie VI, Agilité aquatique III, Solidité VI, Raccommodage) | Épée ancestrale (épée en paladium vert, Tranchant VII, Butin III, Aura de feu II, Affilage III, Solidité VI, Raccommodage) |
+  | Alchimiste | trois Élixirs du prospecteur (Célérité II, vision nocturne, 8 min) | deux Élixirs ancestraux (Force II, Résistance, Régénération, résistance au feu, 8 min) | deux Quintessences (huit effets, dont Force II et Résistance II, 10 min) |
+
+  Chaque outil de base s'utilise au niveau du nœud qui ouvre sa recette (les verrous de
+  `data/jobs.json` : la pioche en endium attend le niveau 100, elle n'est donc pas une base).
+- **L'objet forgé est une pièce unique** : son nom à la couleur de la recette, ses lignes, « Sorti
+  de la Fonderie ancestrale », rareté épique, brillance, et la marque de la fonderie dans ses
+  données (`dohy_foundry`, l'identifiant de la recette).
+- **La forge prend d'abord l'outil le moins précieux** : pour un ingrédient qui est un outil, pas un
+  objet déjà forgé s'il y en a un autre, un outil sans enchantement avant un enchanté, le plus usé
+  d'abord.
+- **Les refus** sont les notifications de DoHy, par-dessus l'écran (le jar : une notification
+  d'erreur « Fonderie »).
+- **L'arbre des maîtrises le dit** : un nœud qui ouvre une recette l'écrit dans sa description
+  (« Ouvre à la Fonderie ancestrale : … »).
+- **Au spawn** (`SpawnBuilder`, version 13) : une forge sur le parvis ouest, la face vers l'allée,
+  sur un dallage de pierre noire, avec deux chaudrons de lave, deux hauts fourneaux allumés, deux
+  enclumes et des lanternes. La forge se pose aussi depuis l'onglet Palamod (opérateurs).
+
+### Ce qu'on voit
+
+- Au spawn : la forge, de la fumée et des braises au-dessus de son foyer.
+- L'écran : la cinématique (entière la première fois de la partie, puis sa fin seulement ; un clic
+  la passe), le carrousel (flèches, molette, gauche et droite au clavier, Q et D, tirer, cliquer une
+  voisine), PRÉREQUIS (la maîtrise, cadenas rouge ou coche verte ; sa voie et son niveau dessous),
+  les six ingrédients (quantité en rouge s'il en manque, infobulle au survol), FORGER (cadenassé,
+  grisé, ou prêt), le rituel, « OBJET FORGÉ » et l'objet dans l'or, RÉCUPÉRER.
+- L'annonce dans le chat de tous ; la fiche « La fonderie » de l'encyclopédie.
+
+### Écarts
+
+- **La vidéo** est une planche de 149 images de 160 × 90 (le dessin est en pixels de 6 × 6 dans la
+  vidéo : c'est sa vraie taille), à 30 images par seconde, l'image et son masque réunis.
+- **Le reflet** d'« OBJET FORGÉ » est une bande de l'image blanche qui traverse le titre (le jar :
+  un shader).
+- **L'annonce** reste sur ce serveur (le jar la diffuse aussi aux autres serveurs du réseau).

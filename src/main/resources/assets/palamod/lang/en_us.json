@@ -1455,5 +1455,9 @@
   "tooltip.palamod.yggdrasil_seat.use": "Right-click: the mastery tree. Unlock masteries with arcanium gems.",
   "tooltip.palamod.yggdrasil_seat.gems": "One player at a time. /maitrises shows the tree read-only.",
   "tooltip.palamod.yggdrasil_crystal.use": "Charged by gems spent at the Workshop, then awakens for the whole server.",
-  "tooltip.palamod.yggdrasil_crystal.events": "Bloom, Breath of the Jobs, Arcanium Rain."
+  "tooltip.palamod.yggdrasil_crystal.events": "Bloom, Breath of the Jobs, Arcanium Rain.",
+  "block.palamod.foundry_forge": "Ancestral Foundry",
+  "block.palamod.foundry_forge_part": "Ancestral Foundry",
+  "tooltip.palamod.foundry_forge.use": "Right-click: forge unique items. Each recipe needs a mastery.",
+  "tooltip.palamod.foundry_forge.size": "Five blocks wide, three deep, two high."
 }

@@ -2137,6 +2137,41 @@ sources de gemmes (`gems`), la réinitialisation (`reset`), le cristal (`crystal
 fenêtre, compte à rebours, repos, maximum par jour, évènements et leurs poids) —, relu au
 démarrage du monde.
 
+## 6 duoquadragesies. La Fonderie ancestrale — ce que coûte un objet ancestral (2026-11-28)
+
+Description : `docs/PALAMOD.md` § 55. Le jar PalaFoundry ne livre ni recette ni prix : tout est
+calibré ici. Un objet ancestral doit valoir le détour sans rendre caduc ce qui existe : il part
+d'un outil que le joueur sait déjà faire, au niveau de la maîtrise qui ouvre sa recette, et le
+pousse au-delà de ce qu'une table d'enchantement donne (Efficacité VI ou VII, Solidité V ou VI,
+Tranchant VII, Puissance VI), sans toucher à ce qui rapporte de l'argent sans fin (Fortune ne
+dépasse pas III, Butin non plus).
+
+**Les coûts**, en prix de base (`data/prices.csv`), l'outil de base compris :
+
+| Palier (niveau du métier) | Recettes | Ingrédients | Ce qui les rend chers |
+|---|---|---|---|
+| 2 (niveau 20) | Pioche du prospecteur, Houe des racines, Arc du traqueur, trois Élixirs du prospecteur | 4 à 14 k (1,3 k l'élixir) | findium, trixium, diamants |
+| 4 (niveau 50) | Marteau ancestral, deux Pommes d'or ancestrales, Bottes de la traque, deux Élixirs ancestraux | 14 à 75 k (7 k l'élixir, 25 k la pomme) | une pépite d'endium (40 k), sauf l'élixir |
+| 5 (niveau 70) | Pioche ancestrale, Houe ancestrale, Épée ancestrale, deux Quintessences | 73 à 129 k (37 k la quintessence) | deux pépites d'endium (une pour la quintessence), une étoile du Nether ou un cœur de la mer |
+
+- **La pépite d'endium** (40 k, une par session de la dimension du Mineur) fait le prix des paliers
+  4 et 5 : forger l'outil d'un palier 5, c'est deux sessions de dimension, en plus des trixiums.
+  Une pioche en endium coûte 1,08 M ; la Pioche ancestrale (en paladium vert, Efficacité VII,
+  Fortune III) en vaut un huitième et ne la rattrape pas — l'endium reste au-dessus.
+- **Les élixirs** sont des consommables : ils font de la fonderie un puits qui ne s'épuise pas. La
+  Quintessence (huit effets dix minutes, Force II et Résistance II) coûte 37 k la gorgée, un peu
+  plus de dix minutes de revenu au milieu du jeu (200 k par heure, § 3) ; l'Élixir du prospecteur
+  (Célérité II huit minutes) 1,3 k.
+- **Les pommes d'or ancestrales** sont des pommes dorées enchantées, qui ne se fabriquent nulle part
+  ailleurs : 25 k la pomme, une pépite d'endium pour deux.
+- **Un rituel à la fois** sur le serveur (5,4 s) : sans effet sur l'économie, c'est le jar.
+
+**Rien de verrouillé** : aucune recette existante n'est touchée, les outils de base se fabriquent
+comme avant ; seules les douze recettes de la fonderie attendent une maîtrise.
+
+Leviers : `data/foundry.json` — les recettes (objet, composants, ingrédients, maîtrise), la durée
+du rituel (`duration`) et la distance à la forge (`max_distance`) —, relu au démarrage du monde.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

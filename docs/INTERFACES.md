@@ -609,6 +609,30 @@ hôtel des ventes qui marche en solo.
 - **L'accueil** : la carte « Grand cristal » de l'agenda (sa charge, sa surcharge, l'évènement
   éveillé ou son repos) ouvre l'arbre en lecture seule. Description : `PALAMOD.md` § 54.
 
+## La Fonderie ancestrale (PalaFoundry, 2026-11-28)
+
+- **L'écran de la forge** (`FoundryScreen`, vue `dohy:foundry`) : `UIFoundryForge` du jar, sa
+  maquette de 1920 × 1080 divisée par trois (640 × 360), qui remplit la fenêtre sans la marge des
+  autres écrans (trois pixels par unité en 1920 × 1080). Le fond quadrillé du jar au milieu ;
+  « FONDERIE » et « ANCESTRALE » (étirée à la même largeur) en haut à gauche ; en haut à droite le
+  cadre PREREQUIS (la maîtrise, un cadenas rouge ou une coche verte, sa voie et son niveau dessous
+  quand elle manque) et les six ingrédients en losanges (l'objet, « x12 » en rouge s'il en manque,
+  le nom sur trois lignes au plus, l'infobulle au survol). Au-dessus du carrousel, le nom de la
+  recette, contouré de la couleur de sa voie : l'ancien s'en va, puis le nouveau arrive. Le carrousel : les recettes en losanges
+  sur un arc, la choisie au milieu et grande, un cadenas sur celles qui sont fermées ; flèches,
+  molette, gauche et droite (Q et D), tirer, cliquer une voisine. En bas, les deux flèches et
+  FORGER (l'image du jar ; cadenassé, grisé ou prêt ; Entrée et Espace).
+- **Le rituel** : l'interface s'efface, la lave monte sous les losanges, les ingrédients
+  s'allument et volent dans le losange, l'anneau de runes tourne de plus en plus vite et la foudre
+  tombe pendant qu'il chauffe du gris au blanc, il se contracte, tout se fige, puis l'éclair,
+  l'onde, les étincelles et les éclats, les fissures, les rayons d'or ; « OBJET FORGÉ » (l'image
+  du jar, son reflet), l'objet dans l'or (infobulle au survol), le nom dessous, et RÉCUPÉRER qui
+  ramène au carrousel.
+- **La cinématique** : la vidéo du jar en plein écran (149 images), entière à la première
+  ouverture de la partie, sa fin seulement ensuite ; « Clic pour passer ». Les sons du jar ; la
+  musique en boucle tant que l'écran est ouvert, plus basse pendant le rituel. Les refus sont des
+  notifications par-dessus l'écran, un titre court et son détail. Description : `PALAMOD.md` § 55.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde

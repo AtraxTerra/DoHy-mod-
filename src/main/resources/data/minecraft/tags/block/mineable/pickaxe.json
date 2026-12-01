@@ -127,6 +127,8 @@
     "palamod:lab_control",
     "palamod:yggdrasil_crystal",
     "palamod:yggdrasil_seat",
+    "palamod:foundry_forge",
+    "palamod:foundry_forge_part",
     "dohy:random_machine",
     "dohy:dice",
     "dohy:coin_slot",

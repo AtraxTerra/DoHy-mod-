@@ -514,7 +514,7 @@
         {
           "id": "alchimiste_1",
           "name": "Fioles propres",
-          "description": "+3 % d'XP de Alchimiste.",
+          "description": "+3 % d'XP d'Alchimiste.",
           "icon": "minecraft:glass_bottle",
           "tier": 1,
           "x": -62,
@@ -534,7 +534,7 @@
         {
           "id": "alchimiste_2a",
           "name": "Distillation",
-          "description": "+3 % d'XP de Alchimiste.",
+          "description": "+3 % d'XP d'Alchimiste.",
           "icon": "minecraft:blaze_powder",
           "tier": 2,
           "x": -120,
@@ -578,7 +578,7 @@
         {
           "id": "alchimiste_3a",
           "name": "Quintessence",
-          "description": "+4 % d'XP de Alchimiste.",
+          "description": "+4 % d'XP d'Alchimiste.",
           "icon": "minecraft:dragon_breath",
           "tier": 3,
           "x": -178,
@@ -622,7 +622,7 @@
         {
           "id": "alchimiste_4",
           "name": "Coeur d'arcanium",
-          "description": "+5 % d'XP de Alchimiste.",
+          "description": "+5 % d'XP d'Alchimiste.",
           "icon": "minecraft:amethyst_shard",
           "tier": 4,
           "x": -236,
@@ -645,7 +645,7 @@
         {
           "id": "alchimiste_5",
           "name": "Maitre alchimiste",
-          "description": "+8 % d'XP de Alchimiste, +4 % d'argent des contrats.",
+          "description": "+8 % d'XP d'Alchimiste, +4 % d'argent des contrats.",
           "icon": "minecraft:brewing_stand",
           "tier": 5,
           "x": -300,

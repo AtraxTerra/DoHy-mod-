@@ -129,6 +129,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 31 | **PalaLoyalty** : calendrier de fidélité de sept jours (un jour de plus à chaque premier passage d'un nouveau jour, quatorze jours pour tout réclamer, l'écran du jar au style du kit, ouvert à la connexion, `/fidelite`, carte de l'accueil) et Gashapon (modèle, animations, texture animée et sons du jar ; une pièce dorée, un tirage parmi douze gains de quatre raretés, jackpot annoncé à tous) — voir § 52 | fait (en validation) |
 | 32 | **Botaniste, finitions** : l'arrosoir, la guitare et le filet en 3D en main, au sol et dans un cadre (modèles, animations et sons de JobsReborn ; l'arrosoir verse et se remplit, la guitare joue, le filet attrape et porte ses nibblers), la plante en 3D dans son pot dans la fiche du codex, et les quatre machines du laboratoire qui ne tombaient pas à la pioche — voir § 53 | fait (en validation) |
 | 33 | **Yggdrasil** : l'Atelier des maîtrises (arbre de quatre voies, une par métier, sept maîtrises chacune, achetées en gemmes d'arcanium venues des niveaux de métier, des paliers de donjon conquis et des gardiens vaincus ; bonus d'XP de métier, d'argent des contrats, de récompense du jour, de pousse et de mutation au pot ; réinitialisation qui rend les gemmes) et le Grand cristal d'arcanium au spawn (chargé par les gemmes dépensées, il s'éveille en évènement de serveur : Floraison, Souffle des métiers, Pluie d'arcanium ; HUD et carte de l'accueil) ; modèles, animations, icônes et sons du jar — voir § 54 | fait (en validation) |
+| 34 | **Fonderie ancestrale** (PalaFoundry) : la forge du jar au spawn (cinq blocs de large, parvis ouest), son écran (carrousel des recettes en losanges, maîtrise demandée, six ingrédients, FORGER), son rituel de 5,4 s (lave, ingrédients qui volent, anneau, foudre, éclat, objet dans l'or), sa cinématique d'ouverture, sa musique et ses sons ; douze recettes dessinées pour DoHy (outils enchantés au-delà des limites, bottes, pommes d'or, élixirs), chacune ouverte par une maîtrise d'Yggdrasil ; l'objet forgé annoncé à tout le serveur — voir § 55 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -200,6 +201,40 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-11-28 — la Fonderie ancestrale
+
+**Demande** : la dernière des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).
+
+- **Le jar PalaFoundry 1.5.0** donne la forge (modèle, texture), l'écran (fond, boutons, bannière),
+  la cinématique d'ouverture, la musique et les sons, le minutage du rituel et les règles du
+  service, mais aucune recette : les douze recettes sont dessinées pour DoHy (`data/foundry.json`),
+  trois par voie, chacune ouverte par une maîtrise d'Yggdrasil (paliers 2, 4 et 5). Rien de ce qui
+  existait n'est verrouillé : la Fonderie ajoute des versions enchantées au-delà des limites.
+- **La forge** fait cinq blocs de large, trois de profondeur, deux de haut : vingt-deux blocs
+  porteurs tiennent sa forme et partent avec elle ; elle refuse de se poser sans la place.
+- **Au spawn** (version 13) : une cour de pierre noire sur le parvis ouest, la forge face à
+  l'allée, hauts fourneaux allumés, chaudrons de lave, enclumes, deux panneaux.
+- **L'écran** remplit la fenêtre comme dans le jar (trois pixels par unité en 1920 × 1080) ; les
+  refus arrivent en notification, un titre court et son détail. L'objet est donné tout de suite,
+  l'annonce part à la fin du rituel pour tout le serveur. L'arbre des maîtrises dit ce que chaque
+  nœud ouvre à la Fonderie. Description : `PALAMOD.md` § 55, chiffres : `BALANCE.md` § 6
+  duoquadragesies, écrans : `INTERFACES.md`.
+
+**Vérifié** : compilation CI, contrôles locaux ; captures au spawn (la cour, la forge de face, de
+côté, de dessus, de dos, de nuit), de l'écran (cinématique, carrousel, maîtrise acquise et
+manquante, survol d'un ingrédient, quantités qui manquent, glissement d'une recette à l'autre :
+un seul nom à la fois), du rituel (vol des ingrédients, charge, implosion, éclat, or, révélation
+et son infobulle, retour au carrousel), des refus en notification, de l'arbre des maîtrises (le
+nœud nomme sa recette). Côté serveur : 12 recettes chargées ; la forge du spawn tournée vers
+l'est avec ses 22 blocs ; forger prend les ingrédients et donne l'objet avec ses enchantements,
+son nom, ses lignes et sa marque ; une pioche déjà forgée n'est pas reprise comme ingrédient ;
+une seconde forge est refusée pendant le rituel, comme les ressources et la maîtrise
+manquantes ; l'annonce arrive dans le chat ; casser un bloc porteur retire la forge entière ; la
+place manque contre la forge du spawn, pas sur le pont.
+
+**Non vérifié en jeu** : les sons et la musique (pas de carte son sur la machine de capture) ; à
+plusieurs joueurs (la forge occupée par un autre) ; le survol de l'annonce dans le chat.
 
 ### 2026-11-28 — Yggdrasil : l'Atelier des maîtrises et le Grand cristal
 
