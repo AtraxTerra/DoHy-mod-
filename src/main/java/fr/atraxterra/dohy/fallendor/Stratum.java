@@ -5,7 +5,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
@@ -16,57 +15,57 @@ import java.util.List;
  */
 public enum Stratum {
 
-    PLAINE("Plaine", 5, Hazard.NONE, 56, 0xFF7BC96F, () -> Items.GRASS_BLOCK,
+    PLAINE("Plaine", 5, Hazard.NONE, 120, 0xFF7BC96F, () -> Items.GRASS_BLOCK,
             rocks(w(Blocks.STONE, 50), w(Blocks.DIRT, 18), w(Blocks.COARSE_DIRT, 10), w(Blocks.ROOTED_DIRT, 10),
                     w(Blocks.MOSSY_COBBLESTONE, 12)),
             rocks(w(Blocks.GRASS_BLOCK, 60), w(Blocks.MOSS_BLOCK, 30), w(Blocks.COARSE_DIRT, 10)),
+            rocks(w(Blocks.STONE, 40), w(Blocks.MOSSY_COBBLESTONE, 30), w(Blocks.MOSS_BLOCK, 20),
+                    w(Blocks.COBBLESTONE, 10)),
             Blocks.OCHRE_FROGLIGHT,
-            rocks(w(Blocks.SHORT_GRASS, 70), w(Blocks.FERN, 16), w(Blocks.DANDELION, 7), w(Blocks.POPPY, 7)), 22,
-            Blocks.HANGING_ROOTS, 4,
             List.of(w(Resource.COAL, 30), w(Resource.IRON, 26), w(Resource.REDSTONE, 14), w(Resource.XP_BUSH, 16),
                     w(Resource.GOLD, 9), w(Resource.AMETHYST, 5)),
             List.of(w("minecraft:zombie", 50), w("minecraft:spider", 30), w("minecraft:skeleton", 20))),
-    PIERRE("Pierre", 15, Hazard.NONE, 52, 0xFFB8BCC6, () -> Items.STONE,
+    PIERRE("Pierre", 15, Hazard.NONE, 110, 0xFFB8BCC6, () -> Items.STONE,
             rocks(w(Blocks.STONE, 52), w(Blocks.ANDESITE, 15), w(Blocks.COBBLESTONE, 12), w(Blocks.TUFF, 12),
                     w(Blocks.CALCITE, 9)),
             rocks(w(Blocks.STONE, 40), w(Blocks.COBBLESTONE, 28), w(Blocks.ANDESITE, 20),
-                    w(Blocks.MOSSY_COBBLESTONE, 12)),
+                    w(Blocks.MOSSY_COBBLESTONE, 12), w(Blocks.GRAVEL, 0)),
+            rocks(w(Blocks.DRIPSTONE_BLOCK, 60), w(Blocks.CALCITE, 15), w(Blocks.TUFF, 15), w(Blocks.STONE, 10)),
             Blocks.GLOWSTONE,
-            rocks(w(Blocks.SHORT_GRASS, 100)), 0,
-            Blocks.AIR, 0,
             List.of(w(Resource.COAL, 14), w(Resource.IRON, 20), w(Resource.REDSTONE, 13), w(Resource.GOLD, 16),
                     w(Resource.AMETHYST, 14), w(Resource.EMERALD, 5), w(Resource.GEODE, 9), w(Resource.XP_BUSH, 9)),
             List.of(w("minecraft:skeleton", 40), w("minecraft:zombie", 25), w("minecraft:spider", 20),
                     w("minecraft:creeper", 15))),
-    TOXIQUE("Toxique", 30, Hazard.GAS, 48, 0xFF9BE34F, () -> Items.SLIME_BALL,
+    TOXIQUE("Toxique", 30, Hazard.GAS, 100, 0xFF9BE34F, () -> Items.SLIME_BALL,
             rocks(w(Blocks.DEEPSLATE, 45), w(Blocks.COBBLED_DEEPSLATE, 15), w(Blocks.TUFF, 14), w(Blocks.SCULK, 10),
                     w(Blocks.MOSSY_COBBLESTONE, 10), w(Blocks.PACKED_MUD, 6)),
             rocks(w(Blocks.MOSS_BLOCK, 40), w(Blocks.SCULK, 30), w(Blocks.MUD, 15), w(Blocks.COBBLED_DEEPSLATE, 15)),
+            rocks(w(Blocks.DEEPSLATE, 35), w(Blocks.TUFF, 25), w(Blocks.MOSS_BLOCK, 25), w(Blocks.SCULK, 15)),
             Blocks.VERDANT_FROGLIGHT,
-            rocks(w(Blocks.SHORT_GRASS, 70), w(Blocks.FERN, 30)), 14,
-            Blocks.SPORE_BLOSSOM, 2,
             List.of(w(Resource.IRON, 8), w(Resource.REDSTONE, 6), w(Resource.GOLD, 11), w(Resource.AMETHYST, 17),
                     w(Resource.TITANE, 20), w(Resource.EMERALD, 8), w(Resource.DIAMOND, 9), w(Resource.GEODE, 13),
                     w(Resource.XP_BUSH, 8)),
             List.of(w("minecraft:bogged", 35), w("minecraft:cave_spider", 30), w("minecraft:slime", 20),
                     w("minecraft:witch", 15))),
-    AQUATIQUE("Aquatique", 50, Hazard.WATER, 44, 0xFF4FB8FF, () -> Items.HEART_OF_THE_SEA,
+    AQUATIQUE("Aquatique", 50, Hazard.WATER, 90, 0xFF4FB8FF, () -> Items.HEART_OF_THE_SEA,
             rocks(w(Blocks.PRISMARINE, 25), w(Blocks.DARK_PRISMARINE, 15), w(Blocks.DEEPSLATE, 25), w(Blocks.STONE, 15),
                     w(Blocks.CLAY, 10), w(Blocks.TUFF, 10)),
-            rocks(w(Blocks.SAND, 40), w(Blocks.GRAVEL, 30), w(Blocks.CLAY, 20), w(Blocks.PRISMARINE, 10)),
+            rocks(w(Blocks.SAND, 40), w(Blocks.GRAVEL, 30), w(Blocks.CLAY, 20), w(Blocks.PRISMARINE, 10),
+                    w(Blocks.TUBE_CORAL_BLOCK, 0), w(Blocks.BRAIN_CORAL_BLOCK, 0), w(Blocks.BUBBLE_CORAL_BLOCK, 0),
+                    w(Blocks.FIRE_CORAL_BLOCK, 0), w(Blocks.HORN_CORAL_BLOCK, 0)),
+            rocks(w(Blocks.PRISMARINE, 45), w(Blocks.DARK_PRISMARINE, 30), w(Blocks.DEEPSLATE, 25)),
             Blocks.SEA_LANTERN,
-            rocks(w(Blocks.SEAGRASS, 85), w(Blocks.SEA_PICKLE, 15)), 18,
-            Blocks.AIR, 0,
             List.of(w(Resource.GOLD, 8), w(Resource.AMETHYST, 10), w(Resource.TITANE, 14), w(Resource.EMERALD, 10),
                     w(Resource.DIAMOND, 14), w(Resource.PALADIUM, 20), w(Resource.FINDIUM, 8), w(Resource.GEODE, 16)),
             List.of(w("minecraft:drowned", 65), w("minecraft:guardian", 35))),
-    VOLCANIQUE("Volcanique", 0, Hazard.HEAT, 40, 0xFFEF3826, () -> Items.MAGMA_BLOCK,
+    VOLCANIQUE("Volcanique", 0, Hazard.HEAT, 80, 0xFFEF3826, () -> Items.MAGMA_BLOCK,
             rocks(w(Blocks.BLACKSTONE, 32), w(Blocks.BASALT, 25), w(Blocks.SMOOTH_BASALT, 15),
                     w(Blocks.MAGMA_BLOCK, 10), w(Blocks.NETHERRACK, 18)),
-            rocks(w(Blocks.BLACKSTONE, 40), w(Blocks.BASALT, 20), w(Blocks.MAGMA_BLOCK, 15), w(Blocks.NETHERRACK, 25)),
+            rocks(w(Blocks.BLACKSTONE, 40), w(Blocks.BASALT, 20), w(Blocks.MAGMA_BLOCK, 15), w(Blocks.NETHERRACK, 25),
+                    w(Blocks.CRIMSON_NYLIUM, 0), w(Blocks.SOUL_SOIL, 0)),
+            rocks(w(Blocks.BASALT, 45), w(Blocks.POLISHED_BASALT, 20), w(Blocks.BLACKSTONE, 25),
+                    w(Blocks.MAGMA_BLOCK, 10)),
             Blocks.SHROOMLIGHT,
-            rocks(w(Blocks.CRIMSON_ROOTS, 100)), 0,
-            Blocks.AIR, 0,
             List.of(w(Resource.TITANE, 8), w(Resource.DIAMOND, 12), w(Resource.PALADIUM, 14),
                     w(Resource.GREEN_PALADIUM, 14), w(Resource.FINDIUM, 14), w(Resource.TRIXIUM, 12),
                     w(Resource.INVOKER, 10), w(Resource.GEODE, 16)),
@@ -104,18 +103,14 @@ public enum Stratum {
     private final java.util.function.Supplier<Item> icon;
     private final List<Weighted<Block>> rock;
     private final List<Weighted<Block>> floor;
+    private final List<Weighted<Block>> form;
     private final Block light;
-    private final List<Weighted<Block>> plants;
-    private final int plantChance;
-    private final Block hanging;
-    private final int hangingChance;
     private final List<Weighted<Resource>> resources;
     private final List<Weighted<String>> creatures;
 
     Stratum(String label, int wall, Hazard hazard, int target, int color, java.util.function.Supplier<Item> icon,
-            List<Weighted<Block>> rock, List<Weighted<Block>> floor, Block light, List<Weighted<Block>> plants,
-            int plantChance, Block hanging, int hangingChance, List<Weighted<Resource>> resources,
-            List<Weighted<String>> creatures) {
+            List<Weighted<Block>> rock, List<Weighted<Block>> floor, List<Weighted<Block>> form, Block light,
+            List<Weighted<Resource>> resources, List<Weighted<String>> creatures) {
         this.label = label;
         this.wall = wall;
         this.hazard = hazard;
@@ -124,11 +119,8 @@ public enum Stratum {
         this.icon = icon;
         this.rock = rock;
         this.floor = floor;
+        this.form = form;
         this.light = light;
-        this.plants = plants;
-        this.plantChance = plantChance;
-        this.hanging = hanging;
-        this.hangingChance = hangingChance;
         this.resources = resources;
         this.creatures = creatures;
     }
@@ -189,37 +181,30 @@ public enum Stratum {
         return light.defaultBlockState();
     }
 
-    /** Une plante au sol, ou {@code null} : sous l'eau pour la strate aquatique. */
-    BlockState plant(RandomSource random) {
-        if (plantChance <= 0 || random.nextInt(100) >= plantChance) {
-            return null;
-        }
-        BlockState state = state(pick(plants, random));
-        if (state.getBlock() instanceof SeaPickleBlock) {
-            state = state.setValue(SeaPickleBlock.PICKLES, 1 + random.nextInt(4));
-        }
-        return state;
+    /** La roche, le sol et les formations, d'apres un tirage deja fait (celui d'une case de la grotte). */
+    BlockState rock(long roll) {
+        return state(pick(rock, roll));
     }
 
-    /** Ce qui pend du plafond, ou {@code null}. */
-    BlockState hanging(RandomSource random) {
-        if (hangingChance <= 0 || random.nextInt(100) >= hangingChance) {
-            return null;
-        }
-        return hanging.defaultBlockState();
+    BlockState floor(long roll) {
+        return state(pick(floor, roll));
     }
 
-    /** Vrai pour la roche et le sol de la strate : la ou une ressource peut pousser. */
+    BlockState form(long roll) {
+        return state(pick(form, roll));
+    }
+
+    /**
+     * Vrai pour la roche, le sol et les formations de la strate (plaques comprises) : la ou une
+     * ressource peut pousser.
+     */
     boolean isRock(BlockState state) {
         Block block = state.getBlock();
-        for (Weighted<Block> entry : rock) {
-            if (entry.value() == block) {
-                return true;
-            }
-        }
-        for (Weighted<Block> entry : floor) {
-            if (entry.value() == block) {
-                return true;
+        for (List<Weighted<Block>> list : List.of(rock, floor, form)) {
+            for (Weighted<Block> entry : list) {
+                if (entry.value() == block) {
+                    return true;
+                }
             }
         }
         return block == Blocks.MOSS_BLOCK;
@@ -240,6 +225,21 @@ public enum Stratum {
 
     private static BlockState state(Block block) {
         return block.defaultBlockState();
+    }
+
+    private static <T> T pick(List<Weighted<T>> list, long roll) {
+        int total = 0;
+        for (Weighted<T> entry : list) {
+            total += entry.weight();
+        }
+        int left = (int) Math.floorMod(roll, (long) Math.max(1, total));
+        for (Weighted<T> entry : list) {
+            left -= entry.weight();
+            if (left < 0) {
+                return entry.value();
+            }
+        }
+        return list.getLast().value();
     }
 
     private static <T> T pick(List<Weighted<T>> list, RandomSource random) {

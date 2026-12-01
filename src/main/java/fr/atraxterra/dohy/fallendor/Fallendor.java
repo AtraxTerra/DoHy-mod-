@@ -75,7 +75,7 @@ public final class Fallendor {
     public static final ResourceKey<Level> DIMENSION =
             ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor"));
     /** La version des grottes : la changer refait celles des joueurs a leur prochaine visite. */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
     /** La marque des creatures des grottes. */
     public static final String MOB_TAG = "dohy_fallendor";
 
@@ -90,7 +90,7 @@ public final class Fallendor {
     private static final long SECRET_MILLIS = 20L * 60L * 1000L;
     /** Une chance sur 220, a chaque ressource cassee, d'ouvrir une zone secrete. */
     private static final int SECRET_CHANCE = 220;
-    private static final int MOB_CAP = 4;
+    private static final int MOB_CAP = 5;
 
     private static final ArrayDeque<CaveBuilder> JOBS = new ArrayDeque<>();
     private static final Map<UUID, List<Pending>> PENDING = new HashMap<>();
@@ -124,7 +124,7 @@ public final class Fallendor {
     /** La grotte du joueur, ou {@code null} s'il n'en a pas. */
     static CaveShape shape(ServerPlayer player) {
         FallendorData data = data(player);
-        return data.slot == FallendorData.NO_SLOT ? null : new CaveShape(data.slot);
+        return data.slot == FallendorData.NO_SLOT ? null : CaveShape.of(data.slot);
     }
 
     /** La grotte du joueur est creusee, a la version en cours. */
@@ -202,7 +202,7 @@ public final class Fallendor {
     }
 
     private static void send(ServerPlayer player, ServerLevel level, FallendorData data, int stratum) {
-        CaveShape shape = new CaveShape(data.slot);
+        CaveShape shape = CaveShape.of(data.slot);
         BlockPos at = shape.arrival(stratum);
         player.closeContainer();
         player.fallDistance = 0.0f;
@@ -299,7 +299,7 @@ public final class Fallendor {
             return;
         }
         FallendorData data = data(player);
-        CaveShape shape = data.slot == FallendorData.NO_SLOT ? null : new CaveShape(data.slot);
+        CaveShape shape = data.slot == FallendorData.NO_SLOT ? null : CaveShape.of(data.slot);
         if (!player.isCreative() && (shape == null || data.built != VERSION || !shape.inSlot(player.getX()))) {
             tell(player, "Cette grotte n'est pas la tienne : retour au spawn.", ChatFormatting.GRAY);
             leave(player);
@@ -500,45 +500,50 @@ public final class Fallendor {
     }
 
     /**
-     * Une case de roche exposee de la strate : au sol, au plafond ou dans une paroi. Pour un buisson,
-     * la case d'air au-dessus du sol.
+     * Une case de roche exposee de la strate, la ou l'on va : au sol, au plafond (s'il est a portee de
+     * main) ou dans une paroi, a hauteur d'homme. Pour un buisson, la case d'air au-dessus du sol.
      */
     private static BlockPos spot(ServerLevel level, CaveShape shape, int k, boolean floorOnly, RandomSource random) {
         Stratum stratum = Stratum.of(k);
         for (int attempt = 0; attempt < 40; attempt++) {
             int x = shape.cx + random.nextInt(2 * CaveShape.RX + 1) - CaveShape.RX;
             int z = shape.cz(k) + random.nextInt(2 * CaveShape.RZ + 1) - CaveShape.RZ;
-            if (!shape.open(k, x, z) || shape.nearArrival(k, x, z) || shape.lava(k, x, z)) {
+            CaveShape.Col col = shape.probe(k, x, z);
+            if (col.type != CaveShape.OPEN || !col.reach || col.lake || shape.nearArrival(k, x, z)) {
                 continue;
             }
-            int f = shape.floor(k, x, z);
-            int c = shape.ceiling(k, x, z);
+            int f = col.floor;
+            int c = col.archLow != CaveShape.NONE ? col.archLow : col.roof;
             int roll = floorOnly ? 0 : random.nextInt(100);
             BlockPos pos;
             BlockPos face;
             if (roll < 45) {
                 pos = new BlockPos(x, f - 1, z);
                 face = pos.above();
-            } else if (roll < 70) {
+            } else if (roll < 70 && c - f <= 5) {
                 pos = new BlockPos(x, c, z);
                 face = pos.below();
             } else {
+                // la paroi la plus proche dans une direction, depuis la derniere colonne libre
                 Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-                int y = f + random.nextInt(Math.max(1, Math.min(4, c - f)));
                 int wx = x;
                 int wz = z;
+                CaveShape.Col last = col;
                 boolean found = false;
                 for (int step = 0; step < 16; step++) {
+                    CaveShape.Col next = shape.probe(k, wx + direction.getStepX(), wz + direction.getStepZ());
                     wx += direction.getStepX();
                     wz += direction.getStepZ();
-                    if (!shape.open(k, wx, wz)) {
+                    if (next.type != CaveShape.OPEN) {
                         found = true;
                         break;
                     }
+                    last = next;
                 }
-                if (!found) {
+                if (!found || !last.reach || last.lake) {
                     continue;
                 }
+                int y = last.floor + random.nextInt(Math.max(1, Math.min(4, last.roof - last.floor - 1)));
                 pos = new BlockPos(wx, y, wz);
                 face = pos.relative(direction.getOpposite());
             }
@@ -568,7 +573,7 @@ public final class Fallendor {
         if (data.slot == FallendorData.NO_SLOT) {
             return;
         }
-        CaveShape shape = new CaveShape(data.slot);
+        CaveShape shape = CaveShape.of(data.slot);
         int k = shape.stratumAt(pos.getX(), pos.getZ());
         if (k < 0 || !shape.inSlot(pos.getX())) {
             return;
@@ -626,11 +631,11 @@ public final class Fallendor {
         if (data.slot == FallendorData.NO_SLOT) {
             return;
         }
-        CaveShape shape = new CaveShape(data.slot);
+        CaveShape shape = CaveShape.of(data.slot);
         int z = shape.wallZ(k);
         int f = shape.tunnelFloor(k, z);
-        for (int x = shape.cx - 1; x <= shape.cx + 1; x++) {
-            for (int y = f; y <= f + 3; y++) {
+        for (int x = shape.cx - CaveShape.TUNNEL; x <= shape.cx + CaveShape.TUNNEL; x++) {
+            for (int y = f; y < f + CaveShape.TUNNEL_HEIGHT; y++) {
                 BlockPos pos = new BlockPos(x, y, z);
                 if (level.getBlockState(pos).is(DoHyFallendor.WALL.get())) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -665,7 +670,7 @@ public final class Fallendor {
         for (int attempt = 0; attempt < 30; attempt++) {
             int x = shape.cx + random.nextInt(2 * CaveShape.RX + 1) - CaveShape.RX;
             int z = shape.cz(k) + random.nextInt(2 * CaveShape.RZ + 1) - CaveShape.RZ;
-            if (!shape.open(k, x, z) || shape.spine(k, x, z)) {
+            if (!shape.reachable(k, x, z) || shape.spine(k, x, z)) {
                 continue;
             }
             Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
@@ -684,7 +689,7 @@ public final class Fallendor {
                     break;
                 }
             }
-            if (!found || shape.lava(k, lx, lz)) {
+            if (!found || !shape.reachable(k, lx, lz) || shape.pool(k, lx, lz)) {
                 continue;
             }
             int y = shape.floor(k, lx, lz);
@@ -756,11 +761,14 @@ public final class Fallendor {
             double distance = 10.0d + random.nextDouble() * 14.0d;
             int x = (int) Math.floor(player.getX() + Math.cos(angle) * distance);
             int z = (int) Math.floor(player.getZ() + Math.sin(angle) * distance);
-            if (!shape.open(k, x, z) || shape.stratumAt(x, z) != k || shape.lava(k, x, z)
-                    || shape.nearArrival(k, x, z)) {
+            if (shape.stratumAt(x, z) != k || shape.nearArrival(k, x, z)) {
                 continue;
             }
-            int y = shape.floor(k, x, z);
+            CaveShape.Col col = shape.probe(k, x, z);
+            if (col.type != CaveShape.OPEN || !col.reach || col.lake) {
+                continue;
+            }
+            int y = col.floor;
             if (!level.noCollision(type.getSpawnAABB(x + 0.5d, y, z + 0.5d))) {
                 continue;
             }
@@ -884,7 +892,7 @@ public final class Fallendor {
                     if (along >= 2 && shape.open(k, column.getX(), column.getZ())) {
                         return false;
                     }
-                    if (Math.abs(column.getX() - shape.cx) <= CaveShape.SPINE + 1
+                    if (Math.abs(column.getX() - shape.cx) <= CaveShape.SHEATH + 1
                             && (shape.inTunnel(k, column.getZ()) || k > 0 && shape.inTunnel(k - 1, column.getZ()))) {
                         return false;
                     }

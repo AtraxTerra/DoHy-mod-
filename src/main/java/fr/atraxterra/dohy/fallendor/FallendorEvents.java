@@ -64,7 +64,7 @@ public final class FallendorEvents {
         if (pos == null) {
             return 0;
         }
-        int wall = new CaveShape(CaveShape.slotOf(pos.getX())).wallAt(pos);
+        int wall = CaveShape.of(CaveShape.slotOf(pos.getX())).wallAt(pos);
         return wall < 0 ? 0 : Stratum.of(wall).wall();
     }
 
@@ -107,7 +107,7 @@ public final class FallendorEvents {
         }
         if (state.is(DoHyFallendor.WALL.get())) {
             BlockPos pos = event.getPos();
-            int wall = new CaveShape(CaveShape.slotOf(pos.getX())).wallAt(pos);
+            int wall = CaveShape.of(CaveShape.slotOf(pos.getX())).wallAt(pos);
             CaveShape own = Fallendor.shape(server);
             if (wall >= 0 && own != null && own.inSlot(pos.getX())
                     && Fallendor.godLevel(server.getMainHandItem()) >= Stratum.of(wall).wall()) {

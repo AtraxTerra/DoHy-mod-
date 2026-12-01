@@ -26,31 +26,40 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Le creusement d'une grotte, quelques centaines de colonnes par tick : les cinq cavernes, les
- * quatre tunnels, puis les bornes d'arrivee, les panneaux, les ressources et les biomes. Chaque case
- * de la boite est remise a ce qu'elle doit etre, air compris : une grotte d'une version anterieure
- * est ainsi refaite sans rien laisser trainer.
+ * Le creusement d'une grotte, quelques dizaines de millisecondes par tick, chunk par chunk : d'abord
+ * le vide de l'ancienne grotte (celle de la premiere version, plus petite et autrement placee), puis
+ * les cinq cavernes, les quatre tunnels, et enfin les bornes d'arrivee, les panneaux et les biomes.
+ * Chaque case des boites et des tunnels est remise a ce qu'elle doit etre, air compris : une grotte
+ * d'une version anterieure est ainsi refaite sans rien laisser trainer.
  */
 final class CaveBuilder {
 
-    private static final int COLUMNS_PER_TICK = 320;
+    /** Le temps de creusement par tick, au plus : le serveur garde la main. */
+    private static final long BUDGET_NANOS = 30_000_000L;
     /** Pas de mise a jour des voisins, pas d'ecoulement a la pose : l'eau et la lave restent ou elles sont. */
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE;
+    /** La boite de la grotte de la premiere version (cavernes de 60 x 72 blocs, 120 blocs l'une de l'autre). */
+    private static final int LEGACY_X = 43;
+    private static final int LEGACY_Z0 = -49;
+    private static final int LEGACY_Z1 = 529;
+    private static final int LEGACY_Y0 = 32;
+    private static final int LEGACY_Y1 = 144;
 
     final ServerLevel level;
     final UUID owner;
     final CaveShape shape;
     /** Les joueurs a envoyer a la fin, et la strate ou chacun va. */
     final Map<UUID, Integer> waiting = new LinkedHashMap<>();
+    private final CaveBlocks blocks;
     private final int walls;
     private final Set<Long> chunks = new LinkedHashSet<>();
-    private final BlockState[] box;
-    private final BlockState[] tube = new BlockState[80];
+    private final BlockState[] column;
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+    private final int[] at = new int[2];
+    private Sweep sweep;
     private int phase;
     private int k;
-    private int x;
-    private int z;
+    private int ticks;
     private boolean started;
 
     /**
@@ -60,72 +69,134 @@ final class CaveBuilder {
     CaveBuilder(ServerLevel level, UUID owner, int slot, int unlocked) {
         this.level = level;
         this.owner = owner;
-        this.shape = new CaveShape(slot);
+        this.shape = CaveShape.of(slot);
         int closed = 0;
         for (int wall = unlocked; wall < Stratum.COUNT - 1; wall++) {
             closed |= 1 << wall;
         }
         this.walls = closed;
-        this.box = new BlockState[shape.maxY(0) - shape.minY(0) + 1];
+        this.blocks = new CaveBlocks(shape);
+        this.column = new BlockState[blocks.height()];
+    }
+
+    /** Le parcours d'une zone, chunk par chunk : chaque chunk n'est charge qu'une fois. */
+    private static final class Sweep {
+
+        private final int x0;
+        private final int x1;
+        private final int z0;
+        private final int z1;
+        private int chunkX;
+        private int chunkZ;
+        private int local;
+
+        Sweep(int x0, int x1, int z0, int z1) {
+            this.x0 = x0;
+            this.x1 = x1;
+            this.z0 = z0;
+            this.z1 = z1;
+            this.chunkX = x0 >> 4;
+            this.chunkZ = z0 >> 4;
+        }
+
+        /** La colonne suivante de la zone dans {@code at} (x, z) ; faux quand la zone est finie. */
+        boolean next(int[] at) {
+            while (chunkX <= x1 >> 4) {
+                while (local < 256) {
+                    int x = (chunkX << 4) + (local >> 4);
+                    int z = (chunkZ << 4) + (local & 15);
+                    local++;
+                    if (x >= x0 && x <= x1 && z >= z0 && z <= z1) {
+                        at[0] = x;
+                        at[1] = z;
+                        return true;
+                    }
+                }
+                local = 0;
+                if (++chunkZ > z1 >> 4) {
+                    chunkZ = z0 >> 4;
+                    chunkX++;
+                }
+            }
+            return false;
+        }
     }
 
     /** Avance d'un tick ; vrai quand la grotte est finie. */
     boolean step() {
         if (!started) {
             started = true;
-            k = 0;
-            x = shape.minX();
-            z = shape.minZ(0);
+            phase = 0;
+            sweep = new Sweep(shape.cx - LEGACY_X, shape.cx + LEGACY_X, LEGACY_Z0, LEGACY_Z1);
             DoHy.LOGGER.info("Fallendor : creusement de la grotte {} (emplacement {})", owner, shape.slot);
         }
-        int budget = COLUMNS_PER_TICK;
-        while (budget-- > 0) {
-            if (phase == 0) {
-                boxColumn();
-            } else if (phase == 1) {
-                tubeColumn();
-            } else {
+        ticks++;
+        long start = System.nanoTime();
+        while (System.nanoTime() - start < BUDGET_NANOS) {
+            if (phase == 3) {
                 finish();
                 return true;
+            }
+            if (!sweep.next(at)) {
+                advance();
+                continue;
+            }
+            int x = at[0];
+            int z = at[1];
+            if (phase == 0) {
+                clearLegacy(x, z);
+            } else if (phase == 1) {
+                blocks.column(k, x, z, walls, column);
+                apply(x, z, shape.minY(k), column, shape.maxY(k) - shape.minY(k) + 1);
+            } else {
+                blocks.tube(k, x, z, walls, column);
+                apply(x, z, shape.tubeLow(k), column, shape.tubeHigh(k) - shape.tubeLow(k) + 1);
             }
         }
         return false;
     }
 
-    // -- Les cavernes et les tunnels --------------------------------------------------------------
-
-    private void boxColumn() {
-        shape.column(k, x, z, walls, box);
-        apply(x, z, shape.minY(k), box, box.length);
-        if (++z > shape.maxZ(k)) {
-            z = shape.minZ(k);
-            if (++x > shape.maxX()) {
-                x = shape.minX();
-                if (++k >= Stratum.COUNT) {
-                    phase = 1;
-                    k = 0;
-                    x = shape.cx - CaveShape.SPINE;
-                    z = shape.maxZ(0) + 1;
-                } else {
-                    z = shape.minZ(k);
-                }
-            }
+    /** La zone suivante : l'ancienne grotte, puis chaque caverne, puis chaque tunnel. */
+    private void advance() {
+        if (phase == 0) {
+            phase = 1;
+            k = 0;
+        } else if (phase == 1 && ++k >= Stratum.COUNT) {
+            phase = 2;
+            k = 0;
+        } else if (phase == 2 && ++k >= Stratum.COUNT - 1) {
+            phase = 3;
+            return;
+        }
+        if (phase == 1) {
+            sweep = new Sweep(shape.minX(), shape.maxX(), shape.minZ(k), shape.maxZ(k));
+        } else {
+            sweep = new Sweep(shape.cx - CaveShape.SHEATH, shape.cx + CaveShape.SHEATH, shape.maxZ(k) + 1,
+                    shape.minZ(k + 1) - 1);
         }
     }
 
-    private void tubeColumn() {
-        int length = shape.tubeHigh(k) - shape.tubeLow(k) + 1;
-        shape.tube(k, x, z, walls, tube);
-        apply(x, z, shape.tubeLow(k), tube, length);
-        if (++z >= shape.minZ(k + 1)) {
-            z = shape.maxZ(k) + 1;
-            if (++x > shape.cx + CaveShape.SPINE) {
-                x = shape.cx - CaveShape.SPINE;
-                if (++k >= Stratum.COUNT - 1) {
-                    phase = 2;
-                } else {
-                    z = shape.maxZ(k) + 1;
+    // -- L'ancienne grotte, les cavernes et les tunnels -------------------------------------------
+
+    /** Vide ce qui reste de la grotte de la premiere version, hors des boites et des tunnels d'aujourd'hui. */
+    private void clearLegacy(int x, int z) {
+        int box = shape.stratumAt(x, z);
+        int tube = -1;
+        if (Math.abs(x - shape.cx) <= CaveShape.SHEATH) {
+            for (int t = 0; t < Stratum.COUNT - 1; t++) {
+                if (z > shape.maxZ(t) && z < shape.minZ(t + 1)) {
+                    tube = t;
                 }
+            }
+        }
+        for (int y = LEGACY_Y0; y <= LEGACY_Y1; y++) {
+            if (box >= 0 && y >= shape.minY(box) && y <= shape.maxY(box)
+                    || tube >= 0 && y >= shape.tubeLow(tube) && y <= shape.tubeHigh(tube)) {
+                continue;
+            }
+            cursor.set(x, y, z);
+            if (!level.getBlockState(cursor).isAir()) {
+                level.setBlock(cursor, Blocks.AIR.defaultBlockState(), FLAGS);
             }
         }
     }
@@ -159,7 +230,7 @@ final class CaveBuilder {
             }
         }
         paint();
-        DoHy.LOGGER.info("Fallendor : grotte {} creusee ({} chunks)", owner, chunks.size());
+        DoHy.LOGGER.info("Fallendor : grotte {} creusee ({} chunks, {} ticks)", owner, chunks.size(), ticks);
     }
 
     /** L'arrivee d'une strate : la borne RETOUR a cote, son panneau au-dessus. */
@@ -168,8 +239,8 @@ final class CaveBuilder {
         BlockPos terminal;
         Direction facing;
         if (stratum == Stratum.AQUATIQUE.ordinal()) {
-            // dans le tunnel, au sec : la borne dans la voie est, face a l'ouest
-            terminal = new BlockPos(shape.cx + 1, at.getY(), at.getZ());
+            // dans le tunnel, au sec : la borne contre sa paroi est, face a l'ouest
+            terminal = new BlockPos(shape.cx + CaveShape.TUNNEL, at.getY(), at.getZ());
             facing = Direction.WEST;
         } else {
             terminal = new BlockPos(shape.cx + 2, shape.floor(stratum, shape.cx + 2, at.getZ()), at.getZ());
