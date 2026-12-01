@@ -218,6 +218,8 @@ public final class UiNet {
     public static void onRegister(RegisterPayloadHandlersEvent event) {
         register(ShopView.ID, ShopView.STREAM_CODEC, fr.atraxterra.dohy.shop.ShopController::handle);
         register(CrateView.ID, CrateView.STREAM_CODEC, fr.atraxterra.dohy.ui.menu.BoutiqueController::handleCrate);
+        register(fr.atraxterra.dohy.fallendor.StrataView.ID, fr.atraxterra.dohy.fallendor.StrataView.STREAM_CODEC,
+                fr.atraxterra.dohy.fallendor.StrataScreens::handle);
         register(fr.atraxterra.dohy.palamod.clicker.ClickerView.ID,
                 fr.atraxterra.dohy.palamod.clicker.ClickerView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.clicker.Clicker::handle);

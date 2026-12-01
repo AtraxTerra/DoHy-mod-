@@ -233,19 +233,26 @@ final class CaveBuilder {
         DoHy.LOGGER.info("Fallendor : grotte {} creusee ({} chunks, {} ticks)", owner, chunks.size(), ticks);
     }
 
-    /** L'arrivee d'une strate : la borne RETOUR a cote, son panneau au-dessus. */
+    /**
+     * L'arrivee d'une strate : la borne RETOUR a cote, son nom au-dessus, et en face de la borne le
+     * panneau des strates de la V13 (le point d'acces de la strate).
+     */
     private void arrival(int stratum) {
         BlockPos at = shape.arrival(stratum);
         BlockPos terminal;
+        BlockPos panel;
         Direction facing;
         if (stratum == Stratum.AQUATIQUE.ordinal()) {
-            // dans le tunnel, au sec : la borne contre sa paroi est, face a l'ouest
+            // dans le tunnel, au sec : la borne contre sa paroi est, face a l'ouest ; le panneau a l'ouest
             terminal = new BlockPos(shape.cx + CaveShape.TUNNEL, at.getY(), at.getZ());
+            panel = new BlockPos(shape.cx - CaveShape.TUNNEL, at.getY(), at.getZ());
             facing = Direction.WEST;
         } else {
             terminal = new BlockPos(shape.cx + 2, shape.floor(stratum, shape.cx + 2, at.getZ()), at.getZ());
+            panel = new BlockPos(shape.cx - 2, shape.floor(stratum, shape.cx - 2, at.getZ()), at.getZ());
             facing = Direction.WEST;
         }
+        panel(panel, facing.getOpposite());
         level.setBlock(terminal, DoHySpawn.TERMINAL.get().defaultBlockState()
                 .setValue(SpawnTerminalBlock.FACING, facing)
                 .setValue(SpawnTerminalBlock.KIND, SpawnTerminalBlock.Kind.RETURN), Block.UPDATE_ALL);
@@ -255,6 +262,19 @@ final class CaveBuilder {
         if (here.hazard() != Stratum.Hazard.NONE) {
             label(at.above(2), here.hazard().need(), 0xFFFFFF, scale);
         }
+    }
+
+    /** Le panneau des strates, s'il a la place de ses trois cases et un sol ou se poser. */
+    private void panel(BlockPos base, Direction facing) {
+        for (StrataPanelBlock.Part part : StrataPanelBlock.Part.values()) {
+            if (!level.getBlockState(base.above(part.up())).isAir()) {
+                return;
+            }
+        }
+        if (!level.getBlockState(base.below()).isFaceSturdy(level, base.below(), Direction.UP)) {
+            return;
+        }
+        StrataPanelBlock.place(level, base, facing, DoHyFallendor.PANEL.get());
     }
 
     private void label(BlockPos pos, String text, int color, float scale) {

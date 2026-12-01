@@ -299,6 +299,7 @@
   "block.dohy.fallendor_geode": "Fallendor Geode",
   "block.dohy.geode_crusher": "Geode Crusher",
   "block.dohy.geode_cracker": "Geode Cracker",
+  "block.dohy.strata_panel": "Strata Panel",
   "subtitles.dohy.fallendor.crusher": "Geode crusher grinds",
   "subtitles.dohy.fallendor.cracker": "Geode cracker tightens its vise",
   "tooltip.dohy.geode.rarity": "Rarity: %s",
