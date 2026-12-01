@@ -208,6 +208,23 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : les PNJ des strates et leurs commandes de la V13
+
+**Fait — 9, les quêtes de strate et les PNJ** (`feat/fallendor-commandes`) :
+- **Un PNJ par strate** à l'arrivée (`SpawnNpc`, rôles `CAVE_*`, posés par `CaveBuilder.npc` sur un
+  poste invisible) : la Prospectrice, le Tailleur de pierre, la Chimiste, le Scaphandrier (au sec,
+  dans le tunnel, au nord de l'arrivée) et la Fondeuse, l'enseigne « COMMANDES » au-dessus ; cinq
+  peaux originales (`tools/spawn_npc_assets.py`, les combinaisons de la V13 et le masque de DoHy).
+- **Les commandes** (`StratumOrders`, les « Commandes du Mineur » de la V13) : un clic droit, le PNJ
+  salue dans le chat puis montre trois commandes du jour (les mêmes pour tous, nouvelles à 5 h),
+  chacune livrable une fois par jour depuis le sac contre l'XP de Mineur des minerais demandés.
+  `FallendorData` garde les commandes livrées du jour.
+- Les grottes passent en **version 5** (recreusées à la prochaine descente) pour poser les PNJ.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : les cinq PNJ à leur arrivée, leur nom et leur
+enseigne ; la plaine propose redstone 48, améthyste 8 et charbon 64 ; livrer la redstone retire
+les 48, donne 198 XP de Mineur, la carte passe à LIVRÉE ; une deuxième livraison est refusée.
+
 ### 2026-12-01 (suite) — Fallendor : le boost de grotte, le Filon riche de la V13
 
 **Fait — 8, les boosts de grotte** (`feat/fallendor-boost`) :
