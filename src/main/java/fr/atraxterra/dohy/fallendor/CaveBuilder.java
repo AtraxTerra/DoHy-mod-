@@ -153,8 +153,9 @@ final class CaveBuilder {
                 Stratum next = Stratum.of(wall + 1);
                 int f = shape.tunnelFloor(wall, shape.wallZ(wall));
                 label(new BlockPos(shape.cx, f + 3, shape.wallZ(wall) - 1), "Pioche des dieux niv. "
-                        + Stratum.of(wall).wall(), 0xFFFFFF);
-                label(new BlockPos(shape.cx, f + 2, shape.wallZ(wall) - 1), "vers " + next.title(), next.color());
+                        + Stratum.of(wall).wall(), 0xFFFFFF, 0.55f);
+                label(new BlockPos(shape.cx, f + 2, shape.wallZ(wall) - 1), "vers " + next.title(), next.color(),
+                        0.55f);
             }
         }
         paint();
@@ -178,19 +179,20 @@ final class CaveBuilder {
                 .setValue(SpawnTerminalBlock.FACING, facing)
                 .setValue(SpawnTerminalBlock.KIND, SpawnTerminalBlock.Kind.RETURN), Block.UPDATE_ALL);
         Stratum here = Stratum.of(stratum);
-        label(at.above(3), "Strate " + here.title(), here.color());
+        float scale = stratum == Stratum.AQUATIQUE.ordinal() ? 0.55f : 1.0f;
+        label(at.above(3), "Strate " + here.title(), here.color(), scale);
         if (here.hazard() != Stratum.Hazard.NONE) {
-            label(at.above(2), here.hazard().need(), 0xFFFFFF);
+            label(at.above(2), here.hazard().need(), 0xFFFFFF, scale);
         }
     }
 
-    private void label(BlockPos pos, String text, int color) {
+    private void label(BlockPos pos, String text, int color, float scale) {
         if (!level.getBlockState(pos).isAir() && !level.getBlockState(pos).is(Blocks.WATER)) {
             return;
         }
         level.setBlock(pos, DoHySpawn.HOLOGRAM.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         if (level.getBlockEntity(pos) instanceof HologramBlockEntity hologram) {
-            hologram.set(text, color & 0xFFFFFF, 1.0f);
+            hologram.set(text, color & 0xFFFFFF, scale);
         }
     }
 

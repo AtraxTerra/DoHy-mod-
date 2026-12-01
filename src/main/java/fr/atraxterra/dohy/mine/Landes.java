@@ -207,9 +207,10 @@ public final class Landes {
             if (at == null) {
                 at = here;
             }
+            // au sec, sur le sol : ni eau, ni lave, ni tronc d'arbre (le feuillage est ignore)
             BlockState top = level.getBlockState(here.below());
-            if (top.getFluidState().isEmpty() && (top.is(BlockTags.DIRT) || top.is(BlockTags.SAND)
-                    || top.is(BlockTags.BASE_STONE_OVERWORLD) || top.is(Blocks.SNOW_BLOCK) || top.is(Blocks.GRAVEL))) {
+            if (!top.isAir() && top.getFluidState().isEmpty() && !top.is(BlockTags.LOGS)
+                    && !top.is(BlockTags.LEAVES)) {
                 at = here;
                 break;
             }
