@@ -208,6 +208,29 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : les créatures de Paladium
+
+Demande du joueur : « pour les mobs dans Fallendor ce sont des mobs issus de Paladium ». La table de
+la V13 (`MobMinerTableEntry` : une entité, sa vitesse, ses dégâts, sa vie) est une configuration du
+serveur de Paladium, absente des jars ; le wiki ne nomme pas les monstres des grottes.
+
+**Fait** (`feat/fallendor-creatures`) :
+- Les monstres vanilla des strates sont remplacés par les **monstres des donjons de Paladium**
+  (`Creature` : un donjon, un type), avec leurs modèles, animations et sons déjà portés
+  (`RpgSkins.dressNatural`, couleurs d'origine) : Talikus (forêt) dans la plaine, Nimbria (caverne)
+  dans la pierre, Nimbria et Talikus dans la strate toxique, Manelios (mer) dans l'aquatique,
+  Vitalys (feu) dans la volcanique. Nom à la couleur de la strate, vie du type dans les donjons
+  (+15 % par strate), colosse grossi et cuirassé, trident du tireur de Manelios (jamais lâché),
+  résistance au feu dans la volcanique ; ni petit zombie ni monture (apparition « invoquée » comme
+  dans les donjons, sinon le husk part parfois à dos de chameau).
+- Les cris de ces créatures sont ceux de leur modèle dans Fallendor aussi (`RpgSkins.onSound`).
+- L'écran des strates nomme les créatures (« Guerrier de Nimbria 40 % · … »).
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : dans chaque strate, les créatures alignées
+(modèle, couleurs d'origine, vie, échelle, résistance au feu dans la volcanique), puis le joueur en
+survie : 4 à 5 créatures arrivent d'elles-mêmes en 15 secondes, toutes marquées, habillées, sans
+monture ni passager. L'écran des strates : la liste sur deux lignes.
+
 ### 2026-12-01 (suite) — Fallendor : l'ascenseur et les passages qui s'effondrent de la V13
 
 **Fait — 7, l'ascenseur et les éboulements** (`feat/fallendor-ascenseur`) :
