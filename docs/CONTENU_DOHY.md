@@ -1274,10 +1274,27 @@ Paladium (articles Mineur et Grottes de Fallendor).
   prise dans le sac quand la précédente est vide. La barre d'action montre le temps qui reste et la
   réserve. Le scaphandre donne la respiration aquatique et la puissance de conduit ; la
   combinaison, la résistance au feu.
-- **Des créatures** arrivent près du mineur (jusqu'à quatre autour de lui), propres à chaque strate :
-  zombies, araignées, squelettes ; puis creepers ; squelettes empoisonneurs, araignées venimeuses,
-  slimes, sorcières ; noyés et gardiens ; cubes de magma, blazes, squelettes wither. Chacune vaut
-  **10 XP de Mineur**, rien pour les autres métiers. **Mourir ne fait rien perdre.**
+- **Des créatures de Paladium** arrivent près du mineur (jusqu'à cinq autour de lui), propres à
+  chaque strate (demande du joueur : « ce sont des mobs issus de Paladium ») : les monstres des
+  donjons, avec leurs modèles, leurs animations et leurs sons (`Creature`, `RpgSkins.dressNatural`),
+  dans leurs couleurs d'origine, leur nom à la couleur de la strate. La liste exacte de Paladium
+  n'est ni dans les jars ni sur le wiki ; on prend les créatures de l'élément de chaque strate :
+
+  | Strate | Créatures (part) | Monstre vanilla dessous |
+  |---|---|---|
+  | Plaine (forêt) | Guerrier de Talikus 50 %, Tireur de Talikus 30 %, Assassin de Talikus 20 % | `zombie_villager`, `skeleton`, `spider` |
+  | Pierre (caverne) | Guerrier de Nimbria 40 %, Tireur de Nimbria 25 %, Assassin de Nimbria 20 %, Colosse de Nimbria 15 % | `zombie`, `stray`, `cave_spider`, `zombie` |
+  | Toxique | Assassin de Nimbria 30 %, Assassin de Talikus 25 %, Colosse de Nimbria 25 %, Mage de Talikus 20 % | `cave_spider`, `spider`, `zombie`, `witch` |
+  | Aquatique (mer) | Guerrier de Manelios 45 %, Tireur de Manelios 30 %, Colosse de Manelios 25 % | `drowned` (le tireur avec un trident) |
+  | Volcanique (feu) | Guerrier de Vitalys 30 %, Tireur de Vitalys 25 %, Volant de Vitalys 25 %, Colosse de Vitalys 20 % | `husk`, `bogged`, `blaze`, `husk` |
+
+  Le monstre vanilla garde son IA, ses attaques et son butin (la sorcière, immobile dans les donjons,
+  garde ici la sienne). Points de vie : ceux du type dans les donjons (22 le guerrier, 20 le tireur
+  et le volant, 18 l'assassin, 30 le mage, 60 le colosse), 15 % de plus à chaque strate ; le colosse
+  est grossi (× 1,35), cuirassé, presque impossible à repousser. Le tireur de Manelios lance un
+  trident qu'il ne lâche pas ; dans la strate volcanique, toutes résistent au feu. Ni petit zombie
+  ni monture. Chacune vaut **10 XP de Mineur**, rien pour les autres métiers. **Mourir ne fait
+  rien perdre.**
 - **Les zones secrètes** : à chaque ressource cassée, une chance sur 220 d'ouvrir une pièce
   derrière une paroi de la strate, avec un **coffre** (lingots, gemmes, géodes, recharges, plus
   riche en profondeur). Le mur s'effondre dans un fracas (des éclats de sa roche, comme le
@@ -1457,7 +1474,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
 - `fallendor/Fallendor` (entrer, sortir, la seconde de chaque joueur : air, eau, chaleur, repousse,
   zone secrète, créatures ; les ressources cassées, les murs, les crochets d'XP), `FallendorEvents`
   (règles, commande), `CaveShape` (la forme), `CaveBuilder` (le creusement, 320 colonnes par tick),
-  `Stratum`, `Resource`, `FallendorData`, `ForemanMenu` (le contremaître), `GeodeCrusherBlock`,
+  `Stratum`, `Creature` (une créature de Paladium ; son modèle est posé par
+  `palamod/dungeon/RpgSkins.dressNatural`), `Resource`, `FallendorData`, `ForemanMenu` (le
+  contremaître), `GeodeCrusherBlock`,
   `StrataPanelBlock` (le panneau), `StrataScreens` et `StrataView` (l'écran des strates, côté
   serveur ; `client/fallendor/StrataScreen` pour l'écran), `SecretChestBlock` (le coffre secret),
   `RoomGuide` (la cible de la boussole ; `client/hud/RoomCompassHud` la dessine), `PassageCollapse`

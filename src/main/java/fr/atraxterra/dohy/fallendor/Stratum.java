@@ -1,5 +1,7 @@
 package fr.atraxterra.dohy.fallendor;
 
+import fr.atraxterra.dohy.palamod.dungeon.Dungeon;
+import fr.atraxterra.dohy.palamod.dungeon.MobKind;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -8,6 +10,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 import java.util.Map;
+
+import static fr.atraxterra.dohy.palamod.dungeon.Dungeon.MANELIOS;
+import static fr.atraxterra.dohy.palamod.dungeon.Dungeon.NIMBRIA;
+import static fr.atraxterra.dohy.palamod.dungeon.Dungeon.TALIKUS;
+import static fr.atraxterra.dohy.palamod.dungeon.Dungeon.VITALYS;
+import static fr.atraxterra.dohy.palamod.dungeon.MobKind.ASSASSIN;
+import static fr.atraxterra.dohy.palamod.dungeon.MobKind.FLYING;
+import static fr.atraxterra.dohy.palamod.dungeon.MobKind.MAGE;
+import static fr.atraxterra.dohy.palamod.dungeon.MobKind.MELEE;
+import static fr.atraxterra.dohy.palamod.dungeon.MobKind.RANGED;
+import static fr.atraxterra.dohy.palamod.dungeon.MobKind.TANK;
 
 /**
  * Les cinq strates des Grottes de Fallendor, de la surface vers le fond : leurs roches, leurs
@@ -25,7 +38,7 @@ public enum Stratum {
             Blocks.OCHRE_FROGLIGHT,
             List.of(w(Resource.COAL, 30), w(Resource.IRON, 26), w(Resource.REDSTONE, 14), w(Resource.XP_BUSH, 16),
                     w(Resource.GOLD, 9), w(Resource.AMETHYST, 5)),
-            List.of(w("minecraft:zombie", 50), w("minecraft:spider", 30), w("minecraft:skeleton", 20))),
+            List.of(mob(TALIKUS, MELEE, 50), mob(TALIKUS, RANGED, 30), mob(TALIKUS, ASSASSIN, 20))),
     PIERRE("Pierre", 15, Hazard.NONE, 110, 0xFFB8BCC6, () -> Items.STONE,
             rocks(w(Blocks.STONE, 52), w(Blocks.ANDESITE, 15), w(Blocks.COBBLESTONE, 12), w(Blocks.TUFF, 12),
                     w(Blocks.CALCITE, 9)),
@@ -35,8 +48,8 @@ public enum Stratum {
             Blocks.GLOWSTONE,
             List.of(w(Resource.COAL, 14), w(Resource.IRON, 20), w(Resource.REDSTONE, 13), w(Resource.GOLD, 16),
                     w(Resource.AMETHYST, 14), w(Resource.EMERALD, 5), w(Resource.GEODE, 9), w(Resource.XP_BUSH, 9)),
-            List.of(w("minecraft:skeleton", 40), w("minecraft:zombie", 25), w("minecraft:spider", 20),
-                    w("minecraft:creeper", 15))),
+            List.of(mob(NIMBRIA, MELEE, 40), mob(NIMBRIA, RANGED, 25), mob(NIMBRIA, ASSASSIN, 20),
+                    mob(NIMBRIA, TANK, 15))),
     TOXIQUE("Toxique", 30, Hazard.GAS, 100, 0xFF9BE34F, () -> Items.SLIME_BALL,
             rocks(w(Blocks.DEEPSLATE, 45), w(Blocks.COBBLED_DEEPSLATE, 15), w(Blocks.TUFF, 14), w(Blocks.SCULK, 10),
                     w(Blocks.MOSSY_COBBLESTONE, 10), w(Blocks.PACKED_MUD, 6)),
@@ -46,8 +59,8 @@ public enum Stratum {
             List.of(w(Resource.IRON, 8), w(Resource.REDSTONE, 6), w(Resource.GOLD, 11), w(Resource.AMETHYST, 17),
                     w(Resource.TITANE, 20), w(Resource.EMERALD, 8), w(Resource.DIAMOND, 9), w(Resource.GEODE, 13),
                     w(Resource.XP_BUSH, 8)),
-            List.of(w("minecraft:bogged", 35), w("minecraft:cave_spider", 30), w("minecraft:slime", 20),
-                    w("minecraft:witch", 15))),
+            List.of(mob(NIMBRIA, ASSASSIN, 30), mob(TALIKUS, ASSASSIN, 25), mob(NIMBRIA, TANK, 25),
+                    mob(TALIKUS, MAGE, 20))),
     AQUATIQUE("Aquatique", 50, Hazard.WATER, 90, 0xFF4FB8FF, () -> Items.HEART_OF_THE_SEA,
             rocks(w(Blocks.PRISMARINE, 25), w(Blocks.DARK_PRISMARINE, 15), w(Blocks.DEEPSLATE, 25), w(Blocks.STONE, 15),
                     w(Blocks.CLAY, 10), w(Blocks.TUFF, 10)),
@@ -58,7 +71,7 @@ public enum Stratum {
             Blocks.SEA_LANTERN,
             List.of(w(Resource.GOLD, 8), w(Resource.AMETHYST, 10), w(Resource.TITANE, 14), w(Resource.EMERALD, 10),
                     w(Resource.DIAMOND, 14), w(Resource.PALADIUM, 20), w(Resource.FINDIUM, 8), w(Resource.GEODE, 16)),
-            List.of(w("minecraft:drowned", 65), w("minecraft:guardian", 35))),
+            List.of(mob(MANELIOS, MELEE, 45), mob(MANELIOS, RANGED, 30), mob(MANELIOS, TANK, 25))),
     VOLCANIQUE("Volcanique", 0, Hazard.HEAT, 80, 0xFFEF3826, () -> Items.MAGMA_BLOCK,
             rocks(w(Blocks.BLACKSTONE, 34), w(Blocks.BASALT, 27), w(Blocks.SMOOTH_BASALT, 16),
                     w(Blocks.MAGMA_BLOCK, 5), w(Blocks.NETHERRACK, 18)),
@@ -70,7 +83,8 @@ public enum Stratum {
             List.of(w(Resource.TITANE, 8), w(Resource.DIAMOND, 12), w(Resource.PALADIUM, 14),
                     w(Resource.GREEN_PALADIUM, 14), w(Resource.FINDIUM, 14), w(Resource.TRIXIUM, 12),
                     w(Resource.INVOKER, 10), w(Resource.GEODE, 16)),
-            List.of(w("minecraft:magma_cube", 35), w("minecraft:blaze", 35), w("minecraft:wither_skeleton", 30)));
+            List.of(mob(VITALYS, MELEE, 30), mob(VITALYS, RANGED, 25), mob(VITALYS, FLYING, 25),
+                    mob(VITALYS, TANK, 20)));
 
     public static final int COUNT = 5;
 
@@ -107,11 +121,11 @@ public enum Stratum {
     private final List<Weighted<Block>> form;
     private final Block light;
     private final List<Weighted<Resource>> resources;
-    private final List<Weighted<String>> creatures;
+    private final List<Weighted<Creature>> creatures;
 
     Stratum(String label, int wall, Hazard hazard, int target, int color, java.util.function.Supplier<Item> icon,
             List<Weighted<Block>> rock, List<Weighted<Block>> floor, List<Weighted<Block>> form, Block light,
-            List<Weighted<Resource>> resources, List<Weighted<String>> creatures) {
+            List<Weighted<Resource>> resources, List<Weighted<Creature>> creatures) {
         this.label = label;
         this.wall = wall;
         this.hazard = hazard;
@@ -224,7 +238,7 @@ public enum Stratum {
         return pick(resources, random);
     }
 
-    String creature(RandomSource random) {
+    Creature creature(RandomSource random) {
         return pick(creatures, random);
     }
 
@@ -238,8 +252,8 @@ public enum Stratum {
         return chances(resources);
     }
 
-    /** Les creatures (identifiants d'entite) et leur chance, en pour cent. */
-    public List<Map.Entry<String, Integer>> creatureChances() {
+    /** Les creatures et leur chance, en pour cent. */
+    public List<Map.Entry<Creature, Integer>> creatureChances() {
         return chances(creatures);
     }
 
@@ -286,6 +300,11 @@ public enum Stratum {
     @SafeVarargs
     private static List<Weighted<Block>> rocks(Weighted<Block>... entries) {
         return List.of(entries);
+    }
+
+    /** Une creature de Paladium : le monstre d'un donjon pour un type. */
+    private static Weighted<Creature> mob(Dungeon dungeon, MobKind kind, int weight) {
+        return w(new Creature(dungeon, kind), weight);
     }
 
     private static <T> Weighted<T> w(T value, int weight) {
