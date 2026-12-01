@@ -22,6 +22,7 @@ import fr.atraxterra.dohy.faction.war.WarStrategy;
 import fr.atraxterra.dohy.season.Seasons;
 import fr.atraxterra.dohy.ui.Toasts;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -890,7 +891,8 @@ final class Payout {
         StringBuilder text = new StringBuilder(severity.label()).append(" a ").append(enterprise.name()).append(where)
                 .append(" : fermee ").append(hours).append(" h, amende de ").append(MoneyFormat.exact(fine)).append(" $");
         if (units >= 1.0d) {
-            text.append(", ").append(MoneyFormat.exact(Math.round(units))).append(" unite(s) saisie(s)");
+            text.append(", ").append(MoneyFormat.exact(Math.round(units)))
+                    .append(Plural.word(Math.round(units), " unite saisie", " unites saisies"));
         }
         if (money >= 1.0d) {
             text.append(", ").append(MoneyFormat.exact(Math.round(money))).append(" $ d'argent sale saisis");

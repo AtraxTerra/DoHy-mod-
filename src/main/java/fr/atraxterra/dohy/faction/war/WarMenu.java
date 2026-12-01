@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -374,7 +375,7 @@ public final class WarMenu extends MenuController {
                 tooltip.add("Griefs : " + Math.round(relation.grievance(now)));
             }
             if (memory.wins() + memory.losses() > 0) {
-                tooltip.add("Assauts : " + memory.wins() + " reussi(s), " + memory.losses() + " brise(s)");
+                tooltip.add("Assauts : " + Plural.of(memory.wins(), "reussi") + ", " + Plural.of(memory.losses(), "brise"));
             }
             if (memory.looted() > 0) {
                 tooltip.add("T'a pris " + MoneyFormat.exact(memory.looted()) + " $ en tout");
@@ -391,7 +392,7 @@ public final class WarMenu extends MenuController {
             WarData.Lessons lessons = relation.lessons();
             if (lessons.assaults() > 0) {
                 String lesson = lessons.lesson();
-                tooltip.add("A appris de " + lessons.assaults() + " assaut(s)" + (lesson.isEmpty() ? ""
+                tooltip.add("A appris de " + Plural.of(lessons.assaults(), "assaut") + (lesson.isEmpty() ? ""
                         : " : " + WarStrategy.lessonText(lesson)));
             }
             if (relation.beaten(now)) {
@@ -440,7 +441,7 @@ public final class WarMenu extends MenuController {
                 .action("vault"));
         defense.add(Card.of(new ItemStack(Items.SHIELD), fortress, List.of(
                 "Ta force : " + Math.round(WarStrategy.power(player) * 100.0d) + " %",
-                data.assaults() + " assaut(s) subi(s)")));
+                Plural.of(data.assaults(), "assaut subi", "assauts subis"))));
         // Ta garnison (lot 22n) : tes soldats gardent la base et tiennent ton coffre pendant un assaut.
         fr.atraxterra.dohy.faction.garrison.Garrison garrison = fr.atraxterra.dohy.faction.garrison.Garrisons.of(player);
         defense.add(Card.of(new ItemStack(fr.atraxterra.dohy.faction.garrison.DoHyGarrison.BARRACKS_ITEM.get()),
@@ -469,14 +470,14 @@ public final class WarMenu extends MenuController {
                 keenest = relation;
             }
             String lesson = lessons.lesson();
-            learned.add(relation.traits().name() + " : " + lessons.assaults() + " assaut(s), "
+            learned.add(relation.traits().name() + " : " + Plural.of(lessons.assaults(), "assaut") + ", "
                     + lessons.deaths().size() + " morts relevees" + (lesson.isEmpty() ? ""
                     : ", " + WarStrategy.lessonText(lesson)));
         }
         if (keenest != null) {
             String lesson = keenest.lessons().lesson();
             defense.add(Card.of(new ItemStack(Items.WRITABLE_BOOK), "Ce qu'elles ont appris",
-                            List.of(keenest.traits().name() + " : " + keenest.lessons().assaults() + " assaut(s)",
+                            List.of(keenest.traits().name() + " : " + Plural.of(keenest.lessons().assaults(), "assaut"),
                                     lesson.isEmpty() ? "Aucune lecon claire" : "Contre " + WarStrategy.causeLabel(
                                             lesson)))
                     .accent(lesson.isEmpty() ? 0xFF55545C : 0xFFE8590C)

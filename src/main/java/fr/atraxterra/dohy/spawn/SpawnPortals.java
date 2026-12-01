@@ -11,6 +11,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,7 +64,7 @@ public final class SpawnPortals extends MenuController {
             total += cleared;
             Card card = Card.of(new ItemStack(key), dungeon.display(), List.of(
                     cleared == 0 ? "Aucun palier reussi" : "Dernier palier reussi : " + cleared,
-                    owned == 0 ? "Aucune cle sur toi" : owned + " cle(s) sur toi"))
+                    owned == 0 ? "Aucune cle sur toi" : Plural.of(owned, "cle") + " sur toi"))
                     .accent(MenuView.color(dungeon.color())).badge(owned > 0 ? owned + " CLE" : "");
             dungeons.add(owned > 0 ? card.action("dungeon:" + dungeon.name() + "|choisir le palier")
                     : card.state(MenuView.DISABLED).tooltip(List.of("Il te faut une cle de " + dungeon.display() + ".",

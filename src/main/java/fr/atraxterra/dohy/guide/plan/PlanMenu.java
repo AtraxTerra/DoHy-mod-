@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -158,7 +159,7 @@ public final class PlanMenu extends MenuController {
             String name = MenuView.text(expect.display().getBlock().getName());
             String line = here ? counts[0] + " / " + counts[1] + " en place" : counts[1] + " a poser";
             if (expect.ready() != null) {
-                line += " · chargee(s) a fond";
+                line += " · " + Plural.word(counts[1], "chargee", "chargees") + " a fond";
             } else if (expect.fluid() != null) {
                 line += " · des sources";
             }

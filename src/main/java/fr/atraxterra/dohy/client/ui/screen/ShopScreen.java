@@ -302,7 +302,7 @@ public class ShopScreen extends UiScreen implements ViewScreen<ShopView> {
             List<Integer> rows = categories();
             float boxHeight = 14.0f + rows.size() * ROW + 5.0f;
             p.framed(x, y, width, boxHeight, 5.3f, 0xFF141518, 0xFF24262A, 1);
-            g.text(Ui.PIXEL, "CATEGORIES", x + 5.3f, y + 5.3f, 3.3f, Ui.Theme.DIM);
+            g.text(Ui.CAPTION, "CATEGORIES", x + 5.3f, y + 5.2f, Ui.CAPTION_SIZE, Ui.Theme.HINT);
             for (int row = 0; row < rows.size(); row++) {
                 int index = rows.get(row);
                 float rowY = y + 12.0f + row * ROW;
@@ -322,7 +322,8 @@ public class ShopScreen extends UiScreen implements ViewScreen<ShopView> {
                 String label = index == 0 ? "Tout" : ShopCategory.values()[index - 1].display();
                 g.text(Ui.BODY, g.fit(Ui.BODY, label, 4.7f, width - 34.0f), x + 16.0f, rowY + 4.6f, 4.7f,
                         on ? Ui.Theme.TEXT : Paint.mix(Ui.Theme.TEXT2, Ui.Theme.TEXT, hover));
-                g.right(Ui.PIXEL, Integer.toString(count(index)), x + width - 5.3f, rowY + 5.0f, 3.3f, Ui.Theme.DIM);
+                g.right(Ui.CAPTION, Integer.toString(count(index)), x + width - 5.3f, rowY + 4.9f, Ui.CAPTION_SIZE,
+                        Ui.Theme.HINT);
             }
         }
 
@@ -472,7 +473,7 @@ public class ShopScreen extends UiScreen implements ViewScreen<ShopView> {
                 float sparkWidth = cardWidth - 20.0f;
                 p.round(sparkX - 1.0f, cardY + 4.0f, sparkWidth + 2.0f, 11.0f, 2.0f, 0x40000000);
                 Charts.spark(g, chart, sparkX, cardY + 5.0f, sparkWidth, 9.0f, 1.0f);
-                g.right(Ui.PIXEL, course(offer.course()), cardX + cardWidth - 3.0f, cardY + 17.3f, 3.0f,
+                g.right(Ui.CAPTION, course(offer.course()), cardX + cardWidth - 3.0f, cardY + 17.2f, 3.7f,
                         offer.course() > 100 ? Ui.Theme.RED_LIGHT : offer.course() < 100 ? Ui.Theme.GREEN_L
                                 : Ui.Theme.MUTED);
             } else {
@@ -608,9 +609,10 @@ public class ShopScreen extends UiScreen implements ViewScreen<ShopView> {
             // Le prix, et ce qui le fait bouger, en clair.
             float boxY = y + 44.0f;
             p.framed(left, boxY, inner, 19.3f, 3.3f, 0xFF16171A, 0xFF2A2C31, 1);
-            g.text(Ui.PIXEL, "PRIX A L'UNITE", left + 4.7f, boxY + 3.6f, 3.3f, Ui.Theme.MUTED);
+            g.text(Ui.CAPTION, "PRIX A L'UNITE", left + 4.7f, boxY + 3.5f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
             if (offer.discount() > 0) {
-                g.right(Ui.PIXEL, "REMISE -" + offer.discount() + " % COMPRISE", left + inner - 4.0f, boxY + 3.6f, 3.3f,
+                g.right(Ui.CAPTION, "REMISE -" + offer.discount() + " % COMPRISE", left + inner - 4.0f, boxY + 3.5f,
+                        Ui.CAPTION_SIZE,
                         Ui.Theme.YELLOW);
             }
             g.text(Ui.WIDE, g.fit(Ui.WIDE, money(offer.buy()), 7.0f, inner - 8.0f), left + 4.7f, boxY + 9.3f, 7.0f,
@@ -618,14 +620,14 @@ public class ShopScreen extends UiScreen implements ViewScreen<ShopView> {
             float infoY = boxY + 23.0f;
             if (offer.course() > 0) {
                 int delta = offer.course() - 100;
-                g.text(Ui.PIXEL, "PRIX DU MOMENT " + course(offer.course()) + " · CHANGE DANS " + view.courseMinutes()
-                        + " MIN", left, infoY, 3.3f, delta > 0 ? Ui.Theme.RED_LIGHT : Ui.Theme.GREEN_L);
+                g.text(Ui.CAPTION, "PRIX DU MOMENT " + course(offer.course()) + " · CHANGE DANS "
+                        + view.courseMinutes() + " MIN", left, infoY, Ui.CAPTION_SIZE, delta > 0 ? Ui.Theme.RED_LIGHT : Ui.Theme.GREEN_L);
                 infoY += 6.0f;
             }
 
             // La quantite.
             float quantityY = Math.max(infoY + 2.0f, y + 72.0f);
-            g.text(Ui.PIXEL, "QUANTITE", left, quantityY, 3.3f, Ui.Theme.MUTED);
+            g.text(Ui.CAPTION, "QUANTITE", left, quantityY, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
             float rowY = quantityY + 5.3f;
             float minus = hover("minus", mouseX, mouseY, left, rowY, BUTTON, BUTTON);
             Buttons.draw(g, p, left, rowY, BUTTON, BUTTON, "-", Buttons.GHOST, minus, quantity > 1, 6.0f);
@@ -652,7 +654,7 @@ public class ShopScreen extends UiScreen implements ViewScreen<ShopView> {
             float totalY = presetY + 16.0f;
             long total = offer.buy() * quantity;
             boolean canBuy = total <= view.balance();
-            g.text(Ui.PIXEL, "TOTAL", left, totalY + 2.0f, 3.3f, Ui.Theme.MUTED);
+            g.text(Ui.CAPTION, "TOTAL", left, totalY + 2.0f, Ui.CAPTION_SIZE, Ui.Theme.MUTED);
             g.right(Ui.WIDE, money(total), left + inner, totalY, 7.3f, canBuy ? Ui.Theme.TEXT : Ui.Theme.RED_LIGHT);
             float buttonY = totalY + 12.0f;
             float buy = hover("buy", mouseX, mouseY, left, buttonY, inner, BUTTON);
@@ -681,15 +683,16 @@ public class ShopScreen extends UiScreen implements ViewScreen<ShopView> {
             float left = x + 7.0f;
             float right = x + width - 7.0f;
             int color = Charts.trend(chart);
-            g.text(Ui.PIXEL, "PRIX " + Charts.span(chart.span()) + " · CHANGE CHAQUE HEURE", left, top + 6.0f, 3.3f,
+            g.text(Ui.CAPTION, "PRIX " + Charts.span(chart.span()) + " · CHANGE CHAQUE HEURE", left, top + 5.9f,
+                    Ui.CAPTION_SIZE,
                     Ui.Theme.MUTED);
             String change = Charts.change(chart);
-            float pillWidth = g.width(Ui.PIXEL, change, 3.3f) + 6.0f;
+            float pillWidth = g.width(Ui.CAPTION, change, 3.7f) + 6.0f;
             p.round(right - pillWidth, top + 4.4f, pillWidth, 6.3f, 2.0f, Paint.alpha(color, 0.18f));
-            g.text(Ui.PIXEL, change, right - pillWidth + 3.0f, top + 6.0f, 3.3f, color);
+            g.text(Ui.CAPTION, change, right - pillWidth + 3.0f, top + 5.6f, 3.7f, color);
             g.text(Ui.WIDE, Charts.value(chart, chart.last()), left, top + 13.3f, 7.0f, Ui.Theme.TEXT);
-            g.right(Ui.PIXEL, "HAUT " + Charts.value(chart, chart.high()), right, top + 13.6f, 3.0f, Ui.Theme.DIM);
-            g.right(Ui.PIXEL, "BAS " + Charts.value(chart, chart.low()), right, top + 18.0f, 3.0f, Ui.Theme.DIM);
+            g.right(Ui.CAPTION, "HAUT " + Charts.value(chart, chart.high()), right, top + 13.5f, 3.7f, Ui.Theme.MUTED);
+            g.right(Ui.CAPTION, "BAS " + Charts.value(chart, chart.low()), right, top + 17.9f, 3.7f, Ui.Theme.MUTED);
             float reveal = Anim.easeOut(Anim.progress(picked, 0.6d));
             Charts.full(g, chart, left - 1.0f, top + 24.0f, width - 12.0f, panel - 29.0f, mouseX, mouseY, reveal);
         }

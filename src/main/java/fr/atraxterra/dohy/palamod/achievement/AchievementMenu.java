@@ -79,8 +79,10 @@ public final class AchievementMenu extends MenuController {
             }
             done += ok;
             total += list.size();
-            cards.add(Card.of(new ItemStack(ICONS[category.ordinal()]), category.label(), List.of(
-                            ok + " / " + list.size() + " succes", ok == list.size() ? "Categorie terminee" : "Voir le detail"))
+            // « Voir le detail » repetait l'infobulle (clic gauche : ouvrir) : la carte ne dit que l'avancement.
+            cards.add(Card.of(new ItemStack(ICONS[category.ordinal()]), category.label(), ok == list.size()
+                            ? List.of(ok + " / " + list.size() + " succes", "Categorie terminee")
+                            : List.of(ok + " / " + list.size() + " succes"))
                     .accent(COLORS[category.ordinal()]).progress(ok, list.size()).action("cat" + category.ordinal())
                     .state(ok == list.size() && !list.isEmpty() ? MenuView.DONE : MenuView.NORMAL));
         }

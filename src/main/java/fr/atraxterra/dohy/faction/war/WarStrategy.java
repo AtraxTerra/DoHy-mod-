@@ -11,6 +11,7 @@ import fr.atraxterra.dohy.faction.absence.AbsenceJournal;
 import fr.atraxterra.dohy.faction.base.EnemyBaseTier;
 import fr.atraxterra.dohy.util.MoneyFormat;
 import fr.atraxterra.dohy.util.RealClock;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -776,7 +777,7 @@ public final class WarStrategy {
         if (EarthMines.active()) {
             int mines = EarthMines.of(player).size();
             double points = Math.min(20.0d, 5.0d * mines);
-            parts.add(mines + " mine(s) de la Terre : " + Math.round(points));
+            parts.add(Plural.of(mines, "mine") + " de la Terre : " + Math.round(points));
             total += points;
         }
         double claims = Math.min(10.0d, faction.claims().size() * 0.25d);
@@ -788,13 +789,13 @@ public final class WarStrategy {
         }
         if (beaten > 0) {
             double points = Math.min(15.0d, 3.0d * beaten);
-            parts.add(beaten + " defaite(s) infligee(s) : " + Math.round(points));
+            parts.add(Plural.of(beaten, "defaite infligee", "defaites infligees") + " : " + Math.round(points));
             total += points;
         }
         int wars = data.aggressions(now);
         if (wars > 0) {
             double points = Math.min(15.0d, 5.0d * wars);
-            parts.add(wars + " guerre(s) declaree(s) en 14 jours : " + Math.round(points));
+            parts.add(Plural.of(wars, "guerre declaree", "guerres declarees") + " en 14 jours : " + Math.round(points));
             total += points;
         }
         return new Threat(Math.min(100.0d, total), parts);
@@ -1316,7 +1317,7 @@ public final class WarStrategy {
                 }
                 player.sendSystemMessage(FactionApi.prefix().append(Component.literal("Victoire ! L'assaut "
                         + traits.de() + (ally != null ? " et " + ally.traits().de() : "") + " est brise : "
-                        + siege.fallen + " soldat(s) tombe(s)"
+                        + Plural.of(siege.fallen, "soldat tombe", "soldats tombes")
                         + (siege.bounty > 0 ? ", " + MoneyFormat.exact(siege.bounty) + " $ de primes" : "")
                         + (reparations > 0 ? ", " + MoneyFormat.exact(reparations) + " $ de reparations" : "")
                         + ".").withStyle(ChatFormatting.GOLD)));

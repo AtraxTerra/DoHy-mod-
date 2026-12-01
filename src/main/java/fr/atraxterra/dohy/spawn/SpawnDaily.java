@@ -9,6 +9,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -109,7 +110,7 @@ public final class SpawnDaily extends MenuController {
         int next = nextIndex(player);
         long minutes = ContractApi.minutesUntilDailyReset();
         List<MenuView.Stat> stats = List.of(
-                new MenuView.Stat("SERIE", streak(player) + " jour(s)", 0xFFFAC400),
+                new MenuView.Stat("SERIE", Plural.of(streak(player), "jour"), 0xFFFAC400),
                 new MenuView.Stat(claimed ? "PROCHAINE DANS" : "A PRENDRE", claimed ? delay(minutes)
                         : MoneyFormat.shortForm(amount(player, next)), claimed ? 0xFFFFFFFF : 0xFF22E558));
         List<Card> days = new ArrayList<>();

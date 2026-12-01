@@ -26,7 +26,11 @@ public final class MoneyFormat {
     private MoneyFormat() {
     }
 
-    /** Forme courte : {@code 1.24M}. C'est celle du HUD. */
+    /**
+     * Forme courte : {@code 1.24M}, {@code 27.28k}. C'est celle du HUD. Sans zeros
+     * inutiles : {@code 9k} et non {@code 9.00k}, {@code 1.5M} et non {@code 1.50M} ;
+     * les deux decimales restent quand elles disent quelque chose.
+     */
     public static String shortForm(long amount) {
         if (amount == Long.MIN_VALUE) {
             return "-9.22Qi";
@@ -44,7 +48,13 @@ public final class MoneyFormat {
             value /= 1000d;
             unit++;
         }
-        return sign + String.format(Locale.ROOT, "%.2f%s", value, UNITS[unit]);
+        String digits = String.format(Locale.ROOT, "%.2f", value);
+        if (digits.endsWith(".00")) {
+            digits = digits.substring(0, digits.length() - 3);
+        } else if (digits.endsWith("0")) {
+            digits = digits.substring(0, digits.length() - 1);
+        }
+        return sign + digits + UNITS[unit];
     }
 
     /**

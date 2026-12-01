@@ -35,13 +35,16 @@ public final class ContractsController extends MenuController {
         super("contracts");
     }
 
-    /** Un delai en minutes, rendu lisible : « 2 j 5 h », « 5 h 12 min ». */
+    /** Un delai en minutes, rendu lisible : « 2 j 5 h », « 5 h 12 min », « 8 h » (sans « 0 min »). */
     public static String delay(long minutes) {
         long hours = minutes / 60L;
         if (hours >= 24) {
-            return (hours / 24L) + " j " + (hours % 24L) + " h";
+            return (hours / 24L) + " j" + (hours % 24L > 0 ? " " + (hours % 24L) + " h" : "");
         }
-        return hours > 0 ? hours + " h " + (minutes % 60L) + " min" : minutes + " min";
+        if (hours > 0) {
+            return hours + " h" + (minutes % 60L > 0 ? " " + (minutes % 60L) + " min" : "");
+        }
+        return minutes + " min";
     }
 
     @Override
@@ -50,8 +53,8 @@ public final class ContractsController extends MenuController {
         ContractData data = ContractApi.data(player);
         List<MenuView.Stat> stats = List.of(
                 new MenuView.Stat("NIVEAU GLOBAL", String.valueOf(ContractApi.globalLevel(player)), 0xFF22E558),
-                new MenuView.Stat("NOUVEAUX DANS", delay(ContractApi.minutesUntilDailyReset()), 0xFFFFFFFF),
-                new MenuView.Stat("HEBDO DANS", delay(ContractApi.minutesUntilWeeklyReset()), 0xFFFFFFFF));
+                new MenuView.Stat("NOUVEAUX CONTRATS", delay(ContractApi.minutesUntilDailyReset()), 0xFFFFFFFF),
+                new MenuView.Stat("NOUVEL HEBDO", delay(ContractApi.minutesUntilWeeklyReset()), 0xFFFFFFFF));
 
         List<Card> daily = new ArrayList<>();
         for (ActiveContract contract : data.daily()) {
@@ -116,11 +119,13 @@ public final class ContractsController extends MenuController {
                 ? MoneyFormat.shortForm(contract.progress()) + " / " + MoneyFormat.shortForm(contract.amount()) + " $"
                 : MoneyFormat.exact(contract.progress()) + " / " + MoneyFormat.exact(contract.amount());
         long reward = ContractApi.rewardFor(player, contract);
+        // La recompense se lit a droite (la valeur) ; la ligne ne garde que l'avancement, et
+        // l'infobulle le montant exact.
         Card card = Card.of(new ItemStack(ContractDisplay.icon(contract)), ContractDisplay.label(contract),
-                        List.of(progress, contract.done() ? "Termine, recompense versee" : "Recompense "
-                                + MoneyFormat.exact(reward)))
+                        contract.done() ? List.of(progress, "Termine, recompense versee") : List.of(progress))
                 .accent(contract.weekly() ? 0xFFEC4FB5 : 0xFF2F5BEA)
                 .badge(MoneyFormat.shortForm(reward) + " $")
+                .tooltip(List.of("Recompense : " + MoneyFormat.exact(reward) + " $"))
                 .progress(contract.progress(), contract.amount());
         return contract.done() ? card.state(MenuView.DONE) : card;
     }
@@ -148,26 +153,31 @@ public final class ContractsController extends MenuController {
         int streak = TrixiumOrder.streak(player);
         String change = "Change dans " + delay(TrixiumOrder.minutesUntilChange());
         List<String> tooltip = new ArrayList<>();
+        tooltip.add(change);
         if (goal > 0) {
             tooltip.add(goal + " de suite : le God Villager");
         }
-        String series = goal > 0 ? "  ·  serie " + streak + " / " + goal : "";
+        String series = goal > 0 ? "serie " + streak + " / " + goal : "";
         String title = MenuView.text(Component.literal("Livrer " + entry.amount() + " ")
                 .append(Gui.displayName(entry.item())));
 
         if (TrixiumOrder.done(player)) {
-            return Card.of(new ItemStack(item), title, List.of(
-                            MenuView.text(Component.literal(entry.amount() + " / " + entry.amount()
-                                    + "  ·  livree, " + config.reward() + " ").append(rewardName).append(" verses")),
-                            change + series))
+            List<String> lines = new ArrayList<>(List.of(MenuView.text(Component.literal(entry.amount() + " / "
+                    + entry.amount() + "  ·  livree, " + config.reward() + " ").append(rewardName).append(" verses"))));
+            if (!series.isEmpty()) {
+                lines.add(series);
+            }
+            return Card.of(new ItemStack(item), title, lines)
                     .accent(0xFF27C4E8).badge(reward).progress(entry.amount(), entry.amount())
                     .state(MenuView.DONE).tooltip(tooltip);
         }
         int delivered = TrixiumOrder.delivered(player);
         int carried = TrixiumOrder.carried(player, entry.item());
-        Card card = Card.of(new ItemStack(item), title, List.of(
-                        delivered + " / " + entry.amount() + "  ·  tu en portes " + carried,
-                        change + series))
+        List<String> lines = new ArrayList<>(List.of(delivered + " / " + entry.amount(), "sur toi : " + carried));
+        if (!series.isEmpty()) {
+            lines.add(series);
+        }
+        Card card = Card.of(new ItemStack(item), title, lines)
                 .accent(0xFF27C4E8).badge(reward).progress(delivered, entry.amount()).tooltip(tooltip);
         return carried > 0 ? card.action("order|livrer ce que tu portes") : card;
     }

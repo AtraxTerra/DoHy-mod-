@@ -8,6 +8,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -95,7 +96,7 @@ public final class GarrisonMenu extends MenuController {
         int shown = (int) Math.ceil(health);
         String status = live != null ? "En jeu" : garrison.order() == Garrison.Order.CONGE ? "En conge" : "A la caserne";
         List<String> lines = List.of("Vie : " + shown + " / " + (int) Math.ceil(max), status + " · "
-                + member.kills() + " abattu(s)");
+                + Plural.of(member.kills(), "abattu"));
         List<String> tooltip = List.of("Solde : " + MoneyFormat.exact(role.pay()) + " $ / jour",
                 "Clic droit : le faire venir");
         return Card.of(icon(player, garrison, role), member.title(), lines)

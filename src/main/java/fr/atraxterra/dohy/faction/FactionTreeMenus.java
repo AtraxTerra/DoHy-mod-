@@ -10,6 +10,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -346,7 +347,7 @@ public final class FactionTreeMenus {
                 Card.of(new ItemStack(Items.GRASS_BLOCK), "Claims", List.of(perks.claims() + " au plus",
                         "Base 5, technologies en plus")).accent(GREEN),
                 Card.of(new ItemStack(Items.BED.pick(DyeColor.RED)), "F homes", List.of(
-                        perks.homes() + " home(s)", "Delai " + perks.homeDelay() + " s")).accent(0xFF2F5BEA),
+                        Plural.of(perks.homes(), "home"), "Delai " + perks.homeDelay() + " s")).accent(0xFF2F5BEA),
                 Card.of(new ItemStack(Items.SHIELD), "Raids", List.of(
                         "-" + Math.round((1.0f - perks.raidDamage()) * 100) + " % de degats",
                         "XP de donjon +" + Math.round(perks.dungeonXp() * 100) + " %")).accent(0xFFEF3826),
@@ -354,8 +355,8 @@ public final class FactionTreeMenus {
                         perks.reserveTier() == 0 ? "Pas encore" : "Palier " + perks.reserveTier(),
                         MoneyFormat.shortForm(perks.goldValue()) + " $ / or liquide · x" + perks.interest()))
                         .accent(GOLD),
-                Card.of(new ItemStack(Items.TNT), "Objets debloques", List.of(perks.unlocks().size()
-                        + " deblocage(s)", "Detail dans la bulle")).accent(0xFF55545C)
+                Card.of(new ItemStack(Items.TNT), "Objets debloques", List.of(
+                        Plural.of(perks.unlocks().size(), "deblocage"), "Detail dans la bulle")).accent(0xFF55545C)
                         .tooltip(unlocks.isEmpty() ? List.of("Aucun pour l'instant") : unlocks));
     }
 

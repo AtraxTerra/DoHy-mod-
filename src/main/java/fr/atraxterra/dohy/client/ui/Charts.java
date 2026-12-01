@@ -160,8 +160,8 @@ public final class Charts {
             float gridY = plot.guiYOf(value);
             p.dashes(x, gridY, plotWidth, 0.7f, 1.4f, 0x22FFFFFF);
             if (!(Math.abs(gridY - tagY) < 5.0f)) {
-                g.text(Ui.PIXEL, value(chart, Math.round(value)), x + plotWidth + 2.7f, gridY - 1.4f, 3.0f,
-                        Ui.Theme.DIM);
+                g.text(Ui.CAPTION, value(chart, Math.round(value)), x + plotWidth + 2.7f, gridY - 1.5f, 3.7f,
+                        Ui.Theme.HINT);
             }
         }
 
@@ -198,9 +198,9 @@ public final class Charts {
         // Le nom du repere, sur un fond : la courbe passe souvent dessous.
         if (reference) {
             String name = chart.scale() == PriceChart.PERMILLE ? "REFERENCE" : "BASE";
-            float nameWidth = g.width(Ui.PIXEL, name, 2.7f) + 3.4f;
+            float nameWidth = g.width(Ui.CAPTION, name, 3.3f) + 3.4f;
             p.round(x + 0.6f, plot.referenceY - 5.4f, nameWidth, 4.4f, 1.2f, 0xD016171A);
-            g.text(Ui.PIXEL, name, x + 2.3f, plot.referenceY - 4.5f, 2.7f, 0x99FFFFFF);
+            g.text(Ui.CAPTION, name, x + 2.3f, plot.referenceY - 5.0f, 3.3f, 0x99FFFFFF);
         }
 
         // Le dernier point : le prix de maintenant, qui bat doucement.
@@ -219,12 +219,12 @@ public final class Charts {
 
         // Les heures.
         if (hovered < 0) {
-            g.text(Ui.PIXEL, "-" + span(chart.span()), x, y + plotHeight + 2.3f, 3.0f, Ui.Theme.DIM);
+            g.text(Ui.CAPTION, "-" + span(chart.span()), x, y + plotHeight + 2.2f, 3.7f, Ui.Theme.HINT);
             if (chart.span() >= 120) {
-                g.centered(Ui.PIXEL, "-" + span(chart.span() / 2), x + plotWidth / 2.0f, y + plotHeight + 2.3f, 3.0f,
-                        Ui.Theme.DIM);
+                g.centered(Ui.CAPTION, "-" + span(chart.span() / 2), x + plotWidth / 2.0f, y + plotHeight + 2.2f,
+                        3.7f, Ui.Theme.HINT);
             }
-            g.right(Ui.PIXEL, "MAINTENANT", x + plotWidth, y + plotHeight + 2.3f, 3.0f, Ui.Theme.DIM);
+            g.right(Ui.CAPTION, "MAINTENANT", x + plotWidth, y + plotHeight + 2.2f, 3.7f, Ui.Theme.HINT);
         }
 
         // Le reticule.
@@ -243,18 +243,18 @@ public final class Charts {
                 when += " · " + MoneyFormat.shortForm(chart.volumes().get(hovered))
                         + (chart.volumeInDollars() ? " $" : " ECH.");
             }
-            float tagWidth = g.width(Ui.PIXEL, when, 3.0f) + 5.4f;
+            float tagWidth = g.width(Ui.CAPTION, when, 3.7f) + 5.4f;
             float tagX = Math.max(x, Math.min(x + plotWidth - tagWidth, pointX - tagWidth / 2.0f));
             p.round(tagX, y + plotHeight + 0.7f, tagWidth, 5.6f, 1.6f, 0xFF2A2C31);
-            g.text(Ui.PIXEL, when, tagX + 2.7f, y + plotHeight + 2.0f, 3.0f, Ui.Theme.TEXT);
+            g.text(Ui.CAPTION, when, tagX + 2.7f, y + plotHeight + 1.5f, 3.7f, Ui.Theme.TEXT);
         }
     }
 
     /** Une etiquette de prix accrochee a l'echelle de droite, a la hauteur {@code centreY}. */
     private static void tag(UiGraphics g, Paint p, String text, float left, float centreY, int color) {
-        float tagWidth = g.width(Ui.PIXEL, text, 3.0f) + 4.0f;
+        float tagWidth = g.width(Ui.CAPTION, text, 3.7f) + 4.0f;
         p.round(left, centreY - 2.8f, tagWidth, 5.6f, 1.4f, color);
-        g.text(Ui.PIXEL, text, left + 2.0f, centreY - 1.4f, 3.0f, 0xFF101114);
+        g.text(Ui.CAPTION, text, left + 2.0f, centreY - 2.0f, 3.7f, 0xFF101114);
     }
 
     // -- La rasterisation ---------------------------------------------------------------------

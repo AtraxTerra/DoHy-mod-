@@ -16,6 +16,7 @@ import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.DyeColor;
@@ -268,9 +269,9 @@ public final class FactionMenus {
             List<String> homeLines = new ArrayList<>();
             if (perks.homes() <= 0) {
                 homeLines.add("Verrouille");
-                homeLines.add("Etape Globale 5 (Gouvernement)");
+                homeLines.add("Globale 5 (Gouvernement)");
             } else {
-                homeLines.add(data.homes().size() + " / " + perks.homes() + " pose(s)");
+                homeLines.add(data.homes().size() + " / " + perks.homes() + " " + Plural.word(perks.homes(), "pose", "poses"));
                 homeLines.add("Delai : " + perks.homeDelay() + " s immobile");
             }
             Card home = Card.of(new ItemStack(Items.BED.pick(DyeColor.RED)), "F home", homeLines).accent(0xFF2F5BEA);
@@ -373,7 +374,7 @@ public final class FactionMenus {
         long now = System.currentTimeMillis();
         boolean ripe = reserve.investments().stream().anyMatch(investment -> investment.ripe(now));
         List<String> lines = reserve.exists()
-                ? List.of("Palier " + reserve.tier() + " · " + reserve.investments().size() + " placement(s)",
+                ? List.of("Palier " + reserve.tier() + " · " + Plural.of(reserve.investments().size(), "placement"),
                         MoneyFormat.shortForm(reserve.invested()) + " $ places")
                 : List.of("Place l'argent de la banque");
         return Card.of(new ItemStack(Items.GOLD_BLOCK), "Reserve d'or", lines).accent(0xFFFAC400)
@@ -427,7 +428,7 @@ public final class FactionMenus {
         }
         int hostiles = nation.hostiles();
         return Card.of(new ItemStack(Items.SHIELD), "Guerre des nations", List.of("En paix",
-                        hostiles == 0 ? "Aucune nation hostile" : hostiles + " nation(s) hostile(s)"))
+                        hostiles == 0 ? "Aucune nation hostile" : Plural.of(hostiles, "nation hostile", "nations hostiles")))
                 .accent(hostiles > 0 ? 0xFFE8590C : 0xFF55545C).action("war|ouvrir");
     }
 
@@ -444,7 +445,7 @@ public final class FactionMenus {
         List<String> lines = new ArrayList<>();
         lines.add(regime.label());
         lines.add(org.debt() > 0L ? "Salaires impayes : " + MoneyFormat.exact(org.debt()) + " $"
-                : org.cadres().size() + " cadre(s), " + vacant + " poste(s) vacant(s)");
+                : Plural.of(org.cadres().size(), "cadre") + ", " + Plural.of(vacant, "poste vacant", "postes vacants"));
         return Card.of(regime.icon(), "Organisation", lines).accent(regime.color())
                 .badge(org.debt() > 0L ? "DETTE" : "").action("organisation|ouvrir");
     }
@@ -454,8 +455,8 @@ public final class FactionMenus {
         int treaties = fr.atraxterra.dohy.faction.org.Diplomacy.treaties(player).size();
         int rivals = fr.atraxterra.dohy.faction.org.Organisations.of(player).rivals().size();
         return Card.of(new ItemStack(Items.WRITABLE_BOOK), "Diplomatie", List.of(
-                        treaties + " traite(s) sur " + fr.atraxterra.dohy.faction.org.Diplomacy.slots(player),
-                        rivals == 0 ? "Aucune rivale declaree" : rivals + " rivale(s) declaree(s)"))
+                        Plural.of(treaties, "traite") + " sur " + fr.atraxterra.dohy.faction.org.Diplomacy.slots(player),
+                        rivals == 0 ? "Aucune rivale declaree" : Plural.of(rivals, "rivale declaree", "rivales declarees")))
                 .accent(0xFF27C4E8).action("diplomacy|ouvrir");
     }
 
@@ -696,9 +697,9 @@ public final class FactionMenus {
                         : claim.state(MenuView.DISABLED).tooltip(List.of("Plus de claim disponible")));
             }
             actions.add(Card.of(new ItemStack(Items.TNT), "Tout rendre", List.of(
-                            data.claims().size() + " claim(s)", "Avec confirmation"))
+                            Plural.of(data.claims().size(), "claim"), "Avec confirmation"))
                     .accent(0xFFEF3826).action("unclaimall|tout rendre")
-                    .confirm("!Rendre tous les claims ?|" + data.claims().size() + " chunk(s)"));
+                    .confirm("!Rendre tous les claims ?|" + Plural.of(data.claims().size(), "chunk")));
             actions.add(Card.of(new ItemStack(Items.SHIELD), "Protection", List.of("Explosions, endermen,",
                             "intrus"))
                     .accent(0xFF2F5BEA));
@@ -803,7 +804,7 @@ public final class FactionMenus {
             } else if ("unclaimall".equals(key)) {
                 // La fenetre de confirmation a deja pose la question.
                 int count = FactionApi.unclaimAll(player);
-                report(player, null, count + " claim(s) rendu(s).");
+                report(player, null, Plural.of(count, "claim rendu", "claims rendus") + ".");
             } else if (key.startsWith("toggle:")) {
                 int index = Integer.parseInt(key.substring(7));
                 if (index < data.claims().size()) {
@@ -859,7 +860,7 @@ public final class FactionMenus {
                             "Dans " + duration(FactionWeekly.untilReset()), "Recalcul et recompenses"))
                             .accent(0xFFFAC400),
                     Card.of(new ItemStack(Items.DYE.pick(active ? DyeColor.LIME : DyeColor.GRAY)), "Cette semaine", List.of(
-                                    ranking.weekWins() + " victoire(s) ELO", "+" + MoneyFormat.exact(ranking.weekElo())
+                                    Plural.of(ranking.weekWins(), "victoire") + " ELO", "+" + MoneyFormat.exact(ranking.weekElo())
                                             + " ELO"))
                             .accent(active ? 0xFF22E558 : 0xFFEF3826)
                             .tooltip(List.of("Sans victoire : une ligue de moins, sans recompense")),
@@ -958,7 +959,7 @@ public final class FactionMenus {
                 last.add(Card.of(new ItemStack(Items.NETHER_STAR), "Meilleure semaine", List.of(
                                 FactionNotation.points(FactionNotation.best(data)) + " / "
                                         + FactionNotation.points(score.max()),
-                                FactionNotation.count(data) + " semaine(s) notee(s)"))
+                                Plural.of(FactionNotation.count(data), "semaine notee", "semaines notees")))
                         .accent(0xFF27C4E8));
             } else {
                 last.add(Card.of(new ItemStack(Items.BOOK), "Pas encore notee", List.of(
@@ -987,14 +988,14 @@ public final class FactionMenus {
             gains.add("Bourse : +" + MoneyFormat.exact(score.bourse()) + " $ a la banque nationale");
             gains.add("Conquete : +" + MoneyFormat.exact(FactionNotation.conquestPoints(score.total(), rank))
                     + " points sur ton pays vise");
-            gains.add("Podium : 3, 2 ou 1 lot(s) de ressources (" + MoneyFormat.shortForm(rewards.lotValue())
+            gains.add("Podium : 3, 2 ou 1 lots de ressources (" + MoneyFormat.shortForm(rewards.lotValue())
                     + " $ piece)");
             gains.add("Premiere place : +1 claim (au plus " + rewards.prestigeClaims() + ")");
             last.add(0, Card.of(new ItemStack(Items.CHEST), "Recompenses", List.of(
                             FactionNotation.ordinal(rank) + " : +" + MoneyFormat.shortForm(score.bourse()) + " $",
                             "+" + MoneyFormat.exact(FactionNotation.conquestPoints(score.total(), rank))
-                                    + " points de conquete" + (rewards.lots(rank) > 0 ? ", " + rewards.lots(rank)
-                                    + " lot(s)" : "")))
+                                    + " points de conquete" + (rewards.lots(rank) > 0 ? ", "
+                                    + Plural.of(rewards.lots(rank), "lot") : "")))
                     .accent(0xFF22E558).tooltip(gains));
 
             List<MenuView.Stat> stats = List.of(
@@ -1036,7 +1037,7 @@ public final class FactionMenus {
             Card custom = Card.of(data.bannerItem().isEmpty() ? new ItemStack(Items.FLOWER_BANNER_PATTERN)
                     : data.bannerItem(), "Blason personnalise", perks.customBanner()
                     ? List.of("Clic : copier la banniere tenue", "Clic droit : retirer")
-                    : List.of("Verrouille", "Etape Globale 4 (Gouvernement)"));
+                    : List.of("Verrouille", "Globale 4 (Gouvernement)"));
             custom = perks.customBanner() ? custom.accent(0xFFEC4FB5).action("custom|copier la banniere en main")
                     .right("uncustom|retirer le blason personnalise") : custom.state(MenuView.DISABLED);
             List<Card> cards = List.of(custom,

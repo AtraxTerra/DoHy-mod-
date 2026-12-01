@@ -80,7 +80,10 @@ public final class PlayerKitsMenu extends MenuController {
                             card.badge(), card.accent(), MenuView.DISABLED, "", "", -1, List.of(), "", null);
                 } else {
                     ready++;
-                    card = new Card(card.icon(), card.title(), List.of(summary(kit), "Pret"), card.badge(), accent,
+                    // Pret : la pastille le dit en jaune, et la ligne dit quand il reviendra.
+                    String again = kit.delay().toLowerCase(java.util.Locale.ROOT).contains("fois") ? "Une seule fois"
+                            : "Revient tous les " + kit.delay();
+                    card = new Card(card.icon(), card.title(), List.of(summary(kit), again), "PRET", accent,
                             MenuView.NORMAL, "kit:" + kit.id() + "|prendre le kit", "", -1, List.of(), "", null);
                 }
             }

@@ -8,6 +8,7 @@ import fr.atraxterra.dohy.economy.price.PriceEntry;
 import fr.atraxterra.dohy.economy.price.Prices;
 import fr.atraxterra.dohy.ui.KitMenus;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -195,7 +196,7 @@ public final class SellChestMenu extends ChestMenu {
                 report(soldCount, soldKinds, payout, balance, returned);
             } else if (returned > 0) {
                 player.sendSystemMessage(Component.literal(
-                                "Rien de vendable : " + returned + " pile(s) rendue(s).")
+                                "Rien de vendable : " + Plural.of(returned, "pile rendue", "piles rendues") + ".")
                         .withStyle(ChatFormatting.GRAY));
             }
             if (drawers > 0) {
@@ -253,7 +254,7 @@ public final class SellChestMenu extends ChestMenu {
 
         if (returned > 0) {
             player.sendSystemMessage(Component.literal(
-                            returned + " pile(s) non vendable(s) rendue(s).")
+                            Plural.of(returned, "pile non vendable rendue", "piles non vendables rendues") + ".")
                     .withStyle(ChatFormatting.GRAY));
         }
     }
@@ -316,7 +317,7 @@ public final class SellChestMenu extends ChestMenu {
         }
         if (unsellable > 0) {
             line = line.copy().append(Component.literal(
-                            "  ·  " + unsellable + " non vendable(s), rendu(s) a la fermeture")
+                            "  ·  " + Plural.of(unsellable, "non vendable, rendu", "non vendables, rendus") + " a la fermeture")
                     .withStyle(ChatFormatting.GRAY));
         }
         // displayClientMessage a disparu en 26.2 : on envoie directement le

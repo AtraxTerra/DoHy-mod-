@@ -99,19 +99,32 @@ public final class SellController extends MenuController {
                 tooltip.add("Cours : " + (course > 0 ? "+" : "") + course + " % (encore "
                         + HourlyCourse.minutesLeft() + " min)");
             }
-            Card row = Card.of(new ItemStack(line.item()), name(line.item()), List.of(
-                            "x" + line.count() + " · " + money(unit) + " piece",
-                            "Total : " + money(payout)))
-                    .accent(GREEN).tooltip(tooltip)
-                    .action("item:" + line.id() + "|vendre les " + line.count());
-            if (percent < 95) {
-                row = row.badge("PRIX BAS");
-            }
+            // Le total peut depasser le prix unitaire fois la quantite (premiere vente, demande du
+            // jour, booster) : la ligne le dit, sinon le calcul semblait faux.
+            boolean bonus = payout > unit * line.count();
+            String each = "x" + line.count() + " · " + money(unit) + " l'unite";
             if (hourly) {
                 // Un prix qui change chaque heure : une carte avec la courbe des dernieres heures.
+                Card row = Card.of(new ItemStack(line.item()), name(line.item()), List.of(each,
+                                "Total : " + money(payout) + (bonus ? " (bonus compris)" : "")))
+                        .accent(GREEN).tooltip(tooltip)
+                        .action("item:" + line.id() + "|vendre les " + line.count());
+                if (percent < 95) {
+                    row = row.badge("PRIX BAS");
+                }
                 moving.add(row.chart(ShopController.chart(player, line.id(), line.entry(), 0.0d, slot, false)));
             } else {
-                rows.add(row);
+                // En liste, ce que la vente rapporte se lit a droite, comme une valeur.
+                List<String> detail = new ArrayList<>(List.of(each));
+                if (percent < 95) {
+                    detail.add("prix bas");
+                }
+                if (bonus) {
+                    detail.add("bonus compris");
+                }
+                rows.add(Card.of(new ItemStack(line.item()), name(line.item()), detail)
+                        .accent(GREEN).tooltip(tooltip).badge(money(payout))
+                        .action("item:" + line.id() + "|vendre les " + line.count()));
             }
         }
 
@@ -123,7 +136,7 @@ public final class SellController extends MenuController {
                 .tooltip(List.of("Sauf l'armure portee et la seconde main", "Tiroirs du sac : le contenu se vend, le tiroir reste"));
         quick.add(open > 0 ? all.action("all|tout vendre").confirm("Tout vendre pour " + money(total) + " ?|"
                 + open + (open > 1 ? " sortes d'objets" : " sorte d'objet") + " du sac") : all.state(MenuView.DISABLED));
-        quick.add(Card.of(new ItemStack(Items.CHEST), "Coffre de vente", List.of("Depose, ferme : vendu",
+        quick.add(Card.of(new ItemStack(Items.CHEST), "Coffre de vente", List.of("Ferme-le : tout est vendu",
                         "/sell coffre"))
                 .accent(GOLD).tooltip(List.of("Un tiroir plein : son contenu est vendu, le tiroir rendu"))
                 .action("chest|ouvrir"));
@@ -133,8 +146,7 @@ public final class SellController extends MenuController {
             ItemStack sample = new ItemStack(entry.getKey(), 1);
             long each = AuctionSales.recommended(sample);
             rare.add(Card.of(new ItemStack(entry.getKey()), name(entry.getKey()), List.of(
-                            "x" + entry.getValue() + " · " + money(each) + " piece conseille",
-                            "Hotel des ventes"))
+                            "Prix conseille : " + money(each), "x" + entry.getValue() + " dans ton sac"))
                     .accent(BLUE)
                     .action("auction:" + BuiltInRegistries.ITEM.getKey(entry.getKey()) + "|mettre en vente"));
         }

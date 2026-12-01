@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.faction.base.NtmDefenses;
 import fr.atraxterra.dohy.palamod.defense.DefenseObsidianBlock;
 import fr.atraxterra.dohy.palamod.pillage.PalaPillage;
 import fr.atraxterra.dohy.palamod.pvp.SpikeBlock;
+import fr.atraxterra.dohy.util.Plural;
 import it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -192,12 +193,12 @@ final class SiegePlanner {
     record Obstacle(Kind kind, int first, List<BlockPos> cells, float charge, Direction facing) {
         String describe() {
             return switch (kind) {
-                case BREACH -> charge <= 0.0f ? "creuser " + cells.size() + " bloc(s)"
+                case BREACH -> charge <= 0.0f ? "creuser " + Plural.of(cells.size(), "bloc")
                         : charge >= CHARGE_ENDIUM ? "percer l'obsidienne a l'endium"
-                        : charge >= CHARGE_BIG ? "faire sauter " + cells.size() + " bloc(s) a la TNT compacte"
-                        : "faire sauter " + cells.size() + " bloc(s) a la TNT";
+                        : charge >= CHARGE_BIG ? "faire sauter " + Plural.of(cells.size(), "bloc") + " a la TNT compacte"
+                        : "faire sauter " + Plural.of(cells.size(), "bloc") + " a la TNT";
                 case LADDER -> "une echelle de " + cells.size() + " blocs";
-                case BRIDGE -> "un pont de " + cells.size() + " planche(s)";
+                case BRIDGE -> "un pont de " + Plural.of(cells.size(), "planche");
             };
         }
     }
@@ -220,7 +221,7 @@ final class SiegePlanner {
             for (Obstacle obstacle : obstacles) {
                 parts.add(obstacle.describe());
             }
-            return obstacles.size() + " obstacle(s) : " + String.join(", ", parts);
+            return Plural.of(obstacles.size(), "obstacle") + " : " + String.join(", ", parts);
         }
     }
 

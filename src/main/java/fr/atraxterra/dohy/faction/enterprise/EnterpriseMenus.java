@@ -11,6 +11,7 @@ import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.PriceChart;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -104,7 +105,7 @@ public final class EnterpriseMenus {
             long price = Police.bribePrice(player, operation);
             long chance = Math.round(Police.bribeChance(player, operation) * 100.0d);
             Card bribe = Card.of(new ItemStack(Items.GOLD_INGOT), "Acheter l'operation " + traits.de(), List.of(
-                            when + " · " + targets.size() + " affaire(s) visee(s)",
+                            when + " · " + Plural.of(targets.size(), "affaire visee", "affaires visees"),
                             refusal != null ? refusal : MoneyFormat.exact(price) + " $ · " + chance + " % de chances"))
                     .accent(0xFFFAC400).badge("MENACE");
             cards.add(refusal != null ? bribe.state(MenuView.DISABLED) : bribe.action("bribe:" + operation.id()
@@ -115,11 +116,11 @@ public final class EnterpriseMenus {
                 names.add(enterprise.name() + " · " + Enterprises.countryName(enterprise.country()));
             }
             cards.add(Card.of(new ItemStack(Items.FERN), "Se mettre au vert", List.of(
-                            when + " · " + targets.size() + " affaire(s)",
+                            when + " · " + Plural.of(targets.size(), "affaire"),
                             "Fermees jusqu'a 6 h apres"))
                     .accent(0xFF22E558).tooltip(names)
-                    .action("lowkey:" + operation.id() + "|se mettre au vert").confirm("Fermer " + targets.size()
-                            + " affaire(s) ?|Rien a saisir, rien produit"));
+                    .action("lowkey:" + operation.id() + "|se mettre au vert").confirm("Fermer "
+                            + Plural.of(targets.size(), "affaire") + " ?|Rien a saisir, rien produit"));
         }
         return cards;
     }
@@ -317,7 +318,7 @@ public final class EnterpriseMenus {
                     : "Commission : " + MoneyFormat.exact(Math.round(preview.fees())) + " $ / h");
             board.add(Card.of(new ItemStack(Items.WATER_BUCKET), "Blanchiment", washing).accent(0xFF27C4E8)
                     .action("finance|voir les comptes"));
-            board.add(Card.of(new ItemStack(Items.BARREL), "Stocks", List.of(MoneyFormat.exact(stocked) + " unite(s)",
+            board.add(Card.of(new ItemStack(Items.BARREL), "Stocks", List.of(MoneyFormat.exact(stocked) + " " + Plural.word(stocked, "unite", "unites"),
                             MoneyFormat.exact(world.capacity) + " places par produit"))
                     .accent(0xFFA0522D).action("finance|voir les comptes"));
             long next = holdings.paidUntil() <= 0L ? 0L : Math.max(60_000L, holdings.paidUntil() + Enterprises.HOUR_MS
@@ -383,7 +384,8 @@ public final class EnterpriseMenus {
                 free += Enterprises.law(player, topic) != Law.Status.INTERDIT ? 1 : 0;
             }
             open.add(Card.of(new ItemStack(Items.WRITABLE_BOOK), "Lois", List.of(
-                            free == 0 ? "Tout est interdit dans tes pays" : free + " activite(s) toleree(s) ou legale(s)",
+                            free == 0 ? "Tout est interdit dans tes pays"
+                                    : Plural.of(free, "activite toleree ou legale", "activites tolerees ou legales"),
                             "Et les douze nations"))
                     .accent(0xFF2F5BEA).action("laws|ouvrir"));
 
@@ -640,7 +642,7 @@ public final class EnterpriseMenus {
                 tooltip.add(line.rawLabel() + " > " + line.productLabel() + " : rue " + line.street() + " $ l'unite");
             }
             tooltip.add("Frais ~" + MoneyFormat.exact(Math.round(sector.cost() + Enterprises.WAGE * sector.staff()))
-                    + " $ / h, " + sector.staff() + " employe(s)");
+                    + " $ / h, " + Plural.of(sector.staff(), "employe"));
             if (law != null) {
                 tooltip.add("Loi ici (" + topic.label().toLowerCase() + ") : " + law.label().toLowerCase() + " · "
                         + Laws.effect(law).toLowerCase());
@@ -721,7 +723,7 @@ public final class EnterpriseMenus {
             List<Card> activity = new ArrayList<>();
             activity.add(doing(enterprise, sector, line, factors, earned, holdings, world));
             activity.add(Card.of(new ItemStack(Items.PAPER), "Frais", List.of(perHour(-factors.cost()),
-                            enterprise.staff() + " employe(s) a " + Math.round(Enterprises.WAGE) + " $ / h"))
+                            Plural.of(enterprise.staff(), "employe") + " a " + Math.round(Enterprises.WAGE) + " $ / h"))
                     .accent(0xFFEF3826));
             Influence.Reading reading = world.influence.read(enterprise.country());
             Region region = world.region(enterprise.country());
@@ -948,7 +950,7 @@ public final class EnterpriseMenus {
                     sum += value;
                 }
                 Card chart = Card.of(new ItemStack(Items.GOLD_INGOT), "Revenus bruts par heure", List.of(
-                                hours.size() + " heure(s) : " + MoneyFormat.exact(sum) + " $",
+                                Plural.of(hours.size(), "heure") + " : " + MoneyFormat.exact(sum) + " $",
                                 "Barres : frais"))
                         .accent(0xFFFAC400).chart(new PriceChart(hours, holdings.hourCosts(), 0L, 60,
                                 PriceChart.DOLLARS | PriceChart.VOLUME_DOLLARS));
@@ -1007,8 +1009,8 @@ public final class EnterpriseMenus {
                                     : "Matiere premiere, pieces, produits"))
                     .accent(0xFF9AA0A6));
             dirty.add(Card.of(new ItemStack(Items.BARREL), "Ventes et pertes", List.of(
-                            "~" + Math.round(preview.sold()) + " unite(s) vendue(s) / h",
-                            Math.round(preview.lost()) > 0 ? "~" + Math.round(preview.lost()) + " perdue(s) faute de place"
+                            "~" + Plural.of(Math.round(preview.sold()), "unite vendue", "unites vendues") + " / h",
+                            Math.round(preview.lost()) > 0 ? "~" + Plural.of(Math.round(preview.lost()), "perdue", "perdues") + " faute de place"
                                     : "Aucune perte"))
                     .accent(0xFFA0522D));
             List<Card> stocks = new ArrayList<>();
@@ -1215,7 +1217,7 @@ public final class EnterpriseMenus {
             return Card.of(new ItemStack(Items.MAP), Enterprises.countryName(reading.country()) + " · influence "
                             + reading.value(), List.of(
                             fr.atraxterra.dohy.earth.EarthNations.holderName(player, reading.country())
-                                    + (region == null ? "" : " · " + region.label()) + " · " + count + " entreprise(s)",
+                                    + (region == null ? "" : " · " + region.label()) + " · " + Plural.of(count, "entreprise"),
                             parts.isEmpty() ? "Aucune presence" : parts.toString()))
                     .accent(influenceColor(reading.value())).progress(reading.value(), 100L);
         }

@@ -97,7 +97,8 @@ public final class HubController extends MenuController {
             } else {
                 Component name = next.label().<Component>map(Component::literal).orElseGet(() ->
                         fr.atraxterra.dohy.ui.Gui.displayName(net.minecraft.resources.Identifier.parse(next.id())));
-                line = MenuView.text(Component.empty().append(name).append(" \u00B7 niv. " + next.level()));
+                // « Au niv. 15 : » dit ce que c'est : le prochain deblocage du metier, et quand.
+                line = MenuView.text(Component.literal("Au niv. " + next.level() + " : ").append(name));
             }
             double progress = level >= JobApi.maxLevel() ? 1.0d : JobApi.progress(player, job);
             jobs.add(Card.of(new ItemStack(jobIcon(job)), job.display(), List.of(line))
@@ -374,7 +375,7 @@ public final class HubController extends MenuController {
         return Card.of(new ItemStack(PalaItems.TRIXIUM.get()), "Concours Trixium", List.of(
                         data.deposited() > 0 ? "Rang " + TrixiumContest.rank(player) + " / "
                                 + (TrixiumRivals.COUNT + 1) : "Pas encore de depot",
-                        MoneyFormat.shortForm(data.deposited()) + " depose(s) ce mois"))
+                        MoneyFormat.shortForm(data.deposited()) + " trixium ce mois"))
                 .accent(0xFF2BC4C4).action("trixium").badge(claimable > 0 ? "+" + claimable : "");
     }
 

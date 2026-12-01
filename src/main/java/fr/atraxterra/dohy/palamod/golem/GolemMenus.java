@@ -7,6 +7,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -142,7 +143,7 @@ public final class GolemMenus {
             List<Card> cards = new ArrayList<>();
             cards.add(sheet);
             cards.add(Card.of(new ItemStack(Items.BOOK), "Competences", List.of(
-                    golem.points() + " point(s) de capacite", "Un point par niveau")).accent(0xFF2F5BEA)
+                    Plural.of(golem.points(), "point") + " de capacite", "Un point par niveau")).accent(0xFF2F5BEA)
                     .badge(golem.points() > 0 ? String.valueOf(golem.points()) : "").action("tree|ouvrir"));
             boolean choices = choicesAvailable(golem);
             cards.add(Card.of(new ItemStack(Items.COMPARATOR), "Choix", List.of("Reglages des competences",

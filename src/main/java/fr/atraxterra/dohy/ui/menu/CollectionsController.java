@@ -8,6 +8,7 @@ import fr.atraxterra.dohy.shop.ShopCategory;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -82,7 +83,7 @@ public final class CollectionsController extends MenuController {
             prestiges += categoryPrestiges;
             Card card = Card.of(new ItemStack(category.icon()), category.display(), List.of(
                             "Entamees " + unlocked + " / " + ids.size(),
-                            complete > 0 ? complete + " complete(s)" : "Aucune complete"))
+                            complete > 0 ? Plural.of(complete, "complete") : "Aucune complete"))
                     .accent(0xFF2F5BEA)
                     .badge(categoryPrestiges > 0 ? "P" + categoryPrestiges : "");
             if (!ids.isEmpty()) {

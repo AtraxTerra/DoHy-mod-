@@ -5,6 +5,7 @@ import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -128,13 +129,13 @@ public final class MountMenus {
                             List.of(summoned ? "En selle" : "Trois secondes immobile", "Pres de vous"))
                     .accent(0xFF2F5BEA).action(summoned ? "summon|desinvoquer" : "summon|invoquer").tooltip(summonTip));
             mount.add(Card.of(new ItemStack(PalaGolem.CROQUETTE.get()), "Nourrir", List.of(
-                            "Energie " + data.food() + " / " + MountData.MAX_FOOD, croquettes + " croquette(s) sur vous"))
+                            "Energie " + data.food() + " / " + MountData.MAX_FOOD, Plural.of(croquettes, "croquette") + " sur vous"))
                     .accent(0xFF22E558).progress(data.food(), MountData.MAX_FOOD)
                     .action("feed|une croquette").right("fill|remplir")
                     .tooltip(List.of("+" + MountManager.FOOD_PER_CROQUETTE + " par croquette",
                             "Un point par bloc parcouru")));
             mount.add(Card.of(new ItemStack(Items.CHEST), "Inventaire", List.of(
-                            data.slots() + " case(s)", !data.species().hasHorn() ? data.species().description()
+                            Plural.of(data.slots(), "case"), !data.species().hasHorn() ? data.species().description()
                                     : data.horn().isEmpty() ? "Pas de corne" : "Corne posee"))
                     .accent(0xFF2F5BEA)
                     .action(summoned ? "inventory|ouvrir" : "")
@@ -316,7 +317,7 @@ public final class MountMenus {
                     Card.of(new ItemStack(Items.FLINT), "Retirer un bandage", List.of("Un de moins", ""))
                             .accent(0xFFEF3826).action("less|retirer"),
                     Card.of(new ItemStack(PalaMount.BANDAGE.get(), Math.max(1, state.bandages)),
-                                    state.bandages + " bandage(s)", List.of(
+                                    Plural.of(state.bandages, "bandage"), List.of(
                                     MenuView.text(Component.literal("Duree ").append(MountTexts.duration(
                                             BarnControllerBlockEntity.CARE_MS * state.bandages))),
                                     "Soin +" + Math.round(gem.maxHealth() * 0.1f * state.bandages) + " PV"))

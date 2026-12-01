@@ -203,6 +203,35 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-11-29 — les menus épurés et plus lisibles
+
+**Demande** : « épure et facilite la lecture des menus, que ce soit compréhensible ». Montré sur
+deux pages (Contrats et Accueil, avant/après) avant d'être appliqué partout (« Ok continue »).
+
+- **Le kit** : les petites étiquettes (cases du haut, intertitres de la barre latérale, compteurs,
+  pastilles, légendes des barres, échelles des courbes) passent de la police pixel — un pixel par
+  texel, sept pixels de haut en 1080p — à une légende Montserrat Bold en capitales (`Ui.CAPTION`,
+  `font/caption.json`) ; le texte secondaire est éclairci (#9B9EA5) ; les pastilles qui ne
+  réclament rien (x2, 0/3, 7 J, NOUVEAU, +7 ELO…) deviennent neutres, le rouge reste à ce qui
+  attend le joueur, le jaune à PRET ; un montant se lit comme une valeur à droite ; plus de
+  « PREMIER RELEVE » sur les courbes à un seul point.
+- **Les montants courts** perdent leurs zéros inutiles (9k, 1.5M, 110k), HUD et chat compris.
+- **Les pluriels** s'accordent dans les menus (`util.Plural`) : « 2 charges », plus « charge(s) ».
+- **Page par page** : Contrats, Accueil, Vendre, Banque, Boutique, Kits, Pass, Succès, Autel,
+  Musée, Collections, Améliorations, Nation et ses onglets, Entreprises, Diplomatie… ; Commerce
+  (acheter), Familier et la fondation d'une nation prennent aussi les légendes nettes. Détail :
+  `docs/INTERFACES.md`, « La lisibilité des menus ». Les machines gardent la police pixel de
+  leurs intertitres ; le clicker, la roulette des caisses et le calendrier de fidélité gardent
+  leur style.
+
+**Vérifié** : compilation CI ; en jeu (client de CI, 1080p) : tour des 26 pages avant/après, puis
+les pages retouchées et les huit onglets de la nation. Légendes lisibles et à leur place, rien ne
+déborde ; pastilles neutres (NOUVEAU de l'encyclopédie, 0/3 des améliorations, X2 de la boutique,
+-26 % de l'hôtel des ventes, CHOISI de l'autel, ELO des events) ; PRET jaune sur le kit prêt
+(« Revient tous les 24 h ») ; ventes en liste avec le total à droite et « bonus compris » ; banque
+en $, plus de pastille « 0 » rouge sur l'assurance ; « 0 claim », « 3 morts sans penalite »,
+« 0 / 6 pieces ».
+
 ### 2026-11-29 — les caisses d'armes au marché international
 
 **Demande** : « ajoute la vente des caisses d'armes de l'entreprise au marché international qui
