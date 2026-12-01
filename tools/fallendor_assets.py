@@ -262,14 +262,15 @@ def landes():
         "features": gold_extra,
         "step": "underground_ores",
     })
-    # Les salles a spawner du Chasseur (MineSpawnerRoomFeature) : un essai par chunk. A la Mine, toute
-    # en roche, une chance sur six suffisait (une salle tous les six chunks) ; aux Landes, les grottes
-    # et les nappes du monde en refusent la plupart (une salle sur 64 chunks mesuree le 2026-12-01).
+    # Les salles a spawner du Chasseur (MineSpawnerRoomFeature) : une chance sur trois par chunk. A la
+    # Mine, toute en roche, une chance sur six donnait une salle tous les six chunks ; aux Landes, les
+    # grottes et les nappes du monde refusent un essai sur deux (67 salles sur 12 x 12 chunks a un
+    # essai par chunk, mesure le 2026-12-01) : une chance sur trois redonne le taux de la Mine.
     write("data/%s/worldgen/placed_feature/landes/spawner_room.json" % NS, {
         "feature": "%s:mine_spawner_room" % NS,
         "placement": [
             LANDES,
-            {"type": "minecraft:count", "count": 1},
+            {"type": "minecraft:rarity_filter", "chance": 3},
             {"type": "minecraft:in_square"},
             height("uniform", absolute(-48), absolute(112)),
             {"type": "minecraft:biome"},

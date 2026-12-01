@@ -45,8 +45,8 @@ import java.util.Arrays;
  * n'ont rien a faire dans une mine ; la chauve-souris et le cube de soufre, sans interet a la
  * chasse ; le serpent, l'escargot et l'elephant du PalaMod, appats et monture des familiers.
  *
- * <p><b>Le taux</b> (a la Mine) : une chance sur six par chunk, entre y = -48 et 112. Aux Landes, un
- * essai par chunk : les grottes et les nappes de l'overworld refusent la plupart des places. La roche ne refuse
+ * <p><b>Le taux</b> (a la Mine) : une chance sur six par chunk, entre y = -48 et 112. Aux Landes, une
+ * chance sur trois : les grottes et les nappes de l'overworld y refusent un essai sur deux. La roche ne refuse
  * presque aucune place (galerie trop large, lave, salle d'arrivee) : mesure en jeu le 2026-11-28,
  * 142 salles sur les 29 x 29 chunks autour d'une arrivee, une tous les six chunks, une ou deux a
  * portee du detecteur de spawners (9 chunks), aucune pres de l'arrivee.

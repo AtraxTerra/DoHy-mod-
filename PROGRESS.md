@@ -229,6 +229,16 @@ métier de chasseur ».
   aucun des jars fournis : textures provisoires (`tools/fallendor_assets.py`), crédits au README.
   Le joueur doit envoyer le jar de la V13 pour les remplacer.
 
+**Vérifié** (CI, capture `tmp/shots-fallendor` avec Biomes O' Plenty, TerraBlender et GlitchCore) :
+grotte creusée en 98 à 123 ticks, 56/52/48/44/40 ressources, eau, lave et murs en place, arrivée
+aquatique au sec ; en survie, un charbon cassé donne 9 XP de Mineur et sa case se rebouche, la
+roche ne casse pas, le mur résiste à la netherite et cède à la pioche des dieux niv. 14 ; sans
+masque, 12 PV perdus en 4 s, avec masque un filtre pris (294 s) et aucun ; quatre créatures autour
+du joueur. Landes : « Initialized TerraBlender biomes for level stem dohy:landes », biomes de BoP
+(field, maple woods, crag…), plateforme au premier essai, minerais du jeu et du PalaMod malgré le
+datapack de la Terre ; salles à spawner : 67 sur 12 × 12 chunks à un essai par chunk, d'où une
+chance sur trois.
+
 ### 2026-11-30 — le spawn devient le village de Gendry's Tavern
 
 **Demande** : « Refais le spawn, voici le lien du nouveau spawn » (la carte *Gendry's Tavern –

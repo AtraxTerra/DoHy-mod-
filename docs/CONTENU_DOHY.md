@@ -1329,9 +1329,10 @@ spawners pour les mobs des métiers de chasseur et alchimiste), un taux assez co
   spawners** : une ou deux dans ses 9 chunks, en moyenne.
 - **Le taux** : entre y = −48 et 112, là où la roche enferme la salle (jamais à l'air libre). À la
   Mine, toute en roche, une chance sur six par chunk donnait **142 salles sur 29 × 29 chunks** (une
-  tous les six chunks). Aux Landes, les grottes et les nappes du monde refusent la plupart des
-  places (une salle sur 64 chunks à une chance sur six, mesuré le 2026-12-01) : **un essai par
-  chunk**. Aucune à moins de 24 blocs du centre de la zone.
+  tous les six chunks). Aux Landes, les grottes et les nappes du monde refusent un essai sur
+  deux (67 salles sur 12 × 12 chunks à un essai par chunk, mesuré le 2026-12-01) : **une chance sur
+  trois par chunk** y redonne le taux de la Mine, une salle tous les six chunks environ. Aucune à
+  moins de 24 blocs du centre de la zone.
 - **Les créatures**, tirées sur 100, toutes dans les tables d'XP du Chasseur ou de l'Alchimiste :
 
   | Créature | Part | Métiers | La salle |
