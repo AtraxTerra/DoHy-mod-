@@ -125,6 +125,8 @@
     "palamod:mutation_centrifuge",
     "palamod:seed_reserve",
     "palamod:lab_control",
+    "palamod:yggdrasil_crystal",
+    "palamod:yggdrasil_seat",
     "dohy:random_machine",
     "dohy:dice",
     "dohy:coin_slot",

@@ -1549,6 +1549,77 @@
       }
     },
     {
+      "id": "maitrises",
+      "category": "metiers",
+      "order": 11,
+      "icon": "palamod:yggdrasil_seat",
+      "title": "Les maitrises",
+      "card": [
+        "L'Atelier et ses gemmes",
+        "Le Grand cristal"
+      ],
+      "summary": [
+        "Tes metiers te rapportent des gemmes d'arcanium. A l'Atelier des maitrises, au spawn, elles achetent des maitrises : plus d'XP de metier, plus d'argent des contrats, des plantes qui poussent plus vite. Chaque gemme depensee charge le Grand cristal, qui s'eveille pour tout le serveur."
+      ],
+      "sections": [
+        {
+          "title": "Les gemmes",
+          "text": [
+            "- Une gemme tous les 5 niveaux de metier (renaissances comprises).",
+            "- Une gemme tous les 10 paliers de donjon conquis.",
+            "- Deux gemmes par gardien de metier vaincu, pour les dix premieres victoires de chaque metier.",
+            "- La pluie d'arcanium du Grand cristal : 5 gemmes pour chaque joueur connecte.",
+            "! Ta progression d'avant compte : les gemmes dues arrivent a la connexion."
+          ]
+        },
+        {
+          "title": "L'arbre",
+          "text": [
+            "- Un coeur et quatre voies, une par metier, de sept maitrises chacune (paliers 1 a 5).",
+            "- Une maitrise demande un niveau de metier et une maitrise voisine deja acquise (l'une ou l'autre quand il y en a deux).",
+            "- On ne debloque qu'a l'Atelier des maitrises, au spawn, un joueur a la fois : choisis la maitrise, puis maintiens DEBLOQUER.",
+            "- Les bonus s'ajoutent : XP du metier, argent des contrats, recompense du jour du spawn, pousse et mutation au pot du botaniste.",
+            "- 70 gemmes par voie, 280 pour tout l'arbre : il faut choisir."
+          ]
+        },
+        {
+          "title": "La reinitialisation",
+          "text": [
+            "Elle rend toutes les gemmes depensees. La premiere est gratuite, puis 25 000 $, et le double a chaque fois (1,6 M au plus)."
+          ]
+        },
+        {
+          "title": "Le Grand cristal",
+          "text": [
+            "- Au spawn, en face de l'autel des offrandes. Chaque gemme depensee pour la premiere fois le charge, et chaque joueur connecte aussi, peu a peu.",
+            "- Plein, il entre en surcharge (deux minutes), puis s'eveille vingt minutes : Floraison d'Yggdrasil (pousse x2, +3 points de mutation), Souffle des metiers (XP de metier x1,5) ou Pluie d'arcanium (5 gemmes).",
+            "- Il se repose ensuite une demi-heure. Il ne s'eveille que de midi a minuit, trois fois par jour au plus.",
+            "! Pres du cristal, le HUD montre sa charge ; son eveil s'affiche partout."
+          ]
+        }
+      ],
+      "commands": [
+        "/maitrises : l'arbre (lecture seule)",
+        "/menu : l'accueil, agenda : le Grand cristal"
+      ],
+      "see": [
+        "metiers",
+        "boss_metier",
+        "donjons",
+        "spawn"
+      ],
+      "discover": {
+        "always": true,
+        "items": [
+          "palamod:yggdrasil_seat",
+          "palamod:yggdrasil_crystal"
+        ],
+        "views": [
+          "dohy:masteries"
+        ]
+      }
+    },
+    {
       "id": "minerais",
       "category": "palamod",
       "order": 0,

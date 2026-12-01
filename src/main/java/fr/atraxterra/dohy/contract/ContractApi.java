@@ -88,8 +88,10 @@ public final class ContractApi {
         ContractConfig.Pool pool = contract.weekly()
                 ? ContractConfig.config().weekly()
                 : ContractConfig.config().daily();
+        // Les maitrises de l'Atelier (Yggdrasil) s'ajoutent au bonus du niveau global.
         return Math.round(pool.moneyPerLevel()
-                * (1.0d + globalLevel(player) * REWARD_PER_GLOBAL_LEVEL));
+                * (1.0d + globalLevel(player) * REWARD_PER_GLOBAL_LEVEL
+                + fr.atraxterra.dohy.palamod.yggdrasil.Mastery.contractMoney(player)));
     }
 
     /** Le bonus de recompense que donne le niveau global : 0,35 = +35 %. */

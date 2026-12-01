@@ -1449,5 +1449,11 @@
   "item.palamod.gold_token": "Piece doree",
   "tooltip.palamod.gashapon.use": "Clic droit avec une piece doree : un tirage.",
   "tooltip.palamod.gashapon.prizes": "Argent, lingots, cles : du commun au legendaire.",
-  "tooltip.palamod.gold_token.use": "Fait tourner un Gashapon. Se gagne avec le calendrier de fidelite (/fidelite)."
+  "tooltip.palamod.gold_token.use": "Fait tourner un Gashapon. Se gagne avec le calendrier de fidelite (/fidelite).",
+  "block.palamod.yggdrasil_seat": "Atelier des maitrises",
+  "block.palamod.yggdrasil_crystal": "Grand cristal d'arcanium",
+  "tooltip.palamod.yggdrasil_seat.use": "Clic droit : l'arbre des maitrises. On y debloque avec ses gemmes d'arcanium.",
+  "tooltip.palamod.yggdrasil_seat.gems": "Un joueur a la fois. /maitrises montre l'arbre en lecture seule.",
+  "tooltip.palamod.yggdrasil_crystal.use": "Se charge des gemmes depensees a l'Atelier, puis s'eveille pour tout le serveur.",
+  "tooltip.palamod.yggdrasil_crystal.events": "Floraison, Souffle des metiers, Pluie d'arcanium."
 }

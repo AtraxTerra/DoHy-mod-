@@ -241,12 +241,18 @@ public final class BotanistLab {
     public static double growth(ServerPlayer player, Climate climate) {
         Module module = Module.of(climate);
         double growth = 1.0d + GROWTH_PER_LEVEL * data(player).level(module);
-        return boosted(player, module) ? growth * BOOST_GROWTH : growth;
+        growth = boosted(player, module) ? growth * BOOST_GROWTH : growth;
+        // Les maitrises de l'Atelier et la Floraison du Grand cristal (Yggdrasil) multiplient la pousse.
+        return growth * (1.0d + fr.atraxterra.dohy.palamod.yggdrasil.Mastery.botanistGrowth(player))
+                * fr.atraxterra.dohy.palamod.yggdrasil.Crystal.growthMultiplier();
     }
 
     /** Les points de chance de muter en plus pendant un boost ({@code getMutationBoost}). */
     public static double mutationBonus(ServerPlayer player, Climate climate) {
-        return boosted(player, Module.of(climate)) ? BOOST_MUTATION : 0.0d;
+        // Les maitrises de l'Atelier et la Floraison du Grand cristal (Yggdrasil) ajoutent les leurs.
+        return (boosted(player, Module.of(climate)) ? BOOST_MUTATION : 0.0d)
+                + fr.atraxterra.dohy.palamod.yggdrasil.Mastery.botanistMutation(player)
+                + fr.atraxterra.dohy.palamod.yggdrasil.Crystal.mutationBonus();
     }
 
     // -- Les pots suivis ----------------------------------------------------------------------------

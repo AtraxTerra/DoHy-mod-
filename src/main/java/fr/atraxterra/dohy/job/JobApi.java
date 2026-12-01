@@ -189,14 +189,17 @@ public final class JobApi {
             }
         }
 
-        // Les potions d'XP (x2, x3) multiplient le tout, bonus compris.
+        // Les potions d'XP (x2, x3) multiplient le tout, bonus compris, comme le Souffle des metiers
+        // du Grand cristal (Yggdrasil). Les maitrises de l'Atelier s'ajoutent aux autres bonus.
         long boosted = Math.round(amount * (1.0d
                 + UpgradeApi.bonus(player, UpgradeApi.JOB_XP_BONUS)
                 + fr.atraxterra.dohy.palamod.defense.Amulets.xpBonus(player, job)
                 + fr.atraxterra.dohy.grade.Grades.jobXpBonus(player)
                 + rebirthBonus(player, job)
-                + techXpBonus(player, job))
+                + techXpBonus(player, job)
+                + fr.atraxterra.dohy.palamod.yggdrasil.Mastery.jobXp(player, job))
                 * fr.atraxterra.dohy.palamod.boost.PalaXpPotions.multiplier(player)
+                * fr.atraxterra.dohy.palamod.yggdrasil.Crystal.jobXpMultiplier()
                 // « Divise XP » (lucky block en findium) : moitie moins pendant quinze minutes.
                 * (player.hasEffect(fr.atraxterra.dohy.palamod.lucky.PalaLucky.HALF_JOB_XP) ? 0.5d : 1.0d));
         apply(player, job, boosted);

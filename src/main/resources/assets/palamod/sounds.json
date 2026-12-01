@@ -371,5 +371,22 @@
       "palamod:botanist/guitar/note12",
       "palamod:botanist/guitar/note13"
     ]
+  },
+  "yggdrasil.seat.idle": {
+    "sounds": [
+      {
+        "name": "palamod:yggdrasil/seat/idle",
+        "volume": 0.5
+      }
+    ]
+  },
+  "yggdrasil.seat.open": {
+    "sounds": [
+      {
+        "name": "palamod:yggdrasil/seat/open",
+        "volume": 0.5,
+        "stream": true
+      }
+    ]
   }
 }

@@ -1449,5 +1449,11 @@
   "item.palamod.gold_token": "Gold Coin",
   "tooltip.palamod.gashapon.use": "Right-click with a gold coin to spin.",
   "tooltip.palamod.gashapon.prizes": "Money, ingots, keys: from common to legendary.",
-  "tooltip.palamod.gold_token.use": "Spins a Gashapon. Earned from the loyalty calendar (/fidelite)."
+  "tooltip.palamod.gold_token.use": "Spins a Gashapon. Earned from the loyalty calendar (/fidelite).",
+  "block.palamod.yggdrasil_seat": "Mastery Workshop",
+  "block.palamod.yggdrasil_crystal": "Great Arcanium Crystal",
+  "tooltip.palamod.yggdrasil_seat.use": "Right-click: the mastery tree. Unlock masteries with arcanium gems.",
+  "tooltip.palamod.yggdrasil_seat.gems": "One player at a time. /maitrises shows the tree read-only.",
+  "tooltip.palamod.yggdrasil_crystal.use": "Charged by gems spent at the Workshop, then awakens for the whole server.",
+  "tooltip.palamod.yggdrasil_crystal.events": "Bloom, Breath of the Jobs, Arcanium Rain."
 }

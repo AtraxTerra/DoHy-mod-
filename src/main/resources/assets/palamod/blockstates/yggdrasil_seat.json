@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "palamod:block/yggdrasil_seat"
+    },
+    "facing=south": {
+      "model": "palamod:block/yggdrasil_seat"
+    },
+    "facing=west": {
+      "model": "palamod:block/yggdrasil_seat"
+    },
+    "facing=east": {
+      "model": "palamod:block/yggdrasil_seat"
+    }
+  }
+}

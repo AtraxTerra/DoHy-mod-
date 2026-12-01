@@ -128,6 +128,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 30 | **Aventurier de JobsReborn** : ses deux XP de fin de palier vont au métier du donjon ; terminer un palier rapporte 10 % de plus en note A et 25 % en S, et la première victoire d'un palier (tous modes confondus) rapporte son XP une seconde fois ; paliers conquis sur l'écran des paliers, dans l'onglet XP des métiers et l'encyclopédie — voir § 51 | fait (en validation) |
 | 31 | **PalaLoyalty** : calendrier de fidélité de sept jours (un jour de plus à chaque premier passage d'un nouveau jour, quatorze jours pour tout réclamer, l'écran du jar au style du kit, ouvert à la connexion, `/fidelite`, carte de l'accueil) et Gashapon (modèle, animations, texture animée et sons du jar ; une pièce dorée, un tirage parmi douze gains de quatre raretés, jackpot annoncé à tous) — voir § 52 | fait (en validation) |
 | 32 | **Botaniste, finitions** : l'arrosoir, la guitare et le filet en 3D en main, au sol et dans un cadre (modèles, animations et sons de JobsReborn ; l'arrosoir verse et se remplit, la guitare joue, le filet attrape et porte ses nibblers), la plante en 3D dans son pot dans la fiche du codex, et les quatre machines du laboratoire qui ne tombaient pas à la pioche — voir § 53 | fait (en validation) |
+| 33 | **Yggdrasil** : l'Atelier des maîtrises (arbre de quatre voies, une par métier, sept maîtrises chacune, achetées en gemmes d'arcanium venues des niveaux de métier, des paliers de donjon conquis et des gardiens vaincus ; bonus d'XP de métier, d'argent des contrats, de récompense du jour, de pousse et de mutation au pot ; réinitialisation qui rend les gemmes) et le Grand cristal d'arcanium au spawn (chargé par les gemmes dépensées, il s'éveille en évènement de serveur : Floraison, Souffle des métiers, Pluie d'arcanium ; HUD et carte de l'accueil) ; modèles, animations, icônes et sons du jar — voir § 54 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -199,6 +200,38 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-11-28 — Yggdrasil : l'Atelier des maîtrises et le Grand cristal
+
+**Demande** : la troisième des quatre (« PalaLoyalty, finition botaniste, Yggdrasil + Fonderie »).
+
+- **Le jar Yggdrasil 1.11.0** donne le moteur (arbre en gemmes, réinitialisation, cristal qui
+  s'éveille) et ses images, modèles et sons, mais pas d'arbre : celui-ci est dessiné pour DoHy
+  (`data/yggdrasil.json`), quatre voies de sept maîtrises, une par métier, 280 gemmes en tout.
+- **Les gemmes** viennent de la progression déjà faite (niveaux de métier, paliers de donjon
+  conquis, gardiens vaincus), comptées à la connexion puis toutes les cinq secondes, et de la
+  pluie du cristal. Les bonus s'ajoutent à ceux qui existaient (`JobApi.grant`,
+  `ContractApi.rewardFor`, `SpawnDaily.amount`, `BotanistLab`) ; rien n'est verrouillé.
+- **Au spawn** (version 12) : le Grand cristal en face de l'autel, deux Ateliers des maîtrises ;
+  on ne débloque qu'à l'atelier, `/maitrises` et l'agenda de l'accueil montrent l'arbre en lecture
+  seule. Le cristal se charge des gemmes dépensées pour la première fois et des joueurs connectés,
+  entre en surcharge, s'éveille vingt minutes (Floraison, Souffle des métiers, Pluie d'arcanium),
+  se repose ; son HUD, ses annonces, sa carte d'accueil. Description : `PALAMOD.md` § 54, chiffres :
+  `BALANCE.md` § 6 unquadragesies, écrans : `INTERFACES.md`.
+
+**Vérifié** : compilation CI, contrôles locaux ; captures au spawn (le cristal, ses chaînes et ses
+ancres sur le parvis, les deux ateliers, un atelier de près puis au travail), de l'arbre (vue
+d'ensemble, nœud choisi, bouton maintenu et sa jauge, sept maîtrises acquises de près, bulle,
+prérequis manquants, fiche du cœur, confirmation de la réinitialisation, lecture seule), du HUD
+(charge, surcharge, éveil, repos) et de l'accueil. Côté serveur : 147 niveaux de métier donnent 29
+gemmes ; sept déblocages, un refus faute de parent, un refus en lecture seule ; la réinitialisation
+rend 65 gemmes et ne recharge le cristal que des 4 gemmes jamais dépensées ; plein (65 / 50), le
+cristal passe en surcharge puis s'éveille ; Souffle des métiers : 1 000 XP de Mineur en donnent
+1 845 (+23 % de maîtrises, ×1,5) ; Floraison : pousse 2,1 au lieu de 1,05 et +3 points de
+mutation ; Pluie : +5 gemmes.
+
+**Non vérifié en jeu** : les sons de l'atelier (pas de carte son sur la machine de capture) ; à
+plusieurs joueurs (l'atelier occupé, la cible du cristal qui grandit).
 
 ### 2026-11-28 — la Mine sans créatures
 

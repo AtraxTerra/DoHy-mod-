@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "palamod:block/yggdrasil_crystal"
+    },
+    "facing=south": {
+      "model": "palamod:block/yggdrasil_crystal"
+    },
+    "facing=west": {
+      "model": "palamod:block/yggdrasil_crystal"
+    },
+    "facing=east": {
+      "model": "palamod:block/yggdrasil_crystal"
+    }
+  }
+}

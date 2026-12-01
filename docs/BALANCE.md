@@ -2089,6 +2089,54 @@ Leviers : `data/loyalty.json` — les sept jours (`calendar.days`), la durée du
 (`cycle_days`, sept au plus) et son délai (`claim_days`), les gains du Gashapon, leurs raretés et
 leurs poids (`gashapon`) —, relu au démarrage du monde.
 
+## 6 unquadragesies. Les maîtrises — ce que vaut une gemme d'arcanium (2026-11-28)
+
+Description : `docs/PALAMOD.md` § 54. Le jar Yggdrasil ne livre ni arbre ni prix : tout est
+calibré ici. Une maîtrise doit se sentir sans devenir un multiplicateur de plus à empiler.
+
+**Les gemmes**, sur toute une vie de joueur :
+
+| Source | Barème | Au plus |
+|---|---|---|
+| Niveaux de métier | une tous les cinq niveaux | 80 au niveau 100 des quatre métiers, +20 par renaissance |
+| Paliers de donjon conquis | une tous les dix | 40 (quatre donjons de cent paliers) |
+| Gardiens de métier vaincus | deux par victoire, les dix premières de chaque métier | 80 |
+| Pluie d'arcanium (cristal) | cinq par joueur connecté | ~1,25 par éveil en moyenne (une chance sur quatre) |
+
+**L'arbre** coûte 70 gemmes par voie (4 + 6 + 6 + 9 + 9 + 14 + 22), 280 en tout : sans renaissance
+ni pluie, les 200 gemmes de la progression complète n'en paient que les deux tiers. On choisit ;
+la réinitialisation (gratuite une fois, puis 25 k, 50 k, 100 k… jusqu'à 1,6 M) permet de changer
+d'avis sans que ce soit gratuit à répétition.
+
+**Ce que vaut une voie complète**, comparé à ce qui existe :
+
+- **+23 % d'XP du métier** (+18 % pour le Fermier) : un peu plus de deux renaissances (+10 %
+  chacune), mais pour un seul métier ; les potions d'XP, qui multiplient le tout, restent bien
+  au-dessus. Le premier nœud (+3 %) coûte 4 gemmes, soit vingt niveaux de métier.
+- **+7 % d'argent des contrats par voie**, +21 % pour les trois voies qui en donnent : moins qu'un
+  seul niveau global (+35 %, § 6 novovicies).
+- **+5 % sur la récompense du jour par voie**, +15 % au plus : ~6 k de plus par semaine complète
+  au niveau 0 (42 k).
+- **Le botaniste** : +13 % de pousse et +5 points de mutation, à côté des trois améliorations du
+  centre de contrôle (+10 % chacune) et de son boost du jour (×1,5, +2 points, § 6 octotrigesies).
+
+**Le Grand cristal** : plein à 40 + 10 par joueur connecté ; il se charge d'une gemme par gemme
+dépensée pour la première fois et d'un point par joueur connecté toutes les trois minutes. Seul,
+un éveil toutes les deux heures et demie de jeu environ, plus vite quand on dépense ; à trois,
+environ toutes les soixante-dix minutes ; trois par jour au plus, de midi à minuit. Un éveil de
+vingt minutes : le Souffle des métiers vaut une potion ×1,5 pour tout le serveur, la Floraison un
+boost de laboratoire renforcé (×2 et +3 points) pour tous les pots, la Pluie cinq gemmes par joueur.
+
+- **Pas de boucle** : les gemmes rendues par une réinitialisation ne rechargent pas le cristal
+  (chaque gemme ne le nourrit qu'une fois), et les gemmes de progression sont un plafond compté, pas
+  un flux : réinitialiser ou se reconnecter n'en donne pas de nouvelles.
+- **Rien de verrouillé** : aucun objet existant ne dépend d'une maîtrise.
+
+Leviers : `data/yggdrasil.json` — les nœuds (`branches` : prix, prérequis, parents, valeurs), les
+sources de gemmes (`gems`), la réinitialisation (`reset`), le cristal (`crystal` : cible, charge,
+fenêtre, compte à rebours, repos, maximum par jour, évènements et leurs poids) —, relu au
+démarrage du monde.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

@@ -129,6 +129,9 @@ public final class PalaTab {
                         // La fidelite (PalaLoyalty) : le Gashapon et la piece doree.
                         fr.atraxterra.dohy.palamod.loyalty.PalaLoyalty.ORDERED
                                 .forEach(item -> output.accept(item.get()));
+                        // Yggdrasil : l'Atelier des maitrises et le Grand cristal d'arcanium.
+                        fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.ORDERED
+                                .forEach(item -> output.accept(item.get()));
                         // Les potions d'XP de metier, dans leurs quatre durees.
                         fr.atraxterra.dohy.palamod.boost.PalaXpPotions.tab().forEach(output::accept);
                         // Les lucky blocks.
