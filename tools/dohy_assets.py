@@ -1094,10 +1094,11 @@ def terminal_top():
 
 def spawn():
     sky = {"minecraft:visual/sky_color": "#7fa8e8", "minecraft:visual/fog_color": "#c9d8ee"}
+    # L'herbe et les feuilles des plaines (0,8 / 0,4) : le village du spawn garde ses couleurs.
     write("data/%s/worldgen/biome/spawn.json" % NS, {
         "attributes": sky,
         "carvers": [],
-        "downfall": 0.0,
+        "downfall": 0.4,
         "effects": {"water_color": "#3f76e4"},
         "features": [],
         "has_precipitation": False,

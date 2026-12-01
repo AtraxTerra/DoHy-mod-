@@ -5,9 +5,35 @@ import fr.atraxterra.dohy.palamod.dungeon.ReturnPoint;
 import fr.atraxterra.dohy.earth.EarthJump;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.TriState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CartographyTableBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.LoomBlock;
+import net.minecraft.world.level.block.StonecutterBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.stats.Stats;
 import net.minecraft.commands.Commands;
@@ -29,8 +55,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Les regles du spawn : on n'y casse rien, on n'y pose rien, on n'y prend
- * aucun degat, et qui tombe dans le vide revient sur la plateforme. Le mode
- * creatif echappe aux deux premieres, pour qui veut retoucher le lieu.
+ * aucun degat, et qui tombe dans le vide revient au point d'arrivee. Le decor
+ * ne se prend ni ne se change : les coffres, tonneaux, pupitres, pots et
+ * panneaux du village ne s'ouvrent pas, les seaux, le feu, la poudre d'os, les
+ * houes et les haches n'y agissent pas, les tableaux, cadres et socles d'armure
+ * ne se frappent ni ne se vident, les champs ne se pietinent pas. Les portes,
+ * trappes, portillons, boutons, leviers, cloches et les etablis s'utilisent. Le
+ * mode creatif echappe a tout cela, pour qui veut retoucher le lieu.
  */
 @EventBusSubscriber
 public final class SpawnEvents {
@@ -99,8 +130,8 @@ public final class SpawnEvents {
                 || !(player.level() instanceof ServerLevel level)) {
             return;
         }
-        SpawnBuilder.MapSite site = SpawnApi.mapSite();
-        if (site != null && player.getY() < SpawnBuilder.FLOOR - 3 && site.inPit(player.getX(), player.getZ())) {
+        SpawnBuilder.MapSite site = SpawnApi.mapSite(level.getServer());
+        if (site != null && player.getY() < site.floor() - 3 && site.inPit(player.getX(), player.getZ())) {
             if (EarthJump.jump(player)) {
                 player.setData(DoHySpawn.RETURN.get(), ReturnPoint.NONE);
                 return;
@@ -115,8 +146,8 @@ public final class SpawnEvents {
             return;
         }
         if (site != null && player.tickCount % 10 == 0 && player.onGround()
-                && Math.abs(player.getY() - (SpawnBuilder.FLOOR + 1)) < 0.6d) {
-            EarthData.Country country = SpawnApi.countryOnMap(player.getX(), player.getZ());
+                && Math.abs(player.getY() - (site.floor() + 1)) < 0.6d) {
+            EarthData.Country country = SpawnApi.countryOnMap(level.getServer(), player.getX(), player.getZ());
             if (country != null) {
                 player.sendSystemMessage(Component.literal(country.name()).withStyle(ChatFormatting.GOLD)
                         .append(Component.literal(" · " + fr.atraxterra.dohy.earth.EarthNations.holderName(player,
@@ -151,14 +182,95 @@ public final class SpawnEvents {
         }
     }
 
-    /** Les tonneaux du spawn sont un decor : ils ne s'ouvrent pas. */
+    /**
+     * Le decor du spawn ne s'ouvre pas : un bloc du jeu de base qui n'est ni une porte, ni une
+     * trappe, ni un portillon, ni un bouton, un levier, une cloche ou un etabli reste ferme
+     * (coffres, tonneaux, pupitres, pots, panneaux, lits...). Les blocs du mod (box, guichets,
+     * fonderie, atelier) s'utilisent. Un objet du jeu de base n'agit sur aucun bloc : ni seau, ni
+     * briquet, ni poudre d'os, ni houe, pelle ou hache qui changeraient la terre ou le bois.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer player && SpawnApi.inSpawn(player) && !player.isCreative()
-                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof BarrelBlock) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !SpawnApi.inSpawn(player) || player.isCreative()) {
+            return;
+        }
+        BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (vanilla(BuiltInRegistries.BLOCK.getKey(state.getBlock())) && !usable(state)) {
+            event.setUseBlock(TriState.FALSE);
+        }
+        if (vanilla(BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()))) {
+            event.setUseItem(TriState.FALSE);
+        }
+        if (event.getUseBlock() == TriState.FALSE && event.getUseItem() == TriState.FALSE) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
         }
+    }
+
+    private static boolean vanilla(Identifier id) {
+        return id != null && id.getNamespace().equals("minecraft");
+    }
+
+    /** Les blocs du jeu de base qui servent sans rien changer au lieu. */
+    private static boolean usable(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock
+                || block instanceof ButtonBlock || block instanceof LeverBlock || block instanceof BellBlock
+                || block instanceof CraftingTableBlock || block instanceof StonecutterBlock
+                || block instanceof CartographyTableBlock || block instanceof LoomBlock
+                || block instanceof GrindstoneBlock || block instanceof EnchantingTableBlock;
+    }
+
+    /** Ni seau, ni bateau, ni oeuf d'apparition : rien ne se verse ni ne se lache au spawn. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onUseItem(PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntity() instanceof ServerPlayer player && SpawnApi.inSpawn(player) && !player.isCreative()) {
+            Item item = event.getItemStack().getItem();
+            if (item instanceof BucketItem || item instanceof BoatItem || item instanceof SpawnEggItem) {
+                event.setCancellationResult(InteractionResult.FAIL);
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    /** La poudre d'os ne fait rien pousser au spawn, quelle qu'en soit la source. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onBonemeal(BonemealEvent event) {
+        if (event.getLevel().dimension() == DoHySpawn.DIMENSION
+                && !(event.getPlayer() != null && event.getPlayer().isCreative())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Les champs du village ne se pietinent pas. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onTrample(BlockEvent.FarmlandTrampleEvent event) {
+        if (event.getLevel() instanceof Level level && level.dimension() == DoHySpawn.DIMENSION) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Les tableaux, cadres et socles d'armure du spawn : un decor qu'on ne vide ni ne tourne. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onUseEntity(PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntity() instanceof ServerPlayer player && SpawnApi.inSpawn(player) && !player.isCreative()
+                && decor(event.getTarget())) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+
+    /** ... ni ne frappe. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onAttack(AttackEntityEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && SpawnApi.inSpawn(player) && !player.isCreative()
+                && decor(event.getTarget())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static boolean decor(Entity entity) {
+        return entity instanceof HangingEntity || entity instanceof ArmorStand;
     }
 
     /**
@@ -170,6 +282,13 @@ public final class SpawnEvents {
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() && (event.getEntity().entityTags().contains(HologramBlockEntity.TAG)
                 || event.getEntity() instanceof SpawnNpc)) {
+            event.setCanceled(true);
+            return;
+        }
+        // un tableau d'un village d'avant (le spawn a ete reconstruit depuis) : il n'a plus de mur
+        if (event.loadedFromDisk() && SpawnVillage.isDecor(event.getEntity())
+                && event.getLevel() instanceof ServerLevel level
+                && SpawnVillage.stale(event.getEntity(), SpawnApi.target(level.getServer()))) {
             event.setCanceled(true);
         }
     }

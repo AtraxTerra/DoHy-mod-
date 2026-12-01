@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-11-29
+Dernière mise à jour : 2026-11-30
 
 ---
 
@@ -202,6 +202,42 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-11-30 — le spawn devient le village de Gendry's Tavern
+
+**Demande** : « Refais le spawn, voici le lien du nouveau spawn » (la carte *Gendry's Tavern –
+Medieval Village*, TryzzMC, CurseForge 1378520). Plan et captures montrés avant de toucher au
+serveur.
+
+- **La carte reste hors du dépôt et du jar** (« All Rights Reserved ») : le serveur la pose dans
+  son monde, sous `dohy_spawn_map/` (ses `region/` et `entities/`). Avec elle, le spawn est le
+  village ; sans elle, l'ancien dessin reste. La CI la télécharge à chaque passage pour les
+  captures, sans jamais la pousser.
+- **L'île** (`SpawnVillage`) : un disque d'environ 140 blocs autour du village, le dessous en dôme,
+  le sol vers y 200–205 ; les tronçons de la carte (1.21.11) sont mis à jour par le jeu
+  (`DataFixTypes`) et posés un par tick, du centre vers le bord ; la roche pleine que rien ne
+  montre n'est pas posée, sauf sous la place et le ponton (où l'on taille). Coffres vidés,
+  générateurs, blocs de commande et portails en pierre, feu et barrières retirés, lave en magma,
+  fuites bouchées, sable sans appui en grès, actions au clic des textes retirées ; seuls les
+  tableaux passent, figés. 875 000 blocs posés en une trentaine de secondes.
+- **La place du marché** (`SpawnBuilder.village`), de niveau sur le pré au sud-est de la taverne :
+  la halle des box (six box devant leurs pans de laine, les deux tableaux au fond), l'hôtesse et
+  le gardien des donjons à l'entrée, l'autel et la fonderie à l'ouest de l'allée, le Grand cristal
+  à l'est, six étals rayés (commerce, carrière), l'arrivée et ses quatre guichetiers, la planque du
+  receleur sous le pavé, trois escaliers vers le village, un ponton vers la carte du monde posée
+  dans le vide au sud. Noël s'y pose en décembre (sapin, Père Noël, guirlandes, neige sur le pré).
+- **Règles** : le décor du village ne s'ouvre ni ne se change (conteneurs, pupitres, pots,
+  panneaux, lits ; seaux, briquet, poudre d'os, outils ; tableaux et cadres ; champs) ; portes,
+  trappes, portillons, boutons, leviers, cloches et établis s'utilisent.
+- **Reconstruire sous les pieds de personne** : ceux qui sont au spawn en sont sortis le temps des
+  travaux et y reviennent ; un joueur reconnecté dans un spawn d'une autre version le fait refaire.
+- Biome du spawn : humidité 0,4 (l'herbe des plaines). Tableaux du profil : « 3 jours ».
+
+**Vérifié** (client de CI, carte téléchargée, carte de la Terre posée) : construction sans erreur
+(272 tronçons, 14 guichetiers, 52 enseignes, aucun PNJ mal posé) ; vues de l'arrivée, de haut, de
+la halle, des box, des tableaux, des étals, de l'autel, de la fonderie, du cristal, de la planque,
+du ponton, de la carte du monde, de la taverne, des escaliers, de l'île de loin ; Noël forcé au
+5 décembre : sapin, Père Noël, guirlandes, 4 900 couches de neige.
 
 ### 2026-11-29 — les menus épurés et plus lisibles
 

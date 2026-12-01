@@ -32,28 +32,48 @@ import java.util.Map;
  * et les lumieres, puis, cinq secondes plus tard, la neige — seulement la ou la lumiere des
  * lampes la laisserait tenir (au-dessus de 11, la neige fond). Un spawn reconstruit (nouvelle
  * version du dessin) repart sans decor ; il revient a la verification suivante.
+ *
+ * <p>Au village ({@link SpawnVillage}), le meme decor se pose sur la place du marche
+ * ({@link #VILLAGE}) et la neige couvre le pre autour, jusqu'a la taverne.
  */
 public final class SpawnChristmas {
 
     /** A augmenter des que le decor change : un decor d'une autre version est retire puis repose. */
     static final int VERSION = 1;
 
-    /** Le pied du sapin : le pendant de l'autel des offrandes, de l'autre cote de l'allee. */
-    static final int TREE_X = -SpawnBuilder.ALTAR_X;
-    static final int TREE_Z = SpawnBuilder.ALTAR_Z;
-    /** Le Pere Noel, entre l'allee et le sapin, tourne vers l'allee. */
-    static final BlockPos SANTA = new BlockPos(14, SpawnBuilder.FLOOR + 1, TREE_Z);
-    /** Les degres du jeu : 90, il regarde l'ouest, vers l'allee. */
-    static final float SANTA_FACING = 90.0f;
+    /**
+     * Ou se pose le decor : le pied du sapin (le sol sous lui), le Pere Noel et son regard (degres
+     * du jeu : 90, il regarde l'ouest), l'allee aux guirlandes (son axe, ses arcs, ses petits
+     * sapins), le voeu, et l'ovale ou tombe la neige.
+     */
+    record Spot(int treeX, int treeZ, int floor, BlockPos santa, float santaFacing, int alleyX, int[] arches,
+                int smallTreesFrom, int smallTreesTo, BlockPos greeting, int snowX, int snowZ, double snowRadiusX,
+                double snowRadiusZ) {
+    }
 
-    private static final int FLOOR = SpawnBuilder.FLOOR;
-    /** Le sapin : son tronc monte jusqu'ici, l'etoile au-dessus. */
-    private static final int TREE_TOP = FLOOR + 20;
-    /** Les etages d'aiguilles, du bas (FLOOR + 3) vers le haut : leur rayon. */
+    /**
+     * L'ancien parvis : le sapin en pendant de l'autel des offrandes, de l'autre cote de l'allee ;
+     * le Pere Noel entre l'allee et le sapin, tourne vers l'allee.
+     */
+    static final Spot PARVIS = new Spot(-SpawnBuilder.ALTAR_X, SpawnBuilder.ALTAR_Z, SpawnBuilder.FLOOR,
+            new BlockPos(14, SpawnBuilder.FLOOR + 1, SpawnBuilder.ALTAR_Z), 90.0f, 0, new int[] {16, 22, 28, 34}, 19,
+            31, new BlockPos(0, SpawnBuilder.FLOOR + 8, SpawnBuilder.PAD_Z - 9), 0, -6, 54.0d, 44.0d);
+
+    /**
+     * La place du village : le sapin au sud-est, entre le Grand cristal et les etals de la
+     * carriere ; le Pere Noel a cote de l'arrivee, tourne vers elle ; les guirlandes sur les
+     * reverberes de l'allee ; la neige sur le pre, de la taverne au bois.
+     */
+    static final Spot VILLAGE = new Spot(100, 66, SpawnBuilder.SQUARE, new BlockPos(92, SpawnBuilder.SQUARE + 1, 66),
+            90.0f, SpawnBuilder.ALLEY_X, new int[] {40, 46, 52}, 43, 55,
+            new BlockPos(SpawnBuilder.ALLEY_X, SpawnBuilder.SQUARE + 8, SpawnBuilder.ARRIVAL_Z - 9), 84, 40, 66.0d,
+            62.0d);
+
+    /** Le lieu du decor de ce serveur, fixe a chaque verification. */
+    private static Spot spot = PARVIS;
+    /** Les etages d'aiguilles, du bas (trois blocs au-dessus du sol) vers le haut : leur rayon. */
     private static final double[] RADII = {6.4, 5.6, 4.8, 5.3, 4.5, 3.8, 4.2, 3.5, 2.9, 3.2, 2.6, 2.0, 2.2, 1.6, 1.2,
             1.0, 0.6};
-    /** Les allees : un arc de guirlande au-dessus de chaque paire de lampadaires. */
-    private static final int[] ARCHES = {16, 22, 28, 34};
     /** La neige ne tient pas au-dessus de cette lumiere de bloc ({@code SnowLayerBlock.randomTick}). */
     private static final int SNOW_LIGHT = 11;
 
@@ -100,9 +120,10 @@ public final class SpawnChristmas {
     /** Toutes les cinq secondes, depuis {@link SpawnApi#tick} : la saison et le decor s'accordent. */
     static void tick(MinecraftServer server) {
         ServerLevel level = server.getLevel(DoHySpawn.DIMENSION);
-        if (level == null || SpawnApi.building() || level.getData(DoHySpawn.BUILT.get()) != SpawnApi.target()) {
+        if (level == null || SpawnApi.building() || level.getData(DoHySpawn.BUILT.get()) != SpawnApi.target(server)) {
             return;
         }
+        spot = SpawnApi.village(server) ? VILLAGE : PARVIS;
         Decor decor = level.getData(DoHySpawn.CHRISTMAS.get());
         int season = AdventCalendar.season(AdventCalendar.today());
         if (!decor.isNone() && (season != decor.season() || decor.version() != VERSION)) {
@@ -131,20 +152,21 @@ public final class SpawnChristmas {
             }
         }
         // les enseignes, puis le Pere Noel : seulement dans l'air libre
-        label(level, new BlockPos(SANTA.getX(), FLOOR + 6, SANTA.getZ()), "CALENDRIER DE L'AVENT", 0xD42A2A, 1.1f,
-                undo);
-        label(level, new BlockPos(SANTA.getX(), FLOOR + 5, SANTA.getZ()), "Une case par jour, du 1er au 24 decembre",
-                0xFAC400, 0.6f, undo);
-        label(level, new BlockPos(TREE_X, TREE_TOP + 7, TREE_Z), "JOYEUX NOEL", 0xD42A2A, 3.0f, undo);
-        label(level, new BlockPos(0, FLOOR + 8, SpawnBuilder.PAD_Z - 9), "Joyeux Noel !", 0xD42A2A, 1.6f, undo);
-        if (level.getBlockState(SANTA).isAir() && level.getBlockState(SANTA.above()).isAir()) {
-            undo.add(new Saved(SANTA.asLong(), level.getBlockState(SANTA)));
-            level.setBlock(SANTA, DoHySpawn.NPC_POST.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-            if (level.getBlockEntity(SANTA) instanceof NpcPostBlockEntity post) {
-                post.set(SpawnNpc.Role.ADVENT, SANTA_FACING);
+        BlockPos santa = spot.santa();
+        label(level, new BlockPos(santa.getX(), spot.floor() + 6, santa.getZ()), "CALENDRIER DE L'AVENT", 0xD42A2A,
+                1.1f, undo);
+        label(level, new BlockPos(santa.getX(), spot.floor() + 5, santa.getZ()),
+                "Une case par jour, du 1er au 24 decembre", 0xFAC400, 0.6f, undo);
+        label(level, new BlockPos(spot.treeX(), top() + 7, spot.treeZ()), "JOYEUX NOEL", 0xD42A2A, 3.0f, undo);
+        label(level, spot.greeting(), "Joyeux Noel !", 0xD42A2A, 1.6f, undo);
+        if (level.getBlockState(santa).isAir() && level.getBlockState(santa.above()).isAir()) {
+            undo.add(new Saved(santa.asLong(), level.getBlockState(santa)));
+            level.setBlock(santa, DoHySpawn.NPC_POST.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (level.getBlockEntity(santa) instanceof NpcPostBlockEntity post) {
+                post.set(SpawnNpc.Role.ADVENT, spot.santaFacing());
             }
         } else {
-            DoHy.LOGGER.warn("Spawn : pas de place pour le Pere Noel en {}", SANTA);
+            DoHy.LOGGER.warn("Spawn : pas de place pour le Pere Noel en {}", santa);
         }
         level.setData(DoHySpawn.CHRISTMAS.get(), new Decor(season, VERSION, false, List.copyOf(undo), List.of()));
         placedAt = level.getServer().getTickCount();
@@ -179,12 +201,14 @@ public final class SpawnChristmas {
         BlockState layer = Blocks.SNOW.defaultBlockState();
         List<Long> fallen = new ArrayList<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int x = -56; x <= 56; x++) {
-            for (int z = -52; z <= 40; z++) {
+        int reachX = (int) Math.ceil(spot.snowRadiusX());
+        int reachZ = (int) Math.ceil(spot.snowRadiusZ());
+        for (int x = spot.snowX() - reachX; x <= spot.snowX() + reachX; x++) {
+            for (int z = spot.snowZ() - reachZ; z <= spot.snowZ() + reachZ; z++) {
                 if (!inPlaza(x, z)) {
                     continue;
                 }
-                for (int y = FLOOR; y <= TREE_TOP + 1; y++) {
+                for (int y = spot.floor() - 10; y <= top() + 1; y++) {
                     pos.set(x, y, z);
                     BlockState ground = level.getBlockState(pos);
                     if (!holdsSnow(ground)) {
@@ -237,10 +261,16 @@ public final class SpawnChristmas {
 
     // -- Le dessin -------------------------------------------------------------------------
 
+    /** L'ovale ou tombe la neige : le parvis, ou le pre du village autour de la place. */
     private static boolean inPlaza(int x, int z) {
-        double dx = x / 54.0d;
-        double dz = (z + 6) / 44.0d;
+        double dx = (x - spot.snowX()) / spot.snowRadiusX();
+        double dz = (z - spot.snowZ()) / spot.snowRadiusZ();
         return dx * dx + dz * dz <= 1.0d;
+    }
+
+    /** Le haut du tronc du sapin ; l'etoile au-dessus. */
+    private static int top() {
+        return spot.floor() + 20;
     }
 
     private static int hash(int x, int y, int z) {
@@ -296,8 +326,8 @@ public final class SpawnChristmas {
                 if (dx * dx + dz * dz > 64) {
                     continue;
                 }
-                for (int y = FLOOR + 1; y <= TREE_TOP + 4; y++) {
-                    BlockPos pos = new BlockPos(TREE_X + dx, y, TREE_Z + dz);
+                for (int y = spot.floor() + 1; y <= top() + 4; y++) {
+                    BlockPos pos = new BlockPos(spot.treeX() + dx, y, spot.treeZ() + dz);
                     BlockState state = level.getBlockState(pos);
                     boolean inside = dx * dx + dz * dz <= 49;
                     if (!state.isAir() && (natural(state) || inside && !state.hasBlockEntity())) {
@@ -307,8 +337,8 @@ public final class SpawnChristmas {
             }
         }
         BlockState log = Blocks.SPRUCE_LOG.defaultBlockState();
-        for (int y = FLOOR + 1; y < TREE_TOP; y++) {
-            blocks.put(new BlockPos(TREE_X, y, TREE_Z), log);
+        for (int y = spot.floor() + 1; y < top(); y++) {
+            blocks.put(new BlockPos(spot.treeX(), y, spot.treeZ()), log);
         }
         BlockState[] baubles = {concrete(DyeColor.RED), Blocks.GOLD_BLOCK.defaultBlockState(),
                 concrete(DyeColor.RED), concrete(DyeColor.LIGHT_BLUE),
@@ -317,7 +347,7 @@ public final class SpawnChristmas {
                 Blocks.SEA_LANTERN.defaultBlockState()};
         BlockState garland = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
         for (int k = 0; k < RADII.length; k++) {
-            int y = FLOOR + 3 + k;
+            int y = spot.floor() + 3 + k;
             double radius = RADII[k];
             int reach = (int) Math.ceil(radius);
             // la guirlande : deux tours et demi de spirale, du bas vers le haut
@@ -330,9 +360,9 @@ public final class SpawnChristmas {
                     if (distance > radius + 0.25d || dx == 0 && dz == 0) {
                         continue;
                     }
-                    BlockPos pos = new BlockPos(TREE_X + dx, y, TREE_Z + dz);
+                    BlockPos pos = new BlockPos(spot.treeX() + dx, y, spot.treeZ() + dz);
                     boolean shell = distance > radius - 1.15d;
-                    int roll = hash(TREE_X + dx, y, TREE_Z + dz) % 100;
+                    int roll = hash(spot.treeX() + dx, y, spot.treeZ() + dz) % 100;
                     BlockState state = leaves();
                     if (shell && dx == gx && dz == gz) {
                         state = garland;
@@ -346,14 +376,14 @@ public final class SpawnChristmas {
             }
         }
         // la pointe et l'etoile
-        blocks.put(new BlockPos(TREE_X, TREE_TOP, TREE_Z), leaves());
-        blocks.put(new BlockPos(TREE_X, TREE_TOP + 1, TREE_Z), Blocks.GLOWSTONE.defaultBlockState());
-        BlockPos heart = new BlockPos(TREE_X, TREE_TOP + 1, TREE_Z);
+        blocks.put(new BlockPos(spot.treeX(), top(), spot.treeZ()), leaves());
+        blocks.put(new BlockPos(spot.treeX(), top() + 1, spot.treeZ()), Blocks.GLOWSTONE.defaultBlockState());
+        BlockPos heart = new BlockPos(spot.treeX(), top() + 1, spot.treeZ());
         for (Direction side : Direction.Plane.HORIZONTAL) {
             blocks.put(heart.relative(side), Blocks.GOLD_BLOCK.defaultBlockState());
         }
-        blocks.put(new BlockPos(TREE_X, TREE_TOP + 2, TREE_Z), Blocks.GOLD_BLOCK.defaultBlockState());
-        blocks.put(new BlockPos(TREE_X, TREE_TOP + 3, TREE_Z),
+        blocks.put(new BlockPos(spot.treeX(), top() + 2, spot.treeZ()), Blocks.GOLD_BLOCK.defaultBlockState());
+        blocks.put(new BlockPos(spot.treeX(), top() + 3, spot.treeZ()),
                 Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         // les cadeaux, sous les branches : une boite de laine, un ruban de tapis
         BlockState[][] gifts = {
@@ -368,7 +398,8 @@ public final class SpawnChristmas {
                 {0, -5}, {-3, -3}};
         for (int index = 0; index < spots.length; index++) {
             BlockState[] gift = gifts[index % gifts.length];
-            BlockPos box = new BlockPos(TREE_X + spots[index][0], FLOOR + 1, TREE_Z + spots[index][1]);
+            BlockPos box = new BlockPos(spot.treeX() + spots[index][0], spot.floor() + 1,
+                    spot.treeZ() + spots[index][1]);
             blocks.put(box, gift[0]);
             blocks.put(box.above(), gift[1]);
         }
@@ -378,7 +409,7 @@ public final class SpawnChristmas {
     private static void santa(ServerLevel level, Map<BlockPos, BlockState> blocks) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
-                BlockPos ground = new BlockPos(SANTA.getX() + dx, FLOOR, SANTA.getZ() + dz);
+                BlockPos ground = new BlockPos(spot.santa().getX() + dx, spot.floor(), spot.santa().getZ() + dz);
                 if (holdsSnow(level.getBlockState(ground))) {
                     boolean edge = Math.abs(dz) == 2 || Math.abs(dx) == 1;
                     blocks.put(ground, edge ? wool(DyeColor.WHITE) : wool(DyeColor.RED));
@@ -393,9 +424,9 @@ public final class SpawnChristmas {
         }
         BlockState small = fr.atraxterra.dohy.palamod.lucky.SeasonItems.CHRISTMAS_TREE.get().defaultBlockState();
         for (int side = -1; side <= 1; side += 2) {
-            BlockPos spot = SANTA.offset(0, 0, 3 * side);
-            if (level.getBlockState(spot).isAir() || natural(level.getBlockState(spot))) {
-                blocks.put(spot, small);
+            BlockPos place = spot.santa().offset(0, 0, 3 * side);
+            if (level.getBlockState(place).isAir() || natural(level.getBlockState(place))) {
+                blocks.put(place, small);
             }
         }
     }
@@ -408,10 +439,10 @@ public final class SpawnChristmas {
         BlockState[] bulbs = {Blocks.OCHRE_FROGLIGHT.defaultBlockState(), Blocks.SHROOMLIGHT.defaultBlockState(),
                 Blocks.SEA_LANTERN.defaultBlockState(), Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState(),
                 Blocks.VERDANT_FROGLIGHT.defaultBlockState()};
-        for (int z : ARCHES) {
+        for (int z : spot.arches()) {
             for (int x = -4; x <= 4; x++) {
-                int y = Math.abs(x) >= 3 ? FLOOR + 5 : FLOOR + 4;
-                BlockPos pos = new BlockPos(x, y, z);
+                int y = Math.abs(x) >= 3 ? spot.floor() + 5 : spot.floor() + 4;
+                BlockPos pos = new BlockPos(spot.alleyX() + x, y, z);
                 if (!level.getBlockState(pos).isAir()) {
                     continue;
                 }
@@ -420,11 +451,11 @@ public final class SpawnChristmas {
         }
         BlockState small = fr.atraxterra.dohy.palamod.lucky.SeasonItems.CHRISTMAS_TREE.get().defaultBlockState();
         for (int side = -1; side <= 1; side += 2) {
-            for (int z = 19; z <= 31; z += 6) {
-                BlockPos spot = new BlockPos(7 * side, FLOOR + 1, z);
-                BlockState below = level.getBlockState(spot.below());
-                if (level.getBlockState(spot).isAir() && below.isFaceSturdy(level, spot.below(), Direction.UP)) {
-                    blocks.put(spot, small);
+            for (int z = spot.smallTreesFrom(); z <= spot.smallTreesTo(); z += 6) {
+                BlockPos place = new BlockPos(spot.alleyX() + 7 * side, spot.floor() + 1, z);
+                BlockState below = level.getBlockState(place.below());
+                if (level.getBlockState(place).isAir() && below.isFaceSturdy(level, place.below(), Direction.UP)) {
+                    blocks.put(place, small);
                 }
             }
         }
