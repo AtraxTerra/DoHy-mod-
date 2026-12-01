@@ -134,7 +134,7 @@ public final class DepthHud implements GuiLayer {
             float big = 24.0f * k;
             ui.textShaded(Ui.TITLE, deep, textRight - ui.width(Ui.TITLE, deep, big), at - 23.0f * k + LEAD * big, big,
                     Paint.alpha(0xFFFFFFFF, shown), Paint.alpha(SHADE, shown), 3.0f * k);
-            String name = "Strate " + Stratum.of(here).title();
+            String name = "Strate " + Stratum.of(here).label();
             float small = 13.0f * k;
             ui.textShaded(Ui.PIXEL, name, textRight - ui.width(Ui.PIXEL, name, small), at + 18.0f * k + LEAD * small,
                     small, Paint.alpha(color, shown), Paint.alpha(Paint.mix(color, 0xFF000000, 0.45f), shown), k);

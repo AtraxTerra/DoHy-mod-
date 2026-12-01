@@ -154,7 +154,7 @@ public final class DiscoveryOverlay implements GuiLayer {
                     Paint.alpha(color, alpha));
         }
 
-        String title = stratum.title().toUpperCase(Locale.ROOT);
+        String title = stratum.heading().toUpperCase(Locale.ROOT);
         float big = 76.0f * k;
         float x = center - ui.width(Ui.TITLE, title, big) / 2.0f;
         Matrix3x2fStack pose = graphics.pose();
