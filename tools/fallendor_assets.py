@@ -48,6 +48,9 @@ reprend :
   des SVG du jar que ce script remplit en PNG blancs (le mod les teinte) ; la lueur de « STRATE
   DEBLOQUEE » (`glow.png`), quand le mur de fin s'effondre ; le vignettage de la descente vers les
   strates (`vignette.png`), dont les couches sont celles de l'ecran des strates ;
+- le boost de grotte (le Filon riche, `MinerBoostManager`) : l'eclair de son bouton, un SVG en pixels
+  du jar, en PNG blanc pour l'ecran des strates (le mod le teinte) et en icone violette des effets en
+  cours ;
 - la pioche des dieux de la V13 (`ItemMinerGodPickaxe`) : ses vingt apparences, une tous les cinq
   niveaux, en icone dans les inventaires et en 3D dans la main (modeles, reglages d'affichage,
   textures ; la derniere s'anime). Ce script ecrit la definition d'objet `palamod:god_pickaxe` ;
@@ -556,6 +559,10 @@ CHEST_HIDDEN = {"bubbles"}
 COMPASS_SHAPES = {"compass": ("boost/compass.svg", 40), "diamond": ("kit/diamond.svg", 64),
                   "diamond_ring": ("strata/diamond_ring.svg", 64)}
 MINER_UI = JAR + "textures/ui/miner/"
+# Le Filon riche : l'eclair du bouton de boost (un SVG de carres, 12 x 18 unites), blanc pour l'ecran,
+# violet (#C084FC, sa couleur dans la V13) dans les effets en cours.
+BOOST_BOLT = JAR + "textures/ui/botanist/control/button/boost.svg"
+BOOST_PURPLE = (0xC0, 0x84, 0xFC)
 POG_SIDES = [32, 32, 32, 32, 32, 32, 32, 48, 48, 32, 32, 48, 48, 48, 48, 64, 48, 64, 48, 64]
 POG_ANIMATED = {19: "idle"}
 
@@ -703,6 +710,11 @@ def import_from(jar):
         for name, (source, side) in COMPASS_SHAPES.items():
             save("textures/gui/fallendor/%s.png" % name,
                  palapet_assets.png_bytes(svg_shape(read_jar(MINER_UI + source), side)))
+        # Le Filon riche : l'eclair, blanc et double pour l'ecran ; violet, ombre, dans les effets.
+        bolt = svg_cells(read_jar(BOOST_BOLT))
+        save("textures/gui/fallendor/boost.png",
+             palapet_assets.png_bytes(bolt.resize((bolt.width * 2, bolt.height * 2), Image.NEAREST)))
+        save("textures/mob_effect/filon_riche.png", palapet_assets.png_bytes(effect_icon(bolt)))
         # La coupe de la grotte : le ciel et les cinq bandes, reduits.
         for name, size in STRATA_BANDS.items():
             source = STRATA_UI + ("%s.png" % name if name == "space" else "band/%s.png" % name)
@@ -719,7 +731,7 @@ def import_from(jar):
             box = (0, 212 - PRESS_KEEP, 235, 212) if half == "top" else (0, 0, 235, PRESS_KEEP)
             save("textures/gui/fallendor/press_%s.png" % half,
                  palapet_assets.png_bytes(press.crop(box).resize(PRESS_SIZE, Image.LANCZOS)))
-    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 8 + len(STRATA_BANDS) + len(COMPASS_SHAPES),
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 10 + len(STRATA_BANDS) + len(COMPASS_SHAPES),
                                                      os.path.basename(jar)))
 
 
@@ -745,6 +757,45 @@ def svg_shape(data, side):
     image = Image.new("RGBA", (side, side), (255, 255, 255, 0))
     image.putalpha(mask.resize((side, side), Image.LANCZOS))
     return image
+
+
+def svg_cells(data):
+    """Un SVG en pixels de la V13 (des chemins M, L, Z, chacun un rectangle, remplis sans regle
+    pair-impair) : un pixel blanc par unite de son viewBox."""
+    import re
+    from PIL import Image, ImageDraw
+    text = data.decode("utf-8")
+    view = [float(value) for value in re.search(r'viewBox="([^"]+)"', text).group(1).split()]
+    image = Image.new("RGBA", (int(view[2]), int(view[3])), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(image)
+    for path in re.findall(r'<path[^>]*\sd="([^"]+)"', text):
+        if re.search(r"[^MLZ0-9.\s,-]", path):
+            raise SystemExit("chemin SVG inattendu : %s" % path)
+        for sub in re.findall(r"M[^M]*", path):
+            numbers = [float(value) for value in re.findall(r"-?\d+(?:\.\d+)?", sub)]
+            xs, ys = numbers[0::2], numbers[1::2]
+            if len(set(xs)) != 2 or len(set(ys)) != 2:
+                raise SystemExit("forme SVG qui n'est pas un rectangle : %s" % sub)
+            draw.rectangle((min(xs) - view[0], min(ys) - view[1], max(xs) - view[0] - 1, max(ys) - view[1] - 1),
+                           fill=(255, 255, 255, 255))
+    return image
+
+
+def effect_icon(bolt):
+    """L'icone d'un effet (18 x 18) : l'eclair violet, au milieu, son bord droit et son bas ombres."""
+    from PIL import Image
+    icon = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    left = (18 - bolt.width) // 2
+    top = (18 - bolt.height) // 2
+    shade = tuple(int(value * 0.62) for value in BOOST_PURPLE)
+    for y in range(bolt.height):
+        for x in range(bolt.width):
+            if bolt.getpixel((x, y))[3] == 0:
+                continue
+            edge = (x + 1 >= bolt.width or bolt.getpixel((x + 1, y))[3] == 0
+                    or y + 1 >= bolt.height or bolt.getpixel((x, y + 1))[3] == 0)
+            icon.putpixel((left + x, top + y), (shade if edge else BOOST_PURPLE) + (255,))
+    return icon
 
 
 def without(geometry, hidden):

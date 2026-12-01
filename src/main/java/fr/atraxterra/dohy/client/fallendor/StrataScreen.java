@@ -13,9 +13,11 @@ import fr.atraxterra.dohy.fallendor.GeodeRarity;
 import fr.atraxterra.dohy.fallendor.Resource;
 import fr.atraxterra.dohy.fallendor.Stratum;
 import fr.atraxterra.dohy.fallendor.StrataView;
+import fr.atraxterra.dohy.util.MoneyFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -27,7 +29,8 @@ import java.util.Map;
  * L'ecran des strates de la V13 ({@code UIJobsMinerStrata} de JobsReborn) : a gauche, la coupe de la
  * grotte, ses cinq strates peintes l'une sous l'autre (les bandes du jar), ouvertes ou fermees ; a
  * droite, la strate choisie : ce qui l'ouvre, ses minerais, ses geodes, ses creatures, l'equipement
- * qui protege de ses dangers, et le bouton pour y descendre.
+ * qui protege de ses dangers, et le bouton pour y descendre. Sous la coupe, le boost de grotte (le
+ * Filon riche) : ce qu'il fait, ce qu'il coute, ou il en est.
  */
 public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
 
@@ -54,6 +57,16 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
     private static final float BUTTON_Y = CARD_Y + CARD_H - 28.0f;
     private static final float BUTTON_W = CARD_W - 20.0f;
     private static final float BUTTON_H = 18.0f;
+    /** Le Filon riche, sous la coupe, aligne sur le bas de la fiche. */
+    private static final float BOOST_X = CUT_X;
+    private static final float BOOST_Y = CARD_Y + CARD_H - 48.0f;
+    private static final float BOOST_W = CUT_W;
+    private static final float BOOST_H = 48.0f;
+    /** Les couleurs du boost de la V13 : actif, en pause, disponible, empeche. */
+    private static final int PURPLE = 0xFFC084FC;
+    private static final int AMBER = 0xFFFFB31A;
+    private static final int GREY = 0xFFA3A2AD;
+    private static final int REFUSED = 0xFFFF6B5C;
 
     private static final int BACKGROUND = 0xFF151418;
     private static final int CARD = 0xFF1E1D22;
@@ -62,10 +75,14 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
     private static final String[] BANDS = {"plaine", "pierre", "toxique", "aquatique", "volcanique"};
     private static final Identifier SKY = texture("space");
     private static final Identifier LOCK = Ui.texture("spawner_lock");
+    private static final Identifier BOLT = Identifier.fromNamespaceAndPath(DoHy.MOD_ID,
+            "textures/gui/fallendor/boost.png");
 
     private StrataView view;
     private int selected;
     private final double opened = Anim.now();
+    /** Quand la vue est arrivee : le boost s'ecoule d'ici jusqu'a la suivante. */
+    private long received = Util.getMillis();
 
     public StrataScreen(StrataView view) {
         super(Component.literal("Strates"), W, H);
@@ -86,6 +103,7 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
     @Override
     public void accept(StrataView next) {
         this.view = next;
+        this.received = Util.getMillis();
     }
 
     @Override
@@ -141,8 +159,9 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
 
         List<Component> tooltip = cut(g, mouseX, mouseY);
         List<Component> details = card(g, mouseX, mouseY);
+        List<Component> boost = boost(g, mouseX, mouseY);
         if (tooltip.isEmpty()) {
-            tooltip = details;
+            tooltip = details.isEmpty() ? boost : details;
         }
         if (!tooltip.isEmpty()) {
             g.tooltip(tooltip);
@@ -316,6 +335,133 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
         return tooltip;
     }
 
+    // -- Le Filon riche -------------------------------------------------------------------------------
+
+    /** Les secondes de boost qui restent, comptees ici depuis la vue ; rien ne s'ecoule en pause. */
+    private int boostLeft() {
+        StrataView.Boost boost = view.boost();
+        if (!boost.active() || boost.paused()) {
+            return boost.left();
+        }
+        return (int) Math.max(0L, boost.left() - (Util.getMillis() - received) / 1000L);
+    }
+
+    /** On peut l'acheter, d'apres la derniere vue. */
+    private boolean buyable() {
+        return view.boost().available() && !view.boost().active();
+    }
+
+    /** La ligne d'etat de la V13 : actif, en pause, ce qu'il donne, ou ce qui l'empeche. */
+    private String boostStatus() {
+        StrataView.Boost boost = view.boost();
+        if (boost.active()) {
+            if (boostLeft() <= 0) {
+                return "BOOST TERMINE";
+            }
+            return boost.paused() ? "EN PAUSE : HORS DE TA GROTTE" : "BOOST ACTIF";
+        }
+        if (boost.available()) {
+            return ("Minerais x" + density(boost.density()) + " pendant " + minutes(boost.duration() / 60))
+                    .toUpperCase(Locale.ROOT);
+        }
+        return boost.reason().toUpperCase(Locale.ROOT);
+    }
+
+    private int boostColor() {
+        StrataView.Boost boost = view.boost();
+        if (boost.active()) {
+            return boostLeft() <= 0 ? GREY : boost.paused() ? AMBER : PURPLE;
+        }
+        return boost.available() ? GREY : REFUSED;
+    }
+
+    /** Le Filon riche ({@code UIJobsMinerStrata}, « BOOST DE GROTTE ») : rend sa bulle s'il est survole. */
+    private List<Component> boost(UiGraphics g, double mouseX, double mouseY) {
+        Paint p = g.paint();
+        StrataView.Boost boost = view.boost();
+        int left = boostLeft();
+        int color = boostColor();
+        boolean hovered = inside(mouseX, mouseY, BOOST_X, BOOST_Y, BOOST_W, BOOST_H);
+        p.framed(BOOST_X, BOOST_Y, BOOST_W, BOOST_H, 5.0f, hovered && buyable() ? 0xFF26252C : CARD,
+                Paint.alpha(color, 0.6f), 1);
+        p.round(BOOST_X + 7, BOOST_Y + 8, 24, 32, 4.0f, Paint.alpha(color, 0.16f));
+        g.texture(BOLT, Math.round(BOOST_X + 13), Math.round(BOOST_Y + 15), 12, 18, 24, 36, color);
+        g.text(Ui.WIDE, "BOOST DE GROTTE", BOOST_X + 38, BOOST_Y + 9, 6.0f, 0xFFFFFFFF);
+        g.text(Ui.PIXEL, boostStatus(), BOOST_X + 38, BOOST_Y + 20, 4.5f, color);
+        float right = BOOST_X + BOOST_W - 8;
+        if (boost.active() && left > 0) {
+            float barX = BOOST_X + 38;
+            float barW = right - 34 - barX;
+            p.round(barX, BOOST_Y + 34, barW, 3, 1.5f, 0xFF2A2931);
+            p.round(barX, BOOST_Y + 34, barW * Math.min(1.0f, left / (float) Math.max(1, boost.duration())), 3, 1.5f,
+                    color);
+            g.right(Ui.WIDE, clock(left), right, BOOST_Y + 32, 5.5f, color);
+        } else {
+            g.text(Ui.BODY, "Cout : " + MoneyFormat.exact(boost.price()) + " $", BOOST_X + 38, BOOST_Y + 33, 5.0f,
+                    Ui.Theme.MUTED);
+            if (buyable()) {
+                float w = 46;
+                p.round(right - w, BOOST_Y + 30 + 1.5f, w, 11, 2.5f, Paint.alpha(PURPLE, 0.45f));
+                p.round(right - w, BOOST_Y + 30, w, 11, 2.5f, hovered ? 0xFFD0A2FF : PURPLE);
+                g.centered(Ui.WIDE, "ACTIVER", right - w / 2.0f, BOOST_Y + 33, 5.0f, 0xFF1A1030);
+            }
+        }
+        if (!hovered) {
+            return List.of();
+        }
+        String density = "x" + density(boost.density());
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.literal("FILON RICHE").withColor(PURPLE & 0xFFFFFF).withStyle(ChatFormatting.BOLD));
+        lines.add(Component.literal("Ta grotte contient " + density + " minerais : moins de trajet entre")
+                .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.literal("deux coups de pioche. Les geodes ne changent pas.")
+                .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.literal("Une fleche t'indique la salle secrete la plus proche.")
+                .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.literal("Le temps ne s'ecoule que dans ta grotte.").withStyle(ChatFormatting.GRAY));
+        lines.add(row("Duree", minutes(boost.duration() / 60), 0xFFFFFF));
+        lines.add(row("Minerais", density, 0xFFFFFF));
+        lines.add(row("Reste aujourd'hui", minutes(boost.daily() / 60), boost.daily() > 0 ? 0xFFFFFF : 0xFF6B5C));
+        if (boost.active() && left > 0) {
+            lines.add(row("Temps restant", clock(left), PURPLE & 0xFFFFFF));
+            lines.add(Component.literal(boost.paused() ? "En pause : hors de ta grotte" : "Boost actif")
+                    .withColor((boost.paused() ? AMBER : PURPLE) & 0xFFFFFF));
+        }
+        lines.add(row("Cout", MoneyFormat.exact(boost.price()) + " $", 0xFFFFFF));
+        if (buyable()) {
+            lines.add(Component.literal("Clique pour l'activer").withStyle(ChatFormatting.GREEN));
+        } else if (!boost.active()) {
+            lines.add(Component.literal(boost.reason()).withColor(0xFF5A5A));
+        }
+        return lines;
+    }
+
+    private static Component row(String label, String value, int color) {
+        return Component.literal(label + " : ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(value).withColor(color));
+    }
+
+    /** « 2 », « 1,5 ». */
+    private static String density(float density) {
+        return density == Math.rint(density) ? String.valueOf((int) density)
+                : String.valueOf(density).replace('.', ',');
+    }
+
+    /** « 30 min », « 1 h », « 2 h 15 ». */
+    private static String minutes(long minutes) {
+        if (minutes < 60) {
+            return Math.max(minutes, 0L) + " min";
+        }
+        long hours = minutes / 60;
+        long rest = minutes % 60;
+        return rest == 0 ? hours + " h" : hours + " h " + (rest < 10 ? "0" : "") + rest;
+    }
+
+    /** « 24:13 ». */
+    private static String clock(int seconds) {
+        return seconds / 60 + ":" + String.format(Locale.ROOT, "%02d", seconds % 60);
+    }
+
     /** Ce que le joueur a, pour l'equipement d'un danger. */
     private String gear(Stratum.Hazard hazard) {
         return switch (hazard) {
@@ -363,6 +509,15 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
                 && selected != view.current()) {
             UiScreen.click(1.2f);
             UiClient.send(StrataView.ID, "go", "", selected);
+            return true;
+        }
+        if (inside(mouseX, mouseY, BOOST_X, BOOST_Y, BOOST_W, BOOST_H)) {
+            if (buyable()) {
+                UiScreen.click(1.2f);
+                UiClient.send(StrataView.ID, "boost", "", 0);
+            } else {
+                UiScreen.click(0.7f);
+            }
             return true;
         }
         return false;

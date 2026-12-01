@@ -2,6 +2,7 @@ package fr.atraxterra.dohy.fallendor;
 
 import fr.atraxterra.dohy.underground.DoHyUnderground;
 import fr.atraxterra.dohy.ui.view.UiNet;
+import fr.atraxterra.dohy.util.RealClock;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -11,8 +12,9 @@ import java.util.List;
 
 /**
  * L'ecran des strates, cote serveur ({@code MinerStrataViewFactory} de la V13) : ce que le joueur a
- * ouvert, ou il est, ce qu'il porte ; et l'action « Descendre », qui l'envoie a l'arrivee d'une strate
- * ouverte. Ouvert par le panneau des strates et par le contremaitre.
+ * ouvert, ou il est, ce qu'il porte, son Filon riche ; l'action « Descendre », qui l'envoie a l'arrivee
+ * d'une strate ouverte, et l'achat du Filon riche. Ouvert par le panneau des strates et par le
+ * contremaitre.
  */
 public final class StrataScreens {
 
@@ -37,11 +39,23 @@ public final class StrataScreens {
                 count(player, DoHyFallendor.OXYGEN_BOTTLE.get()),
                 pieces(player, List.of(DoHyFallendor.THERMAL_HELMET.get(), DoHyFallendor.THERMAL_CHESTPLATE.get(),
                         DoHyFallendor.THERMAL_LEGGINGS.get(), DoHyFallendor.THERMAL_BOOTS.get())),
-                count(player, DoHyFallendor.COOLING_CELL.get()));
+                count(player, DoHyFallendor.COOLING_CELL.get()), boost(player, data));
     }
 
-    /** « Descendre » vers une strate ouverte : {@code Fallendor.enter} verifie tout. */
+    private static StrataView.Boost boost(ServerPlayer player, FallendorData data) {
+        String reason = CaveBoost.reason(player, data);
+        return new StrataView.Boost(CaveBoost.PRICE, CaveBoost.DURATION, (float) CaveBoost.DENSITY,
+                CaveBoost.dailyLeft(data), (int) RealClock.minutesUntilNextDay(CaveBoost.RESET_HOUR),
+                data.boostLeft(), data.boostLeft() > 0 && !CaveBoost.inCave(player), reason == null ? "" : reason);
+    }
+
+    /** « Descendre » vers une strate ouverte : {@code Fallendor.enter} verifie tout ; acheter le Filon riche. */
     public static void handle(ServerPlayer player, UiNet.Action action) {
+        if ("boost".equals(action.verb())) {
+            CaveBoost.buy(player);
+            open(player);
+            return;
+        }
         if ("go".equals(action.verb())) {
             int stratum = Math.clamp(action.amount(), 0, Stratum.COUNT - 1);
             if (stratum <= Fallendor.data(player).unlocked()) {

@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -67,6 +68,8 @@ public final class DoHyFallendor {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, DoHy.MOD_ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, DoHy.MOD_ID);
+    private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT,
+            DoHy.MOD_ID);
 
     // -- Les composants ---------------------------------------------------------------------------
 
@@ -228,6 +231,12 @@ public final class DoHyFallendor {
     public static final DeferredItem<Item> THERMAL_BOOTS = armor("thermal_boots", THERMAL, ArmorType.BOOTS,
             "tooltip.dohy.thermal_suit", true);
 
+    // -- Le Filon riche -----------------------------------------------------------------------------
+
+    /** L'icone du Filon riche dans les effets en cours, a la duree qui lui reste ({@link CaveBoost}). */
+    public static final DeferredHolder<MobEffect, CaveBoost.Marker> FILON_RICHE =
+            EFFECTS.register("filon_riche", CaveBoost.Marker::new);
+
     // -- Les donnees ------------------------------------------------------------------------------
 
     /** La grotte du joueur : son emplacement, sa progression, ses ressources, ses reserves. */
@@ -264,6 +273,7 @@ public final class DoHyFallendor {
         SOUNDS.register(modBus);
         COMPONENTS.register(modBus);
         MENUS.register(modBus);
+        EFFECTS.register(modBus);
     }
 
     /** La geode fermee d'une rarete. */
