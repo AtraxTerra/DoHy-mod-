@@ -1018,6 +1018,7 @@ de sa tête.
 | Nef, travée CARRIÈRE | le Banquier, l'Agent des contrats, la Conservatrice | BANQUE, CONTRATS, MUSÉE |
 | Devant les piles du portail de l'atrium | l'Hôtesse, le Gardien des donjons | RÉCOMPENSE, DONJONS |
 | À la sortie | le Passeur, le Contremaître | RETOUR, MINE |
+| Nef, à côté du contremaître | l'**ascenseur** des grottes (une cage, voir « Les Grottes de Fallendor ») | — |
 | Planque sous le pont | le Receleur, derrière son comptoir | MARCHÉ NOIR |
 | Autel du parvis, sur l'estrade | la Prêtresse | AUTEL |
 
@@ -1090,6 +1091,7 @@ réverbères de bois. On y arrive au sud de l'allée, tourné vers la halle (et 
 | Au sud-ouest | trois étals rayés (COMMERCE) : le Marchand, la Boutiquière, le Commissaire-priseur |
 | Au sud-est | trois étals rayés (CARRIÈRE) : le Banquier, l'Agent des contrats, la Conservatrice |
 | À l'arrivée, devant | l'Intendant (KITS) à gauche, le Contremaître (MINE) à droite |
+| À l'est du contremaître | l'**ascenseur** des grottes : une cage ouverte, vers les Grottes de Fallendor |
 | À l'arrivée, derrière | le Passeur (RETOUR) et le Pilote (NAVETTE, Arrakis) |
 | Sous la place | la planque du **Receleur** (MARCHÉ NOIR), par une trappe dans le pavé, au sud-ouest |
 | Au sud | un **ponton** de bois à travers le bois, jusqu'au bord de l'île puis au-dessus du vide : la **carte du monde** et son puits de saut |
@@ -1157,6 +1159,17 @@ Paladium (articles Mineur et Grottes de Fallendor).
 - Le **contremaître** du spawn (le PNJ « MINE ») ouvre son menu : les cinq strates, ouvertes ou non,
   ce qu'il faut pour y descendre, l'équipement, et les **Landes**. `/minage` (Héros) mène à la
   dernière strate visitée.
+- L'**ascenseur** de la V13 (`Elevator`, `MinerElevatorManager` dans la V13) : une cage ouverte de
+  3 × 3 à côté du contremaître (dans la nef de l'ancien spawn, à l'est de lui sur la place du
+  village) : quatre montants de barreaux, un toit de dalles, une lanterne, l'enseigne « ASCENSEUR ·
+  Grottes de Fallendor ». Y entrer affiche « Descente vers les Grottes de Fallendor... » ; une
+  seconde plus tard, on descend à sa dernière strate. Ressortir avant annule ; il faut ressortir pour
+  repartir. Une grotte pas encore creusée l'est d'abord, comme par le contremaître.
+- **La descente** (`Descent`, `DescentOverlay` ; la transition et son shader de la V13) : l'écran se
+  ferme en une demi-seconde sur les couches de roche des strates (celles de l'écran des strates) qui
+  remontent de plus en plus vite, teintées de la couleur de la strate d'arrivée, avec la poussière
+  qui file et le vignettage du jar ; le saut se fait derrière l'écran fermé, qui se rouvre sur
+  l'arrivée.
 - La première visite **creuse la grotte** du joueur : quelques secondes (le creusement prend au plus
   30 ms par tick, chunk par chunk), puis il y est envoyé. Quand la forme des grottes change
   (`Fallendor.VERSION`), la grotte de chacun est recreusée à sa visite suivante et l'ancienne est
@@ -1246,8 +1259,15 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | | | Paladium vert | 135 |
 
 - **La pioche des dieux gagne autant d'XP que la ressource** (au lieu d'un point par bloc).
-- **Le mur de fin** ne cède qu'à la pioche des dieux du bon niveau (5, 15, 30, 50, niveau affiché) ;
-  tout le mur tombe d'un coup et la strate suivante reste ouverte pour de bon.
+- **Le mur de fin** ne cède qu'à la pioche des dieux du bon niveau (5, 15, 30, 50, niveau affiché),
+  et la strate suivante reste ouverte pour de bon. Il **s'effondre** comme dans la V13
+  (`PassageCollapse`, `MinerPassageManager` dans la V13) : frappé, il gronde 24 ticks (un raclement
+  de pierre toutes les 4 ticks, de plus en plus fort et de moins en moins grave, des fissures de la couleur de la
+  strate suivante, la caméra qui tremble de plus en plus et se resserre), puis cède dans un fracas
+  (explosion, golem de fer, enclume, ses éclats, la caméra secouée) ; un niveau puis une orbe
+  d'expérience sonnent ensuite. « STRATE DÉBLOQUÉE » et le nom de la strate s'affichent alors sur une
+  lueur de sa couleur, entre deux losanges (`PassageEffects`, `UIJobsMinerPassage`). Devant le mur,
+  la bonne pioche en main : « CLIC GAUCHE » sous le viseur.
 - **L'équipement** : sans lui, la strate toxique ronge la vie (l'air est irrespirable), la strate
   volcanique brûle ; dans la strate aquatique, on se noie comme partout. Un filtre et une cellule
   durent 5 minutes, une bouteille d'oxygène 10 minutes (seulement sous l'eau) ; la suivante est
@@ -1385,6 +1405,7 @@ Paladium (articles Mineur et Grottes de Fallendor).
   - le **coffre secret** : son modèle 3D, son animation d'ouverture et sa texture, son icône rendue
     depuis son modèle (sans les bulles) ; les formes de la **boussole de salle** (la flèche, le
     losange et son cercle), des SVG du jar remplis en PNG blancs ;
+  - la lueur de « STRATE DÉBLOQUÉE » (`glow.png`) et le vignettage de la descente (`vignette.png`) ;
   - la **pioche des dieux** de la V13 : ses vingt apparences (une tous les cinq niveaux), en icône
     dans les inventaires et en 3D dans la main, la dernière animée ; son nom à la couleur de
     l'apparence (voir `PALAMOD.md`, « La pioche des dieux ») ;
@@ -1439,8 +1460,10 @@ Paladium (articles Mineur et Grottes de Fallendor).
   `Stratum`, `Resource`, `FallendorData`, `ForemanMenu` (le contremaître), `GeodeCrusherBlock`,
   `StrataPanelBlock` (le panneau), `StrataScreens` et `StrataView` (l'écran des strates, côté
   serveur ; `client/fallendor/StrataScreen` pour l'écran), `SecretChestBlock` (le coffre secret),
-  `RoomGuide` (la cible de la boussole ; `client/hud/RoomCompassHud` la dessine), `DoHyFallendor`
-  (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
+  `RoomGuide` (la cible de la boussole ; `client/hud/RoomCompassHud` la dessine), `PassageCollapse`
+  (le mur qui s'effondre ; `client/fallendor/PassageEffects` pour ses effets), `Elevator`
+  (l'ascenseur ; sa cage est posée par `spawn/SpawnBuilder.elevator`), `Descent` (la descente ;
+  `client/fallendor/DescentOverlay` pour l'écran), `DoHyFallendor` (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
   comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
 - Les données, les modèles et les textures provisoires : `tools/fallendor_assets.py`.
 

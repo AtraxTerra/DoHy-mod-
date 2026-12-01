@@ -180,8 +180,14 @@ public final class PassageCollapse {
         for (int index = 0; index < count; index++) {
             double x = wall[0].getX() + random.nextDouble() * (wall[1].getX() - wall[0].getX() + 1);
             double y = wall[0].getY() + random.nextDouble() * (wall[1].getY() - wall[0].getY() + 1);
-            level.sendParticles(new DustParticleOptions(color, 1.2f), x, y, wall[0].getZ() - 0.05d, 1, 0.0d, 0.0d,
+            level.sendParticles(new DustParticleOptions(color, 1.6f), x, y, wall[0].getZ() - 0.05d, 1, 0.0d, 0.0d,
                     0.0d, 0.0d);
+        }
+        // et des etincelles, de plus en plus nombreuses : la roche se fend
+        for (int index = 0; index < 1 + t / 6; index++) {
+            double x = wall[0].getX() + random.nextDouble() * (wall[1].getX() - wall[0].getX() + 1);
+            double y = wall[0].getY() + random.nextDouble() * (wall[1].getY() - wall[0].getY() + 1);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, wall[0].getZ() - 0.1d, 3, 0.1d, 0.1d, 0.0d, 0.2d);
         }
     }
 

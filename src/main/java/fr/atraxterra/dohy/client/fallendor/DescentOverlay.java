@@ -9,6 +9,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.GuiLayer;
 import org.joml.Matrix3x2fStack;
 
@@ -19,6 +23,7 @@ import org.joml.Matrix3x2fStack;
  * le vignettage du jar ; il se rouvre sur l'arrivee. Le saut se fait cote serveur derriere l'ecran ferme
  * ({@link Descent#CLOSE}).
  */
+@EventBusSubscriber(Dist.CLIENT)
 public final class DescentOverlay implements GuiLayer {
 
     private static final long CLOSE = Descent.CLOSE * 50L;
@@ -34,7 +39,7 @@ public final class DescentOverlay implements GuiLayer {
     private static volatile Descent.Transition transition;
     private static volatile long startedAt;
 
-    private boolean loggedFailure;
+    private static boolean loggedFailure;
 
     /** Du serveur : la descente commence. */
     public static void accept(Descent.Transition next) {
@@ -66,6 +71,21 @@ public final class DescentOverlay implements GuiLayer {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        paint(graphics);
+    }
+
+    /**
+     * Par-dessus un ecran aussi : en changeant de dimension, le jeu ouvre « Chargement du terrain... »,
+     * que la descente doit couvrir.
+     */
+    @SubscribeEvent
+    public static void onScreen(ScreenEvent.Render.Post event) {
+        if (transition != null) {
+            paint(event.getGuiGraphics());
+        }
+    }
+
+    private static void paint(GuiGraphicsExtractor graphics) {
         try {
             draw(graphics);
         } catch (Throwable error) {
@@ -76,7 +96,7 @@ public final class DescentOverlay implements GuiLayer {
         }
     }
 
-    private void draw(GuiGraphicsExtractor graphics) {
+    private static void draw(GuiGraphicsExtractor graphics) {
         Descent.Transition shown = transition;
         long elapsed = Util.getMillis() - startedAt;
         if (shown == null || elapsed > FALL + OPEN) {

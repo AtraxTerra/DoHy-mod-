@@ -2001,8 +2001,13 @@ final class SpawnBuilder {
             }
         }
         put(cx, y + 3, cz, lantern);
-        label(new BlockPos(cx, y + 6, cz), "ASCENSEUR", 0xFFFFFF, 1.2f);
-        label(new BlockPos(cx, y + 5, cz), "Grottes de Fallendor", 0x5FD8E8, 0.7f);
+        // l'enseigne au-dessus du toit ; sous un plafond (la galerie de la nef), son seul titre
+        if (has(cx, y + 6, cz)) {
+            label(new BlockPos(cx, y + 5, cz), "ASCENSEUR", 0xFFFFFF, 1.2f);
+        } else {
+            label(new BlockPos(cx, y + 6, cz), "ASCENSEUR", 0xFFFFFF, 1.2f);
+            label(new BlockPos(cx, y + 5, cz), "Grottes de Fallendor", 0x5FD8E8, 0.7f);
+        }
     }
 
     /** Le village : la pierre, le bois et les lanternes au lieu du beton, de l'acier et des lampes. */
