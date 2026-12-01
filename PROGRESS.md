@@ -224,6 +224,9 @@ creusées en 3D, automatiques pour chaque joueur, toujours praticables).
   pleureuses, nénuphars).
 - `CaveBuilder` : 30 ms par tick au plus, chunk par chunk ; vide d'abord ce qui reste de la grotte
   de la version 1. Ressources en place : 120/110/100/90/80 ; jusqu'à 5 créatures.
+- Une ressource cassée, ou l'entrée d'une zone secrète refermée, reprend **le bloc d'origine**
+  (`CaveBlocks.original`, recalculé) ; le buisson d'XP parti, son sol remplace la mousse. Décor
+  léger dans les tunnels.
 
 **Vérifié** : hors du jeu (`sh tools/check_caves.sh [n] [img DOSSIER]`, nouveau : `CaveShape` compilé
 avec deux classes bouchons, chaque grotte creusée case par case et parcourue) sur 40 grottes,

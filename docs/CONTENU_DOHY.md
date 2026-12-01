@@ -1192,7 +1192,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
   les créatures n'apparaissent que là où l'on va. Vérifié hors du jeu sur 40 grottes
   (`sh tools/check_caves.sh`) : aucune fuite d'eau ou de lave, aucun piège, toutes les arrivées et
   tous les murs atteints.
-- **Un tunnel** (5 de large, 5 de haut, éclairé tous les 6 blocs) mène à la caverne suivante : il
+- **Un tunnel** (5 de large, 5 de haut, éclairé tous les 6 blocs, avec un peu du décor de sa strate,
+  rien qui pende de plus d'un bloc) mène à la caverne suivante : il
   monte au besoin au-dessus de l'eau de la strate aquatique, passe une crête où le **mur de fin** le
   bouche, puis descend (au plus un bloc par bloc).
 
@@ -1224,7 +1225,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
   Rien ne se pose, rien n'explose, ni seau ni briquet.
 - **Les ressources repoussent** : une ressource cassée réapparaît ailleurs dans la strate, 20 à 60
   secondes plus tard, et pas forcément la même — parfois une **géode**, parfois un **buisson d'XP**
-  (posé sur la mousse). Sa case se rebouche dès que personne ne s'y tient. **Plus on descend, plus
+  (posé sur la mousse). Sa case se rebouche dès que personne ne s'y tient, **avec le bloc qui était là**
+  (la roche de sa couche, le sol de sa zone, la pierre de sa formation) : la grotte ne se couvre pas de
+  rustines ; le buisson parti, son sol d'origine reprend la place de la mousse. **Plus on descend, plus
   elles sont rares** : de 120 en place à la fois (Plaine) à 80 (Volcanique). En revenant, les
   ressources qui manquent repoussent en quelques secondes.
 - **L'XP de Mineur suit le barème fixe de la V13**, quel que soit le niveau :
