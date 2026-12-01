@@ -1065,13 +1065,21 @@ de la roche du fond au plafond, ni ciel ni surface.
 - **Pas de cobblestone** : la pierre, l'ardoise et leurs pavés ne donnent rien — ni le granite, la
   diorite, l'andésite et le tuf, qu'on perce sans cesse dans une mine toute en roche.
 - **Mourir ne fait rien perdre** : inventaire et expérience rendus à la réapparition.
-- **Aucun monstre**, hors ceux des salles à spawner (ci-dessous) : la créature d'un spawner, son
-  cavalier (le squelette d'une araignée chevauchée) et les petits d'un cube de magma.
+- **Aucune créature** (demande du 2026-11-28, l'après-midi : « désactive l'apparition des mobs ») :
+  ni monstre, ni créature de spawner, bête comprise ; celles déjà nées dans la zone en cours sont
+  retirées à leur chargement. Restent ce que le joueur amène ou fait naître lui-même (son familier,
+  un œuf de bête). Une pierre de capture dont la créature est refusée ne se vide plus (`CaptureStoneItem`).
+  Le matin même, les créatures des salles à spawner étaient admises (ci-dessous).
 
 ### Les salles à spawner (2026-11-28)
 
 Demande du joueur : « dans la mine ajoute la génération des spawners à mobs (uniquement des
 spawners pour les mobs des métiers de chasseur et alchimiste), un taux assez commun mais pas trop ».
+
+> **L'après-midi, plus aucune créature n'en sort** : « désactive l'apparition des mobs ». Les salles
+> et leurs spawners restent, pour le marteau des cavernes (une âme par spawner, voir plus bas) et
+> l'XP de Chasseur d'un spawner cassé ; ce qui suit sur les créatures décrit le tirage des spawners,
+> qui ne font plus rien naître à la Mine.
 
 - **Une salle close** de 7 × 7 sur 4 de haut, taillée dans la roche comme les cryptes de la
   dimension du Mineur, le spawner du jeu au milieu. On la trouve en creusant, ou au **détecteur de

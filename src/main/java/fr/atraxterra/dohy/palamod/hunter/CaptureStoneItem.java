@@ -1,9 +1,12 @@
 package fr.atraxterra.dohy.palamod.hunter;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -26,8 +29,9 @@ import java.util.function.Consumer;
  *
  * <p>Vide, elle attend une creature : la tuer a l'epee de capture avec une pierre
  * vide dans l'inventaire l'y enferme ({@link HunterEvents}). Pleine, un clic
- * droit sur un bloc la relache et consomme la pierre. Elle ne s'empile pas, vide
- * ou pleine.
+ * droit sur un bloc la relache et consomme la pierre ; refusee la ou elle
+ * apparaitrait (un monstre a la Mine), la creature reste dans la pierre. Elle ne
+ * s'empile pas, vide ou pleine.
  *
  * <p>La creature revient avec toutes ses donnees (nom, age, couleur, taille,
  * effets, armure) et sa vie pleine. <b>Ecarts</b> : elle apparait au-dessus de la
@@ -92,7 +96,14 @@ public class CaptureStoneItem extends Item {
             living.deathTime = 0;
         }
         entity.setDeltaMovement(0.0d, 0.0d, 0.0d);
-        level.addFreshEntity(entity);
+        if (!level.addFreshEntity(entity)) {
+            // Refusee la ou elle ne peut pas vivre (la Mine) : la creature reste dans la pierre.
+            if (player instanceof ServerPlayer server) {
+                server.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(
+                        "Cette creature ne peut pas apparaitre ici").withStyle(ChatFormatting.RED)));
+            }
+            return InteractionResult.FAIL;
+        }
         if (player == null || !player.getAbilities().instabuild) {
             stack.shrink(1);
         }
