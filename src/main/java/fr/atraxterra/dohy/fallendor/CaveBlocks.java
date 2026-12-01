@@ -245,7 +245,7 @@ final class CaveBlocks {
                     }
                 } else if (ground.is(Blocks.MOSS_BLOCK) && chance < 120) {
                     put(index, out, Blocks.MOSS_CARPET.defaultBlockState());
-                } else if (ground.is(BlockTags.DIRT) && chance < 220) {
+                } else if (ground.is(BlockTags.SUPPORTS_VEGETATION) && chance < 220) {
                     put(index, out, (chance < 180 ? Blocks.SHORT_GRASS : Blocks.FERN).defaultBlockState());
                 }
             }
@@ -275,7 +275,8 @@ final class CaveBlocks {
             }
             return;
         }
-        if (!ground.is(BlockTags.DIRT)) {
+        // en 26.2, #minecraft:dirt ne compte plus l'herbe ni la mousse : on suit le tag des plantes
+        if (!ground.is(BlockTags.SUPPORTS_VEGETATION)) {
             return;
         }
         Block plant = null;
@@ -292,9 +293,9 @@ final class CaveBlocks {
         } else if (chance < 232) {
             plant = Blocks.AZURE_BLUET;
         } else if (chance < 240) {
-            plant = path ? null : Blocks.AZALEA;
+            plant = path || !ground.is(BlockTags.SUPPORTS_AZALEA) ? null : Blocks.AZALEA;
         } else if (chance < 245) {
-            plant = path ? null : Blocks.FLOWERING_AZALEA;
+            plant = path || !ground.is(BlockTags.SUPPORTS_AZALEA) ? null : Blocks.FLOWERING_AZALEA;
         } else if (chance < 252) {
             plant = Blocks.FIREFLY_BUSH;
         } else if (chance < 330 && ground.is(Blocks.MOSS_BLOCK)) {

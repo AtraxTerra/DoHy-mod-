@@ -194,6 +194,13 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
   seulement). → **corrigé le 2026-11-23** : `util/Soils` (les tags `substrate_overworld` et
   `grass_blocks` de 26.2, et les blocs nommés un par un) pour `EarthBodies.natural()` et
   `EarthSites` ; une herbe voisine donne de la terre au remplissage d'une poche.
+- **Jar de Paladium (V13), en attente du joueur** (dit le 2026-12-01 : « je te l'enverrai plus tard, tu
+  regarderas aussi ce qu'il manque »). À en faire : 1) remplacer les textures provisoires des objets
+  de Fallendor (géode, concasseur, endium tellurique, filtre à gaz, bouteille d'oxygène, cellule de
+  refroidissement, scaphandre, combinaison thermique) par les vraies, créditées au README ;
+  2) relever ce qui manque à Berskar par rapport au jar (objets, blocs, créatures, écrans, sons) et
+  le proposer au joueur. Rappels : ne jamais ouvrir le dossier `fichers source`, ne pas utiliser
+  `palamod-26.11.8-neoforge-1.21.1.jar`.
 - **`minecraft:potent_sulfur`** classé farmable sur la base des tags de geyser de 26.2 — **à vérifier en jeu** : si l'éruption ne produit pas de gain net, le reclasser en `FOUND`.
 - ~~**Les minerais de PalaMod ne rapportent pas d'XP de Mineur** (relevé le 2026-11-15 en écrivant
   l'onglet XP).~~ → **corrigé le 2026-11-15** : des lignes propres dans `job_progression.json`,
@@ -227,6 +234,8 @@ creusées en 3D, automatiques pour chaque joueur, toujours praticables).
 - Une ressource cassée, ou l'entrée d'une zone secrète refermée, reprend **le bloc d'origine**
   (`CaveBlocks.original`, recalculé) ; le buisson d'XP parti, son sol remplace la mousse. Décor
   léger dans les tunnels.
+- Les plantes suivent `#minecraft:supports_vegetation` (et `supports_azalea`) : en 26.2,
+  `#minecraft:dirt` ne compte plus l'herbe ni la mousse, et la Plaine n'avait presque pas de plantes.
 
 **Vérifié** : hors du jeu (`sh tools/check_caves.sh [n] [img DOSSIER]`, nouveau : `CaveShape` compilé
 avec deux classes bouchons, chaque grotte creusée case par case et parcourue) sur 40 grottes,
