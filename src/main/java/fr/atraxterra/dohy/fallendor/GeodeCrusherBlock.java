@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -44,8 +45,10 @@ public class GeodeCrusherBlock extends Block {
             server.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.9f, 0.8f);
             server.sendParticles(ParticleTypes.ENCHANTED_HIT, pos.getX() + 0.5d,
                     pos.getY() + 1.05d, pos.getZ() + 0.5d, 12, 0.25d, 0.1d, 0.25d, 0.05d);
-            player.sendSystemMessage(Component.literal(count + " geode" + (count > 1 ? "s broyees" : " broyee")
-                    + " : " + count + " endium tellurique.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            if (player instanceof ServerPlayer target) {
+                target.sendSystemMessage(Component.literal(count + " geode" + (count > 1 ? "s broyees" : " broyee")
+                        + " : " + count + " endium tellurique.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            }
         }
         return InteractionResult.SUCCESS;
     }
@@ -53,8 +56,8 @@ public class GeodeCrusherBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
-        if (!level.isClientSide()) {
-            player.sendSystemMessage(Component.literal("Une geode en main, clic droit : elle est broyee. "
+        if (player instanceof ServerPlayer target) {
+            target.sendSystemMessage(Component.literal("Une geode en main, clic droit : elle est broyee. "
                     + "Accroupi : toute la pile.").withStyle(ChatFormatting.GRAY), true);
         }
         return InteractionResult.SUCCESS;
