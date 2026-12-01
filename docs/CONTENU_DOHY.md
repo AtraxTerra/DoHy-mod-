@@ -1285,12 +1285,29 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | Concasseur de géodes | 4 lingots de fer, 1 titane compressé, 1 meule, 3 pierres lisses |
   | Fragment d'endium | 1 endium tellurique |
 
-- **Les textures** des objets de la V13 (aucun des jars fournis ne les a) sont **celles du PalaMod,
-  recolorées** (`tools/fallendor_assets.py`) : la pile galactique devient la cellule de
-  refroidissement, le fragment d'endium l'endium tellurique, la pierre d'invocateur la géode, la
-  fiole pleine la bouteille d'oxygène, la pierre de capture le filtre, l'armure de titane le
-  scaphandre (bleu acier), celle de paladium vert la combinaison thermique (orange), le broyeur le
-  concasseur (au feu d'améthyste, tourné vers qui le pose). Seul le bloc de géode est dessiné.
+- **L'apparence de la V13** : textures, modèles 3D et sons du jar **JobsReborn 1.111.1** (Paladium
+  Games), repris par `tools/fallendor_assets.py --import` :
+  - les **icônes** de tous les objets (le masque à gaz de DoHy prend celle du masque de la V13) ;
+  - la **géode de grotte** : une boule de pierre moussue **posée contre la roche** (au sol, sur une
+    paroi, au plafond, et dans l'eau de la strate aquatique), grande (12 pixels) ou petite (8), comme
+    dans la V13 ; ses deux modèles Bedrock sont traduits en modèles de bloc. Sa roche partie, elle
+    tombe ; cassée, sa case reste libre ;
+  - le **concasseur** à sa taille : **trois blocs de long et deux de haut**, posé dans le sens du
+    regard, sa face (le panneau aux trois voyants) vers qui le pose ; il faut la place de ses six
+    cases. Chaque case a la forme de la boîte de la V13 ; un clic sur n'importe laquelle broie,
+    casser l'une casse la machine (l'objet tombe une fois). Sa roue tourne le temps de son bruit
+    (`GeodeCrusherRenderer`, l'animation `on` du jar). Son icône est rendue depuis son modèle ;
+  - en **3D dans la main**, au sol et dans un cadre : la cellule de refroidissement, le filtre, le
+    masque à gaz, la bouteille d'oxygène (l'icône plate reste dans les inventaires) ;
+  - les **armures portées en 3D** : le scaphandre (rouge orange, hublot et bouteilles), la
+    combinaison thermique (turquoise, respirateur et cellule dans le dos) et le masque à gaz, montés
+    sur le modèle du joueur (`BedrockHumanoid`). Si leur modèle ne se lit pas, la couche plate reste
+    (celle du PalaMod, recolorée aux teintes de la V13) ;
+  - les **bruits d'ambiance** des strates pierre (cailloux, roche), toxique (acide, souffles,
+    végétation) et volcanique (bulles, feu, magma, grésillements), une chance sur 125 par tick, par
+    leur biome.
+- Les grottes passent en **version 3** : chacune est recreusée à la prochaine descente de son
+  mineur (une vingtaine de secondes), pour y poser les géodes de la V13.
 
 ### Administration
 
