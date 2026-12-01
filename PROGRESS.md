@@ -234,6 +234,20 @@ endiums telluriques.
 - Recette de la V13 (fer, piston, pierre) ; `check_assets.py` cherche l'entité d'une disposition
   d'interface dans toute la source du mod.
 
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : les géodes des grottes à leurs raretés (toxique
+10 communes, 5 rares, 2 épiques ; aquatique 7, 4, 3 ; volcanique 3, 5, 6), chacune à sa texture ; une
+géode rare cassée à la strate volcanique tombe en géode rare de la grotte 5. Le broyeur posé par un
+joueur se tourne vers lui, ses deux moitiés en place ; « Resserrer » le lance (son animation de la
+V13 en marche), la case refuse le clic pendant le broyage, et la géode ressort pré-ouverte avec sa
+rareté et sa grotte. L'écran montre ses quatre états (l'étau fermé et la géode fissurée pendant le
+broyage). Une géode légendaire pré-ouverte ouverte en survie donne son butin (trois trixiums et un
+diamant) et il en reste deux ; le concasseur refuse une géode pré-ouverte ; casser la tête d'un
+broyeur emporte ses deux moitiés et rend un seul broyeur. Butin moyen sur 4 000 géodes : à la Pierre,
+une commune donne 4 fers, 1,8 améthyste, 0,6 or et 0,6 titane, une légendaire 4,3 ors, 2 titanes,
+1 diamant et 0,12 endium tellurique ; à la strate volcanique, une commune 2,7 paladiums, 0,9 findium,
+0,4 paladium vert et 0,2 trixium, une légendaire 1,5 diamant, 1,5 paladium vert, 1,4 trixium et 0,12
+endium tellurique.
+
 ### 2026-12-01 (suite) — Fallendor prend l'apparence de la V13
 
 **Demande** : « voici le lien des mods jar pour continuer » (le dossier `.paladium\mods` de son

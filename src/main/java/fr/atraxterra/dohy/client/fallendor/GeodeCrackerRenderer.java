@@ -20,9 +20,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Le broyeur de geodes, avec son modele de la V13 ({@code TileEntityMinerMachineRenderer} de
- * JobsReborn) : deux blocs de haut, depuis sa moitie basse, sa trappe (le bout +z du modele) vers
- * {@code facing}, comme le concasseur. Le temps du broyage, il joue l'animation {@code on} de la V13
- * (le levier, la geode qui se fend, la fumee) depuis l'appui sur « Resserrer » ; ensuite {@code off}.
+ * JobsReborn) : deux blocs de haut, depuis sa moitie basse, le bout +z du modele vers {@code facing},
+ * comme le concasseur et comme la V13 ({@code getRotation} est commun a ses machines) : la geode
+ * fendue sort vers qui l'a pose, le levier a sa gauche, le foyer au dos. Le temps du broyage, il joue
+ * l'animation {@code on} de la V13 (le levier, la geode qui se fend, la fumee) depuis l'appui sur
+ * « Resserrer » ; ensuite {@code off}.
  */
 public class GeodeCrackerRenderer implements BlockEntityRenderer<GeodeCrackerBlockEntity, GeodeCrackerRenderer.State> {
 

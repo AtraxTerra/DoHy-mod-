@@ -1282,8 +1282,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
   concasseur tire un endium tellurique d'une géode commune ou rare, deux d'une épique, trois d'une
   légendaire : 1 à 1,4 par géode en moyenne, de la Pierre à la strate volcanique. Les coffres des
   zones secrètes donnent des géodes de leur strate, chacune à sa rareté.
-- **Le broyeur de géodes** de la V13 (`GeodeCrackerBlock`, deux blocs de haut, sa trappe vers qui le
-  pose) : une géode fermée dans son étau (une seule, de n'importe quelle rareté), le bouton
+- **Le broyeur de géodes** de la V13 (`GeodeCrackerBlock`, deux blocs de haut, tourné vers qui le
+  pose, son foyer au dos, comme dans la V13) : une géode fermée dans son étau (une seule, de n'importe quelle rareté), le bouton
   **RESSERRER**, deux secondes ; l'étau se referme, la géode se fissure, et elle ressort
   **pré-ouverte**, avec sa rareté et sa grotte. La case reste verrouillée le temps du broyage (comme
   dans la V13) ; un entonnoir peut y poser une géode et reprendre la pré-ouverte. Son écran reprend

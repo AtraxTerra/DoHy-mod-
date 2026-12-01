@@ -147,12 +147,13 @@ public final class GeodeLoot {
         }
     }
 
+    /** Un objet du butin : il saute un peu devant le joueur et retombe a sa portee. */
     private static void launch(ServerLevel level, ServerPlayer player, ItemStack drop, RandomSource random) {
         Vec3 look = player.getLookAngle();
-        ItemEntity entity = new ItemEntity(level, player.getX() + look.x * 0.7d, player.getEyeY() - 0.35d,
-                player.getZ() + look.z * 0.7d, drop);
-        entity.setDeltaMovement(look.x * 0.12d + (random.nextDouble() - 0.5d) * 0.12d,
-                0.22d + random.nextDouble() * 0.08d, look.z * 0.12d + (random.nextDouble() - 0.5d) * 0.12d);
+        ItemEntity entity = new ItemEntity(level, player.getX() + look.x * 0.5d, player.getEyeY() - 0.5d,
+                player.getZ() + look.z * 0.5d, drop);
+        entity.setDeltaMovement(look.x * 0.05d + (random.nextDouble() - 0.5d) * 0.08d,
+                0.12d + random.nextDouble() * 0.06d, look.z * 0.05d + (random.nextDouble() - 0.5d) * 0.08d);
         entity.setPickUpDelay(10);
         entity.setTarget(player.getUUID());
         level.addFreshEntity(entity);

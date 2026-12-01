@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Le broyeur de geodes de la V13 ({@code BlockMinerGeodeCracker} de JobsReborn) : deux blocs de haut,
  * comme ses boites de la V13 (le bloc du bas, puis la tete jusqu'a 32 pixels). Son modele, dessine par
- * {@code GeodeCrackerRenderer}, a sa trappe vers qui le pose.
+ * {@code GeodeCrackerRenderer}, est tourne vers qui le pose, son foyer au dos.
  *
  * <p>Toute la machine est dans la moitie basse ({@link GeodeCrackerBlockEntity}) ; un clic sur l'une ou
  * l'autre ouvre l'etau.
