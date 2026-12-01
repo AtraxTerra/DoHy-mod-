@@ -59,12 +59,12 @@ public enum Stratum {
                     w(Resource.DIAMOND, 14), w(Resource.PALADIUM, 20), w(Resource.FINDIUM, 8), w(Resource.GEODE, 16)),
             List.of(w("minecraft:drowned", 65), w("minecraft:guardian", 35))),
     VOLCANIQUE("Volcanique", 0, Hazard.HEAT, 80, 0xFFEF3826, () -> Items.MAGMA_BLOCK,
-            rocks(w(Blocks.BLACKSTONE, 32), w(Blocks.BASALT, 25), w(Blocks.SMOOTH_BASALT, 15),
-                    w(Blocks.MAGMA_BLOCK, 10), w(Blocks.NETHERRACK, 18)),
+            rocks(w(Blocks.BLACKSTONE, 34), w(Blocks.BASALT, 27), w(Blocks.SMOOTH_BASALT, 16),
+                    w(Blocks.MAGMA_BLOCK, 5), w(Blocks.NETHERRACK, 18)),
             rocks(w(Blocks.BLACKSTONE, 40), w(Blocks.BASALT, 20), w(Blocks.MAGMA_BLOCK, 15), w(Blocks.NETHERRACK, 25),
                     w(Blocks.CRIMSON_NYLIUM, 0), w(Blocks.SOUL_SOIL, 0)),
-            rocks(w(Blocks.BASALT, 45), w(Blocks.POLISHED_BASALT, 20), w(Blocks.BLACKSTONE, 25),
-                    w(Blocks.MAGMA_BLOCK, 10)),
+            rocks(w(Blocks.BASALT, 48), w(Blocks.POLISHED_BASALT, 20), w(Blocks.BLACKSTONE, 26),
+                    w(Blocks.MAGMA_BLOCK, 6)),
             Blocks.SHROOMLIGHT,
             List.of(w(Resource.TITANE, 8), w(Resource.DIAMOND, 12), w(Resource.PALADIUM, 14),
                     w(Resource.GREEN_PALADIUM, 14), w(Resource.FINDIUM, 14), w(Resource.TRIXIUM, 12),
@@ -192,6 +192,15 @@ public enum Stratum {
 
     BlockState form(long roll) {
         return state(pick(form, roll));
+    }
+
+    /** Le sol d'une zone, d'apres un bruit entre 0 et 1 : chaque sol couvre sa part de la strate. */
+    BlockState floorZone(double unit) {
+        int total = 0;
+        for (Weighted<Block> entry : floor) {
+            total += entry.weight();
+        }
+        return state(pick(floor, (long) Math.min(total - 1, Math.max(0, unit * total))));
     }
 
     /**

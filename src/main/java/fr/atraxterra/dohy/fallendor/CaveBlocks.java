@@ -79,13 +79,14 @@ final class CaveBlocks {
     private void paint(Stratum stratum, int k, int x, int low, int z, int length, BlockState[] out) {
         int shift = (int) Math.round(3.0d * shape.noise(k, 20, x / 26.0d, z / 26.0d));
         double patch = shape.noise(k, 21, x / 9.0d, z / 9.0d);
+        double zone = (shape.noise(k, 22, x / 7.0d, z / 7.0d) + 1.0d) / 2.0d;
         for (int index = 0; index < length; index++) {
             int y = low + index;
             int kind = kinds[index];
             boolean wet = (kind & Cell.WET) != 0;
             out[index] = switch (kind & Cell.KIND) {
                 case Cell.ROCK -> rock(stratum, k, x, y, z, shift);
-                case Cell.FLOOR -> floor(stratum, x, y, z, patch,
+                case Cell.FLOOR -> floor(stratum, x, y, z, patch, zone,
                         index + 1 < length && (kinds[index + 1] & Cell.WET) != 0);
                 case Cell.FORM -> stratum.form(shape.cell(x, y, z, 3));
                 case Cell.LAVA -> lava;
@@ -106,8 +107,11 @@ final class CaveBlocks {
         return stratum.rock(shape.cell(k, Math.floorDiv(y + shift, 4), 0, 9) >>> 8);
     }
 
-    /** Le sol, par plaques : mousse, gravier, sculk ou boue, coraux sous l'eau, nylium ou sable des ames. */
-    private BlockState floor(Stratum stratum, int x, int y, int z, double patch, boolean underwater) {
+    /**
+     * Le sol, par plaques : mousse, gravier, sculk ou boue, coraux sous l'eau, nylium ou sol des ames ;
+     * ailleurs, des zones de chaque sol de la strate, et un bloc sur six au hasard.
+     */
+    private BlockState floor(Stratum stratum, int x, int y, int z, double patch, double zone, boolean underwater) {
         long roll = shape.cell(x, y, z, 2);
         Block special = switch (stratum) {
             case PLAINE -> patch > 0.3d ? Blocks.MOSS_BLOCK : null;
@@ -116,7 +120,10 @@ final class CaveBlocks {
             case AQUATIQUE -> patch > 0.45d && underwater ? coralBlocks[(int) Math.floorMod(roll >>> 8, 5L)] : null;
             case VOLCANIQUE -> patch > 0.3d ? Blocks.CRIMSON_NYLIUM : patch < -0.5d ? Blocks.SOUL_SOIL : null;
         };
-        return special != null ? special.defaultBlockState() : stratum.floor(roll >>> 8);
+        if (special != null) {
+            return special.defaultBlockState();
+        }
+        return Math.floorMod(roll >>> 40, 6L) == 0L ? stratum.floor(roll >>> 8) : stratum.floorZone(zone);
     }
 
     /** Une pointe de stalagmite ou de stalactite, en pierre effilee dans les strates de pierre. */
@@ -168,7 +175,10 @@ final class CaveBlocks {
             int above = kinds[index + 1] & Cell.KIND;
             long roll = shape.cell(x, low + index, z, 50);
             int chance = (int) Math.floorMod(roll, 1000L);
-            if (below == Cell.FLOOR) {
+            if (below == Cell.LIGHT && !wet && (stratum == Stratum.PLAINE || stratum == Stratum.TOXIQUE)) {
+                // la lumiere du sol, sous un tapis de mousse : on voit la mousse, pas la lampe
+                put(index, out, Blocks.MOSS_CARPET.defaultBlockState());
+            } else if (below == Cell.FLOOR) {
                 onFloor(stratum, index, length, out, wet, path, chance, roll);
             } else if (above == Cell.ROCK || above == Cell.FORM) {
                 underRoof(stratum, index, out, wet, chance, roll);
@@ -295,13 +305,13 @@ final class CaveBlocks {
                 if (wet) {
                     return;
                 }
-                if (chance < 60) {
+                if (chance < 45) {
                     vines(index, out, roll, Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT, true);
-                } else if (chance < 90) {
+                } else if (chance < 75) {
                     put(index, out, Blocks.HANGING_ROOTS.defaultBlockState());
-                } else if (chance < 95) {
+                } else if (chance < 80) {
                     put(index, out, Blocks.SPORE_BLOSSOM.defaultBlockState());
-                } else if (chance < 115) {
+                } else if (chance < 100) {
                     put(index, out, lichen(false));
                 }
             }

@@ -26,7 +26,7 @@ import java.util.Map;
  * les ressources et les creatures n'apparaissent que la ou l'on va.
  *
  * <p>Les tunnels (5 de large, 5 de haut) relient les cavernes ; le mur de fin bouche chacun sur une
- * crete au sec. La strate aquatique est noyee jusqu'a 18 blocs au-dessus de son sol de reference
+ * crete au sec. La strate aquatique est noyee jusqu'a 15 blocs au-dessus de son sol de reference
  * (de l'air ne reste que sous le haut du dome) : on y entre par un tunnel qui plonge, on en sort par
  * un tunnel qui remonte au-dessus de l'eau avant de redescendre ; l'eau ne passe jamais la crete. Un
  * lac ne deborde jamais : ses bords sont toujours au moins un bloc au-dessus de sa surface.
@@ -56,8 +56,8 @@ final class CaveShape {
     static final int TUNNEL = 2;
     static final int TUNNEL_HEIGHT = 5;
     static final int SHEATH = 4;
-    /** L'eau de la strate aquatique monte a 18 blocs au-dessus de son sol de reference. */
-    static final int FLOOD = 18;
+    /** L'eau de la strate aquatique monte a 15 blocs au-dessus de son sol de reference. */
+    static final int FLOOD = 15;
     /** Le rayon de l'arrivee, toujours libre et au sec ; et celui ou rien ne pousse ni ne s'allume. */
     static final int ARRIVAL = 9;
     static final int CLEAR = 3;
