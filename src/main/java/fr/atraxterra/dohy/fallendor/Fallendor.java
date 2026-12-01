@@ -195,7 +195,8 @@ public final class Fallendor {
                 JOBS.add(job);
             }
             job.waiting.put(player.getUUID(), stratum);
-            tell(player, "Ta grotte se creuse : tu y seras envoye dans quelques secondes.", ChatFormatting.GOLD);
+            tell(player, "Ta grotte se creuse : tu y seras envoye des qu'elle sera prete (une vingtaine de secondes).",
+                    ChatFormatting.GOLD);
             return;
         }
         send(player, level, data, stratum);
@@ -301,7 +302,12 @@ public final class Fallendor {
         FallendorData data = data(player);
         CaveShape shape = data.slot == FallendorData.NO_SLOT ? null : CaveShape.of(data.slot);
         if (!player.isCreative() && (shape == null || data.built != VERSION || !shape.inSlot(player.getX()))) {
-            tell(player, "Cette grotte n'est pas la tienne : retour au spawn.", ChatFormatting.GRAY);
+            if (shape != null && shape.inSlot(player.getX())) {
+                tell(player, "Les grottes ont change : retour au spawn, la tienne sera recreusee a ta prochaine"
+                        + " descente.", ChatFormatting.GOLD);
+            } else {
+                tell(player, "Cette grotte n'est pas la tienne : retour au spawn.", ChatFormatting.GRAY);
+            }
             leave(player);
             return;
         }

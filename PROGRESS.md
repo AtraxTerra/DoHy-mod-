@@ -203,6 +203,37 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — de grandes cavernes à Fallendor
+
+**Demande** : « Pour les grottes de Fallendor, peux-tu utiliser ou me dire comment pour avoir de
+belles et grandes cavernes ? » → choix « Générateur amélioré » (cavernes 2 à 3 fois plus grandes,
+creusées en 3D, automatiques pour chaque joueur, toujours praticables).
+
+**Fait** (`feat/fallendor-landes`, grottes à la version 2) :
+- `CaveShape` réécrit (géométrie seule, testable hors du jeu) : ellipses de 108 × 124 blocs sous un
+  dôme d'une trentaine de blocs, sol ondulé à pente bornée (jamais plus d'un bloc d'une colonne à la
+  voisine), grands piliers évasés, stalagmites, stalactites et colonnes, arche naturelle, niches au
+  pied des parois, lacs dans les creux (niveau choisi par caverne : ~8 % du sol, 5 % de lave),
+  allée de 9 blocs toujours libre et sèche (chaussée sur les lacs), tunnels de 5 × 5, plongée
+  courte vers la strate aquatique (noyée à 15 blocs). Un parcours depuis l'allée (`Layer.survey`)
+  rebouche ce qu'on n'atteint pas et les creux où l'on resterait coincé ; ressources et créatures
+  n'apparaissent que là où l'on va. Formes mises en cache par emplacement (`CaveShape.of`).
+- `CaveBlocks` (nouveau) : roche en couches, sols par zones et par plaques, lumières (celles du sol
+  sous un tapis de mousse dans la Plaine et la Toxique), décor par strate (lianes à baies, racines,
+  spores, lichen, améthystes, spéléothèmes pointus, coraux, kelp, cornichons, nylium, vignes
+  pleureuses, nénuphars).
+- `CaveBuilder` : 30 ms par tick au plus, chunk par chunk ; vide d'abord ce qui reste de la grotte
+  de la version 1. Ressources en place : 120/110/100/90/80 ; jusqu'à 5 créatures.
+
+**Vérifié** : hors du jeu (`sh tools/check_caves.sh [n] [img DOSSIER]`, nouveau : `CaveShape` compilé
+avec deux classes bouchons, chaque grotte creusée case par case et parcourue) sur 40 grottes,
+aucune fuite d'eau ou de lave, aucune position piège (une seule composante en marche réversible),
+toutes les arrivées et tous les murs atteints, pentes des tunnels d'au plus un bloc. En CI
+(capture `tmp/shots-fallendor`) : grotte creusée en 223 à 304 ticks sur 424 chunks,
+120/110/100/90/80 ressources posées ; un fer cassé donne 16 XP et sa case se rebouche, la roche
+résiste, le mur de 5 × 5 résiste à la netherite et cède entièrement à la pioche des dieux niv. 14,
+le gaz fait perdre ~11 PV sans masque et rien avec, cinq créatures arrivent.
+
 ### 2026-12-01 — les Grottes de Fallendor et les Landes remplacent la Mine
 
 **Demandes** : « fais une refonte de la Mine, comme sur la nouvelle version de Paladium »
