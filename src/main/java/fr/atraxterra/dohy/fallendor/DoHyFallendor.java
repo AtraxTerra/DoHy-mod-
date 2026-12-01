@@ -96,7 +96,7 @@ public final class DoHyFallendor {
             FallendorGeodeBlock::new, properties -> properties.strength(3.0f, 3.0f).requiresCorrectToolForDrops()
                     .sound(SoundType.AMETHYST).mapColor(MapColor.COLOR_GREEN).noOcclusion()
                     .pushReaction(PushReaction.DESTROY));
-    /** Le concasseur de geodes, sur six cases : une geode en main, clic droit, de l'endium tellurique. */
+    /** Le concasseur de geodes de la V13, sur six cases : il pre-ouvre les geodes, avec du fuel et ses modules. */
     public static final DeferredBlock<GeodeCrusherBlock> CRUSHER = BLOCKS.registerBlock("geode_crusher",
             GeodeCrusherBlock::new, properties -> properties.strength(3.5f, 6.0f).requiresCorrectToolForDrops()
                     .sound(SoundType.WOOD).mapColor(MapColor.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK));
