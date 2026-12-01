@@ -230,6 +230,16 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
   sexquadragesies). Les géodes fermées le disent dans leur description (« Pré-ouvre-la dans un
   broyeur ou un concasseur »).
 
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : le concasseur posé par un joueur prend ses six
+cases ; garni à la main, il prend les géodes fermées (pas la pré-ouverte), le charbon et un module de
+chaque (pas un second de butin) ; avec les trois modules, 55 ticks par géode, douze sorties, bonus de
+0,1. En 200 ticks : quatre légendaires pré-ouvertes avec leur bonus, le fuel de 16 à 12 ; sans module
+de stockage, la case 7 est verrouillée et les pré-ouvertes s'empilent dans la première sortie. Une
+légendaire à +10 % ouverte : deux trixiums, deux findiums, trois diamants. Casser la partie de devant
+emporte les six cases et rend la machine, ses modules, son charbon et ses géodes. L'écran à vide
+(sorties verrouillées, modules en filigrane), en marche (la presse fermée sur la géode fissurée) et
+avec ses sorties.
+
 ### 2026-12-01 (suite) — Fallendor : les raretés des géodes et le broyeur de la V13
 
 **Demande** : « Tout », puis « Sauf 11 12 13 » : les points 1 à 10 de la liste de ce qui manque à
