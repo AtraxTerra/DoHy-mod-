@@ -1,5 +1,8 @@
 package fr.atraxterra.dohy.palamod.smeltery;
 
+import fr.atraxterra.dohy.palamod.godpickaxe.GodPickaxeEvents;
+import fr.atraxterra.dohy.world.PlacedBlocks;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -7,9 +10,13 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -34,7 +41,18 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *       de 18 ticks au lieu de 20 pour la cible.</li>
  * </ul>
  * La fortune passe par l'enchantement Fortune que le grinder pose sur le
- * marteau : sans fusion, c'est la fortune vanilla, comme dans PalaMod.
+ * marteau : c'est la fortune vanilla, pour tout ce que sa table de butin
+ * multiplie (charbon, diamant, fer brut...).
+ *
+ * <p><b>Correction du 2026-11-29</b> (« le modificateur fortune sur le hammer
+ * ne fonctionne pas ») : les minerais de PalaMod (paladium, titane, amethyste,
+ * findium, trixium) se lachent eux-memes, et la Fortune vanilla ne multiplie
+ * pas un bloc qui se lache lui-meme : elle n'y faisait rien, fusion ou non,
+ * alors que le succes « minerai duplique » se comptait. Le marteau leur
+ * applique maintenant la formule des minerais du vanilla ({@link #fortune}) :
+ * x1,33 en moyenne en Fortune I, x1,75 en II, x2,2 en III. Avec la fusion, ce
+ * sont autant de lingots. Sans fusion, seulement sur un minerai naturel : un
+ * minerai pose qui rendrait plusieurs minerais se multiplierait sans fin.
  */
 @EventBusSubscriber
 public final class SmelteryEvents {
@@ -52,9 +70,12 @@ public final class SmelteryEvents {
     @SubscribeEvent
     public static void onBlockDrops(BlockDropsEvent event) {
         ItemStack tool = event.getTool();
-        if (!(tool.getItem() instanceof HammerItem hammer) || !hammer.modifiable()
-                || PalaSmeltery.modifiers(tool).level(GrinderModifier.SMELT) <= 0
-                || !(event.getLevel() instanceof ServerLevel level)) {
+        if (!(tool.getItem() instanceof HammerItem hammer) || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        boolean smelt = hammer.modifiable() && PalaSmeltery.modifiers(tool).level(GrinderModifier.SMELT) > 0;
+        fortune(event, level, hammer, tool, smelt);
+        if (!smelt) {
             return;
         }
         // Les succes : un minerai « duplique » par un marteau fortune et fusion ({@code HammerDuplicateAchievement}).
@@ -83,6 +104,46 @@ public final class SmelteryEvents {
             }
         }
         event.setDroppedExperience(event.getDroppedExperience() + furnaceExperience(level, experience));
+    }
+
+    /**
+     * La Fortune du marteau sur un minerai qui se lache lui-meme : chaque objet qui est le bloc
+     * casse est multiplie par {@code 1 + max(0, r - 1)}, {@code r} tire entre 0 et Fortune + 1 —
+     * la formule {@code ore_drops} du vanilla, celle qu'il applique au fer brut. Le niveau est le
+     * plus haut de l'enchantement et du modificateur du grinder. Rien avec le Toucher de soie :
+     * ce serait multiplier des minerais du vanilla, des blocs qui se reposent.
+     */
+    private static void fortune(BlockDropsEvent event, ServerLevel level, HammerItem hammer, ItemStack tool,
+                                boolean smelt) {
+        BlockState state = event.getState();
+        if (!state.is(GodPickaxeEvents.MINERALS) || event.getDrops().isEmpty()) {
+            return;
+        }
+        var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        int fortune = enchantments.get(Enchantments.FORTUNE)
+                .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, tool)).orElse(0);
+        if (hammer.modifiable()) {
+            fortune = Math.max(fortune, PalaSmeltery.modifiers(tool).level(GrinderModifier.FORTUNE));
+        }
+        if (fortune <= 0 || enchantments.get(Enchantments.SILK_TOUCH)
+                .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, tool) > 0).orElse(false)) {
+            return;
+        }
+        // Sans fusion, le minerai sort tel quel : un minerai pose ne doit pas se multiplier.
+        if (!smelt && PlacedBlocks.wasPlayerPlaced(event)) {
+            return;
+        }
+        Item self = state.getBlock().asItem();
+        for (ItemEntity drop : event.getDrops()) {
+            ItemStack stack = drop.getItem();
+            if (!stack.is(self)) {
+                continue;
+            }
+            int bonus = Math.max(0, level.getRandom().nextInt(fortune + 2) - 1);
+            if (bonus > 0) {
+                drop.setItem(stack.copyWithCount(Math.min(stack.getMaxStackSize(), stack.getCount() * (bonus + 1))));
+            }
+        }
     }
 
     /**
