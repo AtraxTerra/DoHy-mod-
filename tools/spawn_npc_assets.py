@@ -14,6 +14,13 @@ speleo, le receleur sous la cagoule, la pretresse en amethyste, le pilote de la 
 l'intendant des kits en armure de paladium. Et, en decembre seulement, le Pere Noel du parvis
 (le calendrier de l'Avent) : manteau rouge borde de fourrure, bonnet a pompon, barbe blanche.
 
+Les PNJ des strates des Grottes de Fallendor (leurs commandes), hors du personnel du spawn : la
+prospectrice de la plaine (veste de toile verte, casque de speleo, sacoche), le tailleur de pierre
+(tablier de cuir sur une chemise poussiereuse, casquette), la chimiste de la strate toxique (masque
+a gaz et combinaison jaune de DoHy), le scaphandrier de la strate aquatique (le scaphandre de la V13)
+et la fondeuse de la strate volcanique (la combinaison thermique de la V13), chacun avec le liseré
+de la couleur de sa strate.
+
 Le bras et la jambe gauches du modele reprennent, en miroir, la texture des droits : les
 details asymetriques (insigne, pochette) ne vont donc que sur le torse et la tete.
 
@@ -412,16 +419,23 @@ GREEN_PALADIUM = (70, 165, 113)
 GREEN_PALADIUM_LIGHT = (86, 198, 137)
 
 ARMOR = os.path.join(ROOT, "src", "main", "resources", "assets", "palamod", "textures", "entity", "equipment")
+# Les combinaisons de DoHy (le masque a gaz) et de la V13 (scaphandre, combinaison thermique).
+DOHY_ARMOR = os.path.join(ROOT, "src", "main", "resources", "assets", "dohy", "textures", "entity", "equipment")
 
 
-def armor(s, name, pieces):
+def dohy_armor(s, name, pieces):
+    """Comme armor(), avec les couches plates des combinaisons de DoHy."""
+    armor(s, name, pieces, DOHY_ARMOR)
+
+
+def armor(s, name, pieces, root=ARMOR):
     """Les vraies pieces d'armure de PalaMod, peintes sur la peau : meme disposition que le modele.
 
     helmet : la tete de l'armure sur le calque du chapeau ; cap : son haut seulement (le visage
     reste visible) ; chest : le torse et les bras ;
     boots : le bas des jambes ; leggings : la ceinture et les jambes (deuxieme calque).
     """
-    layer1 = Image.open(os.path.join(ARMOR, "humanoid", name + ".png")).convert("RGBA")
+    layer1 = Image.open(os.path.join(root, "humanoid", name + ".png")).convert("RGBA")
     regions = []
     if "helmet" in pieces:
         regions.append((layer1, (0, 0, 32, 16), (32, 0)))
@@ -435,7 +449,7 @@ def armor(s, name, pieces):
     if "boots" in pieces:
         regions.append((layer1, (0, 16, 16, 32), (0, 16)))
     if "leggings" in pieces:
-        layer2 = Image.open(os.path.join(ARMOR, "humanoid_leggings", name + ".png")).convert("RGBA")
+        layer2 = Image.open(os.path.join(root, "humanoid_leggings", name + ".png")).convert("RGBA")
         regions.append((layer2, (16, 16, 40, 32), (16, 16)))
         regions.append((layer2, (0, 16, 16, 32), (0, 16)))
     for source, box, at in regions:
@@ -702,11 +716,86 @@ def advent(s):
     s.fill(HAT, "back", 5, 0, 8, 2, FUR, 1)
 
 
+# -- Les PNJ des strates de Fallendor ----------------------------------------------------------------
+
+# Les couleurs des strates (Stratum.color()).
+PLAINE = (123, 201, 111)
+PIERRE = (184, 188, 198)
+TOXIQUE = (155, 227, 79)
+AQUATIQUE = (79, 184, 255)
+VOLCANIQUE = (239, 56, 38)
+CANVAS = (84, 104, 58)
+LEATHER = (112, 72, 42)
+
+
+def cave_plaine(s):
+    # la prospectrice : veste de toile verte, casque de speleo, sacoche en bandouliere
+    skin = (226, 178, 138)
+    hair = (150, 84, 40)
+    head(s, skin, hair, "bun", eyes=(60, 110, 60))
+    outfit(s, CANVAS, trousers=(96, 78, 56), shoes=(58, 40, 26), skin=skin, rolled=True)
+    s.ring(BODY, 0, 1, PLAINE, 2)
+    for y in range(9):
+        s.on(BODY, "front", 1 + y * 6 // 9, y + 1, LEATHER, 1)
+    s.fill(BODY, "front", 5, 8, 8, 11, LEATHER, 2)
+    s.on(BODY, "front", 6, 9, GOLD, 0)
+    belt(s, LEATHER, buckle=GOLD, row=10)
+    s.ring(ARM, 4, 5, PLAINE, 2)
+    armor(s, "cave_helmet", ("cap",))
+
+
+def cave_pierre(s):
+    # le tailleur de pierre : chemise poussiereuse, tablier de cuir, casquette, moustache
+    skin = (204, 150, 110)
+    hair = (74, 66, 60)
+    head(s, skin, hair, "short", eyes=(60, 70, 90))
+    mustache(s, shade(hair, 0.9))
+    shirt = (150, 152, 158)
+    outfit(s, shirt, trousers=(70, 72, 80), shoes=SHOES, skin=skin, rolled=True)
+    apron(s, LEATHER, strap=shade(LEATHER, 0.75))
+    s.fill(BODY, "front", 3, 6, 5, 8, shade(PIERRE, 0.95), 2)
+    s.ring(LEG, 8, 9, PIERRE, 2)
+    cap(s, (90, 92, 100), band=PIERRE, rows=2)
+
+
+def cave_toxique(s):
+    # la chimiste : masque a gaz, combinaison jaune, liseres verts de la strate
+    skin = (232, 190, 150)
+    head(s, skin, (60, 40, 30), "bob", eyes=(40, 40, 40))
+    outfit(s, (232, 196, 52), trousers=(214, 178, 44), shoes=(40, 44, 36), skin=(60, 66, 52))
+    dohy_armor(s, "protection", ("helmet", "chest"))
+    s.ring(ARM, 2, 3, TOXIQUE, 2)
+    s.ring(LEG, 8, 9, TOXIQUE, 2)
+    belt(s, (40, 44, 36), buckle=TOXIQUE, row=10)
+
+
+def cave_aquatique(s):
+    # le scaphandrier : le scaphandre de la V13 sur une tenue sombre, liseres bleus
+    skin = (196, 140, 100)
+    head(s, skin, (40, 30, 24), "short", eyes=(40, 90, 140))
+    beard(s, (40, 30, 24))
+    outfit(s, (40, 52, 70), trousers=(34, 42, 58), shoes=(24, 26, 32), skin=skin)
+    dohy_armor(s, "diving", ("helmet", "chest", "boots"))
+    s.ring(ARM, 9, 10, AQUATIQUE, 2)
+    s.ring(BODY, 11, 12, AQUATIQUE, 2)
+
+
+def cave_volcanique(s):
+    # la fondeuse : la combinaison thermique de la V13, gants et ceinture rouges
+    skin = (214, 160, 122)
+    head(s, skin, (30, 22, 20), "long", eyes=(120, 60, 30))
+    outfit(s, (50, 46, 48), trousers=(42, 38, 40), shoes=(24, 20, 20), skin=VOLCANIQUE)
+    dohy_armor(s, "thermal", ("helmet", "chest", "boots"))
+    belt(s, VOLCANIQUE, buckle=GOLD, row=10)
+    s.ring(ARM, 10, 12, shade(VOLCANIQUE, 0.8), 2)
+
+
 NPCS = [
     ("shop", shop), ("boutique", boutique), ("market", market), ("bank", bank), ("contracts", contracts),
     ("museum", museum), ("return", return_), ("daily", daily), ("portals", portals), ("mine", mine),
     ("black_market", black_market), ("job_altar", job_altar), ("shuttle", shuttle), ("kits", kits),
-    ("advent", advent),
+    ("advent", advent), ("cave_plaine", cave_plaine), ("cave_pierre", cave_pierre), ("cave_toxique", cave_toxique),
+    ("cave_aquatique", cave_aquatique), ("cave_volcanique", cave_volcanique),
 ]
 
 

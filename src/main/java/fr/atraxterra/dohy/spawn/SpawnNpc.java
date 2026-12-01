@@ -51,7 +51,16 @@ public class SpawnNpc extends PathfinderMob {
         SHUTTLE("shuttle", "Pilote", SpawnTerminalBlock.Kind.SHUTTLE),
         KITS("kits", "Intendant", null),
         /** Le Pere Noel du parvis, en decembre : le calendrier de l'Avent ({@link SpawnChristmas}). */
-        ADVENT("advent", "Pere Noel", null);
+        ADVENT("advent", "Pere Noel", null),
+        /**
+         * Les PNJ des strates des Grottes de Fallendor, a l'arrivee de chacune : leurs commandes
+         * ({@link fr.atraxterra.dohy.fallendor.StratumOrders}).
+         */
+        CAVE_PLAINE("cave_plaine", "Prospectrice", null),
+        CAVE_PIERRE("cave_pierre", "Tailleur de pierre", null),
+        CAVE_TOXIQUE("cave_toxique", "Chimiste", null),
+        CAVE_AQUATIQUE("cave_aquatique", "Scaphandrier", null),
+        CAVE_VOLCANIQUE("cave_volcanique", "Fondeuse", null);
 
         /** La couleur des kits : le rouge de la marque. */
         private static final int KITS_COLOR = 0xEF3826;
@@ -77,18 +86,50 @@ public class SpawnNpc extends PathfinderMob {
             return title;
         }
 
-        /** Le service de borne qu'il ouvre ; {@code null} pour l'intendant des kits et le Pere Noel. */
+        /** Le service de borne qu'il ouvre ; {@code null} pour l'intendant des kits, le Pere Noel et les strates. */
         public SpawnTerminalBlock.Kind service() {
             return service;
         }
 
+        /** La strate de Fallendor dont il est le PNJ, -1 pour les guichetiers du spawn. */
+        public int stratum() {
+            return switch (this) {
+                case CAVE_PLAINE -> 0;
+                case CAVE_PIERRE -> 1;
+                case CAVE_TOXIQUE -> 2;
+                case CAVE_AQUATIQUE -> 3;
+                case CAVE_VOLCANIQUE -> 4;
+                default -> -1;
+            };
+        }
+
+        /** Le PNJ d'une strate de Fallendor. */
+        public static Role ofStratum(int stratum) {
+            return switch (stratum) {
+                case 1 -> CAVE_PIERRE;
+                case 2 -> CAVE_TOXIQUE;
+                case 3 -> CAVE_AQUATIQUE;
+                case 4 -> CAVE_VOLCANIQUE;
+                default -> CAVE_PLAINE;
+            };
+        }
+
         /** Le mot de son enseigne : celui de l'ancienne borne. */
         public String label() {
-            return service != null ? service.label() : this == ADVENT ? "CALENDRIER" : "KITS";
+            if (service != null) {
+                return service.label();
+            }
+            return this == ADVENT ? "CALENDRIER" : stratum() >= 0 ? "COMMANDES" : "KITS";
         }
 
         public int color() {
-            return service != null ? service.color() : this == ADVENT ? ADVENT_COLOR : KITS_COLOR;
+            if (service != null) {
+                return service.color();
+            }
+            if (stratum() >= 0) {
+                return fr.atraxterra.dohy.fallendor.Stratum.of(stratum()).color() & 0xFFFFFF;
+            }
+            return this == ADVENT ? ADVENT_COLOR : KITS_COLOR;
         }
 
         public static Role of(int ordinal) {
@@ -172,6 +213,8 @@ public class SpawnNpc extends PathfinderMob {
                 SpawnTerminalBlock.open(server, role.service());
             } else if (role == Role.ADVENT) {
                 fr.atraxterra.dohy.noel.AdventMenu.INSTANCE.open(server);
+            } else if (role.stratum() >= 0) {
+                fr.atraxterra.dohy.fallendor.StratumOrders.talk(server, role.stratum());
             } else {
                 fr.atraxterra.dohy.kits.PlayerKitsMenu.INSTANCE.open(server);
             }
