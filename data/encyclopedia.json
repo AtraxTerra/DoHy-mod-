@@ -1083,7 +1083,8 @@
         "peche",
         "trones",
         "potions_xp",
-        "renaissance"
+        "renaissance",
+        "quetes_metier"
       ],
       "progress": "metiers",
       "discover": {
@@ -1672,6 +1673,60 @@
         ],
         "views": [
           "dohy:foundry"
+        ]
+      }
+    },
+    {
+      "id": "quetes_metier",
+      "category": "metiers",
+      "order": 13,
+      "icon": "palamod:miner_token",
+      "title": "Quetes et jetons",
+      "card": [
+        "Trois quetes par jour",
+        "Un jeton tous les cinq niveaux"
+      ],
+      "summary": [
+        "Chaque jour, trois quetes de metier tirees au hasard parmi celles des quatre metiers, comme dans PalaJobs : miner, cuire, fabriquer, nourrir, pecher, donner des objets. Chacune paie de l'XP au metier qui la porte. Et aux niveaux 10, 20, 30, 40, 50 puis tous les cinq niveaux, un jeton de metier : trois recompenses au choix."
+      ],
+      "sections": [
+        {
+          "title": "Les quetes du jour",
+          "text": [
+            "- Page Metiers, en haut : les trois quetes, leur avancee et l'XP qu'elles rapportent. Elles sont les memes sur chaque onglet.",
+            "- Elles se font en jouant : le minage, les creatures tuees, la peche et la fonte comptent comme pour les contrats (un bloc pose puis recasse ne compte pas).",
+            "- Une quete a donner (fougeres, graines, fioles...) se donne d'un clic sur sa carte, avec ce que tu portes.",
+            "- Nouvelles quetes chaque jour, a l'heure des contrats."
+          ]
+        },
+        {
+          "title": "L'assiduite",
+          "text": [
+            "- Les trois quetes faites dans la journee : +1 % d'XP sur tous les metiers, jusqu'a +3 %.",
+            "- Un jour ou il en manque une, l'assiduite est divisee par deux ; sous 0,75 % elle retombe a zero.",
+            "! Le bonus compte sur chaque gain d'XP de metier, quetes comprises."
+          ]
+        },
+        {
+          "title": "Les jetons de metier",
+          "text": [
+            "- Un jeton aux niveaux 10, 20, 30, 40, 50, 55, 60 et ainsi de suite jusqu'au 100, dans chaque metier, renaissances comprises.",
+            "- Ouvre-le dans la page Metiers, section Jetons : une rarete est tiree (commun 70 %, rare 25 %, epique 5 %), puis trois recompenses de cette rarete.",
+            "- Choisis-en une : de l'argent, de l'XP du metier, ou un objet (lingots, potions de double XP, outils enchantes, livres...).",
+            "- Le tirage reste avec le jeton : le rouvrir plus tard ne change rien."
+          ]
+        }
+      ],
+      "see": [
+        "metiers",
+        "renaissance",
+        "maitrises",
+        "potions_xp"
+      ],
+      "discover": {
+        "always": true,
+        "views": [
+          "dohy:jobs"
         ]
       }
     },

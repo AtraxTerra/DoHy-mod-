@@ -130,6 +130,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 32 | **Botaniste, finitions** : l'arrosoir, la guitare et le filet en 3D en main, au sol et dans un cadre (modèles, animations et sons de JobsReborn ; l'arrosoir verse et se remplit, la guitare joue, le filet attrape et porte ses nibblers), la plante en 3D dans son pot dans la fiche du codex, et les quatre machines du laboratoire qui ne tombaient pas à la pioche — voir § 53 | fait (en validation) |
 | 33 | **Yggdrasil** : l'Atelier des maîtrises (arbre de quatre voies, une par métier, sept maîtrises chacune, achetées en gemmes d'arcanium venues des niveaux de métier, des paliers de donjon conquis et des gardiens vaincus ; bonus d'XP de métier, d'argent des contrats, de récompense du jour, de pousse et de mutation au pot ; réinitialisation qui rend les gemmes) et le Grand cristal d'arcanium au spawn (chargé par les gemmes dépensées, il s'éveille en évènement de serveur : Floraison, Souffle des métiers, Pluie d'arcanium ; HUD et carte de l'accueil) ; modèles, animations, icônes et sons du jar — voir § 54 | fait (en validation) |
 | 34 | **Fonderie ancestrale** (PalaFoundry) : la forge du jar au spawn (cinq blocs de large, parvis ouest), son écran (carrousel des recettes en losanges, maîtrise demandée, six ingrédients, FORGER), son rituel de 5,4 s (lave, ingrédients qui volent, anneau, foudre, éclat, objet dans l'or), sa cinématique d'ouverture, sa musique et ses sons ; douze recettes dessinées pour DoHy (outils enchantés au-delà des limites, bottes, pommes d'or, élixirs), chacune ouverte par une maîtrise d'Yggdrasil ; l'objet forgé annoncé à tout le serveur — voir § 55 | fait (en validation) |
+| 35 | **Quêtes du jour et jetons de métier** (PalaJobs) : trois quêtes par jour tirées parmi les 53 de PalaMod (miner, cuire, fabriquer, nourrir, pêcher, donner, actions), l'assiduité (+1 % d'XP de métier par jour complet, 3 % au plus, divisée par deux un jour manqué), un jeton aux niveaux 10, 20, 30, 40, 50 puis tous les cinq (rareté tirée, trois récompenses au choix : argent, XP, objet), dans la page Métiers — voir § 56 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -201,6 +202,39 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-11-29 — les quêtes du jour et les jetons de métier
+
+**Demande** : « Que faire d'autre ? » puis « 2, 4 » : les quêtes et les jetons de métier, puis les
+contrats d'exploration (PR suivante).
+
+- **Tout vient des jars**, le wiki n'en parlant plus : PalaJobs 8.0.0 pour les règles, PalaMod
+  10.3.0 pour les 54 quêtes et les objets des jetons, relevés au bytecode
+  (`tools/extract_job_quests.py`, `tools/data/palajobs_quests_raw.json`) et traduits par
+  `tools/palajobs_quests.py --build` (`data/job_quests.json`).
+- **Trois quêtes par jour en tout** (pas par métier, comme je l'avais d'abord annoncé : c'est la
+  règle du jar), tirées parmi 53 (le lance-potion n'est pas dans DoHy). Elles se comptent comme
+  les contrats (minage, créatures, pêche, fonte) ou par leurs propres gestes (fabriquer, nourrir,
+  bêcher, poudre d'os, manger, arc, baies d'XP, dynamites) ; celles à donner se donnent d'un clic.
+- **L'assiduité** : +1 % d'XP de métier par jour complet, 3 % au plus, divisée par deux un jour
+  manqué. **Les jetons** : aux niveaux 10, 20, 30, 40, 50 puis tous les cinq, une rareté tirée
+  (70/25/5) et trois récompenses au choix ; ceux des niveaux déjà passés arrivent une fois.
+- **Dans la page Métiers** : les quêtes et l'assiduité en tête, les jetons du métier affiché ;
+  la barre latérale compte les jetons pas encore pris. Description : `PALAMOD.md` § 56,
+  chiffres : `BALANCE.md` § 6 tresquadragesies, écrans : `INTERFACES.md`.
+
+**Vérifié** : compilation CI, contrôles locaux ; captures de la page Métiers (quêtes en cours, à
+donner, faites ; assiduité ; jetons fermés, ouverts, aucun) et des messages. Côté serveur : 53
+quêtes chargées, trois tirées à la connexion ; les jetons à la montée (mineur 55 : six jetons) et
+ceux des niveaux déjà passés, une seule fois ; donner prend 256 graines sur 300 et finit la quête
+(+178 XP de fermier), refus d'une quête faite et d'un indice périmé ; un jeton ouvert tire sa
+rareté (sur 800 tirages : 69 % commun, 25 % rare, 5 % épique) et trois récompenses, le choix donne la
+récompense (dix lingots d'améthyste) et use le jeton ; les trois quêtes faites donnent +1 %
+(bonus 0,01) ; nourrir une vache, fabriquer du papier (trois par fournée) et cuire du fer comptent
+(l'or non) ; le lendemain d'une journée incomplète, l'assiduité passe de 2 à 1, et de 0,5 à 0.
+
+**Non vérifié en jeu** : bêcher et la poudre d'os (des gestes du client, non simulés), les vraies
+prises de pêche, une semaine d'assiduité à l'horloge réelle.
 
 ### 2026-11-28 — la Fonderie ancestrale
 

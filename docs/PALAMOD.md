@@ -5583,3 +5583,69 @@ Yggdrasil le nœud manquant et l'affiche sous PRÉREQUIS.
 - **Le reflet** d'« OBJET FORGÉ » est une bande de l'image blanche qui traverse le titre (le jar :
   un shader).
 - **L'annonce** reste sur ce serveur (le jar la diffuse aussi aux autres serveurs du réseau).
+
+## 56. Les quêtes du jour et les jetons de métier (PalaJobs 8.0.0, 2026-11-29)
+
+Demandés le 2026-11-29 (« 2, 4 » : les quêtes et les jetons de métier, puis les contrats
+d'exploration). Le wiki de Paladium n'en parle plus (pages des métiers mises à jour le 26/11/2026) ;
+tout vient donc des jars, au bytecode : PalaJobs 8.0.0 pour les règles (`JobsPlayer`,
+`JobsConstants`, `QuestRegistry`, `LvlTokenRegistry`, `MultiplierUtils`), PalaMod 10.3.0 pour les
+quêtes (`QuestRegisterer`, 54 quêtes) et les objets des jetons (les quatre `*Registerer`).
+`tools/extract_job_quests.py` les relève (`tools/data/palajobs_quests_raw.json`),
+`tools/palajobs_quests.py --build` les traduit (`data/job_quests.json`).
+
+### Ce qui vient des jars
+
+- **Trois quêtes par jour** (`DAILY_QUESTS_AMOUNT`), tirées au hasard parmi toutes, sans doublon
+  (`pickupRandomUniqueQuest`) : trois en tout, pas trois par métier. Chacune paie son XP
+  (`earnedExperience` : 500, 750 ou 1 000) au métier qui la porte. Elles changent avec le jour
+  (`checkDailyQuests` : le jour de l'année).
+- **Huit objectifs** (`QuestType`) : casser des blocs, tuer, nourrir, pêcher, cuire au four,
+  fabriquer, donner des objets, et des actions (bêcher, poudre d'os, manger des cookies ou de la
+  chair putréfiée, baies d'XP, flèches tirées à l'arc, dynamites). Les noms et descriptions sont
+  ceux du jar (« Le monde entier est un cactus », « Miaou ! J'ai faim esclave ! »), sans accents.
+- **L'assiduité** (`xpMultiplier`, `MultiplierType.QUEST`, en pour cent) : +1 quand les trois
+  quêtes du jour sont faites (`PER_DAY_QUEST_MULTIPLIER`, `checkMultiplier`), 3 au plus
+  (`MAX_DAILY_MULTIPLIER`) ; un jour où il en manque, divisée par deux, et remise à zéro sous 0,75
+  (`refreshDailyQuests`). Elle s'ajoute aux autres bonus d'XP de métier.
+- **Les jetons** (`LvlToken`) : un jeton aux niveaux 2, 4, 6, 8, 10, puis à chaque niveau jusqu'au
+  20 (`processTokenLvlCheck`). Ouvert (`generateRewards`), il tire une rareté — commun 70 %, rare
+  25 %, épique 5 % (`EnumLvlTokenRewardRarity`), parmi celles qui ont au moins trois récompenses —
+  puis trois récompenses différentes de son niveau, de sa rareté et de son métier ; le joueur en
+  prend une (`CSPacketChooseLvlTokenReward`). Le tirage est gardé avec le jeton (`pendingRewards`).
+- **Les récompenses** : celles de PalaJobs, les mêmes pour tous les métiers — de l'argent (105) et
+  de l'XP du métier (105) —, et celles de PalaMod, des objets par métier (160) : lingots, blocs,
+  bâtons, coffres, potions de Double XP, bonbons à déballer, fragments d'endium, et douze objets
+  enchantés construits hors de la chaîne (pioches en paladium Efficacité V, marteau, pelle, épée et
+  plastron en paladium avec Raccommodage, bottes en paladium vert, livres Puissance IV, Experience
+  Bottler, Overwhelmed II, Unclaim Helmet).
+- **Les icônes des jetons** (l'hexagone de chaque métier, l'argent, l'XP) : `gui/tokens` du jar
+  PalaJobs, ramenées en 32 × 32 (`tools/palajobs_quests.py --import`).
+
+### Ce qui change dans DoHy
+
+- **Niveaux × 5, XP × 0,357** (§ 1) : les jetons tombent aux niveaux 10, 20, 30, 40, 50, puis tous
+  les cinq niveaux jusqu'au 100 ; une quête rapporte 179, 268 ou 357 XP.
+- **L'argent d'un jeton garde sa part de la paie du niveau** : PalaMod paie 500 $ par niveau
+  (10 500 $ au 20), et un jeton en offre le tiers environ (335 $ au niveau 2, 3 590 $ au 20) ; DoHy
+  paie `750 × niveau^1,4`, donc le jeton du niveau 10 offre 6 300 à 7 800 $, celui du 100 de
+  162 000 à 198 000 $. Les objets gardent leurs quantités. Chiffres : `BALANCE.md` § 6
+  tresquadragesies.
+- **Les gestes se comptent comme pour les contrats** : le minage, les créatures tuées, la pêche et
+  la fonte passent par `ContractApi.progress`, avec ses règles (un bloc posé puis recassé ne compte
+  pas). La pêche et la fonte y passent maintenant l'objet pêché ou cuit, pour les quêtes qui en
+  visent un (les contrats n'en visent pas). Le reste est écouté par les quêtes : fabriquer
+  (`ItemCraftedEvent`), nourrir (la bête entre en amour), bêcher, la poudre d'os, manger, tirer
+  (trois ticks de tension au moins : en dessous, l'arc ne tire pas), et les baies d'XP et les
+  dynamites qui le signalent elles-mêmes (une baie compressée compte pour neuf).
+- **Des cibles de 26.2** : les minerais de charbon et de diamant comptent avec leur variante en
+  ardoise (`#coal_ores`, `#diamond_ores`) ; les 5 000 « pierres » comptent toute la pierre du sous-sol
+  (`#base_stone_overworld` : pierre, granite, diorite, andésite, tuf, ardoise).
+- **Ce qui n'est pas porté** : la quête du lance-potion (l'objet n'est pas dans DoHy) et les boules
+  de colle de l'alchimiste dans ses jetons (absentes) ; il reste 53 quêtes et 366 récompenses.
+- **Les jetons des niveaux déjà passés** arrivent une fois, à la première connexion avec les jetons
+  (ceux du cycle en cours). Après une renaissance, les jetons retombent à chaque passage, comme la
+  paie et les objets des niveaux.
+- **L'assiduité plafonne à 3** sans détour : le jar vérifiait le plafond avant d'ajouter, et pouvait
+  monter à 3,5 pour la journée.
+- **Pas d'écran à part** : les quêtes et les jetons sont dans la page Métiers (`INTERFACES.md`).

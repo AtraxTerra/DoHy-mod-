@@ -1459,5 +1459,11 @@
   "block.palamod.foundry_forge": "Fonderie ancestrale",
   "block.palamod.foundry_forge_part": "Fonderie ancestrale",
   "tooltip.palamod.foundry_forge.use": "Clic droit : forge des objets uniques. Chaque recette attend une maitrise.",
-  "tooltip.palamod.foundry_forge.size": "Cinq blocs de large, trois de profondeur, deux de haut."
+  "tooltip.palamod.foundry_forge.size": "Cinq blocs de large, trois de profondeur, deux de haut.",
+  "item.palamod.miner_token": "Jeton de metier : Mineur",
+  "item.palamod.farmer_token": "Jeton de metier : Fermier",
+  "item.palamod.hunter_token": "Jeton de metier : Chasseur",
+  "item.palamod.alchemist_token": "Jeton de metier : Alchimiste",
+  "item.palamod.token_money": "Recompense en argent",
+  "item.palamod.token_xp": "XP de metier"
 }

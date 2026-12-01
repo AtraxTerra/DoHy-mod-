@@ -216,6 +216,14 @@ MODEL_TEXTURES = {
     # La Fonderie ancestrale : icone rendue en 32 x 32 depuis le modele 3D de PalaFoundry
     # (tools/palafoundry_assets.py) ; cinq blocs de large, illisible en 16 x 16.
     "item/foundry_forge.png": (32, 32),
+    # Les jetons de metier : les hexagones, l'argent et l'XP de l'ecran des jetons de PalaJobs
+    # (tools/palajobs_quests.py), ramenes en 32 x 32.
+    "item/miner_token.png": (32, 32),
+    "item/farmer_token.png": (32, 32),
+    "item/hunter_token.png": (32, 32),
+    "item/alchemist_token.png": (32, 32),
+    "item/token_money.png": (32, 32),
+    "item/token_xp.png": (32, 32),
     # Les tetes de wither, le laser de ciblage et le receptacle : icones rendues en 32 x 32
     # depuis leurs modeles 3D de PalaWither (tools/palawither_assets.py).
     "item/passive_wither_head.png": (32, 32),

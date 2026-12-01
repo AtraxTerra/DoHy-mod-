@@ -130,6 +130,10 @@ tasks.named('processResources', ProcessResources).configure {
     from(rootProject.file('data/foundry.json')) {
         into "data/${mod_id}"
     }
+    // PalaJobs : les quetes du jour et les jetons de metier.
+    from(rootProject.file('data/job_quests.json')) {
+        into "data/${mod_id}"
+    }
     from(rootProject.file('data/crates.json')) {
         into "data/${mod_id}"
     }

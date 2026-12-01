@@ -1,0 +1,5354 @@
+{
+ "quests": [
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.log.1",
+   "job": "ALCHEMIST",
+   "type": "BLOCK_BREAK",
+   "name": "Cueilleur d'écorce",
+   "description": "Casser 200 bûches de jacaranda",
+   "icon": {
+    "field": "PWorld.LOG_JACARANDA",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 200,
+   "xp": 750.0,
+   "stack": {
+    "field": "PWorld.LOG_JACARANDA",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.log.2",
+   "job": "ALCHEMIST",
+   "type": "BLOCK_BREAK",
+   "name": "Briseur d'écorce",
+   "description": "Casser 200 bûches de judeecercis",
+   "icon": {
+    "field": "PWorld.LOG_JUDEECERCIS",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 200,
+   "xp": 750.0,
+   "stack": {
+    "field": "PWorld.LOG_JUDEECERCIS",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.log.3",
+   "job": "ALCHEMIST",
+   "type": "BLOCK_BREAK",
+   "name": "Récolteur d'écorce",
+   "description": "Casser 200 bûches d'érable",
+   "icon": {
+    "field": "PWorld.LOG_ERABLE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 200,
+   "xp": 750.0,
+   "stack": {
+    "field": "PWorld.LOG_ERABLE",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.log.4",
+   "job": "ALCHEMIST",
+   "type": "BLOCK_BREAK",
+   "name": "Collectionneur d'écorce",
+   "description": "Casser 200 bûches d'ostrya",
+   "icon": {
+    "field": "PWorld.LOG_OSTRYA",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 200,
+   "xp": 750.0,
+   "stack": {
+    "field": "PWorld.LOG_OSTRYA",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.awkward.potion",
+   "job": "ALCHEMIST",
+   "type": "ITEM_GIVE",
+   "name": "Ma sorcière bien-aimée",
+   "description": "Donner 64 potions étranges",
+   "icon": {
+    "field": "Items.field_151068_bn",
+    "count": 1,
+    "meta": 16
+   },
+   "quantity": 64,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Items.field_151068_bn",
+    "count": 1,
+    "meta": 16
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.brewingstand",
+   "job": "ALCHEMIST",
+   "type": "ITEM_GIVE",
+   "name": "L'alchimiste fou",
+   "description": "Donner 15 alambics",
+   "icon": {
+    "field": "Items.field_151067_bt",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 15,
+   "xp": 750.0,
+   "stack": {
+    "field": "Items.field_151067_bt",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.poppy",
+   "job": "ALCHEMIST",
+   "type": "ITEM_GIVE",
+   "name": "It's Poppy Time",
+   "description": "Donner 64 coquelicots",
+   "icon": {
+    "field": "Blocks.field_150328_O",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64,
+   "xp": 500.0,
+   "stack": {
+    "field": "Blocks.field_150328_O",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.dandelion",
+   "job": "ALCHEMIST",
+   "type": "ITEM_GIVE",
+   "name": "Dents de lion ?",
+   "description": "Donner 64 pissenlits",
+   "icon": {
+    "field": "Blocks.field_150327_N",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64,
+   "xp": 500.0,
+   "stack": {
+    "field": "Blocks.field_150327_N",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.tallgrass",
+   "job": "ALCHEMIST",
+   "type": "ITEM_GIVE",
+   "name": "Coup de machette tchic tchac",
+   "description": "Donner 512 fougères",
+   "icon": {
+    "field": "Blocks.field_150329_H",
+    "count": 1,
+    "meta": 2
+   },
+   "quantity": 512,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Blocks.field_150329_H",
+    "count": 1,
+    "meta": 2
+   }
+  },
+  {
+   "kind": "Action",
+   "id": "itemuse.potionlauncher",
+   "job": "ALCHEMIST",
+   "type": "ACTION",
+   "name": "Pew pew pew",
+   "description": "Utiliser 10 fois un potion launcher",
+   "icon": {
+    "field": "ItemsRegister.POTION_LAUNCHER",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 10,
+   "xp": 500.0,
+   "action": "POTION_LAUNCHER"
+  },
+  {
+   "kind": "Action",
+   "id": "itemuse.xpberry",
+   "job": "ALCHEMIST",
+   "type": "ACTION",
+   "name": "Yummi !",
+   "description": "Utiliser 32 baies d'XP",
+   "icon": {
+    "field": "ItemsRegister.XP_BERRY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32,
+   "xp": 500.0,
+   "action": "USE_XPBERRY"
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "itemuse.stew",
+   "job": "ALCHEMIST",
+   "type": "ITEM_CRAFT",
+   "name": "Good soup",
+   "description": "Crafter 16 soupes",
+   "icon": {
+    "field": "Items.field_151009_A",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Items.field_151009_A",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "itemcraft.deadplanks",
+   "job": "ALCHEMIST",
+   "type": "ITEM_CRAFT",
+   "name": "Un parquet mortel",
+   "description": "Crafter 32 planches mortes",
+   "icon": {
+    "field": "BlocksRegister.PLANKS_DEAD_WOOD",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32,
+   "xp": 750.0,
+   "stack": {
+    "field": "BlocksRegister.PLANKS_DEAD_WOOD",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "itemcraft.flowerpot",
+   "job": "ALCHEMIST",
+   "type": "ITEM_CRAFT",
+   "name": "Le potier",
+   "description": "Crafter 64 pots de fleurs",
+   "icon": {
+    "field": "Items.field_151162_bE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Items.field_151162_bE",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "Action",
+   "id": "itemuse.hoe",
+   "job": "FARMER",
+   "type": "ACTION",
+   "name": "Bêcheur infatigable",
+   "description": "Bêcher 500 blocs de terre",
+   "icon": {
+    "field": "Items.field_151012_L",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 500,
+   "xp": 1000.0,
+   "action": "USE_HOE"
+  },
+  {
+   "kind": "Action",
+   "id": "itemuse.bonemeal",
+   "job": "FARMER",
+   "type": "ACTION",
+   "name": "Engrais rapide",
+   "description": "Utiliser 256 poudres d'os",
+   "icon": {
+    "field": "Items.field_151100_aR",
+    "count": 1,
+    "meta": 15
+   },
+   "quantity": 256,
+   "xp": 1000.0,
+   "action": "USE_BONEMEAL"
+  },
+  {
+   "kind": "Action",
+   "id": "itemuse.cookies",
+   "job": "FARMER",
+   "type": "ACTION",
+   "name": "Des petits cookies",
+   "description": "Manger 10 cookies",
+   "icon": {
+    "field": "Items.field_151106_aX",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 10,
+   "xp": 500.0,
+   "action": "EAT_COOKIE"
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.milkextract",
+   "job": "FARMER",
+   "type": "ITEM_GIVE",
+   "name": "Du lait bien frais",
+   "description": "Donner 20 sceaux de lait fraichement récupérés",
+   "icon": {
+    "field": "Items.field_151117_aB",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 20,
+   "xp": 750.0,
+   "stack": {
+    "field": "Items.field_151117_aB",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "craft.hayblock",
+   "job": "FARMER",
+   "type": "ITEM_CRAFT",
+   "name": "Un fermier, un vrai",
+   "description": "Crafter 64 bottes de paille",
+   "icon": {
+    "field": "Blocks.field_150407_cf",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64,
+   "xp": 750.0,
+   "stack": {
+    "field": "Blocks.field_150407_cf",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "craft.paper",
+   "job": "FARMER",
+   "type": "ITEM_CRAFT",
+   "name": "Le bibliothéquaire",
+   "description": "Crafter 99 papiers",
+   "icon": {
+    "field": "Items.field_151121_aF",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 99,
+   "xp": 500.0,
+   "stack": {
+    "field": "Items.field_151121_aF",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "EntityFeed",
+   "id": "feed.chicken",
+   "job": "FARMER",
+   "type": "ENTITY_FEED",
+   "name": "Un éleveur aux petits soins",
+   "description": "Nourrir 20 poules",
+   "icon": {
+    "field": "Items.field_151014_N",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 20,
+   "xp": 750.0,
+   "entity": "EntityChicken"
+  },
+  {
+   "kind": "EntityFeed",
+   "id": "feed.cow",
+   "job": "FARMER",
+   "type": "ENTITY_FEED",
+   "name": "Boeuf de qualité",
+   "description": "Nourrir 20 vaches",
+   "icon": {
+    "field": "Items.field_151015_O",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 20,
+   "xp": 750.0,
+   "entity": "EntityCow"
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.cactus",
+   "job": "FARMER",
+   "type": "BLOCK_BREAK",
+   "name": "Le monde entier est un cactus",
+   "description": "Casser 64 cactus",
+   "icon": {
+    "field": "Blocks.field_150434_aF",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64,
+   "xp": 750.0,
+   "stack": {
+    "field": "Blocks.field_150434_aF",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.melon",
+   "job": "FARMER",
+   "type": "BLOCK_BREAK",
+   "name": "Steak ? Pastèque !",
+   "description": "Casser 32 pastèques",
+   "icon": {
+    "field": "Blocks.field_150440_ba",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32,
+   "xp": 500.0,
+   "stack": {
+    "field": "Blocks.field_150440_ba",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.pumpkin",
+   "job": "FARMER",
+   "type": "ITEM_GIVE",
+   "name": "Pala'tarte",
+   "description": "Donner 3 tartes à la citrouille",
+   "icon": {
+    "field": "Items.field_151158_bO",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3,
+   "xp": 750.0,
+   "stack": {
+    "field": "Items.field_151158_bO",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.wheatseed",
+   "job": "FARMER",
+   "type": "ITEM_GIVE",
+   "name": "Planter la petite graine",
+   "description": "Donner 256 graines de blé",
+   "icon": {
+    "field": "Items.field_151014_N",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 256,
+   "xp": 500.0,
+   "stack": {
+    "field": "Items.field_151014_N",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.poisonouspotato",
+   "job": "FARMER",
+   "type": "ITEM_GIVE",
+   "name": "Les pommes, c'est has-been",
+   "description": "Donner 1 pomme de terre empoisonnée",
+   "icon": {
+    "field": "Items.field_151170_bI",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Items.field_151170_bI",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "EntityKill",
+   "id": "entitykill.creeper",
+   "job": "HUNTER",
+   "type": "ENTITY_KILL",
+   "name": "Attention à pas faire boom",
+   "description": "Tuer 5 creepers",
+   "icon": {
+    "field": "ItemsRegister.PALADIUM_SWORD",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5,
+   "xp": 1000.0,
+   "entity": "EntityCreeper"
+  },
+  {
+   "kind": "EntityKill",
+   "id": "entitykill.horses",
+   "job": "HUNTER",
+   "type": "ENTITY_KILL",
+   "name": "Pour les lasagnes ?",
+   "description": "Tuer 25 chevaux",
+   "icon": {
+    "field": "ItemsRegister.PALADIUM_SWORD",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 25,
+   "xp": 500.0,
+   "entity": "EntityHorse"
+  },
+  {
+   "kind": "EntityKill",
+   "id": "entitykill.mushroomcow",
+   "job": "HUNTER",
+   "type": "ENTITY_KILL",
+   "name": "Vache rouge",
+   "description": "Tuer 1 vache champignon",
+   "icon": {
+    "field": "Blocks.field_150419_aX",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1,
+   "xp": 500.0,
+   "entity": "EntityMooshroom"
+  },
+  {
+   "kind": "EntityKill",
+   "id": "entitykill.pigmen",
+   "job": "HUNTER",
+   "type": "ENTITY_KILL",
+   "name": "Zompigland",
+   "description": "Tuer 15 pigmen",
+   "icon": {
+    "field": "Items.field_151010_B",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 15,
+   "xp": 500.0,
+   "entity": "EntityPigZombie"
+  },
+  {
+   "kind": "EntityKill",
+   "id": "entitykill.turtle",
+   "job": "HUNTER",
+   "type": "ENTITY_KILL",
+   "name": "Banni de l'île de la Tortue !",
+   "description": "Tuer 5 tortues",
+   "icon": {
+    "field": "ItemsRegister.PALADIUM_GREEN_SWORD",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5,
+   "xp": 750.0,
+   "entity": "EntityTurtle"
+  },
+  {
+   "kind": "FurnaceCraft",
+   "id": "furnacecraft.steak",
+   "job": "HUNTER",
+   "type": "FURNACE_CRAFT",
+   "name": "Comme d'hab Chef !",
+   "description": "Cuire 32 steaks",
+   "icon": {
+    "field": "Items.field_151083_be",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32,
+   "xp": 750.0,
+   "furnaceResult": {
+    "field": "Items.field_151083_be",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "craft.fermentedeye",
+   "job": "HUNTER",
+   "type": "ITEM_CRAFT",
+   "name": "Oeil de 100 ans",
+   "description": "Crafter 10 yeux d'araignée fermentés",
+   "icon": {
+    "field": "Items.field_151071_bq",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 10,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Items.field_151071_bq",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "craft.paladiumsword",
+   "job": "HUNTER",
+   "type": "ITEM_CRAFT",
+   "name": "Le forgeron",
+   "description": "Crafter une épée en paladium",
+   "icon": {
+    "field": "ItemsRegister.PALADIUM_SWORD",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1,
+   "xp": 500.0,
+   "stack": {
+    "field": "ItemsRegister.PALADIUM_SWORD",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "ItemGive",
+   "id": "itemgive.rottenflesh",
+   "job": "HUNTER",
+   "type": "ITEM_GIVE",
+   "name": "The Fleshing Dead",
+   "description": "Donner 128 chairs putréfiées",
+   "icon": {
+    "field": "Items.field_151078_bh",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 128,
+   "xp": 500.0,
+   "stack": {
+    "field": "Items.field_151078_bh",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "Fishing",
+   "id": "fishing.rawfish",
+   "job": "HUNTER",
+   "type": "FISHING",
+   "name": "Miaou ! J'ai faim esclave !",
+   "description": "Pêcher 15 poissons",
+   "icon": {
+    "field": "Items.field_151115_aP",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 15,
+   "xp": 1000.0,
+   "fish": {
+    "field": "Items.field_151115_aP",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "Fishing",
+   "id": "fishing.salmon",
+   "job": "HUNTER",
+   "type": "FISHING",
+   "name": "On va aller le fumer",
+   "description": "Pêcher 8 saumons",
+   "icon": {
+    "field": "Items.field_151115_aP",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 8,
+   "xp": 1000.0,
+   "fish": {
+    "field": "Items.field_151115_aP",
+    "count": 1,
+    "meta": 1
+   }
+  },
+  {
+   "kind": "Action",
+   "id": "itemuse.rottenflesh",
+   "job": "HUNTER",
+   "type": "ACTION",
+   "name": "Survivaliste",
+   "description": "Manger 32 chairs putréfiées",
+   "icon": {
+    "field": "Items.field_151078_bh",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32,
+   "xp": 500.0,
+   "action": "EAT_ROTTEN_FLESH"
+  },
+  {
+   "kind": "Action",
+   "id": "itemuse.bow",
+   "job": "HUNTER",
+   "type": "ACTION",
+   "name": "Sniper",
+   "description": "Tirer 20 flèches avec un arc",
+   "icon": {
+    "field": "Items.field_151031_f",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 20,
+   "xp": 1000.0,
+   "action": "ARROW_SHOT"
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.spawner",
+   "job": "HUNTER",
+   "type": "BLOCK_BREAK",
+   "name": "Libérer les âmes",
+   "description": "Casser un spawner",
+   "icon": {
+    "field": "SpawnerBlockRegistry.EMPTY_MOB_SPAWNER",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Blocks.field_150474_ac",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.clay",
+   "job": "MINER",
+   "type": "BLOCK_BREAK",
+   "name": "Atelier de poterie",
+   "description": "Miner 200 argiles",
+   "icon": {
+    "field": "Blocks.field_150435_aG",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 200,
+   "xp": 500.0,
+   "stack": {
+    "field": "Blocks.field_150435_aG",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.greenpaladium",
+   "job": "MINER",
+   "type": "BLOCK_BREAK",
+   "name": "GreenMining",
+   "description": "Miner 1 paladium vert",
+   "icon": {
+    "field": "PWorld.PALADIUM_GREEN_ORE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1,
+   "xp": 1000.0,
+   "stack": {
+    "field": "PWorld.PALADIUM_GREEN_ORE",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.coalore",
+   "job": "MINER",
+   "type": "BLOCK_BREAK",
+   "name": "Energie fossile",
+   "description": "Miner 128 minerais de charbon",
+   "icon": {
+    "field": "Blocks.field_150365_q",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 128,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Blocks.field_150365_q",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.diamondore",
+   "job": "MINER",
+   "type": "BLOCK_BREAK",
+   "name": "Pierre préciseuse",
+   "description": "Miner 2 minerais de diamant",
+   "icon": {
+    "field": "Blocks.field_150482_ag",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2,
+   "xp": 1000.0,
+   "stack": {
+    "field": "Blocks.field_150482_ag",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.stone",
+   "job": "MINER",
+   "type": "BLOCK_BREAK",
+   "name": "Le travail de la pierre",
+   "description": "Miner 5 000 pierres",
+   "icon": {
+    "field": "Blocks.field_150348_b",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5000,
+   "xp": 500.0,
+   "stack": {
+    "field": "Blocks.field_150348_b",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.quartz",
+   "job": "MINER",
+   "type": "BLOCK_BREAK",
+   "name": "Le luxe à l'état pur",
+   "description": "Casser 64 minerais de quartz",
+   "icon": {
+    "field": "Blocks.field_150449_bY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64,
+   "xp": 750.0,
+   "stack": {
+    "field": "Blocks.field_150449_bY",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "BlockBreak",
+   "id": "blockbreak.gravel",
+   "job": "MINER",
+   "type": "BLOCK_BREAK",
+   "name": "Tombe en morceaux",
+   "description": "Miner 64 blocs de graviers",
+   "icon": {
+    "field": "Blocks.field_150351_n",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64,
+   "xp": 500.0,
+   "stack": {
+    "field": "Blocks.field_150351_n",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "FurnaceCraft",
+   "id": "blockbreak.coal",
+   "job": "MINER",
+   "type": "FURNACE_CRAFT",
+   "name": "Energie bio",
+   "description": "Cuire 128 bois pour obtenir du charbon de bois",
+   "icon": {
+    "field": "Items.field_151044_h",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 128,
+   "xp": 750.0,
+   "furnaceResult": {
+    "field": "Items.field_151044_h",
+    "count": 1,
+    "meta": 1
+   }
+  },
+  {
+   "kind": "FurnaceCraft",
+   "id": "blockbreak.netherbrick",
+   "job": "MINER",
+   "type": "FURNACE_CRAFT",
+   "name": "Brique du nouveau monde",
+   "description": "Cuire 256 briques du Nether",
+   "icon": {
+    "field": "Items.field_151130_bT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 256,
+   "xp": 500.0,
+   "furnaceResult": {
+    "field": "Items.field_151130_bT",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "FurnaceCraft",
+   "id": "blockbreak.ironore",
+   "job": "MINER",
+   "type": "FURNACE_CRAFT",
+   "name": "Trône de fer",
+   "description": "Cuire 96 minerais de fer",
+   "icon": {
+    "field": "Items.field_151042_j",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 96,
+   "xp": 750.0,
+   "furnaceResult": {
+    "field": "Items.field_151042_j",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "FurnaceCraft",
+   "id": "blockbreak.goldore",
+   "job": "MINER",
+   "type": "FURNACE_CRAFT",
+   "name": "GoldenEye",
+   "description": "Cuire 10 minerais d'or",
+   "icon": {
+    "field": "Items.field_151043_k",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 10,
+   "xp": 750.0,
+   "furnaceResult": {
+    "field": "Items.field_151043_k",
+    "count": 1,
+    "meta": 0
+   }
+  },
+  {
+   "kind": "Action",
+   "id": "action.dynamite",
+   "job": "MINER",
+   "type": "ACTION",
+   "name": "Creusage rapide",
+   "description": "Utiliser 10 dynamites",
+   "icon": {
+    "field": "ItemsRegister.DYNAMITE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 10,
+   "xp": 750.0,
+   "action": "DYNAMITE_USAGE"
+  },
+  {
+   "kind": "ItemCraft",
+   "id": "craft.ironore",
+   "job": "MINER",
+   "type": "ITEM_CRAFT",
+   "name": "Galerie des laves",
+   "description": "Crafter 2 éponges de lave",
+   "icon": {
+    "field": "BlocksRegister.LAVA_SPONGE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2,
+   "xp": 1000.0,
+   "stack": {
+    "field": "BlocksRegister.LAVA_SPONGE",
+    "count": 1,
+    "meta": 0
+   }
+  }
+ ],
+ "token_levels": [
+  2,
+  4,
+  6,
+  8,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
+ ],
+ "rarities": {
+  "COMMON": {
+   "label": "Commun",
+   "percent": 70
+  },
+  "RARE": {
+   "label": "Rare",
+   "percent": 25
+  },
+  "EPIC": {
+   "label": "Epic",
+   "percent": 5
+  }
+ },
+ "constants": {
+  "DAILY_QUESTS_AMOUNT": 3.0,
+  "MAX_DAILY_MULTIPLIER": 3.0,
+  "PER_DAY_QUEST_MULTIPLIER": 1.0
+ },
+ "token_rewards": [
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-money-335",
+   "name": "335$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 335
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-money-350",
+   "name": "350$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 350
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-money-360",
+   "name": "360$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 360
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-money-375",
+   "name": "375$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 375
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-money-390",
+   "name": "390$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 390
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-money-400",
+   "name": "400$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 400
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-money-415",
+   "name": "415$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 415
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-xpjobs-650",
+   "name": "650 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 650
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-xpjobs-800",
+   "name": "800 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 800
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-xpjobs-1000",
+   "name": "1000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-xpjobs-1200",
+   "name": "1200 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1200
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-xpjobs-1400",
+   "name": "1400 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1400
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-xpjobs-1600",
+   "name": "1600 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1600
+  },
+  {
+   "source": "PalaJobs",
+   "level": 2,
+   "id": "2-epic-xpjobs-2000",
+   "name": "2000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-money-565",
+   "name": "565",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 565
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-money-595",
+   "name": "595$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 595
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-money-610",
+   "name": "610$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 610
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-money-632",
+   "name": "632$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 632
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-money-650",
+   "name": "650$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 650
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-money-670",
+   "name": "670$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 670
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-money-700",
+   "name": "700$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 700
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-xpjobs-1500",
+   "name": "1500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-xpjobs-2000",
+   "name": "2000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-xpjobs-2500",
+   "name": "2500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-xpjobs-2600",
+   "name": "2600 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 2600
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-xpjobs-3250",
+   "name": "3250 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-xpjobs-4000",
+   "name": "4000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 4000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 4,
+   "id": "4-epic-xpjobs-5000",
+   "name": "5000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 5000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-money-845",
+   "name": "845$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 845
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-money-885",
+   "name": "885$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 885
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-money-910",
+   "name": "910$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 910
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-money-940",
+   "name": "940$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 940
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-money-970",
+   "name": "970$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 970
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-money-1000",
+   "name": "1000$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-money-1035",
+   "name": "1035$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1035
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-xpjobs-2500",
+   "name": "2500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-xpjobs-3250",
+   "name": "3250 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-xpjobs-4000",
+   "name": "4000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 4000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-xpjobs-4225",
+   "name": "4225 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 4225
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-xpjobs-5200",
+   "name": "5200 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 5200
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-xpjobs-6500",
+   "name": "6500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 6500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 6,
+   "id": "6-epic-xpjobs-8000",
+   "name": "8000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 8000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-money-950",
+   "name": "950$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 950
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-money-1000",
+   "name": "1000$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-money-1030",
+   "name": "1030$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1030
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-money-1059",
+   "name": "1059$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1059
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-money-1090",
+   "name": "1090$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1090
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-money-1120",
+   "name": "1120$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1120
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-money-1165",
+   "name": "1165$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1165
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-xpjobs-3750",
+   "name": "3750 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3750
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-xpjobs-4500",
+   "name": "4500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 4500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-xpjobs-5500",
+   "name": "5500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 5500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-xpjobs-5850",
+   "name": "5850 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 5850
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-xpjobs-7150",
+   "name": "7150 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 7150
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-xpjobs-9000",
+   "name": "9000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 9000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 8,
+   "id": "8-epic-xpjobs-11000",
+   "name": "11000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 11000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-money-1125",
+   "name": "1125$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1125
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-money-1175",
+   "name": "1175$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1175
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-money-1210",
+   "name": "1210$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1210
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-money-1248",
+   "name": "1248$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1248
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-money-1285",
+   "name": "1285$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1285
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-money-1320",
+   "name": "1320$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1320
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-money-1370",
+   "name": "1370$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1370
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-xpjobs-4500",
+   "name": "4500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 4500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-xpjobs-5500",
+   "name": "5500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 5500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-xpjobs-6500",
+   "name": "6500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 6500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-xpjobs-7150",
+   "name": "7150 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 7150
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-xpjobs-8450",
+   "name": "8450 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 8450
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-xpjobs-11000",
+   "name": "11000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 11000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 10,
+   "id": "10-epic-xpjobs-13000",
+   "name": "13000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 13000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-money-1410",
+   "name": "1410$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1410
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-money-1470",
+   "name": "1470$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1470
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-money-1520",
+   "name": "1520$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1520
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-money-1567",
+   "name": "1567$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1567
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-money-1615",
+   "name": "1615$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1615
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-money-1660",
+   "name": "1660$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1660
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-money-1725",
+   "name": "1725$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1725
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-xpjobs-6000",
+   "name": "6000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 6000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-xpjobs-7000",
+   "name": "7000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 7000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-xpjobs-8250",
+   "name": "8250 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 8250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-xpjobs-9100",
+   "name": "9100 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 9100
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-xpjobs-10725",
+   "name": "10725 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 10725
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-xpjobs-14000",
+   "name": "14000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 14000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 11,
+   "id": "11-epic-xpjobs-16500",
+   "name": "16500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 16500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-money-1690",
+   "name": "1690$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1690
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-money-1765",
+   "name": "1765$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1765
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-money-1820",
+   "name": "1820$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1820
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-money-1878",
+   "name": "1878$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1878
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-money-1935",
+   "name": "1935$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1935
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-money-1990",
+   "name": "1990$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1990
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-money-2065",
+   "name": "2065$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2065
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-xpjobs-7000",
+   "name": "7000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 7000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-xpjobs-8250",
+   "name": "8250 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 8250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-xpjobs-10000",
+   "name": "10000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 10000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-xpjobs-10725",
+   "name": "10725 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 10725
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-xpjobs-13000",
+   "name": "13000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 13000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-xpjobs-16500",
+   "name": "16500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 16500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 12,
+   "id": "12-epic-xpjobs-20000",
+   "name": "20000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 20000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-money-1965",
+   "name": "1965$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 1965
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-money-2050",
+   "name": "2050$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2050
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-money-2120",
+   "name": "2120$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2120
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-money-2183",
+   "name": "2183$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 2183
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-money-2250",
+   "name": "2250$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 2250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-money-2315",
+   "name": "2315$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2315
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-money-2400",
+   "name": "2400$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2400
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-xpjobs-8000",
+   "name": "8000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 8000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-xpjobs-9500",
+   "name": "9500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 9500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-xpjobs-11500",
+   "name": "11500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 11500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-xpjobs-12350",
+   "name": "12350 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 12350
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-xpjobs-14950",
+   "name": "14950 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 14950
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-xpjobs-19000",
+   "name": "19000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 19000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 13,
+   "id": "13-epic-xpjobs-23000",
+   "name": "23000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 23000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-money-2240",
+   "name": "2240$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2240
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-money-2340",
+   "name": "2340$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2340
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-money-2415",
+   "name": "2415$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2415
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-money-2491",
+   "name": "2491$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 2491
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-money-2565",
+   "name": "2565$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 2565
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-money-2640",
+   "name": "2640$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2640
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-money-2740",
+   "name": "2740$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2740
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-xpjobs-9000",
+   "name": "9000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 9000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-xpjobs-11000",
+   "name": "11000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 11000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-xpjobs-13250",
+   "name": "13250 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 13250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-xpjobs-14300",
+   "name": "14300 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 14300
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-xpjobs-17225",
+   "name": "17225 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 17225
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-xpjobs-22000",
+   "name": "22000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 22000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 14,
+   "id": "14-epic-xpjobs-26500",
+   "name": "26500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 26500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-money-2530",
+   "name": "2530$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2530
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-money-2645",
+   "name": "2645$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2645
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-money-2730",
+   "name": "2730$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2730
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-money-2812",
+   "name": "2812$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 2812
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-money-2900",
+   "name": "2900$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 2900
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-money-2980",
+   "name": "2980$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2980
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-money-3100",
+   "name": "3100$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3100
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-xpjobs-10500",
+   "name": "10500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 10500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-xpjobs-12500",
+   "name": "12500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 12500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-xpjobs-15000",
+   "name": "15000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 15000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-xpjobs-16250",
+   "name": "16250 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 16250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-xpjobs-19500",
+   "name": "19500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 19500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-xpjobs-25000",
+   "name": "25000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 25000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 15,
+   "id": "15-epic-xpjobs-30000",
+   "name": "30000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 30000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-money-2790",
+   "name": "2790$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2790
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-money-2915",
+   "name": "2915$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 2915
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-money-3010",
+   "name": "3010$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3010
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-money-3102",
+   "name": "3102$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3102
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-money-3195",
+   "name": "3195$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3195
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-money-3290",
+   "name": "3290$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3290
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-money-3410",
+   "name": "3410$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3410
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-xpjobs-11500",
+   "name": "11500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 11500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-xpjobs-13750",
+   "name": "13750 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 13750
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-xpjobs-16500",
+   "name": "16500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 16500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-xpjobs-17875",
+   "name": "17875 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 17875
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-xpjobs-21450",
+   "name": "21450 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 21450
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-xpjobs-27500",
+   "name": "27500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 27500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 16,
+   "id": "16-epic-xpjobs-33000",
+   "name": "33000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 33000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-money-3040",
+   "name": "3040$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3040
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-money-3175",
+   "name": "3175$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3175
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-money-3275",
+   "name": "3275$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3275
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-money-3376",
+   "name": "3376$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3376
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-money-3480",
+   "name": "3480$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3480
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-money-3580",
+   "name": "3580$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3580
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-money-3710",
+   "name": "3710$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3710
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-xpjobs-12500",
+   "name": "12500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 12500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-xpjobs-15000",
+   "name": "15000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 15000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-xpjobs-18000",
+   "name": "18000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 18000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-xpjobs-19500",
+   "name": "19500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 19500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-xpjobs-23400",
+   "name": "23400 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 23400
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-xpjobs-30000",
+   "name": "30000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 30000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 17,
+   "id": "17-epic-xpjobs-30000",
+   "name": "30000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 30000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-money-3200",
+   "name": "3200$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3200
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-money-3350",
+   "name": "3350$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3350
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-money-3455",
+   "name": "3455$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3455
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-money-3562",
+   "name": "3562$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3562
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-money-3670",
+   "name": "3670$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3670
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-money-3775",
+   "name": "3775$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3775
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-money-3920",
+   "name": "3920$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3920
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-xpjobs-13500",
+   "name": "13500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 13500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-xpjobs-16000",
+   "name": "16000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 16000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-xpjobs-19000",
+   "name": "19000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 19000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-xpjobs-20800",
+   "name": "20800 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 20800
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-xpjobs-24700",
+   "name": "24700 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 24700
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-xpjobs-32000",
+   "name": "32000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 32000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 18,
+   "id": "18-epic-xpjobs-38000",
+   "name": "38000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 38000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-money-3375",
+   "name": "3375$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3375
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-money-3525",
+   "name": "3525$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3525
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-money-3640",
+   "name": "3640$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3640
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-money-3750",
+   "name": "3750$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3750
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-money-3865",
+   "name": "3865$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3865
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-money-3975",
+   "name": "3975$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 3975
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-money-4125",
+   "name": "4125$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 4125
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-xpjobs-14000",
+   "name": "14000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 14000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-xpjobs-17000",
+   "name": "17000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 17000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-xpjobs-20000",
+   "name": "20000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 20000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-xpjobs-22100",
+   "name": "22100 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 22100
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-xpjobs-26000",
+   "name": "26000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 26000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-xpjobs-34000",
+   "name": "34000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 34000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 19,
+   "id": "19-epic-xpjobs-40000",
+   "name": "40000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 40000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-money-3590",
+   "name": "3590$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3590
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-money-3750",
+   "name": "3750$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3750
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-money-3870",
+   "name": "3870$",
+   "category": "MONEY",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 3870
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-money-3991",
+   "name": "3991$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 3991
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-money-4110",
+   "name": "4110$",
+   "category": "MONEY",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 4110
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-money-4230",
+   "name": "4230$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 4230
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-money-4390",
+   "name": "4390$",
+   "category": "MONEY",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 4390
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-xpjobs-14500",
+   "name": "14500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 14500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-xpjobs-17500",
+   "name": "17500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 17500
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-xpjobs-21250",
+   "name": "21250 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "COMMON",
+   "item": null,
+   "quantity": 21250
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-xpjobs-22750",
+   "name": "22750 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 22750
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-xpjobs-27625",
+   "name": "27625 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 27625
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-xpjobs-35000",
+   "name": "35000 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 35000
+  },
+  {
+   "source": "PalaJobs",
+   "level": 20,
+   "id": "20-epic-xpjobs-42500",
+   "name": "42500 Job XP",
+   "category": "XP_JOBS",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 42500
+  },
+  {
+   "source": "MINER",
+   "level": 2,
+   "id": "2-common-amethyst-ingot-2",
+   "name": "2 Amethyst Ingots",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.AMETHYST_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "MINER",
+   "level": 2,
+   "id": "2-rare-amethyst-ingot-4",
+   "name": "4 Amethyst Ingots",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.AMETHYST_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "MINER",
+   "level": 2,
+   "id": "2-legendary-amethyst-ingot-10",
+   "name": "10 Amethyst Ingots",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.AMETHYST_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 10
+  },
+  {
+   "source": "MINER",
+   "level": 4,
+   "id": "4-common-amethyst-stick-3",
+   "name": "3 Amethyst Sticks",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.STICK_AMETHYST",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "MINER",
+   "level": 4,
+   "id": "4-rare-amethyst-block-1",
+   "name": "1 Amethyst Block",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_AMETHYST",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 4,
+   "id": "4-legendary-amethyst-block-2",
+   "name": "2 Amethyst Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_AMETHYST",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "MINER",
+   "level": 6,
+   "id": "6-common-golden-obsidian-spike-12",
+   "name": "12 Golden Obsidian Spikes",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.OBSI_SPIKE",
+    "count": 1,
+    "meta": 2
+   },
+   "quantity": 12
+  },
+  {
+   "source": "MINER",
+   "level": 6,
+   "id": "6-rare-end-pearl-4",
+   "name": "4 End Pearls",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "Items.field_151079_bi",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "MINER",
+   "level": 6,
+   "id": "6-legendary-titanium-chest-1",
+   "name": "1 Titanium Chest",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.TITANE_CHEST",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 8,
+   "id": "8-common-speed-orb-1",
+   "name": "1 Speed Orb",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.ORB_SPEED",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 8,
+   "id": "8-rare-titanium-chest-1",
+   "name": "1 Titanium Chest",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.TITANE_CHEST",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 8,
+   "id": "8-legendary-paladium-ingot-10",
+   "name": "10 Paladium Ingots",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 10
+  },
+  {
+   "source": "MINER",
+   "level": 10,
+   "id": "10-common-xp-bottle-2",
+   "name": "2 XP Bottles",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "Items.field_151062_by",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "MINER",
+   "level": 10,
+   "id": "10-rare-xp-bottle-4",
+   "name": "4 XP Bottles",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "Items.field_151062_by",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "MINER",
+   "level": 10,
+   "id": "10-legendary-experience-bottler-1",
+   "name": "1 Experience Bottler",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 11,
+   "id": "11-common-titanium-stick-5",
+   "name": "5 Titanium Sticks",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.STICK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5
+  },
+  {
+   "source": "MINER",
+   "level": 11,
+   "id": "11-rare-titanium-block-5",
+   "name": "5 Titanium Blocks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5
+  },
+  {
+   "source": "MINER",
+   "level": 11,
+   "id": "11-legendary-palafurnace-3",
+   "name": "3 Palafurnaces",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.PALADIUM_FURNACE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "MINER",
+   "level": 12,
+   "id": "12-common-poisoned-obsidian-16",
+   "name": "16 Poisoned Obsidian",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.OBSI_POISON",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "MINER",
+   "level": 12,
+   "id": "12-rare-findium-2",
+   "name": "2 Findium",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.FINDIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "MINER",
+   "level": 12,
+   "id": "12-legendary-double-xp-potion-30min-1",
+   "name": "1 Double XP Potion (30 minutes)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 13,
+   "id": "13-common-titanium-excavator-3",
+   "name": "3 Titanium Excavators",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.TITANE_EXCAVATOR",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "MINER",
+   "level": 13,
+   "id": "13-rare-paladium-block-5",
+   "name": "5 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5
+  },
+  {
+   "source": "MINER",
+   "level": 13,
+   "id": "13-legendary-paladium-block-12",
+   "name": "12 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 12
+  },
+  {
+   "source": "MINER",
+   "level": 14,
+   "id": "14-common-titanium-cobblebreaker-upgrade-1",
+   "name": "1 Titanium Cobblebreaker Upgrade",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.COBBLEBREAKER_TITANE_UPGRADE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 14,
+   "id": "14-rare-hardness-potion-1",
+   "name": "1 Hardness Potion",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.HARDNESS_POTION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 14,
+   "id": "14-legendary-paladium-pickaxe-efficiency-5-unbreaking-3-silk-touch-1",
+   "name": "1 Paladium Pickaxe (Efficiency 5, Unbreaking 3, Silk Touch)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 15,
+   "id": "15-common-paladium-block-5",
+   "name": "5 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5
+  },
+  {
+   "source": "MINER",
+   "level": 15,
+   "id": "15-rare-paladium-pickaxe-efficiency-5-unbreaking-3-silk-touch-1",
+   "name": "1 Paladium Pickaxe (Efficiency 5, Unbreaking 3, Silk Touch)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 15,
+   "id": "15-legendary-double-xp-potion-1h-1",
+   "name": "1 Double XP Potion (1 hour)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 16,
+   "id": "16-common-nether-star-1",
+   "name": "1 Nether Star",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "Items.field_151156_bN",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 16,
+   "id": "16-rare-double-xp-potion-1h-1",
+   "name": "1 Double XP Potion (1 hour)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 16,
+   "id": "16-legendary-nether-star-4",
+   "name": "4 Nether Stars",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "Items.field_151156_bN",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "MINER",
+   "level": 17,
+   "id": "17-common-paladium-block-16",
+   "name": "16 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "MINER",
+   "level": 17,
+   "id": "17-rare-green-paladium-block-3",
+   "name": "3 Green Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_GPALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "MINER",
+   "level": 17,
+   "id": "17-legendary-unboxing-candy-1",
+   "name": "1 Unboxing Candy",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.JOB_CANDY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 18,
+   "id": "18-rare-wither-reinforced-piston-1",
+   "name": "1 Wither Reinforced Piston",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.WITHERED_REINFORCED_PISTON",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 18,
+   "id": "18-legendary-wither-reinforced-piston-6",
+   "name": "6 Wither Reinforced Pistons",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.WITHERED_REINFORCED_PISTON",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 6
+  },
+  {
+   "source": "MINER",
+   "level": 19,
+   "id": "19-rare-speed-3-fortune-3-paladium-hammer-1",
+   "name": "1 Speed 3 Fortune 3 Paladium Hammer",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 19,
+   "id": "19-legendary-efficiency-5-unbreaking-3-fortune-3-mending-paladium-pickaxe-1",
+   "name": "1 Efficiency 5, Unbreaking 3, Fortune 3, Mending Paladium Pickaxe",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "MINER",
+   "level": 20,
+   "id": "20-legendary-endium-fragment-4",
+   "name": "4 Endium Fragments",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.ENDIUM_FRAGMENT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "FARMER",
+   "level": 2,
+   "id": "2-common-bone-powder-8",
+   "name": "8 Bone Powder",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "Items.field_151100_aR",
+    "count": 1,
+    "meta": 15
+   },
+   "quantity": 8
+  },
+  {
+   "source": "FARMER",
+   "level": 2,
+   "id": "2-rare-potato-3",
+   "name": "3 Potatoes",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "Items.field_151174_bG",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "FARMER",
+   "level": 2,
+   "id": "2-EPIC-fertilized-soil-20",
+   "name": "20 Fertilized Soil",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "Blocks.field_150458_ak",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 20
+  },
+  {
+   "source": "FARMER",
+   "level": 4,
+   "id": "4-common-titanium-ingot-2",
+   "name": "2 Titanium Ingots",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.TITANE_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "FARMER",
+   "level": 4,
+   "id": "4-rare-titanium-block-1",
+   "name": "1 Titanium Block",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 4,
+   "id": "4-EPIC-titanium-block-3",
+   "name": "3 Titanium Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "FARMER",
+   "level": 6,
+   "id": "6-common-titanium-ingot-3",
+   "name": "3 Titanium Ingots",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.TITANE_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "FARMER",
+   "level": 6,
+   "id": "6-rare-titanium-stick-3",
+   "name": "3 Titanium Sticks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.STICK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "FARMER",
+   "level": 6,
+   "id": "6-EPIC-compressed-titanium-1",
+   "name": "1 Compressed Titanium",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 8,
+   "id": "8-common-eggplant-seeds-32",
+   "name": "32 Eggplant Seeds",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.SEED_EGGPLANT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32
+  },
+  {
+   "source": "FARMER",
+   "level": 8,
+   "id": "8-rare-findium-1",
+   "name": "1 Findium",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.FINDIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 8,
+   "id": "8-EPIC-paladium-heart-2",
+   "name": "2 Paladium Hearts",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_CORE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "FARMER",
+   "level": 10,
+   "id": "10-common-paladium-hoe-1",
+   "name": "1 Paladium Hoe",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegistry.PALADIUM_RADIUS_HOE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 10,
+   "id": "10-rare-paladium-shovel-1",
+   "name": "1 Paladium Shovel (Efficiency 5, Unbreaking 3)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 10,
+   "id": "10-EPIC-titanium-chest-1",
+   "name": "1 Titanium Chest",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.TITANE_CHEST",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 11,
+   "id": "11-common-compressed-titanium-2",
+   "name": "2 Compressed Titanium",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "FARMER",
+   "level": 11,
+   "id": "11-rare-creeper-head-1",
+   "name": "1 Creeper Head",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "Items.field_151144_bL",
+    "count": 1,
+    "meta": 4
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 11,
+   "id": "11-EPIC-compressed-paladium-2",
+   "name": "2 Compressed Paladium",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "FARMER",
+   "level": 12,
+   "id": "12-common-chervil-seeds-8",
+   "name": "8 Chervil Seeds",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.SEED_CHERVIL",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "FARMER",
+   "level": 12,
+   "id": "12-rare-chervil-seeds-32",
+   "name": "32 Chervil Seeds",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.SEED_CHERVIL",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32
+  },
+  {
+   "source": "FARMER",
+   "level": 12,
+   "id": "12-EPIC-double-xp-potion-30min-1",
+   "name": "1 Double XP Potion (30 minutes)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 13,
+   "id": "13-common-titanium-seedplanter-1",
+   "name": "1 Titanium Seedplanter",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.SEEDPLANTER_LVL3",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 13,
+   "id": "13-rare-compressed-paladium-1",
+   "name": "1 Compressed Paladium",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 13,
+   "id": "13-EPIC-paladium-block-12",
+   "name": "12 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 12
+  },
+  {
+   "source": "FARMER",
+   "level": 14,
+   "id": "14-common-paladium-16",
+   "name": "16 Paladium",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "FARMER",
+   "level": 14,
+   "id": "14-rare-compressed-paladium-3",
+   "name": "3 Compressed Paladium",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "FARMER",
+   "level": 14,
+   "id": "14-EPIC-paladium-chest-1",
+   "name": "1 Paladium Chest",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.PALADIUM_CHEST",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 15,
+   "id": "15-common-paladium-ingot-green-5",
+   "name": "5 Green Paladium Ingots",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_GREEN_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5
+  },
+  {
+   "source": "FARMER",
+   "level": 15,
+   "id": "15-rare-paladium-ingot-green-16",
+   "name": "16 Green Paladium Ingots",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_GREEN_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "FARMER",
+   "level": 15,
+   "id": "15-EPIC-double-xp-potion-1h-1",
+   "name": "1 Double XP Potion (1 hour)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 16,
+   "id": "16-common-kiwano-seeds-16",
+   "name": "16 Kiwano Seeds",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.SEED_KIWANO",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "FARMER",
+   "level": 16,
+   "id": "16-rare-double-xp-potion-30min-2",
+   "name": "2 Double XP Potions (30 minutes)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "FARMER",
+   "level": 16,
+   "id": "16-EPIC-kiwano-seeds-48",
+   "name": "48 Kiwano Seeds",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.SEED_KIWANO",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 48
+  },
+  {
+   "source": "FARMER",
+   "level": 17,
+   "id": "17-common-paladium-seedplanter-1",
+   "name": "1 Paladium Seedplanter",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.SEEDPLANTER_LVL4",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 17,
+   "id": "17-rare-paladium-block-green-5",
+   "name": "5 Green Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_GPALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5
+  },
+  {
+   "source": "FARMER",
+   "level": 17,
+   "id": "17-EPIC-unwrapping-candy-1",
+   "name": "1 Unwrapping Candy",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.JOB_CANDY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 18,
+   "id": "18-rare-paladium-mixed-coal-64",
+   "name": "64 Paladium Mixed Coal",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.PALAMIXEDCOAL",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 64
+  },
+  {
+   "source": "FARMER",
+   "level": 18,
+   "id": "18-EPIC-fertility-totem-3",
+   "name": "3 Fertility Totems",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.Totem",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "FARMER",
+   "level": 19,
+   "id": "19-rare-kiwano-seeds-48",
+   "name": "48 Kiwano Seeds",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.SEED_KIWANO",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 48
+  },
+  {
+   "source": "FARMER",
+   "level": 19,
+   "id": "19-EPIC-green-paladium-boots-1",
+   "name": "1 Green Paladium Boots (Protection 4, Mending)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "FARMER",
+   "level": 20,
+   "id": "20-EPIC-endium-fragment-4",
+   "name": "4 Endium Fragments",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.ENDIUM_FRAGMENT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "HUNTER",
+   "level": 2,
+   "id": "2-common-fishing-rod-1",
+   "name": "1 Fishing Rod",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "Items.field_151112_aM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 2,
+   "id": "2-rare-raw-fish-8",
+   "name": "8 Raw Fish",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "Items.field_151115_aP",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "HUNTER",
+   "level": 2,
+   "id": "2-EPIC-raw-salmon-8",
+   "name": "8 Raw Salmon",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "Items.field_151115_aP",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 8
+  },
+  {
+   "source": "HUNTER",
+   "level": 4,
+   "id": "4-common-paladium-ingot-1",
+   "name": "1 Paladium Ingot",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 4,
+   "id": "4-rare-paladium-stick-2",
+   "name": "2 Paladium Sticks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.STICK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 4,
+   "id": "4-EPIC-paladium-block-1",
+   "name": "1 Paladium Block",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 6,
+   "id": "6-common-paladium-ingot-8",
+   "name": "8 Paladium Ingots",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "HUNTER",
+   "level": 6,
+   "id": "6-rare-paladium-block-2",
+   "name": "2 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 6,
+   "id": "6-EPIC-paladium-block-5",
+   "name": "5 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 5
+  },
+  {
+   "source": "HUNTER",
+   "level": 8,
+   "id": "8-common-ghast-tear-8",
+   "name": "8 Ghast Tears",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "Items.field_151073_bk",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "HUNTER",
+   "level": 8,
+   "id": "8-rare-paladium-ingot-12",
+   "name": "12 Paladium Ingots",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 12
+  },
+  {
+   "source": "HUNTER",
+   "level": 8,
+   "id": "8-EPIC-findium-2",
+   "name": "2 Findiums",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.FINDIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 10,
+   "id": "10-common-diamond-string-3",
+   "name": "3 Diamond Strings",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.DIAMOND_STRING",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "HUNTER",
+   "level": 10,
+   "id": "10-rare-paladium-bow-1",
+   "name": "1 Paladium Bow",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_BOW",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 10,
+   "id": "10-EPIC-power-4-2",
+   "name": "2 Power 4",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 11,
+   "id": "11-common-empty-bow-modifier-1",
+   "name": "1 Empty Bow Modifier",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.BOWUPGRADE_EMPTY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 11,
+   "id": "11-rare-paladium-key-8",
+   "name": "8 Paladium Keys",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_KEY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "HUNTER",
+   "level": 11,
+   "id": "11-EPIC-paladium-compressed-2",
+   "name": "2 Paladium Compressed",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 12,
+   "id": "12-common-capture-stone-1",
+   "name": "1 Capture Stone",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.CAPTURE_STONE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 12,
+   "id": "12-rare-paladium-compressed-2",
+   "name": "2 Paladium Compressed",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 12,
+   "id": "12-EPIC-double-xp-potion-30min-1",
+   "name": "1 Double XP Potion (30 minutes)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 13,
+   "id": "13-common-enclosure-foundation-3",
+   "name": "3 Enclosure Foundations",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.BARN_FOUNDATION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "HUNTER",
+   "level": 13,
+   "id": "13-rare-enclosure-manager-1",
+   "name": "1 Enclosure Manager",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BARN_CONTROLLER",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 13,
+   "id": "13-EPIC-enclosure-barrier-6",
+   "name": "6 Enclosure Barriers",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BARN_FENCE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 6
+  },
+  {
+   "source": "HUNTER",
+   "level": 14,
+   "id": "14-common-skeleton-skull-3",
+   "name": "3 Skeleton Skulls",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "Blocks.field_150465_bP",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "HUNTER",
+   "level": 14,
+   "id": "14-rare-wither-skull-3",
+   "name": "3 Wither Skull Fragments",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.WITHER_SKULLFRAGMENT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "HUNTER",
+   "level": 14,
+   "id": "14-EPIC-wither-saddle-1",
+   "name": "1 Wither Saddle",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "PPRegisterer$PPItems.WITHER_SADDLE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 15,
+   "id": "15-common-elephant-defense-1",
+   "name": "1 Elephant Defense",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.TUSK",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 15,
+   "id": "15-rare-titanium-horn-1",
+   "name": "1 Titanium Horn",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.TITANE_HORN",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 15,
+   "id": "15-EPIC-double-xp-potion-1h-1",
+   "name": "1 Double XP Potion (1 hour)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 16,
+   "id": "16-common-elephant-defense-2",
+   "name": "2 Elephant Defenses",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.TUSK",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 16,
+   "id": "16-rare-double-xp-potion-1h-1",
+   "name": "1 Double XP Potion (1 hour)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 16,
+   "id": "16-EPIC-paladium-horn-1",
+   "name": "1 Paladium Horn",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 17,
+   "id": "17-common-paladium-key-3",
+   "name": "16 Paladium Keys",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_KEY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "HUNTER",
+   "level": 17,
+   "id": "17-rare-green-paladium-block-6",
+   "name": "6 Green Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_GPALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 6
+  },
+  {
+   "source": "HUNTER",
+   "level": 17,
+   "id": "17-EPIC-unboxing-candy-1",
+   "name": "1 Unboxing Candy",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.JOB_CANDY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 18,
+   "id": "18-rare-findium-8",
+   "name": "8 Findiums",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.FINDIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "HUNTER",
+   "level": 18,
+   "id": "18-EPIC-findium-block-2",
+   "name": "2 Findium Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_FINDIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "HUNTER",
+   "level": 19,
+   "id": "19-rare-overwhelmed-ii-1",
+   "name": "1 Overwhelmed II",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 19,
+   "id": "19-EPIC-mending-paladium-sword-1",
+   "name": "1 Mending Paladium Sharpness 5 Sword",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "HUNTER",
+   "level": 20,
+   "id": "20-EPIC-endium-fragment-4",
+   "name": "4 Endium Fragments",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.ENDIUM_FRAGMENT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 2,
+   "id": "2-common-gold-ingot-1",
+   "name": "1 Gold Ingot",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "Items.field_151043_k",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 2,
+   "id": "2-rare-gold-ingot-2",
+   "name": "2 Gold Ingots",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "Items.field_151043_k",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 2
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 2,
+   "id": "2-EPIC-gold-ingot-4",
+   "name": "4 Gold Ingots",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "Items.field_151043_k",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 4,
+   "id": "4-common-shiny-jacaranda-wood-16",
+   "name": "16 Shiny Jacaranda Wood",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.SHINY_JACARANDA_WOOD",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 4,
+   "id": "4-rare-chaurdon-heart-1",
+   "name": "1 Chaurdon Heart",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.CAULDRON_CORE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 4,
+   "id": "4-EPIC-hardness-potion-3",
+   "name": "3 Hardness Potions",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.HARDNESS_POTION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 6,
+   "id": "6-common-titanium-ingot-3",
+   "name": "3 Titanium Ingots",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.TITANE_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 6,
+   "id": "6-rare-titanium-stick-3",
+   "name": "3 Titanium Sticks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.STICK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 6,
+   "id": "6-EPIC-compressed-titanium-1",
+   "name": "1 Compressed Titanium",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 8,
+   "id": "8-common-titanium-tank-1",
+   "name": "1 Titanium Tank",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.TANK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 8,
+   "id": "8-rare-extractor-4",
+   "name": "4 Extractors",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.EXTRACTOR",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 8,
+   "id": "8-EPIC-titanium-tank-6",
+   "name": "6 Titanium Tanks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.TANK_TITANE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 6
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 10,
+   "id": "10-common-paladium-portal-block-1",
+   "name": "1 Paladium Portal Block",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.PALADIUM_PORTAL_BLOCK",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 10,
+   "id": "10-rare-glueball-pattern-16",
+   "name": "16 Glueball Patterns",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.GLUEBALL_PATTERN",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 10,
+   "id": "10-EPIC-compressed-paladium-1",
+   "name": "1 Compressed Paladium",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.COMPRESSED_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 11,
+   "id": "11-common-red-glueball-4",
+   "name": "4 Red Glueballs",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.RED_GLUEBALL",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 11,
+   "id": "11-rare-yellow-glueball-8",
+   "name": "8 Yellow Glueballs",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.YELLOW_GLUEBALL",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 11,
+   "id": "11-EPIC-cyan-glueball-6",
+   "name": "6 Cyan Glueballs",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.CYAN_GLUEBALL",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 6
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 12,
+   "id": "12-common-extractor-8",
+   "name": "8 Extractors",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.EXTRACTOR",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 8
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 12,
+   "id": "12-rare-unclaim-helmet-1-1",
+   "name": "1 Unclaim Helmet (Tier 1)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 12,
+   "id": "12-EPIC-double-xp-potion-30min-1",
+   "name": "1 Double XP Potion (30 minutes)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 13,
+   "id": "13-common-sage-3",
+   "name": "3 Sage",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.FLOWER_SAUGE",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 14,
+   "id": "14-common-paladium-ingot-16",
+   "name": "16 Paladium Ingots",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 14,
+   "id": "14-rare-paladium-ingot-32",
+   "name": "32 Paladium Ingots",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.PALADIUM_INGOT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 32
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 14,
+   "id": "14-EPIC-paladium-block-12",
+   "name": "12 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 12
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 15,
+   "id": "15-EPIC-double-xp-potion-1h-1",
+   "name": "1 Double XP Potion (1 hour)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 16,
+   "id": "16-common-liquid-gun-1",
+   "name": "1 Liquid Gun",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "ItemsRegister.PISTOL_TANK",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 16,
+   "id": "16-rare-double-xp-potion-1h-2",
+   "name": "2 Double XP Potions (1 hour each)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 2
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 17,
+   "id": "17-common-paladium-block-16",
+   "name": "16 Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.BLOCK_PALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 17,
+   "id": "17-rare-green-paladium-block-3",
+   "name": "3 Green Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.BLOCK_GPALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 3
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 17,
+   "id": "17-EPIC-unwrapping-candy-1",
+   "name": "1 Unwrapping Candy",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.JOB_CANDY",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 18,
+   "id": "18-common-green-paladium-block-4",
+   "name": "4 Green Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "COMMON",
+   "item": {
+    "field": "BlocksRegister.BLOCK_GPALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 18,
+   "id": "18-rare-double-xp-potion-1h-1",
+   "name": "1 Double XP Potion (1 hour)",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "ItemsRegister.DOUBLE_XP_POTION",
+    "count": 1,
+    "meta": 1
+   },
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 18,
+   "id": "18-EPIC-green-paladium-block-16",
+   "name": "16 Green Paladium Blocks",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "BlocksRegister.BLOCK_GPALADIUM",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 19,
+   "id": "19-rare-shiny-ostrya-wood-16",
+   "name": "16 Shiny Ostrya Wood",
+   "category": "ITEM",
+   "rarity": "RARE",
+   "item": {
+    "field": "BlocksRegister.SHINY_OSTRYA_WOOD",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 16
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 19,
+   "id": "19-EPIC-mending-paladium-chestplate-1",
+   "name": "1 Mending Paladium Chestplate (Protection 4)",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": null,
+   "quantity": 1
+  },
+  {
+   "source": "ALCHEMIST",
+   "level": 20,
+   "id": "20-EPIC-endium-fragment-4",
+   "name": "4 Endium Fragments",
+   "category": "ITEM",
+   "rarity": "EPIC",
+   "item": {
+    "field": "ItemsRegister.ENDIUM_FRAGMENT",
+    "count": 1,
+    "meta": 0
+   },
+   "quantity": 4
+  }
+ ]
+}

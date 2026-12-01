@@ -1,0 +1,3601 @@
+{
+  "_comment": "Quetes du jour et jetons de metier de PalaJobs 8.0.0 (QuestRegisterer de PalaMod 10.3.0, JobsPlayer, LvlTokenRegistry), generes par tools/palajobs_quests.py --build depuis tools/data/palajobs_quests_raw.json. Niveaux x5, XP x0,357, argent a la part de la paie du niveau. Relu au demarrage du monde.",
+  "daily": 3,
+  "streak": {
+    "per_day": 1.0,
+    "max": 3.0,
+    "reset_below": 0.75
+  },
+  "quests": [
+    {
+      "id": "blockbreak.log.1",
+      "job": "alchemist",
+      "type": "MINE_BLOCK",
+      "target": "palamod:jacaranda_log",
+      "amount": 200,
+      "xp": 268,
+      "name": "Cueilleur d'ecorce",
+      "description": "Casser 200 buches de jacaranda",
+      "icon": "palamod:jacaranda_log"
+    },
+    {
+      "id": "blockbreak.log.2",
+      "job": "alchemist",
+      "type": "MINE_BLOCK",
+      "target": "palamod:judeecercis_log",
+      "amount": 200,
+      "xp": 268,
+      "name": "Briseur d'ecorce",
+      "description": "Casser 200 buches de judeecercis",
+      "icon": "palamod:judeecercis_log"
+    },
+    {
+      "id": "blockbreak.log.3",
+      "job": "alchemist",
+      "type": "MINE_BLOCK",
+      "target": "palamod:erable_log",
+      "amount": 200,
+      "xp": 268,
+      "name": "Recolteur d'ecorce",
+      "description": "Casser 200 buches d'erable",
+      "icon": "palamod:erable_log"
+    },
+    {
+      "id": "blockbreak.log.4",
+      "job": "alchemist",
+      "type": "MINE_BLOCK",
+      "target": "palamod:ostrya_log",
+      "amount": 200,
+      "xp": 268,
+      "name": "Collectionneur d'ecorce",
+      "description": "Casser 200 buches d'ostrya",
+      "icon": "palamod:ostrya_log"
+    },
+    {
+      "id": "itemgive.awkward.potion",
+      "job": "alchemist",
+      "type": "GIVE",
+      "target": "minecraft:potion",
+      "potion": "minecraft:awkward",
+      "amount": 64,
+      "xp": 357,
+      "name": "Ma sorciere bien-aimee",
+      "description": "Donner 64 potions etranges",
+      "icon": "minecraft:potion"
+    },
+    {
+      "id": "itemgive.brewingstand",
+      "job": "alchemist",
+      "type": "GIVE",
+      "target": "minecraft:brewing_stand",
+      "amount": 15,
+      "xp": 268,
+      "name": "L'alchimiste fou",
+      "description": "Donner 15 alambics",
+      "icon": "minecraft:brewing_stand"
+    },
+    {
+      "id": "itemgive.poppy",
+      "job": "alchemist",
+      "type": "GIVE",
+      "target": "minecraft:poppy",
+      "amount": 64,
+      "xp": 178,
+      "name": "It's Poppy Time",
+      "description": "Donner 64 coquelicots",
+      "icon": "minecraft:poppy"
+    },
+    {
+      "id": "itemgive.dandelion",
+      "job": "alchemist",
+      "type": "GIVE",
+      "target": "minecraft:dandelion",
+      "amount": 64,
+      "xp": 178,
+      "name": "Dents de lion ?",
+      "description": "Donner 64 pissenlits",
+      "icon": "minecraft:dandelion"
+    },
+    {
+      "id": "itemgive.tallgrass",
+      "job": "alchemist",
+      "type": "GIVE",
+      "target": "minecraft:fern",
+      "amount": 512,
+      "xp": 357,
+      "name": "Coup de machette tchic tchac",
+      "description": "Donner 512 fougeres",
+      "icon": "minecraft:fern"
+    },
+    {
+      "id": "itemuse.xpberry",
+      "job": "alchemist",
+      "type": "ACTION",
+      "target": "use:palamod:xp_berry",
+      "amount": 32,
+      "xp": 178,
+      "name": "Yummi !",
+      "description": "Utiliser 32 baies d'XP",
+      "icon": "palamod:xp_berry"
+    },
+    {
+      "id": "itemuse.stew",
+      "job": "alchemist",
+      "type": "CRAFT",
+      "target": "minecraft:mushroom_stew",
+      "amount": 16,
+      "xp": 357,
+      "name": "Good soup",
+      "description": "Crafter 16 soupes",
+      "icon": "minecraft:mushroom_stew"
+    },
+    {
+      "id": "itemcraft.deadplanks",
+      "job": "alchemist",
+      "type": "CRAFT",
+      "target": "palamod:dead_wood_planks",
+      "amount": 32,
+      "xp": 268,
+      "name": "Un parquet mortel",
+      "description": "Crafter 32 planches mortes",
+      "icon": "palamod:dead_wood_planks"
+    },
+    {
+      "id": "itemcraft.flowerpot",
+      "job": "alchemist",
+      "type": "CRAFT",
+      "target": "minecraft:flower_pot",
+      "amount": 64,
+      "xp": 357,
+      "name": "Le potier",
+      "description": "Crafter 64 pots de fleurs",
+      "icon": "minecraft:flower_pot"
+    },
+    {
+      "id": "itemuse.hoe",
+      "job": "farmer",
+      "type": "ACTION",
+      "target": "till",
+      "amount": 500,
+      "xp": 357,
+      "name": "Becheur infatigable",
+      "description": "Becher 500 blocs de terre",
+      "icon": "minecraft:diamond_hoe"
+    },
+    {
+      "id": "itemuse.bonemeal",
+      "job": "farmer",
+      "type": "ACTION",
+      "target": "bonemeal",
+      "amount": 256,
+      "xp": 357,
+      "name": "Engrais rapide",
+      "description": "Utiliser 256 poudres d'os",
+      "icon": "minecraft:bone_meal"
+    },
+    {
+      "id": "itemuse.cookies",
+      "job": "farmer",
+      "type": "ACTION",
+      "target": "eat:minecraft:cookie",
+      "amount": 10,
+      "xp": 178,
+      "name": "Des petits cookies",
+      "description": "Manger 10 cookies",
+      "icon": "minecraft:cookie"
+    },
+    {
+      "id": "itemgive.milkextract",
+      "job": "farmer",
+      "type": "GIVE",
+      "target": "minecraft:milk_bucket",
+      "amount": 20,
+      "xp": 268,
+      "name": "Du lait bien frais",
+      "description": "Donner 20 sceaux de lait fraichement recuperes",
+      "icon": "minecraft:milk_bucket"
+    },
+    {
+      "id": "craft.hayblock",
+      "job": "farmer",
+      "type": "CRAFT",
+      "target": "minecraft:hay_block",
+      "amount": 64,
+      "xp": 268,
+      "name": "Un fermier, un vrai",
+      "description": "Crafter 64 bottes de paille",
+      "icon": "minecraft:hay_block"
+    },
+    {
+      "id": "craft.paper",
+      "job": "farmer",
+      "type": "CRAFT",
+      "target": "minecraft:paper",
+      "amount": 99,
+      "xp": 178,
+      "name": "Le bibliothequaire",
+      "description": "Crafter 99 papiers",
+      "icon": "minecraft:paper"
+    },
+    {
+      "id": "feed.chicken",
+      "job": "farmer",
+      "type": "FEED",
+      "target": "minecraft:chicken",
+      "amount": 20,
+      "xp": 268,
+      "name": "Un eleveur aux petits soins",
+      "description": "Nourrir 20 poules",
+      "icon": "minecraft:wheat_seeds"
+    },
+    {
+      "id": "feed.cow",
+      "job": "farmer",
+      "type": "FEED",
+      "target": "minecraft:cow",
+      "amount": 20,
+      "xp": 268,
+      "name": "Boeuf de qualite",
+      "description": "Nourrir 20 vaches",
+      "icon": "minecraft:wheat"
+    },
+    {
+      "id": "blockbreak.cactus",
+      "job": "farmer",
+      "type": "MINE_BLOCK",
+      "target": "minecraft:cactus",
+      "amount": 64,
+      "xp": 268,
+      "name": "Le monde entier est un cactus",
+      "description": "Casser 64 cactus",
+      "icon": "minecraft:cactus"
+    },
+    {
+      "id": "blockbreak.melon",
+      "job": "farmer",
+      "type": "MINE_BLOCK",
+      "target": "minecraft:melon",
+      "amount": 32,
+      "xp": 178,
+      "name": "Steak ? Pasteque !",
+      "description": "Casser 32 pasteques",
+      "icon": "minecraft:melon"
+    },
+    {
+      "id": "itemgive.pumpkin",
+      "job": "farmer",
+      "type": "GIVE",
+      "target": "minecraft:pumpkin_pie",
+      "amount": 3,
+      "xp": 268,
+      "name": "Pala'tarte",
+      "description": "Donner 3 tartes a la citrouille",
+      "icon": "minecraft:pumpkin_pie"
+    },
+    {
+      "id": "itemgive.wheatseed",
+      "job": "farmer",
+      "type": "GIVE",
+      "target": "minecraft:wheat_seeds",
+      "amount": 256,
+      "xp": 178,
+      "name": "Planter la petite graine",
+      "description": "Donner 256 graines de ble",
+      "icon": "minecraft:wheat_seeds"
+    },
+    {
+      "id": "itemgive.poisonouspotato",
+      "job": "farmer",
+      "type": "GIVE",
+      "target": "minecraft:poisonous_potato",
+      "amount": 1,
+      "xp": 357,
+      "name": "Les pommes, c'est has-been",
+      "description": "Donner 1 pomme de terre empoisonnee",
+      "icon": "minecraft:poisonous_potato"
+    },
+    {
+      "id": "entitykill.creeper",
+      "job": "hunter",
+      "type": "KILL_ENTITY",
+      "target": "minecraft:creeper",
+      "amount": 5,
+      "xp": 357,
+      "name": "Attention a pas faire boom",
+      "description": "Tuer 5 creepers",
+      "icon": "palamod:paladium_sword"
+    },
+    {
+      "id": "entitykill.horses",
+      "job": "hunter",
+      "type": "KILL_ENTITY",
+      "target": "minecraft:horse",
+      "amount": 25,
+      "xp": 178,
+      "name": "Pour les lasagnes ?",
+      "description": "Tuer 25 chevaux",
+      "icon": "palamod:paladium_sword"
+    },
+    {
+      "id": "entitykill.mushroomcow",
+      "job": "hunter",
+      "type": "KILL_ENTITY",
+      "target": "minecraft:mooshroom",
+      "amount": 1,
+      "xp": 178,
+      "name": "Vache rouge",
+      "description": "Tuer 1 vache champignon",
+      "icon": "minecraft:red_mushroom_block"
+    },
+    {
+      "id": "entitykill.pigmen",
+      "job": "hunter",
+      "type": "KILL_ENTITY",
+      "target": "minecraft:zombified_piglin",
+      "amount": 15,
+      "xp": 178,
+      "name": "Zompigland",
+      "description": "Tuer 15 pigmen",
+      "icon": "minecraft:golden_sword"
+    },
+    {
+      "id": "entitykill.turtle",
+      "job": "hunter",
+      "type": "KILL_ENTITY",
+      "target": "minecraft:turtle",
+      "amount": 5,
+      "xp": 268,
+      "name": "Banni de l'ile de la Tortue !",
+      "description": "Tuer 5 tortues",
+      "icon": "palamod:green_paladium_sword"
+    },
+    {
+      "id": "furnacecraft.steak",
+      "job": "hunter",
+      "type": "SMELT",
+      "target": "minecraft:cooked_beef",
+      "amount": 32,
+      "xp": 268,
+      "name": "Comme d'hab Chef !",
+      "description": "Cuire 32 steaks",
+      "icon": "minecraft:cooked_beef"
+    },
+    {
+      "id": "craft.fermentedeye",
+      "job": "hunter",
+      "type": "CRAFT",
+      "target": "minecraft:fermented_spider_eye",
+      "amount": 10,
+      "xp": 357,
+      "name": "Oeil de 100 ans",
+      "description": "Crafter 10 yeux d'araignee fermentes",
+      "icon": "minecraft:fermented_spider_eye"
+    },
+    {
+      "id": "craft.paladiumsword",
+      "job": "hunter",
+      "type": "CRAFT",
+      "target": "palamod:paladium_sword",
+      "amount": 1,
+      "xp": 178,
+      "name": "Le forgeron",
+      "description": "Crafter une epee en paladium",
+      "icon": "palamod:paladium_sword"
+    },
+    {
+      "id": "itemgive.rottenflesh",
+      "job": "hunter",
+      "type": "GIVE",
+      "target": "minecraft:rotten_flesh",
+      "amount": 128,
+      "xp": 178,
+      "name": "The Fleshing Dead",
+      "description": "Donner 128 chairs putrefiees",
+      "icon": "minecraft:rotten_flesh"
+    },
+    {
+      "id": "fishing.rawfish",
+      "job": "hunter",
+      "type": "FISH",
+      "target": "minecraft:cod",
+      "amount": 15,
+      "xp": 357,
+      "name": "Miaou ! J'ai faim esclave !",
+      "description": "Pecher 15 poissons",
+      "icon": "minecraft:cod"
+    },
+    {
+      "id": "fishing.salmon",
+      "job": "hunter",
+      "type": "FISH",
+      "target": "minecraft:salmon",
+      "amount": 8,
+      "xp": 357,
+      "name": "On va aller le fumer",
+      "description": "Pecher 8 saumons",
+      "icon": "minecraft:salmon"
+    },
+    {
+      "id": "itemuse.rottenflesh",
+      "job": "hunter",
+      "type": "ACTION",
+      "target": "eat:minecraft:rotten_flesh",
+      "amount": 32,
+      "xp": 178,
+      "name": "Survivaliste",
+      "description": "Manger 32 chairs putrefiees",
+      "icon": "minecraft:rotten_flesh"
+    },
+    {
+      "id": "itemuse.bow",
+      "job": "hunter",
+      "type": "ACTION",
+      "target": "shoot:bow",
+      "amount": 20,
+      "xp": 357,
+      "name": "Sniper",
+      "description": "Tirer 20 fleches avec un arc",
+      "icon": "minecraft:bow"
+    },
+    {
+      "id": "blockbreak.spawner",
+      "job": "hunter",
+      "type": "MINE_BLOCK",
+      "target": "minecraft:spawner",
+      "amount": 1,
+      "xp": 357,
+      "name": "Liberer les ames",
+      "description": "Casser un spawner",
+      "icon": "minecraft:spawner"
+    },
+    {
+      "id": "blockbreak.clay",
+      "job": "miner",
+      "type": "MINE_BLOCK",
+      "target": "minecraft:clay",
+      "amount": 200,
+      "xp": 178,
+      "name": "Atelier de poterie",
+      "description": "Miner 200 argiles",
+      "icon": "minecraft:clay"
+    },
+    {
+      "id": "blockbreak.greenpaladium",
+      "job": "miner",
+      "type": "MINE_BLOCK",
+      "target": "palamod:paladium_green_ore",
+      "amount": 1,
+      "xp": 357,
+      "name": "GreenMining",
+      "description": "Miner 1 paladium vert",
+      "icon": "palamod:paladium_green_ore"
+    },
+    {
+      "id": "blockbreak.coalore",
+      "job": "miner",
+      "type": "MINE_BLOCK",
+      "target": "#minecraft:coal_ores",
+      "amount": 128,
+      "xp": 357,
+      "name": "Energie fossile",
+      "description": "Miner 128 minerais de charbon",
+      "icon": "minecraft:coal_ore"
+    },
+    {
+      "id": "blockbreak.diamondore",
+      "job": "miner",
+      "type": "MINE_BLOCK",
+      "target": "#minecraft:diamond_ores",
+      "amount": 2,
+      "xp": 357,
+      "name": "Pierre preciseuse",
+      "description": "Miner 2 minerais de diamant",
+      "icon": "minecraft:diamond_ore"
+    },
+    {
+      "id": "blockbreak.stone",
+      "job": "miner",
+      "type": "MINE_BLOCK",
+      "target": "#minecraft:base_stone_overworld",
+      "amount": 5000,
+      "xp": 178,
+      "name": "Le travail de la pierre",
+      "description": "Miner 5 000 pierres",
+      "icon": "minecraft:stone"
+    },
+    {
+      "id": "blockbreak.quartz",
+      "job": "miner",
+      "type": "MINE_BLOCK",
+      "target": "minecraft:nether_quartz_ore",
+      "amount": 64,
+      "xp": 268,
+      "name": "Le luxe a l'etat pur",
+      "description": "Casser 64 minerais de quartz",
+      "icon": "minecraft:nether_quartz_ore"
+    },
+    {
+      "id": "blockbreak.gravel",
+      "job": "miner",
+      "type": "MINE_BLOCK",
+      "target": "minecraft:gravel",
+      "amount": 64,
+      "xp": 178,
+      "name": "Tombe en morceaux",
+      "description": "Miner 64 blocs de graviers",
+      "icon": "minecraft:gravel"
+    },
+    {
+      "id": "blockbreak.coal",
+      "job": "miner",
+      "type": "SMELT",
+      "target": "minecraft:charcoal",
+      "amount": 128,
+      "xp": 268,
+      "name": "Energie bio",
+      "description": "Cuire 128 bois pour obtenir du charbon de bois",
+      "icon": "minecraft:charcoal"
+    },
+    {
+      "id": "blockbreak.netherbrick",
+      "job": "miner",
+      "type": "SMELT",
+      "target": "minecraft:nether_brick",
+      "amount": 256,
+      "xp": 178,
+      "name": "Brique du nouveau monde",
+      "description": "Cuire 256 briques du Nether",
+      "icon": "minecraft:nether_brick"
+    },
+    {
+      "id": "blockbreak.ironore",
+      "job": "miner",
+      "type": "SMELT",
+      "target": "minecraft:iron_ingot",
+      "amount": 96,
+      "xp": 268,
+      "name": "Trone de fer",
+      "description": "Cuire 96 minerais de fer",
+      "icon": "minecraft:iron_ingot"
+    },
+    {
+      "id": "blockbreak.goldore",
+      "job": "miner",
+      "type": "SMELT",
+      "target": "minecraft:gold_ingot",
+      "amount": 10,
+      "xp": 268,
+      "name": "GoldenEye",
+      "description": "Cuire 10 minerais d'or",
+      "icon": "minecraft:gold_ingot"
+    },
+    {
+      "id": "action.dynamite",
+      "job": "miner",
+      "type": "ACTION",
+      "target": "throw:dynamite",
+      "amount": 10,
+      "xp": 268,
+      "name": "Creusage rapide",
+      "description": "Utiliser 10 dynamites",
+      "icon": "palamod:dynamite"
+    },
+    {
+      "id": "craft.ironore",
+      "job": "miner",
+      "type": "CRAFT",
+      "target": "palamod:lava_sponge",
+      "amount": 2,
+      "xp": 357,
+      "name": "Galerie des laves",
+      "description": "Crafter 2 eponges de lave",
+      "icon": "palamod:lava_sponge"
+    }
+  ],
+  "tokens": {
+    "levels": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100
+    ],
+    "offers": 3,
+    "rarities": [
+      {
+        "id": "common",
+        "label": "Commun",
+        "color": "#55D66B",
+        "weight": 70
+      },
+      {
+        "id": "rare",
+        "label": "Rare",
+        "color": "#4AA8FF",
+        "weight": 25
+      },
+      {
+        "id": "epic",
+        "label": "Epique",
+        "color": "#B05CFF",
+        "weight": 5
+      }
+    ],
+    "rewards": [
+      {
+        "id": "all.10.common.money.1",
+        "level": 10,
+        "rarity": "common",
+        "money": 6300
+      },
+      {
+        "id": "all.10.common.money.2",
+        "level": 10,
+        "rarity": "common",
+        "money": 6600
+      },
+      {
+        "id": "all.10.common.money.3",
+        "level": 10,
+        "rarity": "common",
+        "money": 6800
+      },
+      {
+        "id": "all.10.rare.money.1",
+        "level": 10,
+        "rarity": "rare",
+        "money": 7100
+      },
+      {
+        "id": "all.10.rare.money.2",
+        "level": 10,
+        "rarity": "rare",
+        "money": 7300
+      },
+      {
+        "id": "all.10.epic.money.1",
+        "level": 10,
+        "rarity": "epic",
+        "money": 7500
+      },
+      {
+        "id": "all.10.epic.money.2",
+        "level": 10,
+        "rarity": "epic",
+        "money": 7800
+      },
+      {
+        "id": "all.10.common.xp.1",
+        "level": 10,
+        "rarity": "common",
+        "xp": 230
+      },
+      {
+        "id": "all.10.common.xp.2",
+        "level": 10,
+        "rarity": "common",
+        "xp": 290
+      },
+      {
+        "id": "all.10.common.xp.3",
+        "level": 10,
+        "rarity": "common",
+        "xp": 360
+      },
+      {
+        "id": "all.10.rare.xp.1",
+        "level": 10,
+        "rarity": "rare",
+        "xp": 430
+      },
+      {
+        "id": "all.10.rare.xp.2",
+        "level": 10,
+        "rarity": "rare",
+        "xp": 500
+      },
+      {
+        "id": "all.10.epic.xp.1",
+        "level": 10,
+        "rarity": "epic",
+        "xp": 570
+      },
+      {
+        "id": "all.10.epic.xp.2",
+        "level": 10,
+        "rarity": "epic",
+        "xp": 710
+      },
+      {
+        "id": "all.20.common.money.1",
+        "level": 20,
+        "rarity": "common",
+        "money": 14000
+      },
+      {
+        "id": "all.20.common.money.2",
+        "level": 20,
+        "rarity": "common",
+        "money": 14800
+      },
+      {
+        "id": "all.20.common.money.3",
+        "level": 20,
+        "rarity": "common",
+        "money": 15200
+      },
+      {
+        "id": "all.20.rare.money.1",
+        "level": 20,
+        "rarity": "rare",
+        "money": 15700
+      },
+      {
+        "id": "all.20.rare.money.2",
+        "level": 20,
+        "rarity": "rare",
+        "money": 16200
+      },
+      {
+        "id": "all.20.epic.money.1",
+        "level": 20,
+        "rarity": "epic",
+        "money": 16700
+      },
+      {
+        "id": "all.20.epic.money.2",
+        "level": 20,
+        "rarity": "epic",
+        "money": 17400
+      },
+      {
+        "id": "all.20.common.xp.1",
+        "level": 20,
+        "rarity": "common",
+        "xp": 540
+      },
+      {
+        "id": "all.20.common.xp.2",
+        "level": 20,
+        "rarity": "common",
+        "xp": 710
+      },
+      {
+        "id": "all.20.common.xp.3",
+        "level": 20,
+        "rarity": "common",
+        "xp": 890
+      },
+      {
+        "id": "all.20.rare.xp.1",
+        "level": 20,
+        "rarity": "rare",
+        "xp": 930
+      },
+      {
+        "id": "all.20.rare.xp.2",
+        "level": 20,
+        "rarity": "rare",
+        "xp": 1160
+      },
+      {
+        "id": "all.20.epic.xp.1",
+        "level": 20,
+        "rarity": "epic",
+        "xp": 1430
+      },
+      {
+        "id": "all.20.epic.xp.2",
+        "level": 20,
+        "rarity": "epic",
+        "xp": 1780
+      },
+      {
+        "id": "all.30.common.money.1",
+        "level": 30,
+        "rarity": "common",
+        "money": 24700
+      },
+      {
+        "id": "all.30.common.money.2",
+        "level": 30,
+        "rarity": "common",
+        "money": 25900
+      },
+      {
+        "id": "all.30.common.money.3",
+        "level": 30,
+        "rarity": "common",
+        "money": 26600
+      },
+      {
+        "id": "all.30.rare.money.1",
+        "level": 30,
+        "rarity": "rare",
+        "money": 27500
+      },
+      {
+        "id": "all.30.rare.money.2",
+        "level": 30,
+        "rarity": "rare",
+        "money": 28400
+      },
+      {
+        "id": "all.30.epic.money.1",
+        "level": 30,
+        "rarity": "epic",
+        "money": 29200
+      },
+      {
+        "id": "all.30.epic.money.2",
+        "level": 30,
+        "rarity": "epic",
+        "money": 30300
+      },
+      {
+        "id": "all.30.common.xp.1",
+        "level": 30,
+        "rarity": "common",
+        "xp": 890
+      },
+      {
+        "id": "all.30.common.xp.2",
+        "level": 30,
+        "rarity": "common",
+        "xp": 1160
+      },
+      {
+        "id": "all.30.common.xp.3",
+        "level": 30,
+        "rarity": "common",
+        "xp": 1430
+      },
+      {
+        "id": "all.30.rare.xp.1",
+        "level": 30,
+        "rarity": "rare",
+        "xp": 1510
+      },
+      {
+        "id": "all.30.rare.xp.2",
+        "level": 30,
+        "rarity": "rare",
+        "xp": 1860
+      },
+      {
+        "id": "all.30.epic.xp.1",
+        "level": 30,
+        "rarity": "epic",
+        "xp": 2320
+      },
+      {
+        "id": "all.30.epic.xp.2",
+        "level": 30,
+        "rarity": "epic",
+        "xp": 2860
+      },
+      {
+        "id": "all.40.common.money.1",
+        "level": 40,
+        "rarity": "common",
+        "money": 31200
+      },
+      {
+        "id": "all.40.common.money.2",
+        "level": 40,
+        "rarity": "common",
+        "money": 32800
+      },
+      {
+        "id": "all.40.common.money.3",
+        "level": 40,
+        "rarity": "common",
+        "money": 33800
+      },
+      {
+        "id": "all.40.rare.money.1",
+        "level": 40,
+        "rarity": "rare",
+        "money": 34700
+      },
+      {
+        "id": "all.40.rare.money.2",
+        "level": 40,
+        "rarity": "rare",
+        "money": 35800
+      },
+      {
+        "id": "all.40.epic.money.1",
+        "level": 40,
+        "rarity": "epic",
+        "money": 36700
+      },
+      {
+        "id": "all.40.epic.money.2",
+        "level": 40,
+        "rarity": "epic",
+        "money": 38200
+      },
+      {
+        "id": "all.40.common.xp.1",
+        "level": 40,
+        "rarity": "common",
+        "xp": 1340
+      },
+      {
+        "id": "all.40.common.xp.2",
+        "level": 40,
+        "rarity": "common",
+        "xp": 1610
+      },
+      {
+        "id": "all.40.common.xp.3",
+        "level": 40,
+        "rarity": "common",
+        "xp": 1960
+      },
+      {
+        "id": "all.40.rare.xp.1",
+        "level": 40,
+        "rarity": "rare",
+        "xp": 2090
+      },
+      {
+        "id": "all.40.rare.xp.2",
+        "level": 40,
+        "rarity": "rare",
+        "xp": 2550
+      },
+      {
+        "id": "all.40.epic.xp.1",
+        "level": 40,
+        "rarity": "epic",
+        "xp": 3210
+      },
+      {
+        "id": "all.40.epic.xp.2",
+        "level": 40,
+        "rarity": "epic",
+        "xp": 3930
+      },
+      {
+        "id": "all.50.common.money.1",
+        "level": 50,
+        "rarity": "common",
+        "money": 40300
+      },
+      {
+        "id": "all.50.common.money.2",
+        "level": 50,
+        "rarity": "common",
+        "money": 42100
+      },
+      {
+        "id": "all.50.common.money.3",
+        "level": 50,
+        "rarity": "common",
+        "money": 43400
+      },
+      {
+        "id": "all.50.rare.money.1",
+        "level": 50,
+        "rarity": "rare",
+        "money": 44800
+      },
+      {
+        "id": "all.50.rare.money.2",
+        "level": 50,
+        "rarity": "rare",
+        "money": 46100
+      },
+      {
+        "id": "all.50.epic.money.1",
+        "level": 50,
+        "rarity": "epic",
+        "money": 47300
+      },
+      {
+        "id": "all.50.epic.money.2",
+        "level": 50,
+        "rarity": "epic",
+        "money": 49100
+      },
+      {
+        "id": "all.50.common.xp.1",
+        "level": 50,
+        "rarity": "common",
+        "xp": 1610
+      },
+      {
+        "id": "all.50.common.xp.2",
+        "level": 50,
+        "rarity": "common",
+        "xp": 1960
+      },
+      {
+        "id": "all.50.common.xp.3",
+        "level": 50,
+        "rarity": "common",
+        "xp": 2320
+      },
+      {
+        "id": "all.50.rare.xp.1",
+        "level": 50,
+        "rarity": "rare",
+        "xp": 2550
+      },
+      {
+        "id": "all.50.rare.xp.2",
+        "level": 50,
+        "rarity": "rare",
+        "xp": 3020
+      },
+      {
+        "id": "all.50.epic.xp.1",
+        "level": 50,
+        "rarity": "epic",
+        "xp": 3930
+      },
+      {
+        "id": "all.50.epic.xp.2",
+        "level": 50,
+        "rarity": "epic",
+        "xp": 4640
+      },
+      {
+        "id": "all.55.common.money.1",
+        "level": 55,
+        "rarity": "common",
+        "money": 52500
+      },
+      {
+        "id": "all.55.common.money.2",
+        "level": 55,
+        "rarity": "common",
+        "money": 54800
+      },
+      {
+        "id": "all.55.common.money.3",
+        "level": 55,
+        "rarity": "common",
+        "money": 56600
+      },
+      {
+        "id": "all.55.rare.money.1",
+        "level": 55,
+        "rarity": "rare",
+        "money": 58400
+      },
+      {
+        "id": "all.55.rare.money.2",
+        "level": 55,
+        "rarity": "rare",
+        "money": 60200
+      },
+      {
+        "id": "all.55.epic.money.1",
+        "level": 55,
+        "rarity": "epic",
+        "money": 61800
+      },
+      {
+        "id": "all.55.epic.money.2",
+        "level": 55,
+        "rarity": "epic",
+        "money": 64300
+      },
+      {
+        "id": "all.55.common.xp.1",
+        "level": 55,
+        "rarity": "common",
+        "xp": 2140
+      },
+      {
+        "id": "all.55.common.xp.2",
+        "level": 55,
+        "rarity": "common",
+        "xp": 2500
+      },
+      {
+        "id": "all.55.common.xp.3",
+        "level": 55,
+        "rarity": "common",
+        "xp": 2950
+      },
+      {
+        "id": "all.55.rare.xp.1",
+        "level": 55,
+        "rarity": "rare",
+        "xp": 3250
+      },
+      {
+        "id": "all.55.rare.xp.2",
+        "level": 55,
+        "rarity": "rare",
+        "xp": 3830
+      },
+      {
+        "id": "all.55.epic.xp.1",
+        "level": 55,
+        "rarity": "epic",
+        "xp": 5000
+      },
+      {
+        "id": "all.55.epic.xp.2",
+        "level": 55,
+        "rarity": "epic",
+        "xp": 5890
+      },
+      {
+        "id": "all.60.common.money.1",
+        "level": 60,
+        "rarity": "common",
+        "money": 65200
+      },
+      {
+        "id": "all.60.common.money.2",
+        "level": 60,
+        "rarity": "common",
+        "money": 68100
+      },
+      {
+        "id": "all.60.common.money.3",
+        "level": 60,
+        "rarity": "common",
+        "money": 70200
+      },
+      {
+        "id": "all.60.rare.money.1",
+        "level": 60,
+        "rarity": "rare",
+        "money": 72400
+      },
+      {
+        "id": "all.60.rare.money.2",
+        "level": 60,
+        "rarity": "rare",
+        "money": 74600
+      },
+      {
+        "id": "all.60.epic.money.1",
+        "level": 60,
+        "rarity": "epic",
+        "money": 76800
+      },
+      {
+        "id": "all.60.epic.money.2",
+        "level": 60,
+        "rarity": "epic",
+        "money": 79700
+      },
+      {
+        "id": "all.60.common.xp.1",
+        "level": 60,
+        "rarity": "common",
+        "xp": 2500
+      },
+      {
+        "id": "all.60.common.xp.2",
+        "level": 60,
+        "rarity": "common",
+        "xp": 2950
+      },
+      {
+        "id": "all.60.common.xp.3",
+        "level": 60,
+        "rarity": "common",
+        "xp": 3570
+      },
+      {
+        "id": "all.60.rare.xp.1",
+        "level": 60,
+        "rarity": "rare",
+        "xp": 3830
+      },
+      {
+        "id": "all.60.rare.xp.2",
+        "level": 60,
+        "rarity": "rare",
+        "xp": 4640
+      },
+      {
+        "id": "all.60.epic.xp.1",
+        "level": 60,
+        "rarity": "epic",
+        "xp": 5890
+      },
+      {
+        "id": "all.60.epic.xp.2",
+        "level": 60,
+        "rarity": "epic",
+        "xp": 7140
+      },
+      {
+        "id": "all.65.common.money.1",
+        "level": 65,
+        "rarity": "common",
+        "money": 78300
+      },
+      {
+        "id": "all.65.common.money.2",
+        "level": 65,
+        "rarity": "common",
+        "money": 81700
+      },
+      {
+        "id": "all.65.common.money.3",
+        "level": 65,
+        "rarity": "common",
+        "money": 84400
+      },
+      {
+        "id": "all.65.rare.money.1",
+        "level": 65,
+        "rarity": "rare",
+        "money": 87000
+      },
+      {
+        "id": "all.65.rare.money.2",
+        "level": 65,
+        "rarity": "rare",
+        "money": 89600
+      },
+      {
+        "id": "all.65.epic.money.1",
+        "level": 65,
+        "rarity": "epic",
+        "money": 92200
+      },
+      {
+        "id": "all.65.epic.money.2",
+        "level": 65,
+        "rarity": "epic",
+        "money": 95600
+      },
+      {
+        "id": "all.65.common.xp.1",
+        "level": 65,
+        "rarity": "common",
+        "xp": 2860
+      },
+      {
+        "id": "all.65.common.xp.2",
+        "level": 65,
+        "rarity": "common",
+        "xp": 3390
+      },
+      {
+        "id": "all.65.common.xp.3",
+        "level": 65,
+        "rarity": "common",
+        "xp": 4110
+      },
+      {
+        "id": "all.65.rare.xp.1",
+        "level": 65,
+        "rarity": "rare",
+        "xp": 4410
+      },
+      {
+        "id": "all.65.rare.xp.2",
+        "level": 65,
+        "rarity": "rare",
+        "xp": 5340
+      },
+      {
+        "id": "all.65.epic.xp.1",
+        "level": 65,
+        "rarity": "epic",
+        "xp": 6780
+      },
+      {
+        "id": "all.65.epic.xp.2",
+        "level": 65,
+        "rarity": "epic",
+        "xp": 8210
+      },
+      {
+        "id": "all.70.common.money.1",
+        "level": 70,
+        "rarity": "common",
+        "money": 91900
+      },
+      {
+        "id": "all.70.common.money.2",
+        "level": 70,
+        "rarity": "common",
+        "money": 96000
+      },
+      {
+        "id": "all.70.common.money.3",
+        "level": 70,
+        "rarity": "common",
+        "money": 99100
+      },
+      {
+        "id": "all.70.rare.money.1",
+        "level": 70,
+        "rarity": "rare",
+        "money": 102000
+      },
+      {
+        "id": "all.70.rare.money.2",
+        "level": 70,
+        "rarity": "rare",
+        "money": 105000
+      },
+      {
+        "id": "all.70.epic.money.1",
+        "level": 70,
+        "rarity": "epic",
+        "money": 108000
+      },
+      {
+        "id": "all.70.epic.money.2",
+        "level": 70,
+        "rarity": "epic",
+        "money": 112000
+      },
+      {
+        "id": "all.70.common.xp.1",
+        "level": 70,
+        "rarity": "common",
+        "xp": 3210
+      },
+      {
+        "id": "all.70.common.xp.2",
+        "level": 70,
+        "rarity": "common",
+        "xp": 3930
+      },
+      {
+        "id": "all.70.common.xp.3",
+        "level": 70,
+        "rarity": "common",
+        "xp": 4730
+      },
+      {
+        "id": "all.70.rare.xp.1",
+        "level": 70,
+        "rarity": "rare",
+        "xp": 5110
+      },
+      {
+        "id": "all.70.rare.xp.2",
+        "level": 70,
+        "rarity": "rare",
+        "xp": 6150
+      },
+      {
+        "id": "all.70.epic.xp.1",
+        "level": 70,
+        "rarity": "epic",
+        "xp": 7850
+      },
+      {
+        "id": "all.70.epic.xp.2",
+        "level": 70,
+        "rarity": "epic",
+        "xp": 9460
+      },
+      {
+        "id": "all.75.common.money.1",
+        "level": 75,
+        "rarity": "common",
+        "money": 107000
+      },
+      {
+        "id": "all.75.common.money.2",
+        "level": 75,
+        "rarity": "common",
+        "money": 112000
+      },
+      {
+        "id": "all.75.common.money.3",
+        "level": 75,
+        "rarity": "common",
+        "money": 115000
+      },
+      {
+        "id": "all.75.rare.money.1",
+        "level": 75,
+        "rarity": "rare",
+        "money": 119000
+      },
+      {
+        "id": "all.75.rare.money.2",
+        "level": 75,
+        "rarity": "rare",
+        "money": 122000
+      },
+      {
+        "id": "all.75.epic.money.1",
+        "level": 75,
+        "rarity": "epic",
+        "money": 126000
+      },
+      {
+        "id": "all.75.epic.money.2",
+        "level": 75,
+        "rarity": "epic",
+        "money": 131000
+      },
+      {
+        "id": "all.75.common.xp.1",
+        "level": 75,
+        "rarity": "common",
+        "xp": 3750
+      },
+      {
+        "id": "all.75.common.xp.2",
+        "level": 75,
+        "rarity": "common",
+        "xp": 4460
+      },
+      {
+        "id": "all.75.common.xp.3",
+        "level": 75,
+        "rarity": "common",
+        "xp": 5360
+      },
+      {
+        "id": "all.75.rare.xp.1",
+        "level": 75,
+        "rarity": "rare",
+        "xp": 5800
+      },
+      {
+        "id": "all.75.rare.xp.2",
+        "level": 75,
+        "rarity": "rare",
+        "xp": 6960
+      },
+      {
+        "id": "all.75.epic.xp.1",
+        "level": 75,
+        "rarity": "epic",
+        "xp": 8920
+      },
+      {
+        "id": "all.75.epic.xp.2",
+        "level": 75,
+        "rarity": "epic",
+        "xp": 10710
+      },
+      {
+        "id": "all.80.common.money.1",
+        "level": 80,
+        "rarity": "common",
+        "money": 121000
+      },
+      {
+        "id": "all.80.common.money.2",
+        "level": 80,
+        "rarity": "common",
+        "money": 126000
+      },
+      {
+        "id": "all.80.common.money.3",
+        "level": 80,
+        "rarity": "common",
+        "money": 130000
+      },
+      {
+        "id": "all.80.rare.money.1",
+        "level": 80,
+        "rarity": "rare",
+        "money": 134000
+      },
+      {
+        "id": "all.80.rare.money.2",
+        "level": 80,
+        "rarity": "rare",
+        "money": 138000
+      },
+      {
+        "id": "all.80.epic.money.1",
+        "level": 80,
+        "rarity": "epic",
+        "money": 142000
+      },
+      {
+        "id": "all.80.epic.money.2",
+        "level": 80,
+        "rarity": "epic",
+        "money": 148000
+      },
+      {
+        "id": "all.80.common.xp.1",
+        "level": 80,
+        "rarity": "common",
+        "xp": 4110
+      },
+      {
+        "id": "all.80.common.xp.2",
+        "level": 80,
+        "rarity": "common",
+        "xp": 4910
+      },
+      {
+        "id": "all.80.common.xp.3",
+        "level": 80,
+        "rarity": "common",
+        "xp": 5890
+      },
+      {
+        "id": "all.80.rare.xp.1",
+        "level": 80,
+        "rarity": "rare",
+        "xp": 6380
+      },
+      {
+        "id": "all.80.rare.xp.2",
+        "level": 80,
+        "rarity": "rare",
+        "xp": 7660
+      },
+      {
+        "id": "all.80.epic.xp.1",
+        "level": 80,
+        "rarity": "epic",
+        "xp": 9820
+      },
+      {
+        "id": "all.80.epic.xp.2",
+        "level": 80,
+        "rarity": "epic",
+        "xp": 11780
+      },
+      {
+        "id": "all.85.common.money.1",
+        "level": 85,
+        "rarity": "common",
+        "money": 135000
+      },
+      {
+        "id": "all.85.common.money.2",
+        "level": 85,
+        "rarity": "common",
+        "money": 141000
+      },
+      {
+        "id": "all.85.common.money.3",
+        "level": 85,
+        "rarity": "common",
+        "money": 145000
+      },
+      {
+        "id": "all.85.rare.money.1",
+        "level": 85,
+        "rarity": "rare",
+        "money": 150000
+      },
+      {
+        "id": "all.85.rare.money.2",
+        "level": 85,
+        "rarity": "rare",
+        "money": 154000
+      },
+      {
+        "id": "all.85.epic.money.1",
+        "level": 85,
+        "rarity": "epic",
+        "money": 159000
+      },
+      {
+        "id": "all.85.epic.money.2",
+        "level": 85,
+        "rarity": "epic",
+        "money": 165000
+      },
+      {
+        "id": "all.85.common.xp.1",
+        "level": 85,
+        "rarity": "common",
+        "xp": 4460
+      },
+      {
+        "id": "all.85.common.xp.2",
+        "level": 85,
+        "rarity": "common",
+        "xp": 5360
+      },
+      {
+        "id": "all.85.common.xp.3",
+        "level": 85,
+        "rarity": "common",
+        "xp": 6430
+      },
+      {
+        "id": "all.85.rare.xp.1",
+        "level": 85,
+        "rarity": "rare",
+        "xp": 6960
+      },
+      {
+        "id": "all.85.rare.xp.2",
+        "level": 85,
+        "rarity": "rare",
+        "xp": 8350
+      },
+      {
+        "id": "all.85.epic.xp.1",
+        "level": 85,
+        "rarity": "epic",
+        "xp": 10710
+      },
+      {
+        "id": "all.85.epic.xp.2",
+        "level": 85,
+        "rarity": "epic",
+        "xp": 10710
+      },
+      {
+        "id": "all.90.common.money.1",
+        "level": 90,
+        "rarity": "common",
+        "money": 145000
+      },
+      {
+        "id": "all.90.common.money.2",
+        "level": 90,
+        "rarity": "common",
+        "money": 152000
+      },
+      {
+        "id": "all.90.common.money.3",
+        "level": 90,
+        "rarity": "common",
+        "money": 157000
+      },
+      {
+        "id": "all.90.rare.money.1",
+        "level": 90,
+        "rarity": "rare",
+        "money": 162000
+      },
+      {
+        "id": "all.90.rare.money.2",
+        "level": 90,
+        "rarity": "rare",
+        "money": 167000
+      },
+      {
+        "id": "all.90.epic.money.1",
+        "level": 90,
+        "rarity": "epic",
+        "money": 171000
+      },
+      {
+        "id": "all.90.epic.money.2",
+        "level": 90,
+        "rarity": "epic",
+        "money": 178000
+      },
+      {
+        "id": "all.90.common.xp.1",
+        "level": 90,
+        "rarity": "common",
+        "xp": 4820
+      },
+      {
+        "id": "all.90.common.xp.2",
+        "level": 90,
+        "rarity": "common",
+        "xp": 5710
+      },
+      {
+        "id": "all.90.common.xp.3",
+        "level": 90,
+        "rarity": "common",
+        "xp": 6780
+      },
+      {
+        "id": "all.90.rare.xp.1",
+        "level": 90,
+        "rarity": "rare",
+        "xp": 7430
+      },
+      {
+        "id": "all.90.rare.xp.2",
+        "level": 90,
+        "rarity": "rare",
+        "xp": 8820
+      },
+      {
+        "id": "all.90.epic.xp.1",
+        "level": 90,
+        "rarity": "epic",
+        "xp": 11420
+      },
+      {
+        "id": "all.90.epic.xp.2",
+        "level": 90,
+        "rarity": "epic",
+        "xp": 13570
+      },
+      {
+        "id": "all.95.common.money.1",
+        "level": 95,
+        "rarity": "common",
+        "money": 156000
+      },
+      {
+        "id": "all.95.common.money.2",
+        "level": 95,
+        "rarity": "common",
+        "money": 163000
+      },
+      {
+        "id": "all.95.common.money.3",
+        "level": 95,
+        "rarity": "common",
+        "money": 169000
+      },
+      {
+        "id": "all.95.rare.money.1",
+        "level": 95,
+        "rarity": "rare",
+        "money": 174000
+      },
+      {
+        "id": "all.95.rare.money.2",
+        "level": 95,
+        "rarity": "rare",
+        "money": 179000
+      },
+      {
+        "id": "all.95.epic.money.1",
+        "level": 95,
+        "rarity": "epic",
+        "money": 184000
+      },
+      {
+        "id": "all.95.epic.money.2",
+        "level": 95,
+        "rarity": "epic",
+        "money": 191000
+      },
+      {
+        "id": "all.95.common.xp.1",
+        "level": 95,
+        "rarity": "common",
+        "xp": 5000
+      },
+      {
+        "id": "all.95.common.xp.2",
+        "level": 95,
+        "rarity": "common",
+        "xp": 6070
+      },
+      {
+        "id": "all.95.common.xp.3",
+        "level": 95,
+        "rarity": "common",
+        "xp": 7140
+      },
+      {
+        "id": "all.95.rare.xp.1",
+        "level": 95,
+        "rarity": "rare",
+        "xp": 7890
+      },
+      {
+        "id": "all.95.rare.xp.2",
+        "level": 95,
+        "rarity": "rare",
+        "xp": 9280
+      },
+      {
+        "id": "all.95.epic.xp.1",
+        "level": 95,
+        "rarity": "epic",
+        "xp": 12140
+      },
+      {
+        "id": "all.95.epic.xp.2",
+        "level": 95,
+        "rarity": "epic",
+        "xp": 14280
+      },
+      {
+        "id": "all.100.common.money.1",
+        "level": 100,
+        "rarity": "common",
+        "money": 162000
+      },
+      {
+        "id": "all.100.common.money.2",
+        "level": 100,
+        "rarity": "common",
+        "money": 169000
+      },
+      {
+        "id": "all.100.common.money.3",
+        "level": 100,
+        "rarity": "common",
+        "money": 174000
+      },
+      {
+        "id": "all.100.rare.money.1",
+        "level": 100,
+        "rarity": "rare",
+        "money": 180000
+      },
+      {
+        "id": "all.100.rare.money.2",
+        "level": 100,
+        "rarity": "rare",
+        "money": 185000
+      },
+      {
+        "id": "all.100.epic.money.1",
+        "level": 100,
+        "rarity": "epic",
+        "money": 191000
+      },
+      {
+        "id": "all.100.epic.money.2",
+        "level": 100,
+        "rarity": "epic",
+        "money": 198000
+      },
+      {
+        "id": "all.100.common.xp.1",
+        "level": 100,
+        "rarity": "common",
+        "xp": 5180
+      },
+      {
+        "id": "all.100.common.xp.2",
+        "level": 100,
+        "rarity": "common",
+        "xp": 6250
+      },
+      {
+        "id": "all.100.common.xp.3",
+        "level": 100,
+        "rarity": "common",
+        "xp": 7590
+      },
+      {
+        "id": "all.100.rare.xp.1",
+        "level": 100,
+        "rarity": "rare",
+        "xp": 8120
+      },
+      {
+        "id": "all.100.rare.xp.2",
+        "level": 100,
+        "rarity": "rare",
+        "xp": 9860
+      },
+      {
+        "id": "all.100.epic.xp.1",
+        "level": 100,
+        "rarity": "epic",
+        "xp": 12500
+      },
+      {
+        "id": "all.100.epic.xp.2",
+        "level": 100,
+        "rarity": "epic",
+        "xp": 15170
+      },
+      {
+        "id": "miner.10.common.item.1",
+        "level": 10,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:amethyst_ingot",
+        "count": 2
+      },
+      {
+        "id": "miner.10.rare.item.1",
+        "level": 10,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:amethyst_ingot",
+        "count": 4
+      },
+      {
+        "id": "miner.10.epic.item.1",
+        "level": 10,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:amethyst_ingot",
+        "count": 10
+      },
+      {
+        "id": "miner.20.common.item.1",
+        "level": 20,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:amethyst_stick",
+        "count": 3
+      },
+      {
+        "id": "miner.20.rare.item.1",
+        "level": 20,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:amethyst_block",
+        "count": 1
+      },
+      {
+        "id": "miner.20.epic.item.1",
+        "level": 20,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:amethyst_block",
+        "count": 2
+      },
+      {
+        "id": "miner.30.common.item.1",
+        "level": 30,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:gold_spike_obsidian",
+        "count": 12
+      },
+      {
+        "id": "miner.30.rare.item.1",
+        "level": 30,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "minecraft:ender_pearl",
+        "count": 4
+      },
+      {
+        "id": "miner.30.epic.item.1",
+        "level": 30,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:titane_chest",
+        "count": 1
+      },
+      {
+        "id": "miner.40.common.item.1",
+        "level": 40,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:speed_orb",
+        "count": 1
+      },
+      {
+        "id": "miner.40.rare.item.1",
+        "level": 40,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:titane_chest",
+        "count": 1
+      },
+      {
+        "id": "miner.40.epic.item.1",
+        "level": 40,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_ingot",
+        "count": 10
+      },
+      {
+        "id": "miner.50.common.item.1",
+        "level": 50,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "minecraft:experience_bottle",
+        "count": 2
+      },
+      {
+        "id": "miner.50.rare.item.1",
+        "level": 50,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "minecraft:experience_bottle",
+        "count": 4
+      },
+      {
+        "id": "miner.50.epic.item.1",
+        "level": 50,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "palamod:xp_bottler": 1
+          }
+        }
+      },
+      {
+        "id": "miner.55.common.item.1",
+        "level": 55,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:titane_stick",
+        "count": 5
+      },
+      {
+        "id": "miner.55.rare.item.1",
+        "level": 55,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:titane_block",
+        "count": 5
+      },
+      {
+        "id": "miner.55.epic.item.1",
+        "level": 55,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_furnace",
+        "count": 3
+      },
+      {
+        "id": "miner.60.common.item.1",
+        "level": 60,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:poison_obsidian",
+        "count": 16
+      },
+      {
+        "id": "miner.60.rare.item.1",
+        "level": 60,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:findium",
+        "count": 2
+      },
+      {
+        "id": "miner.60.epic.item.1",
+        "level": 60,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 30
+        }
+      },
+      {
+        "id": "miner.65.common.item.1",
+        "level": 65,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:titane_excavator",
+        "count": 3
+      },
+      {
+        "id": "miner.65.rare.item.1",
+        "level": 65,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 5
+      },
+      {
+        "id": "miner.65.epic.item.1",
+        "level": 65,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 12
+      },
+      {
+        "id": "miner.70.common.item.1",
+        "level": 70,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:cobblebreaker_titane_upgrade",
+        "count": 1
+      },
+      {
+        "id": "miner.70.rare.item.1",
+        "level": 70,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:hardness_potion",
+        "count": 1
+      },
+      {
+        "id": "miner.70.epic.item.1",
+        "level": 70,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_pickaxe",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:efficiency": 5,
+            "minecraft:unbreaking": 3,
+            "minecraft:silk_touch": 1
+          }
+        }
+      },
+      {
+        "id": "miner.75.common.item.1",
+        "level": 75,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 5
+      },
+      {
+        "id": "miner.75.rare.item.1",
+        "level": 75,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_pickaxe",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:efficiency": 5,
+            "minecraft:unbreaking": 3,
+            "minecraft:silk_touch": 1
+          }
+        }
+      },
+      {
+        "id": "miner.75.epic.item.1",
+        "level": 75,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "miner.80.common.item.1",
+        "level": 80,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "minecraft:nether_star",
+        "count": 1
+      },
+      {
+        "id": "miner.80.rare.item.1",
+        "level": 80,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "miner.80.epic.item.1",
+        "level": 80,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "minecraft:nether_star",
+        "count": 4
+      },
+      {
+        "id": "miner.85.common.item.1",
+        "level": 85,
+        "rarity": "common",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 16
+      },
+      {
+        "id": "miner.85.rare.item.1",
+        "level": 85,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:green_paladium_block",
+        "count": 3
+      },
+      {
+        "id": "miner.85.epic.item.1",
+        "level": 85,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:candy_wrapped",
+        "count": 1
+      },
+      {
+        "id": "miner.90.rare.item.1",
+        "level": 90,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:withered_reinforced_piston",
+        "count": 1
+      },
+      {
+        "id": "miner.90.epic.item.1",
+        "level": 90,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:withered_reinforced_piston",
+        "count": 6
+      },
+      {
+        "id": "miner.95.rare.item.1",
+        "level": 95,
+        "rarity": "rare",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_hammer",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:efficiency": 3,
+            "minecraft:fortune": 3
+          }
+        }
+      },
+      {
+        "id": "miner.95.epic.item.1",
+        "level": 95,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:paladium_pickaxe",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:efficiency": 5,
+            "minecraft:unbreaking": 3,
+            "minecraft:fortune": 3,
+            "minecraft:mending": 1
+          }
+        }
+      },
+      {
+        "id": "miner.100.epic.item.1",
+        "level": 100,
+        "rarity": "epic",
+        "jobs": [
+          "miner"
+        ],
+        "item": "palamod:endium_fragment",
+        "count": 4
+      },
+      {
+        "id": "farmer.10.common.item.1",
+        "level": 10,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "minecraft:bone_meal",
+        "count": 8
+      },
+      {
+        "id": "farmer.10.rare.item.1",
+        "level": 10,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "minecraft:potato",
+        "count": 3
+      },
+      {
+        "id": "farmer.10.epic.item.1",
+        "level": 10,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "minecraft:farmland",
+        "count": 20
+      },
+      {
+        "id": "farmer.20.common.item.1",
+        "level": 20,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:titane_ingot",
+        "count": 2
+      },
+      {
+        "id": "farmer.20.rare.item.1",
+        "level": 20,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:titane_block",
+        "count": 1
+      },
+      {
+        "id": "farmer.20.epic.item.1",
+        "level": 20,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:titane_block",
+        "count": 3
+      },
+      {
+        "id": "farmer.30.common.item.1",
+        "level": 30,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:titane_ingot",
+        "count": 3
+      },
+      {
+        "id": "farmer.30.rare.item.1",
+        "level": 30,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:titane_stick",
+        "count": 3
+      },
+      {
+        "id": "farmer.30.epic.item.1",
+        "level": 30,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:compressed_titane",
+        "count": 1
+      },
+      {
+        "id": "farmer.40.common.item.1",
+        "level": 40,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:eggplant_seeds",
+        "count": 32
+      },
+      {
+        "id": "farmer.40.rare.item.1",
+        "level": 40,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:findium",
+        "count": 1
+      },
+      {
+        "id": "farmer.40.epic.item.1",
+        "level": 40,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:paladium_core",
+        "count": 2
+      },
+      {
+        "id": "farmer.50.common.item.1",
+        "level": 50,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:paladium_radius_hoe",
+        "count": 1
+      },
+      {
+        "id": "farmer.50.rare.item.1",
+        "level": 50,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:paladium_shovel",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:efficiency": 5,
+            "minecraft:unbreaking": 3
+          }
+        }
+      },
+      {
+        "id": "farmer.50.epic.item.1",
+        "level": 50,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:titane_chest",
+        "count": 1
+      },
+      {
+        "id": "farmer.55.common.item.1",
+        "level": 55,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:compressed_titane",
+        "count": 2
+      },
+      {
+        "id": "farmer.55.rare.item.1",
+        "level": 55,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "minecraft:creeper_head",
+        "count": 1
+      },
+      {
+        "id": "farmer.55.epic.item.1",
+        "level": 55,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:compressed_paladium",
+        "count": 2
+      },
+      {
+        "id": "farmer.60.common.item.1",
+        "level": 60,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:chervil_seeds",
+        "count": 8
+      },
+      {
+        "id": "farmer.60.rare.item.1",
+        "level": 60,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:chervil_seeds",
+        "count": 32
+      },
+      {
+        "id": "farmer.60.epic.item.1",
+        "level": 60,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 30
+        }
+      },
+      {
+        "id": "farmer.65.common.item.1",
+        "level": 65,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:paladium_seedplanter",
+        "count": 1
+      },
+      {
+        "id": "farmer.65.rare.item.1",
+        "level": 65,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:compressed_paladium",
+        "count": 1
+      },
+      {
+        "id": "farmer.65.epic.item.1",
+        "level": 65,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 12
+      },
+      {
+        "id": "farmer.70.common.item.1",
+        "level": 70,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:paladium_ingot",
+        "count": 16
+      },
+      {
+        "id": "farmer.70.rare.item.1",
+        "level": 70,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:compressed_paladium",
+        "count": 3
+      },
+      {
+        "id": "farmer.70.epic.item.1",
+        "level": 70,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:paladium_chest",
+        "count": 1
+      },
+      {
+        "id": "farmer.75.common.item.1",
+        "level": 75,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:green_paladium_ingot",
+        "count": 5
+      },
+      {
+        "id": "farmer.75.rare.item.1",
+        "level": 75,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:green_paladium_ingot",
+        "count": 16
+      },
+      {
+        "id": "farmer.75.epic.item.1",
+        "level": 75,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "farmer.80.common.item.1",
+        "level": 80,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:kiwano_seeds",
+        "count": 16
+      },
+      {
+        "id": "farmer.80.rare.item.1",
+        "level": 80,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 2,
+        "components": {
+          "palamod:boost_minutes": 30
+        }
+      },
+      {
+        "id": "farmer.80.epic.item.1",
+        "level": 80,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:kiwano_seeds",
+        "count": 48
+      },
+      {
+        "id": "farmer.85.common.item.1",
+        "level": 85,
+        "rarity": "common",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:endium_seedplanter",
+        "count": 1
+      },
+      {
+        "id": "farmer.85.rare.item.1",
+        "level": 85,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:green_paladium_block",
+        "count": 5
+      },
+      {
+        "id": "farmer.85.epic.item.1",
+        "level": 85,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:candy_wrapped",
+        "count": 1
+      },
+      {
+        "id": "farmer.90.rare.item.1",
+        "level": 90,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:pala_mixed_coal",
+        "count": 64
+      },
+      {
+        "id": "farmer.90.epic.item.1",
+        "level": 90,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:totem_of_fertility",
+        "count": 3
+      },
+      {
+        "id": "farmer.95.rare.item.1",
+        "level": 95,
+        "rarity": "rare",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:kiwano_seeds",
+        "count": 48
+      },
+      {
+        "id": "farmer.95.epic.item.1",
+        "level": 95,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:green_paladium_boots",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:protection": 4,
+            "minecraft:mending": 1
+          }
+        }
+      },
+      {
+        "id": "farmer.100.epic.item.1",
+        "level": 100,
+        "rarity": "epic",
+        "jobs": [
+          "farmer"
+        ],
+        "item": "palamod:endium_fragment",
+        "count": 4
+      },
+      {
+        "id": "hunter.10.common.item.1",
+        "level": 10,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "minecraft:fishing_rod",
+        "count": 1
+      },
+      {
+        "id": "hunter.10.rare.item.1",
+        "level": 10,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "minecraft:cod",
+        "count": 8
+      },
+      {
+        "id": "hunter.10.epic.item.1",
+        "level": 10,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "minecraft:salmon",
+        "count": 8
+      },
+      {
+        "id": "hunter.20.common.item.1",
+        "level": 20,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_ingot",
+        "count": 1
+      },
+      {
+        "id": "hunter.20.rare.item.1",
+        "level": 20,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_stick",
+        "count": 2
+      },
+      {
+        "id": "hunter.20.epic.item.1",
+        "level": 20,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 1
+      },
+      {
+        "id": "hunter.30.common.item.1",
+        "level": 30,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_ingot",
+        "count": 8
+      },
+      {
+        "id": "hunter.30.rare.item.1",
+        "level": 30,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 2
+      },
+      {
+        "id": "hunter.30.epic.item.1",
+        "level": 30,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 5
+      },
+      {
+        "id": "hunter.40.common.item.1",
+        "level": 40,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "minecraft:ghast_tear",
+        "count": 8
+      },
+      {
+        "id": "hunter.40.rare.item.1",
+        "level": 40,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_ingot",
+        "count": 12
+      },
+      {
+        "id": "hunter.40.epic.item.1",
+        "level": 40,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:findium",
+        "count": 2
+      },
+      {
+        "id": "hunter.50.common.item.1",
+        "level": 50,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:diamond_string",
+        "count": 3
+      },
+      {
+        "id": "hunter.50.rare.item.1",
+        "level": 50,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_bow",
+        "count": 1
+      },
+      {
+        "id": "hunter.50.epic.item.1",
+        "level": 50,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "minecraft:enchanted_book",
+        "count": 2,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "minecraft:power": 4
+          }
+        }
+      },
+      {
+        "id": "hunter.55.common.item.1",
+        "level": 55,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:empty_bow_modifier",
+        "count": 1
+      },
+      {
+        "id": "hunter.55.rare.item.1",
+        "level": 55,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_key",
+        "count": 8
+      },
+      {
+        "id": "hunter.55.epic.item.1",
+        "level": 55,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:compressed_paladium",
+        "count": 2
+      },
+      {
+        "id": "hunter.60.common.item.1",
+        "level": 60,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:capture_stone",
+        "count": 1
+      },
+      {
+        "id": "hunter.60.rare.item.1",
+        "level": 60,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:compressed_paladium",
+        "count": 2
+      },
+      {
+        "id": "hunter.60.epic.item.1",
+        "level": 60,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 30
+        }
+      },
+      {
+        "id": "hunter.65.common.item.1",
+        "level": 65,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:barn_foundation",
+        "count": 3
+      },
+      {
+        "id": "hunter.65.rare.item.1",
+        "level": 65,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:barn_controller",
+        "count": 1
+      },
+      {
+        "id": "hunter.65.epic.item.1",
+        "level": 65,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:barn_fence",
+        "count": 6
+      },
+      {
+        "id": "hunter.70.common.item.1",
+        "level": 70,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "minecraft:skeleton_skull",
+        "count": 3
+      },
+      {
+        "id": "hunter.70.rare.item.1",
+        "level": 70,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:wither_skull_fragment",
+        "count": 3
+      },
+      {
+        "id": "hunter.70.epic.item.1",
+        "level": 70,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:wither_saddle",
+        "count": 1
+      },
+      {
+        "id": "hunter.75.common.item.1",
+        "level": 75,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:tusk",
+        "count": 1
+      },
+      {
+        "id": "hunter.75.rare.item.1",
+        "level": 75,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:titane_horn",
+        "count": 1
+      },
+      {
+        "id": "hunter.75.epic.item.1",
+        "level": 75,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "hunter.80.common.item.1",
+        "level": 80,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:tusk",
+        "count": 2
+      },
+      {
+        "id": "hunter.80.rare.item.1",
+        "level": 80,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "hunter.80.epic.item.1",
+        "level": 80,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "hunter.85.common.item.1",
+        "level": 85,
+        "rarity": "common",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_key",
+        "count": 16
+      },
+      {
+        "id": "hunter.85.rare.item.1",
+        "level": 85,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:green_paladium_block",
+        "count": 6
+      },
+      {
+        "id": "hunter.85.epic.item.1",
+        "level": 85,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:candy_wrapped",
+        "count": 1
+      },
+      {
+        "id": "hunter.90.rare.item.1",
+        "level": 90,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:findium",
+        "count": 8
+      },
+      {
+        "id": "hunter.90.epic.item.1",
+        "level": 90,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:findium_block",
+        "count": 2
+      },
+      {
+        "id": "hunter.95.rare.item.1",
+        "level": 95,
+        "rarity": "rare",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "palamod:overwhelmed": 2
+          }
+        }
+      },
+      {
+        "id": "hunter.95.epic.item.1",
+        "level": 95,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:paladium_sword",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:sharpness": 5,
+            "minecraft:mending": 1
+          }
+        }
+      },
+      {
+        "id": "hunter.100.epic.item.1",
+        "level": 100,
+        "rarity": "epic",
+        "jobs": [
+          "hunter"
+        ],
+        "item": "palamod:endium_fragment",
+        "count": 4
+      },
+      {
+        "id": "alchemist.10.common.item.1",
+        "level": 10,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "minecraft:gold_ingot",
+        "count": 1
+      },
+      {
+        "id": "alchemist.10.rare.item.1",
+        "level": 10,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "minecraft:gold_ingot",
+        "count": 2
+      },
+      {
+        "id": "alchemist.10.epic.item.1",
+        "level": 10,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "minecraft:gold_ingot",
+        "count": 4
+      },
+      {
+        "id": "alchemist.20.common.item.1",
+        "level": 20,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:shiny_jacaranda_wood",
+        "count": 16
+      },
+      {
+        "id": "alchemist.20.rare.item.1",
+        "level": 20,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:cauldron_core",
+        "count": 1
+      },
+      {
+        "id": "alchemist.20.epic.item.1",
+        "level": 20,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:hardness_potion",
+        "count": 3
+      },
+      {
+        "id": "alchemist.30.common.item.1",
+        "level": 30,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:titane_ingot",
+        "count": 3
+      },
+      {
+        "id": "alchemist.30.rare.item.1",
+        "level": 30,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:titane_stick",
+        "count": 3
+      },
+      {
+        "id": "alchemist.30.epic.item.1",
+        "level": 30,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:compressed_titane",
+        "count": 1
+      },
+      {
+        "id": "alchemist.40.common.item.1",
+        "level": 40,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:titane_tank",
+        "count": 1
+      },
+      {
+        "id": "alchemist.40.rare.item.1",
+        "level": 40,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:extractor",
+        "count": 4
+      },
+      {
+        "id": "alchemist.40.epic.item.1",
+        "level": 40,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:titane_tank",
+        "count": 6
+      },
+      {
+        "id": "alchemist.50.common.item.1",
+        "level": 50,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:paladium_portal_block",
+        "count": 1
+      },
+      {
+        "id": "alchemist.50.epic.item.1",
+        "level": 50,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:compressed_paladium",
+        "count": 1
+      },
+      {
+        "id": "alchemist.60.common.item.1",
+        "level": 60,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:extractor",
+        "count": 8
+      },
+      {
+        "id": "alchemist.60.rare.item.1",
+        "level": 60,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "palamod:unclaim_helmet": 1
+          }
+        }
+      },
+      {
+        "id": "alchemist.60.epic.item.1",
+        "level": 60,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 30
+        }
+      },
+      {
+        "id": "alchemist.65.common.item.1",
+        "level": 65,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:sauge_flower",
+        "count": 3
+      },
+      {
+        "id": "alchemist.70.common.item.1",
+        "level": 70,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:paladium_ingot",
+        "count": 16
+      },
+      {
+        "id": "alchemist.70.rare.item.1",
+        "level": 70,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:paladium_ingot",
+        "count": 32
+      },
+      {
+        "id": "alchemist.70.epic.item.1",
+        "level": 70,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 12
+      },
+      {
+        "id": "alchemist.75.epic.item.1",
+        "level": 75,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "alchemist.80.common.item.1",
+        "level": 80,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:pistol_tank",
+        "count": 1
+      },
+      {
+        "id": "alchemist.80.rare.item.1",
+        "level": 80,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 2,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "alchemist.85.common.item.1",
+        "level": 85,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:paladium_block",
+        "count": 16
+      },
+      {
+        "id": "alchemist.85.rare.item.1",
+        "level": 85,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:green_paladium_block",
+        "count": 3
+      },
+      {
+        "id": "alchemist.85.epic.item.1",
+        "level": 85,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:candy_wrapped",
+        "count": 1
+      },
+      {
+        "id": "alchemist.90.common.item.1",
+        "level": 90,
+        "rarity": "common",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:green_paladium_block",
+        "count": 4
+      },
+      {
+        "id": "alchemist.90.rare.item.1",
+        "level": 90,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:double_xp_potion",
+        "count": 1,
+        "components": {
+          "palamod:boost_minutes": 60
+        }
+      },
+      {
+        "id": "alchemist.90.epic.item.1",
+        "level": 90,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:green_paladium_block",
+        "count": 16
+      },
+      {
+        "id": "alchemist.95.rare.item.1",
+        "level": 95,
+        "rarity": "rare",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:shiny_ostrya_wood",
+        "count": 16
+      },
+      {
+        "id": "alchemist.95.epic.item.1",
+        "level": 95,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:paladium_chestplate",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "minecraft:protection": 4,
+            "minecraft:mending": 1
+          }
+        }
+      },
+      {
+        "id": "alchemist.100.epic.item.1",
+        "level": 100,
+        "rarity": "epic",
+        "jobs": [
+          "alchemist"
+        ],
+        "item": "palamod:endium_fragment",
+        "count": 4
+      }
+    ]
+  },
+  "_absent": {
+    "quetes": [
+      {
+        "id": "itemuse.potionlauncher",
+        "pourquoi": "le lance-potion n'est pas dans DoHy"
+      }
+    ],
+    "recompenses": [
+      {
+        "id": "10-rare-glueball-pattern-16",
+        "metier": "alchemist",
+        "pourquoi": "les boules de colle de l'alchimiste ne sont pas dans DoHy"
+      },
+      {
+        "id": "11-common-red-glueball-4",
+        "metier": "alchemist",
+        "pourquoi": "les boules de colle de l'alchimiste ne sont pas dans DoHy"
+      },
+      {
+        "id": "11-rare-yellow-glueball-8",
+        "metier": "alchemist",
+        "pourquoi": "les boules de colle de l'alchimiste ne sont pas dans DoHy"
+      },
+      {
+        "id": "11-EPIC-cyan-glueball-6",
+        "metier": "alchemist",
+        "pourquoi": "les boules de colle de l'alchimiste ne sont pas dans DoHy"
+      }
+    ]
+  }
+}
