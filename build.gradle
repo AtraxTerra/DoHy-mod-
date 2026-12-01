@@ -134,6 +134,10 @@ tasks.named('processResources', ProcessResources).configure {
     from(rootProject.file('data/job_quests.json')) {
         into "data/${mod_id}"
     }
+    // Les contrats d'exploration : les lieux de la Terre et leurs reglages.
+    from(rootProject.file('data/exploration.json')) {
+        into "data/${mod_id}"
+    }
     from(rootProject.file('data/crates.json')) {
         into "data/${mod_id}"
     }

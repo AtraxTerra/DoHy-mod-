@@ -285,6 +285,7 @@ jobs:
           python3 -I tools/yggdrasil_assets.py --check
           python3 -I tools/palafoundry_assets.py --check
           python3 -I tools/palajobs_quests.py --check
+          python3 -I tools/exploration_places.py --check
 
       # Les grandes machines de l'agriculture : textures, modeles coupes case par case,
       # etats, miniatures, pieces mobiles et le Java des formes, tout est genere.

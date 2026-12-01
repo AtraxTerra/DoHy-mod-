@@ -119,6 +119,8 @@ public final class AtlasClient {
         event.register(ClaimMap.State.TYPE, (payload, context) -> AtlasClaims.accept(payload));
         event.register(ClaimMap.Result.TYPE, (payload, context) -> AtlasClaims.accept(payload));
         event.register(WorldTiles.TileData.TYPE, (payload, context) -> AtlasRemote.accept(payload));
+        event.register(fr.atraxterra.dohy.earth.explore.ExploreNet.Marks.TYPE,
+                (payload, context) -> Waypoints.share(payload));
     }
 
     @SubscribeEvent

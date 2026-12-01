@@ -827,6 +827,54 @@ déborde sur deux marches (1 528 blocs, aucun sans voisin), se retire entièreme
 le calque de l'atlas, l'alerte sous la minimap, `/catastrophes` ; `retour` repose quatre terrains
 (1 601, 991, 3 598 et 5 414 blocs) en moins de 100 ms chacun.
 
+### Les contrats d'exploration (2026-11-29)
+
+Sur une carte de la Terre, chaque jour à l'heure des contrats (5 h), trois **destinations** tirées
+autour du joueur : une **proche** (150 à 1 000 blocs), une **lointaine** (1 000 à 3 000) et une
+**expédition** (3 000 à 8 000). Ce sont de vrais lieux : les capitales et les villes de rang 0 à 4
+de Natural Earth (*Populated Places* au 1:10 000 000, domaine public) et 54 sites choisis à la main
+(l'Everest, le Kilimandjaro, le Grand Canyon, Machu Picchu, les pyramides de Gizeh, le
+Mont-Saint-Michel, la dune du Pilat…) : 1 192 lieux (`data/exploration.json`, écrit par
+`tools/exploration_places.py --build`). Les noms sont ceux de Natural Earth en français, sans
+accents ; deux villes du même nom dans un pays prennent leur région (« Suzhou (Jiangsu) »).
+
+- **Où ils tombent.** Un lieu est donné en latitude et en longitude : au démarrage du monde,
+  chacun est posé sur la carte par son calage (`EarthData`). Un lieu que la grille des pays met en
+  mer (une ville de la côte) glisse sur la case de terre la plus proche, à trois cases au plus ;
+  au-delà (une île que la carte ne dessine pas), il est écarté. Le pays affiché est celui de la
+  grille, pas celui du fichier.
+- **Le tirage** part de la position du joueur sur la carte (ou de la dernière où il y a été vu, ou
+  du point d'apparition si la carte est l'Overworld ; rien pour qui n'y a jamais mis les pieds).
+  Chaque destination est un lieu jamais visité si l'éloignement en a ; s'il est vide autour du
+  joueur (une île, le Grand Nord), c'est le lieu le plus proche au-delà, qui prend l'éloignement de
+  sa vraie distance. Une fois par jour, un clic droit change une destination pas encore atteinte
+  pour une autre de la même distance, tirée depuis là où il est.
+- **Atteindre** une destination, c'est passer à 48 blocs du lieu (à plat, par n'importe quel
+  moyen). Elle paie 2,5 $ par bloc d'éloignement au tirage (1 500 $ au moins), multipliés comme un
+  contrat par le niveau global (+35 % par niveau) et les maîtrises d'Yggdrasil, et 50 % de plus
+  pour un lieu jamais visité ; elle rapporte 5, 10 ou 15 XP de niveau global selon l'éloignement.
+  Notification « DESTINATION ATTEINTE », ligne de chat, son.
+- **Le carnet de voyage** : tout lieu passé à 48 blocs, destination ou non, y entre (notification
+  « CARNET DE VOYAGE » et ligne dans la barre d'action). Primes, une fois chacune : 10 lieux
+  20 000 $, 25 lieux 60 000 $, 50 lieux 150 000 $, 100 lieux 400 000 $, 200 lieux 1 M, 400 lieux
+  2,5 M. Le puits de la carte du monde, au spawn, parachute sur une terre au hasard : de quoi le
+  remplir.
+- **Dans l'atlas**, les destinations pas encore atteintes sont des points de passage envoyés par
+  le serveur (`ExploreNet`, à la connexion et à chaque changement) : un losange à la couleur de
+  l'éloignement (vert, bleu, violet) sur la minicarte, la grande carte et à l'écran, avec le nom et
+  la distance. Ils ne se sauvent pas chez le client, ne se modifient pas (la bulle dit
+  « destination du jour ») et se voient à l'écran de toute distance, quand les points du joueur
+  s'arrêtent à 6 000 blocs. Posés au niveau de la mer, ils descendent sur le sol quand le coin du
+  lieu est chargé (à 160 blocs).
+- **La page Contrats** a deux sections de plus, sur une carte de la Terre seulement :
+  EXPLORATION et CARNET DE VOYAGE (`INTERFACES.md`) ; la pastille « Contrats » de la barre
+  latérale compte aussi les destinations à atteindre. Fiche de l'encyclopédie : « Exploration »
+  (La Terre).
+
+Réglages : `data/exploration.json` (`daily`, `radius`, `per_block`, `minimum`, `first_visit`, les
+éloignements `bands` avec leur XP globale et leur couleur, les paliers `milestones`, les lieux),
+relu au démarrage du monde. Les chiffres : `BALANCE.md` § 6 quaterquadragesies.
+
 ### Les cartes WorldPainter en 26.2
 
 Une carte dont les chunks attendent leur décoration est enregistrée à l'étape `liquid_carvers`.
@@ -901,6 +949,10 @@ l'attelage des wagonnets notamment, n'est pas repris par Create Fly.
 - `spawn/SpawnBuilder.worldMap` : la dalle et le puits ; le spawn est redessiné quand une carte de
   la Terre apparaît ou disparaît (sa version vaut alors celle du dessin plus mille).
   `SpawnApi.paintNations` repeint les pixels des pays pris et des capitales.
+- `earth/explore/` : `ExploreConfig` (le fichier, les lieux posés sur la carte), `ExploreData` (les
+  destinations et le carnet, sur le joueur), `Exploration` (le tirage, le changement, l'arrivée, le
+  carnet et ses primes), `ExploreNet` (les repères, reçus par `client/atlas/Waypoints`),
+  `ExploreMenu` (les sections de la page Contrats).
 
 ## Le spawn (dimension `dohy:spawn`)
 

@@ -460,7 +460,8 @@
       "see": [
         "shop",
         "metiers",
-        "pass"
+        "pass",
+        "exploration"
       ],
       "progress": "contrats",
       "discover": {
@@ -3911,7 +3912,8 @@
         "pays",
         "atlas",
         "gisements",
-        "saisons"
+        "saisons",
+        "exploration"
       ],
       "progress": "terre"
     },
@@ -4210,6 +4212,54 @@
         ],
         "views": [
           "dohy:faction_mines"
+        ]
+      }
+    },
+    {
+      "id": "exploration",
+      "category": "terre",
+      "order": 10,
+      "icon": "minecraft:compass",
+      "title": "Exploration",
+      "card": [
+        "Trois destinations par jour",
+        "Le carnet de voyage"
+      ],
+      "summary": [
+        "Sur la carte de la Terre, chaque jour a l'heure des contrats : trois destinations tirees autour de toi parmi de vraies villes et de vrais sites (l'Everest, Machu Picchu, le Mont Saint-Michel...), une proche, une lointaine et une expedition. Y aller paie selon la distance, et le carnet de voyage garde chaque lieu visite."
+      ],
+      "sections": [
+        {
+          "title": "Les destinations",
+          "text": [
+            "- Page Contrats, section EXPLORATION : le lieu, son pays, sa distance et sa direction d'ici, ce qu'il paie.",
+            "- Le repere est sur l'atlas (M), la minicarte et a l'ecran, a la couleur de la distance.",
+            "- Atteinte a 48 blocs du lieu : a pied, a cheval, en bateau ou en vol.",
+            "- Proche : 150 a 1 000 blocs ; lointaine : 1 000 a 3 000 ; expedition : 3 000 a 8 000.",
+            "- 2,5 $ par bloc (1 500 $ au moins), avec le bonus du niveau global comme un contrat ; une premiere visite paie 50 % de plus.",
+            "- Clic droit sur une destination : une autre a la meme distance, une fois par jour."
+          ]
+        },
+        {
+          "title": "Le carnet de voyage",
+          "text": [
+            "Tout lieu passe a 48 blocs entre au carnet, destination ou non : plus de 1 100 villes et sites.",
+            "- Primes : 10 lieux, 20 000 $ ; 25, 60 000 ; 50, 150 000 ; 100, 400 000 ; 200, 1 M ; 400, 2,5 M.",
+            "! Le puits de la carte du monde, au spawn, te parachute sur une terre au hasard : de quoi remplir le carnet."
+          ]
+        }
+      ],
+      "commands": [
+        "/contracts : tes contrats et tes destinations"
+      ],
+      "see": [
+        "contrats",
+        "atlas",
+        "terre"
+      ],
+      "discover": {
+        "views": [
+          "dohy:contracts"
         ]
       }
     },

@@ -18,6 +18,10 @@ import java.util.List;
  * Les points de passage d'un monde, toutes dimensions, dans
  * {@code dohy_atlas/<monde>/points.json}. Le point de mort est un point comme
  * les autres, remplace a chaque mort.
+ *
+ * <p>S'y ajoutent, sans etre sauves ni modifiables, les reperes que le serveur
+ * envoie : les destinations du jour des contrats d'exploration
+ * ({@link fr.atraxterra.dohy.earth.explore.ExploreNet}).
  */
 public final class Waypoints {
 
@@ -31,13 +35,42 @@ public final class Waypoints {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final List<Point> POINTS = new ArrayList<>();
+    /** Les reperes du serveur, remplaces a chaque envoi. */
+    private static volatile List<Point> shared = List.of();
     private static Path file;
 
     private Waypoints() {
     }
 
+    /** Les points du joueur, ceux qu'il a poses. */
     public static List<Point> all() {
         return List.copyOf(POINTS);
+    }
+
+    /** Ce que la carte et l'ecran dessinent : les points du joueur, puis les reperes du serveur. */
+    public static List<Point> visible() {
+        List<Point> shown = new ArrayList<>(POINTS);
+        shown.addAll(shared);
+        return shown;
+    }
+
+    /** Vrai pour un repere du serveur : il ne se modifie pas et se voit de loin. */
+    public static boolean shared(Point point) {
+        for (Point mark : shared) {
+            if (mark == point) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Les reperes recus du serveur, qui remplacent les precedents. */
+    static void share(fr.atraxterra.dohy.earth.explore.ExploreNet.Marks marks) {
+        List<Point> points = new ArrayList<>();
+        for (fr.atraxterra.dohy.earth.explore.ExploreNet.Mark mark : marks.marks()) {
+            points.add(new Point(mark.name(), mark.x(), mark.y(), mark.z(), mark.color(), mark.dimension(), false));
+        }
+        shared = List.copyOf(points);
     }
 
     static void open(Path folder) {
@@ -63,6 +96,7 @@ public final class Waypoints {
 
     static void close() {
         POINTS.clear();
+        shared = List.of();
         file = null;
     }
 

@@ -23,7 +23,10 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Les contrats : ceux du jour, la commande de trixium, celui de la semaine, la demande et la premiere vente. */
+/**
+ * Les contrats : ceux du jour, la commande de trixium, celui de la semaine, l'exploration et son
+ * carnet (sur une carte de la Terre), la demande et la premiere vente.
+ */
 public final class ContractsController extends MenuController {
 
     public static final ContractsController INSTANCE = new ContractsController();
@@ -102,6 +105,8 @@ public final class ContractsController extends MenuController {
         if (path != null) {
             sections.add(new MenuView.Section("PARCOURS NTM", "upgrade", MenuView.ROWS, List.of(path)));
         }
+        // Les contrats d'exploration et le carnet de voyage, sur une carte de la Terre seulement.
+        sections.addAll(fr.atraxterra.dohy.earth.explore.ExploreMenu.sections(player));
         sections.add(new MenuView.Section("BONUS", "craft", MenuView.GRID, bonus));
         return new MenuView(id(), "Contrats", "", stats, sections, true);
     }
@@ -171,6 +176,15 @@ public final class ContractsController extends MenuController {
     protected void card(ServerPlayer player, String key, int button) {
         if ("parcours".equals(key)) {
             fr.atraxterra.dohy.nuclear.path.NtmPathMenu.openFor(player);
+            return;
+        }
+        if (fr.atraxterra.dohy.earth.explore.ExploreMenu.handles(key)) {
+            String refusal = fr.atraxterra.dohy.earth.explore.ExploreMenu.act(player, key);
+            if (refusal == null) {
+                success(player);
+            } else {
+                report(player, refusal, "");
+            }
             return;
         }
         if ("order".equals(key)) {

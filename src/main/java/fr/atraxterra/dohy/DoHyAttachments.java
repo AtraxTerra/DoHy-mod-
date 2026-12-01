@@ -213,6 +213,14 @@ public final class DoHyAttachments {
                             .copyOnDeath()
                             .build());
 
+    /** Les contrats d'exploration : les destinations du jour et le carnet de voyage. Conserve a la mort. */
+    public static final Supplier<AttachmentType<fr.atraxterra.dohy.earth.explore.ExploreData>> EXPLORATION =
+            ATTACHMENT_TYPES.register("exploration",
+                    () -> AttachmentType.builder(fr.atraxterra.dohy.earth.explore.ExploreData::new)
+                            .serialize(fr.atraxterra.dohy.earth.explore.ExploreData.MAP_CODEC, data -> !data.isEmpty())
+                            .copyOnDeath()
+                            .build());
+
     private DoHyAttachments() {
     }
 

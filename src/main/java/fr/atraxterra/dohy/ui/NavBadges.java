@@ -29,6 +29,8 @@ public final class NavBadges {
                     left++;
                 }
             }
+            // les destinations du jour, sur une carte de la Terre
+            left += fr.atraxterra.dohy.earth.explore.Exploration.remaining(player);
             if (left > 0) {
                 badges.put("contrats", String.valueOf(left));
             }

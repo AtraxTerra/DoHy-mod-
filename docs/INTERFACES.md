@@ -654,6 +654,30 @@ hôtel des ventes qui marche en solo.
   l'XP gagnée), l'assiduité gagnée (« ASSIDUITÉ »), un jeton reçu (« JETON DE MÉTIER », l'hexagone
   du métier). Une ligne dans la barre d'action tous les dix pour cent d'une quête.
 
+## Les contrats d'exploration (2026-11-29)
+
+- **Dans la page Contrats**, après le contrat de la semaine (et le parcours NTM), sur une carte de
+  la Terre seulement :
+  - **EXPLORATION** (`ROWS`) : une ligne par destination — l'icône de l'éloignement (boussole,
+    carte, longue-vue), le nom du lieu, « Proche · France · 521 m au sud-est », la récompense
+    (« premiere visite » quand le lieu est nouveau), la pastille de l'argent, le liseré à la couleur
+    de l'éloignement (vert, bleu, violet) et une barre qui se remplit à l'approche. Atteinte, la
+    ligne passe au vert (« ATTEINTE »). Clic droit : changer de destination, une fois par jour ; la
+    bulle dit les coordonnées, le repère de l'atlas et le rayon de 48 blocs. Sans destination (le
+    joueur n'est jamais venu sur la carte), une carte grise le dit.
+  - **CARNET DE VOYAGE** (`GRID`) : les lieux au carnet sur ceux de la carte (sa barre), le
+    prochain palier (le compte, la prime ; la bulle donne l'échelle des six, ✔ pour ceux payés), les
+    deux derniers lieux et leur pays.
+  - La pastille « Contrats » de la barre latérale ajoute les destinations à atteindre.
+- **Dans l'atlas** (`client/atlas`) : les destinations sont des points de passage comme les
+  autres sur la minicarte, la grande carte et à l'écran, à la couleur de l'éloignement ; à l'écran
+  elles se voient de toute distance. Leur bulle sur la grande carte dit « destination du jour » et
+  un clic ne les ouvre pas à la modification.
+- **Les notifications** : « DESTINATION ATTEINTE » (le lieu, l'argent, l'XP, « 1re visite »),
+  « CARNET DE VOYAGE » (un lieu de plus, son pays et le compte ; une seule à la fois, la suivante
+  la remplace), et la prime d'un palier. Une ligne dans la barre d'action pour chaque lieu au
+  carnet.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde

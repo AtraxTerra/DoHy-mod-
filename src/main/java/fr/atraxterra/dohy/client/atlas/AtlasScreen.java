@@ -903,8 +903,10 @@ public final class AtlasScreen extends Screen {
         if (options.waypoints) {
             Waypoints.Point point = pointAt(frame, mouseX, mouseY, dimension, style.diamond() + 2.5d);
             if (point != null) {
+                // une destination du jour vient du serveur : elle ne se modifie pas
+                String hint = Waypoints.shared(point) ? "destination du jour" : "clic pour modifier";
                 return new Focus(point.name(), point.x() + "   " + point.y() + "   " + point.z()
-                        + "  \u00B7  clic pour modifier", point.color(), ItemStack.EMPTY, null, point);
+                        + "  \u00B7  " + hint, point.color(), ItemStack.EMPTY, null, point);
             }
         }
         boolean overworld = "minecraft:overworld".equals(dimension);
@@ -979,7 +981,7 @@ public final class AtlasScreen extends Screen {
                                            double reach) {
         Waypoints.Point best = null;
         double bestDistance = reach * reach;
-        for (Waypoints.Point point : Waypoints.all()) {
+        for (Waypoints.Point point : Waypoints.visible()) {
             if (!point.dimension().equals(dimension)) {
                 continue;
             }
@@ -1056,7 +1058,7 @@ public final class AtlasScreen extends Screen {
         Waypoints.Point point = AtlasClient.options().waypoints
                 ? pointAt(frame, event.x(), event.y(), dimension, 3.6f * du + 2.5d) : null;
         if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            if (point != null) {
+            if (point != null && !Waypoints.shared(point)) {
                 UiScreen.click(1.0f);
                 minecraft.gui.setScreen(new WaypointScreen(this, point, point.x(), point.y(), point.z(), dimension));
                 return true;
