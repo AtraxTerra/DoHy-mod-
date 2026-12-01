@@ -61,17 +61,38 @@ final class CaveBlocks {
         Stratum stratum = Stratum.of(k);
         paint(stratum, k, x, low, z, length, out);
         if ((flags & CaveShape.IS_OPEN) != 0 && (flags & CaveShape.IN_CLEAR) == 0) {
-            decorate(stratum, x, low, z, length, out, (flags & CaveShape.ON_PATH) != 0);
+            decorate(stratum, x, low, z, length, out, (flags & CaveShape.ON_PATH) != 0, false);
+        } else if ((flags & CaveShape.IN_TUNNEL) != 0) {
+            decorate(stratum, x, low, z, length, out, true, true);
         }
+    }
+
+    /**
+     * Le bloc que la grotte a a cette case quand elle vient d'etre creusee, decor a part : pour
+     * reboucher une ressource cassee, ou une zone secrete refermee, avec ce qui etait la.
+     */
+    BlockState original(int k, int x, int y, int z) {
+        int low = shape.minY(k);
+        int length = shape.maxY(k) - low + 1;
+        if (y < low || y >= low + length) {
+            return air;
+        }
+        shape.column(k, x, z, 0, kinds);
+        BlockState[] out = new BlockState[length];
+        paint(Stratum.of(k), k, x, low, z, length, out);
+        return out[y - low];
     }
 
     /** Les blocs d'une colonne du tunnel {@code k}, entre deux boites : la roche de la strate la plus proche. */
     void tube(int k, int x, int z, int walls, BlockState[] out) {
-        shape.tube(k, x, z, walls, kinds);
+        int flags = shape.tube(k, x, z, walls, kinds);
         int low = shape.tubeLow(k);
         int length = shape.tubeHigh(k) - low + 1;
         Stratum stratum = Stratum.of(z < (shape.tunnelStart(k) + shape.tunnelEnd(k)) / 2 ? k : k + 1);
         paint(stratum, stratum.ordinal(), x, low, z, length, out);
+        if ((flags & CaveShape.IN_TUNNEL) != 0) {
+            decorate(stratum, x, low, z, length, out, true, true);
+        }
     }
 
     // -- La roche, le sol, les liquides -----------------------------------------------------------
@@ -164,7 +185,12 @@ final class CaveBlocks {
 
     // -- Le decor ---------------------------------------------------------------------------------
 
-    private void decorate(Stratum stratum, int x, int low, int z, int length, BlockState[] out, boolean path) {
+    /**
+     * Le decor d'une colonne. {@code path} : rien qui gene le passage. {@code tight} : un tunnel, ou
+     * rien ne pend de plus d'un bloc (les panneaux du mur et de l'arrivee restent libres).
+     */
+    private void decorate(Stratum stratum, int x, int low, int z, int length, BlockState[] out, boolean path,
+                          boolean tight) {
         for (int index = 1; index < length - 1; index++) {
             int kind = kinds[index];
             if (kind != Cell.AIR && kind != Cell.WATER) {
@@ -179,9 +205,9 @@ final class CaveBlocks {
                 // la lumiere du sol, sous un tapis de mousse : on voit la mousse, pas la lampe
                 put(index, out, Blocks.MOSS_CARPET.defaultBlockState());
             } else if (below == Cell.FLOOR) {
-                onFloor(stratum, index, length, out, wet, path, chance, roll);
+                onFloor(stratum, index, length, out, wet, path, tight, chance, roll);
             } else if (above == Cell.ROCK || above == Cell.FORM) {
-                underRoof(stratum, index, out, wet, chance, roll);
+                underRoof(stratum, index, out, wet, tight, chance, roll);
             } else if (!wet && kinds[index - 1] == Cell.WATER && chance < lilies(stratum)) {
                 put(index, out, Blocks.LILY_PAD.defaultBlockState());
             }
@@ -194,7 +220,7 @@ final class CaveBlocks {
     }
 
     private void onFloor(Stratum stratum, int index, int length, BlockState[] out, boolean wet, boolean path,
-                         int chance, long roll) {
+                         boolean tight, int chance, long roll) {
         BlockState ground = out[index - 1];
         switch (stratum) {
             case PLAINE -> plaineFloor(index, length, out, ground, wet, path, chance);
@@ -223,7 +249,7 @@ final class CaveBlocks {
                     put(index, out, (chance < 180 ? Blocks.SHORT_GRASS : Blocks.FERN).defaultBlockState());
                 }
             }
-            case AQUATIQUE -> aquaticFloor(index, length, out, wet, chance, roll);
+            case AQUATIQUE -> aquaticFloor(index, length, out, wet, tight, chance, roll);
             case VOLCANIQUE -> {
                 if (wet) {
                     return;
@@ -279,7 +305,8 @@ final class CaveBlocks {
         }
     }
 
-    private void aquaticFloor(int index, int length, BlockState[] out, boolean wet, int chance, long roll) {
+    private void aquaticFloor(int index, int length, BlockState[] out, boolean wet, boolean tight, int chance,
+                              long roll) {
         if (!wet) {
             return;
         }
@@ -295,17 +322,22 @@ final class CaveBlocks {
         } else if (chance < 215) {
             put(index, out, fit(fans[(int) Math.floorMod(roll >>> 24, 5L)].defaultBlockState(), true));
         } else if (chance < 265) {
-            kelp(index, length, out, 2 + (int) Math.floorMod(roll >>> 28, 11L));
+            kelp(index, length, out, tight ? 2 : 2 + (int) Math.floorMod(roll >>> 28, 11L));
         }
     }
 
-    private void underRoof(Stratum stratum, int index, BlockState[] out, boolean wet, int chance, long roll) {
+    private void underRoof(Stratum stratum, int index, BlockState[] out, boolean wet, boolean tight, int chance,
+                           long roll) {
         switch (stratum) {
             case PLAINE -> {
                 if (wet) {
                     return;
                 }
                 if (chance < 45) {
+                    if (tight) {
+                        put(index, out, Blocks.HANGING_ROOTS.defaultBlockState());
+                        return;
+                    }
                     vines(index, out, roll, Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT, true);
                 } else if (chance < 75) {
                     put(index, out, Blocks.HANGING_ROOTS.defaultBlockState());
@@ -321,7 +353,9 @@ final class CaveBlocks {
                         put(index, out, lichen(true));
                     }
                 } else if (chance < 45) {
-                    drips(index, out, 1 + (int) Math.floorMod(roll >>> 20, 3L));
+                    if (!tight) {
+                        drips(index, out, 1 + (int) Math.floorMod(roll >>> 20, 3L));
+                    }
                 } else if (chance < 80) {
                     put(index, out, lichen(false));
                 } else if (chance < 88) {
@@ -348,7 +382,12 @@ final class CaveBlocks {
             }
             case VOLCANIQUE -> {
                 if (!wet && chance < 55) {
-                    vines(index, out, roll, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, false);
+                    if (tight) {
+                        put(index, out, with(Blocks.WEEPING_VINES.defaultBlockState(), BlockStateProperties.AGE_25,
+                                25));
+                    } else {
+                        vines(index, out, roll, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, false);
+                    }
                 }
             }
         }

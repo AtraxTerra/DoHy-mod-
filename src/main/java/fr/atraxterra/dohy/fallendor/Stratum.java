@@ -61,7 +61,7 @@ public enum Stratum {
     VOLCANIQUE("Volcanique", 0, Hazard.HEAT, 80, 0xFFEF3826, () -> Items.MAGMA_BLOCK,
             rocks(w(Blocks.BLACKSTONE, 34), w(Blocks.BASALT, 27), w(Blocks.SMOOTH_BASALT, 16),
                     w(Blocks.MAGMA_BLOCK, 5), w(Blocks.NETHERRACK, 18)),
-            rocks(w(Blocks.BLACKSTONE, 40), w(Blocks.BASALT, 20), w(Blocks.MAGMA_BLOCK, 15), w(Blocks.NETHERRACK, 25),
+            rocks(w(Blocks.BLACKSTONE, 40), w(Blocks.BASALT, 20), w(Blocks.NETHERRACK, 25), w(Blocks.MAGMA_BLOCK, 15),
                     w(Blocks.CRIMSON_NYLIUM, 0), w(Blocks.SOUL_SOIL, 0)),
             rocks(w(Blocks.BASALT, 48), w(Blocks.POLISHED_BASALT, 20), w(Blocks.BLACKSTONE, 26),
                     w(Blocks.MAGMA_BLOCK, 6)),

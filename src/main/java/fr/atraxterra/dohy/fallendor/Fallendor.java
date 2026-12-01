@@ -571,7 +571,8 @@ public final class Fallendor {
     }
 
     /**
-     * Une ressource cassee par son mineur : elle repoussera ailleurs, sa case se rebouche, et parfois
+     * Une ressource cassee par son mineur : elle repoussera ailleurs, sa case se rebouche avec le bloc
+     * qui etait la (la roche de sa couche, le sol de sa zone, la pierre de sa formation), et parfois
      * une zone secrete s'ouvre.
      */
     static void broken(ServerLevel level, ServerPlayer player, BlockPos pos, Resource resource) {
@@ -588,11 +589,23 @@ public final class Fallendor {
         data.present[k] = Math.max(0, data.present[k] - 1);
         PENDING.computeIfAbsent(player.getUUID(), id -> new ArrayList<>())
                 .add(new Pending(k, System.currentTimeMillis() + (20L + random.nextInt(41)) * 1000L));
+        Stratum stratum = Stratum.of(k);
+        CaveBlocks blocks = new CaveBlocks(shape);
         if (!resource.onFloor()) {
-            Stratum stratum = Stratum.of(k);
-            BlockState above = level.getBlockState(pos.above());
-            boolean surface = above.isAir() || above.is(Blocks.WATER);
-            RESTORE.add(new Restore(pos.immutable(), surface ? stratum.floor(random) : stratum.rock(random), 0));
+            BlockState original = blocks.original(k, pos.getX(), pos.getY(), pos.getZ());
+            if (!stratum.isRock(original)) {
+                BlockState above = level.getBlockState(pos.above());
+                boolean surface = above.isAir() || above.is(Blocks.WATER);
+                original = surface ? stratum.floor(random) : stratum.rock(random);
+            }
+            RESTORE.add(new Restore(pos.immutable(), original, 0));
+        } else {
+            // le buisson parti, le sol d'origine reprend la place de sa mousse
+            BlockPos below = pos.below();
+            BlockState original = blocks.original(k, below.getX(), below.getY(), below.getZ());
+            if (level.getBlockState(below).is(Blocks.MOSS_BLOCK) && stratum.isRock(original)) {
+                level.setBlock(below, original, Block.UPDATE_ALL);
+            }
         }
         if (!data.hasSecret() && random.nextInt(SECRET_CHANCE) == 0) {
             openSecret(level, player, data, shape, k);
@@ -947,10 +960,19 @@ public final class Fallendor {
             if (level.getBlockEntity(chest) instanceof ChestBlockEntity box) {
                 box.clearContent();
             }
+            CaveBlocks blocks = new CaveBlocks(shape);
             for (BlockPos cell : inside(wall, direction)) {
-                level.setBlock(cell, stratum.rock(random), Block.UPDATE_CLIENTS);
+                level.setBlock(cell, solid(blocks, k, cell, stratum, random), Block.UPDATE_CLIENTS);
             }
-            level.setBlock(wall.relative(direction, 4).above(3), stratum.rock(random), Block.UPDATE_CLIENTS);
+            BlockPos light = wall.relative(direction, 4).above(3);
+            level.setBlock(light, solid(blocks, k, light, stratum, random), Block.UPDATE_CLIENTS);
+        }
+
+        /** La roche d'origine de la case, ou de la roche de la strate : la piece se referme sans trace. */
+        private static BlockState solid(CaveBlocks blocks, int k, BlockPos cell, Stratum stratum,
+                                        RandomSource random) {
+            BlockState original = blocks.original(k, cell.getX(), cell.getY(), cell.getZ());
+            return stratum.isRock(original) ? original : stratum.rock(random);
         }
 
         /** Le butin, plus riche en profondeur. */

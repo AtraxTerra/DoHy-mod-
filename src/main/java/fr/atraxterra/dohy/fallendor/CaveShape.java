@@ -90,6 +90,8 @@ final class CaveShape {
     static final int ON_PATH = 2;
     static final int IN_CLEAR = 4;
     static final int IN_LAKE = 8;
+    /** Une colonne ou passe l'interieur d'un tunnel. */
+    static final int IN_TUNNEL = 16;
 
     /** Les sortes de colonnes : rien (le vide autour), de la roche, une colonne creuse. */
     static final int EMPTY = 0;
@@ -986,11 +988,11 @@ final class CaveShape {
         }
         if (Math.abs(x - cx) <= SHEATH) {
             // le tunnel qui part d'ici, et celui qui arrive de la strate d'avant, dans la roche
-            if (k < Stratum.COUNT - 1 && z >= tunnelStart(k)) {
-                carve(k, x, z, walls, out, length, low);
+            if (k < Stratum.COUNT - 1 && z >= tunnelStart(k) && carve(k, x, z, walls, out, length, low)) {
+                flags |= IN_TUNNEL;
             }
-            if (k > 0 && z <= tunnelEnd(k - 1)) {
-                carve(k - 1, x, z, walls, out, length, low);
+            if (k > 0 && z <= tunnelEnd(k - 1) && carve(k - 1, x, z, walls, out, length, low)) {
+                flags |= IN_TUNNEL;
             }
         }
         return flags;
@@ -1033,12 +1035,15 @@ final class CaveShape {
         }
     }
 
-    /** Le tunnel {@code t} creuse dans une colonne : sa gaine, son sol, son eau, son mur, ses lumieres. */
-    private void carve(int t, int x, int z, int walls, byte[] out, int length, int low) {
+    /**
+     * Le tunnel {@code t} creuse dans une colonne : sa gaine, son sol, son eau, son mur, ses lumieres.
+     * Vrai si la colonne est dans l'interieur du tunnel, pas seulement dans sa gaine.
+     */
+    private boolean carve(int t, int x, int z, int walls, byte[] out, int length, int low) {
         int f = tunnelFloor(t, z);
         fill(out, length, low, f - 3, f + TUNNEL_HEIGHT + 2, Cell.ROCK);
         if (Math.abs(x - cx) > TUNNEL) {
-            return;
+            return false;
         }
         set(out, length, low, f - 1, Cell.FLOOR);
         boolean wall = z == wallZ(t) && (walls & 1 << t) != 0;
@@ -1048,6 +1053,7 @@ final class CaveShape {
         if (x == cx && (Math.floorMod(z, TUNNEL_LIGHTS) == 0 || z == wallZ(t) - 2)) {
             set(out, length, low, f + TUNNEL_HEIGHT, Cell.LIGHT);
         }
+        return true;
     }
 
     /** Le bas et le haut d'une colonne du tunnel {@code k}, entre deux boites. */
@@ -1063,10 +1069,10 @@ final class CaveShape {
      * Une colonne du tunnel {@code k} entre deux boites ({@code |x - cx| <= SHEATH}) : une gaine de
      * roche, l'interieur creuse sur 5 de large et 5 de haut.
      */
-    void tube(int k, int x, int z, int walls, byte[] out) {
+    int tube(int k, int x, int z, int walls, byte[] out) {
         int length = tubeHigh(k) - tubeLow(k) + 1;
         Arrays.fill(out, 0, length, Cell.AIR);
-        carve(k, x, z, walls, out, length, tubeLow(k));
+        return carve(k, x, z, walls, out, length, tubeLow(k)) ? IN_TUNNEL : 0;
     }
 
     private static void fill(byte[] out, int length, int low, int from, int to, byte kind) {
