@@ -1266,6 +1266,22 @@ Paladium (articles Mineur et Grottes de Fallendor).
 
 - **Géode** → **concasseur de géodes** (une géode en main, clic droit ; accroupi, toute la pile) →
   **endium tellurique** → à l'établi, un **fragment d'endium**.
+- **Les raretés** de la V13 (`GeodeRarity`, couleurs de `MinerGeodeRarity`) : chaque géode de grotte
+  tire la sienne à sa pose, selon sa strate (nos poids, la configuration des serveurs de Paladium
+  n'étant pas dans le jar) :
+
+  | Strate | Commune | Rare | Épique | Légendaire |
+  |---|---|---|---|---|
+  | 2 Pierre | 80 % | 17 % | 3 % | — |
+  | 3 Toxique | 60 % | 30 % | 9 % | 1 % |
+  | 4 Aquatique | 45 % | 35 % | 16 % | 4 % |
+  | 5 Volcanique | 30 % | 38 % | 24 % | 8 % |
+
+  Cassée, elle donne la géode de sa rareté (un objet par rareté, nommé à sa couleur), qui garde la
+  strate d'où elle vient (composant `dohy:geode_stratum`, montré dans sa description). Le
+  concasseur tire un endium tellurique d'une géode commune ou rare, deux d'une épique, trois d'une
+  légendaire : 1 à 1,4 par géode en moyenne, de la Pierre à la strate volcanique. Les coffres des
+  zones secrètes donnent des géodes de leur strate, chacune à sa rareté.
 - Les recettes de la V13 :
 
   | Objet | Recette |

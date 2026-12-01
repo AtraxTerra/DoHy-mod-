@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "geode": "dohy:block/fallendor_geode_b",
-    "particle": "dohy:block/fallendor_geode"
+    "geode": "dohy:block/fallendor_geode_b_common",
+    "particle": "dohy:block/fallendor_geode_common"
   },
   "elements": [
     {

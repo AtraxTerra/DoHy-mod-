@@ -501,12 +501,13 @@ public final class Fallendor {
                 at = spot.open();
                 level.setBlock(at, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
             } else if (resource.attached()) {
-                // la geode de la V13 : contre la roche, grande ou petite, dans l'eau s'il y en a
+                // la geode de la V13 : contre la roche, grande ou petite, dans l'eau s'il y en a, sa rarete
+                // tiree selon la strate
                 at = spot.open();
                 Direction facing = Direction.getNearest(at.subtract(spot.rock()), Direction.UP);
                 boolean water = level.getFluidState(at).is(Fluids.WATER);
-                level.setBlock(at, DoHyFallendor.GEODE_BLOCK.get().attached(facing, random.nextInt(5) < 3, water),
-                        Block.UPDATE_ALL);
+                level.setBlock(at, DoHyFallendor.GEODE_BLOCK.get().attached(facing, random.nextInt(5) < 3, water,
+                        GeodeRarity.roll(k, random)), Block.UPDATE_ALL);
             } else {
                 at = spot.rock();
                 level.setBlock(at, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
@@ -1020,11 +1021,21 @@ public final class Fallendor {
             };
             List<ItemStack> out = new ArrayList<>();
             for (String[] entry : table) {
-                BuiltInRegistries.ITEM.getOptional(Identifier.parse(entry[0])).ifPresent(item -> {
-                    int low = Integer.parseInt(entry[1]);
-                    int high = Integer.parseInt(entry[2]);
-                    out.add(new ItemStack(item, low + random.nextInt(high - low + 1)));
-                });
+                int low = Integer.parseInt(entry[1]);
+                int high = Integer.parseInt(entry[2]);
+                int count = low + random.nextInt(high - low + 1);
+                if (entry[0].equals("dohy:geode")) {
+                    // des geodes de la strate, chacune a sa rarete
+                    java.util.Map<GeodeRarity, Integer> rolled = new java.util.EnumMap<>(GeodeRarity.class);
+                    for (int index = 0; index < count; index++) {
+                        rolled.merge(GeodeRarity.roll(k, random), 1, Integer::sum);
+                    }
+                    rolled.forEach((rarity, amount) -> out.add(GeodeItem.stamp(
+                            new ItemStack(DoHyFallendor.geode(rarity), amount), k)));
+                    continue;
+                }
+                BuiltInRegistries.ITEM.getOptional(Identifier.parse(entry[0]))
+                        .ifPresent(item -> out.add(new ItemStack(item, count)));
             }
             return out;
         }

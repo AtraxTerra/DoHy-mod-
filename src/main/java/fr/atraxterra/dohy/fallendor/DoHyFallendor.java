@@ -3,9 +3,11 @@ package fr.atraxterra.dohy.fallendor;
 import com.mojang.serialization.Codec;
 import fr.atraxterra.dohy.DoHy;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
@@ -58,6 +60,15 @@ public final class DoHyFallendor {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, DoHy.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, DoHy.MOD_ID);
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, DoHy.MOD_ID);
+
+    // -- Les composants ---------------------------------------------------------------------------
+
+    /** La strate d'ou vient une geode (1 Pierre a 4 Volcanique) : son butin en depend. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GEODE_STRATUM =
+            COMPONENTS.registerComponentType("geode_stratum", builder -> builder
+                    .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     // -- Les blocs --------------------------------------------------------------------------------
 
@@ -100,8 +111,15 @@ public final class DoHyFallendor {
 
     // -- Les geodes -------------------------------------------------------------------------------
 
-    public static final DeferredItem<Item> GEODE = ITEMS.registerItem("geode",
-            properties -> new Item(properties.component(DataComponents.LORE, lore("tooltip.dohy.geode"))));
+    /** Les geodes de la V13, une par rarete ({@link GeodeRarity}) ; la commune garde l'ancien nom. */
+    public static final DeferredItem<GeodeItem> GEODE = ITEMS.registerItem("geode",
+            properties -> new GeodeItem(properties, GeodeRarity.COMMON));
+    public static final DeferredItem<GeodeItem> GEODE_RARE = ITEMS.registerItem("geode_rare",
+            properties -> new GeodeItem(properties, GeodeRarity.RARE));
+    public static final DeferredItem<GeodeItem> GEODE_EPIC = ITEMS.registerItem("geode_epic",
+            properties -> new GeodeItem(properties, GeodeRarity.EPIC));
+    public static final DeferredItem<GeodeItem> GEODE_LEGENDARY = ITEMS.registerItem("geode_legendary",
+            properties -> new GeodeItem(properties, GeodeRarity.LEGENDARY));
     public static final DeferredItem<Item> TELLURIC_ENDIUM = ITEMS.registerItem("telluric_endium",
             properties -> new Item(properties.component(DataComponents.LORE, lore("tooltip.dohy.telluric_endium"))));
 
@@ -179,6 +197,17 @@ public final class DoHyFallendor {
         ATTACHMENTS.register(modBus);
         TYPES.register(modBus);
         SOUNDS.register(modBus);
+        COMPONENTS.register(modBus);
+    }
+
+    /** La geode d'une rarete. */
+    public static GeodeItem geode(GeodeRarity rarity) {
+        return switch (rarity) {
+            case COMMON -> GEODE.get();
+            case RARE -> GEODE_RARE.get();
+            case EPIC -> GEODE_EPIC.get();
+            case LEGENDARY -> GEODE_LEGENDARY.get();
+        };
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
@@ -193,9 +222,10 @@ public final class DoHyFallendor {
     }
 
     private static List<Supplier<? extends Item>> ordered() {
-        return new ArrayList<>(List.of(GEODE, TELLURIC_ENDIUM, CRUSHER_ITEM, GAS_FILTER, OXYGEN_BOTTLE,
-                COOLING_CELL, DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS, DIVING_BOOTS, THERMAL_HELMET,
-                THERMAL_CHESTPLATE, THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM, WALL_ITEM));
+        return new ArrayList<>(List.of(GEODE, GEODE_RARE, GEODE_EPIC, GEODE_LEGENDARY, TELLURIC_ENDIUM, CRUSHER_ITEM,
+                GAS_FILTER, OXYGEN_BOTTLE, COOLING_CELL, DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS,
+                DIVING_BOOTS, THERMAL_HELMET, THERMAL_CHESTPLATE, THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM,
+                WALL_ITEM));
     }
 
     private static DeferredItem<Item> armor(String name, ArmorMaterial material, ArmorType type, String tooltip,

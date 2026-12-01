@@ -131,6 +131,26 @@ public final class FallendorEvents {
         }
     }
 
+    /**
+     * Une geode de grotte cassee : ses geodes portent la strate d'ou elles viennent (leur butin en
+     * depend). En dernier, pour marquer aussi les copies des bonus de metier.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onGeodeDrops(BlockDropsEvent event) {
+        if (event.getLevel().dimension() != Fallendor.DIMENSION
+                || !event.getState().is(DoHyFallendor.GEODE_BLOCK.get())) {
+            return;
+        }
+        BlockPos pos = event.getPos();
+        int stratum = CaveShape.of(CaveShape.slotOf(pos.getX())).stratumAt(pos.getX(), pos.getZ());
+        for (net.minecraft.world.entity.item.ItemEntity drop : event.getDrops()) {
+            if (drop.getItem().getItem() instanceof GeodeItem) {
+                ItemStack stamped = GeodeItem.stamp(drop.getItem().copy(), stratum);
+                drop.setItem(stamped);
+            }
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (event.getEntity() instanceof Player player && bound(player)) {

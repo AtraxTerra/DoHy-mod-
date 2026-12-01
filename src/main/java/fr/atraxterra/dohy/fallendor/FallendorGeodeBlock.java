@@ -29,8 +29,9 @@ import java.util.Map;
 /**
  * La geode de grotte de la V13 ({@code BlockMinerGeode} de JobsReborn) : une boule de pierre moussue
  * posee contre la roche, au sol, au plafond ou sur une paroi, comme une grappe d'amethyste. Elle a
- * deux tailles, la grande (douze pixels) et la petite (huit), tirees a la pose ; dans l'eau de la
- * strate aquatique, elle y baigne. Sa roche partie, elle tombe.
+ * deux tailles, la grande (douze pixels) et la petite (huit), et une rarete ({@link GeodeRarity},
+ * sa texture), tirees a la pose ; dans l'eau de la strate aquatique, elle y baigne. Sa roche partie,
+ * elle tombe. Cassee, elle donne la geode de sa rarete.
  */
 public class FallendorGeodeBlock extends Block implements SimpleWaterloggedBlock {
 
@@ -39,6 +40,7 @@ public class FallendorGeodeBlock extends Block implements SimpleWaterloggedBlock
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty LARGE = BooleanProperty.create("large");
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final EnumProperty<GeodeRarity> RARITY = EnumProperty.create("rarity", GeodeRarity.class);
 
     /** Les formes, pointees vers le nord (posees contre la case du sud), puis tournees. */
     private static final Map<Direction, VoxelShape> SHAPE_LARGE = Shapes.rotateAll(Block.boxZ(12.0d, 4.0d, 16.0d));
@@ -47,7 +49,7 @@ public class FallendorGeodeBlock extends Block implements SimpleWaterloggedBlock
     public FallendorGeodeBlock(Properties properties) {
         super(properties);
         registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.UP).setValue(LARGE, true)
-                .setValue(WATERLOGGED, false));
+                .setValue(WATERLOGGED, false).setValue(RARITY, GeodeRarity.COMMON));
     }
 
     @Override
@@ -57,12 +59,13 @@ public class FallendorGeodeBlock extends Block implements SimpleWaterloggedBlock
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LARGE, WATERLOGGED);
+        builder.add(FACING, LARGE, WATERLOGGED, RARITY);
     }
 
     /** La geode qui pointe vers {@code facing} (sa roche est de l'autre cote), dans l'eau ou non. */
-    public BlockState attached(Direction facing, boolean large, boolean water) {
-        return defaultBlockState().setValue(FACING, facing).setValue(LARGE, large).setValue(WATERLOGGED, water);
+    public BlockState attached(Direction facing, boolean large, boolean water, GeodeRarity rarity) {
+        return defaultBlockState().setValue(FACING, facing).setValue(LARGE, large).setValue(WATERLOGGED, water)
+                .setValue(RARITY, rarity);
     }
 
     @Override
@@ -93,7 +96,7 @@ public class FallendorGeodeBlock extends Block implements SimpleWaterloggedBlock
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER);
-        return attached(context.getClickedFace(), true, water);
+        return attached(context.getClickedFace(), true, water, GeodeRarity.COMMON);
     }
 
     @Override

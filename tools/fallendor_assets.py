@@ -408,15 +408,20 @@ def recipes():
 
 
 def loot():
+    # La geode de grotte donne la geode de sa rarete (la strate y est notee par FallendorEvents).
     write("data/%s/loot_table/blocks/fallendor_geode.json" % NS, {
         "type": "minecraft:block",
         "pools": [{
             "rolls": 1,
-            "entries": [{"type": "minecraft:item", "name": "dohy:geode", "functions": [
-                {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
-                 "formula": "minecraft:ore_drops"},
-                {"function": "minecraft:explosion_decay"},
-            ]}],
+            "entries": [{"type": "minecraft:alternatives", "children": [
+                {"type": "minecraft:item", "name": "dohy:%s" % geode_item(rarity),
+                 "conditions": [{"condition": "minecraft:block_state_property", "block": "dohy:fallendor_geode",
+                                 "properties": {"rarity": rarity}}],
+                 "functions": [
+                     {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
+                      "formula": "minecraft:ore_drops"},
+                     {"function": "minecraft:explosion_decay"},
+                 ]} for rarity in RARITIES]}],
         }],
     })
     # Le concasseur tient sur six cases : l'objet tombe de la partie principale seulement.
@@ -434,7 +439,16 @@ def loot():
 
 # -- La V13 : JobsReborn 1.111.1 ---------------------------------------------------------------------
 
-PLAIN_ITEMS = ["geode", "telluric_endium", "gas_filter", "oxygen_bottle", "cooling_cell"]
+# Les raretes des geodes de la V13 (MinerGeodeRarity) ; la geode commune garde son nom d'objet.
+RARITIES = ["common", "rare", "epic", "legendary"]
+
+
+def geode_item(rarity):
+    return "geode" if rarity == "common" else "geode_%s" % rarity
+
+
+PLAIN_ITEMS = [geode_item(rarity) for rarity in RARITIES] + ["telluric_endium", "gas_filter", "oxygen_bottle",
+                                                            "cooling_cell"]
 ARMOR = ["helmet", "chestplate", "leggings", "boots"]
 SUITS = ("diving", "thermal")
 
@@ -448,7 +462,6 @@ JAR_SOUNDS = JAR + "sounds/miner/"
 ICONS = {
     "equipment/coolant_cell": "cooling_cell",
     "material/telluric_endium_nugget": "telluric_endium",
-    "geode/common": "geode",
     "equipment/oxygen_bottle": "oxygen_bottle",
     "equipment/filter": "gas_filter",
     "equipment/gas_mask": "gas_mask",
@@ -471,12 +484,15 @@ def v13_files():
     files = []
     for source, name in ICONS.items():
         files.append((JAR_ITEMS + source + ".png", "textures/item/%s.png" % name, (16, 16)))
-    files.append((JAR_BLOCKS + "geode/common.png", "textures/block/fallendor_geode.png", (16, 16)))
+    for rarity in RARITIES:
+        files.append((JAR_ITEMS + "geode/%s.png" % rarity, "textures/item/%s.png" % geode_item(rarity), (16, 16)))
+        files.append((JAR_BLOCKS + "geode/%s.png" % rarity, "textures/block/fallendor_geode_%s.png" % rarity, (16, 16)))
     files.append((JAR_BLOCKS + "machine/geode_crusher.png", "textures/block/geode_crusher.png", (16, 16)))
     for size in GEODES:
         files.append((JAR_MODELS + "geode/%s_close/model.json" % size, "fallendor/geode/%s.json" % size, "json"))
-        files.append((JAR_MODELS + "geode/%s_close/common.png" % size, "textures/block/fallendor_geode_%s.png" % size,
-                      (64, 64)))
+        for rarity in RARITIES:
+            files.append((JAR_MODELS + "geode/%s_close/%s.png" % (size, rarity),
+                          "textures/block/fallendor_geode_%s_%s.png" % (size, rarity), (64, 64)))
     files.append((JAR_MODELS + "geode_crusher/model.json", "fallendor/geode_crusher/model.json", "json"))
     files.append((JAR_MODELS + "geode_crusher/animation.json", "fallendor/geode_crusher/animation.json",
                   "animation"))
@@ -564,7 +580,7 @@ def sounds():
     write(path, dict(sorted(events.items())))
 
 
-def geode_model(size):
+def geode_model(size, rarity):
     """Une geode fermee de la V13 (modele Bedrock, posee au sol) en modele de bloc : X en miroir, les
     UV ramenees de sa texture (64 pixels) a l'espace des modeles de bloc, les faces du dessus et du
     dessous retournees (conventions de tools/geo_block_model.py), le gonflement porte sur les bornes.
@@ -597,8 +613,8 @@ def geode_model(size):
                              "to": [round(8 - x + grow, 4), round(y + h + grow, 4), round(z + 8 + d + grow, 4)],
                              "faces": faces})
     return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-            "textures": {"geode": "%s:block/fallendor_geode_%s" % (NS, size),
-                         "particle": "%s:block/fallendor_geode" % NS},
+            "textures": {"geode": "%s:block/fallendor_geode_%s_%s" % (NS, size, rarity),
+                         "particle": "%s:block/fallendor_geode_%s" % (NS, rarity)},
             "elements": elements}
 
 
@@ -643,10 +659,16 @@ def models():
                      "side": "minecraft:block/reinforced_deepslate_side"},
     })
     for size in GEODES:
-        write("assets/%s/models/block/fallendor_geode_%s.json" % (NS, size), geode_model(size))
+        for rarity in RARITIES:
+            write("assets/%s/models/block/fallendor_geode_%s_%s.json" % (NS, size, rarity), geode_model(size, rarity))
+        remove("assets/%s/models/block/fallendor_geode_%s.json" % (NS, size))
+        remove("assets/%s/textures/block/fallendor_geode_%s.png" % (NS, size))
+    remove("assets/%s/textures/block/fallendor_geode.png" % NS)
     write("assets/%s/blockstates/fallendor_geode.json" % NS, {"variants": {
-        "facing=%s,large=%s" % (facing, large): dict({"model": "%s:block/fallendor_geode_%s" % (NS, size)}, **turn)
-        for facing, turn in GEODE_TURNS.items() for large, size in (("true", "a"), ("false", "b"))}})
+        "facing=%s,large=%s,rarity=%s" % (facing, large, rarity):
+            dict({"model": "%s:block/fallendor_geode_%s_%s" % (NS, size, rarity)}, **turn)
+        for facing, turn in GEODE_TURNS.items() for large, size in (("true", "a"), ("false", "b"))
+        for rarity in RARITIES}})
     # Le concasseur n'a que ses particules : son modele de la V13 est dessine par GeodeCrusherRenderer.
     write("assets/%s/models/block/geode_crusher.json" % NS, {"textures": {"particle": "%s:block/geode_crusher" % NS}})
     write("assets/%s/blockstates/geode_crusher.json" % NS, {"variants": {
@@ -659,7 +681,7 @@ def models():
     write("assets/%s/items/fallendor_wall.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_wall" % NS}})
     write("assets/%s/items/fallendor_geode.json" % NS,
-          {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_geode_a" % NS}})
+          {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_geode_a_common" % NS}})
     remove("assets/%s/models/block/fallendor_geode.json" % NS)
     for stale in ("geode_crusher_bottom", "geode_crusher_front", "geode_crusher_side", "geode_crusher_top"):
         remove("assets/%s/textures/block/%s.png" % (NS, stale))

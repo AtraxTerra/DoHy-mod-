@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dohy:block/fallendor_geode_a"
+    "model": "dohy:block/fallendor_geode_a_common"
   }
 }

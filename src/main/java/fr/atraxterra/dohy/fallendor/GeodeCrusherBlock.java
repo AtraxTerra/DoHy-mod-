@@ -46,8 +46,9 @@ import java.util.Map;
  * trois voyants) tournee vers lui. Le bloc vise porte la machine, au milieu ; les cinq autres parties
  * (devant, derriere et les trois du dessus) renvoient a elle, comme les parties de machine de la V13,
  * et prennent les formes de ses six boites. Une geode en main, clic droit sur n'importe quelle
- * partie : elle est broyee en endium tellurique ; accroupi, toute la pile y passe. La roue tourne et
- * broie le temps du bruit ({@link GeodeCrusherBlockEntity}, dessine par {@code GeodeCrusherRenderer}).
+ * partie : elle est broyee en endium tellurique (plus pour une geode rare) ; accroupi, toute la pile y
+ * passe. La roue tourne et broie le temps du bruit ({@link GeodeCrusherBlockEntity}, dessine par
+ * {@code GeodeCrusherRenderer}).
  *
  * <p>Un concasseur d'avant (un seul bloc, sans ses parties) reste en place et marche : seules les
  * parties tombent quand la principale manque.
@@ -225,7 +226,7 @@ public class GeodeCrusherBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(DoHyFallendor.GEODE.get())) {
+        if (!(stack.getItem() instanceof GeodeItem geode)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (level instanceof ServerLevel server) {
@@ -234,7 +235,8 @@ public class GeodeCrusherBlock extends BaseEntityBlock {
             if (!player.getAbilities().instabuild) {
                 stack.shrink(count);
             }
-            ItemStack result = new ItemStack(DoHyFallendor.TELLURIC_ENDIUM.get(), count);
+            int endium = count * geode.telluric();
+            ItemStack result = new ItemStack(DoHyFallendor.TELLURIC_ENDIUM.get(), endium);
             if (!player.getInventory().add(result)) {
                 player.drop(result, false);
             }
@@ -246,7 +248,7 @@ public class GeodeCrusherBlock extends BaseEntityBlock {
                     main.getZ() + 0.5d, 12, 0.3d, 0.2d, 0.3d, 0.05d);
             if (player instanceof ServerPlayer target) {
                 target.sendSystemMessage(Component.literal(count + " geode" + (count > 1 ? "s broyees" : " broyee")
-                        + " : " + count + " endium tellurique.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                        + " : " + endium + " endium tellurique.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
             }
         }
         return InteractionResult.SUCCESS;

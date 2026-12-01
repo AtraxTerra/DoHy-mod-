@@ -5,16 +5,99 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "dohy:geode",
-          "functions": [
+          "type": "minecraft:alternatives",
+          "children": [
             {
-              "function": "minecraft:apply_bonus",
-              "enchantment": "minecraft:fortune",
-              "formula": "minecraft:ore_drops"
+              "type": "minecraft:item",
+              "name": "dohy:geode",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "dohy:fallendor_geode",
+                  "properties": {
+                    "rarity": "common"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:apply_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ]
             },
             {
-              "function": "minecraft:explosion_decay"
+              "type": "minecraft:item",
+              "name": "dohy:geode_rare",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "dohy:fallendor_geode",
+                  "properties": {
+                    "rarity": "rare"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:apply_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "dohy:geode_epic",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "dohy:fallendor_geode",
+                  "properties": {
+                    "rarity": "epic"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:apply_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "dohy:geode_legendary",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "dohy:fallendor_geode",
+                  "properties": {
+                    "rarity": "legendary"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:apply_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ]
             }
           ]
         }

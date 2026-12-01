@@ -1,54 +1,210 @@
 {
   "variants": {
-    "facing=up,large=true": {
-      "model": "dohy:block/fallendor_geode_a"
+    "facing=up,large=true,rarity=common": {
+      "model": "dohy:block/fallendor_geode_a_common"
     },
-    "facing=up,large=false": {
-      "model": "dohy:block/fallendor_geode_b"
+    "facing=up,large=true,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_a_rare"
     },
-    "facing=down,large=true": {
-      "model": "dohy:block/fallendor_geode_a",
+    "facing=up,large=true,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_a_epic"
+    },
+    "facing=up,large=true,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_a_legendary"
+    },
+    "facing=up,large=false,rarity=common": {
+      "model": "dohy:block/fallendor_geode_b_common"
+    },
+    "facing=up,large=false,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_b_rare"
+    },
+    "facing=up,large=false,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_b_epic"
+    },
+    "facing=up,large=false,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_b_legendary"
+    },
+    "facing=down,large=true,rarity=common": {
+      "model": "dohy:block/fallendor_geode_a_common",
       "x": 180
     },
-    "facing=down,large=false": {
-      "model": "dohy:block/fallendor_geode_b",
+    "facing=down,large=true,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_a_rare",
       "x": 180
     },
-    "facing=north,large=true": {
-      "model": "dohy:block/fallendor_geode_a",
+    "facing=down,large=true,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_a_epic",
+      "x": 180
+    },
+    "facing=down,large=true,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_a_legendary",
+      "x": 180
+    },
+    "facing=down,large=false,rarity=common": {
+      "model": "dohy:block/fallendor_geode_b_common",
+      "x": 180
+    },
+    "facing=down,large=false,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_b_rare",
+      "x": 180
+    },
+    "facing=down,large=false,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_b_epic",
+      "x": 180
+    },
+    "facing=down,large=false,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_b_legendary",
+      "x": 180
+    },
+    "facing=north,large=true,rarity=common": {
+      "model": "dohy:block/fallendor_geode_a_common",
       "x": 90
     },
-    "facing=north,large=false": {
-      "model": "dohy:block/fallendor_geode_b",
+    "facing=north,large=true,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_a_rare",
       "x": 90
     },
-    "facing=south,large=true": {
-      "model": "dohy:block/fallendor_geode_a",
+    "facing=north,large=true,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_a_epic",
+      "x": 90
+    },
+    "facing=north,large=true,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_a_legendary",
+      "x": 90
+    },
+    "facing=north,large=false,rarity=common": {
+      "model": "dohy:block/fallendor_geode_b_common",
+      "x": 90
+    },
+    "facing=north,large=false,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_b_rare",
+      "x": 90
+    },
+    "facing=north,large=false,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_b_epic",
+      "x": 90
+    },
+    "facing=north,large=false,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_b_legendary",
+      "x": 90
+    },
+    "facing=south,large=true,rarity=common": {
+      "model": "dohy:block/fallendor_geode_a_common",
       "x": 90,
       "y": 180
     },
-    "facing=south,large=false": {
-      "model": "dohy:block/fallendor_geode_b",
+    "facing=south,large=true,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_a_rare",
       "x": 90,
       "y": 180
     },
-    "facing=east,large=true": {
-      "model": "dohy:block/fallendor_geode_a",
+    "facing=south,large=true,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_a_epic",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,large=true,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_a_legendary",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,large=false,rarity=common": {
+      "model": "dohy:block/fallendor_geode_b_common",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,large=false,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_b_rare",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,large=false,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_b_epic",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,large=false,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_b_legendary",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,large=true,rarity=common": {
+      "model": "dohy:block/fallendor_geode_a_common",
       "x": 90,
       "y": 90
     },
-    "facing=east,large=false": {
-      "model": "dohy:block/fallendor_geode_b",
+    "facing=east,large=true,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_a_rare",
       "x": 90,
       "y": 90
     },
-    "facing=west,large=true": {
-      "model": "dohy:block/fallendor_geode_a",
+    "facing=east,large=true,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_a_epic",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,large=true,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_a_legendary",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,large=false,rarity=common": {
+      "model": "dohy:block/fallendor_geode_b_common",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,large=false,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_b_rare",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,large=false,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_b_epic",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,large=false,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_b_legendary",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,large=true,rarity=common": {
+      "model": "dohy:block/fallendor_geode_a_common",
       "x": 90,
       "y": 270
     },
-    "facing=west,large=false": {
-      "model": "dohy:block/fallendor_geode_b",
+    "facing=west,large=true,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_a_rare",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,large=true,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_a_epic",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,large=true,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_a_legendary",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,large=false,rarity=common": {
+      "model": "dohy:block/fallendor_geode_b_common",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,large=false,rarity=rare": {
+      "model": "dohy:block/fallendor_geode_b_rare",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,large=false,rarity=epic": {
+      "model": "dohy:block/fallendor_geode_b_epic",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,large=false,rarity=legendary": {
+      "model": "dohy:block/fallendor_geode_b_legendary",
       "x": 90,
       "y": 270
     }
