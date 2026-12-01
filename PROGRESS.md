@@ -208,6 +208,29 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : le boost de grotte, le Filon riche de la V13
+
+**Fait — 8, les boosts de grotte** (`feat/fallendor-boost`) :
+- **Le Filon riche** (`CaveBoost`, `MinerBoostManager` de la V13) : 10 000 $ (la V13 paie en PB, au
+  prix de la configuration du serveur de Paladium, absente du jar), la grotte garde **deux fois plus
+  de ressources** en place pendant **30 minutes passées dans la grotte** (en pause ailleurs), une
+  heure de boost par jour (le quota de la V13 se compte en temps), de nouveau à 5 h. À l'achat, les
+  ressources manquantes repoussent en quelques secondes ; les géodes n'en profitent pas (gardées une
+  fois sur deux pendant le boost). À la fin, le message de la V13 ; rien n'est retiré.
+- **L'écran des strates** : sous la coupe, la carte « BOOST DE GROTTE » de la V13 (l'éclair du jar,
+  l'état en couleur : disponible, actif avec sa barre, en pause, ou ce qui l'empêche dans l'ordre de
+  la V13), « ACTIVER », la bulle « FILON RICHE » ; le temps restant s'écoule à l'écran.
+- **L'icône « Filon riche »** dans les effets en cours (un effet sans comportement, l'éclair violet),
+  à la durée qui reste ; elle s'en va en pause et revient dans la grotte.
+- `FallendorData` garde le boost (secondes restantes, jour du quota, temps pris).
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : au spawn « Disponible dans ta grotte » ; dans la
+grotte « MINERAIS X2 PENDANT 30 MIN » et ACTIVER ; le clic achète (débit, puis un succès de dépense
+de 10 000 $ du mod qui le rembourse par hasard), « BOOST ACTIF », la barre, l'icône 29:55. Quinze
+secondes plus tard, la plaine a 240 ressources pour 120 et la pierre se remplit ; au spawn, en pause
+(le temps ne bouge plus, plus d'icône) ; de retour, l'icône revient ; à zéro, le message de fin. Quota
+épuisé : « Déjà utilisé aujourd'hui, revient dans 7 h 37 » ; 4 000 $ : « Il te manque 6 000 $ ».
+
 ### 2026-12-01 (suite) — Fallendor : les créatures de Paladium
 
 Demande du joueur : « pour les mobs dans Fallendor ce sont des mobs issus de Paladium ». La table de
