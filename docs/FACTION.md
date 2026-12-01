@@ -94,7 +94,7 @@ objet pas encore porté affiche son lot et ne progresse pas.
 chacun ; la Défense ajoute ses claims (10 à 200 par palier) ; F homes (1, 2 puis 3) et leur délai
 (10, 5, 3 puis 0 s) ; réduction des dégâts en event (-5 à -20 %, contre les raids sur Paladium) ; XP de donjon (+5 à +20 %) ; blason
 personnalisé (palier 4 : copier une bannière à motifs) ; MOTD (palier 6) ; déblocages d'objets
-(`use:dynamite`, `craft:hood_helmet`…, vérifiés par les objets des lots 22c et 22d) ; réserve d'or
+(`use:ninja_dynamite`, `craft:hood_helmet`…, vérifiés par les objets des lots 22c et 22d) ; réserve d'or
 (palier, valeur par or liquide, intérêts).
 
 **Écrans** : l'arbre (quatre branches et ce qui est acquis), puis une branche : ses paliers, la
@@ -165,7 +165,9 @@ modificateurs posés, secondes de Fake Water évitées, Unclaim Helmet posé, wi
 
 - **Dynamites** (normale, ninja, big) : se lancent, se collent au premier bloc ou à la première
   créature touchée, et sautent 2 à 2,5 s plus tard (puissance 2,5, 3 et 4,5 ; la TNT vaut 4). La
-  ninja est muette. Explosion de TNT : l'obsidienne, les portes renforcées et l'eau tiennent.
+  ninja est muette. La dynamite normale se lance **sans palier** (demande du 2026-11-29 : elle
+  demandait le palier 1 du Pillage, qui ne débloque plus que la cagoule) ; la ninja et la big
+  gardent leurs paliers 3 et 7. Explosion de TNT : l'obsidienne, les portes renforcées et l'eau tiennent.
 - **TNT du pillage** — compacte (6), en **endium** (8,8, la valeur du wiki ; le code disait 13,2)
   qui **perce** : jusqu'à dix blocs d'obsidienne à trois blocs cèdent, les obsidiennes piégées se
   déclenchent ; **éponge** (boit les liquides d'un cube de 5, sans exploser) ; **magique** (4, plus
@@ -193,7 +195,7 @@ modificateurs posés, secondes de Fake Water évitées, Unclaim Helmet posé, wi
 
 | Clé de l'arbre | Ce qu'elle débloque |
 |----------------|---------------------|
-| `use:dynamite`, `use:ninja_dynamite`, `use:big_dynamite` | lancer la dynamite |
+| `use:ninja_dynamite`, `use:big_dynamite` | lancer la ninja, la big dynamite (la dynamite simple se lance sans palier depuis le 2026-11-29 ; `use:dynamite` reste le compteur des lancers) |
 | `craft:hood_helmet` | l'effet de la cagoule |
 | `craft:chest_explorer`, `use:online_detector` | utiliser l'explorateur, poser le détecteur |
 | `craft:paladium_bow`, `craft:switch_arrow` | tirer à l'arc en paladium, l'échange de la flèche |

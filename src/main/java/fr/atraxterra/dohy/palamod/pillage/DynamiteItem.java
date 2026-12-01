@@ -18,9 +18,10 @@ import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 
 /**
- * Une dynamite a lancer. L'arbre de faction en debloque l'usage (branche
- * Pillage : la dynamite au palier 1, la ninja au 3, la big au 7) ; chaque
- * lancer alimente le compteur du meme nom.
+ * Une dynamite a lancer. La dynamite simple se lance sans palier (demande du
+ * 2026-11-29 ; elle demandait le palier 1 de la branche Pillage) ; l'arbre de
+ * faction debloque la ninja au palier 3 et la big au 7. Chaque lancer
+ * alimente le compteur du meme nom.
  *
  * <p>Un distributeur la tire aussi ({@link ProjectileItem}) : c'est ainsi
  * qu'on l'envoie dans les claims d'une base ennemie, ou rien ne se pose.

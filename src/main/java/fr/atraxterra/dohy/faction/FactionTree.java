@@ -276,8 +276,7 @@ public final class FactionTree {
         FactionBranch b = FactionBranch.PILLAGE;
         List<Tier> list = new ArrayList<>();
         list.add(new Tier(b, 1, 10_000, List.of(), List.of(crafted(P + "unclaim_finder", 1, "un Unclaim Finder vert", D),
-                travel(50_000)), h(2), List.of(unlock("craft:hood_helmet", "Fabrication de la cagoule"),
-                unlock("use:dynamite", "Utilisation de la dynamite"))));
+                travel(50_000)), h(2), List.of(unlock("craft:hood_helmet", "Fabrication de la cagoule"))));
         list.add(new Tier(b, 2, 30_000, List.of(), List.of(crafted(P + "dynamite", 100, "dynamites", D),
                 counter(FactionStats.GOD_STICK, 2, "Utiliser 2 fois le stick of god", D, null),
                 travel(200_000), crafted(P + "unclaim_finder_orange", 1, "un Unclaim Finder orange", D)), h(12),
