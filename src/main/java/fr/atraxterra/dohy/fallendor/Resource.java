@@ -67,6 +67,14 @@ public enum Resource {
         return this == XP_BUSH;
     }
 
+    /**
+     * Posee contre la roche, dans la case libre qui la touche (au sol, au plafond, sur une paroi) : la
+     * geode de la V13. Les autres ressources prennent la place d'une case de roche.
+     */
+    public boolean attached() {
+        return this == GEODE;
+    }
+
     /** Le bloc a poser dans une strate : forme d'ardoise des abimes en profondeur, buisson mur. */
     public BlockState state(boolean deepslate) {
         Block block = (deepslate ? deep : stone).get();

@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "dohy:item/cooling_cell"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dohy:item/cooling_cell"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "dohy:item/cooling_cell_3d",
+      "model": {
+        "type": "dohy:bedrock_item",
+        "geometry": "dohy:fallendor/item/cooling_cell/model.json",
+        "texture": "dohy:textures/fallendor/item/cooling_cell.png"
+      }
+    }
   }
 }

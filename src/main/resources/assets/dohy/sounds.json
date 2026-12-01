@@ -1,0 +1,208 @@
+{
+  "fallendor.ambience.pierre": {
+    "sounds": [
+      {
+        "name": "dohy:fallendor/pierre/pebble_07",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/pebble_08",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/pebble_09",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/pebble_10",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/pebble_11",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/pebble_12",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/rock_06",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/rock_07",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/pierre/rock_08",
+        "volume": 0.6
+      }
+    ]
+  },
+  "fallendor.ambience.toxique": {
+    "sounds": [
+      {
+        "name": "dohy:fallendor/toxique/acid_05",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/ethereal_06",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/ethereal_07",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/ethereal_08",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/ethereal_09",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/ethereal_10",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/ethereal_11",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/organic_01",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/organic_02",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/organic_03",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/organic_04",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/vegetation_04",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/vegetation_05",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/toxique/vegetation_06",
+        "volume": 0.6
+      }
+    ]
+  },
+  "fallendor.ambience.volcanique": {
+    "sounds": [
+      {
+        "name": "dohy:fallendor/volcanique/bubble_01",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/bubble_02",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/bubble_03",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/bubble_04",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/bubble_05",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/bubble_06",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/bubble_07",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/fire_distant_01",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/fire_distant_02",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/fire_distant_03",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/fire_distant_04",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/fire_distant_05",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/fire_distant_06",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/magma_distant_02",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/magma_distant_03",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/magma_distant_04",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/magma_distant_05",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/sizzle_distant_01",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/sizzle_distant_02",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/sizzle_distant_03",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/whoosh_fire_01",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/whoosh_fire_02",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/whoosh_fire_03",
+        "volume": 0.6
+      },
+      {
+        "name": "dohy:fallendor/volcanique/whoosh_fire_04",
+        "volume": 0.6
+      }
+    ]
+  },
+  "fallendor.crusher": {
+    "sounds": [
+      "dohy:fallendor/crusher"
+    ],
+    "subtitle": "subtitles.dohy.fallendor.crusher"
+  }
+}

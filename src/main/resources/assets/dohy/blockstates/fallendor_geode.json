@@ -1,7 +1,56 @@
 {
   "variants": {
-    "": {
-      "model": "dohy:block/fallendor_geode"
+    "facing=up,large=true": {
+      "model": "dohy:block/fallendor_geode_a"
+    },
+    "facing=up,large=false": {
+      "model": "dohy:block/fallendor_geode_b"
+    },
+    "facing=down,large=true": {
+      "model": "dohy:block/fallendor_geode_a",
+      "x": 180
+    },
+    "facing=down,large=false": {
+      "model": "dohy:block/fallendor_geode_b",
+      "x": 180
+    },
+    "facing=north,large=true": {
+      "model": "dohy:block/fallendor_geode_a",
+      "x": 90
+    },
+    "facing=north,large=false": {
+      "model": "dohy:block/fallendor_geode_b",
+      "x": 90
+    },
+    "facing=south,large=true": {
+      "model": "dohy:block/fallendor_geode_a",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,large=false": {
+      "model": "dohy:block/fallendor_geode_b",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,large=true": {
+      "model": "dohy:block/fallendor_geode_a",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,large=false": {
+      "model": "dohy:block/fallendor_geode_b",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,large=true": {
+      "model": "dohy:block/fallendor_geode_a",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,large=false": {
+      "model": "dohy:block/fallendor_geode_b",
+      "x": 90,
+      "y": 270
     }
   }
 }

@@ -291,6 +291,7 @@
   "block.dohy.fallendor_wall": "Fallendor Wall",
   "block.dohy.fallendor_geode": "Fallendor Geode",
   "block.dohy.geode_crusher": "Geode Crusher",
+  "subtitles.dohy.fallendor.crusher": "Geode crusher grinds",
   "tooltip.dohy.geode": "Crush it in a Geode Crusher",
   "tooltip.dohy.telluric_endium": "Crafting table: an Endium Fragment",
   "tooltip.dohy.gas_filter": "Gas mask: 5 min of air in the toxic stratum",

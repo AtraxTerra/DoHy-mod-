@@ -291,6 +291,7 @@
   "block.dohy.fallendor_wall": "Mur de Fallendor",
   "block.dohy.fallendor_geode": "Geode de Fallendor",
   "block.dohy.geode_crusher": "Concasseur de geodes",
+  "subtitles.dohy.fallendor.crusher": "Le concasseur broie",
   "tooltip.dohy.geode": "A broyer au concasseur de geodes",
   "tooltip.dohy.telluric_endium": "A l'etabli : un fragment d'endium",
   "tooltip.dohy.gas_filter": "Masque a gaz : 5 min d'air dans la strate toxique",

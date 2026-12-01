@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -75,7 +76,7 @@ public final class Fallendor {
     public static final ResourceKey<Level> DIMENSION =
             ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor"));
     /** La version des grottes : la changer refait celles des joueurs a leur prochaine visite. */
-    static final int VERSION = 2;
+    static final int VERSION = 3;
     /** La marque des creatures des grottes. */
     public static final String MOB_TAG = "dohy_fallendor";
 
@@ -490,26 +491,42 @@ public final class Fallendor {
             if (resource.onFloor() && k == Stratum.AQUATIQUE.ordinal()) {
                 resource = Resource.GEODE;
             }
-            BlockPos spot = spot(level, shape, k, resource.onFloor(), random);
+            Spot spot = spot(level, shape, k, resource.onFloor(), random);
             if (spot == null) {
                 continue;
             }
+            BlockPos at;
             if (resource.onFloor()) {
-                level.setBlock(spot.below(), Blocks.MOSS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                level.setBlock(spot.rock(), Blocks.MOSS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                at = spot.open();
+                level.setBlock(at, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
+            } else if (resource.attached()) {
+                // la geode de la V13 : contre la roche, grande ou petite, dans l'eau s'il y en a
+                at = spot.open();
+                Direction facing = Direction.getNearest(at.subtract(spot.rock()), Direction.UP);
+                boolean water = level.getFluidState(at).is(Fluids.WATER);
+                level.setBlock(at, DoHyFallendor.GEODE_BLOCK.get().attached(facing, random.nextInt(5) < 3, water),
+                        Block.UPDATE_ALL);
+            } else {
+                at = spot.rock();
+                level.setBlock(at, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
             }
-            level.setBlock(spot, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.getX() + 0.5d, spot.getY() + 0.5d,
-                    spot.getZ() + 0.5d, 4, 0.4d, 0.4d, 0.4d, 0.0d);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5d, at.getY() + 0.5d,
+                    at.getZ() + 0.5d, 4, 0.4d, 0.4d, 0.4d, 0.0d);
             placed++;
         }
         return placed;
     }
 
+    /** Une case de roche exposee, et la case libre (air ou eau) qui la touche. */
+    private record Spot(BlockPos rock, BlockPos open) {
+    }
+
     /**
      * Une case de roche exposee de la strate, la ou l'on va : au sol, au plafond (s'il est a portee de
-     * main) ou dans une paroi, a hauteur d'homme. Pour un buisson, la case d'air au-dessus du sol.
+     * main) ou dans une paroi, a hauteur d'homme. Pour un buisson, le sol et la case d'air au-dessus.
      */
-    private static BlockPos spot(ServerLevel level, CaveShape shape, int k, boolean floorOnly, RandomSource random) {
+    private static Spot spot(ServerLevel level, CaveShape shape, int k, boolean floorOnly, RandomSource random) {
         Stratum stratum = Stratum.of(k);
         for (int attempt = 0; attempt < 40; attempt++) {
             int x = shape.cx + random.nextInt(2 * CaveShape.RX + 1) - CaveShape.RX;
@@ -559,12 +576,12 @@ public final class Fallendor {
             BlockState open = level.getBlockState(face);
             if (floorOnly) {
                 if (open.isAir()) {
-                    return face;
+                    return new Spot(pos, face);
                 }
                 continue;
             }
             if (open.isAir() || open.is(Blocks.WATER)) {
-                return pos;
+                return new Spot(pos, face);
             }
         }
         return null;
@@ -591,7 +608,14 @@ public final class Fallendor {
                 .add(new Pending(k, System.currentTimeMillis() + (20L + random.nextInt(41)) * 1000L));
         Stratum stratum = Stratum.of(k);
         CaveBlocks blocks = new CaveBlocks(shape);
-        if (!resource.onFloor()) {
+        if (resource.attached()) {
+            // la geode laisse sa case libre (l'eau y revient seule) ; une geode d'avant, dans la roche,
+            // la rend
+            BlockState original = blocks.original(k, pos.getX(), pos.getY(), pos.getZ());
+            if (stratum.isRock(original)) {
+                RESTORE.add(new Restore(pos.immutable(), original, 0));
+            }
+        } else if (!resource.onFloor()) {
             BlockState original = blocks.original(k, pos.getX(), pos.getY(), pos.getZ());
             if (!stratum.isRock(original)) {
                 BlockState above = level.getBlockState(pos.above());

@@ -1,8 +1,5 @@
 {
-  "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "dohy:block/geode_crusher_front",
-    "side": "dohy:block/geode_crusher_side",
-    "top": "dohy:block/geode_crusher_top"
+    "particle": "dohy:block/geode_crusher"
   }
 }

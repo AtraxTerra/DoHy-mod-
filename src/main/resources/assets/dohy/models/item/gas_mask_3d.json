@@ -1,0 +1,97 @@
+{
+  "textures": {
+    "particle": "dohy:item/gas_mask"
+  },
+  "gui_light": "front",
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        20.25,
+        0,
+        0
+      ],
+      "translation": [
+        2.75,
+        -2.75,
+        1.5
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        20.25,
+        0,
+        0
+      ],
+      "translation": [
+        2.75,
+        -2.75,
+        1.5
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        -4.25,
+        0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        0.75,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        -8.25,
+        0
+      ],
+      "scale": [
+        1.6,
+        1.6,
+        1.6
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        -4,
+        -0.25
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        -4,
+        -0.25
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}
