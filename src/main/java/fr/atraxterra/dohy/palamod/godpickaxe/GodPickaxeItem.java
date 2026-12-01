@@ -166,11 +166,16 @@ public class GodPickaxeItem extends Item {
 
     // -- Affichage -------------------------------------------------------------
 
-    /** {@code Pickaxe of the gods (Niveau N)}, et {@code [Silk]} quand il est actif. */
+    /**
+     * {@code Pickaxe of the gods (Niveau N)}, a la couleur de son apparence (la V13), et {@code [Silk]}
+     * quand il est actif.
+     */
     @Override
     public Component getName(ItemStack stack) {
-        Component name = Component.empty().append(super.getName(stack))
-                .append(Component.translatable("item.palamod.god_pickaxe.level", level(stack) + 1)
+        int level = level(stack);
+        Component name = Component.empty().append(super.getName(stack).copy()
+                        .withColor(GodPickaxeLevels.color(level)))
+                .append(Component.translatable("item.palamod.god_pickaxe.level", level + 1)
                         .withStyle(ChatFormatting.GRAY));
         if (isSilkTouch(stack)) {
             name = name.copy().append(Component.translatable("item.palamod.god_pickaxe.silk")
@@ -196,9 +201,23 @@ public class GodPickaxeItem extends Item {
                                     .withStyle(ChatFormatting.GRAY))
                     .withStyle(ChatFormatting.YELLOW));
         }
+        // Ce que donne le palier, comme la V13 l'ecrit.
+        GodPickaxeLevels.Tier tier = GodPickaxeLevels.tier(level);
+        if (tier.efficiency() > 0) {
+            tooltip.accept(Component.translatable("item.palamod.god_pickaxe.tooltip.efficiency", tier.efficiency())
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        if (tier.fortune() > 0) {
+            tooltip.accept(Component.translatable("item.palamod.god_pickaxe.tooltip.fortune", tier.fortune())
+                    .withStyle(ChatFormatting.GRAY));
+        }
         if (data.autoSmelt()) {
             tooltip.accept(Component.translatable("item.palamod.god_pickaxe.tooltip.auto_smelt")
                     .withStyle(ChatFormatting.GREEN));
+        }
+        if (level >= GodPickaxeLevels.MAX) {
+            tooltip.accept(Component.translatable("item.palamod.god_pickaxe.tooltip.silk")
+                    .withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 

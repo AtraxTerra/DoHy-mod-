@@ -208,6 +208,20 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — la pioche des dieux aux vingt apparences de la V13
+
+**Fait — 4, la pioche des dieux** (`feat/fallendor-pioche`) :
+- Ses **vingt apparences** sont celles de la V13 (`ItemMinerGodPickaxe`, JobsReborn 1.111.1) : même
+  palier (une tous les cinq niveaux, la `custom_model_data` déjà posée par `GodPickaxeItem`), l'icône
+  dans les inventaires, le **modèle 3D** dans la main, au sol et dans un cadre (réglages d'affichage
+  de Blockbench) ; la vingtième s'anime (`idle`, le cristal flottant et les étincelles) :
+  `BedrockItemRenderer` prend désormais une animation et un clip, joués à l'heure de l'horloge.
+- Son **nom** prend la couleur de l'apparence (`colors` de la V13) ; sa description ajoute
+  l'Efficacité et la Fortune du palier, et au niveau 100 le geste du Toucher de soie.
+- La définition d'objet `palamod:god_pickaxe` est écrite par `tools/fallendor_assets.py` ;
+  `tools/palamod_assets.py` n'en écrit plus que les noms (ses anciennes textures du PalaMod sont
+  retirées).
+
 ### 2026-12-01 (suite) — Fallendor : le concasseur de la V13 et ses modules
 
 **Fait — 3, le concasseur complet** (`feat/fallendor-concasseur`) :

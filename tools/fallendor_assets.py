@@ -39,6 +39,10 @@ reprend :
   la machoire de gauche) ; les icones des geodes pre-ouvertes ;
 - la presse de l'ecran du concasseur (`press_top.png` et `press_bottom.png`, la partie qui touche la
   geode, reduite) et les icones de ses trois modules ;
+- la pioche des dieux de la V13 (`ItemMinerGodPickaxe`) : ses vingt apparences, une tous les cinq
+  niveaux, en icone dans les inventaires et en 3D dans la main (modeles, reglages d'affichage,
+  textures ; la derniere s'anime). Ce script ecrit la definition d'objet `palamod:god_pickaxe` ;
+  `tools/palamod_assets.py` n'en ecrit plus que les noms ;
 - la cellule de refroidissement, le filtre, le masque a gaz et la bouteille d'oxygene en 3D, dans la
   main, au sol et dans un cadre (modeles, reglages d'affichage de Blockbench, textures) ; l'icone
   plate reste dans les inventaires ;
@@ -526,6 +530,11 @@ VISE_SIZE = (160, 64)
 PRESS = JAR + "textures/ui/miner/geodecrusher/press_%s.png"
 PRESS_KEEP = 118
 PRESS_SIZE = (72, 36)
+# La pioche des dieux : vingt apparences (getTier : niveau affiche - 1, divise par 5) ; le cote de la
+# texture de chaque modele 3D (le dossier du jar est l'apparence + 1) ; la derniere s'anime (idle).
+POG_TIERS = 20
+POG_SIDES = [32, 32, 32, 32, 32, 32, 32, 48, 48, 32, 32, 48, 48, 48, 48, 64, 48, 64, 48, 64]
+POG_ANIMATED = {19: "idle"}
 
 
 def v13_files():
@@ -549,6 +558,16 @@ def v13_files():
                   "animation"))
     files.append((JAR_MODELS + "geode_crusher/texture.png", "textures/fallendor/geode_crusher.png", (80, 80)))
     files.append((JAR_BLOCKS + "machine/geode_cracker.png", "textures/block/geode_cracker.png", (16, 16)))
+    for tier in range(POG_TIERS):
+        folder = JAR_MODELS + "items/pog/%d/" % (tier + 1)
+        files.append((JAR_ITEMS + "pog/god_pickaxe_%d.png" % tier, "textures/item/god_pickaxe_%d.png" % tier,
+                      (16, 16)))
+        files.append((folder + "model.json", "fallendor/god_pickaxe/%d/model.json" % tier, "json"))
+        files.append((folder + "display.json", "fallendor/god_pickaxe/%d/display.json" % tier, "json"))
+        files.append((folder + "texture.png", "textures/fallendor/god_pickaxe/%d.png" % tier,
+                      (POG_SIDES[tier], POG_SIDES[tier])))
+        if tier in POG_ANIMATED:
+            files.append((folder + "animation.json", "fallendor/god_pickaxe/%d/animation.json" % tier, "animation"))
     for name, source in MODULES.items():
         files.append((JAR_ITEMS + "upgrade/%s.png" % source, "textures/item/crusher_module_%s.png" % name,
                       (16, 16)))
@@ -786,6 +805,7 @@ def models():
           {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/geode_cracker" % NS}})
     write("assets/%s/items/geode_cracker.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:item/geode_cracker" % NS}})
+    god_pickaxe()
     write("assets/%s/items/fallendor_wall.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_wall" % NS}})
     write("assets/%s/items/fallendor_geode.json" % NS,
@@ -793,6 +813,39 @@ def models():
     remove("assets/%s/models/block/fallendor_geode.json" % NS)
     for stale in ("geode_crusher_bottom", "geode_crusher_front", "geode_crusher_side", "geode_crusher_top"):
         remove("assets/%s/textures/block/%s.png" % (NS, stale))
+
+
+def god_pickaxe():
+    """La pioche des dieux de la V13, une apparence tous les cinq niveaux (la custom_model_data que
+    pose GodPickaxeItem.applyLevel) : l'icone dans les inventaires, le modele 3D ailleurs."""
+    cases = []
+    for tier in range(POG_TIERS):
+        name = "god_pickaxe_%d" % tier
+        write("assets/%s/models/item/%s.json" % (NS, name),
+              {"parent": "minecraft:item/handheld", "textures": {"layer0": "%s:item/%s" % (NS, name)}})
+        display = read("assets/%s/fallendor/god_pickaxe/%d/display.json" % (NS, tier))["display"]
+        write("assets/%s/models/item/%s_3d.json" % (NS, name), {
+            "textures": {"particle": "%s:item/%s" % (NS, name)},
+            "gui_light": "front",
+            "display": {context: display[context] for context in sorted(display) if context != "gui"}})
+        special = {"type": "%s:bedrock_item" % NS,
+                   "geometry": "%s:fallendor/god_pickaxe/%d/model.json" % (NS, tier),
+                   "texture": "%s:textures/fallendor/god_pickaxe/%d.png" % (NS, tier)}
+        if tier in POG_ANIMATED:
+            special["animation"] = "%s:fallendor/god_pickaxe/%d/animation.json" % (NS, tier)
+            special["clip"] = POG_ANIMATED[tier]
+        cases.append({"type": "minecraft:select", "property": "minecraft:display_context",
+                      "cases": [{"when": "gui", "model": {"type": "minecraft:model",
+                                                          "model": "%s:item/%s" % (NS, name)}}],
+                      "fallback": {"type": "minecraft:special", "base": "%s:item/%s_3d" % (NS, name),
+                                   "model": special}})
+        # Les textures et modeles du PalaMod d'avant (tools/palamod_assets.py ne les ecrit plus).
+        remove("assets/palamod/textures/item/%s.png" % name)
+        remove("assets/palamod/models/item/%s.json" % name)
+    write("assets/palamod/items/god_pickaxe.json", {"model": {
+        "type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
+        "entries": [{"threshold": tier, "model": cases[tier]} for tier in range(1, POG_TIERS)],
+        "fallback": cases[0]}})
 
 
 # -- Les couches plates des armures : le rendu de secours, recolore du PalaMod ----------------------

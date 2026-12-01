@@ -7,140 +7,502 @@
       {
         "threshold": 1,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_1"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_1"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_1_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/1/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/1.png"
+            }
+          }
         }
       },
       {
         "threshold": 2,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_2"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_2"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_2_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/2/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/2.png"
+            }
+          }
         }
       },
       {
         "threshold": 3,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_3"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_3_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/3/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/3.png"
+            }
+          }
         }
       },
       {
         "threshold": 4,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_4"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_4_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/4/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/4.png"
+            }
+          }
         }
       },
       {
         "threshold": 5,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_5"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_5_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/5/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/5.png"
+            }
+          }
         }
       },
       {
         "threshold": 6,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_6"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_6"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_6_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/6/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/6.png"
+            }
+          }
         }
       },
       {
         "threshold": 7,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_7"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_7"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_7_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/7/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/7.png"
+            }
+          }
         }
       },
       {
         "threshold": 8,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_8"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_8"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_8_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/8/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/8.png"
+            }
+          }
         }
       },
       {
         "threshold": 9,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_9"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_9"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_9_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/9/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/9.png"
+            }
+          }
         }
       },
       {
         "threshold": 10,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_10"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_10"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_10_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/10/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/10.png"
+            }
+          }
         }
       },
       {
         "threshold": 11,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_11"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_11"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_11_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/11/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/11.png"
+            }
+          }
         }
       },
       {
         "threshold": 12,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_12"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_12"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_12_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/12/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/12.png"
+            }
+          }
         }
       },
       {
         "threshold": 13,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_13"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_13"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_13_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/13/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/13.png"
+            }
+          }
         }
       },
       {
         "threshold": 14,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_14"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_14"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_14_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/14/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/14.png"
+            }
+          }
         }
       },
       {
         "threshold": 15,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_15"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_15"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_15_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/15/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/15.png"
+            }
+          }
         }
       },
       {
         "threshold": 16,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_16"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_16"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_16_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/16/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/16.png"
+            }
+          }
         }
       },
       {
         "threshold": 17,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_17"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_17"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_17_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/17/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/17.png"
+            }
+          }
         }
       },
       {
         "threshold": 18,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_18"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_18"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_18_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/18/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/18.png"
+            }
+          }
         }
       },
       {
         "threshold": 19,
         "model": {
-          "type": "minecraft:model",
-          "model": "palamod:item/god_pickaxe_19"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "dohy:item/god_pickaxe_19"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:special",
+            "base": "dohy:item/god_pickaxe_19_3d",
+            "model": {
+              "type": "dohy:bedrock_item",
+              "geometry": "dohy:fallendor/god_pickaxe/19/model.json",
+              "texture": "dohy:textures/fallendor/god_pickaxe/19.png",
+              "animation": "dohy:fallendor/god_pickaxe/19/animation.json",
+              "clip": "idle"
+            }
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "palamod:item/god_pickaxe_0"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "dohy:item/god_pickaxe_0"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:special",
+        "base": "dohy:item/god_pickaxe_0_3d",
+        "model": {
+          "type": "dohy:bedrock_item",
+          "geometry": "dohy:fallendor/god_pickaxe/0/model.json",
+          "texture": "dohy:textures/fallendor/god_pickaxe/0.png"
+        }
+      }
     }
   }
 }

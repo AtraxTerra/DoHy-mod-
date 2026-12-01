@@ -85,9 +85,21 @@ public final class GodPickaxeLevels {
         return TIERS[Math.clamp(level, 0, MAX)];
     }
 
-    /** {@code (L / 5) % 20} : une texture tous les cinq niveaux. */
+    /** {@code (L / 5) % 20} : une texture tous les cinq niveaux (le {@code getTier} de la V13). */
     public static int texture(int level) {
         return Math.clamp(level, 0, MAX) / 5;
+    }
+
+    /**
+     * La couleur du nom, une par apparence : le debut du degrade de la V13 ({@code colors} de
+     * {@code ItemMinerGodPickaxe}), du bois au paladium vert.
+     */
+    private static final int[] COLORS = {
+        0x89563E, 0x89563E, 0x897878, 0x897878, 0x897878, 0x89563E, 0x75749B, 0x75749B, 0x75749B, 0xF39B16,
+        0xFBB921, 0x4AEDD9, 0x4AEDD9, 0x4AEDD9, 0x697EFF, 0x697EFF, 0x697EFF, 0x697EFF, 0x697EFF, 0x446BFF};
+
+    public static int color(int level) {
+        return COLORS[texture(level)];
     }
 
     /** Ce qui manque avant le niveau suivant, 0 au niveau maximal. */

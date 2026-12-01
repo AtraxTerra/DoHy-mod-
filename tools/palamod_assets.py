@@ -2583,19 +2583,9 @@ def main():
         "features": ["%s:xp_bush" % NS], "step": "underground_ores"})
 
     # ---- pioche des dieux ----
-    # ItemGodPickaxe : vingt textures, une tous les cinq niveaux, choisies par
-    # la custom_model_data que la pioche pose en changeant de palier.
-    for index in range(20):
-        name = "god_pickaxe_%d" % index
-        tex("items/god_pickaxe/%s.png" % name, "item/%s.png" % name)
-        write("assets/%s/models/item/%s.json" % (NS, name),
-              {"parent": "minecraft:item/handheld", "textures": {"layer0": "%s:item/%s" % (NS, name)}})
-    write("assets/%s/items/god_pickaxe.json" % NS, {"model": {
-        "type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
-        "entries": [{"threshold": index, "model": {"type": "minecraft:model",
-                                                   "model": "%s:item/god_pickaxe_%d" % (NS, index)}}
-                    for index in range(1, 20)],
-        "fallback": {"type": "minecraft:model", "model": "%s:item/god_pickaxe_0" % NS}}})
+    # Ses vingt apparences (une tous les cinq niveaux, choisies par la custom_model_data que la pioche
+    # pose en changeant de palier) sont celles de la V13 : icones, modeles 3D et la definition d'objet
+    # palamod:god_pickaxe sont ecrits par tools/fallendor_assets.py. Ici, seulement ses noms.
     # Le nom est code en dur dans PalaMod, sans cle de langue.
     label("item", "god_pickaxe", "Pickaxe of the gods", "Pickaxe of the Gods")
     label("item", "god_pickaxe.level", " (Niveau %s)", " (Level %s)")
@@ -2603,6 +2593,10 @@ def main():
     label("item", "god_pickaxe.tooltip.level", "Niveau %s", "Level %s")
     label("item", "god_pickaxe.tooltip.max", "Niveau max", "Max level")
     label("item", "god_pickaxe.tooltip.next", "Prochain niveau dans : %s exp", "Next level in: %s xp")
+    label("item", "god_pickaxe.tooltip.efficiency", "Efficacite %s", "Efficiency %s")
+    label("item", "god_pickaxe.tooltip.fortune", "Fortune %s", "Fortune %s")
+    label("item", "god_pickaxe.tooltip.silk", "Accroupi + clic droit : Toucher de soie",
+          "Sneak + right-click: Silk Touch")
     label("item", "god_pickaxe.tooltip.auto_smelt", "⚫ Auto smelt (I)", "⚫ Auto smelt (I)")
     tex("items/god_pickaxe_auto_smelt.png", "item/god_pickaxe_auto_smelt.png")
     flat_item("god_pickaxe_auto_smelt", "%s:item/god_pickaxe_auto_smelt" % NS)
