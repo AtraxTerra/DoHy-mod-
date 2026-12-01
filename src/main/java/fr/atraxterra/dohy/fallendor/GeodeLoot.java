@@ -23,7 +23,9 @@ import java.util.Optional;
  * <p>Ce qu'elle contient depend de la strate d'ou elle vient et de sa rarete. Chaque strate a cinq
  * paliers, du plus courant au plus precieux ; la rarete donne le nombre de tirages, le poids de chaque
  * palier et la chance d'un endium tellurique en plus. Les tables des serveurs de Paladium sont dans
- * leur configuration, pas dans le jar : celles-ci sont les notres (docs/CONTENU_DOHY.md).
+ * leur configuration, pas dans le jar : celles-ci sont les notres (docs/CONTENU_DOHY.md). Le bonus de
+ * butin d'une geode passee au concasseur muni du module de butin multiplie chaque quantite, l'arrondi
+ * tire au sort comme dans la V13 (2 avec +10 % : 2, et 3 une fois sur cinq).
  */
 public final class GeodeLoot {
 
@@ -94,8 +96,13 @@ public final class GeodeLoot {
         };
     }
 
-    /** Le contenu d'une geode de cette rarete venue de la strate {@code k}. */
+    /** Le contenu d'une geode de cette rarete venue de la strate {@code k}, sans bonus. */
     public static List<ItemStack> roll(GeodeRarity rarity, int k, RandomSource random) {
+        return roll(rarity, k, 0.0f, random);
+    }
+
+    /** Le contenu d'une geode de cette rarete venue de la strate {@code k}, avec son bonus de butin. */
+    public static List<ItemStack> roll(GeodeRarity rarity, int k, float bonus, RandomSource random) {
         List<Entry> pool = pool(k);
         List<ItemStack> out = new ArrayList<>();
         for (int roll = 0; roll < rolls(rarity); roll++) {
@@ -103,19 +110,22 @@ public final class GeodeLoot {
             for (int tier = 0; tier < pool.size(); tier++) {
                 pick -= weight(rarity, tier);
                 if (pick < 0) {
-                    add(out, pool.get(tier), random);
+                    add(out, pool.get(tier), bonus, random);
                     break;
                 }
             }
         }
         if (random.nextInt(100) < telluric(rarity)) {
-            add(out, TELLURIC, random);
+            add(out, TELLURIC, bonus, random);
         }
         return out;
     }
 
-    private static void add(List<ItemStack> out, Entry entry, RandomSource random) {
-        int count = entry.min() + random.nextInt(entry.max() - entry.min() + 1);
+    private static void add(List<ItemStack> out, Entry entry, float bonus, RandomSource random) {
+        int count = scaled(entry.min() + random.nextInt(entry.max() - entry.min() + 1), bonus, random);
+        if (count <= 0) {
+            return;
+        }
         entry.resolve().ifPresent(item -> {
             for (ItemStack stack : out) {
                 if (stack.is(item) && stack.getCount() + count <= stack.getMaxStackSize()) {
@@ -125,6 +135,16 @@ public final class GeodeLoot {
             }
             out.add(new ItemStack(item, count));
         });
+    }
+
+    /** Une quantite avec le bonus de butin : la partie entiere, et une de plus selon le reste. */
+    static int scaled(int count, float bonus, RandomSource random) {
+        if (bonus <= 0.0f) {
+            return count;
+        }
+        double value = count * (1.0d + bonus);
+        int whole = (int) Math.floor(value);
+        return random.nextDouble() < value - whole ? whole + 1 : whole;
     }
 
     /**
@@ -137,7 +157,7 @@ public final class GeodeLoot {
             return;
         }
         RandomSource random = player.getRandom();
-        for (ItemStack drop : roll(geode.rarity(), GeodeItem.stratum(stack), random)) {
+        for (ItemStack drop : roll(geode.rarity(), GeodeItem.stratum(stack), GeodeItem.bonus(stack), random)) {
             launch(level, player, drop, random);
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GLASS_BREAK,

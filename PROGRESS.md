@@ -208,6 +208,28 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : le concasseur de la V13 et ses modules
+
+**Fait — 3, le concasseur complet** (`feat/fallendor-concasseur`) :
+- **Concasseur** (`GeodeCrusherBlockEntity`, la logique de `TileEntityMinerGeodeCrusher`) : une
+  machine à écran, dix-neuf cases dans l'ordre de la V13 (trois géodes, le fuel, douze sorties, trois
+  modules). Une géode toutes les 60 ticks tant qu'il y a une géode fermée, du fuel (un charbon mixte de
+  paladium pour seize géodes) et la place dans les sorties ouvertes ; bruit de la V13 au début,
+  l'enclume à la fin. Ses six cases ouvrent l'écran ; une géode, du fuel ou un module en main y vont
+  directement (`HandFed`). Entonnoirs comme la V13 : géodes par le haut, fuel par les côtés, rien
+  dehors. La roue tourne le temps du travail.
+- **Modules** (`CrusherModule`, `CrusherModuleItem`) : production (durée divisée par 1,1), stockage
+  (+9 sorties, les autres verrouillées vides sans lui), butin (+0,1 de bonus, `dohy:geode_bonus`,
+  qui multiplie le butin à l'ouverture, l'arrondi tiré au sort comme dans la V13).
+- **Écran** (`FallendorScreens.CRUSHER`) : la presse de la V13 sur la géode en cours (fissures),
+  vitesse, bonus, géodes en attente, fuel restant, sorties verrouillées, modules en filigrane.
+- **Recettes de la V13** : le concasseur (améthyste et titane compressés, le broyeur, deux pistons,
+  le four en paladium), ses trois modules ; l'endium tellurique donne une **pépite** d'endium.
+- Le concasseur ne broie plus en endium tellurique : retiré parce que la V13 ne le fait pas, et
+  parce que c'était la meilleure source d'endium du jeu, sans limite (`BALANCE.md`, § 6
+  sexquadragesies). Les géodes fermées le disent dans leur description (« Pré-ouvre-la dans un
+  broyeur ou un concasseur »).
+
 ### 2026-12-01 (suite) — Fallendor : les raretés des géodes et le broyeur de la V13
 
 **Demande** : « Tout », puis « Sauf 11 12 13 » : les points 1 à 10 de la liste de ce qui manque à

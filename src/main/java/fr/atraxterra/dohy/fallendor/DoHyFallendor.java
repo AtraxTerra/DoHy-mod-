@@ -49,8 +49,8 @@ import java.util.function.Supplier;
  * <p>L'equipement des strates suit les recettes de la V13 : le masque a gaz (celui de DoHy, deja
  * la) et ses filtres pour la strate toxique, le scaphandre et ses bouteilles d'oxygene pour la
  * strate aquatique, la combinaison thermique et ses cellules de refroidissement pour la strate
- * volcanique. Les geodes se broient au concasseur en endium tellurique, qui donne des fragments
- * d'endium a l'etabli.
+ * volcanique. Les geodes se pre-ouvrent au broyeur ou au concasseur, puis s'ouvrent d'un clic droit ;
+ * leur butin donne parfois un endium tellurique, une pepite d'endium a l'etabli.
  */
 public final class DoHyFallendor {
 
@@ -74,6 +74,10 @@ public final class DoHyFallendor {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GEODE_STRATUM =
             COMPONENTS.registerComponentType("geode_stratum", builder -> builder
                     .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** Le bonus de butin d'une geode pre-ouverte au concasseur muni du module de butin (+0,1). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> GEODE_BONUS =
+            COMPONENTS.registerComponentType("geode_bonus", builder -> builder
+                    .persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
 
     // -- Les blocs --------------------------------------------------------------------------------
 
@@ -130,6 +134,16 @@ public final class DoHyFallendor {
     public static final DeferredItem<BlockItem> WALL_ITEM = ITEMS.registerSimpleBlockItem(WALL);
     public static final DeferredItem<BlockItem> GEODE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(GEODE_BLOCK);
     public static final DeferredItem<BlockItem> CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(CRUSHER);
+    /** L'ecran du concasseur : trois geodes, le fuel, douze sorties, trois modules. */
+    public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> CRUSHER_MENU =
+            MENUS.register("geode_crusher", () -> new MenuType<>(
+                    (containerId, inventory) -> new MachineMenu(DoHyFallendor.CRUSHER_MENU.get(), containerId,
+                            inventory, MachineLayout.GEODE_CRUSHER),
+                    FeatureFlags.VANILLA_SET));
+    /** Les modules du concasseur ({@link CrusherModule}), un par case. */
+    public static final DeferredItem<CrusherModuleItem> CRUSHER_PRODUCTION = module(CrusherModule.PRODUCTION);
+    public static final DeferredItem<CrusherModuleItem> CRUSHER_STORAGE = module(CrusherModule.STORAGE);
+    public static final DeferredItem<CrusherModuleItem> CRUSHER_LOOT = module(CrusherModule.LOOT);
     public static final DeferredItem<BlockItem> CRACKER_ITEM = ITEMS.registerSimpleBlockItem(CRACKER);
 
     // -- Les geodes -------------------------------------------------------------------------------
@@ -248,6 +262,20 @@ public final class DoHyFallendor {
         };
     }
 
+    /** Le module de ce type. */
+    public static CrusherModuleItem module(int ordinal) {
+        return switch (CrusherModule.values()[ordinal]) {
+            case PRODUCTION -> CRUSHER_PRODUCTION.get();
+            case STORAGE -> CRUSHER_STORAGE.get();
+            case LOOT -> CRUSHER_LOOT.get();
+        };
+    }
+
+    private static DeferredItem<CrusherModuleItem> module(CrusherModule module) {
+        return ITEMS.registerItem("crusher_module_" + module.id(),
+                properties -> new CrusherModuleItem(properties.stacksTo(16), module));
+    }
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 Identifier.fromNamespaceAndPath(DoHy.MOD_ID, name)));
@@ -261,9 +289,10 @@ public final class DoHyFallendor {
 
     private static List<Supplier<? extends Item>> ordered() {
         return new ArrayList<>(List.of(GEODE, GEODE_RARE, GEODE_EPIC, GEODE_LEGENDARY, GEODE_OPENED, GEODE_RARE_OPENED,
-                GEODE_EPIC_OPENED, GEODE_LEGENDARY_OPENED, TELLURIC_ENDIUM, CRACKER_ITEM, CRUSHER_ITEM, GAS_FILTER,
-                OXYGEN_BOTTLE, COOLING_CELL, DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS, DIVING_BOOTS,
-                THERMAL_HELMET, THERMAL_CHESTPLATE, THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM, WALL_ITEM));
+                GEODE_EPIC_OPENED, GEODE_LEGENDARY_OPENED, TELLURIC_ENDIUM, CRACKER_ITEM, CRUSHER_ITEM,
+                CRUSHER_PRODUCTION, CRUSHER_STORAGE, CRUSHER_LOOT, GAS_FILTER, OXYGEN_BOTTLE, COOLING_CELL,
+                DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS, DIVING_BOOTS, THERMAL_HELMET, THERMAL_CHESTPLATE,
+                THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM, WALL_ITEM));
     }
 
     private static DeferredItem<Item> armor(String name, ArmorMaterial material, ArmorType type, String tooltip,

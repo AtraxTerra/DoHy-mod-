@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FDF",
+    "DPD",
+    "FDF"
+  ],
+  "key": {
+    "F": "palamod:fortune_modifier",
+    "D": "minecraft:diamond_block",
+    "P": "palamod:compressed_paladium"
+  },
+  "result": {
+    "id": "dohy:crusher_module_loot",
+    "count": 1
+  }
+}

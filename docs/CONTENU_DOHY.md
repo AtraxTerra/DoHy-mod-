@@ -1264,8 +1264,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
 
 ### Les géodes et l'équipement
 
-- **Géode** → **concasseur de géodes** (une géode en main, clic droit ; accroupi, toute la pile) →
-  **endium tellurique** → à l'établi, un **fragment d'endium**.
+- **Géode** → **broyeur** ou **concasseur de géodes** : elle ressort **pré-ouverte** → clic droit :
+  son butin, parfois un **endium tellurique** → à l'établi, une **pépite d'endium** (comme dans la
+  V13).
 - **Les raretés** de la V13 (`GeodeRarity`, couleurs de `MinerGeodeRarity`) : chaque géode de grotte
   tire la sienne à sa pose, selon sa strate (nos poids, la configuration des serveurs de Paladium
   n'étant pas dans le jar) :
@@ -1278,13 +1279,11 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | 5 Volcanique | 30 % | 38 % | 24 % | 8 % |
 
   Cassée, elle donne la géode de sa rareté (un objet par rareté, nommé à sa couleur), qui garde la
-  strate d'où elle vient (composant `dohy:geode_stratum`, montré dans sa description). Le
-  concasseur tire un endium tellurique d'une géode commune ou rare, deux d'une épique, trois d'une
-  légendaire : 1 à 1,4 par géode en moyenne, de la Pierre à la strate volcanique. Les coffres des
-  zones secrètes donnent des géodes de leur strate, chacune à sa rareté.
+  strate d'où elle vient (composant `dohy:geode_stratum`, montré dans sa description). Les coffres
+  des zones secrètes donnent des géodes de leur strate, chacune à sa rareté.
 - **Le broyeur de géodes** de la V13 (`GeodeCrackerBlock`, deux blocs de haut, tourné vers qui le
-  pose, son foyer au dos, comme dans la V13) : une géode fermée dans son étau (une seule, de n'importe quelle rareté), le bouton
-  **RESSERRER**, deux secondes ; l'étau se referme, la géode se fissure, et elle ressort
+  pose, son foyer au dos, comme dans la V13) : une géode fermée dans son étau (une seule, de
+  n'importe quelle rareté), le bouton **RESSERRER**, deux secondes ; l'étau se referme, la géode se fissure, et elle ressort
   **pré-ouverte**, avec sa rareté et sa grotte. La case reste verrouillée le temps du broyage (comme
   dans la V13) ; un entonnoir peut y poser une géode et reprendre la pré-ouverte. Son écran reprend
   celui de la V13 (ses quatre lignes d'état, l'étau du jar) ; son modèle joue l'animation de la V13
@@ -1292,9 +1291,10 @@ Paladium (articles Mineur et Grottes de Fallendor).
 - **Une géode pré-ouverte** (un objet par rareté) en main, clic droit : son butin saute devant le
   joueur (lui seul peut le ramasser) dans un bruit de verre, et elle est consommée. Il dépend de sa
   grotte (cinq paliers) et de sa rareté (nombre de tirages, poids des paliers, chance d'un endium
-  tellurique en plus) ; sa description donne le butin possible, comme dans la V13. Le concasseur ne
-  prend que les géodes fermées. Les tables des serveurs de Paladium sont dans leur configuration,
-  pas dans le jar ; voici les nôtres (`GeodeLoot`) :
+  tellurique en plus) ; sa description donne le butin possible, comme dans la V13. Le bonus de
+  butin du concasseur (ci-dessous) multiplie chaque quantité, l'arrondi tiré au sort. Les tables des
+  serveurs de Paladium sont dans leur configuration, pas dans le jar ; voici les nôtres
+  (`GeodeLoot`) :
 
   | Grotte | Palier 1 | Palier 2 | Palier 3 | Palier 4 | Palier 5 |
   |---|---|---|---|---|---|
@@ -1309,6 +1309,26 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | Rare | 3 | 25 / 30 / 25 / 15 / 5 % | 1 % |
   | Épique | 3 | 10 / 20 / 30 / 28 / 12 % | 4 % |
   | Légendaire | 4 | 5 / 10 / 25 / 35 / 25 % | 12 % |
+- **Le concasseur de géodes** de la V13 (`GeodeCrusherBlockEntity`, la logique de
+  `TileEntityMinerGeodeCrusher`) : un clic droit sur n'importe laquelle de ses six cases ouvre son
+  écran — trois cases de géodes fermées, une de **fuel** (le charbon mixte de paladium : une charge
+  pour **seize géodes**), **douze sorties** et **trois modules**. Tant qu'il a une géode, du fuel et
+  la place de la rendre, il en pré-ouvre une toutes les **trois secondes**, sa roue tournant le temps
+  du travail. Sans le module de stockage, seules les trois premières sorties servent (les neuf autres
+  sont verrouillées tant qu'elles sont vides). Une géode fermée, du fuel ou un module en main, clic
+  droit sur la machine : ils vont dans leurs cases. Comme dans la V13, un entonnoir y pose les
+  géodes par le haut et le fuel par les côtés, et rien n'en sort. Son écran reprend celui de la V13 :
+  la presse qui se referme sur la géode en cours, la vitesse, le bonus de butin, les géodes en
+  attente et le fuel restant. Cassé, il rend son contenu.
+
+  | Module (une case chacun) | Effet (`MinerUpgradeType`) |
+  |---|---|
+  | Production | une géode en 2,75 s au lieu de 3 (durée divisée par 1,1) |
+  | Stockage | 9 emplacements de sortie de plus (12) |
+  | Butin | +10 % de butin sur chaque géode pré-ouverte (`dohy:geode_bonus`) |
+
+  Il ne broie plus en endium tellurique : comme dans la V13, l'endium tellurique ne vient plus que du
+  butin des géodes, et il donne une pépite d'endium au lieu d'un fragment (voir `BALANCE.md`).
 - Les recettes de la V13 :
 
   | Objet | Recette |
@@ -1325,9 +1345,12 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | Jambières thermiques | 2 blocs de paladium vert, 1 lingot de paladium, 2 cellules de refroidissement |
   | Bottes thermiques | 2 blocs de paladium, 2 obsidiennes de lave |
   | Cellule de refroidissement (× 4) | glace, seau d'eau, lingot de paladium |
-  | Concasseur de géodes | 4 lingots de fer, 1 titane compressé, 1 meule, 3 pierres lisses |
+  | Concasseur de géodes (V13) | 2 améthystes compressées, 1 broyeur de géodes, 2 pistons, 1 four en paladium, 3 titanes compressés |
   | Broyeur de géodes (V13) | 5 lingots de fer, 1 piston, 2 pierres |
-  | Fragment d'endium | 1 endium tellurique |
+  | Module de production | 4 modificateurs de vitesse, 4 blocs d'or, 1 paladium compressé |
+  | Module de stockage | 4 lingots de titane, 4 coffres, 1 entonnoir |
+  | Module de butin | 4 modificateurs de fortune, 4 blocs de diamant, 1 paladium compressé |
+  | Pépite d'endium (V13) | 1 endium tellurique |
 
 - **L'apparence de la V13** : textures, modèles 3D et sons du jar **JobsReborn 1.111.1** (Paladium
   Games), repris par `tools/fallendor_assets.py --import` :
@@ -1338,9 +1361,10 @@ Paladium (articles Mineur et Grottes de Fallendor).
     tombe ; cassée, sa case reste libre ;
   - le **concasseur** à sa taille : **trois blocs de long et deux de haut**, posé dans le sens du
     regard, sa face (le panneau aux trois voyants) vers qui le pose ; il faut la place de ses six
-    cases. Chaque case a la forme de la boîte de la V13 ; un clic sur n'importe laquelle broie,
-    casser l'une casse la machine (l'objet tombe une fois). Sa roue tourne le temps de son bruit
-    (`GeodeCrusherRenderer`, l'animation `on` du jar). Son icône est rendue depuis son modèle ;
+    cases. Chaque case a la forme de la boîte de la V13 ; un clic sur n'importe laquelle ouvre son
+    écran, casser l'une casse la machine (l'objet tombe une fois). Sa roue tourne le temps du travail
+    (`GeodeCrusherRenderer`, l'animation `on` du jar). Son icône est rendue depuis son modèle ; la
+    presse de son écran (`press_top.png`, `press_bottom.png`) et les icônes de ses modules ;
   - le **broyeur** à sa taille (deux blocs de haut), son animation le temps du broyage
     (`GeodeCrackerRenderer`), son bruit, son icône rendue depuis son modèle ; l'étau de son écran
     (`vise.png`, réduit, en miroir pour la mâchoire de gauche) ; les icônes des géodes pré-ouvertes ;

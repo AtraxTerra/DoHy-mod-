@@ -45,7 +45,7 @@ public class GeodeCrusherRenderer implements BlockEntityRenderer<GeodeCrusherBlo
                                    ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderState.extractBase(machine, state, crumbling);
         long now = machine.getLevel() == null ? 0L : machine.getLevel().getGameTime();
-        state.working = machine.working(now);
+        state.working = machine.working();
         state.seconds = (now + partialTick) / 20.0f;
         BlockState block = machine.getBlockState();
         Direction facing = block.hasProperty(GeodeCrusherBlock.FACING) ? block.getValue(GeodeCrusherBlock.FACING)

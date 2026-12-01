@@ -46,6 +46,20 @@ public record MachineLayout(List<SlotPos> slots) {
     public static final MachineLayout GEODE_CRACKER = new MachineLayout(List.of(
             new SlotPos(123, 72, true)));
 
+    /**
+     * Le concasseur de geodes (Fallendor), l'ordre des cases de la V13 : les trois geodes a gauche, le
+     * fuel dessous ; les douze sorties en quatre colonnes a droite (les trois premieres ouvertes, les
+     * neuf autres avec le module de stockage) ; les trois modules dessous.
+     */
+    public static final MachineLayout GEODE_CRUSHER = new MachineLayout(List.of(
+            new SlotPos(24, 52, true), new SlotPos(24, 70, true), new SlotPos(24, 88, true),
+            new SlotPos(24, 116, true),
+            new SlotPos(178, 52, false), new SlotPos(196, 52, false), new SlotPos(214, 52, false),
+            new SlotPos(232, 52, false), new SlotPos(178, 70, false), new SlotPos(196, 70, false),
+            new SlotPos(214, 70, false), new SlotPos(232, 70, false), new SlotPos(178, 88, false),
+            new SlotPos(196, 88, false), new SlotPos(214, 88, false), new SlotPos(232, 88, false),
+            new SlotPos(178, 116, true), new SlotPos(196, 116, true), new SlotPos(214, 116, true)));
+
     /** La voidstone : une case au centre, et rien d'autre. */
     public static final MachineLayout VOIDSTONE = new MachineLayout(List.of(
             new SlotPos(123, 76, true)));
