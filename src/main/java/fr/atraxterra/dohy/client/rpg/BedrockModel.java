@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Un modele Bedrock ({@code minecraft:geometry}) et ses animations, pour les
@@ -200,6 +201,17 @@ public final class BedrockModel {
         ModelPart part = parts.get(bone);
         if (part != null) {
             part.visible = visible;
+        }
+    }
+
+    /**
+     * Ne dessine que les boites des os que {@code drawn} retient ; les autres restent la, leurs
+     * enfants compris (un os retenu sous un os saute est dessine quand meme). Pour dessiner un modele
+     * en plusieurs passes, chacune dans son rendu ; {@code drawn} a vrai partout remet tout.
+     */
+    public void setDrawn(Predicate<String> drawn) {
+        for (Map.Entry<String, ModelPart> entry : parts.entrySet()) {
+            entry.getValue().skipDraw = !drawn.test(entry.getKey());
         }
     }
 
