@@ -112,6 +112,14 @@ public final class SpawnApi {
         return layout(village(server));
     }
 
+    /**
+     * Le milieu de la cage de l'ascenseur des grottes, la ou l'on marche (le village, ou l'ancien
+     * dessin) ; regarde le disque, a ne pas demander a chaque tick.
+     */
+    public static net.minecraft.core.BlockPos elevator(MinecraftServer server) {
+        return layout(server).elevator();
+    }
+
     /** Le pays dessine sous ce point de la dalle, ou {@code null} (la mer, ou hors de la carte). */
     static EarthData.Country countryOnMap(MinecraftServer server, double x, double z) {
         SpawnBuilder.MapSite site = mapSite(server);

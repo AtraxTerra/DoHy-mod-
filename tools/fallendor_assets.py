@@ -45,7 +45,9 @@ reprend :
 - le coffre secret des zones secretes (`BlockMinerChest`) : son modele Bedrock, son animation
   d'ouverture et sa texture, lus par le mod (`SecretChestRenderer`) ; son icone est rendue sans ses
   bulles ; et la boussole de salle (`UIJobsMinerRoomCompass`) : la fleche, le losange et son cercle,
-  des SVG du jar que ce script remplit en PNG blancs (le mod les teinte) ;
+  des SVG du jar que ce script remplit en PNG blancs (le mod les teinte) ; la lueur de « STRATE
+  DEBLOQUEE » (`glow.png`), quand le mur de fin s'effondre ; le vignettage de la descente vers les
+  strates (`vignette.png`), dont les couches sont celles de l'ecran des strates ;
 - la pioche des dieux de la V13 (`ItemMinerGodPickaxe`) : ses vingt apparences, une tous les cinq
   niveaux, en icone dans les inventaires et en 3D dans la main (modeles, reglages d'affichage,
   textures ; la derniere s'anime). Ce script ecrit la definition d'objet `palamod:god_pickaxe` ;
@@ -584,6 +586,8 @@ def v13_files():
     files.append((JAR_MODELS + "panel/animation.json", "fallendor/strata_panel/animation.json", "animation"))
     files.append((JAR_MODELS + "panel/texture.png", "textures/fallendor/strata_panel.png", (64, 64)))
     files.append((JAR_BLOCKS + "chest.png", "textures/block/secret_chest.png", (16, 16)))
+    files.append((STRATA_UI + "glow.png", "textures/gui/fallendor/glow.png", (128, 128)))
+    files.append((STRATA_UI + "vignette.png", "textures/gui/fallendor/vignette.png", (480, 270)))
     files.append((JAR_MODELS + "chest/model.json", "fallendor/secret_chest/model.json", "json"))
     files.append((JAR_MODELS + "chest/animation.json", "fallendor/secret_chest/animation.json", "animation"))
     files.append((JAR_MODELS + "chest/texture.png", "textures/fallendor/secret_chest.png", (128, 128)))

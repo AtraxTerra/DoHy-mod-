@@ -111,7 +111,9 @@ public final class FallendorEvents {
             CaveShape own = Fallendor.shape(server);
             if (wall >= 0 && own != null && own.inSlot(pos.getX())
                     && Fallendor.godLevel(server.getMainHandItem()) >= Stratum.of(wall).wall()) {
-                level.getServer().execute(() -> Fallendor.openWall(level, server, wall));
+                // il ne tombe pas d'un coup : il gronde, puis cede (PassageCollapse) ; d'ici la, il tient
+                PassageCollapse.strike(level, server, wall, pos);
+                event.setCanceled(true);
                 return;
             }
         }
