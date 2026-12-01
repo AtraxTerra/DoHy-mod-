@@ -642,6 +642,64 @@
       }
     },
     {
+      "id": "fidelite",
+      "category": "economie",
+      "order": 13,
+      "icon": "palamod:gold_token",
+      "title": "La fidelite",
+      "card": [
+        "Sept jours de cadeaux,",
+        "et le Gashapon"
+      ],
+      "summary": [
+        "Connecte-toi chaque jour : le calendrier de fidelite ouvre un cadeau par jour de connexion, sept en tout. Les pieces dorees qu'il donne font tourner le Gashapon."
+      ],
+      "sections": [
+        {
+          "title": "Le calendrier",
+          "text": [
+            "- Un jour s'ouvre a ta premiere connexion de la journee (5 h, heure de Paris), meme apres des jours d'absence.",
+            "- Un jour ouvert se recupere quand tu veux, tant que le cycle court : quatorze jours apres son debut.",
+            "- L'ecran s'ouvre tout seul a la connexion quand un cadeau t'attend ; /fidelite le rouvre.",
+            "! Tout recupere, un nouveau cycle commence le lendemain."
+          ]
+        },
+        {
+          "title": "Les cadeaux",
+          "text": [
+            "Argent, lingots de paladium, de titane et de paladium vert, et quatre pieces dorees par cycle (une aux jours III et V, deux au jour VII)."
+          ]
+        },
+        {
+          "title": "Le Gashapon",
+          "text": [
+            "- Clic droit avec une piece doree : la machine tourne, et la couleur de la boule annonce la rarete du gain.",
+            "- Commun (64 %), rare (28 %), epique (7 %), legendaire (1 %) : de l'argent, des lingots, des cles Amethyste, une pepite d'endium, et parfois une cle Saharia ou Paladium.",
+            "- Le gain est donne tout de suite ; un gain legendaire est annonce a tout le serveur.",
+            "! Le Gashapon se fabrique : du verre, un bloc d'or, du beton rouge et un distributeur."
+          ]
+        }
+      ],
+      "commands": [
+        "/fidelite : le calendrier",
+        "/menu : le menu principal, carte Fidelite"
+      ],
+      "see": [
+        "casino",
+        "boutique"
+      ],
+      "discover": {
+        "always": true,
+        "items": [
+          "palamod:gashapon",
+          "palamod:gold_token"
+        ],
+        "views": [
+          "dohy:loyalty"
+        ]
+      }
+    },
+    {
       "id": "collections",
       "category": "economie",
       "order": 3,

@@ -118,6 +118,10 @@ tasks.named('processResources', ProcessResources).configure {
     from(rootProject.file('data/advent.json')) {
         into "data/${mod_id}"
     }
+    // La fidelite (PalaLoyalty) : le calendrier de sept jours et les gains du Gashapon.
+    from(rootProject.file('data/loyalty.json')) {
+        into "data/${mod_id}"
+    }
     from(rootProject.file('data/crates.json')) {
         into "data/${mod_id}"
     }

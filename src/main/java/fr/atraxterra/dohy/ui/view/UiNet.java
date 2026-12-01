@@ -242,6 +242,9 @@ public final class UiNet {
         register(fr.atraxterra.dohy.palamod.pet.PetWheelView.ID,
                 fr.atraxterra.dohy.palamod.pet.PetWheelView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.pet.PetMenu::handleWheel);
+        register(fr.atraxterra.dohy.palamod.loyalty.LoyaltyView.ID,
+                fr.atraxterra.dohy.palamod.loyalty.LoyaltyView.STREAM_CODEC,
+                fr.atraxterra.dohy.palamod.loyalty.DailyRewards::handle);
         register(fr.atraxterra.dohy.palamod.pet.TamingView.ID, fr.atraxterra.dohy.palamod.pet.TamingView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.pet.PetTaming::handle);
         for (fr.atraxterra.dohy.ui.menu.MenuController menu : fr.atraxterra.dohy.ui.menu.Menus.all()) {

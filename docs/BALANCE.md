@@ -2036,6 +2036,59 @@ le bonus de la note (`Grade.xpBonus`).
 Leviers : `DungeonManager.jobXp`, `finishXp`, `conquestXp`, `Grade.xpBonus`, `DungeonMode` (le
 facteur des récompenses).
 
+## 6 quadragesies. La fidélité — ce que vaut une semaine de connexions (2026-11-28)
+
+Description : `docs/PALAMOD.md` § 52. Dans PalaLoyalty, les gains sont des commandes de la
+configuration du serveur de Paladium : rien à reprendre, tout est calibré ici. Une récompense de
+fidélité doit faire venir chaque jour sans devenir un revenu. Valeurs « pour le joueur » des
+autres sections : une clé Améthyste ~85 k, une Saharia ~850 k, une Paladium ~4,4 M (la box rend
+87,5 % de ses 5 M, § 6 quater), une pépite d'endium 40 k ; les lingots au prix de base du
+catalogue (paladium 72 $, titane 45 $, améthyste 30 $, paladium vert 500 $).
+
+**Le Gashapon**, une pièce dorée par tirage :
+
+| Rareté | Chance | Gains | Part de l'espérance |
+|---|---|---|---|
+| Commune | 64 % | 5 000 $, 16 lingots de paladium, 32 de titane ou 64 d'améthyste (16 % chacun) | ~1,5 k |
+| Rare | 28 % | 20 000 $ (11 %), une clé Améthyste (9 %), 8 lingots de paladium vert (8 %) | ~10,2 k |
+| Épique | 7 % | deux clés Améthyste (3 %), 75 000 $ (2 %), une pépite d'endium (2 %) | ~7,4 k |
+| Légendaire | 1 % | une clé Saharia (0,8 %), une clé Paladium (0,2 %) | ~15,6 k |
+| **Une pièce** | | | **~34,6 k** |
+
+**Le calendrier**, un cycle de sept jours :
+
+| Jour | Gain | Valeur |
+|---|---|---|
+| I | 5 000 $ et 16 lingots de paladium | ~6,2 k |
+| II | 32 lingots de titane | ~1,4 k |
+| III | une pièce dorée | ~34,6 k |
+| IV | 10 000 $ et 4 lingots de paladium vert | 12 k |
+| V | une pièce dorée | ~34,6 k |
+| VI | 8 lingots de paladium vert | 4 k |
+| VII | deux pièces dorées et 25 000 $ | ~94 k |
+| **La semaine** | | **~0,19 M** |
+
+- **~0,19 M la semaine**, ~27 k par jour de connexion : une journée de contrats au niveau 0
+  (~27 k, § 6 novovicies), un peu plus que le calendrier de l'Avent (~18 k par jour, § 6
+  duotrigesies), qui s'y ajoute en décembre. C'est ~37 % du revenu d'une semaine de début de
+  partie (25 k/h, 20 h), ~5 % une fois les fermes en place (200 k/h) : un coup de pouce pour qui
+  commence, presque rien pour qui est installé, comme PalaLoyalty qui visait les nouveaux joueurs.
+- **Les trois quarts sont dans les pièces** : le septième jour pèse la moitié de la semaine, ce
+  qui récompense qui va au bout. En liquide (clés revendues au quart, § 6 quater), une pièce ne
+  vaut que ~13,6 k : le Gashapon paie surtout en clés.
+- **L'aléa reste doux** : quatre tirages par semaine, une chance sur quatre (~28 %) d'au moins un
+  gain épique ou mieux, ~4 % d'un légendaire. Avec une connexion par jour, une clé Saharia tombe
+  en moyenne tous les sept mois, une clé Paladium tous les deux ans et demi.
+- **Pas de boucle** : la pièce ne s'obtient que par le calendrier, lié au joueur et au jour réel ;
+  rien de ce que donne le Gashapon ne fait avancer le calendrier. Les pièces s'échangent entre
+  joueurs : elles ne valent que ce que vaut un tirage.
+- **Le délai de quatorze jours** laisse manquer jusqu'à sept jours sans perdre le septième ; au
+  delà, le cycle repart du jour I.
+
+Leviers : `data/loyalty.json` — les sept jours (`calendar.days`), la durée du cycle
+(`cycle_days`, sept au plus) et son délai (`claim_days`), les gains du Gashapon, leurs raretés et
+leurs poids (`gashapon`) —, relu au démarrage du monde.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

@@ -76,7 +76,8 @@ public final class HubController extends MenuController {
                         MoneyFormat.shortForm(rpgInto) + " / " + MoneyFormat.shortForm(rpgNeed) + " XP"))
                 .accent(0xFFF3445D).action("rpg").progress(rpgInto, Math.max(1, rpgNeed))
                 .badge(points > 0 ? "+" + points : "");
-        List<Card> todo = List.of(contractCard, passCard(player), luckyCard(player), altarCard(player), rpgCard);
+        List<Card> todo = List.of(contractCard, passCard(player), luckyCard(player), altarCard(player),
+                loyaltyCard(player), rpgCard);
         int actionable = (left > 0 ? 1 : 0) + (points > 0 ? 1 : 0);
         for (Card card : todo) {
             if (card != contractCard && card != rpgCard && !card.badge().isEmpty()) {
@@ -266,6 +267,21 @@ public final class HubController extends MenuController {
                 .accent(0xFFFAC400).action("achievements").progress(done, total);
     }
 
+    /** Le calendrier de fidelite (PalaLoyalty) : le jour du cycle, et ce qui attend d'etre reclame. */
+    private static Card loyaltyCard(ServerPlayer player) {
+        fr.atraxterra.dohy.palamod.loyalty.DailyRewards.State state =
+                fr.atraxterra.dohy.palamod.loyalty.DailyRewards.refresh(player);
+        int days = fr.atraxterra.dohy.palamod.loyalty.LoyaltyConfig.calendar().cycleDays();
+        int waiting = state.claimableCount();
+        int claimed = Integer.bitCount(state.claimed());
+        return Card.of(new ItemStack(fr.atraxterra.dohy.palamod.loyalty.PalaLoyalty.GOLD_TOKEN.get()), "Fidelite",
+                        List.of(waiting > 0 ? waiting + (waiting > 1 ? " jours a reclamer" : " jour a reclamer")
+                                : "Reviens demain", "", claimed + " / " + days))
+                .accent(0xFFFAC400).action("loyalty").progress(claimed, Math.max(1, days))
+                .badge(waiting > 0 ? String.valueOf(waiting) : "")
+                .state(claimed >= days ? MenuView.DONE : MenuView.NORMAL);
+    }
+
     /** Le pass du mois : le niveau, et les recompenses a recuperer. */
     /** Les boss de metier : combien attendent dans l'arene, combien sont en route. */
     private static Card altarCard(ServerPlayer player) {
@@ -402,6 +418,7 @@ public final class HubController extends MenuController {
             case "upgrades" -> UpgradesController.INSTANCE.open(player);
             case "grades" -> fr.atraxterra.dohy.grade.GradesController.INSTANCE.open(player);
             case "kits" -> fr.atraxterra.dohy.kits.PlayerKitsMenu.INSTANCE.open(player);
+            case "loyalty" -> fr.atraxterra.dohy.palamod.loyalty.DailyRewards.open(player);
             case "pet" -> fr.atraxterra.dohy.palamod.pet.PetMenu.open(player);
             case "rpg" -> {
                 UiNet.forget(player);

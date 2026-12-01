@@ -71,6 +71,9 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   gemmes, têtes, améliorations, le laser de ciblage, le réceptacle et les barres de vie ; les icônes
   des têtes, du laser et du réceptacle sont rendues depuis leurs modèles) : le jar PalaWither 3.6.0,
   de Paladium Games.
+- **Fidélité** (le Gashapon, son modèle 3D, ses animations, sa texture animée et ses sons ; la pièce
+  dorée ; les rubans, le cadenas et le motif de l'écran du calendrier ; l'icône du Gashapon est
+  rendue depuis son modèle) : le jar PalaLoyalty 1.7.0, de Paladium Games.
 - **Écrans du jeu** (les runes et le losange XP de la table d'enchantement ; le tracé, les bulles et
   la flèche de l'alambic) : le jar PalaVanillaGui 6.6.1, de Paladium Games.
 - **Interfaces** (polices, hexagones des métiers, boutons, bannière) : les jars Paladium-UI et

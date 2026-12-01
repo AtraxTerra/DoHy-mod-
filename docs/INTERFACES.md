@@ -568,6 +568,22 @@ hôtel des ventes qui marche en solo.
 - **Dans le monde** : les soldats du contingent allié portent les couleurs de leur nation, et la
   barre de l'assaut les deux noms (« Assaut des Corbeaux et de Kraken »).
 
+## La fidélité (PalaLoyalty, 2026-11-28)
+
+- **Le calendrier** (`DailyRewardScreen`, vue `dohy:loyalty`) : l'écran `UIDailyReward` de
+  PalaLoyalty au style du kit. L'en-tête FIDELITE et sa phrase ; TA PROGRESSION en sept segments
+  (vert : récupéré, jaune qui pulse : à récupérer, gris : à venir), la fin du cycle à droite et le
+  compteur x/7 ; six cartes sur trois colonnes, puis la grande carte du septième jour sur son motif
+  rouge. Chaque carte porte le ruban du jar à cheval sur son bord (vert, gris ou rouge, JOUR I à
+  VII), l'icône du gain, l'argent et les objets (leurs noms écrits par le client), et en bas
+  RECUPERER, DEJA RECUPERE avec une coche, ou le cadenas et DISPONIBLE DANS 3h:12min (2j 03h plus
+  loin). La bulle détaille le gain ; un clic sur une carte verte, ou Entrée, récupère ; la carte
+  s'illumine quand le serveur confirme.
+- **Le menu principal** passe à six cartes (la carte « Fidélité » rejoint la liste des choses à
+  faire) : une rangée si les noms tiennent, sinon deux rangées de trois.
+- **Dans le monde** : le Gashapon (`GashaponRenderer`), son modèle de PalaLoyalty, sa texture animée
+  et ses animations, et sa musique d'attente (`GashaponSound`). Description : `PALAMOD.md` § 52.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde

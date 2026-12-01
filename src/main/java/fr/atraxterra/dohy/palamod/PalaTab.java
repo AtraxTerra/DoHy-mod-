@@ -126,6 +126,9 @@ public final class PalaTab {
                         // Le Botaniste : les graines minerales et l'endium organique.
                         fr.atraxterra.dohy.palamod.botanist.PalaBotanist.ORDERED
                                 .forEach(item -> output.accept(item.get()));
+                        // La fidelite (PalaLoyalty) : le Gashapon et la piece doree.
+                        fr.atraxterra.dohy.palamod.loyalty.PalaLoyalty.ORDERED
+                                .forEach(item -> output.accept(item.get()));
                         // Les potions d'XP de metier, dans leurs quatre durees.
                         fr.atraxterra.dohy.palamod.boost.PalaXpPotions.tab().forEach(output::accept);
                         // Les lucky blocks.

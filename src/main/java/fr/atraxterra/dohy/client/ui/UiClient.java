@@ -40,6 +40,10 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.palamod.fishing.FishingView.ID,
                 view -> new fr.atraxterra.dohy.client.ui.screen.FishingScreen(
                         (fr.atraxterra.dohy.palamod.fishing.FishingView) view));
+        // La fidelite (PalaLoyalty) : le calendrier de sept jours.
+        SCREENS.put(fr.atraxterra.dohy.palamod.loyalty.LoyaltyView.ID,
+                view -> new fr.atraxterra.dohy.client.loyalty.DailyRewardScreen(
+                        (fr.atraxterra.dohy.palamod.loyalty.LoyaltyView) view));
         // Les familiers : le menu, la roue des actives et l'apprivoisement.
         SCREENS.put(fr.atraxterra.dohy.palamod.pet.PetView.ID,
                 view -> new fr.atraxterra.dohy.client.pet.PetScreen((fr.atraxterra.dohy.palamod.pet.PetView) view));

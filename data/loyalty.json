@@ -1,0 +1,202 @@
+{
+  "_comment": "La fidelite (PalaLoyalty) : le calendrier de sept jours et les gains du Gashapon (docs/PALAMOD.md, section 52). calendar : cycle_days (1 a 7, l'ecran en tient sept), claim_days (les jours pour tout reclamer apres le debut du cycle), days (day, icon, money en dollars, items : id, count). Un jour s'ouvre a chaque premiere connexion d'un nouveau jour (5 h, heure de Paris, comme les contrats). gashapon : chaque gain a sa rarete (common, rare, epic, legendary : l'animation et le son de l'ouverture), son poids dans le tirage, son argent et ses objets ; une piece doree, un tirage. Un objet inconnu (mod absent) est ecarte au chargement, avec une ligne dans le journal.",
+  "_valeurs": "Calibrage (docs/BALANCE.md, section 6 quadragesies) : ~0,19 M la semaine, dont quatre pieces dorees (~35 k chacune en esperance, surtout en cles). Le Gashapon : 64 % de gains communs, 28 % de rares, 7 % d'epiques, 1 % de legendaires (une cle Saharia, ou une cle Paladium deux fois sur dix).",
+  "calendar": {
+    "cycle_days": 7,
+    "claim_days": 14,
+    "days": [
+      {
+        "day": 1,
+        "icon": "palamod:paladium_ingot",
+        "money": 5000,
+        "items": [
+          {
+            "id": "palamod:paladium_ingot",
+            "count": 16
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "icon": "palamod:titane_ingot",
+        "items": [
+          {
+            "id": "palamod:titane_ingot",
+            "count": 32
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "icon": "palamod:gold_token",
+        "items": [
+          {
+            "id": "palamod:gold_token",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "icon": "palamod:green_paladium_ingot",
+        "money": 10000,
+        "items": [
+          {
+            "id": "palamod:green_paladium_ingot",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "icon": "palamod:gold_token",
+        "items": [
+          {
+            "id": "palamod:gold_token",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "icon": "palamod:green_paladium_ingot",
+        "items": [
+          {
+            "id": "palamod:green_paladium_ingot",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "icon": "palamod:gold_token",
+        "money": 25000,
+        "items": [
+          {
+            "id": "palamod:gold_token",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  },
+  "gashapon": [
+    {
+      "rarity": "common",
+      "weight": 160,
+      "icon": "palamod:gold_token",
+      "money": 5000
+    },
+    {
+      "rarity": "common",
+      "weight": 160,
+      "icon": "palamod:paladium_ingot",
+      "items": [
+        {
+          "id": "palamod:paladium_ingot",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "rarity": "common",
+      "weight": 160,
+      "icon": "palamod:titane_ingot",
+      "items": [
+        {
+          "id": "palamod:titane_ingot",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "rarity": "common",
+      "weight": 160,
+      "icon": "palamod:amethyst_ingot",
+      "items": [
+        {
+          "id": "palamod:amethyst_ingot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "rarity": "rare",
+      "weight": 110,
+      "icon": "palamod:gold_token",
+      "money": 20000
+    },
+    {
+      "rarity": "rare",
+      "weight": 90,
+      "icon": "palamod:crate_key_amethyst",
+      "items": [
+        {
+          "id": "palamod:crate_key_amethyst",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "rarity": "rare",
+      "weight": 80,
+      "icon": "palamod:green_paladium_ingot",
+      "items": [
+        {
+          "id": "palamod:green_paladium_ingot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "rarity": "epic",
+      "weight": 30,
+      "icon": "palamod:crate_key_amethyst",
+      "items": [
+        {
+          "id": "palamod:crate_key_amethyst",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "rarity": "epic",
+      "weight": 20,
+      "icon": "palamod:gold_token",
+      "money": 75000
+    },
+    {
+      "rarity": "epic",
+      "weight": 20,
+      "icon": "palamod:endium_nugget",
+      "items": [
+        {
+          "id": "palamod:endium_nugget",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "rarity": "legendary",
+      "weight": 8,
+      "icon": "palamod:crate_key_saharia",
+      "items": [
+        {
+          "id": "palamod:crate_key_saharia",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "rarity": "legendary",
+      "weight": 2,
+      "icon": "palamod:crate_key_paladium",
+      "items": [
+        {
+          "id": "palamod:crate_key_paladium",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

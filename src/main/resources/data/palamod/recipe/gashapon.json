@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GOG",
+    "RDR"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "O": "minecraft:gold_block",
+    "R": "minecraft:red_concrete",
+    "D": "minecraft:dispenser"
+  },
+  "result": {
+    "id": "palamod:gashapon",
+    "count": 1
+  }
+}
