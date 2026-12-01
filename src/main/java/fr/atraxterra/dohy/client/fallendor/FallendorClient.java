@@ -1,9 +1,11 @@
 package fr.atraxterra.dohy.client.fallendor;
 
 import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.client.hud.RoomCompassHud;
 import fr.atraxterra.dohy.client.rpg.BedrockItemRenderer;
 import fr.atraxterra.dohy.client.ui.screen.MachineKitScreen;
 import fr.atraxterra.dohy.fallendor.DoHyFallendor;
+import fr.atraxterra.dohy.fallendor.RoomGuide;
 import fr.atraxterra.dohy.palamod.machine.MachineMenu;
 import fr.atraxterra.dohy.underground.DoHyUnderground;
 import net.minecraft.client.model.HumanoidModel;
@@ -18,17 +20,21 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
 import java.util.Set;
 
 /**
  * Le cote client des Grottes de Fallendor, avec les modeles de la V13 (JobsReborn 1.111.1) : le
- * concasseur et sa roue, le broyeur et son etau, les objets en 3D dans la main
+ * concasseur et sa roue, le broyeur et son etau, le panneau des strates, le coffre secret et la
+ * boussole de salle, les objets en 3D dans la main
  * ({@link BedrockItemRenderer}), et les armures portees en 3D, le scaphandre, la combinaison thermique
  * et le masque a gaz. Une armure dont le modele ne se lit pas garde sa couche plate.
  */
@@ -50,6 +56,7 @@ public final class FallendorClient {
         event.registerBlockEntityRenderer(DoHyFallendor.CRUSHER_TYPE.get(), GeodeCrusherRenderer::new);
         event.registerBlockEntityRenderer(DoHyFallendor.CRACKER_TYPE.get(), GeodeCrackerRenderer::new);
         event.registerBlockEntityRenderer(DoHyFallendor.PANEL_TYPE.get(), StrataPanelRenderer::new);
+        event.registerBlockEntityRenderer(DoHyFallendor.SECRET_CHEST_TYPE.get(), SecretChestRenderer::new);
     }
 
     /** Les ecrans du broyeur (l'etau de la V13) et du concasseur de geodes (sa presse). */
@@ -96,6 +103,23 @@ public final class FallendorClient {
                         : FallendorModels.armorTexture(suit);
             }
         }, item);
+    }
+
+    /** La boussole de salle : ou elle pointe, du serveur. */
+    @SubscribeEvent
+    public static void onRegisterPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(RoomGuide.Target.TYPE, (payload, context) -> RoomCompassHud.accept(payload));
+    }
+
+    @SubscribeEvent
+    public static void onRegisterLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_room_compass"),
+                new RoomCompassHud());
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        RoomCompassHud.accept(RoomGuide.Target.NONE);
     }
 
     /** Les modeles de la V13 se relisent avec les ressources (F3 + T, pack de ressources). */

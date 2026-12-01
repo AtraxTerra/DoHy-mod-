@@ -300,6 +300,8 @@
   "block.dohy.geode_crusher": "Geode Crusher",
   "block.dohy.geode_cracker": "Geode Cracker",
   "block.dohy.strata_panel": "Strata Panel",
+  "block.dohy.secret_chest": "Secret Chest",
+  "container.dohy.secret_chest": "Secret Chest",
   "subtitles.dohy.fallendor.crusher": "Geode crusher grinds",
   "subtitles.dohy.fallendor.cracker": "Geode cracker tightens its vise",
   "tooltip.dohy.geode.rarity": "Rarity: %s",

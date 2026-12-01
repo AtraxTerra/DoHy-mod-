@@ -32,11 +32,19 @@ final class EffectsHud {
     private static final int PER_ROW = 5;
     private static final int GOOD = 0xFF3FBF6F;
 
+    /** Le bas des puces de l'image (celui de la carte de faction sans effet) : ce qui se range dessous. */
+    private static int bottom = StatusCard.MARGIN;
+
     private EffectsHud() {
+    }
+
+    static int bottom() {
+        return bottom;
     }
 
     static boolean draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
+        bottom = StatusCard.bottom();
         if (HudKit.hidden(minecraft) || minecraft.player == null) {
             return true;
         }
@@ -65,7 +73,7 @@ final class EffectsHud {
         int right = graphics.guiWidth() - StatusCard.MARGIN;
         int y = StatusCard.bottom() + 4;
         y = rows(graphics, paint, ui, good, right, y);
-        rows(graphics, paint, ui, other, right, y);
+        bottom = rows(graphics, paint, ui, other, right, y);
         return true;
     }
 
