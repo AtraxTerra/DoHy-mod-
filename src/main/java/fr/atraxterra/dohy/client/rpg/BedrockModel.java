@@ -12,8 +12,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -62,12 +64,16 @@ public final class BedrockModel {
     private final RpgEntityModel model;
     private final RpgModels.Named clips;
     private final Map<String, ModelPart> parts;
+    /** Les boites tournees de chaque os : des parts a part, sous lui ({@link RpgGeometry}). */
+    private final Map<String, List<ModelPart>> turned;
     private final Bounds bounds;
 
-    private BedrockModel(RpgEntityModel model, RpgModels.Named clips, Map<String, ModelPart> parts, Bounds bounds) {
+    private BedrockModel(RpgEntityModel model, RpgModels.Named clips, Map<String, ModelPart> parts,
+            Map<String, List<ModelPart>> turned, Bounds bounds) {
         this.model = model;
         this.clips = clips;
         this.parts = parts;
+        this.turned = turned;
         this.bounds = bounds;
     }
 
@@ -92,9 +98,10 @@ public final class BedrockModel {
             }
             RpgGeometry.Built built = RpgGeometry.build(file, glow);
             JsonObject clipsFile = animations == null ? null : RpgModels.read(animations);
+            Map<String, ModelPart> parts = index(file, built);
             return new BedrockModel(new RpgEntityModel(built),
-                    RpgModels.named(clipsFile == null ? new JsonObject() : clipsFile, built), index(file, built),
-                    bounds(file));
+                    RpgModels.named(clipsFile == null ? new JsonObject() : clipsFile, built), parts,
+                    turned(file, parts), bounds(file));
         } catch (Exception error) {
             DoHy.LOGGER.error("Modele Bedrock illisible : {}", geometry, error);
             return null;
@@ -128,6 +135,32 @@ public final class BedrockModel {
             }
         }
         return parts;
+    }
+
+    /**
+     * Les boites tournees de chaque os : {@link RpgGeometry} en fait des parts filles,
+     * {@code os#rang}, qui ne sont pas des os du fichier.
+     */
+    private static Map<String, List<ModelPart>> turned(JsonObject file, Map<String, ModelPart> parts) {
+        JsonObject geometry = GsonHelper.getAsJsonArray(file, "minecraft:geometry").get(0).getAsJsonObject();
+        Map<String, List<ModelPart>> turned = new HashMap<>();
+        for (JsonElement element : GsonHelper.getAsJsonArray(geometry, "bones", new JsonArray())) {
+            JsonObject bone = element.getAsJsonObject();
+            String name = GsonHelper.getAsString(bone, "name");
+            ModelPart part = parts.get(name);
+            if (part == null) {
+                continue;
+            }
+            int count = GsonHelper.getAsJsonArray(bone, "cubes", new JsonArray()).size();
+            for (int index = 0; index < count; index++) {
+                try {
+                    turned.computeIfAbsent(name, key -> new ArrayList<>()).add(part.getChild(name + "#" + index));
+                } catch (NoSuchElementException straight) {
+                    // Une boite droite : elle est dans l'os lui-meme.
+                }
+            }
+        }
+        return turned;
     }
 
     private static Bounds bounds(JsonObject file) {
@@ -205,13 +238,18 @@ public final class BedrockModel {
     }
 
     /**
-     * Ne dessine que les boites des os que {@code drawn} retient ; les autres restent la, leurs
-     * enfants compris (un os retenu sous un os saute est dessine quand meme). Pour dessiner un modele
-     * en plusieurs passes, chacune dans son rendu ; {@code drawn} a vrai partout remet tout.
+     * Ne dessine que les boites des os que {@code drawn} retient, tournees comprises ; les autres
+     * restent la, leurs enfants compris (un os retenu sous un os saute est dessine quand meme).
+     * Pour dessiner un modele en plusieurs passes, chacune dans son rendu ; {@code drawn} a vrai
+     * partout remet tout.
      */
     public void setDrawn(Predicate<String> drawn) {
         for (Map.Entry<String, ModelPart> entry : parts.entrySet()) {
-            entry.getValue().skipDraw = !drawn.test(entry.getKey());
+            boolean skip = !drawn.test(entry.getKey());
+            entry.getValue().skipDraw = skip;
+            for (ModelPart box : turned.getOrDefault(entry.getKey(), List.of())) {
+                box.skipDraw = skip;
+            }
         }
     }
 
