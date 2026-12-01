@@ -473,8 +473,12 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
         Stratum here = Stratum.of(selected);
         boolean open = open(selected);
         float x = PANEL_X;
+        // « STRATE 1 » : l'espace de la police large est etroit, le chiffre est pose a part.
         float label = 14 * S;
-        g.text(Ui.WIDE, "STRATE " + (selected + 1), x, PANEL_Y + 5.5f * S + LEAD * label, label, LABEL);
+        float ly = PANEL_Y + 5.5f * S + LEAD * label;
+        g.text(Ui.WIDE, "STRATE", x, ly, label, LABEL);
+        g.text(Ui.WIDE, String.valueOf(selected + 1), x + g.width(Ui.WIDE, "STRATE", label) + 0.45f * label, ly, label,
+                LABEL);
         // Sa bande : le milieu de la peinture de la carte, assombri et sous cadenas si elle est fermee.
         float top = PANEL_Y + 48 * S;
         float wide = PANEL_W;
