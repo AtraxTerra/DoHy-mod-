@@ -208,6 +208,31 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : l'ascenseur et les passages qui s'effondrent de la V13
+
+**Fait — 7, l'ascenseur et les éboulements** (`feat/fallendor-ascenseur`) :
+- **Passages qui s'effondrent** (`PassageCollapse`, `client/fallendor/PassageEffects`) : frapper le
+  mur de fin avec une pioche des dieux de niveau suffisant ne casse plus un bloc ; le mur gronde
+  24 ticks (son de pierre de plus en plus grave, fissures de poussière colorée et étincelles),
+  puis s'effondre (fracas, débris, la caméra tremble et le champ de vision se resserre) et le
+  passage s'ouvre. La bannière « STRATE DÉBLOQUÉE » annonce la strate suivante (son nom, sa
+  couleur, un halo), et « CLIC GAUCHE » s'affiche sous le viseur quand on vise un mur qu'on peut
+  ouvrir. Le mode créatif garde le coup direct.
+- **Ascenseur** (`Elevator`, `SpawnBuilder.elevator`) : une cage de fer et de pierre noire au
+  spawn (dans la nef du plan brutaliste, à l'est du contremaître dans le village), « ASCENSEUR /
+  Grottes de Fallendor » au-dessus. Y entrer annonce la descente, une seconde plus tard les grilles
+  grincent et on part vers la dernière strate où l'on était.
+- **Descente** (`Descent`, `client/fallendor/DescentOverlay`) : l'écran se ferme, les bandes des
+  strates défilent en tombant vers la couleur de l'arrivée, puis s'ouvrent sur la grotte ; elle
+  couvre aussi l'écran « Chargement du terrain ».
+- Le spawn se reconstruit une fois (`VERSION` 14, `VILLAGE_VERSION` 2) pour poser la cage.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : mur de la plaine frappé en survie avec une
+pioche de niveau 10 : rien ne casse au coup, « CLIC GAUCHE » visé, fissures pendant la charge,
+colonne d'air après l'effondrement, bannière « 2 · PIERRE », strate ouverte jusqu'à 1. Au
+spawn, la cage et son étiquette sans heurter la galerie (aucun avertissement) ; entrer dans la
+cage, fermeture, chute par-dessus l'écran de chargement, arrivée dans la plaine de Fallendor.
+
 ### 2026-12-01 (suite) — Fallendor : le coffre secret 3D et la boussole de salle de la V13
 
 **Fait — 6, les salles secrètes** (`feat/fallendor-salles`) :
