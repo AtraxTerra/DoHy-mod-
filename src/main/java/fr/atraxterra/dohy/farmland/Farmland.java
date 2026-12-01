@@ -96,11 +96,12 @@ public final class Farmland {
         return job != null;
     }
 
-    /** On ne la rejoint que depuis les dimensions du jeu, le spawn, la Mine et Arrakis. */
+    /** On ne la rejoint que depuis les dimensions du jeu, le spawn, les grottes, les Landes et Arrakis. */
     static boolean reachable(ServerPlayer player) {
         return player.level().dimension() == Level.OVERWORLD || player.level().dimension() == Level.NETHER
                 || player.level().dimension() == Level.END || SpawnApi.inSpawn(player)
-                || fr.atraxterra.dohy.mine.MineService.inMine(player)
+                || fr.atraxterra.dohy.fallendor.Fallendor.inFallendor(player)
+                || fr.atraxterra.dohy.mine.Landes.inLandes(player)
                 || fr.atraxterra.dohy.arrakis.DoHyArrakis.onArrakis(player);
     }
 

@@ -1041,7 +1041,7 @@ de sa tête.
   leur coin est chargé, et vérifiés chaque seconde par `SpawnApi`, qu'ils tournent ou non. Avant,
   les enseignes du fond de la nef ou de l'autel n'apparaissaient qu'à une trentaine de blocs ;
   c'est vrai aussi des étiquettes d'Arrakis, de la farmland et de la Terre (même bloc).
-- **Les bornes restent ailleurs** : la salle d'arrivée de la Mine, le camp de la farmland et
+- **Les bornes restent ailleurs** : les arrivées des grottes de Fallendor, la plateforme des Landes, le camp de la farmland et
   l'astroport d'Arrakis gardent leurs bornes (RETOUR, NAVETTE, ÉPICE, EAU), et le bloc
   `dohy:terminal` reste dans l'onglet créatif pour qui veut en poser. Les **box** du hall restent
   des blocs : on y pose sa clé.
@@ -1145,65 +1145,178 @@ réverbères de bois. On y arrive au sud de l'allée, tourné vers la halle (et 
 - `data/dohy/dimension/spawn.json`, `dimension_type/spawn.json`, `worldgen/biome/spawn.json`,
   écrits par `tools/dohy_assets.py`.
 
-## La Mine (dimension `dohy:mine`, 2026-11-13)
+## Les Grottes de Fallendor (dimension `dohy:fallendor`, 2026-12-01)
 
-Un monde de minage public, **remis à neuf chaque jour**, dans l'esprit de la mine de NationsGlory —
-à part de la dimension du Mineur du PalaMod. **Uniquement sous terre** (demandé par le joueur) :
-de la roche du fond au plafond, ni ciel ni surface.
+Demande du joueur : « fais une refonte de la Mine, comme sur la nouvelle version de Paladium » —
+les **Grottes de Fallendor** de la V13, qui **remplacent la Mine** (choix du joueur : « Remplacer,
+comme Paladium »), avec des créatures (« Oui, comme Paladium »). Les règles viennent du wiki de
+Paladium (articles Mineur et Grottes de Fallendor).
 
 ### Y aller, en revenir
 
-- On n'y entre que par le **contremaître** (le PNJ « MINE ») du spawn, près de l'entrée, en face du
-  passeur (RETOUR) — une borne MINE jusqu'au 2026-11-23.
-- On arrive dans une **salle creusée** en pleine roche, à y = 30 : sol de pierre polie, quatre
-  lanternes, la **borne RETOUR** contre la paroi nord. Ses parois sont bouchées là où il le faut
-  (galerie, lave, eau, gravier) : on arrive toujours au sec, et on en sort à la pioche.
-- Pour revenir : la borne RETOUR de la salle, ou `/spawn` — on retrouve la plateforme du spawn.
+- Le **contremaître** du spawn (le PNJ « MINE ») ouvre son menu : les cinq strates, ouvertes ou non,
+  ce qu'il faut pour y descendre, l'équipement, et les **Landes**. `/minage` (Héros) mène à la
+  dernière strate visitée.
+- La première visite **creuse la grotte** du joueur : quelques secondes, puis il y est envoyé.
+- Chaque strate a son arrivée, avec une **borne RETOUR** et un panneau ; on en sort par la borne ou
+  `/spawn`. Pas de `/tpa` vers une grotte : elle est à son joueur seul.
 
-### Le lieu
+### La grotte
 
-- De la **roche partout** : pierre, ardoise des abîmes sous y = 0 à 8, **bedrock** au fond
-  (y = −64 à −60) et au **plafond** (y = 123 à 127). Pas de lumière du jour : prendre des torches.
-- Les **galeries** sont celles du jeu : cavernes, boyaux, ravins. De la lave au fond des plus
-  profondes (sous y = −56), quelques lacs de lave, des sources d'eau et de lave dans les parois ;
-  du lichen luisant et des stalactites. Aucune galerie n'est noyée.
-- Les **minerais** : ceux du jeu (émeraude comprise), ceux du PalaMod à leur taux normal
-  (améthyste, titane, paladium, paladium vert, findium, trixium, invocateur) et le buisson
-  d'expérience, ceux des mods présents — zinc de Create, minerais de NTM NEXT avec ses strates
-  (gneiss, hématite, bauxite, malachite) et son calcaire (entrées facultatives, sans effet si le mod
-  manque).
-- **Les minerais de NTM NEXT passent par des copies** (2026-11-15, `tools/mine_ntm_ores.py`,
-  `data/dohy/worldgen/placed_feature/mine/hbm/`) : les placed features de NTM commencent par
-  l'interrupteur `overworld_ores` de son datapack, que celui de la Terre coupe — avec lui, la Mine
-  n'avait plus un seul minerai de NTM. Les copies gardent le placement de NTM sans cet interrupteur
-  (le coltan garde le sien, `coltan_spawn`, coupé par défaut dans NTM) et ne se chargent que si NTM
-  NEXT est là. Absents volontairement : l'australium (NTM ne le pose qu'entre 350 et 700 blocs du
-  centre du monde), les gisements de bedrock et de pétrole (pour des machines) et les poches de gaz
-  inflammable.
-- Une **zone de 2 000 × 2 000 blocs** par remise à neuf ; on n'en sort pas par les côtés.
+- **Une grotte par joueur**, dans un emplacement de 256 blocs de large qui lui est attribué une fois
+  pour toutes (`FallendorData`, l'emplacement suivant gardé sur la dimension). Elle est calculée et
+  jamais stockée (`CaveShape`, graine = l'emplacement) : la même forme sert à la creuser, à y faire
+  repousser les ressources et à y faire venir les créatures.
+- **Cinq cavernes** l'une après l'autre vers le sud, chacune 20 blocs plus bas que la précédente :
+  une ellipse de 60 × 72 blocs au contour bosselé, au sol presque plat (la roche est incassable : on
+  doit pouvoir tout parcourir sans creuser), au plafond de 5 à 16 blocs, avec des piliers. Une
+  **allée de 7 blocs** reste toujours libre au milieu, de l'arrivée au tunnel du fond.
+- **Un tunnel** (3 de large, 4 de haut) descend vers la caverne suivante ; le **mur de fin** le
+  bouche juste après la sortie de la caverne.
 
-### Les règles (choix du joueur)
+| Strate | Décor | Il faut | Mur de fin |
+|---|---|---|---|
+| 1 · Plaine | herbe, mousse, terre, racines, fougères, fleurs ; grenouillères ocre | rien | pioche des dieux niv. 5 |
+| 2 · Pierre | pierre, andésite, pavés, tuf, calcite ; pierre lumineuse | rien | niv. 15 |
+| 3 · Toxique | ardoise des abîmes, sculk, mousse, boue ; grenouillères vertes, fleurs de spores | **masque à gaz** et **filtres** | niv. 30 |
+| 4 · Aquatique | prismarine, sable, gravier, argile ; lanternes aquatiques, algues, cornichons | **scaphandre** complet et **bouteilles d'oxygène** | niv. 50 |
+| 5 · Volcanique | pierre noire, basalte, magma, netherrack ; champilumes, fosses de lave | **combinaison thermique** et **cellules de refroidissement** | — |
 
-- **Une mine neuve toutes les cinq heures** (demande du 2026-11-15) : à 5 h, 10 h, 15 h, 20 h et 1 h,
-  heure de Paris — la tranche de 1 h à 5 h ne dure que quatre heures, la grille revient chaque matin
-  à 5 h. Chaque remise à neuf ouvre une nouvelle zone, loin de la précédente, dans une roche que
-  personne n'a touchée. Les joueurs présents sont prévenus à 10, 5 et 1 minute ; à l'heure, ils sont
-  ramenés au spawn. Qui se reconnecte dans une zone passée est ramené au spawn. Les fichiers des
-  zones passées sont effacés au démarrage suivant du serveur.
-- **Un redémarrage ne touche à rien** : la salle d'arrivée n'est posée qu'une fois par tranche. Avant
-  le 2026-11-15, elle était refaite au premier passage après chaque démarrage ; un joueur revenu
-  dans la même zone voyait une salle neuve au milieu de ses galeries et croyait la remise à neuf
-  manquée.
-- **Pas de cobblestone** : la pierre, l'ardoise et leurs pavés ne donnent rien — ni le granite, la
-  diorite, l'andésite et le tuf, qu'on perce sans cesse dans une mine toute en roche.
-- **Mourir ne fait rien perdre** : inventaire et expérience rendus à la réapparition.
-- **Aucune créature** (demande du 2026-11-28, l'après-midi : « désactive l'apparition des mobs ») :
-  ni monstre, ni créature de spawner, bête comprise ; celles déjà nées dans la zone en cours sont
-  retirées à leur chargement. Restent ce que le joueur amène ou fait naître lui-même (son familier,
-  un œuf de bête). Une pierre de capture dont la créature est refusée ne se vide plus (`CaptureStoneItem`).
-  Le matin même, les créatures des salles à spawner étaient admises (ci-dessous).
+- La **strate aquatique est noyée** jusqu'à 7 blocs au-dessus de son sol de référence (des poches
+  d'air sous les plafonds hauts). On y plonge depuis le tunnel ; on en sort par un tunnel qui
+  remonte au-dessus de l'eau (le mur est sur la crête, au sec) avant de redescendre : l'eau ne
+  passe jamais la crête. L'arrivée de la strate aquatique est dans son tunnel, au sec.
+- Les **fosses de lave** de la strate volcanique sont toujours dans un creux du sol, loin de
+  l'allée et de l'arrivée : la lave ne s'en échappe pas.
+- Chaque strate a son **biome** (brouillard et eau à sa couleur).
 
-### Les salles à spawner (2026-11-28)
+### Les règles
+
+- **Seules les ressources se cassent** : la roche, les lumières et le décor ne s'entament même pas.
+  Rien ne se pose, rien n'explose, ni seau ni briquet.
+- **Les ressources repoussent** : une ressource cassée réapparaît ailleurs dans la strate, 20 à 60
+  secondes plus tard, et pas forcément la même — parfois une **géode**, parfois un **buisson d'XP**
+  (posé sur la mousse). Sa case se rebouche dès que personne ne s'y tient. **Plus on descend, plus
+  elles sont rares** : de 56 en place à la fois (Plaine) à 40 (Volcanique). En revenant, les
+  ressources qui manquent repoussent en quelques secondes.
+- **L'XP de Mineur suit le barème fixe de la V13**, quel que soit le niveau :
+
+  | Ressource | XP | Ressource | XP |
+  |---|---|---|---|
+  | Charbon | 9 | Améthyste | 36 |
+  | Fer | 16 | Titane | 43 |
+  | Buisson d'XP | 17 | Émeraude | 43 |
+  | Redstone | 18 | Diamant | 50 |
+  | Or | 26 | Paladium | 64 |
+  | Géode | 28 | Findium | 90 |
+  | Créature | 10 | Invoker | 105 |
+  | | | Trixium | 120 |
+  | | | Paladium vert | 135 |
+
+- **La pioche des dieux gagne autant d'XP que la ressource** (au lieu d'un point par bloc).
+- **Le mur de fin** ne cède qu'à la pioche des dieux du bon niveau (5, 15, 30, 50, niveau affiché) ;
+  tout le mur tombe d'un coup et la strate suivante reste ouverte pour de bon.
+- **L'équipement** : sans lui, la strate toxique ronge la vie (l'air est irrespirable), la strate
+  volcanique brûle ; dans la strate aquatique, on se noie comme partout. Un filtre et une cellule
+  durent 5 minutes, une bouteille d'oxygène 10 minutes (seulement sous l'eau) ; la suivante est
+  prise dans le sac quand la précédente est vide. La barre d'action montre le temps qui reste et la
+  réserve. Le scaphandre donne la respiration aquatique et la puissance de conduit ; la
+  combinaison, la résistance au feu.
+- **Des créatures** arrivent près du mineur (jusqu'à quatre autour de lui), propres à chaque strate :
+  zombies, araignées, squelettes ; puis creepers ; squelettes empoisonneurs, araignées venimeuses,
+  slimes, sorcières ; noyés et gardiens ; cubes de magma, blazes, squelettes wither. Chacune vaut
+  **10 XP de Mineur**, rien pour les autres métiers. **Mourir ne fait rien perdre.**
+- **Les zones secrètes** : à chaque ressource cassée, une chance sur 220 d'ouvrir une pièce
+  derrière une paroi de la strate, avec un **coffre** (lingots, gemmes, géodes, recharges, plus
+  riche en profondeur). Le chat dit dans quelle direction, des particules en marquent l'entrée ;
+  elle se **referme au bout de 20 minutes**, avec ce qui reste dans le coffre.
+
+### Les géodes et l'équipement
+
+- **Géode** → **concasseur de géodes** (une géode en main, clic droit ; accroupi, toute la pile) →
+  **endium tellurique** → à l'établi, un **fragment d'endium**.
+- Les recettes de la V13 :
+
+  | Objet | Recette |
+  |---|---|
+  | Masque à gaz (celui de DoHy, seconde recette) | 2 lingots de fer, 1 titane compressé, 2 verres, 1 charbon de bois |
+  | Filtre à gaz | papier, charbon de bois, ficelle |
+  | Casque de scaphandre | 6 lingots de paladium, 2 titanes compressés, 1 verre |
+  | Plastron de scaphandre | 4 paladiums compressés, 3 lingots de paladium, 1 réservoir en paladium |
+  | Jambières de scaphandre | 3 lingots de paladium, 2 bouteilles d'oxygène, 2 titanes compressés |
+  | Bottes de scaphandre | 2 lingots de paladium, 2 améthystes compressées |
+  | Bouteille d'oxygène | 6 verres, 1 lingot de titane, 1 fiole vide, 1 tuyau en paladium |
+  | Casque thermique | 3 obsidiennes de lave, 2 blocs de paladium vert |
+  | Plastron thermique | 4 blocs de paladium vert, 3 obsidiennes de lave, 1 amulette de magma |
+  | Jambières thermiques | 2 blocs de paladium vert, 1 lingot de paladium, 2 cellules de refroidissement |
+  | Bottes thermiques | 2 blocs de paladium, 2 obsidiennes de lave |
+  | Cellule de refroidissement (× 4) | glace, seau d'eau, lingot de paladium |
+  | Concasseur de géodes | 4 lingots de fer, 1 titane compressé, 1 meule, 3 pierres lisses |
+  | Fragment d'endium | 1 endium tellurique |
+
+- **Les textures** des objets de la V13 (aucun des jars fournis ne les a) sont **celles du PalaMod,
+  recolorées** (`tools/fallendor_assets.py`) : la pile galactique devient la cellule de
+  refroidissement, le fragment d'endium l'endium tellurique, la pierre d'invocateur la géode, la
+  fiole pleine la bouteille d'oxygène, la pierre de capture le filtre, l'armure de titane le
+  scaphandre (bleu acier), celle de paladium vert la combinaison thermique (orange), le broyeur le
+  concasseur (au feu d'améthyste, tourné vers qui le pose). Seul le bloc de géode est dessiné.
+
+### Administration
+
+- `/fallendor admin info <joueur>` : son emplacement, sa strate ouverte, ses ressources, sa zone secrète.
+- `/fallendor admin debloquer <joueur> <1-5>` : ouvre les strates jusqu'à celle-là.
+- `/fallendor admin refaire <joueur>` : sa grotte sera recreusée à sa prochaine visite.
+- `/fallendor admin landes info|remise` : les Landes (ci-dessous).
+
+### Code
+
+- `fallendor/Fallendor` (entrer, sortir, la seconde de chaque joueur : air, eau, chaleur, repousse,
+  zone secrète, créatures ; les ressources cassées, les murs, les crochets d'XP), `FallendorEvents`
+  (règles, commande), `CaveShape` (la forme), `CaveBuilder` (le creusement, 320 colonnes par tick),
+  `Stratum`, `Resource`, `FallendorData`, `ForemanMenu` (le contremaître), `GeodeCrusherBlock`,
+  `DoHyFallendor` (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
+  comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
+- Les données, les modèles et les textures provisoires : `tools/fallendor_assets.py`.
+
+## Les Landes (dimension `dohy:landes`, 2026-12-01)
+
+Demande du joueur : « ajoute aussi les Landes », « un monde overworld basique avec Biomes O' Plenty
+(monde de farm en surface) avec des structures de spawner pour le métier de chasseur ». Elles
+reprennent le calendrier de l'ancienne Mine.
+
+### Le monde
+
+- Le **générateur de l'overworld** (type de dimension `minecraft:overworld`, biomes multi-noise du
+  preset overworld) : **TerraBlender** y ajoute les biomes de **Biomes O' Plenty**, comme à
+  l'overworld. Les deux mods sont à installer sur le serveur et le client (ils y sont).
+- **Les minerais** : ceux du PalaMod viennent d'eux-mêmes (son modificateur de biome vise tous les
+  biomes de l'overworld). Ceux du jeu, le zinc de Create et ceux de NTM NEXT, le **datapack de la
+  Terre les retire** de tous les biomes de l'overworld : les Landes les reçoivent par des **copies**
+  (`placed_feature/landes/…`) qui commencent par le placement `dohy:in_dimension` (`InDimensionFilter`) :
+  ajoutées à tous les biomes de l'overworld, elles ne se posent qu'aux Landes, jamais sur la Terre.
+  L'émeraude reste aux montagnes, l'or supplémentaire aux badlands, comme dans le jeu.
+- **Les salles à spawner du Chasseur** (ci-dessous) sont posées de la même façon.
+
+### Y aller, en revenir
+
+- Le **contremaître** du spawn (menu, carte « Les Landes »), ou `/landes` (Héros).
+- On arrive sur une **plateforme** de 7 × 7 en planches de sapin, au sec, près du centre de la
+  zone : quatre lanternes, la borne RETOUR, un panneau avec l'heure de la remise à neuf. Elle est
+  posée une fois par tranche et gardée sur la dimension.
+
+### Les règles
+
+- **Remise à neuf toutes les cinq heures**, à 5 h, 10 h, 15 h, 20 h et 1 h (heure de Paris) : une
+  nouvelle zone de **2 000 × 2 000 blocs**, 20 000 blocs plus loin ; annonce à 10, 5 et 1 minute,
+  puis retour au spawn. Qui se reconnecte dans une zone passée est ramené au spawn ; les fichiers des
+  zones passées sont effacés au démarrage suivant. Un redémarrage ne remet rien à neuf.
+- **Mourir ne fait rien perdre** ; **pas de point de réapparition** aux Landes (lit, ancre).
+- Les **créatures du monde** apparaissent comme à l'overworld ; celles des spawners des salles,
+  non (la règle de l'ancienne Mine).
+- **La pierre donne sa cobblestone** : la règle de l'ancienne Mine (« la pierre ne donne rien »)
+  venait d'un monde tout en roche qu'on creusait sans fin ; les Landes sont un monde de surface.
+
+### Les salles à spawner du Chasseur (2026-11-28, aux Landes depuis le 2026-12-01)
 
 Demande du joueur : « dans la mine ajoute la génération des spawners à mobs (uniquement des
 spawners pour les mobs des métiers de chasseur et alchimiste), un taux assez commun mais pas trop ».
@@ -1211,15 +1324,18 @@ spawners pour les mobs des métiers de chasseur et alchimiste), un taux assez co
 > **L'après-midi, plus aucune créature n'en sort** : « désactive l'apparition des mobs ». Les salles
 > et leurs spawners restent, pour le marteau des cavernes (une âme par spawner, voir plus bas) et
 > l'XP de Chasseur d'un spawner cassé ; ce qui suit sur les créatures décrit le tirage des spawners,
-> qui ne font plus rien naître à la Mine.
+> qui ne font rien naître. La règle a suivi les salles aux Landes (`Landes.onJoin`) : les créatures
+> du monde y apparaissent comme à l'overworld, celles des spawners non.
 
 - **Une salle close** de 7 × 7 sur 4 de haut, taillée dans la roche comme les cryptes de la
   dimension du Mineur, le spawner du jeu au milieu. On la trouve en creusant, ou au **détecteur de
   spawners** : une ou deux dans ses 9 chunks, en moyenne.
-- **Le taux** : une chance sur six par chunk, entre y = −48 et 112. La roche ne refuse presque
-  aucune place (galerie trop large, lave à côté, salle d'arrivée à moins de 24 blocs) : mesuré en
-  jeu, **142 salles sur 29 × 29 chunks** autour d'une arrivée, soit **une tous les six chunks**,
-  environ 2 600 par zone, entre y = −45 et 111, aucune près de l'arrivée.
+- **Le taux** : entre y = −48 et 112, là où la roche enferme la salle (jamais à l'air libre). À la
+  Mine, toute en roche, une chance sur six par chunk donnait **142 salles sur 29 × 29 chunks** (une
+  tous les six chunks). Aux Landes, les grottes et les nappes du monde refusent un essai sur
+  deux (67 salles sur 12 × 12 chunks à un essai par chunk, mesuré le 2026-12-01) : **une chance sur
+  trois par chunk** y redonne le taux de la Mine, une salle tous les six chunks environ. Aucune à
+  moins de 24 blocs du centre de la zone.
 - **Les créatures**, tirées sur 100, toutes dans les tables d'XP du Chasseur ou de l'Alchimiste :
 
   | Créature | Part | Métiers | La salle |
@@ -1238,7 +1354,7 @@ spawners pour les mobs des métiers de chasseur et alchimiste), un taux assez co
   | Poule | 6 | Chasseur | poulailler d'acacia, nids de foin, perchoir |
   | Lapin | 4 | Chasseur | terrier de boue séchée sous les racines, carottes |
 
-- **Les monstres dans le noir, les bêtes à la lumière** : la Mine ne fait naître un monstre qu'à
+- **Les monstres dans le noir, les bêtes à la lumière** : un spawner ne fait naître un monstre qu'à
   une lumière nulle (le cube de magma et le blaze s'en passent) ; une bête veut de l'herbe sous les
   pattes et plus de 8 de lumière : ses salles ont un sol d'herbe et quatre lanternes au plafond.
 - **Écartés** : les boss (dragon, wither, warden, gardien ancien) ; le gardien, le ghast, le
@@ -1260,25 +1376,21 @@ spawners pour les mobs des métiers de chasseur et alchimiste), un taux assez co
   tuf et la calcite : les minerais, posés après les salles, les remplaceraient, et le lichen
   luisant y pousserait, dont la lumière suffit à éteindre une salle à monstres.
 
-### Administration
+### L'ancienne Mine (2026-11-13 au 2026-12-01)
 
-- `/mine admin info` : la tranche, le centre de la zone, le temps avant la remise à neuf et son heure.
-- `/mine admin remise` : passe tout de suite à la zone suivante (pour essayer sans attendre l'heure).
+Un monde de minage public tout en roche (« uniquement sous terre »), remis à neuf toutes les cinq
+heures, sans créature, où la pierre ne donnait rien. Les Grottes de Fallendor en reprennent le
+minage, les Landes le calendrier, la mort sans perte et les salles à spawner. La dimension
+`dohy:mine` reste enregistrée, vide (`mine/LegacyMine`) : un joueur déconnecté là-bas est ramené
+au spawn, et ses fichiers sont effacés au démarrage.
 
-### Code
+### Code (Landes)
 
-- `mine/MineService` (calendrier, zone en cours, salle d'arrivée, règles, ménage des fichiers,
-  commande) ; `spawn/SpawnTerminalBlock` (le service MINE), `SpawnBuilder` (le contremaître près de
-  l'entrée, depuis la version 11), `SpawnApi.backToPad`.
-- `mine/MineSpawnerRoomFeature` (les salles à spawner, sur le chantier `MinerRuinFeature.Site` des
-  cryptes du Mineur), `mine/MineFeatures` (la feature `dohy:mine_spawner_room`) et
-  `world/SpawnerBirth` (la marque des créatures de spawner) ;
-  `worldgen/configured_feature/mine_spawner_room.json` et `worldgen/placed_feature/mine/spawner_room.json`,
-  écrits par `tools/dohy_assets.py`.
-- `data/dohy/dimension/mine.json`, `dimension_type/mine.json` (plafond, pas de ciel),
-  `worldgen/noise_settings/mine.json` (densité constante : de la roche partout ; surface : bedrock et
-  ardoise), `worldgen/biome/mine.json`, le tag `worldgen/placed_feature/mine_mod_ores` et le
-  modificateur de biome `mine_mod_ores` : écrits par `tools/dohy_assets.py`.
+- `mine/Landes` (calendrier, zone en cours, plateforme, règles, ménage des fichiers, commande
+  d'administration), `DoHyLandes` (le placement `dohy:in_dimension`, la plateforme gardée),
+  `InDimensionFilter`, `LegacyMine`, `MineSpawnerRoomFeature` et `MineFeatures` (les salles).
+- `tools/fallendor_assets.py` écrit la dimension, les copies de minerais, les tags et les
+  modificateurs de biome ; `tools/mine_ntm_ores.py` récrit les copies de NTM NEXT depuis son jar.
 
 ## Les palettes d'armement (2026-11-13)
 
@@ -1992,7 +2104,7 @@ achetés **à la Boutique avec l'argent du jeu**, **permanents**, et **Premium**
 - **Ce qu'ils donnent** (le détail : `PALAMOD.md` § 42) : des homes (`/sethome`, `/home`), des
   `/rtp` par mois, un Ender Chest plus grand (63 cases au plus), de l'XP de métier, du pass et
   classique en plus, l'XP gardée à la mort, 16 annonces à l'hôtel des ventes, une taxe du marché
-  international plus basse, des commandes (`/craft`, `/minage`, `/feed`, `/furnace`,
+  international plus basse, des commandes (`/craft`, `/minage`, `/landes`, `/farmland`, `/feed`, `/furnace`,
   `/rangement`, `/tptoggle`, `/condense`, `/hat`, `/deathlocate` ; Premium : `/ec`, `/fly` au
   spawn, `/nv`), la téléportation sans attente (Légende), le pseudo en couleur dans le chat et la
   liste des joueurs, les couleurs et les emojis dans le chat.

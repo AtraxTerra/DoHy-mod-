@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "B B",
+    "LML",
+    "BLB"
+  ],
+  "key": {
+    "B": "palamod:green_paladium_block",
+    "L": "palamod:lava_obsidian",
+    "M": "palamod:magma_amulet"
+  },
+  "result": {
+    "id": "dohy:thermal_chestplate",
+    "count": 1
+  }
+}

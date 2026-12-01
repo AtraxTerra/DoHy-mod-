@@ -65,8 +65,11 @@ public final class DoHy {
         // Les bots de farming : ils recoltent, replantent et remplissent les coffres qu'on leur lie.
         fr.atraxterra.dohy.farmbot.DoHyFarmBots.register(modBus);
         fr.atraxterra.dohy.earth.mine.DoHyMines.register(modBus);
-        // La Mine : ses salles a spawner.
+        // Les Landes : les salles a spawner du Chasseur, le filtre de dimension de leurs minerais.
         fr.atraxterra.dohy.mine.MineFeatures.register(modBus);
+        fr.atraxterra.dohy.mine.DoHyLandes.register(modBus);
+        // Les Grottes de Fallendor (V13 de Paladium), qui remplacent la Mine.
+        fr.atraxterra.dohy.fallendor.DoHyFallendor.register(modBus);
         LOGGER.info("DoHy charge");
     }
 }

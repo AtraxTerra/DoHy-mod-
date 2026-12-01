@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "C C",
+    "PKP",
+    "CPC"
+  ],
+  "key": {
+    "C": "palamod:compressed_paladium",
+    "P": "palamod:paladium_ingot",
+    "K": "palamod:paladium_tank"
+  },
+  "result": {
+    "id": "dohy:diving_chestplate",
+    "count": 1
+  }
+}

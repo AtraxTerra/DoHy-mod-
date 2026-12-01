@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "K K",
+    "L L"
+  ],
+  "key": {
+    "K": "palamod:paladium_block",
+    "L": "palamod:lava_obsidian"
+  },
+  "result": {
+    "id": "dohy:thermal_boots",
+    "count": 1
+  }
+}

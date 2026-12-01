@@ -1,0 +1,200 @@
+{
+  "values": [
+    "dohy:landes/ore/coal_upper",
+    "dohy:landes/ore/coal_lower",
+    "dohy:landes/ore/iron_upper",
+    "dohy:landes/ore/iron_middle",
+    "dohy:landes/ore/iron_small",
+    "dohy:landes/ore/gold",
+    "dohy:landes/ore/gold_lower",
+    "dohy:landes/ore/redstone",
+    "dohy:landes/ore/redstone_lower",
+    "dohy:landes/ore/diamond",
+    "dohy:landes/ore/diamond_medium",
+    "dohy:landes/ore/diamond_large",
+    "dohy:landes/ore/diamond_buried",
+    "dohy:landes/ore/lapis",
+    "dohy:landes/ore/lapis_buried",
+    "dohy:landes/ore/copper",
+    {
+      "id": "dohy:landes/create/zinc_ore",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/create/striated_ores_overworld",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/stratum_gneiss",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/stratum_hematite",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/stratum_bauxite",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/stratum_malachite",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_cave_sulfur",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_cave_asbestos",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_uranium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_thorium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_titanium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_sulfur",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_aluminium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_fluorite",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_niter",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_tungsten",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_lead",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_beryllium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_rare",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_lignite",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_asbestos",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_cinnabar",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_cobalt",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_coltan",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_alexandrite",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_limestone",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_iron",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_gold",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_copper",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_asbestos",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_lithium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_uranium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_rare",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/ore_gneiss_gas",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/cluster_iron",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/cluster_titanium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/cluster_aluminium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/cluster_copper",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/deposit_iron",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/deposit_titanium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/deposit_tungsten",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/deposit_cinnabar",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/deposit_zirconium",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/deposit_borax",
+      "required": false
+    },
+    {
+      "id": "dohy:landes/hbm/deposit_coltan",
+      "required": false
+    }
+  ]
+}

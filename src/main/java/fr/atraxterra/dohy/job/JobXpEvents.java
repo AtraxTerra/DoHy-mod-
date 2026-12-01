@@ -79,6 +79,10 @@ public final class JobXpEvents {
         for (Job job : new Job[]{Job.MINER, Job.FARMER, Job.ALCHEMIST}) {
             JobProgression.Reward reward = lookup(table(job, JobProgression.Sources::blocks), blockId, state);
             double xp = reward == null ? 0.0d : reward.at(JobApi.level(player, job));
+            if (job == Job.MINER) {
+                // Les Grottes de Fallendor : le bareme fixe de la V13, quel que soit le niveau.
+                xp = fr.atraxterra.dohy.fallendor.Fallendor.minerXp(event.getLevel(), state, xp);
+            }
             if (xp <= 0) {
                 continue;
             }
@@ -100,6 +104,11 @@ public final class JobXpEvents {
         LivingEntity victim = event.getEntity();
         ServerPlayer player = attribute(victim, event);
         if (player == null || victim instanceof AgeableMob young && young.isBaby()) {
+            return;
+        }
+        if (fr.atraxterra.dohy.fallendor.Fallendor.creature(victim)) {
+            // Une creature des Grottes de Fallendor : 10 XP de Mineur (V13), rien pour les autres metiers.
+            JobApi.grant(player, Job.MINER, fr.atraxterra.dohy.fallendor.Resource.CREATURE_XP);
             return;
         }
         boolean spawner = SpawnerBirth.of(victim);

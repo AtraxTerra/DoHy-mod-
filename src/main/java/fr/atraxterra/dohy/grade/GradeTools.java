@@ -2,7 +2,6 @@ package fr.atraxterra.dohy.grade;
 
 import fr.atraxterra.dohy.earth.EarthData;
 import fr.atraxterra.dohy.earth.EarthJump;
-import fr.atraxterra.dohy.mine.MineService;
 import fr.atraxterra.dohy.palamod.dungeon.ReturnPoint;
 import fr.atraxterra.dohy.palamod.trixium.CombatTag;
 import fr.atraxterra.dohy.spawn.DoHySpawn;
@@ -89,6 +88,7 @@ public final class GradeTools {
         switch (command) {
             case CRAFT -> craft(player);
             case MINAGE -> minage(player);
+            case LANDES -> landes(player);
             case FARMLAND -> farmland(player);
             case FEED -> feed(player);
             case FURNACE -> furnace(player);
@@ -257,18 +257,35 @@ public final class GradeTools {
         return false;
     }
 
-    /** {@code /minage} : la Mine sans passer par le spawn ; la borne RETOUR ramene ou l'on etait. */
+    /**
+     * {@code /minage} : sa grotte de Fallendor, a la derniere strate visitee, sans passer par le spawn ;
+     * la borne RETOUR ramene ou l'on etait.
+     */
     static void minage(ServerPlayer player) {
-        if (MineService.inMine(player)) {
-            tell(player, "Tu es deja a la Mine.", ChatFormatting.GRAY);
+        if (fr.atraxterra.dohy.fallendor.Fallendor.inFallendor(player)) {
+            tell(player, "Tu es deja dans ta grotte.", ChatFormatting.GRAY);
             return;
         }
-        GradeTeleports.schedule(player, "vers la Mine", () -> {
+        GradeTeleports.schedule(player, "vers ta grotte", () -> {
             if (!SpawnApi.inSpawn(player)) {
                 // comme si l'on etait passe par le spawn : /spawn, puis la borne RETOUR, ramenent ici
                 player.setData(DoHySpawn.RETURN.get(), ReturnPoint.of(player));
             }
-            MineService.enter(player);
+            fr.atraxterra.dohy.fallendor.Fallendor.enterLast(player);
+        });
+    }
+
+    /** {@code /landes} : les Landes sans passer par le spawn ; la borne RETOUR ramene ou l'on etait. */
+    static void landes(ServerPlayer player) {
+        if (fr.atraxterra.dohy.mine.Landes.inLandes(player)) {
+            tell(player, "Tu es deja aux Landes.", ChatFormatting.GRAY);
+            return;
+        }
+        GradeTeleports.schedule(player, "vers les Landes", () -> {
+            if (!SpawnApi.inSpawn(player)) {
+                player.setData(DoHySpawn.RETURN.get(), ReturnPoint.of(player));
+            }
+            fr.atraxterra.dohy.mine.Landes.enter(player);
         });
     }
 

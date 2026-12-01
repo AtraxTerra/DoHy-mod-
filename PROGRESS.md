@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-11-30
+Dernière mise à jour : 2026-12-01
 
 ---
 
@@ -202,6 +202,44 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-01 — les Grottes de Fallendor et les Landes remplacent la Mine
+
+**Demandes** : « fais une refonte de la Mine, comme sur la nouvelle version de Paladium »
+(« Remplacer, comme Paladium », créatures « comme Paladium ») ; « pour les textures reprends celles
+de Paladium en les créditant sur le GitHub » ; « ajoute aussi les Landes » : « un monde overworld
+basique avec Biomes O' Plenty (monde de farm en surface) avec des structures de spawner pour le
+métier de chasseur ».
+
+**Fait** (`feat/fallendor-landes`, sur `feat/spawn-village`) :
+- `fallendor/` : une grotte par joueur (`dohy:fallendor`), cinq strates creusées par le code
+  (`CaveShape`, `CaveBuilder`) ; seules les ressources se cassent et repoussent ailleurs (géodes,
+  buissons d'XP) ; barème fixe d'XP de la V13 (aussi pour la pioche des dieux) ; murs de fin à la
+  pioche des dieux niv. 5, 15, 30, 50 ; masque et filtres, scaphandre et oxygène, combinaison et
+  cellules ; créatures à 10 XP de Mineur ; zones secrètes de 20 minutes ; géodes, concasseur,
+  endium tellurique ; le menu du contremaître ; `/minage` mène à sa grotte.
+- `mine/Landes` : l'overworld avec Biomes O' Plenty (TerraBlender), le calendrier de la Mine (zone
+  neuve toutes les cinq heures), une plateforme au sec ; les minerais du jeu, de Create et de NTM
+  NEXT et les salles à spawner y sont posés par des copies filtrées sur la dimension
+  (`dohy:in_dimension`), le datapack de la Terre les retirant de tous les biomes de l'overworld.
+  `/landes` (Héros).
+- `mine/KeepOnDeath` (la mort sans perte, aux deux), `mine/LegacyMine` (l'ancienne Mine, vide,
+  ramène au spawn), encyclopédie, objectifs « À vos marques », agenda et écrans (Landes).
+- Textures : les minerais des grottes ont celles du PalaMod ; les objets de la V13 n'existent dans
+  aucun des jars fournis : leurs textures sont celles du PalaMod recolorées (pile galactique,
+  fragment d'endium, pierre d'invocateur, fiole, pierre de capture, armures de titane et de
+  paladium vert, broyeur ; `tools/fallendor_assets.py`), crédits au README. Le jar de la V13, s'il
+  arrive, donnera les vraies.
+
+**Vérifié** (CI, capture `tmp/shots-fallendor` avec Biomes O' Plenty, TerraBlender et GlitchCore) :
+grotte creusée en 98 à 123 ticks, 56/52/48/44/40 ressources, eau, lave et murs en place, arrivée
+aquatique au sec ; en survie, un charbon cassé donne 9 XP de Mineur et sa case se rebouche, la
+roche ne casse pas, le mur résiste à la netherite et cède à la pioche des dieux niv. 14 ; sans
+masque, 12 PV perdus en 4 s, avec masque un filtre pris (294 s) et aucun ; quatre créatures autour
+du joueur. Landes : « Initialized TerraBlender biomes for level stem dohy:landes », biomes de BoP
+(field, maple woods, crag…), plateforme au premier essai, minerais du jeu et du PalaMod malgré le
+datapack de la Terre ; salles à spawner : 67 sur 12 × 12 chunks à un essai par chunk, d'où une
+chance sur trois.
 
 ### 2026-11-30 — le spawn devient le village de Gendry's Tavern
 

@@ -272,7 +272,8 @@ public final class GradesController extends MenuController {
                 if (command.command().equals(key.substring(4))) {
                     // Ce qui ouvre un ecran (etabli, Ender Chest) ou teleporte ferme la page d'abord.
                     if (command == GradeCommand.CRAFT || command == GradeCommand.EC
-                            || command == GradeCommand.MINAGE) {
+                            || command == GradeCommand.MINAGE || command == GradeCommand.LANDES
+                            || command == GradeCommand.FARMLAND) {
                         UiNet.close(player);
                     }
                     GradeTools.run(player, command);

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ITI",
+    "IGI",
+    "SSS"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "T": "palamod:compressed_titane",
+    "G": "minecraft:grindstone",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "dohy:geode_crusher",
+    "count": 1
+  }
+}

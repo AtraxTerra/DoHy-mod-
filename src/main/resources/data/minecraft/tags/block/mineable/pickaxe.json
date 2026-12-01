@@ -133,6 +133,9 @@
     "dohy:dice",
     "dohy:coin_slot",
     "dohy:payout_box",
-    "dohy:unesco_plaque"
+    "dohy:unesco_plaque",
+    "dohy:fallendor_wall",
+    "dohy:fallendor_geode",
+    "dohy:geode_crusher"
   ]
 }

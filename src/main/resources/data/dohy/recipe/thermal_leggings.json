@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BPB",
+    "C C"
+  ],
+  "key": {
+    "B": "palamod:green_paladium_block",
+    "P": "palamod:paladium_ingot",
+    "C": "dohy:cooling_cell"
+  },
+  "result": {
+    "id": "dohy:thermal_leggings",
+    "count": 1
+  }
+}

@@ -180,7 +180,7 @@ public final class KitPauseScreen extends Screen {
             long day = minecraft.level == null ? 1 : minecraft.level.getGameTime() / 24000L + 1;
             MenuStyle.chip(g, p, chipX + chipW + GAP, chipY, chipW, 15.0f, "MONDE", "JOUR " + day, Ui.Theme.YELLOW);
         }
-        MenuStyle.chip(g, p, chipX + 2 * (chipW + GAP), chipY, chipW, 15.0f, "MINE", MenuStyle.mineReset(),
+        MenuStyle.chip(g, p, chipX + 2 * (chipW + GAP), chipY, chipW, 15.0f, "LANDES", MenuStyle.landesReset(),
                 Ui.Theme.CYAN);
     }
 

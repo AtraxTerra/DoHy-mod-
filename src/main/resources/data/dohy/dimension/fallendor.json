@@ -1,0 +1,13 @@
+{
+  "type": "dohy:fallendor",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "dohy:fallendor_plaine",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

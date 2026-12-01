@@ -110,8 +110,8 @@ public final class HubController extends MenuController {
         // L'agenda : les prochaines heures qui comptent.
         List<Card> agenda = new java.util.ArrayList<>();
         java.time.ZonedDateTime now = java.time.ZonedDateTime.now(fr.atraxterra.dohy.util.RealClock.zone());
-        long mineMinutes = fr.atraxterra.dohy.mine.MineService.minutesUntilReset();
-        agenda.add(Card.of(new ItemStack(Items.IRON_PICKAXE), "Remise de la Mine", List.of("Dans " + until(mineMinutes)))
+        long mineMinutes = fr.atraxterra.dohy.mine.Landes.minutesUntilReset();
+        agenda.add(Card.of(new ItemStack(Items.OAK_SAPLING), "Remise des Landes", List.of("Dans " + until(mineMinutes)))
                 .badge(hour(now.plusMinutes(mineMinutes))).accent(0xFF2BC4C4));
         java.time.ZonedDateTime eventNow = fr.atraxterra.dohy.faction.event.FactionEvents.now();
         fr.atraxterra.dohy.faction.event.FactionEventKind soonest = null;

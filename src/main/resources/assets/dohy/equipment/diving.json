@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dohy:diving"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dohy:diving"
+      }
+    ]
+  }
+}

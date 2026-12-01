@@ -1,0 +1,183 @@
+package fr.atraxterra.dohy.fallendor;
+
+import com.mojang.serialization.Codec;
+import fr.atraxterra.dohy.DoHy;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * Les Grottes de Fallendor (V13 de Paladium) : les blocs, l'equipement, les donnees. Voir
+ * {@link Fallendor}.
+ *
+ * <p>L'equipement des strates suit les recettes de la V13 : le masque a gaz (celui de DoHy, deja
+ * la) et ses filtres pour la strate toxique, le scaphandre et ses bouteilles d'oxygene pour la
+ * strate aquatique, la combinaison thermique et ses cellules de refroidissement pour la strate
+ * volcanique. Les geodes se broient au concasseur en endium tellurique, qui donne des fragments
+ * d'endium a l'etabli.
+ */
+public final class DoHyFallendor {
+
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(DoHy.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(DoHy.MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, DoHy.MOD_ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, DoHy.MOD_ID);
+
+    // -- Les blocs --------------------------------------------------------------------------------
+
+    /**
+     * Le mur de fin d'une strate : il ne cede qu'a la pioche des dieux du bon niveau (5, 15, 30, 50),
+     * et tout le mur tombe d'un coup ({@link FallendorEvents}).
+     */
+    public static final DeferredBlock<Block> WALL = BLOCKS.registerSimpleBlock("fallendor_wall",
+            properties -> properties.strength(30.0f, 3_600_000.0f).sound(SoundType.DEEPSLATE_BRICKS)
+                    .mapColor(MapColor.DEEPSLATE).pushReaction(PushReaction.BLOCK));
+    /** Une geode, ressource des strates 2 a 5 : elle donne une geode a broyer. */
+    public static final DeferredBlock<Block> GEODE_BLOCK = BLOCKS.registerSimpleBlock("fallendor_geode",
+            properties -> properties.strength(3.0f, 3.0f).requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST).mapColor(MapColor.COLOR_PURPLE));
+    /** Le concasseur de geodes : une geode en main, clic droit, de l'endium tellurique. */
+    public static final DeferredBlock<GeodeCrusherBlock> CRUSHER = BLOCKS.registerBlock("geode_crusher",
+            GeodeCrusherBlock::new, properties -> properties.strength(3.5f, 6.0f).requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL).mapColor(MapColor.METAL));
+
+    public static final DeferredItem<BlockItem> WALL_ITEM = ITEMS.registerSimpleBlockItem(WALL);
+    public static final DeferredItem<BlockItem> GEODE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(GEODE_BLOCK);
+    public static final DeferredItem<BlockItem> CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(CRUSHER);
+
+    // -- Les geodes -------------------------------------------------------------------------------
+
+    public static final DeferredItem<Item> GEODE = ITEMS.registerItem("geode",
+            properties -> new Item(properties.component(DataComponents.LORE, lore("tooltip.dohy.geode"))));
+    public static final DeferredItem<Item> TELLURIC_ENDIUM = ITEMS.registerItem("telluric_endium",
+            properties -> new Item(properties.component(DataComponents.LORE, lore("tooltip.dohy.telluric_endium"))));
+
+    // -- L'equipement des strates -----------------------------------------------------------------
+
+    /** Le scaphandre : la protection du fer en mailles, plus solide. */
+    public static final ArmorMaterial DIVING = new ArmorMaterial(ArmorMaterials.IRON.durability() * 2,
+            ArmorMaterials.CHAINMAIL.defense(), ArmorMaterials.IRON.enchantmentValue(),
+            SoundEvents.ARMOR_EQUIP_IRON, 0.0f, 0.0f, ArmorMaterials.IRON.repairIngredient(),
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "diving")));
+    /** La combinaison thermique : la protection du fer, un peu de robustesse. */
+    public static final ArmorMaterial THERMAL = new ArmorMaterial(ArmorMaterials.IRON.durability() * 2,
+            ArmorMaterials.IRON.defense(), ArmorMaterials.IRON.enchantmentValue(),
+            SoundEvents.ARMOR_EQUIP_NETHERITE, 1.0f, 0.0f, ArmorMaterials.IRON.repairIngredient(),
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "thermal")));
+
+    public static final DeferredItem<Item> GAS_FILTER = ITEMS.registerItem("gas_filter",
+            properties -> new Item(properties.stacksTo(16)
+                    .component(DataComponents.LORE, lore("tooltip.dohy.gas_filter"))));
+    public static final DeferredItem<Item> OXYGEN_BOTTLE = ITEMS.registerItem("oxygen_bottle",
+            properties -> new Item(properties.stacksTo(16)
+                    .component(DataComponents.LORE, lore("tooltip.dohy.oxygen_bottle"))));
+    public static final DeferredItem<Item> COOLING_CELL = ITEMS.registerItem("cooling_cell",
+            properties -> new Item(properties.stacksTo(64)
+                    .component(DataComponents.LORE, lore("tooltip.dohy.cooling_cell"))));
+
+    public static final DeferredItem<Item> DIVING_HELMET = armor("diving_helmet", DIVING, ArmorType.HELMET,
+            "tooltip.dohy.diving_suit", false);
+    public static final DeferredItem<Item> DIVING_CHESTPLATE = armor("diving_chestplate", DIVING,
+            ArmorType.CHESTPLATE, "tooltip.dohy.diving_suit", false);
+    public static final DeferredItem<Item> DIVING_LEGGINGS = armor("diving_leggings", DIVING, ArmorType.LEGGINGS,
+            "tooltip.dohy.diving_suit", false);
+    public static final DeferredItem<Item> DIVING_BOOTS = armor("diving_boots", DIVING, ArmorType.BOOTS,
+            "tooltip.dohy.diving_suit", false);
+    public static final DeferredItem<Item> THERMAL_HELMET = armor("thermal_helmet", THERMAL, ArmorType.HELMET,
+            "tooltip.dohy.thermal_suit", true);
+    public static final DeferredItem<Item> THERMAL_CHESTPLATE = armor("thermal_chestplate", THERMAL,
+            ArmorType.CHESTPLATE, "tooltip.dohy.thermal_suit", true);
+    public static final DeferredItem<Item> THERMAL_LEGGINGS = armor("thermal_leggings", THERMAL,
+            ArmorType.LEGGINGS, "tooltip.dohy.thermal_suit", true);
+    public static final DeferredItem<Item> THERMAL_BOOTS = armor("thermal_boots", THERMAL, ArmorType.BOOTS,
+            "tooltip.dohy.thermal_suit", true);
+
+    // -- Les donnees ------------------------------------------------------------------------------
+
+    /** La grotte du joueur : son emplacement, sa progression, ses ressources, ses reserves. */
+    public static final Supplier<AttachmentType<FallendorData>> DATA = ATTACHMENTS.register("fallendor",
+            () -> AttachmentType.builder(FallendorData::new)
+                    .serialize(FallendorData.MAP_CODEC, data -> !data.isEmpty())
+                    .copyOnDeath()
+                    .build());
+
+    /** Le prochain emplacement libre, garde sur la dimension. */
+    public static final Supplier<AttachmentType<Integer>> NEXT_SLOT = ATTACHMENTS.register("fallendor_next_slot",
+            () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT.fieldOf("next"), value -> value > 0)
+                    .build());
+
+    // -- L'onglet ---------------------------------------------------------------------------------
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("fallendor",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup." + DoHy.MOD_ID + ".fallendor"))
+                    .icon(() -> new ItemStack(GEODE.get()))
+                    .displayItems((parameters, output) -> ordered().forEach(item -> output.accept(item.get())))
+                    .build());
+
+    private DoHyFallendor() {
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        TABS.register(modBus);
+        ATTACHMENTS.register(modBus);
+    }
+
+    /** Vrai pour une piece du scaphandre. */
+    public static boolean diving(ItemStack stack) {
+        return stack.is(DIVING_HELMET.get()) || stack.is(DIVING_CHESTPLATE.get()) || stack.is(DIVING_LEGGINGS.get())
+                || stack.is(DIVING_BOOTS.get());
+    }
+
+    private static List<Supplier<? extends Item>> ordered() {
+        return new ArrayList<>(List.of(GEODE, TELLURIC_ENDIUM, CRUSHER_ITEM, GAS_FILTER, OXYGEN_BOTTLE,
+                COOLING_CELL, DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS, DIVING_BOOTS, THERMAL_HELMET,
+                THERMAL_CHESTPLATE, THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM, WALL_ITEM));
+    }
+
+    private static DeferredItem<Item> armor(String name, ArmorMaterial material, ArmorType type, String tooltip,
+                                            boolean fireproof) {
+        return ITEMS.registerItem(name, properties -> {
+            Item.Properties shaped = properties.humanoidArmor(material, type)
+                    .component(DataComponents.LORE, lore(tooltip));
+            return new Item(fireproof ? shaped.fireResistant() : shaped);
+        });
+    }
+
+    private static ItemLore lore(String key) {
+        return new ItemLore(List.of(Component.translatable(key)
+                .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY))));
+    }
+}

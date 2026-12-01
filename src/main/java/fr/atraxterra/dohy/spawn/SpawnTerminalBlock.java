@@ -136,10 +136,12 @@ public class SpawnTerminalBlock extends Block {
             case CONTRACTS -> ContractsController.INSTANCE.open(server);
             case MUSEUM -> MuseumController.INSTANCE.open(server);
             case RETURN -> {
-                // a l'arrivee de la Mine et au camp de la farmland, la borne ramene au spawn ; au spawn,
-                // d'ou l'on venait
-                if (fr.atraxterra.dohy.mine.MineService.inMine(server)) {
-                    fr.atraxterra.dohy.mine.MineService.leave(server);
+                // dans les grottes, aux Landes et au camp de la farmland, la borne ramene au spawn ; au
+                // spawn, d'ou l'on venait
+                if (fr.atraxterra.dohy.fallendor.Fallendor.inFallendor(server)) {
+                    fr.atraxterra.dohy.fallendor.Fallendor.leave(server);
+                } else if (fr.atraxterra.dohy.mine.Landes.inLandes(server)) {
+                    fr.atraxterra.dohy.mine.Landes.leave(server);
                 } else if (fr.atraxterra.dohy.farmland.Farmland.inFarmland(server)) {
                     fr.atraxterra.dohy.farmland.Farmland.leave(server);
                 } else {
@@ -148,7 +150,7 @@ public class SpawnTerminalBlock extends Block {
             }
             case DAILY -> SpawnDaily.INSTANCE.open(server);
             case PORTALS -> SpawnPortals.INSTANCE.open(server);
-            case MINE -> fr.atraxterra.dohy.mine.MineService.enter(server);
+            case MINE -> fr.atraxterra.dohy.fallendor.ForemanMenu.INSTANCE.open(server);
             case BLACK_MARKET -> fr.atraxterra.dohy.blackmarket.BlackMarketMenu.INSTANCE.open(server);
             case JOB_ALTAR -> fr.atraxterra.dohy.jobboss.JobBossMenu.INSTANCE.openAtAltar(server);
             case SHUTTLE -> fr.atraxterra.dohy.arrakis.ShuttleMenu.INSTANCE.open(server);

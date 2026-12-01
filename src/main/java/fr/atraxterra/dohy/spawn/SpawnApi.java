@@ -210,19 +210,22 @@ public final class SpawnApi {
     }
 
     /**
-     * Le spawn ne se rejoint que depuis les trois dimensions du jeu, la Mine, Arrakis et la
-     * farmland : ni d'un donjon, ni d'une arene.
+     * Le spawn ne se rejoint que depuis les trois dimensions du jeu, les Grottes de Fallendor, les
+     * Landes (et l'ancienne Mine, d'ou l'on est ramene), Arrakis et la farmland : ni d'un donjon, ni
+     * d'une arene.
      */
     private static boolean reachable(ServerPlayer player) {
         return player.level().dimension() == Level.OVERWORLD || player.level().dimension() == Level.NETHER
-                || player.level().dimension() == Level.END || fr.atraxterra.dohy.mine.MineService.inMine(player)
+                || player.level().dimension() == Level.END || fr.atraxterra.dohy.fallendor.Fallendor.inFallendor(player)
+                || fr.atraxterra.dohy.mine.Landes.inLandes(player)
+                || fr.atraxterra.dohy.mine.LegacyMine.inLegacyMine(player)
                 || fr.atraxterra.dohy.arrakis.DoHyArrakis.onArrakis(player)
                 || fr.atraxterra.dohy.farmland.Farmland.inFarmland(player);
     }
 
     /**
-     * Depuis la Mine, vers la plateforme du spawn. Le point de retour reste celui d'avant la Mine :
-     * la borne RETOUR du spawn ramene la ou l'on etait avant d'y descendre.
+     * Depuis les grottes ou les Landes, vers la plateforme du spawn. Le point de retour reste celui
+     * d'avant : la borne RETOUR du spawn ramene la ou l'on etait avant d'y descendre.
      */
     public static void backToPad(ServerPlayer player) {
         enter(player);
@@ -251,9 +254,12 @@ public final class SpawnApi {
     }
 
     private static void send(ServerPlayer player, ServerLevel level) {
-        // depuis la Mine, Arrakis ou la farmland, le point de retour reste celui d'avant : la borne
-        // RETOUR ne doit pas devenir une navette gratuite vers Arrakis (ni vers la farmland)
-        if (!fr.atraxterra.dohy.mine.MineService.inMine(player)
+        // depuis les grottes, les Landes, Arrakis ou la farmland, le point de retour reste celui
+        // d'avant : la borne RETOUR ne doit pas devenir une navette gratuite vers Arrakis (ni vers la
+        // farmland, ni vers une zone des Landes)
+        if (!fr.atraxterra.dohy.fallendor.Fallendor.inFallendor(player)
+                && !fr.atraxterra.dohy.mine.Landes.inLandes(player)
+                && !fr.atraxterra.dohy.mine.LegacyMine.inLegacyMine(player)
                 && !fr.atraxterra.dohy.arrakis.DoHyArrakis.onArrakis(player)
                 && !fr.atraxterra.dohy.farmland.Farmland.inFarmland(player)) {
             player.setData(DoHySpawn.RETURN.get(), ReturnPoint.of(player));

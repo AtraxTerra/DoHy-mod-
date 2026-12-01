@@ -73,6 +73,7 @@ public final class Menus {
                 fr.atraxterra.dohy.noel.AdventMenu.INSTANCE,
                 fr.atraxterra.dohy.spawn.SpawnPortals.INSTANCE,
                 fr.atraxterra.dohy.farmland.FarmlandMenu.INSTANCE,
+                fr.atraxterra.dohy.fallendor.ForemanMenu.INSTANCE,
                 fr.atraxterra.dohy.faction.absence.AbsenceMenu.INSTANCE,
                 fr.atraxterra.dohy.guide.EncyclopediaMenu.INSTANCE,
                 fr.atraxterra.dohy.palamod.botanist.LabControlMenu.INSTANCE,

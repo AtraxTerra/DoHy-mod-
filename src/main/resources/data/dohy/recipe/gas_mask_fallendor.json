@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ITI",
+    "G G",
+    " C "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "T": "palamod:compressed_titane",
+    "G": "minecraft:glass",
+    "C": "minecraft:charcoal"
+  },
+  "result": {
+    "id": "dohy:gas_mask",
+    "count": 1
+  }
+}
