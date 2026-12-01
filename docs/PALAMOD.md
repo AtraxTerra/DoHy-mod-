@@ -5443,6 +5443,15 @@ pour DoHy, sur les métiers du mod.
   (« ÉVEIL DU CRISTAL », « PALIER x/4 », « SURCHARGE », « EVENT DANS », « EVENT EN COURS », « FIN
   DANS », « EVENT TERMINÉ »).
 - **L'atelier, un joueur à la fois** : « Cet atelier est déjà utilisé par… ».
+- **Les effets du cristal** (`TileEntityYggdrasilCrystalRenderer`, au bytecode, et ses deux shaders
+  `crystal/glow` et `crystal/beam`) : le modèle dessiné en trois passes — le métal, les cristaux
+  (les os en `crystal` et ceux en orbite), leurs liserets (les os en `_outline`, des coques
+  retournées dont on ne voit que le fond) ; les veines de lumière qui remontent les cristaux, leur
+  force (0,2 au repos, 0,2 + 0,6 × la charge, 0,8 à 0,9 en battant à l'éveil, 0,9 en surcharge)
+  et leur couleur (bleu clair, violet en surcharge) ; le faisceau qui monte du cœur (sa force : la
+  charge au carré × 0,55, 0,9 à l'éveil, 0,7 à 0,85 en surcharge ; 110 blocs de haut, 170 à
+  l'éveil, à l'échelle du cristal) ; l'animation deux fois plus vive à l'éveil, trois en
+  surcharge. Les shaders sont réécrits pour les pipelines de la 26.2 (`CrystalPipelines`).
 
 ### Ce qui est dessiné pour DoHy
 
@@ -5485,8 +5494,11 @@ pour DoHy, sur les métiers du mod.
 
 ### Ce qu'on voit
 
-- Au spawn : le colosse qui tourne lentement, ses chaînes ancrées dans le parvis ; en surcharge il
-  tremble et crépite, éveillé il sème des étincelles, au repos il pâlit. Les ateliers respirent,
+- Au spawn : le colosse qui tourne lentement, ses chaînes ancrées dans le parvis ; des veines de
+  lumière remontent ses cristaux bleus, cerclés de leurs liserets clairs, plus vives à mesure qu'il
+  se charge ; un faisceau monte de son cœur quand la charge avance, haut et plein à l'éveil. En
+  surcharge il tremble, crépite et vire au violet, éveillé il tourne plus vite et sème des
+  étincelles, au repos il pâlit. Les ateliers respirent,
   s'ouvrent quand on s'y installe, travaillent (et font leur bruit) tant qu'on s'en sert.
 - L'écran « ATELIER DES MAÎTRISES » : la toile (vue d'ensemble, glisser, molette), la fiche du
   nœud choisi (sa voie, son palier, sa description, ses prérequis, son coût, le bouton à maintenir)

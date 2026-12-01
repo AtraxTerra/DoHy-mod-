@@ -75,7 +75,8 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   dorée ; les rubans, le cadenas et le motif de l'écran du calendrier ; l'icône du Gashapon est
   rendue depuis son modèle) : le jar PalaLoyalty 1.7.0, de Paladium Games.
 - **Maîtrises** (le Grand cristal d'arcanium et l'Atelier des maîtrises, leurs modèles 3D,
-  animations, textures et sons ; la gemme, le cadenas, la coche et les formes des nœuds de l'écran ;
+  animations, textures et sons ; les veines de lumière et le faisceau du cristal, ses shaders
+  réécrits pour la 26.2 ; la gemme, le cadenas, la coche et les formes des nœuds de l'écran ;
   les icônes du cristal et de l'atelier sont rendues depuis leurs modèles) : le jar Yggdrasil
   1.11.0, de Paladium Games.
 - **Fonderie ancestrale** (la forge, son modèle 3D et sa texture ; le fond, les boutons et le

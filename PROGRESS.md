@@ -208,6 +208,34 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — le Grand cristal du spawn : ses effets de la V13
+
+Demande du joueur, avec une capture de Paladium : « La première image, c'est ce à quoi doit
+ressembler le cristal au spawn, aujourd'hui il n'a pas d'effet comme la photo ». Chez nous, ses
+cristaux étaient d'un mauve uni, sans éclat ni liseré.
+
+**Fait** (`feat/cristal-effets`) :
+- **La cause** : les liserets du cristal sont des coques retournées (tailles négatives) qui ne se
+  voient qu'au bord, en écartant les faces de dos. Les boîtes tournées d'un modèle Bedrock sont des
+  parts filles (`os#rang`) que le choix des os par passe ne suivait pas : leurs coques se
+  dessinaient avec le métal, sans écarter de faces, par-dessus les cristaux.
+  `BedrockModel.setDrawn` les suit maintenant.
+- Le rendu du jar (`TileEntityYggdrasilCrystalRenderer`, au bytecode) et ses deux shaders
+  (`crystal/glow`, `crystal/beam`) réécrits pour les pipelines de la 26.2 (`CrystalPipelines` :
+  deux `RenderPipeline` enregistrés, vérifiés au chargement ; refusés, le rendu d'avant).
+- `CrystalRenderer` en trois passes : le métal ; les cristaux et leurs veines de lumière (plus
+  vives à mesure de la charge, bleu clair, violettes en surcharge, pâles au repos) ; les liserets.
+  Le faisceau qui monte du cœur (la charge au carré, plein à l'éveil, violet en surcharge) ;
+  l'animation deux fois plus vive à l'éveil, trois en surcharge.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`, dans la dimension du spawn) : le cristal de jour,
+de nuit, de près et d'en haut comme la capture du joueur (bleu vif, liserets blancs et mauves) ; à
+35/50 (veines, faisceau fin) ; en surcharge (violet, faisceau violet) ; éveillé (faisceau plein,
+visible de loin) ; au repos (pâle, sans faisceau).
+
+**Reste** : dans l'ancien parvis (pas le village du serveur), le sapin de Noël est posé sur le
+cristal (`SpawnChristmas.PARVIS`, en 22, 22) ; la capture le retire.
+
 ### 2026-12-01 (suite) — Fallendor : l'écran des strates refait comme la V13
 
 Demande du joueur, avec une capture de Paladium : « la deuxième c'est l'interface des strates de
