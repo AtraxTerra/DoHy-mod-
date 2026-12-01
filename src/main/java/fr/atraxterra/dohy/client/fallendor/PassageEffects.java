@@ -72,6 +72,17 @@ public final class PassageEffects {
         return elapsed;
     }
 
+    /** Les millisecondes depuis la frappe, ou -1 : la lueur, l'eclair et l'onde ({@link CaveWorldEffects}). */
+    static long strikeElapsed() {
+        return elapsed();
+    }
+
+    /** La couleur de la strate qui s'ouvre. */
+    static int strikeColor() {
+        PassageCollapse.Strike current = strike;
+        return current == null ? 0xFFFFFFFF : current.color();
+    }
+
     /** Le tremblement : il monte pendant la charge, culmine quand le mur cede, puis s'eteint. */
     private static float shake(long elapsed) {
         if (elapsed < 0L) {

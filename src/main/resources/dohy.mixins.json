@@ -14,6 +14,7 @@
   "client": [
     "AdvancementToastMixin",
     "BiomeColorsMixin",
+    "CameraMixin",
     "ChatComponentMixin",
     "FriendToastMixin",
     "NowPlayingToastMixin",

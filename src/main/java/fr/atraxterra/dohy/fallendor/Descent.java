@@ -54,9 +54,31 @@ public final class Descent {
         }
     }
 
+    /**
+     * L'arrivee dans une strate ({@code SCPacketJobsMinerStratumSync}) : le client y montre sa
+     * decouverte, le nom de la strate et le balayage de la grotte, une fois la descente finie.
+     */
+    public record Arrival(int stratum) implements CustomPacketPayload {
+        public static final Type<Arrival> TYPE = new Type<>(Identifier.fromNamespaceAndPath(DoHy.MOD_ID,
+                "fallendor_arrival"));
+        public static final StreamCodec<ByteBuf, Arrival> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Arrival::stratum, Arrival::new);
+
+        @Override
+        public Type<Arrival> type() {
+            return TYPE;
+        }
+    }
+
     @SubscribeEvent
     public static void onRegister(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(Transition.TYPE, Transition.STREAM_CODEC);
+        event.registrar("1").playToClient(Transition.TYPE, Transition.STREAM_CODEC)
+                .playToClient(Arrival.TYPE, Arrival.STREAM_CODEC);
+    }
+
+    /** Le joueur vient d'arriver dans une strate : sa decouverte, chez lui. */
+    public static void arrived(ServerPlayer player, int stratum) {
+        PacketDistributor.sendToPlayer(player, new Arrival(stratum));
     }
 
     /** Ferme l'ecran du joueur sur la descente, puis fait {@code jump} derriere lui. */

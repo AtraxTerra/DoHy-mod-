@@ -4,6 +4,7 @@ import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.client.hud.RoomCompassHud;
 import fr.atraxterra.dohy.client.rpg.BedrockItemRenderer;
 import fr.atraxterra.dohy.client.ui.screen.MachineKitScreen;
+import fr.atraxterra.dohy.fallendor.CaveDeath;
 import fr.atraxterra.dohy.fallendor.Descent;
 import fr.atraxterra.dohy.fallendor.DoHyFallendor;
 import fr.atraxterra.dohy.fallendor.PassageCollapse;
@@ -107,12 +108,17 @@ public final class FallendorClient {
         }, item);
     }
 
-    /** La boussole de salle (ou elle pointe), le mur qui s'effondre (la frappe) et la descente, du serveur. */
+    /**
+     * La boussole de salle (ou elle pointe), le mur qui s'effondre (la frappe), la descente, l'arrivee
+     * dans une strate et la mort dans les grottes, du serveur.
+     */
     @SubscribeEvent
     public static void onRegisterPayloads(RegisterClientPayloadHandlersEvent event) {
         event.register(RoomGuide.Target.TYPE, (payload, context) -> RoomCompassHud.accept(payload));
         event.register(PassageCollapse.Strike.TYPE, (payload, context) -> PassageEffects.accept(payload));
         event.register(Descent.Transition.TYPE, (payload, context) -> DescentOverlay.accept(payload));
+        event.register(Descent.Arrival.TYPE, (payload, context) -> DiscoveryOverlay.accept(payload));
+        event.register(CaveDeath.View.TYPE, (payload, context) -> DeathOverlay.accept(payload));
     }
 
     @SubscribeEvent
@@ -123,9 +129,13 @@ public final class FallendorClient {
                 new PassageEffects.Hint());
         event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_strata_unlocked"),
                 new PassageEffects.Banner());
-        // la descente couvre tout le reste
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_depth"), new DepthHud());
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_discovery"),
+                new DiscoveryOverlay());
+        // la descente couvre tout le reste ; a la mort, l'ecran de mort reste seul
         event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_descent"),
                 new DescentOverlay());
+        event.registerAboveAll(DeathOverlay.LAYER, new DeathOverlay());
     }
 
     @SubscribeEvent
@@ -140,6 +150,7 @@ public final class FallendorClient {
                 (ResourceManagerReloadListener) manager -> {
                     FallendorModels.clear();
                     BedrockItemRenderer.clear();
+                    CaveWorldEffects.reload();
                 });
     }
 }
