@@ -637,9 +637,11 @@ public final class Fallendor {
                 }
             }
         }
-        BlockPos sign = new BlockPos(shape.cx, f + 3, z - 1);
-        if (level.getBlockState(sign).is(fr.atraxterra.dohy.spawn.DoHySpawn.HOLOGRAM.get())) {
-            level.setBlock(sign, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (int y = f + 2; y <= f + 3; y++) {
+            BlockPos sign = new BlockPos(shape.cx, y, z - 1);
+            if (level.getBlockState(sign).is(fr.atraxterra.dohy.spawn.DoHySpawn.HOLOGRAM.get())) {
+                level.setBlock(sign, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
         }
         if (data.unlocked <= k) {
             data.unlocked = k + 1;

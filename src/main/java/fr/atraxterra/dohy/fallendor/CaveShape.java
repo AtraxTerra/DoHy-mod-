@@ -41,6 +41,10 @@ final class CaveShape {
     static final int SPINE = 3;
     /** L'eau de la strate aquatique monte a 7 blocs au-dessus de son sol de reference. */
     static final int WATER = 7;
+    /** Les lumieres du plafond, pour mille cases : de quoi voir ou l'on mine. */
+    private static final int LIGHTS = 48;
+    /** Une lumiere au plafond des tunnels, tous les six blocs. */
+    private static final int TUNNEL_LIGHTS = 6;
     /** Les colonnes de roche autour d'une caverne : jusqu'a 1,2 fois son rayon. */
     private static final double WALL_BAND = 0.45;
     /** Le tunnel de la strate aquatique : la montee, puis la crete seche ou se trouve le mur. */
@@ -345,7 +349,7 @@ final class CaveShape {
             for (int y = c; y <= c + 3; y++) {
                 out[y - low] = stratum.rock(random);
             }
-            if (random.nextInt(1000) < 22) {
+            if (random.nextInt(1000) < LIGHTS) {
                 out[c - low] = stratum.light();
             }
             boolean flooded = k == Stratum.AQUATIQUE.ordinal();
@@ -396,6 +400,13 @@ final class CaveShape {
         RandomSource random = random(cx, t + 50, z);
         boolean wall = z == wallZ(t) && (walls & 1 << t) != 0;
         set(out, low, f - 1, stratum.floor(random));
+        if (Math.floorMod(z, TUNNEL_LIGHTS) == 0 || z == wallZ(t) - 2) {
+            int roof = f + 4;
+            if (roof - low < out.length && out[roof - low] != Blocks.AIR.defaultBlockState()
+                    && !out[roof - low].is(Blocks.WATER)) {
+                out[roof - low] = stratum.light();
+            }
+        }
         for (int y = f; y <= f + 3; y++) {
             BlockState state;
             if (wall) {

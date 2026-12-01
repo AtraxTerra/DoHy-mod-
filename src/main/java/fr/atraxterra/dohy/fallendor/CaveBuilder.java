@@ -152,8 +152,9 @@ final class CaveBuilder {
             if ((walls & 1 << wall) != 0) {
                 Stratum next = Stratum.of(wall + 1);
                 int f = shape.tunnelFloor(wall, shape.wallZ(wall));
-                label(new BlockPos(shape.cx, f + 3, shape.wallZ(wall) - 1), "Mur : pioche des dieux niv. "
-                        + Stratum.of(wall).wall() + " \u00B7 vers " + next.title(), next.color());
+                label(new BlockPos(shape.cx, f + 3, shape.wallZ(wall) - 1), "Pioche des dieux niv. "
+                        + Stratum.of(wall).wall(), 0xFFFFFF);
+                label(new BlockPos(shape.cx, f + 2, shape.wallZ(wall) - 1), "vers " + next.title(), next.color());
             }
         }
         paint();

@@ -92,6 +92,14 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Équipement, essences et armure antique des donjons** (textures et modèles 3D de l'antique) :
   *Palamod Recreated*, de SILWOX et Solea Pixel (mod de fans pour 1.21, « All Rights Reserved »). Ces textures ne doivent pas être redistribuées
   publiquement sans leur accord.
+- **Grottes de Fallendor** (V13 de Paladium) : les règles, le barème d'XP, l'équipement et ses
+  recettes viennent du wiki de Paladium (Paladium Games) ; les minerais des grottes reprennent les
+  textures du PalaMod ci-dessus. Les objets propres à la V13 (géode, endium tellurique, filtre,
+  bouteille d'oxygène, cellule de refroidissement, concasseur) ont des textures **provisoires**
+  dessinées pour le mod, le scaphandre et la combinaison thermique celles du cuir du jeu, teintes :
+  elles seront remplacées par celles de Paladium, créditées ici, dès qu'on aura le jar de la V13.
+- **Les Landes** : les biomes de *Biomes O' Plenty* et *TerraBlender* (Glitchfiend), installés à
+  part sur le serveur et le client ; rien n'en est copié.
 - **Le village du spawn** : la carte *Gendry's Tavern – Medieval Village*, de TryzzMC (CurseForge,
   projet 1378520, « All Rights Reserved »). Elle n'est ni dans ce dépôt ni dans le jar : chaque
   serveur la télécharge sur CurseForge et la pose dans son monde (`dohy_spawn_map/`), le mod la

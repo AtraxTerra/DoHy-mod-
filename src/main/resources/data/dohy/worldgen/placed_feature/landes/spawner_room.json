@@ -6,8 +6,8 @@
       "dimension": "dohy:landes"
     },
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 6
+      "type": "minecraft:count",
+      "count": 1
     },
     {
       "type": "minecraft:in_square"

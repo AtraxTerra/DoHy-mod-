@@ -68,7 +68,7 @@ EMPTY_SPAWNERS = {kind: [] for kind in ("ambient", "axolotls", "creature", "misc
 
 def fallendor():
     write("data/%s/dimension_type/fallendor.json" % NS, {
-        "ambient_light": 0.08,
+        "ambient_light": 0.2,
         "attributes": {
             "minecraft:audio/ambient_sounds": {
                 "mood": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave",
@@ -262,12 +262,14 @@ def landes():
         "features": gold_extra,
         "step": "underground_ores",
     })
-    # Les salles a spawner du Chasseur (MineSpawnerRoomFeature) : une chance sur six par chunk.
+    # Les salles a spawner du Chasseur (MineSpawnerRoomFeature) : un essai par chunk. A la Mine, toute
+    # en roche, une chance sur six suffisait (une salle tous les six chunks) ; aux Landes, les grottes
+    # et les nappes du monde en refusent la plupart (une salle sur 64 chunks mesuree le 2026-12-01).
     write("data/%s/worldgen/placed_feature/landes/spawner_room.json" % NS, {
         "feature": "%s:mine_spawner_room" % NS,
         "placement": [
             LANDES,
-            {"type": "minecraft:rarity_filter", "chance": 6},
+            {"type": "minecraft:count", "count": 1},
             {"type": "minecraft:in_square"},
             height("uniform", absolute(-48), absolute(112)),
             {"type": "minecraft:biome"},
