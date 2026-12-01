@@ -2,24 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "minecraft:leather",
-        "dyeable": {
-          "color_when_undyed": -3119061
-        }
-      },
-      {
-        "texture": "minecraft:leather_overlay"
+        "texture": "dohy:thermal"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "minecraft:leather",
-        "dyeable": {
-          "color_when_undyed": -3119061
-        }
-      },
-      {
-        "texture": "minecraft:leather_overlay"
+        "texture": "dohy:thermal"
       }
     ]
   }

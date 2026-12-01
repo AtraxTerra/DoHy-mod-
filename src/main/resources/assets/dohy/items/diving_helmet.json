@@ -1,12 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dohy:item/diving_helmet",
-    "tints": [
-      {
-        "type": "minecraft:dye",
-        "default": -13668460
-      }
-    ]
+    "model": "dohy:item/diving_helmet"
   }
 }

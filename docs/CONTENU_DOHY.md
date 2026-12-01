@@ -1254,9 +1254,12 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | Concasseur de géodes | 4 lingots de fer, 1 titane compressé, 1 meule, 3 pierres lisses |
   | Fragment d'endium | 1 endium tellurique |
 
-- **Les textures** des objets de la V13 sont **provisoires** (aucun des jars fournis ne les a) :
-  dessinées pour le mod, et le cuir du jeu teint pour le scaphandre (bleu) et la combinaison
-  (orange). Elles seront remplacées par celles de Paladium dès qu'on aura le jar de la V13.
+- **Les textures** des objets de la V13 (aucun des jars fournis ne les a) sont **celles du PalaMod,
+  recolorées** (`tools/fallendor_assets.py`) : la pile galactique devient la cellule de
+  refroidissement, le fragment d'endium l'endium tellurique, la pierre d'invocateur la géode, la
+  fiole pleine la bouteille d'oxygène, la pierre de capture le filtre, l'armure de titane le
+  scaphandre (bleu acier), celle de paladium vert la combinaison thermique (orange), le broyeur le
+  concasseur (au feu d'améthyste, tourné vers qui le pose). Seul le bloc de géode est dessiné.
 
 ### Administration
 

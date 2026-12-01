@@ -94,10 +94,12 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   publiquement sans leur accord.
 - **Grottes de Fallendor** (V13 de Paladium) : les règles, le barème d'XP, l'équipement et ses
   recettes viennent du wiki de Paladium (Paladium Games) ; les minerais des grottes reprennent les
-  textures du PalaMod ci-dessus. Les objets propres à la V13 (géode, endium tellurique, filtre,
-  bouteille d'oxygène, cellule de refroidissement, concasseur) ont des textures **provisoires**
-  dessinées pour le mod, le scaphandre et la combinaison thermique celles du cuir du jeu, teintes :
-  elles seront remplacées par celles de Paladium, créditées ici, dès qu'on aura le jar de la V13.
+  textures du PalaMod ci-dessus. Les objets propres à la V13 ne sont dans aucun des jars fournis :
+  leurs textures sont **celles du PalaMod, recolorées** — la pile galactique pour la cellule de
+  refroidissement, le fragment d'endium pour l'endium tellurique, la pierre d'invocateur pour la
+  géode, la fiole pour la bouteille d'oxygène, la pierre de capture pour le filtre à gaz, l'armure
+  de titane pour le scaphandre, celle de paladium vert pour la combinaison thermique, le broyeur
+  pour le concasseur de géodes. Elles laisseront la place à celles de la V13 si l'on en a le jar.
 - **Les Landes** : les biomes de *Biomes O' Plenty* et *TerraBlender* (Glitchfiend), installés à
   part sur le serveur et le client ; rien n'en est copié.
 - **Le village du spawn** : la carte *Gendry's Tavern – Medieval Village*, de TryzzMC (CurseForge,

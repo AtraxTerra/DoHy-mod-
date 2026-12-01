@@ -1,12 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dohy:item/thermal_boots",
-    "tints": [
-      {
-        "type": "minecraft:dye",
-        "default": -3119061
-      }
-    ]
+    "model": "dohy:item/thermal_boots"
   }
 }

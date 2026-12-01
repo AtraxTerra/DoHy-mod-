@@ -226,8 +226,10 @@ métier de chasseur ».
 - `mine/KeepOnDeath` (la mort sans perte, aux deux), `mine/LegacyMine` (l'ancienne Mine, vide,
   ramène au spawn), encyclopédie, objectifs « À vos marques », agenda et écrans (Landes).
 - Textures : les minerais des grottes ont celles du PalaMod ; les objets de la V13 n'existent dans
-  aucun des jars fournis : textures provisoires (`tools/fallendor_assets.py`), crédits au README.
-  Le joueur doit envoyer le jar de la V13 pour les remplacer.
+  aucun des jars fournis : leurs textures sont celles du PalaMod recolorées (pile galactique,
+  fragment d'endium, pierre d'invocateur, fiole, pierre de capture, armures de titane et de
+  paladium vert, broyeur ; `tools/fallendor_assets.py`), crédits au README. Le jar de la V13, s'il
+  arrive, donnera les vraies.
 
 **Vérifié** (CI, capture `tmp/shots-fallendor` avec Biomes O' Plenty, TerraBlender et GlitchCore) :
 grotte creusée en 98 à 123 ticks, 56/52/48/44/40 ressources, eau, lave et murs en place, arrivée

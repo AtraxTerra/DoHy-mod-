@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "dohy:block/geode_crusher"
+    },
+    "facing=east": {
+      "model": "dohy:block/geode_crusher",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dohy:block/geode_crusher",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dohy:block/geode_crusher",
+      "y": 270
     }
   }
 }

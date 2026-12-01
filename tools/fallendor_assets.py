@@ -16,9 +16,12 @@ Ce que ce script ecrit (et lui seul) :
   de la Terre les retire de tous les biomes de l'overworld), et les salles a spawner du Chasseur ;
 - `dohy:mine` : l'ancienne Mine, gardee vide pour qu'un joueur deconnecte la-bas en revienne ;
 - les recettes de l'equipement de la V13, le concasseur, l'endium tellurique ;
-- les modeles, et des textures provisoires dessinees ici (les objets de la V13 de Paladium ne sont
-  dans aucun des jars fournis). Le scaphandre et la combinaison thermique reprennent les textures
-  du cuir du jeu, teintes (rien n'est copie : les modeles pointent sur celles du jeu).
+- les modeles, et les textures des objets de la V13 : aucun des jars fournis ne les a, elles sont
+  donc tirees de celles du PalaMod deja dans le depot (Paladium Games), recolorees : la pile
+  galactique pour la cellule de refroidissement, le fragment d'endium pour l'endium tellurique, la
+  pierre d'invocateur pour la geode, la fiole pleine pour la bouteille d'oxygene, la pierre de
+  capture pour le filtre, l'armure de titane pour le scaphandre, celle de paladium vert pour la
+  combinaison thermique, le broyeur pour le concasseur. Seul le bloc de geode est dessine ici.
 
 Les placements des minerais du jeu sont ceux de `OrePlacements` (1.18 a 26.2) ; ceux de Create,
 de `AllPlacedFeatures` ; ceux de NTM NEXT sont les copies de `tools/mine_ntm_ores.py`, deplacees
@@ -388,38 +391,20 @@ def loot():
 # -- Les modeles -----------------------------------------------------------------------------------
 
 PLAIN_ITEMS = ["geode", "telluric_endium", "gas_filter", "oxygen_bottle", "cooling_cell"]
-# Le scaphandre et la combinaison : le cuir du jeu, teint.
-DIVING_COLOR = 0x2F6F94
-THERMAL_COLOR = 0xD0682B
-ARMOR = [("helmet", "leather_helmet"), ("chestplate", "leather_chestplate"), ("leggings", "leather_leggings"),
-         ("boots", "leather_boots")]
-
-
-def signed(color):
-    color |= 0xFF000000
-    return color - (1 << 32) if color >= 1 << 31 else color
+ARMOR = ["helmet", "chestplate", "leggings", "boots"]
 
 
 def models():
-    for name in PLAIN_ITEMS:
+    for name in PLAIN_ITEMS + ["%s_%s" % (suit, piece) for suit in ("diving", "thermal") for piece in ARMOR]:
         write("assets/%s/models/item/%s.json" % (NS, name),
               {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/%s" % (NS, name)}})
         write("assets/%s/items/%s.json" % (NS, name),
               {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, name)}})
-    for suit, color in (("diving", DIVING_COLOR), ("thermal", THERMAL_COLOR)):
-        for piece, leather in ARMOR:
-            name = "%s_%s" % (suit, piece)
-            write("assets/%s/models/item/%s.json" % (NS, name), {
-                "parent": "minecraft:item/generated",
-                "textures": {"layer0": "minecraft:item/%s" % leather, "layer1": "minecraft:item/%s_overlay" % leather},
-            })
-            write("assets/%s/items/%s.json" % (NS, name), {
-                "model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, name),
-                          "tints": [{"type": "minecraft:dye", "default": signed(color)}]},
-            })
-        layer = [{"texture": "minecraft:leather", "dyeable": {"color_when_undyed": signed(color)}},
-                 {"texture": "minecraft:leather_overlay"}]
-        write("assets/%s/equipment/%s.json" % (NS, suit), {"layers": {"humanoid": layer, "humanoid_leggings": layer}})
+    for suit in ("diving", "thermal"):
+        write("assets/%s/equipment/%s.json" % (NS, suit), {"layers": {
+            "humanoid": [{"texture": "%s:%s" % (NS, suit)}],
+            "humanoid_leggings": [{"texture": "%s:%s" % (NS, suit)}],
+        }})
     # Les blocs
     write("assets/%s/blockstates/fallendor_wall.json" % NS, {"variants": {"": {"model": "%s:block/fallendor_wall" % NS}}})
     write("assets/%s/models/block/fallendor_wall.json" % NS, {
@@ -431,18 +416,28 @@ def models():
           {"variants": {"": {"model": "%s:block/fallendor_geode" % NS}}})
     write("assets/%s/models/block/fallendor_geode.json" % NS,
           {"parent": "minecraft:block/cube_all", "textures": {"all": "%s:block/fallendor_geode" % NS}})
-    write("assets/%s/blockstates/geode_crusher.json" % NS, {"variants": {"": {"model": "%s:block/geode_crusher" % NS}}})
+    write("assets/%s/blockstates/geode_crusher.json" % NS, {"variants": {
+        "facing=north": {"model": "%s:block/geode_crusher" % NS},
+        "facing=east": {"model": "%s:block/geode_crusher" % NS, "y": 90},
+        "facing=south": {"model": "%s:block/geode_crusher" % NS, "y": 180},
+        "facing=west": {"model": "%s:block/geode_crusher" % NS, "y": 270},
+    }})
     write("assets/%s/models/block/geode_crusher.json" % NS, {
-        "parent": "minecraft:block/cube_bottom_top",
-        "textures": {"top": "%s:block/geode_crusher_top" % NS, "side": "%s:block/geode_crusher_side" % NS,
-                     "bottom": "%s:block/geode_crusher_bottom" % NS},
+        "parent": "minecraft:block/orientable",
+        "textures": {"front": "%s:block/geode_crusher_front" % NS, "side": "%s:block/geode_crusher_side" % NS,
+                     "top": "%s:block/geode_crusher_top" % NS},
     })
     for name in ("fallendor_wall", "fallendor_geode", "geode_crusher"):
         write("assets/%s/items/%s.json" % (NS, name),
               {"model": {"type": "minecraft:model", "model": "%s:block/%s" % (NS, name)}})
+    for stale in ("block/geode_crusher_bottom.png",):
+        remove("assets/%s/textures/%s" % (NS, stale))
 
 
-# -- Les textures provisoires ---------------------------------------------------------------------
+# -- Les textures : celles du PalaMod, recolorees ---------------------------------------------------
+
+PALAMOD = os.path.join(RES, "assets", "palamod", "textures")
+
 
 def textures():
     try:
@@ -450,114 +445,78 @@ def textures():
     except ImportError:
         print("Pillow absent : textures non redessinees", file=sys.stderr)
         return
+    import colorsys
 
-    def canvas():
-        return Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    def load(path):
+        return Image.open(os.path.join(PALAMOD, path)).convert("RGBA")
 
     def save(image, path):
         full = os.path.join(RES, "assets", NS, "textures", path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         image.save(full)
 
-    def put(image, x, y, color):
-        if 0 <= x < 16 and 0 <= y < 16:
-            image.putpixel((x, y), color)
+    def recolor(image, hue=None, sat=1.0, val=1.0, only=None):
+        """Change la teinte (en degres) des pixels, ou de ceux dont la teinte est dans `only`."""
+        out = image.copy()
+        pixels = out.load()
+        for y in range(out.size[1]):
+            for x in range(out.size[0]):
+                r, g, b, a = pixels[x, y]
+                if a == 0:
+                    continue
+                h, s_, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+                if only is not None:
+                    low, high, minimum = only
+                    degrees = h * 360.0
+                    inside = low <= degrees <= high if low <= high else degrees >= low or degrees <= high
+                    if not inside or s_ < minimum:
+                        continue
+                if hue is not None:
+                    h = (hue % 360) / 360.0
+                r2, g2, b2 = colorsys.hsv_to_rgb(h, min(1.0, s_ * sat), min(1.0, v * val))
+                pixels[x, y] = (int(r2 * 255 + 0.5), int(g2 * 255 + 0.5), int(b2 * 255 + 0.5), a)
+        return out
 
+    def colorize(image, rgb, gain=1.25):
+        """Teint une texture grise : la luminance de chaque pixel, a la couleur donnee."""
+        out = image.copy()
+        pixels = out.load()
+        for y in range(out.size[1]):
+            for x in range(out.size[0]):
+                r, g, b, a = pixels[x, y]
+                if a == 0:
+                    continue
+                lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0 * gain
+                pixels[x, y] = tuple(max(0, min(255, int(c * lum))) for c in rgb) + (a,)
+        return out
+
+    # Les objets
+    save(recolor(load("item/galactic_pile.png"), hue=188, sat=0.75, val=1.1), "item/cooling_cell.png")
+    save(recolor(load("item/endium_fragment.png"), hue=168, sat=0.9, val=1.35), "item/telluric_endium.png")
+    save(recolor(load("item/invoker_stone.png"), hue=282, sat=1.1), "item/geode.png")
+    save(recolor(load("item/flask_6.png"), hue=196, sat=0.8, val=1.25, only=(240, 320, 0.25)),
+         "item/oxygen_bottle.png")
+    save(colorize(load("item/capture_stone.png"), (120, 150, 92)), "item/gas_filter.png")
+    for piece in ARMOR:
+        save(colorize(load("item/titane_%s.png" % piece), (86, 150, 196)), "item/diving_%s.png" % piece)
+        save(recolor(load("item/green_paladium_%s.png" % piece), hue=24, sat=1.45, val=0.95),
+             "item/thermal_%s.png" % piece)
+    for layer in ("humanoid", "humanoid_leggings"):
+        save(colorize(load("entity/equipment/%s/titane.png" % layer), (86, 150, 196)),
+             "entity/equipment/%s/diving.png" % layer)
+        save(recolor(load("entity/equipment/%s/green_paladium.png" % layer), hue=24, sat=1.45, val=0.95),
+             "entity/equipment/%s/thermal.png" % layer)
+    # Le concasseur : le broyeur du PalaMod, son feu devenu amethyste
+    for face in ("front", "side", "top"):
+        save(recolor(load("block/crusher_%s.png" % face), hue=280, only=(350, 70, 0.35)),
+             "block/geode_crusher_%s.png" % face)
+
+    # Le bloc de geode, dessine ici : une coque claire, l'amethyste au coeur, dans la roche.
     def shade(color, factor):
         r, g, b = color[:3]
         return (max(0, min(255, int(r * factor))), max(0, min(255, int(g * factor))),
                 max(0, min(255, int(b * factor))), 255)
 
-    def outline(image, color=(28, 24, 30, 255)):
-        pixels = image.load()
-        edge = []
-        for y in range(16):
-            for x in range(16):
-                if pixels[x, y][3] == 0:
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        nx, ny = x + dx, y + dy
-                        if 0 <= nx < 16 and 0 <= ny < 16 and pixels[nx, ny][3] > 0 and pixels[nx, ny] != color:
-                            edge.append((x, y))
-                            break
-        for x, y in edge:
-            pixels[x, y] = color
-
-    # La geode : une roche ronde, fendue, l'amethyste dedans.
-    geode = canvas()
-    rock = (122, 112, 104, 255)
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x - 7.5, y - 8.0
-            if dx * dx / 36.0 + dy * dy / 30.0 <= 1.0:
-                put(geode, x, y, shade(rock, 1.15 - 0.05 * (y - 3)))
-    for y in range(5, 12):
-        for x in range(5, 11):
-            dx, dy = x - 7.5, y - 8.2
-            if dx * dx / 7.0 + dy * dy / 9.0 <= 1.0:
-                light = 1.25 if (x + y) % 3 == 0 else (0.95 if (x * 3 + y) % 4 == 0 else 1.08)
-                put(geode, x, y, shade((150, 92, 214, 255), light))
-    for x, y in ((6, 6), (8, 7), (7, 10), (9, 9)):
-        put(geode, x, y, (236, 210, 255, 255))
-    outline(geode)
-    save(geode, "item/geode.png")
-
-    # L'endium tellurique : un eclat bleu nuit, veine de cyan.
-    endium = canvas()
-    shard = [(7, 2), (8, 2), (6, 3), (9, 3), (6, 4), (10, 4), (5, 5), (10, 5)]
-    for y in range(2, 15):
-        half = min(y - 1, 15 - y, 4)
-        for x in range(8 - half, 8 + half):
-            put(endium, x, y, shade((26, 48, 86, 255), 1.0 + 0.04 * (8 - abs(x - 7.5)) - 0.02 * y))
-    for x, y in ((7, 4), (7, 5), (8, 6), (8, 7), (7, 8), (7, 9), (8, 10), (8, 11), (9, 8), (6, 10)):
-        put(endium, x, y, (68, 214, 214, 255))
-    for x, y in ((6, 6), (9, 5)):
-        put(endium, x, y, (160, 250, 250, 255))
-    del shard
-    outline(endium)
-    save(endium, "item/telluric_endium.png")
-
-    # Le filtre a gaz : une cartouche grise, bague verte, grille.
-    filt = canvas()
-    for y in range(3, 14):
-        for x in range(4, 12):
-            base = (150, 156, 162, 255) if y not in (6, 7) else (72, 170, 64, 255)
-            put(filt, x, y, shade(base, 1.18 - 0.06 * abs(x - 6)))
-    for x in range(5, 11, 2):
-        for y in range(9, 13):
-            put(filt, x, y, (80, 84, 90, 255))
-    for x in range(5, 11):
-        put(filt, x, 2, (190, 194, 198, 255))
-    outline(filt)
-    save(filt, "item/gas_filter.png")
-
-    # La bouteille d'oxygene : une bonbonne bleue, robinet laiton.
-    bottle = canvas()
-    for y in range(4, 15):
-        for x in range(5, 11):
-            if (y == 4 or y == 14) and x in (5, 10):
-                continue
-            put(bottle, x, y, shade((48, 118, 196, 255), 1.2 - 0.07 * abs(x - 6)))
-    for x in range(5, 11):
-        put(bottle, x, 8, (236, 240, 244, 255))
-    for x, y in ((7, 2), (8, 2), (7, 3), (8, 3), (9, 2), (10, 2)):
-        put(bottle, x, y, (204, 160, 64, 255))
-    outline(bottle)
-    save(bottle, "item/oxygen_bottle.png")
-
-    # La cellule de refroidissement : une pile cyan givree.
-    cell = canvas()
-    for y in range(3, 14):
-        for x in range(4, 12):
-            put(cell, x, y, shade((96, 214, 232, 255), 1.15 - 0.05 * abs(x - 6)))
-    for x in range(6, 10):
-        put(cell, x, 2, (176, 182, 190, 255))
-    for x, y in ((8, 5), (8, 6), (8, 7), (8, 8), (8, 9), (8, 10), (6, 7), (7, 7), (9, 7), (10, 7), (6, 5), (10, 9),
-                 (10, 5), (6, 9)):
-        put(cell, x, y, (246, 252, 255, 255))
-    outline(cell)
-    save(cell, "item/cooling_cell.png")
-
-    # Les blocs : la geode en paroi, le concasseur.
     block = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
     for y in range(16):
         for x in range(16):
@@ -573,37 +532,6 @@ def textures():
                 light = 1.3 if (x * 5 + y) % 4 == 0 else 1.0
                 block.putpixel((x, y), shade((138, 84, 206, 255), light))
     save(block, "block/fallendor_geode.png")
-
-    side = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-    for y in range(16):
-        for x in range(16):
-            metal = shade((132, 138, 146, 255), 0.9 + ((x + 2 * y) % 3) * 0.07)
-            if y in (0, 15) or x in (0, 15):
-                metal = (70, 74, 80, 255)
-            if 5 <= y <= 10 and 3 <= x <= 12:
-                metal = shade((52, 54, 60, 255), 1.0 + (x % 2) * 0.2)
-            if y == 7 and 4 <= x <= 11:
-                metal = (150, 92, 214, 255)
-            side.putpixel((x, y), metal)
-    save(side, "block/geode_crusher_side.png")
-    top = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-    for y in range(16):
-        for x in range(16):
-            color = shade((120, 126, 134, 255), 0.95 + ((x * 3 + y) % 4) * 0.04)
-            if y in (0, 15) or x in (0, 15):
-                color = (70, 74, 80, 255)
-            dx, dy = x - 7.5, y - 7.5
-            if dx * dx + dy * dy <= 20:
-                color = shade((44, 46, 52, 255), 1.0 + ((x + y) % 2) * 0.3)
-            if abs(dx - dy) < 0.8 and dx * dx + dy * dy <= 20:
-                color = (188, 192, 198, 255)
-            top.putpixel((x, y), color)
-    save(top, "block/geode_crusher_top.png")
-    bottom = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-    for y in range(16):
-        for x in range(16):
-            bottom.putpixel((x, y), shade((96, 100, 108, 255), 0.9 + ((x + y) % 3) * 0.06))
-    save(bottom, "block/geode_crusher_bottom.png")
 
 
 def main():
