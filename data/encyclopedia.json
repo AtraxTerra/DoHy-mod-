@@ -2871,7 +2871,7 @@
           "title": "Les illegales",
           "text": [
             "- Drogues : plantation (cannabis presque partout, coca sous les tropiques, pavot entre 15 et 45 degres), laboratoire, entrepot, reseau de vente. La drogue de synthese part de precurseurs achetes.",
-            "- Armes : atelier (fer du coffre de la banque ou pieces achetees) et trafic, plus cher en guerre.",
+            "- Armes : atelier (fer du coffre de la banque ou pieces achetees) et trafic, plus cher en guerre ; les caisses se vendent aussi au marche international.",
             "- Contrebande (une route par pays visite), casino, racket (30 d'influence), recel (le receleur du spawn paie plus).",
             "! Tout reste abstrait : des stocks et des prix."
           ]
@@ -3705,11 +3705,22 @@
       "icon": "minecraft:emerald_block",
       "title": "Marche mondial",
       "card": [
-        "25 ressources",
+        "25 ressources et les caisses",
         "Un stock mondial"
       ],
       "summary": [
-        "25 ressources, un stock mondial et un cours qui le suit : vendre fait baisser le cours, acheter le fait monter."
+        "25 ressources, un stock mondial et un cours qui le suit : vendre fait baisser le cours, acheter le fait monter. Les caisses d'armes de tes entreprises s'y vendent aussi, a leur cours."
+      ],
+      "sections": [
+        {
+          "title": "Les caisses d'armes",
+          "text": [
+            "Les caisses des ateliers d'armes sont cotees hors boutique : 500 $ a la reference (400 caisses), et les nations en achetent et en vendent par lots.",
+            "- Clic sur leur carte : tout vendre, d'abord ce que tu portes, puis les stocks de tes entreprises.",
+            "- Argent sale, a blanchir ; propre si les armes sont legales dans tes lois.",
+            "! Le marche les achete, il n'en vend pas."
+          ]
+        }
       ],
       "commands": [
         "/f marche : le marche international"
@@ -3717,7 +3728,8 @@
       "see": [
         "marche",
         "notation",
-        "grades"
+        "grades",
+        "entreprises"
       ],
       "discover": {
         "views": [

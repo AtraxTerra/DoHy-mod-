@@ -24,7 +24,9 @@ import java.util.List;
 /**
  * L'ecran du marche international : le cours de chaque ressource, son stock
  * mondial, et les depeches des gros lots des nations. Clic : vendre tout ce
- * qu'on porte ; clic droit : acheter une pile.
+ * qu'on porte ; clic droit : acheter une pile. Les caisses d'armes, au bout,
+ * se vendent depuis l'inventaire et les stocks des entreprises, et ne
+ * s'achetent pas.
  */
 public final class WorldMarketMenu extends MenuController {
 
@@ -54,9 +56,13 @@ public final class WorldMarketMenu extends MenuController {
         NationRank rank = NationRank.of(player);
         List<Card> goods = new ArrayList<>();
         for (Identifier id : WorldMarket.goods()) {
+            if (WorldMarket.crate(id)) {
+                goods.add(crates(player, server));
+                continue;
+            }
             Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(Items.BARRIER);
             double factor = WorldMarket.factor(server, id);
-            long base = Prices.book().entry(id).map(entry -> entry.basePrice()).orElse(1L);
+            long base = Math.max(1L, WorldMarket.base(id));
             int have = WorldMarket.count(player, item);
             int room = WorldMarket.room(server, id);
             int available = WorldMarket.available(server, id);
@@ -133,6 +139,58 @@ public final class WorldMarketMenu extends MenuController {
                 new MenuView.Section("COURS MONDIAUX", "resources", MenuView.GRID, goods),
                 new MenuView.Section("DEPECHES", "upgrade", MenuView.GRID, news)), true)
                 .withTabs(FactionMenus.tabs(player, FactionMenus.ECONOMY));
+    }
+
+    /**
+     * La carte des caisses d'armes : ce qu'une caisse rapporte, propre ou sale selon les lois de la
+     * nation, et ce que la nation en a, sur le joueur et en stock. Clic : tout vendre.
+     */
+    private static Card crates(ServerPlayer player, MinecraftServer server) {
+        Identifier id = WorldMarket.CRATE;
+        Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(Items.CHEST);
+        double factor = WorldMarket.factor(server, id);
+        long have = WorldMarket.crates(player);
+        int carried = WorldMarket.count(player, item);
+        int room = WorldMarket.room(server, id);
+        boolean legal = fr.atraxterra.dohy.faction.enterprise.Enterprises.armsLegal(player);
+        String money = legal ? "argent propre" : "argent sale";
+        List<String> tip = new ArrayList<>();
+        tip.add("Stock mondial : " + MoneyFormat.exact(Math.round(WorldMarket.stock(server, id))) + " (reference "
+                + MoneyFormat.exact(Math.round(WorldMarket.reference(id))) + ")");
+        tip.add("Prix de base : " + MoneyFormat.exact(WorldMarket.base(id)) + " $ (le gros) · hors boutique");
+        tip.add("A toi : " + MoneyFormat.exact(carried) + " sur toi, " + MoneyFormat.exact(have - carried)
+                + " dans les stocks de tes entreprises");
+        tip.add(legal ? "Armes legales dans tes lois : la vente est propre"
+                : "Armes non legales dans tes lois : la vente est sale, a blanchir");
+        if (have > 0L && room > 0) {
+            int sold = (int) Math.min(have, room);
+            tip.add("Clic : vendre " + MoneyFormat.exact(sold) + " pour "
+                    + MoneyFormat.exact(WorldMarket.sellQuote(player, id, sold)) + " $ d'" + money);
+        } else {
+            tip.add(room <= 0 ? "Marche sature" : "Clic : vendre tes caisses (aucune)");
+        }
+        tip.add("Le marche les achete, il n'en vend pas");
+        PriceChart chart = WorldMarket.chart(server, id);
+        if (chart.size() > 1) {
+            tip.add("Sur " + hours(chart.span()) + " : plus haut " + WorldMarket.percent(chart.high() / 1000.0d)
+                    + ", plus bas " + WorldMarket.percent(chart.low() / 1000.0d) + ", "
+                    + MoneyFormat.exact(chart.traded()) + " echanges");
+        }
+        Card card = Card.of(new ItemStack(item), "Caisses d'armes", List.of(
+                        "Vente " + MoneyFormat.exact(WorldMarket.sellUnit(player, id)) + " $ · " + money,
+                        "Cours " + WorldMarket.percent(factor) + (have > 0L ? " · tu en as " + MoneyFormat.exact(have)
+                                : "")))
+                .accent(factor >= 1.15d ? 0xFF22E558 : factor <= 0.85d ? 0xFFEF3826 : 0xFF55545C)
+                .chart(chart)
+                .tooltip(tip).action("sell:" + id + "|vendre tout");
+        if (room <= 0) {
+            card = card.badge("SATURE");
+        } else if (factor >= 1.15d) {
+            card = card.badge("CHER");
+        } else if (factor <= 0.85d) {
+            card = card.badge("BRADE");
+        }
+        return card;
     }
 
     /** « 8 h », « 40 min », « 2 h 30 ». */
