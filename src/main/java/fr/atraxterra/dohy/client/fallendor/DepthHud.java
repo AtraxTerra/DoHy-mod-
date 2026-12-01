@@ -65,7 +65,7 @@ public final class DepthHud implements GuiLayer {
         float frame = last == 0L ? 0.0f : Math.min(0.25f, (now - last) / 1000.0f);
         last = now;
         if (player == null || minecraft.level == null || minecraft.level.dimension() != Fallendor.DIMENSION
-                || HudKit.hidden(minecraft) || DescentOverlay.covering() || DeathOverlay.current() != null) {
+                || minecraft.gui.hud.isHidden() || DescentOverlay.covering() || DeathOverlay.current() != null) {
             return;
         }
         int here = Fallendor.stratumAt(player.getX(), player.getZ());

@@ -80,6 +80,7 @@ public final class CaveWorldEffects {
     private static long last;
     private static int state = -1;
     private static boolean failed;
+    private static boolean logged;
 
     private CaveWorldEffects() {
     }
@@ -129,7 +130,7 @@ public final class CaveWorldEffects {
             return;
         }
         CameraRenderState camera = event.getLevelRenderState().cameraRenderState;
-        RenderTarget main = minecraft.getMainRenderTarget();
+        RenderTarget main = minecraft.gameRenderer.mainRenderTarget();
         GpuDevice device = RenderSystem.getDevice();
         prepare(device, main);
 
@@ -137,6 +138,10 @@ public final class CaveWorldEffects {
         // le tampon de profondeur va de 0 a 1 (le loin a 0), ou de -1 a 1 selon la carte : on le lit
         Vector4f far = projection.transform(new Vector4f(0.0f, 0.0f, -1000.0f, 1.0f));
         float depthMode = far.z / far.w < -0.5f ? 1.0f : 0.0f;
+        if (!logged) {
+            logged = true;
+            DoHy.LOGGER.info("Effets des grottes de Fallendor : profondeur {}", depthMode > 0.5f ? "-1..1" : "0..1");
+        }
         Matrix4f inverse = projection.mul(new Matrix4f(event.getModelViewMatrix()), new Matrix4f()).invert();
         int tint = DiscoveryOverlay.color();
         int burstColor = PassageEffects.strikeColor();
