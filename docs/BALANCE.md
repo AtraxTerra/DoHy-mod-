@@ -2308,6 +2308,29 @@ neuf pépites par heure, quand une session de dimension en donne une. Avec la V1
 grottes tombe à 0,3 à 2,3 pépites pour 100 géodes, et la géode vaut surtout les lingots et les gemmes
 de sa grotte : plus on descend, plus elle rapporte (×7,5 de la Pierre à la strate volcanique).
 
+## 6 septquadragesies. Les quatorze minerais dans chaque strate de Fallendor (2026-12-02)
+
+Règles : `docs/CONTENU_DOHY.md`, « Les règles » de Fallendor (la table des parts). Chaque strate a
+désormais les treize minerais et le buisson d'XP (sauf l'aquatique, sous l'eau) : ses minerais
+gardent l'essentiel de la place, ceux du fond y sont à 0,2 à 1 % en haut, ceux du haut à 1 à 3 % en
+bas. Ce que vaut une ressource en moyenne, aux prix de base de `data/prices.csv` (le minerai pour
+les minerais de PalaMod, fer et or bruts, un charbon, une émeraude, un diamant ; quatre redstones ;
+le buisson ne compte pas ; la géode à sa valeur de la section précédente), sans fortune :
+
+| Strate | Avant | Après | Écart | Part des minerais ajoutés |
+|---|---|---|---|---|
+| 1 Plaine | 54 $ | 73 $ | +34 % | 3,8 % |
+| 2 Pierre | 102 $ | 133 $ | +31 % | 5,5 % |
+| 3 Toxique | 273 $ | 286 $ | +5 % | 6,6 % |
+| 4 Aquatique | 567 $ | 562 $ | −1 % | 8,5 % |
+| 5 Volcanique | 1 253 $ | 1 162 $ | −7 % | 7,7 % |
+
+Le haut gagne surtout par l'invoker, le trixium et le diamant : à 0,2 % un invoker vaut 4 $ par
+ressource, autant que tout le charbon de la Plaine. L'échelle reste très raide (×16 de la Plaine à
+la strate volcanique, ×23 avant) : descendre rapporte toujours bien plus que de miner les raretés
+du haut. Les commandes des PNJ ne changent pas (les ressources qu'elles demandent restent les
+principales de leur strate).
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

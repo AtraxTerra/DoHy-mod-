@@ -1247,6 +1247,32 @@ Paladium (articles Mineur et Grottes de Fallendor).
   rustines ; le buisson parti, son sol d'origine reprend la place de la mousse. **Plus on descend, plus
   elles sont rares** : de 120 en place à la fois (Plaine) à 80 (Volcanique). En revenant, les
   ressources qui manquent repoussent en quelques secondes.
+- **Les quatorze ressources dans chaque strate** (demandé par le joueur le 2026-12-02, d'après la
+  Plaine de l'écran des strates de la V13, qui montre ses quatorze minerais) : les treize minerais et
+  le buisson d'XP, sauf dans la strate aquatique, où le buisson ne pousse pas sous l'eau. Chaque
+  strate garde les siennes en nombre ; celles du fond y sont **très rares en haut**, celles du haut
+  rares en bas. L'écran des strates les range des plus fréquentes aux plus rares, comme la V13, et
+  donne leur chance (une décimale sous 10 %) ; le contremaître ne cite que les principales (4 % et
+  plus). Part de chaque ressource dans ce qui repousse :
+
+  | Ressource | Plaine | Pierre | Toxique | Aquatique | Volcanique |
+  |---|---|---|---|---|---|
+  | Charbon | 28 % | 13 % | 3 % | 1,5 % | 0,8 % |
+  | Fer | 25 % | 19 % | 7,5 % | 2,5 % | 1,2 % |
+  | Redstone | 14 % | 12 % | 5,6 % | 2 % | 1 % |
+  | Buisson d'XP | 16 % | 8,5 % | 7,4 % | — | 0,8 % |
+  | Or | 8,8 % | 15 % | 10 % | 7,3 % | 1,5 % |
+  | Améthyste | 4,9 % | 13 % | 16 % | 9,2 % | 1,2 % |
+  | Titane | 1 % | 2 % | 19 % | 13 % | 7,4 % |
+  | Émeraude | 0,8 % | 4,7 % | 7,5 % | 9,1 % | 1,2 % |
+  | Diamant | 0,6 % | 1,2 % | 8,4 % | 13 % | 11 % |
+  | Paladium | 0,5 % | 0,8 % | 1,5 % | 18 % | 13 % |
+  | Findium | 0,3 % | 0,5 % | 0,8 % | 7,3 % | 13 % |
+  | Invoker | 0,2 % | 0,4 % | 0,5 % | 1 % | 9,2 % |
+  | Trixium | 0,2 % | 0,3 % | 0,4 % | 0,8 % | 11 % |
+  | Paladium vert | 0,2 % | 0,3 % | 0,4 % | 0,7 % | 13 % |
+  | Géode | — | 8,6 % | 12 % | 15 % | 15 % |
+
 - **L'XP de Mineur suit le barème fixe de la V13**, quel que soit le niveau :
 
   | Ressource | XP | Ressource | XP |

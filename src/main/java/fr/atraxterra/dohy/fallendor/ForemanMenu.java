@@ -44,6 +44,7 @@ public final class ForemanMenu extends MenuController {
             }
             List<String> tooltip = new ArrayList<>();
             tooltip.add("Ressources : " + String.join(", ", stratum.resourceNames()));
+            tooltip.add("Et les autres minerais, plus rares");
             tooltip.add("Creatures : 10 XP de Mineur chacune");
             tooltip.add("Mourir ici ne fait rien perdre");
             Card card = Card.of(new ItemStack(stratum.icon()), stratum.title(), lines).accent(stratum.color())

@@ -26,6 +26,11 @@ import static fr.atraxterra.dohy.palamod.dungeon.MobKind.TANK;
  * Les cinq strates des Grottes de Fallendor, de la surface vers le fond : leurs roches, leurs
  * lumieres, leurs ressources (plus rares en profondeur), leurs creatures et ce qu'il faut pour y
  * survivre. Le mur de fin d'une strate ne cede qu'a la pioche des dieux du niveau {@link #wall()}.
+ *
+ * <p>Chaque strate a les quatorze ressources de la plaine de la V13 (treize minerais et le buisson
+ * d'XP ; la strate aquatique sans le buisson, qui ne pousse pas sous l'eau) : les siennes en
+ * abondance, celles du fond tres rares en haut, celles du haut rares en bas. Les poids sont en
+ * pour mille.
  */
 public enum Stratum {
 
@@ -36,8 +41,10 @@ public enum Stratum {
             rocks(w(Blocks.STONE, 40), w(Blocks.MOSSY_COBBLESTONE, 30), w(Blocks.MOSS_BLOCK, 20),
                     w(Blocks.COBBLESTONE, 10)),
             Blocks.OCHRE_FROGLIGHT,
-            List.of(w(Resource.COAL, 30), w(Resource.IRON, 26), w(Resource.REDSTONE, 14), w(Resource.XP_BUSH, 16),
-                    w(Resource.GOLD, 9), w(Resource.AMETHYST, 5)),
+            List.of(w(Resource.COAL, 285), w(Resource.IRON, 250), w(Resource.REDSTONE, 135), w(Resource.XP_BUSH, 155),
+                    w(Resource.GOLD, 88), w(Resource.AMETHYST, 49), w(Resource.TITANE, 10), w(Resource.EMERALD, 8),
+                    w(Resource.DIAMOND, 6), w(Resource.PALADIUM, 5), w(Resource.FINDIUM, 3), w(Resource.INVOKER, 2),
+                    w(Resource.TRIXIUM, 2), w(Resource.GREEN_PALADIUM, 2)),
             List.of(mob(TALIKUS, MELEE, 50), mob(TALIKUS, RANGED, 30), mob(TALIKUS, ASSASSIN, 20))),
     PIERRE("Pierre", 15, Hazard.NONE, 110, 0xFFB8BCC6, () -> Items.STONE,
             rocks(w(Blocks.STONE, 52), w(Blocks.ANDESITE, 15), w(Blocks.COBBLESTONE, 12), w(Blocks.TUFF, 12),
@@ -46,8 +53,10 @@ public enum Stratum {
                     w(Blocks.MOSSY_COBBLESTONE, 12), w(Blocks.GRAVEL, 0)),
             rocks(w(Blocks.DRIPSTONE_BLOCK, 60), w(Blocks.CALCITE, 15), w(Blocks.TUFF, 15), w(Blocks.STONE, 10)),
             Blocks.GLOWSTONE,
-            List.of(w(Resource.COAL, 14), w(Resource.IRON, 20), w(Resource.REDSTONE, 13), w(Resource.GOLD, 16),
-                    w(Resource.AMETHYST, 14), w(Resource.EMERALD, 5), w(Resource.GEODE, 9), w(Resource.XP_BUSH, 9)),
+            List.of(w(Resource.COAL, 132), w(Resource.IRON, 189), w(Resource.REDSTONE, 123), w(Resource.XP_BUSH, 85),
+                    w(Resource.GOLD, 151), w(Resource.AMETHYST, 132), w(Resource.TITANE, 20), w(Resource.EMERALD, 47),
+                    w(Resource.DIAMOND, 12), w(Resource.PALADIUM, 8), w(Resource.FINDIUM, 5), w(Resource.INVOKER, 4),
+                    w(Resource.TRIXIUM, 3), w(Resource.GREEN_PALADIUM, 3), w(Resource.GEODE, 86)),
             List.of(mob(NIMBRIA, MELEE, 40), mob(NIMBRIA, RANGED, 25), mob(NIMBRIA, ASSASSIN, 20),
                     mob(NIMBRIA, TANK, 15))),
     TOXIQUE("Toxique", 30, Hazard.GAS, 100, 0xFF9BE34F, () -> Items.SLIME_BALL,
@@ -56,9 +65,10 @@ public enum Stratum {
             rocks(w(Blocks.MOSS_BLOCK, 40), w(Blocks.SCULK, 30), w(Blocks.MUD, 15), w(Blocks.COBBLED_DEEPSLATE, 15)),
             rocks(w(Blocks.DEEPSLATE, 35), w(Blocks.TUFF, 25), w(Blocks.MOSS_BLOCK, 25), w(Blocks.SCULK, 15)),
             Blocks.VERDANT_FROGLIGHT,
-            List.of(w(Resource.IRON, 8), w(Resource.REDSTONE, 6), w(Resource.GOLD, 11), w(Resource.AMETHYST, 17),
-                    w(Resource.TITANE, 20), w(Resource.EMERALD, 8), w(Resource.DIAMOND, 9), w(Resource.GEODE, 13),
-                    w(Resource.XP_BUSH, 8)),
+            List.of(w(Resource.COAL, 30), w(Resource.IRON, 75), w(Resource.REDSTONE, 56), w(Resource.XP_BUSH, 74),
+                    w(Resource.GOLD, 103), w(Resource.AMETHYST, 159), w(Resource.TITANE, 187), w(Resource.EMERALD, 75),
+                    w(Resource.DIAMOND, 84), w(Resource.PALADIUM, 15), w(Resource.FINDIUM, 8), w(Resource.INVOKER, 5),
+                    w(Resource.TRIXIUM, 4), w(Resource.GREEN_PALADIUM, 4), w(Resource.GEODE, 121)),
             List.of(mob(NIMBRIA, ASSASSIN, 30), mob(TALIKUS, ASSASSIN, 25), mob(NIMBRIA, TANK, 25),
                     mob(TALIKUS, MAGE, 20))),
     AQUATIQUE("Aquatique", 50, Hazard.WATER, 90, 0xFF4FB8FF, () -> Items.HEART_OF_THE_SEA,
@@ -69,8 +79,12 @@ public enum Stratum {
                     w(Blocks.FIRE_CORAL_BLOCK, 0), w(Blocks.HORN_CORAL_BLOCK, 0)),
             rocks(w(Blocks.PRISMARINE, 45), w(Blocks.DARK_PRISMARINE, 30), w(Blocks.DEEPSLATE, 25)),
             Blocks.SEA_LANTERN,
-            List.of(w(Resource.GOLD, 8), w(Resource.AMETHYST, 10), w(Resource.TITANE, 14), w(Resource.EMERALD, 10),
-                    w(Resource.DIAMOND, 14), w(Resource.PALADIUM, 20), w(Resource.FINDIUM, 8), w(Resource.GEODE, 16)),
+            // pas de buisson d'XP : sous l'eau, il ne pousse pas
+            List.of(w(Resource.COAL, 15), w(Resource.IRON, 25), w(Resource.REDSTONE, 20), w(Resource.GOLD, 73),
+                    w(Resource.AMETHYST, 92), w(Resource.TITANE, 128), w(Resource.EMERALD, 91),
+                    w(Resource.DIAMOND, 128), w(Resource.PALADIUM, 183), w(Resource.FINDIUM, 73),
+                    w(Resource.INVOKER, 10), w(Resource.TRIXIUM, 8), w(Resource.GREEN_PALADIUM, 7),
+                    w(Resource.GEODE, 147)),
             List.of(mob(MANELIOS, MELEE, 45), mob(MANELIOS, RANGED, 30), mob(MANELIOS, TANK, 25))),
     VOLCANIQUE("Volcanique", 0, Hazard.HEAT, 80, 0xFFEF3826, () -> Items.MAGMA_BLOCK,
             rocks(w(Blocks.BLACKSTONE, 34), w(Blocks.BASALT, 27), w(Blocks.SMOOTH_BASALT, 16),
@@ -80,13 +94,18 @@ public enum Stratum {
             rocks(w(Blocks.BASALT, 48), w(Blocks.POLISHED_BASALT, 20), w(Blocks.BLACKSTONE, 26),
                     w(Blocks.MAGMA_BLOCK, 6)),
             Blocks.SHROOMLIGHT,
-            List.of(w(Resource.TITANE, 8), w(Resource.DIAMOND, 12), w(Resource.PALADIUM, 14),
-                    w(Resource.GREEN_PALADIUM, 14), w(Resource.FINDIUM, 14), w(Resource.TRIXIUM, 12),
-                    w(Resource.INVOKER, 10), w(Resource.GEODE, 16)),
+            List.of(w(Resource.COAL, 8), w(Resource.IRON, 12), w(Resource.REDSTONE, 10), w(Resource.XP_BUSH, 8),
+                    w(Resource.GOLD, 15), w(Resource.AMETHYST, 12), w(Resource.TITANE, 74), w(Resource.EMERALD, 12),
+                    w(Resource.DIAMOND, 111), w(Resource.PALADIUM, 129), w(Resource.FINDIUM, 129),
+                    w(Resource.INVOKER, 92), w(Resource.TRIXIUM, 111), w(Resource.GREEN_PALADIUM, 129),
+                    w(Resource.GEODE, 148)),
             List.of(mob(VITALYS, MELEE, 30), mob(VITALYS, RANGED, 25), mob(VITALYS, FLYING, 25),
                     mob(VITALYS, TANK, 20)));
 
     public static final int COUNT = 5;
+
+    /** La part, en pour cent, d'une ressource principale de la strate (le contremaitre ne cite qu'elles). */
+    private static final float MAIN_SHARE = 4.0f;
 
     /** Ce qui menace dans une strate, et ce qui en protege. */
     public enum Hazard {
@@ -172,7 +191,8 @@ public enum Stratum {
     public String description() {
         return switch (this) {
             case PLAINE -> "Les prairies a l'entree des grottes. Minerais communs et creatures peu dangereuses.";
-            case PIERRE -> "De longues galeries de roche nue. Plus de fer et d'or, les premieres emeraudes et geodes.";
+            case PIERRE ->
+                    "De longues galeries de roche nue. Plus de fer et d'or, des emeraudes, les premieres geodes.";
             case TOXIQUE -> "Un air qui ronge les poumons sans masque a gaz. Titane, diamants et creatures venimeuses.";
             case AQUATIQUE -> "Des cavernes englouties : scaphandre et oxygene. Le paladium et le findium y dorment.";
             case VOLCANIQUE -> "Une fournaise ou rien ne survit sans combinaison. Trixium, invoker et paladium vert.";
@@ -268,14 +288,21 @@ public enum Stratum {
         return pick(creatures, random);
     }
 
-    /** Les ressources de la strate, pour les ecrans : « Charbon, Fer, ... ». */
+    /** Les ressources principales de la strate (4 % et plus), des plus frequentes : « Charbon, Fer, ... ». */
     public List<String> resourceNames() {
-        return resources.stream().map(entry -> entry.value().label()).toList();
+        return resourceShares().stream().filter(entry -> entry.getValue() >= MAIN_SHARE)
+                .map(entry -> entry.getKey().label()).toList();
     }
 
-    /** Les ressources et leur chance (en pour cent, sur toutes celles de la strate), pour l'ecran des strates. */
-    public List<Map.Entry<Resource, Integer>> resourceChances() {
-        return chances(resources);
+    /**
+     * Les ressources et leur part (en pour cent, sur toutes celles de la strate), des plus frequentes aux
+     * plus rares, comme la liste de l'ecran des strates de la V13.
+     */
+    public List<Map.Entry<Resource, Float>> resourceShares() {
+        int total = Math.max(1, resources.stream().mapToInt(Weighted::weight).sum());
+        return resources.stream().filter(entry -> entry.weight() > 0)
+                .sorted(java.util.Comparator.comparingInt((Weighted<Resource> entry) -> entry.weight()).reversed())
+                .map(entry -> Map.entry(entry.value(), entry.weight() * 100.0f / total)).toList();
     }
 
     /** Les creatures et leur chance, en pour cent. */

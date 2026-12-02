@@ -4473,6 +4473,7 @@
           "title": "Les regles",
           "text": [
             "- Seules les ressources se cassent ; une ressource cassee repousse ailleurs dans la strate, parfois en geode ou en buisson d'XP. Plus on descend, plus elles sont rares.",
+            "- Chaque strate a les treize minerais et le buisson d'XP (pas sous l'eau) : les siens en nombre, les autres plus rares, ceux du fond tres rares en haut. Le panneau des strates donne la chance de chacun.",
             "- XP de Mineur fixe (bareme de la V13) : charbon 9, fer 16, buisson d'XP 17, redstone 18, or 26, geode 28, amethyste 36, titane et emeraude 43, diamant 50, paladium 64, findium 90, invoker 105, trixium 120, paladium vert 135.",
             "- La pioche des dieux gagne autant d'XP que la ressource.",
             "- Des creatures de Paladium arrivent pres de toi, celles des donjons selon la strate (Talikus, Nimbria, Manelios, Vitalys) : 10 XP de Mineur chacune.",
