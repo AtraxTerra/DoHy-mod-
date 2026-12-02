@@ -114,6 +114,12 @@ public final class DoHySpawn {
                     .serialize(SpawnChristmas.Decor.CODEC.fieldOf("decor"), decor -> !decor.isNone())
                     .build());
 
+    /** Le PNJ de l'evenement communautaire pose sur le spawn, et ce qu'il a remplace ({@link SpawnCommunity}). */
+    public static final Supplier<AttachmentType<SpawnCommunity.Decor>> COMMUNITY = ATTACHMENTS.register(
+            "spawn_community", () -> AttachmentType.builder(() -> SpawnCommunity.Decor.NONE)
+                    .serialize(SpawnCommunity.Decor.CODEC.fieldOf("decor"), decor -> !decor.isNone())
+                    .build());
+
     /** La version du spawn construit, gardee sur sa dimension ; 0 tant qu'il n'existe pas. */
     public static final Supplier<AttachmentType<Integer>> BUILT = ATTACHMENTS.register(
             "spawn_built", () -> AttachmentType.builder(() -> 0)

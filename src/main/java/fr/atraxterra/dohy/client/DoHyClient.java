@@ -287,6 +287,10 @@ public final class DoHyClient {
         }
         event.<fr.atraxterra.dohy.palette.PaletteMenu, fr.atraxterra.dohy.client.palette.PaletteScreen>register(
                 fr.atraxterra.dohy.palette.DoHyPalette.MENU.get(), fr.atraxterra.dohy.client.palette.PaletteScreen::new);
+        event.<fr.atraxterra.dohy.communaute.CommunityDepositMenu,
+                fr.atraxterra.dohy.client.communaute.CommunityDepositScreen>register(
+                fr.atraxterra.dohy.communaute.DoHyCommunaute.DEPOSIT_MENU.get(),
+                fr.atraxterra.dohy.client.communaute.CommunityDepositScreen::new);
     }
 
     private static void machine(RegisterMenuScreensEvent event, MenuType<MachineMenu> type,

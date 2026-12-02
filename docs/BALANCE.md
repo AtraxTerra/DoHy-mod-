@@ -2333,6 +2333,48 @@ volcanique, ×23 avant) : descendre rapporte toujours bien plus que de miner les
 du haut. Les commandes des PNJ ne changent pas (les ressources qu'elles demandent restent les
 principales de leur strate).
 
+## 6 octoquadragesies. Les événements communautaires — ce que rapporte un mois de dépôts (2026-12-02)
+
+Règles : `docs/CONTENU_DOHY.md`, « Les événements communautaires ». Le jar ne fixe ni les objets
+ni les objectifs (ils venaient des serveurs de Paladium) : ce sont les nôtres, dans
+`data/community_events.json`.
+
+**L'objectif d'un joueur vaut deux à quatre heures de l'activité du thème**, au rythme du modèle des
+prix, et 27 000 à 96 000 $ d'objets à leur prix de base (les objets déposés sortent du jeu : c'est
+un puits d'objets). Les points d'un objet suivent son prix, pour que tous les objets demandés
+reviennent à peu près au même coût par point :
+
+| Événement | Ton objectif | Le moins cher par point | Valeur déposée | Temps |
+|---|---|---|---|---|
+| La galette des rois | 2 000 | œuf, 20 $ (farine 50, sucre 42) | 40 000 $ | 2,2 h (900 œufs/h) |
+| Le trésor des pirates | 800 | or, 82 $ (diamant 1 000 pour 12) | 65 600 $ | 3,6 h (220 or/h) |
+| La course au trixium | 120 | trixium, 800 $ | 96 000 $ | 2,4 h (50/h) |
+| Summer Rush | 1 200 | ~23 $ le poisson pêché (morue 6, saumon 30, tropical 60, globe 80) | 27 000 $ | 3 h (400/h) |
+| Les forges d'août | 4 000 | 15 $ (fer 15, cuivre 30 pour 2, titane 45 pour 3, paladium 72 pour 5) | 60 000 $ | 3,3 h (1 200 fer/h) |
+| La nuit d'Halloween | 2 500 | os, 21 $ (citrouille 30, œil 62 pour 2) | 52 500 $ | 2,1 h (1 200 os/h) |
+| Les biscuits du Père Noël | 8 000 | biscuit, 6,25 $ (2 blés et 1 cacao pour 8) ; pain d'épices 240 pour 20 | 50 000 $ | 1,7 h (4 800 biscuits/h) |
+
+**L'objectif commun vaut deux fois et demie celui d'un joueur.** Le village en apporte 85 % sur le
+mois, au même rythme chaque jour ; les 15 % qui restent viennent des joueurs. Seul, il faut donc
+déposer au moins 37,5 % de son objectif pour finir la barre commune, le dernier jour ; avec tout
+son objectif, elle est pleine au 22ᵉ jour (85 % × 22 / 31 + 40 % ≥ 100 %). Le dernier palier commun
+demande en plus 75 % de son objectif : il récompense qui a vraiment participé.
+
+**Ce que rapporte un événement mené au bout** (aux valeurs de boutique des box : une clé Améthyste
+rend ~90 000 $, une clé Saharia ~900 000 $) :
+
+| | Argent | Lingots | Clés | Lucky blocks du thème | Total (hors lucky blocks) |
+|---|---|---|---|---|---|
+| Six paliers personnels | 40 000 $ | 16 paladium, 32 titane (2 600 $) | 2 Améthyste (~180 000 $) | 10 | ~223 000 $ |
+| Quatre paliers communs | 10 000 $ | 32 paladium (2 300 $) | 1 Améthyste, 1 Saharia (~990 000 $) | 5 | ~1 000 000 $ |
+| **Total** | 50 000 $ | ~4 900 $ | ~1 170 000 $ | 15 | **~1 225 000 $** |
+
+C'est **six heures de revenu du milieu de partie** (200 000 $ par heure, § 3) pour deux à quatre
+heures de jeu du thème et un mois de présence, et autant qu'un niveau 20 du pass ou que le grand
+cadeau du calendrier de l'Avent (une clé Saharia chacun). Sept événements par an ajoutent donc sept
+clés Saharia à l'année d'un joueur assidu ; un joueur qui ne fait que 25 % de son objectif touche
+deux paliers personnels et les deux premiers paliers communs (~106 000 $ et 4 lucky blocks).
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

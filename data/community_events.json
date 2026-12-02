@@ -1,0 +1,979 @@
+{
+  "_comment": "Les evenements communautaires (PalaCommunityEvent 2.4.0), remixes pour un joueur : chaque evenement demande des objets (items, leurs points), a deposer au spawn aupres de son PNJ. Ses paliers personnels (player_steps, en pour cent de per_player) sont donnes d'eux-memes ; ses paliers communs (common_steps, en pour cent de total) se reclament, avec au moins required pour cent de sa propre progression. La communaute, c'est le village : les depots de tous les joueurs du serveur, plus la part des habitants, qui apportent la meme chose chaque jour et atteignent village_share de total a la fin de l'evenement. Dates : MM-JJ, les deux comprises, chaque annee, au jour des contrats (bascule de 5 h). Theme : le dossier des images (textures/gui/community/<theme>). Couleurs : RRGGBB. Chiffres : docs/BALANCE.md, 6 octoquadragesies.",
+  "village_share": 0.85,
+  "events": [
+    {
+      "id": "galette",
+      "name": "La galette des rois",
+      "npc": "Boulangere",
+      "instructions": "Apporte de la farine, des oeufs et du sucre : le village fait ses galettes.",
+      "theme": "galette",
+      "color": "DB5D22",
+      "title_color": "FFC24A",
+      "title_shadow": "5A2A0A",
+      "start": "01-02",
+      "end": "01-31",
+      "per_player": 2000,
+      "total": 5000,
+      "items": [
+        {
+          "id": "dohy:wheat_flour"
+        },
+        {
+          "id": "minecraft:egg"
+        },
+        {
+          "id": "minecraft:sugar"
+        }
+      ],
+      "player_steps": [
+        {
+          "percent": 10,
+          "items": [
+            {
+              "id": "palamod:paladium_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "percent": 25,
+          "money": 5000,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "percent": 40,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "percent": 60,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:paladium_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "percent": 80,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            },
+            {
+              "id": "palamod:titane_ingot",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "percent": 100,
+          "money": 25000,
+          "items": [
+            {
+              "id": "palamod:paladium_lucky_block",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "common_steps": [
+        {
+          "id": "quart",
+          "percent": 25,
+          "required": 10,
+          "items": [
+            {
+              "id": "palamod:paladium_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "moitie",
+          "percent": 50,
+          "required": 25,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "trois_quarts",
+          "percent": 75,
+          "required": 50,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 32
+            },
+            {
+              "id": "palamod:paladium_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "id": "complet",
+          "percent": 100,
+          "required": 75,
+          "items": [
+            {
+              "id": "palamod:crate_key_saharia",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pirate",
+      "name": "Le tresor des pirates",
+      "npc": "Capitaine",
+      "instructions": "Remplis le coffre du capitaine : de l'or, et des diamants pour qui en a.",
+      "theme": "pirate",
+      "color": "F5B50F",
+      "title_color": "FFD24A",
+      "title_shadow": "4A3205",
+      "start": "03-01",
+      "end": "03-31",
+      "per_player": 800,
+      "total": 2000,
+      "items": [
+        {
+          "id": "minecraft:gold_ingot"
+        },
+        {
+          "id": "minecraft:diamond",
+          "points": 12
+        }
+      ],
+      "player_steps": [
+        {
+          "percent": 10,
+          "items": [
+            {
+              "id": "palamod:march_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "percent": 25,
+          "money": 5000,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "percent": 40,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "percent": 60,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:march_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "percent": 80,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            },
+            {
+              "id": "palamod:titane_ingot",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "percent": 100,
+          "money": 25000,
+          "items": [
+            {
+              "id": "palamod:march_lucky_block",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "common_steps": [
+        {
+          "id": "quart",
+          "percent": 25,
+          "required": 10,
+          "items": [
+            {
+              "id": "palamod:march_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "moitie",
+          "percent": 50,
+          "required": 25,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "trois_quarts",
+          "percent": 75,
+          "required": 50,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 32
+            },
+            {
+              "id": "palamod:march_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "id": "complet",
+          "percent": 100,
+          "required": 75,
+          "items": [
+            {
+              "id": "palamod:crate_key_saharia",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trixium_race",
+      "name": "La course au trixium",
+      "npc": "Arbitre",
+      "instructions": "Le trixium, et vite : chaque minerai rapproche le village de la ligne d'arrivee.",
+      "theme": "trixium_race",
+      "color": "A8DEF0",
+      "title_color": "CFF4FF",
+      "title_shadow": "1E4A5A",
+      "start": "05-01",
+      "end": "05-31",
+      "per_player": 120,
+      "total": 300,
+      "items": [
+        {
+          "id": "palamod:trixium"
+        }
+      ],
+      "player_steps": [
+        {
+          "percent": 10,
+          "items": [
+            {
+              "id": "palamod:may_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "percent": 25,
+          "money": 5000,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "percent": 40,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "percent": 60,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:may_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "percent": 80,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            },
+            {
+              "id": "palamod:titane_ingot",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "percent": 100,
+          "money": 25000,
+          "items": [
+            {
+              "id": "palamod:may_lucky_block",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "common_steps": [
+        {
+          "id": "quart",
+          "percent": 25,
+          "required": 10,
+          "items": [
+            {
+              "id": "palamod:may_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "moitie",
+          "percent": 50,
+          "required": 25,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "trois_quarts",
+          "percent": 75,
+          "required": 50,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 32
+            },
+            {
+              "id": "palamod:may_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "id": "complet",
+          "percent": 100,
+          "required": 75,
+          "items": [
+            {
+              "id": "palamod:crate_key_saharia",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summer_rush",
+      "name": "Summer Rush",
+      "npc": "Maitre-nageuse",
+      "instructions": "La peche de l'ete : morues, saumons, poissons tropicaux et poissons-globes.",
+      "theme": "summer_rush",
+      "color": "F7921E",
+      "title_color": "FFC36A",
+      "title_shadow": "5A2A08",
+      "start": "07-01",
+      "end": "07-31",
+      "per_player": 1200,
+      "total": 3000,
+      "items": [
+        {
+          "id": "minecraft:cod"
+        },
+        {
+          "id": "minecraft:salmon"
+        },
+        {
+          "id": "minecraft:tropical_fish"
+        },
+        {
+          "id": "minecraft:pufferfish"
+        }
+      ],
+      "player_steps": [
+        {
+          "percent": 10,
+          "items": [
+            {
+              "id": "palamod:july_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "percent": 25,
+          "money": 5000,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "percent": 40,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "percent": 60,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:july_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "percent": 80,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            },
+            {
+              "id": "palamod:titane_ingot",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "percent": 100,
+          "money": 25000,
+          "items": [
+            {
+              "id": "palamod:july_lucky_block",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "common_steps": [
+        {
+          "id": "quart",
+          "percent": 25,
+          "required": 10,
+          "items": [
+            {
+              "id": "palamod:july_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "moitie",
+          "percent": 50,
+          "required": 25,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "trois_quarts",
+          "percent": 75,
+          "required": 50,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 32
+            },
+            {
+              "id": "palamod:july_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "id": "complet",
+          "percent": 100,
+          "required": 75,
+          "items": [
+            {
+              "id": "palamod:crate_key_saharia",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "august",
+      "name": "Les forges d'aout",
+      "npc": "Forgeronne",
+      "instructions": "Les forges tournent tout l'ete : du fer, du cuivre, du titane, du paladium.",
+      "theme": "august",
+      "color": "EF3926",
+      "title_color": "FF7A5C",
+      "title_shadow": "5A1208",
+      "start": "08-01",
+      "end": "08-31",
+      "per_player": 4000,
+      "total": 10000,
+      "items": [
+        {
+          "id": "minecraft:iron_ingot"
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "points": 2
+        },
+        {
+          "id": "palamod:titane_ingot",
+          "points": 3
+        },
+        {
+          "id": "palamod:paladium_ingot",
+          "points": 5
+        }
+      ],
+      "player_steps": [
+        {
+          "percent": 10,
+          "items": [
+            {
+              "id": "palamod:august_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "percent": 25,
+          "money": 5000,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "percent": 40,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "percent": 60,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:august_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "percent": 80,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            },
+            {
+              "id": "palamod:titane_ingot",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "percent": 100,
+          "money": 25000,
+          "items": [
+            {
+              "id": "palamod:august_lucky_block",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "common_steps": [
+        {
+          "id": "quart",
+          "percent": 25,
+          "required": 10,
+          "items": [
+            {
+              "id": "palamod:august_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "moitie",
+          "percent": 50,
+          "required": 25,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "trois_quarts",
+          "percent": 75,
+          "required": 50,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 32
+            },
+            {
+              "id": "palamod:august_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "id": "complet",
+          "percent": 100,
+          "required": 75,
+          "items": [
+            {
+              "id": "palamod:crate_key_saharia",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "halloween",
+      "name": "La nuit d'Halloween",
+      "npc": "Sorciere",
+      "instructions": "La sorciere prepare la fete : des citrouilles, des os et des yeux d'araignee.",
+      "theme": "halloween",
+      "color": "F7921E",
+      "title_color": "FFA640",
+      "title_shadow": "3A1404",
+      "start": "10-01",
+      "end": "10-31",
+      "per_player": 2500,
+      "total": 6250,
+      "items": [
+        {
+          "id": "minecraft:pumpkin"
+        },
+        {
+          "id": "minecraft:bone"
+        },
+        {
+          "id": "minecraft:spider_eye",
+          "points": 2
+        }
+      ],
+      "player_steps": [
+        {
+          "percent": 10,
+          "items": [
+            {
+              "id": "palamod:halloween_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "percent": 25,
+          "money": 5000,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "percent": 40,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "percent": 60,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:halloween_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "percent": 80,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            },
+            {
+              "id": "palamod:titane_ingot",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "percent": 100,
+          "money": 25000,
+          "items": [
+            {
+              "id": "palamod:halloween_lucky_block",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "common_steps": [
+        {
+          "id": "quart",
+          "percent": 25,
+          "required": 10,
+          "items": [
+            {
+              "id": "palamod:halloween_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "moitie",
+          "percent": 50,
+          "required": 25,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "trois_quarts",
+          "percent": 75,
+          "required": 50,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 32
+            },
+            {
+              "id": "palamod:halloween_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "id": "complet",
+          "percent": 100,
+          "required": 75,
+          "items": [
+            {
+              "id": "palamod:crate_key_saharia",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "christmas",
+      "name": "Les biscuits du Pere Noel",
+      "npc": "Lutine",
+      "instructions": "Les lutins remplissent la hotte : des biscuits, et du pain d'epices pour les plus gourmands.",
+      "theme": "christmas",
+      "color": "D42A2A",
+      "title_color": "FF6A5A",
+      "title_shadow": "4A0A0A",
+      "start": "12-01",
+      "end": "12-31",
+      "per_player": 8000,
+      "total": 20000,
+      "items": [
+        {
+          "id": "minecraft:cookie"
+        },
+        {
+          "id": "dohy:gingerbread",
+          "points": 20
+        }
+      ],
+      "player_steps": [
+        {
+          "percent": 10,
+          "items": [
+            {
+              "id": "palamod:christmas_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "percent": 25,
+          "money": 5000,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "percent": 40,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "percent": 60,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:christmas_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "percent": 80,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            },
+            {
+              "id": "palamod:titane_ingot",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "percent": 100,
+          "money": 25000,
+          "items": [
+            {
+              "id": "palamod:christmas_lucky_block",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "common_steps": [
+        {
+          "id": "quart",
+          "percent": 25,
+          "required": 10,
+          "items": [
+            {
+              "id": "palamod:christmas_lucky_block",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "moitie",
+          "percent": 50,
+          "required": 25,
+          "money": 10000,
+          "items": [
+            {
+              "id": "palamod:crate_key_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "trois_quarts",
+          "percent": 75,
+          "required": 50,
+          "items": [
+            {
+              "id": "palamod:paladium_ingot",
+              "count": 32
+            },
+            {
+              "id": "palamod:christmas_lucky_block",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "id": "complet",
+          "percent": 100,
+          "required": 75,
+          "items": [
+            {
+              "id": "palamod:crate_key_saharia",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

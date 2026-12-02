@@ -701,6 +701,66 @@
       }
     },
     {
+      "id": "evenements",
+      "category": "economie",
+      "order": 14,
+      "icon": "palamod:paladium_lucky_block",
+      "title": "Les evenements",
+      "card": [
+        "Deposer pour le village,",
+        "sept fetes par an"
+      ],
+      "summary": [
+        "Sept fois par an, un evenement communautaire : un PNJ du spawn demande des objets. Ce que tu deposes fait avancer ta progression et celle du village, et chaque palier donne des recompenses."
+      ],
+      "sections": [
+        {
+          "title": "Le calendrier",
+          "text": [
+            "- La galette des rois (janvier), le tresor des pirates (mars), la course au trixium (mai), le Summer Rush (juillet), les forges d'aout, la nuit d'Halloween (octobre) et les biscuits du Pere Noel (decembre).",
+            "- Chaque evenement dure son mois (la galette commence le 2 janvier) ; le jour change a 5 h."
+          ]
+        },
+        {
+          "title": "Deposer",
+          "text": [
+            "- Au spawn, aupres du PNJ de l'evenement : la case du depot prend toute la pile d'un coup, Tout deposer vide ton sac de ce qu'il demande.",
+            "- Chaque objet compte des points : pour le capitaine, un diamant vaut douze lingots d'or.",
+            "! /evenement montre l'evenement de partout."
+          ]
+        },
+        {
+          "title": "Tes paliers",
+          "text": [
+            "Six paliers, de 10 % a 100 % de ton objectif : lucky blocks du theme, lingots, argent, cles de box Amethyste. Ils te sont donnes des que tu les atteins."
+          ]
+        },
+        {
+          "title": "Le village",
+          "text": [
+            "- La barre commune additionne les depots de tous les joueurs du serveur et la part des habitants, qui apportent la leur chaque jour : seuls, ils n'atteignent que 85 % a la fin.",
+            "- Ses quatre paliers se reclament d'un clic, si tu as fait une part de ton objectif (10, 25, 50 puis 75 %). Le dernier donne une cle de box Saharia.",
+            "! Un palier commun oublie t'est donne a la fin de l'evenement."
+          ]
+        }
+      ],
+      "commands": [
+        "/evenement : l'evenement en cours",
+        "/spawn : aller deposer"
+      ],
+      "see": [
+        "noel",
+        "fidelite",
+        "boutique"
+      ],
+      "discover": {
+        "always": true,
+        "views": [
+          "dohy:community_event"
+        ]
+      }
+    },
+    {
       "id": "collections",
       "category": "economie",
       "order": 3,

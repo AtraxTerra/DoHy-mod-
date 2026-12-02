@@ -2791,3 +2791,112 @@ maquette, hache du roi des forêts, pierre de Noël).
   l'attachement `spawn_christmas` de la dimension du spawn garde ce qu'il a remplacé. Appelé toutes
   les cinq secondes par `SpawnApi.tick`.
 - `spawn/SpawnNpc.Role.ADVENT` : le Père Noël. **Équilibre** : `BALANCE.md` § 6 duotrigesies.
+
+## Les événements communautaires (PalaCommunityEvent, 2026-12-02)
+
+Demandé le 2026-12-02 (« 2 3 4 5 » ; 3 : les événements communautaires de PalaCommunityEvent,
+remixés pour un joueur). Le jar PalaCommunityEvent 2.4.0 donne la mécanique, l'écran et les
+images ; les événements eux-mêmes (objets, objectifs, paliers) étaient tenus par les serveurs de
+Paladium : ici, ce sont les nôtres. Détail du portage : `PALAMOD.md` § 57.
+
+### Le principe
+
+- **Un PNJ du spawn demande des objets.** Ce qu'on lui dépose fait avancer deux barres : **ta
+  progression** (ton objectif à toi) et **celle de la communauté** (l'objectif de tout le village).
+- **Tes paliers** (six, de 10 % à 100 % de ton objectif) te sont **donnés dès que tu les
+  atteins**, annoncés dans le chat comme dans le jar (« Palier de … atteint (25 %), récompenses : »).
+- **Les paliers communs** (quatre : 25, 50, 75 et 100 % de l'objectif commun) **se réclament d'un
+  clic**, à condition d'avoir fait soi-même une part de son objectif : 10, 25, 50 puis 75 %. Les
+  refus sont ceux du jar (« Il te faut 25 % de ta progression personnelle pour cette récompense »,
+  « L'étape commune des 50 % n'est pas encore débloquée », « Tu as déjà récupéré cette
+  récompense »).
+- **La communauté, c'est le village** : les dépôts de **tous les joueurs du serveur**, plus la part
+  des **habitants**, qui apportent la même chose chaque jour et atteignent **85 %** de l'objectif
+  commun le dernier jour — jamais plus. Seul, on fait donc la différence : sans dépôts, le dernier
+  palier commun n'arrive pas ; avec tout son objectif, il arrive vers le 22 du mois.
+- **Rien ne se perd** : un palier commun atteint et pas réclamé est donné à la fin de l'événement
+  (à la connexion suivante, ou dans la minute pour qui est en jeu).
+- **Où** : on dépose et on réclame **au spawn**, auprès du PNJ de l'événement (clic droit) ;
+  `/evenement` montre l'événement de partout. À la connexion, un mot rappelle l'événement en cours.
+  Sans événement, `/evenement` dit lequel vient et quand.
+
+### Les sept événements
+
+Chaque année aux mêmes dates (le jour change à 5 h, heure de Paris), un par thème du jar :
+
+| Événement | Dates | PNJ | Objets (points) | Ton objectif | Objectif commun |
+|---|---|---|---|---|---|
+| La galette des rois | 2–31 janvier | la boulangère | farine de blé, œuf, sucre (1) | 2 000 | 5 000 |
+| Le trésor des pirates | mars | le capitaine | lingot d'or (1), diamant (12) | 800 | 2 000 |
+| La course au trixium | mai | l'arbitre | trixium (1) | 120 | 300 |
+| Summer Rush | juillet | la maître-nageuse | morue, saumon, poisson tropical, poisson-globe (1) | 1 200 | 3 000 |
+| Les forges d'août | août | la forgeronne | fer (1), cuivre (2), titane (3), paladium (5) | 4 000 | 10 000 |
+| La nuit d'Halloween | octobre | la sorcière | citrouille (1), os (1), œil d'araignée (2) | 2 500 | 6 250 |
+| Les biscuits du Père Noël | décembre | la lutine | biscuit (1), pain d'épices (20) | 8 000 | 20 000 |
+
+**Les récompenses**, les mêmes pour chaque événement avec le lucky block de son thème (de mars,
+mai, juillet, août, Halloween, Noël ; de paladium pour la galette) :
+
+| Palier | Récompense |
+|---|---|
+| Toi 10 % | 2 lucky blocks |
+| Toi 25 % | 16 lingots de paladium, 5 000 $ |
+| Toi 40 % | 1 clé de box Améthyste |
+| Toi 60 % | 3 lucky blocks, 10 000 $ |
+| Toi 80 % | 1 clé de box Améthyste, 32 lingots de titane |
+| Toi 100 % | 5 lucky blocks, 25 000 $ |
+| Commun 25 % (toi 10 %) | 2 lucky blocks |
+| Commun 50 % (toi 25 %) | 1 clé de box Améthyste, 10 000 $ |
+| Commun 75 % (toi 50 %) | 32 lingots de paladium, 3 lucky blocks |
+| Commun 100 % (toi 75 %) | 1 clé de box Saharia |
+
+Chiffres et calibrage : `BALANCE.md` § 6 octoquadragesies.
+
+### Ce qu'on voit
+
+- **L'écran de l'événement** (`dohy:community_event`) : son nom aux couleurs du thème, son emblème,
+  sa consigne, ses dates et les jours qui restent ; la barre de la communauté et ses quatre grands
+  paliers (la part du village et celle des joueurs dessous) ; ta barre et tes six paliers, petits
+  et grands en alternance comme dans le jar. Chaque palier montre ses récompenses l'une après
+  l'autre (trois secondes chacune) et son seuil au-dessus ; un palier commun à réclamer luit, un
+  clic le réclame. En bas, ce que demande le PNJ (ce que compte chaque objet, combien tu en
+  portes) et le bouton **DÉPOSER**, fermé hors du spawn.
+- **Le dépôt** : la grande case du thème, où **toute la pile posée est déposée d'un coup** (Maj +
+  clic depuis l'inventaire marche aussi), ce que compte chaque objet, **TOUT DÉPOSER** (tout ce que
+  tu portes des objets demandés) et **RETOUR**. Chaque dépôt s'affiche au-dessus de la barre
+  d'objets (« +64 points · 1 234 / 2 000 »).
+- **Le PNJ au spawn**, le temps de son événement : sur le parvis, de l'autre côté de l'allée que le
+  Père Noël (au village, de l'autre côté de l'arrivée), sous « EVENEMENT COMMUNAUTAIRE » et le nom
+  de l'événement. Sept peaux dessinées pour le mod : la boulangère à la couronne de papier doré, le
+  capitaine en tricorne et bandeau, l'arbitre au maillot rayé, la maître-nageuse, la forgeronne en
+  tablier de cuir, la sorcière au chapeau pointu, la lutine au bonnet à pompon. Comme le décor de
+  Noël, il ne se pose que dans l'air libre et remet tout tel quel à la fin de l'événement.
+- Les fonds, emblèmes et cases des thèmes sont ceux du jar (`tools/community_assets.py`) ; trois
+  thèmes n'ont pas de fond dans le jar (la course au trixium, le Summer Rush, août) : un dégradé à
+  leur couleur le remplace.
+
+### Administration
+
+- `/evenement reset <joueurs>` (opérateurs) : leur progression de l'événement en cours repart de
+  zéro (`/pce reset` du jar).
+- **Le fichier** : `data/community_events.json` (copié dans le jar en
+  `data/dohy/community_events.json`), lu au démarrage du monde : `village_share` (la part du
+  village à la fin, 0,85), puis par événement `id`, `name`, `npc`, `instructions`, `theme`, les
+  couleurs (`color`, `title_color`, `title_shadow`), `start` et `end` (MM-JJ), `per_player`,
+  `total`, `items` (`id`, `points`), `player_steps` (`percent`, `money`, `items`) et `common_steps`
+  (`id`, `percent`, `required`, `money`, `items`). Un événement qui ne passe pas les vérifications
+  du jar (deux paliers de chaque sorte au moins, un objectif commun plus grand que celui d'un
+  joueur, un objet demandé) est écarté avec une ligne au journal.
+
+### Code
+
+- `communaute/CommunityEvents` (le fichier, les dates, le village, déposer, les paliers,
+  réclamer, solder), `CommunityEvent` (un événement et ses paliers), `CommunityProgress` (la
+  progression d'un joueur, attachement `community_event` ; le total du serveur, attachement
+  `community_totals` de l'Overworld), `CommunityView` et `CommunityScreens` (l'écran et ses
+  actions), `CommunityDepositMenu` (le dépôt), `DoHyCommunaute` (attachements, menu,
+  `/evenement`, la connexion, le solde chaque minute).
+- `client/communaute/CommunityScreen` et `CommunityDepositScreen`.
+- `spawn/SpawnCommunity` (le PNJ et ses enseignes, attachement `spawn_community`) et les rôles
+  `SpawnNpc.Role.EVENT_*` ; les peaux dans `tools/spawn_npc_assets.py` (`--only` pour ne refaire
+  qu'elles).

@@ -255,6 +255,9 @@ public final class UiNet {
                 fr.atraxterra.dohy.palamod.foundry.Foundry::handle);
         register(fr.atraxterra.dohy.palamod.pet.TamingView.ID, fr.atraxterra.dohy.palamod.pet.TamingView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.pet.PetTaming::handle);
+        register(fr.atraxterra.dohy.communaute.CommunityView.ID,
+                fr.atraxterra.dohy.communaute.CommunityView.STREAM_CODEC,
+                fr.atraxterra.dohy.communaute.CommunityScreens::handle);
         for (fr.atraxterra.dohy.ui.menu.MenuController menu : fr.atraxterra.dohy.ui.menu.Menus.all()) {
             register(menu.id(), MenuView.STREAM_CODEC, menu::handle);
         }

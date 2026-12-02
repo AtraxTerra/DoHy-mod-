@@ -5687,3 +5687,73 @@ quêtes (`QuestRegisterer`, 54 quêtes) et les objets des jetons (les quatre `*R
 - **L'assiduité plafonne à 3** sans détour : le jar vérifiait le plafond avant d'ajouter, et pouvait
   monter à 3,5 pour la journée.
 - **Pas d'écran à part** : les quêtes et les jetons sont dans la page Métiers (`INTERFACES.md`).
+
+## 57. Les événements communautaires (PalaCommunityEvent 2.4.0, 2026-12-02)
+
+Choisi le 2026-12-02 (« 2 3 4 5 » ; 3 : les événements communautaires, remixés pour un joueur) :
+**PalaCommunityEvent 2.4.0** (Paladium Games), au bytecode : `CommunityEvent`, `CommunityStep`,
+`CommonCommunityStep`, `CommunityEventData` (la progression d'un joueur : `progress`,
+`giveItems`, `claimCommonRewards`), `PalaCommunityEventManager`, `PalaCommunityEventCommand`
+(`/pce gui|deposit|claim|reset`), `NPCListener`, l'écran `UICommunityEvent` et ses nœuds
+(`CommunityEventStepNode`, `CommunityEventBigStepNode`), le dépôt (`ContainerCommunityEvent`,
+`CommunityEventSlot`, `UICommunityEventContainer`), les paquets `SCOpenCommunityEventHomePacket` et
+`SCOpenCommunityEventDepositPacket`, l'API web (`ICommunityEventAPI`, `progressEvent`,
+`getEventDataById`).
+
+### Ce qui vient du jar
+
+- **Un événement** : un nom, une consigne, le nom de son PNJ, un dossier d'images, ses couleurs,
+  les objets demandés (`targetedItems`), l'objectif d'un joueur (`totalItemsPerPlayer`) et celui de
+  la communauté (`totalItems`), ses paliers personnels (`percentToReach`, récompenses) et ses
+  paliers communs (un identifiant, `percentToReach`, `requiredPlayerPercent`, récompenses). Ses
+  vérifications (`verify`) : un nom et un PNJ, un objectif commun plus grand que celui d'un joueur,
+  un objet demandé au moins, deux paliers de chaque sorte au moins.
+- **Déposer** : la case du dépôt n'accepte que les objets demandés, et ce qu'on y pose est déposé
+  tout entier, aussitôt (`onSlotChanged`) ; Maj + clic l'y envoie depuis l'inventaire
+  (`transferStackInSlot`). `giveItems` dépose tout ce que le joueur porte des objets demandés.
+- **Les paliers personnels** sont donnés dès qu'on les franchit, annoncés dans le chat (« Palier de
+  … atteint (X %), récompenses : » et une ligne par objet).
+- **Les paliers communs** se réclament (un clic sur le grand nœud, `/pce claim`) : déjà réclamé,
+  pas assez de progression personnelle, ou communauté pas encore arrivée, chacun a son refus.
+- **L'écran** : le titre aux couleurs du thème, « Progression communautaire » et ses grands
+  paliers, « Progression personnelle » et ses paliers petits et grands en alternance, chaque palier
+  avec son seuil au-dessus et ses récompenses qui défilent toutes les trois secondes, l'hexagone du
+  thème qui ouvre le dépôt, et les bulles « Progression de la communauté » / « Ta progression »
+  (« x / y [z %] »).
+- **Les images** : les fonds, emblèmes et cases des sept thèmes (galette, pirate, course au trixium,
+  Summer Rush, août, Halloween, Noël) et la case commune des petits paliers, reprises par
+  `tools/community_assets.py` (crédit dans le README).
+
+### Ce qui est adapté
+
+- **La communauté, c'est le village.** Dans le jar, la barre commune est tenue par l'API web de
+  Paladium, avec les dépôts de milliers de joueurs. Ici, elle additionne les dépôts de tous les
+  joueurs du serveur (un attachement de l'Overworld) et la part des habitants : la même chaque
+  jour, jusqu'à 85 % de l'objectif le dernier jour. Seul, on fait la différence entre 85 et 100 %.
+- **Les événements sont les nôtres** : le jar ne les contient pas (les serveurs de Paladium les
+  enregistraient). Sept, un par thème du jar, chacun son mois, chaque année : objets, objectifs et
+  récompenses dans `data/community_events.json` (`CONTENU_DOHY.md`, `BALANCE.md` § 6
+  octoquadragesies). **Un objet compte des points** (un dans le jar) : un diamant vaut douze
+  lingots d'or pour le capitaine, pour que tous les objets d'un événement coûtent à peu près pareil.
+- **Rien ne se perd** : un palier commun atteint et pas réclamé est donné à la fin de l'événement.
+- **Les PNJ** : le jar ouvre l'écran au clic sur un PNJ de PalaNPC dont le nom contient celui de
+  l'événement. Ici, le PNJ de l'événement est posé au spawn le temps de son mois (comme le Père
+  Noël), avec une peau dessinée pour le mod ; on dépose et on réclame au spawn, `/evenement` montre
+  l'événement de partout.
+- **Les récompenses** sont de l'argent et des objets : les lucky blocks du thème (ceux du mois,
+  déjà portés au § 41), des lingots, des clés de box.
+
+### Ce qu'on voit
+
+- L'écran de l'événement et son dépôt (`CONTENU_DOHY.md`, « Ce qu'on voit ») ; le PNJ au spawn sous
+  ses deux enseignes ; un mot à la connexion pendant l'événement ; « +64 points · 1 234 / 2 000 »
+  au-dessus de la barre d'objets à chaque dépôt.
+- La fiche « Les événements » de l'encyclopédie (catégorie Économie).
+
+### Écarts
+
+- **Pas d'API web ni de calendrier de l'Avent du jar** : le mod a le sien (Noël au spawn), et la
+  communauté est celle du serveur.
+- **Pas de `/pce gui|deposit|claim`** : `/evenement` (et `/evenement reset <joueurs>` pour les
+  opérateurs) ; le dépôt et les réclamations passent par l'écran.
+- **Le thème d'exemple du jar** (`example`) n'est pas repris.

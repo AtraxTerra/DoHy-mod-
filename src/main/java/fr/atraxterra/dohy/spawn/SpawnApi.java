@@ -353,6 +353,8 @@ public final class SpawnApi {
             }
             // le decor de Noel, du 1er decembre au 6 janvier
             SpawnChristmas.tick(server);
+            // le PNJ de l'evenement communautaire, le temps de l'evenement
+            SpawnCommunity.tick(server);
         }
         if (job == null) {
             return;
@@ -363,6 +365,7 @@ public final class SpawnApi {
             done.level.setData(DoHySpawn.BUILT.get(), done.version);
             // la reconstruction a tout efface : le decor de Noel se repose a la verification suivante
             SpawnChristmas.forget(done.level);
+            SpawnCommunity.forget(done.level);
             DoHy.LOGGER.info("Spawn : construit");
             paintNations(server);
             for (UUID id : done.waiting) {

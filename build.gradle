@@ -118,6 +118,10 @@ tasks.named('processResources', ProcessResources).configure {
     from(rootProject.file('data/advent.json')) {
         into "data/${mod_id}"
     }
+    // Les evenements communautaires (PalaCommunityEvent) : leurs dates, objets et paliers.
+    from(rootProject.file('data/community_events.json')) {
+        into "data/${mod_id}"
+    }
     // La fidelite (PalaLoyalty) : le calendrier de sept jours et les gains du Gashapon.
     from(rootProject.file('data/loyalty.json')) {
         into "data/${mod_id}"
