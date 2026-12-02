@@ -62,7 +62,8 @@ final class CrystalHud implements GuiLayer {
         UiGraphics ui = new UiGraphics(graphics, minecraft.font, 0, 0);
         Paint paint = new Paint(graphics, HudKit.unit(minecraft));
         int x = (graphics.guiWidth() - WIDTH) / 2;
-        int y = Math.max(4, ClientCrystal.bossBottom + 3);
+        // sous les barres de boss, et sous la boussole de Helios quand elle est en haut
+        int y = Math.max(4, Math.max(ClientCrystal.bossBottom, HudKit.heliosTopBottom) + 3);
         int accent = phase == Crystal.ACTIVE ? sync.color() : VIOLET;
         HudKit.card(paint, x, y, WIDTH, HEIGHT, 5.0f);
         HudKit.topCenterBottom = y + HEIGHT;

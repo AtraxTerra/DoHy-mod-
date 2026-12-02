@@ -141,6 +141,7 @@
             "- G : ta nation.",
             "- M : atlas. N : minicarte, = et - : zoom.",
             "- K : ta monture.",
+            "- Maj droite : Helios, l'editeur du HUD.",
             "! Modifiables dans les commandes du jeu."
           ]
         },
@@ -160,7 +161,8 @@
       "see": [
         "bienvenue",
         "plans",
-        "spawn"
+        "spawn",
+        "helios"
       ],
       "discover": {
         "always": true
@@ -4388,6 +4390,61 @@
         "grades",
         "spawn",
         "boutique"
+      ],
+      "discover": {
+        "always": true
+      }
+    },
+    {
+      "id": "helios",
+      "category": "debuter",
+      "order": 6,
+      "icon": "minecraft:spyglass",
+      "title": "Helios, confort",
+      "card": [
+        "HUD, zoom, vue libre",
+        "Maj droite pour regler"
+      ],
+      "summary": [
+        "Des modules de confort pour ton ecran : coordonnees, FPS, boussole, armure, zoom, camera libre, cameras de voyage... Maj droite ouvre l'editeur du HUD, /helios menu la liste des modules."
+      ],
+      "sections": [
+        {
+          "title": "Le HUD",
+          "text": [
+            "Un module qui affiche quelque chose a son widget : coordonnees, FPS, CPS, latence, boussole, armure, potions, touches, recharges, sprint.",
+            "Maj droite (ou /helios) ouvre l'editeur : glisse les widgets, molette pour leur taille, clic droit pour aligner, ancrer, verrouiller ou superposer.",
+            "- Magnetisme : ils s'alignent sur les bords, le centre et les autres widgets. Maj le coupe le temps d'un glisser.",
+            "- Grille (G), calques (L), ajouter un widget (N), annuler (Ctrl+Z), tous les raccourcis (F1).",
+            "! Un widget lache sur un autre revient a sa place, sauf si le chevauchement est allume (C)."
+          ]
+        },
+        {
+          "title": "Les modules",
+          "text": [
+            "/helios menu, ou le bouton des modules de l'editeur : chaque module s'allume d'un clic, avec ses reglages et l'apercu de son widget. L'apparence globale (police, couleurs, fond, coins) vaut pour tous les widgets.",
+            "- Visuel : champ de vision, balancement, viseur, boites de collision, feu plus bas, luminosite, heure et meteo vues de toi seul, flou cinetique, perspective rapide.",
+            "- Mouvement : camera libre (une touche a choisir) et sprint automatique.",
+            "- Zoom, un ajout de DoHy : touche C a tenir, molette pour zoomer plus."
+          ]
+        },
+        {
+          "title": "Les cameras de voyage",
+          "text": [
+            "/camera fixe <nom> pose une camera la ou tu te tiens, qui regarde ou tu regardes ; /camera voir <nom> regarde a travers elle.",
+            "/camera travelling <nom> <secondes> avance de 10 blocs pendant ce temps ; /camera sequence <nom:secondes> ... enchaine les plans.",
+            "/camera liste, /camera supprimer <nom>, et /camera stop pour revenir a ta vue."
+          ]
+        }
+      ],
+      "commands": [
+        "/helios : l'editeur du HUD",
+        "/helios menu : les modules et leurs reglages",
+        "/camera : les cameras de voyage"
+      ],
+      "see": [
+        "menus",
+        "bienvenue"
       ],
       "discover": {
         "always": true

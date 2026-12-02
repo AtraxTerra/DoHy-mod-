@@ -109,8 +109,8 @@ public final class ArianeClient {
             UiGraphics g = new UiGraphics(graphics, minecraft.font, 0, 0);
             float center = minecraft.getWindow().getGuiScaledWidth() / 2.0f;
             int height = minecraft.getWindow().getGuiScaledHeight();
-            // sous la carte du Grand cristal, quand elle est la
-            float top = Math.max(height * 0.025f, HudKit.topCenterBottom + 5.0f);
+            // sous la carte du Grand cristal, quand elle est la, et sous la boussole de Helios
+            float top = Math.max(height * 0.025f, Math.max(HudKit.topCenterBottom, HudKit.heliosTopBottom) + 5.0f);
             g.centered(Ui.PIXEL, shown.index() + " / " + shown.total(), center, top, 5.0f, 0xFFFFFFFF);
             String title = shown.title().toUpperCase(Locale.ROOT);
             float titleSize = 10.0f;

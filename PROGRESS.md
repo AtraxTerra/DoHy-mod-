@@ -133,6 +133,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 35 | **Quêtes du jour et jetons de métier** (PalaJobs) : trois quêtes par jour tirées parmi les 53 de PalaMod (miner, cuire, fabriquer, nourrir, pêcher, donner, actions), l'assiduité (+1 % d'XP de métier par jour complet, 3 % au plus, divisée par deux un jour manqué), un jeton aux niveaux 10, 20, 30, 40, 50 puis tous les cinq (rareté tirée, trois récompenses au choix : argent, XP, objet), dans la page Métiers — voir § 56 | fait (en validation) |
 | 36 | **Événements communautaires** (PalaCommunityEvent) : sept événements par an, un par thème du jar (galette, pirates, course au trixium, Summer Rush, forges d'août, Halloween, biscuits du Père Noël), leur PNJ au spawn le temps de leur mois, le dépôt (la case du thème, tout déposer), six paliers personnels donnés d'eux-mêmes et quatre paliers communs à réclamer ; la communauté, c'est le village (les dépôts du serveur et la part des habitants, 85 % au plus) ; écran, fonds, emblèmes et cases du jar — voir § 57 | fait (en validation) |
 | 37 | **Didacticiel d'Arty** (Ariane) : le moteur d'étapes du jar (une à la fois, son nom et sa consigne en haut de l'écran, terminée par ce que fait le joueur), le dialogue du jar (Arty et ses quatorze visages, le texte qui s'écrit, appuie sur une touche, oui / non, passer le didacticiel), neuf étapes de DoHy (spawn, kit, menu, métier, marchand, contrat, encyclopédie) et un cadeau à la fin ; pour les nouveaux joueurs, et `/didacticiel` — voir § 58 | fait (en validation) |
+| 38 | **Confort Helios** (Helios) : vingt-trois modules de confort du jar (coordonnées, FPS, CPS, latence, boussole, armure, potions, touches, recharges, champ de vision, balancement, caméra libre, perspective rapide, flou cinétique, viseur, boîtes de collision, feu, luminosité, heure, météo, sprint automatique, caméras de voyage, apparence globale) et le zoom de DoHy ; leur HUD de widgets, l'éditeur du HUD (Maj droite : glisser, magnétisme, grille, calques, menu du clic droit, annuler) et le menu des modules (`/helios menu`) ; `/camera` — voir § 59 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -209,6 +210,36 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-02 (suite) — Le confort Helios
+
+Choisi par le joueur (« 4 et 5 » ; 4 : le confort de Helios, les modules que DoHy n'avait pas et
+un écran pour les régler).
+
+**Fait** (`feat/helios`, empilée sur `feat/ariane`) :
+- **Helios 9.31.0 au bytecode** (`PALAMOD.md` § 59) : les réglages et leurs modes de touche, les
+  modules du jar avec leurs réglages, le HUD de widgets (ancres, places, apparence globale, rangement
+  à l'ancre, largeur stable), l'éditeur du HUD et le menu des modules, leurs textes, leurs couleurs et
+  leurs icônes (crédit au README).
+- **Vingt-trois modules** : coordonnées, FPS, CPS, latence, boussole (avec les repères de l'atlas),
+  armure, compteur de potions, touches, recharges, champ de vision, balancement, caméra libre,
+  perspective rapide, flou cinétique, viseur, boîtes de collision, feu, luminosité, heure, météo,
+  sprint automatique, caméras de voyage (`/camera`) et l'apparence globale ; **le zoom** en plus
+  (un ajout de DoHy, marqué comme tel dans le menu).
+- **L'éditeur** (Maj droite, `/helios`) : glisser à plusieurs, magnétisme et ses guides, grille,
+  chevauchement refusé par défaut, molette pour l'échelle, sélection au rectangle, menu du clic
+  droit (superposition, ancrage, centrer, aligner, répartir, apparence, verrou, masquer), tiroir
+  « Ajouter un widget », calques (glisser pour réordonner), annuler et rétablir, aide (F1).
+- **Le menu** (`/helios menu`) : catégories, recherche, cartes à interrupteur, page d'un module
+  avec ses réglages, l'aperçu en direct et la réinitialisation.
+- Les widgets qui se rangent évitent la minicarte, la carte de l'argent, la carte du Grand cristal
+  et la hotbar ; tout est gardé dans `config/dohy-helios.json`.
+- Encyclopédie (Débuter : « Helios, confort » ; « Menus et touches » cite Maj droite), README,
+  `CONTENU_DOHY.md`.
+
+**Pas repris** : la liste des joueurs, les effets et les repères (DoHy les a déjà), les
+notifications, l'événement, la killcam et le tournoi de Paladium, les profils ; la luminosité est
+éteinte par défaut ; les raccourcis de l'éditeur sont fixes.
 
 ### 2026-12-02 (suite) — Le didacticiel d'Arty (Ariane)
 

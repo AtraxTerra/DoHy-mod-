@@ -29,6 +29,8 @@ public final class HudKit {
     /** La carte de l'argent en haut a droite : sa largeur depuis le bord droit et son bas (0 : cachee). */
     public static volatile int statusLeftFromRight;
     public static volatile int statusBottom;
+    /** Le bas des widgets de Helios poses en haut au centre (la boussole), 0 si aucun : Arty passe dessous. */
+    public static volatile int heliosTopBottom;
 
     /** La largeur de la hotbar, celle du jeu. */
     static final int WIDTH = 182;

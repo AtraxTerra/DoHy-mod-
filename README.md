@@ -80,6 +80,8 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   sept PNJ des événements sont dessinées pour le mod (`tools/spawn_npc_assets.py`).
 - **Didacticiel** (Arty, la mascotte, et ses quatorze visages ; la boîte de dialogue et sa flèche) :
   le jar Ariane 3.7.0, de Paladium Games.
+- **Confort Helios** (les icônes de l'éditeur du HUD et du menu des modules) : le jar Helios 9.31.0,
+  de Paladium Games.
 - **Maîtrises** (le Grand cristal d'arcanium et l'Atelier des maîtrises, leurs modèles 3D,
   animations, textures et sons ; les veines de lumière et le faisceau du cristal, ses shaders
   réécrits pour la 26.2 ; la gemme, le cadenas, la coche et les formes des nœuds de l'écran ;

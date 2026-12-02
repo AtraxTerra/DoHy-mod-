@@ -1121,7 +1121,8 @@ public final class HeliosEditorScreen extends Screen {
 
     private void helpPanel(UiGraphics ui, Paint paint) {
         float w = 330.0f;
-        float h = 214.0f;
+        List<String> mouse = ui.wrap(Ui.BODY, MOUSE_HELP, 3.3f, w - 20.0f);
+        float h = 22.0f + Math.max(helpHeight(HELP_LEFT), helpHeight(HELP_RIGHT)) + 6.0f + mouse.size() * 4.8f + 8.0f;
         float[] f = panelFrame(ui, paint, "RACCOURCIS", null, w, h, false);
         float y = f[1] + 22.0f;
         float leftEnd = helpColumn(ui, paint, HELP_LEFT, f[0] + 10.0f, y, w / 2.0f - 16.0f);
@@ -1129,6 +1130,14 @@ public final class HeliosEditorScreen extends Screen {
         float bottom = Math.max(leftEnd, rightEnd) + 4.0f;
         paint.rect(f[0] + 10.0f, bottom - 2.0f, w - 20.0f, 0.5f, HeliosStyle.LINE);
         ui.wrapped(Ui.BODY, MOUSE_HELP, f[0] + 10.0f, bottom + 2.0f, 3.3f, w - 20.0f, 4.8f, HeliosStyle.SOFT, 4);
+    }
+
+    private static float helpHeight(String[][] rows) {
+        float height = 0.0f;
+        for (String[] row : rows) {
+            height += row[0].equals("#") ? 9.0f : 8.0f;
+        }
+        return height;
     }
 
     private float helpColumn(UiGraphics ui, Paint paint, String[][] rows, float x, float y, float width) {
