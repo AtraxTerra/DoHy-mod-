@@ -241,6 +241,17 @@ un écran pour les régler).
 notifications, l'événement, la killcam et le tournoi de Paladium, les profils ; la luminosité est
 éteinte par défaut ; les raccourcis de l'éditeur sont fixes.
 
+**Vérifié en CI** (captures `tmp/shots-fallendor`, v32 et v33) : dix widgets allumés se rangent
+sans se chevaucher ni couvrir la minicarte (une place par défaut du jar qui tombait sur la
+minicarte cède ; une colonne pleine en ouvre une autre) ; l'éditeur : sélection et son étiquette,
+un glisser sur les FPS refusé en rouge puis revenu à sa place, un glisser au centre avec le guide
+du magnétisme, Ctrl+Z qui le ramène, Maj+flèche de 8 pixels, le menu du clic droit (sur un widget,
+sur le vide), les calques, le tiroir, l'aide à sa hauteur, la grille, deux Échap qui ferment ; le
+menu (liste, coordonnées et leur aperçu, zoom, apparence globale, caméras) et son retour à
+l'éditeur ; en jeu : le zoom (touche C), le viseur et les boîtes de collision, minuit, la
+luminosité, la pluie vue du joueur seul, la caméra libre qui tourne autour du joueur, `/camera
+fixe`, `voir` et `stop`. L'étape d'Arty passe sous la boussole.
+
 ### 2026-12-02 (suite) — Le didacticiel d'Arty (Ariane)
 
 Choisi par le joueur dans la même liste (« 2 3 4 5 » ; 5 : Ariane, le didacticiel guidé de
