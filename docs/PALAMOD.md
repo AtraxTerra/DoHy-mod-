@@ -1604,7 +1604,11 @@ ni dans PalaMod ni dans PalaJobs.
 - Paliers : bois (1-5), pierre, fer, diamant, **or** (21-25, plus rapide mais ne récolte plus le
   fer ni le diamant — l'original), améthyste, titane, paladium (36-80), paladium vert (81-100).
   Efficacité I à V de 41 à 65, Fortune I à III de 66 à 80. Vitesse et récolte valent pour tous
-  les blocs : pioche, hache et pelle à la fois. Une texture tous les cinq niveaux.
+  les blocs : pioche, hache et pelle à la fois. **Vingt apparences**, une tous les cinq niveaux :
+  celles de la V13 (`ItemMinerGodPickaxe`, JobsReborn 1.111.1), en icône dans les inventaires et en
+  3D dans la main, au sol et dans un cadre (la dernière s'anime : cristal flottant, étincelles) ; le
+  nom prend la couleur de l'apparence (`colors` de la V13), et sa description rappelle au niveau 100
+  le geste du Toucher de soie.
 - Au niveau 100 : accroupi + clic droit active ou retire le Toucher de soie ; la **fusion
   automatique** (5 verres autour d'un four en paladium) se pose au grinder, une fois, sans
   paladium. Seul le premier objet lâché compte : cuit, il sort en un exemplaire, 1 à 2 en Fortune

@@ -1368,6 +1368,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
   - le **broyeur** à sa taille (deux blocs de haut), son animation le temps du broyage
     (`GeodeCrackerRenderer`), son bruit, son icône rendue depuis son modèle ; l'étau de son écran
     (`vise.png`, réduit, en miroir pour la mâchoire de gauche) ; les icônes des géodes pré-ouvertes ;
+  - la **pioche des dieux** de la V13 : ses vingt apparences (une tous les cinq niveaux), en icône
+    dans les inventaires et en 3D dans la main, la dernière animée ; son nom à la couleur de
+    l'apparence (voir `PALAMOD.md`, « La pioche des dieux ») ;
   - en **3D dans la main**, au sol et dans un cadre : la cellule de refroidissement, le filtre, le
     masque à gaz, la bouteille d'oxygène (l'icône plate reste dans les inventaires) ;
   - les **armures portées en 3D** : le scaphandre (rouge orange, hublot et bouteilles), la
