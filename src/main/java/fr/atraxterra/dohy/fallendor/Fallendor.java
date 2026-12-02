@@ -1,11 +1,15 @@
 package fr.atraxterra.dohy.fallendor;
 
 import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.palamod.dungeon.Dungeon;
+import fr.atraxterra.dohy.palamod.dungeon.MobKind;
+import fr.atraxterra.dohy.palamod.dungeon.RpgSkins;
 import fr.atraxterra.dohy.spawn.SpawnApi;
 import fr.atraxterra.dohy.underground.DoHyUnderground;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,9 +33,14 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -65,8 +74,9 @@ import java.util.UUID;
  *   <li>Strate toxique : masque a gaz et filtres (5 min chacun). Strate aquatique : scaphandre
  *       complet et bouteilles d'oxygene (10 min). Strate volcanique : combinaison thermique et
  *       cellules de refroidissement (5 min).</li>
- *   <li>Des creatures arrivent pres du mineur, propres a chaque strate : 10 XP de Mineur chacune.
- *       Mourir ne fait rien perdre ({@link fr.atraxterra.dohy.mine.KeepOnDeath}).</li>
+ *   <li>Des creatures de Paladium arrivent pres du mineur, celles des donjons, propres a chaque strate
+ *       ({@link Creature}) : 10 XP de Mineur chacune. Mourir ne fait rien perdre
+ *       ({@link fr.atraxterra.dohy.mine.KeepOnDeath}).</li>
  *   <li>Parfois, une zone secrete s'ouvre dans la paroi : un coffre, puis elle se referme au bout de
  *       20 minutes.</li>
  * </ul>
@@ -831,11 +841,9 @@ public final class Fallendor {
             return;
         }
         RandomSource random = player.getRandom();
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE
-                .getOptional(Identifier.parse(Stratum.of(k).creature(random))).orElse(null);
-        if (type == null) {
-            return;
-        }
+        Stratum stratum = Stratum.of(k);
+        Creature creature = stratum.creature(random);
+        EntityType<? extends Mob> type = creature.type();
         for (int attempt = 0; attempt < 12; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0d;
             double distance = 10.0d + random.nextDouble() * 14.0d;
@@ -852,16 +860,63 @@ public final class Fallendor {
             if (!level.noCollision(type.getSpawnAABB(x + 0.5d, y, z + 0.5d))) {
                 continue;
             }
-            Entity entity = type.create(level, EntitySpawnReason.NATURAL);
-            if (!(entity instanceof Mob mob)) {
+            // Appelee comme dans les donjons : une apparition « naturelle » mettrait parfois le husk sur
+            // un chameau, avec un passager.
+            Mob mob = type.create(level, EntitySpawnReason.MOB_SUMMONED);
+            if (mob == null) {
                 return;
             }
             BlockPos pos = new BlockPos(x, y, z);
             mob.snapTo(x + 0.5d, y, z + 0.5d, random.nextFloat() * 360.0f, 0.0f);
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, null);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.MOB_SUMMONED, null);
+            equip(mob, creature, stratum);
             mob.addTag(MOB_TAG);
             level.addFreshEntity(mob);
+            RpgSkins.playSpawn(mob);
             return;
+        }
+    }
+
+    /**
+     * Fait d'un monstre vanilla une creature de Paladium : les points de vie de son type dans les
+     * donjons (15 % de plus a chaque strate), le colosse grossi et cuirasse, le trident du tireur de
+     * Manelios, la resistance au feu dans la strate volcanique, son nom a la couleur de la strate,
+     * son modele. Ni petit ni monture : le modele est celui d'un adulte a pied.
+     */
+    static void equip(Mob mob, Creature creature, Stratum stratum) {
+        if (mob instanceof Zombie zombie) {
+            zombie.setBaby(false);
+        }
+        mob.getPassengers().forEach(Entity::discard);
+        if (mob.getVehicle() != null) {
+            Entity vehicle = mob.getVehicle();
+            mob.stopRiding();
+            vehicle.discard();
+        }
+        MobKind kind = creature.kind();
+        base(mob, Attributes.MAX_HEALTH, kind.health() * (1.0d + 0.15d * stratum.ordinal()));
+        if (kind == MobKind.TANK) {
+            base(mob, Attributes.SCALE, 1.35d);
+            base(mob, Attributes.KNOCKBACK_RESISTANCE, 0.9d);
+            base(mob, Attributes.ARMOR, 8.0d);
+        }
+        if (kind == MobKind.RANGED && creature.dungeon() == Dungeon.MANELIOS) {
+            mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
+            mob.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
+        }
+        if (stratum.hazard() == Stratum.Hazard.HEAT) {
+            mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0,
+                    false, false));
+        }
+        mob.setHealth(mob.getMaxHealth());
+        mob.setCustomName(Component.literal(creature.name()).withColor(stratum.color() & 0xFFFFFF));
+        RpgSkins.dressNatural(mob, creature.dungeon(), kind);
+    }
+
+    private static void base(Mob mob, Holder<Attribute> attribute, double value) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
         }
     }
 

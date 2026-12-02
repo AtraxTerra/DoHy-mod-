@@ -8,22 +8,20 @@ import fr.atraxterra.dohy.client.ui.UiClient;
 import fr.atraxterra.dohy.client.ui.UiGraphics;
 import fr.atraxterra.dohy.client.ui.UiScreen;
 import fr.atraxterra.dohy.client.ui.ViewScreen;
+import fr.atraxterra.dohy.fallendor.Creature;
 import fr.atraxterra.dohy.fallendor.GeodeRarity;
 import fr.atraxterra.dohy.fallendor.Resource;
 import fr.atraxterra.dohy.fallendor.Stratum;
 import fr.atraxterra.dohy.fallendor.StrataView;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * L'ecran des strates de la V13 ({@code UIJobsMinerStrata} de JobsReborn) : a gauche, la coupe de la
@@ -280,14 +278,11 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
         section(g, "CREATURES", x, y);
         y += 10;
         StringBuilder mobs = new StringBuilder();
-        for (Map.Entry<String, Integer> entry : here.creatureChances()) {
+        for (Map.Entry<Creature, Integer> entry : here.creatureChances()) {
             if (!mobs.isEmpty()) {
                 mobs.append(" \u00B7 ");
             }
-            Identifier id = Identifier.tryParse(entry.getKey());
-            mobs.append((id == null ? Optional.<EntityType<?>>empty() : BuiltInRegistries.ENTITY_TYPE.getOptional(id))
-                    .map(type -> type.getDescription().getString()).orElse(entry.getKey()))
-                    .append(' ').append(entry.getValue()).append('%');
+            mobs.append(entry.getKey().name()).append(' ').append(entry.getValue()).append('%');
         }
         int lines = g.wrapped(Ui.BODY, mobs.toString(), x, y, 5.0f, CARD_W - 20, 7.0f, Ui.Theme.TEXT, 2);
         y += Math.max(1, lines) * 7.0f + 6;

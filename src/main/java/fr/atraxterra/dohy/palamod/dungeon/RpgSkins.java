@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.palamod.dungeon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.fallendor.Fallendor;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -33,7 +34,8 @@ import java.util.regex.Pattern;
 
 /**
  * Les apparences des monstres de donjon : quel modele de Paladium pour quel
- * monstre et quel boss, et leurs sons.
+ * monstre et quel boss, et leurs sons. Les creatures des Grottes de Fallendor
+ * portent les memes ({@link #dressNatural}).
  *
  * <p>La table est {@code data/palarpg/rpg_skins.json}, ecrite par
  * {@code tools/rpg_entities.py} depuis {@code config/rpgentities} de Paladium.
@@ -144,15 +146,29 @@ public final class RpgSkins {
         }
     }
 
+    /**
+     * Habille un monstre hors des donjons (les creatures de Fallendor) : le modele du type dans ce
+     * donjon, dans ses couleurs d'origine (pas celles d'un palier), a la taille de son attribut
+     * d'echelle.
+     */
+    public static void dressNatural(Mob mob, Dungeon dungeon, MobKind kind) {
+        Map<String, String> kinds = mobs.get(dungeon.name().toLowerCase(Locale.ROOT));
+        if (kinds != null) {
+            set(mob, kinds.get(kind.name().toLowerCase(Locale.ROOT)), "default",
+                    (float) mob.getAttributeValue(Attributes.SCALE));
+        }
+    }
+
     private static void set(Mob mob, String model, Band band, float scale) {
+        set(mob, model, band.name().toLowerCase(Locale.ROOT), scale);
+    }
+
+    private static void set(Mob mob, String model, String wanted, float scale) {
         Model info = model == null ? null : models.get(model);
         if (info == null) {
             return;
         }
-        String variant = band.name().toLowerCase(Locale.ROOT);
-        if (!info.variants().contains(variant)) {
-            variant = "default";
-        }
+        String variant = info.variants().contains(wanted) ? wanted : "default";
         mob.setData(PalaDungeon.SKIN.get(), new RpgSkin(model, variant, scale));
     }
 
@@ -212,7 +228,7 @@ public final class RpgSkins {
     @SubscribeEvent
     public static void onSound(PlayLevelSoundEvent.AtPosition event) {
         if (models.isEmpty() || event.getSound() == null || !(event.getLevel() instanceof ServerLevel level)
-                || !DungeonManager.levelIs(level)) {
+                || !DungeonManager.levelIs(level) && level.dimension() != Fallendor.DIMENSION) {
             return;
         }
         String path = event.getSound().value().location().getPath();
