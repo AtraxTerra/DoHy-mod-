@@ -59,9 +59,9 @@ final class CaveAmbience {
         // La Toxique : des rayons verdatres, l'air qui tremble un peu, une brume acide plus dense.
         profile(0.45f, 0.25f, 0.50f, 0.0f, 0.40f, 0.40f, 0.70f, 0.5f, 6.0f, 0.028f,
                 0xB8F08A, 0xC8FF8A, 0xA8F03C, 0xFFFFFF, 0x5C8A2E),
-        // L'Aquatique : les reflets de l'eau, une lumiere bleue qui tombe d'en haut.
-        profile(0.55f, 0.0f, 0.55f, 0.90f, 0.45f, 0.40f, 0.60f, 1.0f, 3.0f, 0.020f,
-                0x8CC8FF, 0x8FD8FF, 0x3FA8FF, 0xA8E8FF, 0x16426E),
+        // L'Aquatique : les reflets de l'eau (forts sous l'eau), une lumiere bleue qui tombe d'en haut.
+        profile(0.55f, 0.0f, 0.55f, 1.60f, 0.45f, 0.40f, 0.60f, 1.0f, 3.0f, 0.020f,
+                0x8CC8FF, 0x8FD8FF, 0x3FA8FF, 0xC4F0FF, 0x16426E),
         // La Volcanique : la chaleur qui fait onduler l'image, le halo de la lave, une fumee rouge.
         profile(0.40f, 1.0f, 0.55f, 0.0f, 0.45f, 0.60f, 0.60f, 1.3f, 4.0f, 0.020f,
                 0xFFB08A, 0xFF9A50, 0xFF3B1F, 0xFFFFFF, 0x6E2A12),
@@ -93,14 +93,10 @@ final class CaveAmbience {
 
     /** Une image de plus : l'ambiance glisse vers celle de la strate ou l'on est. */
     static void update(ClientLevel level, LocalPlayer player, Vec3 eye, float frame, long now) {
+        // hors d'une caverne (l'arrivee de l'aquatique, un tunnel), la strate la plus proche
         int here = Fallendor.stratumAt(eye.x, eye.z);
-        if (here >= 0) {
-            stratum = here;
-        }
+        stratum = here >= 0 ? here : Fallendor.nearestStratum(eye.z);
         float step = Math.min(1.0f, frame * BLEND);
-        if (stratum < 0) {
-            return;
-        }
         Profile profile = PROFILES[Math.clamp(stratum, 0, PROFILES.length - 1)];
         boolean wet = player != null && player.isEyeInFluid(FluidTags.WATER);
         for (int index = 0; index < STRENGTHS; index++) {

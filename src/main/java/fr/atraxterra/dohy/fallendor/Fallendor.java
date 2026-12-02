@@ -177,6 +177,11 @@ public final class Fallendor {
         return CaveShape.of(CaveShape.slotOf(x)).stratumAt(x, z);
     }
 
+    /** La strate la plus proche d'une profondeur de grotte (z) : celle de la caverne ou du tunnel ou l'on est. */
+    public static int nearestStratum(double z) {
+        return Math.clamp(Math.round(z / CaveShape.SPACING), 0, Stratum.COUNT - 1);
+    }
+
     /** Le haut de la boite d'une caverne (y), le meme dans toutes les grottes. */
     public static int caveTop(int stratum) {
         return CaveShape.TOP - stratum * CaveShape.STEP + CaveShape.ABOVE;
