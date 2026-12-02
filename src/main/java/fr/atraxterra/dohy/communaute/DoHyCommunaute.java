@@ -81,8 +81,9 @@ public final class DoHyCommunaute {
             CommunityEvents.Edition edition = running.get();
             player.sendSystemMessage(Component.literal("Evenement communautaire : ").withStyle(ChatFormatting.GRAY)
                     .append(Component.literal(edition.event().name()).withColor(edition.event().titleColor()))
-                    .append(Component.literal(", " + CommunityEvents.dates(edition) + ". " + edition.event().npc()
-                            + " t'attend au spawn (/evenement).").withStyle(ChatFormatting.GRAY)));
+                    .append(Component.literal(", " + CommunityEvents.dates(edition) + ". "
+                            + edition.event().phraseCapitalized() + " t'attend au spawn (/evenement).")
+                            .withStyle(ChatFormatting.GRAY)));
         }
     }
 

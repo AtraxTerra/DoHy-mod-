@@ -18,8 +18,9 @@ import java.util.Optional;
  * Le PNJ d'un evenement communautaire au spawn ({@code NPCListener} de PalaCommunityEvent : le PNJ
  * dont le nom est celui de l'evenement ouvre son ecran), le temps de l'evenement : la boulangere
  * de la galette des rois en janvier, le capitaine en mars... Il se tient sur le parvis, de l'autre
- * cote de l'allee que le Pere Noel (au village, de l'autre cote de l'arrivee), tourne vers elle,
- * sous deux enseignes : « EVENEMENT COMMUNAUTAIRE » et le nom de l'evenement.
+ * cote de l'allee que le Pere Noel, pres de l'autel des offrandes (au village, de l'autre cote de
+ * l'arrivee), tourne vers elle, sous deux enseignes : « EVENEMENT COMMUNAUTAIRE » et le nom de
+ * l'evenement.
  *
  * <p>Comme le decor de Noel ({@link SpawnChristmas}) : il ne se pose que dans l'air libre, ce qu'il
  * remplace est garde et remis a la fin de l'evenement, et un spawn reconstruit repart sans lui (il
@@ -31,8 +32,12 @@ public final class SpawnCommunity {
     record Spot(BlockPos npc, float facing) {
     }
 
-    /** Le parvis : a l'ouest de l'allee, en face du Pere Noel, tourne vers l'est. */
-    static final Spot PARVIS = new Spot(new BlockPos(-14, SpawnBuilder.FLOOR + 1, SpawnBuilder.ALTAR_Z), 270.0f);
+    /**
+     * Le parvis : a l'ouest de l'allee, en face du Pere Noel mais cinq blocs plus au sud (pas devant
+     * l'autel des offrandes, qu'il cacherait), tourne vers l'est.
+     */
+    static final Spot PARVIS = new Spot(new BlockPos(-14, SpawnBuilder.FLOOR + 1, SpawnBuilder.ALTAR_Z + 5),
+            270.0f);
 
     /** Le village : a l'ouest de l'arrivee, en face du Pere Noel, tourne vers elle. */
     static final Spot VILLAGE = new Spot(new BlockPos(76, SpawnBuilder.SQUARE + 1, SpawnBuilder.ARRIVAL_Z), 270.0f);

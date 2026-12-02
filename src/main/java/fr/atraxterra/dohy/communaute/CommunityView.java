@@ -16,6 +16,7 @@ import java.util.List;
  * ce qu'il demande et ce que le joueur en a sur lui. Les objets partent tels quels : le client
  * ecrit leurs noms dans la langue du joueur.
  *
+ * @param npc       le PNJ dans une phrase ({@code la boulangere})
  * @param village   la part du village dans la progression de la communaute
  * @param community la progression de la communaute (le village et les depots de tous), plafonnee
  * @param daysLeft  les jours qui restent, celui-ci compris

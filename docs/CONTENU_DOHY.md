@@ -2866,7 +2866,8 @@ Chiffres et calibrage : `BALANCE.md` § 6 octoquadragesies.
   tu portes des objets demandés) et **RETOUR**. Chaque dépôt s'affiche au-dessus de la barre
   d'objets (« +64 points · 1 234 / 2 000 »).
 - **Le PNJ au spawn**, le temps de son événement : sur le parvis, de l'autre côté de l'allée que le
-  Père Noël (au village, de l'autre côté de l'arrivée), sous « EVENEMENT COMMUNAUTAIRE » et le nom
+  Père Noël, près de l'autel des offrandes (au village, de l'autre côté de l'arrivée), sous
+  « EVENEMENT COMMUNAUTAIRE » et le nom
   de l'événement. Sept peaux dessinées pour le mod : la boulangère à la couronne de papier doré, le
   capitaine en tricorne et bandeau, l'arbitre au maillot rayé, la maître-nageuse, la forgeronne en
   tablier de cuir, la sorcière au chapeau pointu, la lutine au bonnet à pompon. Comme le décor de
@@ -2881,7 +2882,8 @@ Chiffres et calibrage : `BALANCE.md` § 6 octoquadragesies.
   zéro (`/pce reset` du jar).
 - **Le fichier** : `data/community_events.json` (copié dans le jar en
   `data/dohy/community_events.json`), lu au démarrage du monde : `village_share` (la part du
-  village à la fin, 0,85), puis par événement `id`, `name`, `npc`, `instructions`, `theme`, les
+  village à la fin, 0,85), puis par événement `id`, `name`, `npc` (le nom sur sa tête), `npc_phrase`
+  (le PNJ dans une phrase, avec son article : « la boulangère »), `instructions`, `theme`, les
   couleurs (`color`, `title_color`, `title_shadow`), `start` et `end` (MM-JJ), `per_player`,
   `total`, `items` (`id`, `points`), `player_steps` (`percent`, `money`, `items`) et `common_steps`
   (`id`, `percent`, `required`, `money`, `items`). Un événement qui ne passe pas les vérifications

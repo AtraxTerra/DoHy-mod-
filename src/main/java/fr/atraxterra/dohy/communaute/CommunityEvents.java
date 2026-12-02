@@ -313,7 +313,7 @@ public final class CommunityEvents {
             }
         }
         if (given > 0) {
-            player.sendSystemMessage(Component.literal(event.name() + " est fini : " + given
+            player.sendSystemMessage(Component.literal(event.name() + " : l'evenement est fini, " + given
                     + (given > 1 ? " recompenses communes que tu n'avais pas recuperees t'arrivent."
                     : " recompense commune que tu n'avais pas recuperee t'arrive."))
                     .withStyle(ChatFormatting.GOLD));
@@ -344,7 +344,8 @@ public final class CommunityEvents {
     /** Pourquoi le joueur ne peut pas deposer ni reclamer maintenant ; {@code null} s'il peut. */
     static String refusal(ServerPlayer player, Edition edition) {
         if (!SpawnApi.inSpawn(player)) {
-            return "Les depots et les recompenses se font au spawn, aupres de " + edition.event().npc() + " (/spawn).";
+            return "Les depots et les recompenses se font au spawn, aupres de " + edition.event().phrase()
+                    + " (/spawn).";
         }
         if (fr.atraxterra.dohy.palamod.trixium.CombatTag.inCombat(player)) {
             return "Pas en plein combat.";
@@ -400,8 +401,8 @@ public final class CommunityEvents {
             }
         }
         if (points <= 0L) {
-            player.sendSystemMessage(Component.literal("Tu n'as rien de ce que demande " + edition.event().npc() + ".")
-                    .withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.literal("Tu n'as rien de ce que demande " + edition.event().phrase()
+                    + ".").withStyle(ChatFormatting.RED));
             return -1;
         }
         int gained = (int) Math.min(Integer.MAX_VALUE, points);

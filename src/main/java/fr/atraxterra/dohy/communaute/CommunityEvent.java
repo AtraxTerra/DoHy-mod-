@@ -23,12 +23,15 @@ import java.util.Optional;
  * joueur et celui de la communaute, ses paliers personnels (donnes d'eux-memes) et ses paliers
  * communs (a reclamer).
  *
+ * @param npc       le nom du PNJ, sur sa tete ({@code Boulangere})
+ * @param npcPhrase le PNJ dans une phrase, avec son article ({@code la boulangere}) ; vide : son nom
  * @param perPlayer l'objectif d'un joueur ({@code totalItemsPerPlayer}), en points
  * @param total     l'objectif de la communaute ({@code totalItems}), en points
  */
-public record CommunityEvent(String id, String name, String npc, String instructions, String theme, int color,
-                             int titleColor, int titleShadow, MonthDay start, MonthDay end, int perPlayer, int total,
-                             List<Target> targets, List<PlayerStep> playerSteps, List<CommonStep> commonSteps) {
+public record CommunityEvent(String id, String name, String npc, String npcPhrase, String instructions, String theme,
+                             int color, int titleColor, int titleShadow, MonthDay start, MonthDay end, int perPlayer,
+                             int total, List<Target> targets, List<PlayerStep> playerSteps,
+                             List<CommonStep> commonSteps) {
 
     /** « 01-02 » : un jour de l'annee, mois puis jour. */
     static final Codec<MonthDay> MONTH_DAY = Codec.STRING.comapFlatMap(CommunityEvent::monthDay,
@@ -147,6 +150,7 @@ public record CommunityEvent(String id, String name, String npc, String instruct
             Codec.STRING.fieldOf("id").forGetter(CommunityEvent::id),
             Codec.STRING.fieldOf("name").forGetter(CommunityEvent::name),
             Codec.STRING.fieldOf("npc").forGetter(CommunityEvent::npc),
+            Codec.STRING.optionalFieldOf("npc_phrase", "").forGetter(CommunityEvent::npcPhrase),
             Codec.STRING.fieldOf("instructions").forGetter(CommunityEvent::instructions),
             Codec.STRING.fieldOf("theme").forGetter(CommunityEvent::theme),
             COLOR.fieldOf("color").forGetter(CommunityEvent::color),
@@ -180,6 +184,17 @@ public record CommunityEvent(String id, String name, String npc, String instruct
             return "il faut au moins deux paliers personnels et deux communs";
         }
         return null;
+    }
+
+    /** Le PNJ dans une phrase : « la boulangere » (son nom s'il n'y a rien de mieux). */
+    public String phrase() {
+        return npcPhrase.isBlank() ? npc : npcPhrase;
+    }
+
+    /** Le PNJ en debut de phrase : « La boulangere ». */
+    public String phraseCapitalized() {
+        String phrase = phrase();
+        return phrase.isEmpty() ? phrase : Character.toUpperCase(phrase.charAt(0)) + phrase.substring(1);
     }
 
     /** Le palier commun d'un identifiant, s'il existe. */

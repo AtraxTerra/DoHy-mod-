@@ -58,7 +58,7 @@ public final class CommunityScreens {
         }
         var today = CommunityEvents.today();
         int daysLeft = (int) Math.max(1L, ChronoUnit.DAYS.between(today, edition.end()) + 1L);
-        return new CommunityView(event.id(), event.name(), event.npc(), event.instructions(), event.theme(),
+        return new CommunityView(event.id(), event.name(), event.phrase(), event.instructions(), event.theme(),
                 event.color(), event.titleColor(), event.titleShadow(), CommunityEvents.dates(edition), daysLeft,
                 event.perPlayer(), event.total(), data.progress(), CommunityEvents.village(edition, today),
                 CommunityEvents.community(player.level().getServer(), edition, today), SpawnApi.inSpawn(player),

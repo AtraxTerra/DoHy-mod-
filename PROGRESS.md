@@ -209,6 +209,40 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-02 (suite) — Les événements communautaires (PalaCommunityEvent), remixés pour un joueur
+
+Choisi par le joueur dans la même liste (« 2 3 4 5 » ; 3 : les événements communautaires de
+PalaCommunityEvent, remixés solo).
+
+**Fait** (`feat/evenements-communautaires`, empilée sur `feat/fallendor-finitions`) :
+- **PalaCommunityEvent 2.4.0 au bytecode** (`PALAMOD.md` § 57) : un PNJ demande des objets ; les
+  dépôts font avancer la progression du joueur (six paliers, donnés d'eux-mêmes, annoncés comme
+  dans le jar) et celle de la communauté (quatre paliers, à réclamer d'un clic avec une part de
+  sa propre progression, les refus du jar).
+- **La communauté, c'est le village** : les dépôts de tous les joueurs du serveur (attachement de
+  l'Overworld) et la part des habitants, la même chaque jour, 85 % de l'objectif le dernier jour au
+  plus. Un palier commun atteint et oublié est donné à la fin de l'événement (solde à la connexion,
+  et chaque minute pour qui est en jeu).
+- **Sept événements par an**, un par thème du jar, leurs objets, objectifs et récompenses
+  (`data/community_events.json`, `CONTENU_DOHY.md`, `BALANCE.md` § 6 octoquadragesies) ; un objet
+  compte des points (un diamant vaut douze lingots d'or pour le capitaine).
+- **L'écran** (`CommunityScreen`) et **le dépôt** (`CommunityDepositMenu` et son écran : la case du
+  thème qui prend toute la pile, tout déposer, retour) ; fonds, emblèmes et cases du jar
+  (`tools/community_assets.py`, crédit au README) ; `/evenement` et `/evenement reset`.
+- **Le PNJ au spawn** le temps de son événement (`SpawnCommunity`, comme le décor de Noël) : sept
+  rôles et sept peaux dessinées pour le mod (`tools/spawn_npc_assets.py --only`).
+- Encyclopédie (« Les événements », Économie), README, `CONTENU_DOHY.md`.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`, au vrai 2 décembre puis à des dates imposées) :
+l'événement de décembre en cours, la lutine posée sur le parvis sous ses enseignes ; l'écran
+(1 096 points du village au 2e jour, 5,5 %) ; le dépôt (une pile de 64 biscuits prise d'un coup, un
+diamant refusé, « tout déposer » 2 120 points, les paliers de 10 et 25 % donnés : 2 lucky blocks de
+Noël, 16 lingots de paladium) ; au 20 décembre, les paliers communs de 25 et 50 % réclamés, les
+refus du jar pour les autres ; au 15 janvier, Noël soldé et la galette des rois à l'écran ; la
+course au trixium (sans fond) et les pirates ; au 15 février, plus d'événement, le PNJ retiré et
+« Prochain : Le tresor des pirates, le 1er mars » ; une édition d'Halloween finie à 100 % soldée de
+ses trois paliers communs atteints.
+
 ### 2026-12-02 (suite) — Fallendor : les finitions de la V13 (bouffées, chutes)
 
 Choisi par le joueur dans la même liste (« 2 3 4 5 » ; 4 : les finitions de la V13, les bouffées
