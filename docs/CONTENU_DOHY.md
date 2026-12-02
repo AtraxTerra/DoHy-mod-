@@ -3012,3 +3012,41 @@ pendant la prise de vue (réglable).
   `GameRendererMixin` (balancement), `LightmapRenderStateExtractorMixin` (luminosité),
   `ClientClockManagerMixin` (heure) ; le flou cinétique : `shaders/post/helios_motion_blur.fsh`.
 - Les icônes de l'éditeur : `textures/gui/helios` (crédit au README).
+
+## Le profil et la vitrine (ProfileMod, 2026-12-02)
+
+Demandé le 2026-12-02 (« 4 et 5 » ; 5 : le profil et la vitrine). Le jar ProfileMod 7.5.0 donne la
+carte de joueur de Paladium : la bannière, la tête, la description, les badges mis en avant et la
+vitrine d'objets ; les badges de DoHy sont ses succès. Détail du portage : `PALAMOD.md` § 60.
+
+### Ce qu'on voit
+
+- **`/vitrine`** : ta carte, deux onglets.
+  - **Profil** : ta bannière, ta tête et sa pastille, ton grade, ton nom, ta nation, « En ligne »
+    et où tu es, ton temps de jeu (`03J 12H 05M`), tes quatre métiers, ta description. Le crayon
+    de la bannière ouvre les bannières ; celui de la description l'écrit (Entrée : nouvelle ligne ;
+    Ctrl+Entrée ou VALIDER : enregistrer ; Échap : annuler).
+  - **Vitrine** : le taux de complétion (succès validés, étapes remplies), six badges mis en avant,
+    « VOIR TOUS LES BADGES », six objets en vitrine. Une case ouvre la fenêtre pour la remplir ;
+    RETIRER la vide.
+- **`/vitrine <joueur>`** : la carte d'un joueur en ligne, à regarder seulement.
+
+### Les bannières
+
+| Bannière | S'ouvre à |
+|---|---|
+| Crépuscule, Océan, Forêt | d'emblée |
+| Paladium | 5 succès validés |
+| Ruée vers l'or | 10 |
+| Givre | 15 |
+| Nether | 25 |
+| Endium | 35 |
+| Arcanium | 50 |
+
+### Code
+
+- `profile/Profiles` (l'attachement `profile`, `/vitrine`, la vue, les actions), `ProfileData`
+  (description, bannière, badges, objets, première connexion), `ProfileBanner` (les bannières),
+  `ProfileView`.
+- `client/profile/ProfileScreen` (les deux onglets et les fenêtres) et `BannerArt` (le dessin des
+  bannières). `Achievements.catalogue()` donne les succès au profil.

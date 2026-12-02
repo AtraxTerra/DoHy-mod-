@@ -5878,3 +5878,51 @@ rangement (`ModuleStore`, `JsonFiles`), puis chaque module (`module/*/Module*` e
   la page du module dans le menu, qui revient à l'éditeur en se fermant.
 - **Les caméras de voyage** sont celles du joueur, avec `/camera` côté client ; un travelling
   avance de 10 blocs dans la direction de la caméra.
+
+## 60. Le profil et la vitrine (ProfileMod 7.5.0, 2026-12-02)
+
+Choisi le 2026-12-02 (« 4 et 5 » ; 5 : le profil et la vitrine) : **ProfileMod 7.5.0** (Paladium
+Games, aureliancnx), au bytecode : `UIProfile` (le cadre et ses onglets), `UIProfileBase` (le profil),
+`UIProfileShowcase` et `ProfileShowcaseEditCaseNode` (la vitrine), les fenêtres
+`UIProfileBaseBannerPopup`, `UIProfileShowcaseBadgePopup`, `UIProfileShowcaseItemPopup` et
+`UIProfileShowcaseBadgeListPopup`, les données (`PlayerProfile`, `BasePlayer`, `PlayerShowcase`,
+`ShowcasedBadge`, `Badge`, `PlayerBadge`, `Banner`) et les paquets de modification.
+
+### Ce qui vient du jar
+
+- **Deux onglets** : « Profil » et « Vitrine », les cotes du jar (maquette 1920 x 1080) divisées par
+  quatre.
+- **Le profil** : la bannière en haut, la tête dans son cadre avec sa pastille verte, le grade avant
+  le nom, la nation en clair à sa suite, « En ligne » et le « Temps de jeu » au format du jar
+  (`03J 12H 05M`), la description en bas ; sur son propre profil, le crayon de la bannière et celui
+  de la description.
+- **La vitrine** : le taux de complétion et ses barres vertes, six badges mis en avant (cases de 105
+  unités du jar), « voir plus de badges », six objets en vitrine (cases de 194 unités).
+- **Les fenêtres** : « bannières » (changez le thème de votre bannière), « badges » (choisissez un
+  badge pour le mettre en avant), « vitrine » (choisissez un item à mettre en avant), « liste des
+  badges de » ; « valider ».
+- **Les icônes** « ajouter » et « modifier » (`textures/gui/profile`, crédit au README).
+
+### Ce qui est adapté
+
+- **Les badges sont les succès de DoHy** (`/succes`) : un succès validé est un badge ; le taux de
+  complétion compte les succès validés et les étapes remplies (le jar comptait les badges de la
+  version en cours et de toutes).
+- **Les bannières se dessinent** (un dégradé et un motif qui bouge : soleil couchant, vagues,
+  sapins, rayures, étincelles, neige, braises, étoiles, cristaux) et s'ouvrent avec les succès
+  validés (0, 5, 10, 15, 25, 35, 50) : le jar tirait des images des serveurs de Paladium, données
+  par commande.
+- **La vitrine montre une copie** de l'objet choisi dans l'inventaire (le jar gardait le seul type
+  d'objet) : l'objet reste au joueur, ses enchantements se voient dans la bulle.
+- **Le profil montre les quatre métiers** et où est le joueur (« au spawn », « dans le Nether »),
+  à la place des boutons de serveur du jar.
+- **`/vitrine`** (le jar se branchait sur `/profil`, que DoHy donne déjà au profil RPG) ;
+  `/vitrine <joueur>` pour un joueur en ligne.
+
+### Écarts
+
+- **Pas d'annuaire** (`UIProfileDirectory`, la recherche des joueurs de Paladium) ni de profils
+  hors ligne : `/vitrine <joueur>` ouvre celui d'un joueur connecté.
+- **Pas de boutons de serveur** (courrier, échange, hôtel des ventes, téléportation, blocage) ni de
+  réglages de visibilité par morceau (`ProfileVisibilityToggleNode`) : un mod pour jouer seul.
+- **Pas de versions de badges** (`minVersion`, les saisons de Paladium).
