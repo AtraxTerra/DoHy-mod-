@@ -137,18 +137,6 @@ AMBIENCE = {
 }
 AMBIENCE_CHANCE = 0.008
 
-# Ce qui flotte dans l'air de chaque strate (les chutes d'ambiance de la V13, AmbienceFallKind) : des
-# particules du jeu, une chance par case d'air que le client anime autour du joueur. Les lucioles de
-# la plaine, la poussiere de la pierre, les spores de la toxique, les particules de l'eau de
-# l'aquatique, les cendres de la volcanique.
-PARTICLES = {
-    "plaine": [("minecraft:firefly", 0.0015)],
-    "pierre": [("minecraft:white_ash", 0.006)],
-    "toxique": [("minecraft:spore_blossom_air", 0.012)],
-    "aquatique": [("minecraft:underwater", 0.01)],
-    "volcanique": [("minecraft:ash", 0.04), ("minecraft:white_ash", 0.008)],
-}
-
 EMPTY_SPAWNERS = {kind: [] for kind in ("ambient", "axolotls", "creature", "misc", "monster",
                                        "underground_water_creature", "water_ambient", "water_creature")}
 
@@ -193,9 +181,6 @@ def fallendor():
     })
     for name, fog, water in STRATA:
         attributes = {"minecraft:visual/fog_color": fog}
-        if name in PARTICLES:
-            attributes["minecraft:visual/ambient_particles"] = [
-                {"particle": {"type": particle}, "probability": chance} for particle, chance in PARTICLES[name]]
         if name in AMBIENCE:
             # Les bruits de la strate s'ajoutent a l'ambiance des grottes (qu'un biome remplace).
             attributes["minecraft:audio/ambient_sounds"] = {
@@ -672,6 +657,8 @@ def v13_files():
         files.append((JAR_MODELS + "armor/%s/model.json" % suit, "fallendor/armor/%s.json" % suit, "json"))
         files.append((JAR_MODELS + "armor/%s/texture.png" % suit, "textures/fallendor/armor/%s.png" % suit,
                       (side, side)))
+    # Les bouffees de la combinaison thermique : six panaches qui montent du respirateur, en boucle.
+    files.append((JAR_MODELS + "armor/thermal/animation.json", "fallendor/armor/thermal_animation.json", "animation"))
     files.append((JAR_SOUNDS + "geode_crusher/working.ogg", "sounds/fallendor/crusher.ogg", "ogg"))
     files.append((JAR_SOUNDS + "geode_cracker/working.ogg", "sounds/fallendor/cracker.ogg", "ogg"))
     for stratum, names in AMBIENCE.items():

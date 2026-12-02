@@ -1,20 +1,6 @@
 {
   "attributes": {
     "minecraft:visual/fog_color": "#3a160c",
-    "minecraft:visual/ambient_particles": [
-      {
-        "particle": {
-          "type": "minecraft:ash"
-        },
-        "probability": 0.04
-      },
-      {
-        "particle": {
-          "type": "minecraft:white_ash"
-        },
-        "probability": 0.008
-      }
-    ],
     "minecraft:audio/ambient_sounds": {
       "additions": [
         {

@@ -1464,8 +1464,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
   - en **3D dans la main**, au sol et dans un cadre : la cellule de refroidissement, le filtre, le
     masque à gaz, la bouteille d'oxygène (l'icône plate reste dans les inventaires) ;
   - les **armures portées en 3D** : le scaphandre (rouge orange, hublot et bouteilles), la
-    combinaison thermique (turquoise, respirateur et cellule dans le dos) et le masque à gaz, montés
-    sur le modèle du joueur (`BedrockHumanoid`). Si leur modèle ne se lit pas, la couche plate reste
+    combinaison thermique (turquoise, respirateur et cellule dans le dos ; les six bouffées de son
+    respirateur montent en boucle, son animation `idle` de la V13 sur 4 s) et le masque à gaz,
+    montés sur le modèle du joueur (`BedrockHumanoid`). Si leur modèle ne se lit pas, la couche plate reste
     (celle du PalaMod, recolorée aux teintes de la V13) ;
   - les **bruits d'ambiance** des strates pierre (cailloux, roche), toxique (acide, souffles,
     végétation) et volcanique (bulles, feu, magma, grésillements), une chance sur 125 par tick, par
@@ -1644,8 +1645,21 @@ logique sont repris ; les valeurs de chaque strate sont celles de DoHy (`CaveAmb
 - **Le bord qui bat** : quand la strate blesse (gaz sans filtre, feu sans refroidissement, plus
   d'air sous l'eau), un liseré à la couleur du danger bat sur les bords, l'image se dédouble et se
   décolore.
-- **Particules** (les biomes des strates) : lucioles dans la Plaine, poussière dans la Pierre, spores
-  dans la Toxique, particules de l'eau dans l'Aquatique, cendres dans la Volcanique.
+- **Ce qui tombe et flotte** (`CaveFalls`, les chutes de la V13 : `AmbienceFallRenderer`) : la V13
+  recopiait pour la 1.7.10 les particules des versions récentes du jeu (poussière teintée comme son
+  bloc, gouttes, lucioles, pollen, feuilles) ; la 26.2 les a d'origine, on prend les siennes. Ce qui
+  est repris de la V13, c'est d'où elles naissent : la poussière et les gouttes **sous la roche du
+  plafond** (sous une face libre, teintées comme elle), le reste **autour du joueur**, à une cadence
+  par strate (les nôtres) ; le réglage des particules du joueur compte (rien au minimum, un tiers en
+  réduit).
+
+  | Strate | Ce qui tombe et flotte |
+  |---|---|
+  | Plaine | lucioles près du sol, pollen, feuilles qui tombent de la voûte |
+  | Pierre | poussière de la roche, gouttes d'eau |
+  | Toxique | spores qui flottent et qui tombent, poussière |
+  | Aquatique | particules de l'eau, bulles |
+  | Volcanique | cendres, cendre blanche, gouttes de lave, poussière |
 - Tout glisse vers le profil de la strate où l'on est (1,2 de l'écart par seconde, comme dans le
   jar) ; hors d'une caverne (l'arrivée de l'aquatique, un tunnel), celui de la strate la plus proche.
 
@@ -1685,7 +1699,7 @@ logique sont repris ; les valeurs de chaque strate sont celles de DoHy (`CaveAmb
   `mixin/CameraMixin`), `DoHyFallendor` (blocs, objets, données) ; `client/fallendor/DepthHud` (la
   jauge de profondeur), `DiscoveryOverlay` (la découverte) et `CaveWorldEffects` (le balayage, la
   mort, le mur qui cède et l'ambiance, sur l'image du monde ; `CaveAmbience` pour les profils des
-  strates, `CaveLightShafts` pour les rayons) ; `mine/KeepOnDeath` (la mort sans perte ailleurs,
+  strates, `CaveLightShafts` pour les rayons, `CaveFalls` pour ce qui tombe et flotte) ; `mine/KeepOnDeath` (la mort sans perte ailleurs,
   Landes comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
 - Les données, les modèles et les textures provisoires : `tools/fallendor_assets.py`.
 

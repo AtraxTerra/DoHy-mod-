@@ -1,14 +1,6 @@
 {
   "attributes": {
     "minecraft:visual/fog_color": "#26381c",
-    "minecraft:visual/ambient_particles": [
-      {
-        "particle": {
-          "type": "minecraft:spore_blossom_air"
-        },
-        "probability": 0.012
-      }
-    ],
     "minecraft:audio/ambient_sounds": {
       "additions": [
         {
