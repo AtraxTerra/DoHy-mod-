@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-01
+Dernière mise à jour : 2026-12-02
 
 ---
 
@@ -207,6 +207,39 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-02 — Fallendor : la profondeur, la découverte et la mort des grottes de la V13
+
+Point 10 de la liste de ce qui manquait à Fallendor face à la V13 (« Tout », puis « Sauf 11 12
+13 ») : les écrans de profondeur, de découverte et de mort, et leurs effets.
+
+**Fait** (`feat/fallendor-ecrans`) :
+- **La jauge de profondeur** (`DepthHud`, `UIJobsMinerDepth` au bytecode) : de « SURFACE » à
+  « BEDROCK », cinquante points, le losange de la position, « Y -133 » et « Strate Pierre » ; il
+  glisse en grossissant quand on change de strate.
+- **La découverte** (`DiscoveryOverlay`, `UIJobsMinerDiscovery`) : « STRATE 2 » entre deux ornements,
+  puis le titre de la strate lettre par lettre ; à chaque arrivée (`Descent.Arrival`, nouveau) et en
+  passant d'une strate à l'autre par un tunnel.
+- **La mort des grottes** (`CaveDeath`, `MinerDeathManager` et `JobsMinerServerDeathListener`) : plus
+  de vraie mort pour le propriétaire de la grotte ; dix secondes sur place, intouchable et
+  immobile, puis l'arrivée de la strate, sans rien perdre. Causes et conseils de la V13, le tueur
+  nommé dans la langue du joueur. `KeepOnDeath` reste la règle ailleurs.
+- **L'écran de mort** (`DeathOverlay`, `UIJobsMinerDeath`) et **sa caméra** (`CameraMixin`, d'après
+  `JobsMinerClientDeathListener`) : l'emblème, les braises, « TU ES MORT », la cause, le conseil, le
+  compte à rebours ; la caméra qui recule vers le point le plus dégagé ; l'interface, la main et le
+  joueur cachés.
+- **Les effets du monde** (`CaveWorldEffects`, le shader `world.fsh` du jar réécrit pour la 26.2 en
+  passe sur l'image du monde, `shaders/post/fallendor_world.fsh`) : le balayage de la découverte, le
+  délavage et la colonne rouge de la mort, l'éclair et l'onde du mur qui cède. Les effets d'ambiance
+  du même shader (rayons, brume, caustiques) ne sont pas repris.
+- `tools/fallendor_assets.py` : la flèche de la jauge, les ornements, la tête de mort, les braises.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`, en survie) : l'arrivée à la pierre (le balayage,
+la carte, puis la jauge seule), le passage à la plaine (le losange qui glisse), une chute mortelle
+(l'écran, la caméra reculée, la colonne rouge, « CHUTE MORTELLE » et son conseil, le compte à
+rebours, la vie pleine, la réapparition à l'arrivée au bout de dix secondes, une nouvelle
+découverte), une mort par un zombie (« TERRASSE AU COMBAT PAR ZOMBIE »), et le mur qui cède. La
+profondeur de la 26.2 se lit de 0 (loin) à 1.
 
 ### 2026-12-01 (suite) — le Grand cristal du spawn : ses effets de la V13
 

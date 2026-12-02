@@ -172,6 +172,21 @@ public final class Fallendor {
                 : new BlockPos(shape.cx, shape.floor(stratum, shape.cx, shape.cz(stratum)), shape.cz(stratum));
     }
 
+    /** La strate de la grotte a cette position, -1 dans un tunnel ou dehors : un calcul, valable chez le client. */
+    public static int stratumAt(double x, double z) {
+        return CaveShape.of(CaveShape.slotOf(x)).stratumAt(x, z);
+    }
+
+    /** Le haut de la boite d'une caverne (y), le meme dans toutes les grottes. */
+    public static int caveTop(int stratum) {
+        return CaveShape.TOP - stratum * CaveShape.STEP + CaveShape.ABOVE;
+    }
+
+    /** Le bas de la boite d'une caverne (y). */
+    public static int caveBottom(int stratum) {
+        return CaveShape.TOP - stratum * CaveShape.STEP - CaveShape.BELOW;
+    }
+
     /** La strate ou se trouve le joueur, dans sa grotte ; -1 ailleurs. */
     public static int stratumOf(ServerPlayer player) {
         CaveShape shape = inFallendor(player) ? shape(player) : null;
@@ -234,6 +249,7 @@ public final class Fallendor {
                 Vec3.ZERO, 0.0f, 0.0f, TeleportTransition.DO_NOTHING));
         data.last = stratum;
         topUp(player, data);
+        Descent.arrived(player, stratum);
         Stratum here = Stratum.of(stratum);
         tell(player, "Grottes de Fallendor, strate " + here.title() + ".", ChatFormatting.GOLD);
         if (here.hazard() != Stratum.Hazard.NONE) {
@@ -241,6 +257,17 @@ public final class Fallendor {
                     ChatFormatting.YELLOW);
         }
         tell(player, "Sortie : la borne RETOUR ou /spawn.", ChatFormatting.GRAY);
+    }
+
+    /** Apres une mort des grottes ({@link CaveDeath}) : a l'arrivee de sa strate, ou au spawn sans grotte. */
+    static void respawn(ServerPlayer player, int stratum) {
+        ServerLevel level = level(player.level().getServer());
+        if (level == null || !ready(player)) {
+            leave(player);
+            return;
+        }
+        FallendorData data = data(player);
+        send(player, level, data, Math.clamp(stratum, 0, data.unlocked));
     }
 
     /** La borne RETOUR, ou {@code /spawn} : vers la plateforme du spawn. */
@@ -340,13 +367,15 @@ public final class Fallendor {
         }
         CaveBoost.second(player, data);
         int stratum = shape.stratumAt(player.getX(), player.getZ());
-        if (!player.isCreative()) {
+        // mort, il attend sa reapparition : ni l'air ni les creatures ne le touchent
+        boolean exposed = !player.isCreative() && !CaveDeath.dead(player);
+        if (exposed) {
             hazards(level, player, data, stratum);
         }
         regrow(level, player, data, shape, now);
         secret(level, player, data, shape, now);
         guide(level, player, data, stratum);
-        if (stratum >= 0 && !player.isCreative()) {
+        if (stratum >= 0 && exposed) {
             creatures(level, player, shape, stratum);
         }
     }

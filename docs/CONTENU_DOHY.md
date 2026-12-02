@@ -1297,7 +1297,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
   est grossi (× 1,35), cuirassé, presque impossible à repousser. Le tireur de Manelios lance un
   trident qu'il ne lâche pas ; dans la strate volcanique, toutes résistent au feu. Ni petit zombie
   ni monture. Chacune vaut **10 XP de Mineur**, rien pour les autres métiers. **Mourir ne fait
-  rien perdre.**
+  rien perdre** : dix secondes d'écran de mort, puis l'arrivée de la strate (ci-dessous, « La mort
+  dans les grottes »).
 - **Les zones secrètes** : à chaque ressource cassée, une chance sur 220 d'ouvrir une pièce
   derrière une paroi de la strate, avec un **coffre** (lingots, gemmes, géodes, recharges, plus
   riche en profondeur). Le mur s'effondre dans un fracas (des éclats de sa roche, comme le
@@ -1539,6 +1540,61 @@ prérequis, la carte **BOOST DE GROTTE** (l'éclair de la V13, « FILON RICHE »
 - **Les messages** : à l'achat, « Filon riche activé… » (balise, carillon d'améthyste) ; à la fin, celui
   de la V13, « Ton Filon riche est terminé : ta grotte retrouve sa quantité de minerais habituelle. »
 
+### La profondeur, la découverte et la mort (V13)
+
+Demande du joueur : les points « écrans profondeur, découverte et mort, et leurs effets » de la
+liste de ce qui manquait face à la V13. Les écrans reprennent les mesures du jar (`UIJobsMinerDepth`,
+`UIJobsMinerDiscovery`, `UIJobsMinerDeath`, lus au bytecode, sur un écran de 1920 × 1080 mis à
+l'échelle de celui du joueur).
+
+- **La jauge de profondeur** (`DepthHud`) : dans une caverne, à droite de l'écran, de « SURFACE » à
+  « BEDROCK », cinquante points (dix par strate), ceux de la strate où l'on est à sa couleur, un
+  trait de couleur entre deux strates. Un losange marque où l'on est (sa hauteur dans la caverne),
+  avec la profondeur à côté (« Y -134 » : les cavernes mises bout à bout, 76 blocs chacune) et
+  « Strate Pierre ». Quand on change de strate, le losange glisse en grossissant et les textes
+  s'effacent le temps du trajet ; il respire et lance un anneau toutes les 1,8 s. Elle n'est là ni
+  dans les tunnels, ni pendant la descente, ni à la mort, ni l'interface cachée (F1).
+- **La découverte d'une strate** (`DiscoveryOverlay`) : à chaque arrivée (l'ascenseur, l'écran des
+  strates, `/minage`, la réapparition) et quand on passe d'une strate à l'autre par un tunnel : en
+  haut de l'écran, « STRATE 2 » entre deux ornements de sa couleur, puis son nom en grand, lettre par
+  lettre, chacune tombant en place en passant du blanc à la couleur de la strate ; dix secondes plus
+  tard, tout remonte et s'efface. Après la descente de l'ascenseur, elle attend que l'écran se
+  rouvre.
+- **Le balayage** (`CaveWorldEffects`, le shader `world.fsh` du jar réécrit pour la 26.2,
+  `shaders/post/fallendor_world.fsh`) : en même temps que la découverte, la grotte est noire, ses
+  arêtes dessinées à la couleur de la strate, et un anneau part du joueur jusqu'au bout de la vue en
+  révélant tout sur son passage (2,4 s), puis l'effet s'efface (0,8 s).
+- **La mort dans les grottes** (`CaveDeath`, `MinerDeathManager` dans la V13) : on n'y meurt plus pour
+  de bon. Le coup fatal laisse le mineur où il est tombé, la vie pleine, les effets et le feu
+  éteints ; pendant **dix secondes**, il ne frappe ni n'est frappé, ne casse, ne ramasse ni ne jette
+  rien (l'objet tenu au curseur revient dans le sac) et les créatures le perdent de vue ; puis il
+  **réapparaît à l'arrivée de sa strate**, sans rien perdre (mort dans un tunnel : la strate dont il
+  approchait). Seul le propriétaire de la grotte, en survie, meurt ainsi ; ailleurs, la règle de
+  `KeepOnDeath` tient toujours (on ne perd rien, on réapparaît au spawn).
+- **L'écran de mort** (`DeathOverlay`) : un voile sombre, des braises qui montent, un grand losange
+  d'acier frappé d'une tête de mort, sa lueur rouge et deux contours qui s'en écartent,
+  « TU ES MORT » lettre par lettre, la cause, un conseil, et « RÉAPPARITION DANS 7 SECONDES » (la
+  seconde qui change bondit un peu). Les causes et les conseils sont ceux de la V13, d'après le type
+  de dégâts : « Chute mortelle » (« Regarde où tu poses les pieds au bord des gouffres. »),
+  « Empoisonné par les gaz » (le gaz de la strate toxique : « Porte un masque à gaz avec des filtres
+  dans ton inventaire. »), « Terrassé par l'air de la grotte » (la chaleur de la strate volcanique :
+  « Porte la tenue de protection de cette strate et garde ses recharges sur toi. »), « Noyé dans les
+  profondeurs », « Brûlé vif », « Enseveli sous un éboulement », « Écrasé dans la roche », « Englouti
+  par le vide », « Mort de faim », « Tu as succombé » ; tué par une créature : « Terrassé au combat
+  par » et son nom, dans la langue du joueur (« Les créatures des grottes frappent fort : équipe-toi
+  avant de descendre. »).
+- **La caméra de la mort** (`DeathOverlay.camera`, `CameraMixin`) : elle quitte les yeux du mineur et
+  recule en trois secondes, en tournant doucement, vers le point d'où l'on voit le mieux l'endroit
+  de la chute (le plus dégagé des seize directions, sans traverser la roche ni finir dans l'eau) ;
+  le mineur, sa main et l'interface disparaissent, il ne bouge plus. Le monde se délave en
+  bleu-gris, un vignettage rouge bat sur les bords, et une **colonne de lumière rouge** monte d'où
+  il est tombé, deux losanges tournant au sol (le même shader).
+- **Le mur qui s'effondre**, de plus : la lueur de la strate qui monte pendant la charge, l'éclair
+  quand il cède et l'onde de choc qui déforme l'image (le même shader).
+- **Pas repris** : les effets d'ambiance des strates de la V13 (rayons de lumière, brume de chaleur,
+  caustiques, particules et chutes de pierres réglées par le serveur de Paladium, absentes du jar).
+  Le brouillard et les bruits d'ambiance restent ceux des biomes des strates.
+
 ### Administration
 
 - `/fallendor admin info <joueur>` : son emplacement, sa strate ouverte, ses ressources, sa zone secrète.
@@ -1560,8 +1616,12 @@ prérequis, la carte **BOOST DE GROTTE** (l'éclair de la V13, « FILON RICHE »
   `RoomGuide` (la cible de la boussole ; `client/hud/RoomCompassHud` la dessine), `PassageCollapse`
   (le mur qui s'effondre ; `client/fallendor/PassageEffects` pour ses effets), `Elevator`
   (l'ascenseur ; sa cage est posée par `spawn/SpawnBuilder.elevator`), `Descent` (la descente ;
-  `client/fallendor/DescentOverlay` pour l'écran), `DoHyFallendor` (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
-  comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
+  `client/fallendor/DescentOverlay` pour l'écran ; son `Arrival` dit l'arrivée dans une strate),
+  `CaveDeath` (la mort des grottes ; `client/fallendor/DeathOverlay` pour l'écran et la caméra,
+  `mixin/CameraMixin`), `DoHyFallendor` (blocs, objets, données) ; `client/fallendor/DepthHud` (la
+  jauge de profondeur), `DiscoveryOverlay` (la découverte) et `CaveWorldEffects` (le balayage, la
+  mort et le mur qui cède, sur l'image du monde) ; `mine/KeepOnDeath` (la mort sans perte ailleurs,
+  Landes comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
 - Les données, les modèles et les textures provisoires : `tools/fallendor_assets.py`.
 
 ## Les Landes (dimension `dohy:landes`, 2026-12-01)

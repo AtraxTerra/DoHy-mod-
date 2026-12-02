@@ -65,7 +65,10 @@ reprend :
 - les armures portees en 3D : le scaphandre, la combinaison thermique et le masque a gaz (modeles,
   textures) ;
 - les bruits du concasseur et du broyeur, et les bruits d'ambiance des strates pierre, toxique et
-  volcanique.
+  volcanique ;
+- les ecrans des grottes de la V13 : la fleche de la jauge de profondeur (`UIJobsMinerDepth`, un SVG
+  du jar en PNG blanc), les ornements de la decouverte d'une strate (`UIJobsMinerDiscovery`, ceux du
+  kit), la tete de mort et les braises de l'ecran de mort (`UIJobsMinerDeath`).
 
 Les portraits des cartes « MOBS » de l'ecran des strates sont rendus ici, en logiciel, depuis les
 modeles des monstres de donjon deja dans le depot (`assets/palarpg`, repris du jar PalaRPG).
@@ -584,6 +587,13 @@ PORTRAIT = 64
 # violet (#C084FC, sa couleur dans la V13) dans les effets en cours.
 BOOST_BOLT = JAR + "textures/ui/botanist/control/button/boost.svg"
 BOOST_PURPLE = (0xC0, 0x84, 0xFC)
+# Les ecrans des grottes : la fleche de la jauge de profondeur (12 x 18, rendue au double), les
+# ornements de la decouverte, la tete de mort et les huit images des braises de l'ecran de mort.
+DEPTH_ARROW = ("depth/arrow.svg", 24, 36)
+CAVE_SCREENS = {JAR + "textures/ui/kit/ornament_left.png": ("ornament_left", (39, 30)),
+                JAR + "textures/ui/kit/ornament_right.png": ("ornament_right", (39, 30)),
+                JAR + "textures/ui/miner/death/skull.png": ("death_skull", (16, 16)),
+                JAR + "textures/vfx/miner/ember.png": ("death_ember", (64, 8))}
 POG_SIDES = [32, 32, 32, 32, 32, 32, 32, 48, 48, 32, 32, 48, 48, 48, 48, 64, 48, 64, 48, 64]
 POG_ANIMATED = {19: "idle"}
 
@@ -616,6 +626,8 @@ def v13_files():
     files.append((JAR_BLOCKS + "chest.png", "textures/block/secret_chest.png", (16, 16)))
     files.append((STRATA_UI + "glow.png", "textures/gui/fallendor/glow.png", (128, 128)))
     files.append((STRATA_UI + "vignette.png", "textures/gui/fallendor/vignette.png", (480, 270)))
+    for source, (name, size) in CAVE_SCREENS.items():
+        files.append((source, "textures/gui/fallendor/%s.png" % name, size))
     files.append((JAR_MODELS + "chest/model.json", "fallendor/secret_chest/model.json", "json"))
     files.append((JAR_MODELS + "chest/animation.json", "fallendor/secret_chest/animation.json", "animation"))
     files.append((JAR_MODELS + "chest/texture.png", "textures/fallendor/secret_chest.png", (128, 128)))
@@ -748,6 +760,8 @@ def import_from(jar):
         arrow = svg_cells(read_jar(MINER_UI + STRATA_ARROW))
         save("textures/gui/fallendor/strata/arrow.png",
              palapet_assets.png_bytes(arrow.resize((arrow.width * 2, arrow.height * 2), Image.NEAREST)))
+        arrow = svg_shape(read_jar(MINER_UI + DEPTH_ARROW[0]), DEPTH_ARROW[1], DEPTH_ARROW[2])
+        save("textures/gui/fallendor/depth_arrow.png", palapet_assets.png_bytes(arrow))
         for name, (source, side, tall, union) in STRATA_SHAPES.items():
             save("textures/gui/fallendor/strata/%s.png" % name,
                  palapet_assets.png_bytes(svg_shape(read_jar(MINER_UI + source), side, tall, union)))
@@ -772,7 +786,7 @@ def import_from(jar):
             box = (0, 212 - PRESS_KEEP, 235, 212) if half == "top" else (0, 0, 235, PRESS_KEEP)
             save("textures/gui/fallendor/press_%s.png" % half,
                  palapet_assets.png_bytes(press.crop(box).resize(PRESS_SIZE, Image.LANCZOS)))
-    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 13 + len(STRATA_BANDS) + len(MAP_BANDS)
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 14 + len(STRATA_BANDS) + len(MAP_BANDS)
                                                      + len(COMPASS_SHAPES) + len(STRATA_SHAPES),
                                                      os.path.basename(jar)))
 
