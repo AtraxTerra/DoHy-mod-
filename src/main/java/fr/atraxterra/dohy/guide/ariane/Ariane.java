@@ -197,6 +197,8 @@ public final class Ariane {
         });
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
                 0.8f, 1.2f);
+        player.sendSystemMessage(Component.literal("Arty : voila ton cadeau, 10 000 $ et une cle de box Amethyste."
+                + " Bon jeu !").withStyle(ChatFormatting.GOLD));
     }
 
     /** Un ecran du kit s'ouvre ({@code UiNet.show}) : il compte pour une etape qui le demande. */

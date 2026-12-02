@@ -210,6 +210,36 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-02 (suite) — Le didacticiel d'Arty (Ariane)
+
+Choisi par le joueur dans la même liste (« 2 3 4 5 » ; 5 : Ariane, le didacticiel guidé de
+Paladium).
+
+**Fait** (`feat/ariane`, empilée sur `feat/evenements-communautaires`) :
+- **Ariane 3.7.0 au bytecode** (`PALAMOD.md` § 58) : le moteur (une étape à la fois, terminée par
+  ce que fait le joueur), l'étape en cours en haut de l'écran (« 3 / 9 », son nom en grand, sa
+  consigne en jaune orangé), le dialogue et ses places (la boîte, l'étiquette « ARTY », le texte
+  lettre à lettre, « APPUIE SUR UNE TOUCHE », Oui / Non, « PASSER LE DIDACTICIEL >> »), les
+  quatorze visages d'Arty (`tools/ariane_assets.py`, crédit au README).
+- **Neuf étapes à DoHy** (le jar n'en a aucune : elles vivaient sur les serveurs de Paladium) :
+  bienvenue, le spawn, le kit de départ, le menu, un métier, le marchand, un contrat,
+  l'encyclopédie, et la fin avec son cadeau (10 000 $ et une clé de box Améthyste, une seule fois,
+  même en recommençant).
+- Une étape déjà faite en s'ouvrant passe d'elle-même (déjà au spawn ; kit de départ déjà pris, il
+  ne se prend qu'une fois) ; un dialogue qui arrive pendant qu'un écran est ouvert attend qu'il se
+  ferme ; l'étape en cours se place sous la carte du Grand cristal.
+- Un nouveau joueur le commence en arrivant, un ancien en est prévenu une fois ; `/didacticiel`
+  (reprendre, recommencer) et `/didacticiel passer`.
+- Encyclopédie (Bienvenue : « La visite d'Arty »), README, `CONTENU_DOHY.md`.
+
+**Vérifié en CI** (captures `tmp/shots-fallendor`) : le didacticiel ouvert de lui-même pour le
+joueur neuf du monde d'essai ; l'accueil sur trois pages, « Oui », le spawn et le kit (déjà pris)
+passés, le menu ; le dialogue du métier qui attend la fermeture du menu ; métier, vente, contrat
+et encyclopédie terminés chacun par l'action du joueur, avec la notification « ÉTAPE TERMINÉE » ;
+la fin lue : 20 000 → 30 000 $ et une clé Améthyste de plus ; recommencé, le cadeau reste donné ;
+passé, toutes les étapes marquées passées. L'étape en cours s'affiche sous la carte « ÉVEIL DU
+CRISTAL » (elle la chevauchait à la première capture).
+
 ### 2026-12-02 (suite) — Les événements communautaires (PalaCommunityEvent), remixés pour un joueur
 
 Choisi par le joueur dans la même liste (« 2 3 4 5 » ; 3 : les événements communautaires de
