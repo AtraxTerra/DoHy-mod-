@@ -1,27 +1,48 @@
 #!/usr/bin/env python3
 """Les Grottes de Fallendor, les Landes et l'ancienne Mine : dimensions, biomes, features, recettes,
-butins, modeles et textures provisoires.
+butins, modeles, textures et sons de la V13.
 
 Usage :
     python3 -I tools/fallendor_assets.py
+    python3 -I tools/fallendor_assets.py --import JobsReborn-1.111.1.pala
 
 Ce que ce script ecrit (et lui seul) :
 
 - `dohy:fallendor` : un monde vide (les grottes sont creusees par le code, `fallendor/`), son type
   de dimension (sans ciel, une lueur d'ambiance) et un biome par strate (brouillard et eau a la
-  couleur de la strate) ;
+  couleur de la strate, les bruits d'ambiance de la V13 pour les strates pierre, toxique et
+  volcanique) ;
 - `dohy:landes` : le generateur de l'overworld (biomes multi-noise du preset overworld, ou
   TerraBlender ajoute ceux de Biomes O' Plenty), et ses features filtrees sur la dimension
   (`dohy:in_dimension`) : les minerais du jeu, le zinc de Create et ceux de NTM NEXT (le datapack
   de la Terre les retire de tous les biomes de l'overworld), et les salles a spawner du Chasseur ;
 - `dohy:mine` : l'ancienne Mine, gardee vide pour qu'un joueur deconnecte la-bas en revienne ;
 - les recettes de l'equipement de la V13, le concasseur, l'endium tellurique ;
-- les modeles, et les textures des objets de la V13 : aucun des jars fournis ne les a, elles sont
-  donc tirees de celles du PalaMod deja dans le depot (Paladium Games), recolorees : la pile
-  galactique pour la cellule de refroidissement, le fragment d'endium pour l'endium tellurique, la
-  pierre d'invocateur pour la geode, la fiole pleine pour la bouteille d'oxygene, la pierre de
-  capture pour le filtre, l'armure de titane pour le scaphandre, celle de paladium vert pour la
-  combinaison thermique, le broyeur pour le concasseur. Seul le bloc de geode est dessine ici.
+- les modeles des objets et des blocs de la V13.
+
+Les textures, les modeles 3D et les sons de la V13 sont ceux du jar JobsReborn 1.111.1 (Paladium
+Games), fourni par le joueur ; credit dans le README (« Credits des textures »). Le jar n'est pas
+dans le depot : `--import` les reprend une fois, le reste du script n'en a pas besoin. Ce qu'il
+reprend :
+
+- les icones des objets (16 x 16), telles quelles, et le masque a gaz de DoHy prend celle du masque
+  de la V13 ;
+- la geode de grotte : ses deux formes fermees (modeles Bedrock et textures), que ce script
+  traduit en modeles de bloc, posees contre la roche ; l'icone de la geode sert aux particules ;
+- le concasseur : son modele Bedrock, ses animations (normalisees par `tools/rpg_entities.py`) et
+  sa texture, lus par le mod (`GeodeCrusherRenderer`) ; son icone d'objet est rendue ici, en
+  logiciel, depuis sa geometrie (`tools/palapet_assets.py`) ; la texture de bloc du jar sert aux
+  particules ;
+- la cellule de refroidissement, le filtre, le masque a gaz et la bouteille d'oxygene en 3D, dans la
+  main, au sol et dans un cadre (modeles, reglages d'affichage de Blockbench, textures) ; l'icone
+  plate reste dans les inventaires ;
+- les armures portees en 3D : le scaphandre, la combinaison thermique et le masque a gaz (modeles,
+  textures) ;
+- le bruit du concasseur, et les bruits d'ambiance des strates pierre, toxique et volcanique.
+
+Seules les couches plates des armures (le rendu de secours, si leur modele 3D ne se lit pas)
+restent tirees du PalaMod deja dans le depot, recolorees aux teintes de la V13 : le titane en rouge
+pour le scaphandre, le paladium vert en turquoise pour la combinaison thermique.
 
 Les placements des minerais du jeu sont ceux de `OrePlacements` (1.18 a 26.2) ; ceux de Create,
 de `AllPlacedFeatures` ; ceux de NTM NEXT sont les copies de `tools/mine_ntm_ores.py`, deplacees
@@ -65,6 +86,24 @@ STRATA = [
     ("volcanique", "#3a160c", "#3f76e4"),
 ]
 
+CAVE_MOOD = {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000}
+
+# Les bruits d'ambiance de la V13, par strate (JobsReborn 1.111.1, sounds/miner/ambience) : un bruit
+# tire au hasard, une chance sur 125 par tick (toutes les six secondes en moyenne).
+AMBIENCE = {
+    "pierre": ["pebble_07", "pebble_08", "pebble_09", "pebble_10", "pebble_11", "pebble_12", "rock_06", "rock_07",
+               "rock_08"],
+    "toxique": ["acid_05", "ethereal_06", "ethereal_07", "ethereal_08", "ethereal_09", "ethereal_10", "ethereal_11",
+                "organic_01", "organic_02", "organic_03", "organic_04", "vegetation_04", "vegetation_05",
+                "vegetation_06"],
+    "volcanique": ["bubble_01", "bubble_02", "bubble_03", "bubble_04", "bubble_05", "bubble_06", "bubble_07",
+                   "fire_distant_01", "fire_distant_02", "fire_distant_03", "fire_distant_04", "fire_distant_05",
+                   "fire_distant_06", "magma_distant_02", "magma_distant_03", "magma_distant_04", "magma_distant_05",
+                   "sizzle_distant_01", "sizzle_distant_02", "sizzle_distant_03", "whoosh_fire_01", "whoosh_fire_02",
+                   "whoosh_fire_03", "whoosh_fire_04"],
+}
+AMBIENCE_CHANCE = 0.008
+
 EMPTY_SPAWNERS = {kind: [] for kind in ("ambient", "axolotls", "creature", "misc", "monster",
                                        "underground_water_creature", "water_ambient", "water_creature")}
 
@@ -73,10 +112,7 @@ def fallendor():
     write("data/%s/dimension_type/fallendor.json" % NS, {
         "ambient_light": 0.2,
         "attributes": {
-            "minecraft:audio/ambient_sounds": {
-                "mood": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave",
-                         "tick_delay": 6000},
-            },
+            "minecraft:audio/ambient_sounds": {"mood": CAVE_MOOD},
             "minecraft:gameplay/bed_rule": {"can_set_spawn": "never", "can_sleep": "never"},
             "minecraft:gameplay/can_start_raid": False,
             "minecraft:gameplay/respawn_anchor_works": False,
@@ -111,10 +147,15 @@ def fallendor():
         },
     })
     for name, fog, water in STRATA:
+        attributes = {"minecraft:visual/fog_color": fog}
+        if name in AMBIENCE:
+            # Les bruits de la strate s'ajoutent a l'ambiance des grottes (qu'un biome remplace).
+            attributes["minecraft:audio/ambient_sounds"] = {
+                "additions": [{"sound": "%s:fallendor.ambience.%s" % (NS, name), "tick_chance": AMBIENCE_CHANCE}],
+                "mood": CAVE_MOOD,
+            }
         write("data/%s/worldgen/biome/fallendor_%s.json" % (NS, name), {
-            "attributes": {
-                "minecraft:visual/fog_color": fog,
-            },
+            "attributes": attributes,
             "carvers": [],
             "downfall": 0.4,
             "effects": {"water_color": water},
@@ -367,40 +408,245 @@ def recipes():
 
 
 def loot():
+    # La geode de grotte donne la geode de sa rarete (la strate y est notee par FallendorEvents).
     write("data/%s/loot_table/blocks/fallendor_geode.json" % NS, {
         "type": "minecraft:block",
         "pools": [{
             "rolls": 1,
-            "entries": [{"type": "minecraft:item", "name": "dohy:geode", "functions": [
-                {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
-                 "formula": "minecraft:ore_drops"},
-                {"function": "minecraft:explosion_decay"},
-            ]}],
+            "entries": [{"type": "minecraft:alternatives", "children": [
+                {"type": "minecraft:item", "name": "dohy:%s" % geode_item(rarity),
+                 "conditions": [{"condition": "minecraft:block_state_property", "block": "dohy:fallendor_geode",
+                                 "properties": {"rarity": rarity}}],
+                 "functions": [
+                     {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
+                      "formula": "minecraft:ore_drops"},
+                     {"function": "minecraft:explosion_decay"},
+                 ]} for rarity in RARITIES]}],
         }],
     })
+    # Le concasseur tient sur six cases : l'objet tombe de la partie principale seulement.
     write("data/%s/loot_table/blocks/geode_crusher.json" % NS, {
         "type": "minecraft:block",
         "pools": [{
             "rolls": 1,
             "entries": [{"type": "minecraft:item", "name": "dohy:geode_crusher"}],
-            "conditions": [{"condition": "minecraft:survives_explosion"}],
+            "conditions": [{"condition": "minecraft:survives_explosion"},
+                           {"condition": "minecraft:block_state_property", "block": "dohy:geode_crusher",
+                            "properties": {"part": "main"}}],
         }],
     })
 
 
-# -- Les modeles -----------------------------------------------------------------------------------
+# -- La V13 : JobsReborn 1.111.1 ---------------------------------------------------------------------
 
-PLAIN_ITEMS = ["geode", "telluric_endium", "gas_filter", "oxygen_bottle", "cooling_cell"]
+# Les raretes des geodes de la V13 (MinerGeodeRarity) ; la geode commune garde son nom d'objet.
+RARITIES = ["common", "rare", "epic", "legendary"]
+
+
+def geode_item(rarity):
+    return "geode" if rarity == "common" else "geode_%s" % rarity
+
+
+PLAIN_ITEMS = [geode_item(rarity) for rarity in RARITIES] + ["telluric_endium", "gas_filter", "oxygen_bottle",
+                                                            "cooling_cell"]
 ARMOR = ["helmet", "chestplate", "leggings", "boots"]
+SUITS = ("diving", "thermal")
+
+JAR = "assets/jobs/"
+JAR_ITEMS = JAR + "textures/items/miner/"
+JAR_BLOCKS = JAR + "textures/blocks/miner/"
+JAR_MODELS = JAR + "models/miner/"
+JAR_SOUNDS = JAR + "sounds/miner/"
+
+# Les icones d'objet (16 x 16) : nom dans le jar, nom dans le mod.
+ICONS = {
+    "equipment/coolant_cell": "cooling_cell",
+    "material/telluric_endium_nugget": "telluric_endium",
+    "equipment/oxygen_bottle": "oxygen_bottle",
+    "equipment/filter": "gas_filter",
+    "equipment/gas_mask": "gas_mask",
+}
+ICONS.update({"equipment/%s_%s" % (suit, piece): "%s_%s" % (suit, piece) for suit in SUITS for piece in ARMOR})
+# Les objets en 3D dans la main : nom dans le mod, (dossier du modele dans le jar, cote de sa texture).
+ITEMS_3D = {"cooling_cell": ("coolant_cell", 48), "gas_filter": ("filter", 32), "gas_mask": ("gas_mask", 48),
+            "oxygen_bottle": ("oxygen_bottle", 32)}
+# Les armures portees en 3D : dossier, cote de la texture.
+SUITS_3D = {"diving": 64, "thermal": 80, "gas_mask": 48}
+# Les deux formes fermees de la geode de grotte : a la grande, b la petite.
+GEODES = ("a", "b")
+# Le concasseur : six cases (la principale, celle de devant, celle de derriere, et les trois du dessus).
+CRUSHER_PARTS = ["main", "front", "back", "main_top", "front_top", "back_top"]
+CRUSHER_ICON = 32
+
+
+def v13_files():
+    """Ce que --import reprend : (chemin dans le jar, chemin sous assets/dohy, controle)."""
+    files = []
+    for source, name in ICONS.items():
+        files.append((JAR_ITEMS + source + ".png", "textures/item/%s.png" % name, (16, 16)))
+    for rarity in RARITIES:
+        files.append((JAR_ITEMS + "geode/%s.png" % rarity, "textures/item/%s.png" % geode_item(rarity), (16, 16)))
+        files.append((JAR_BLOCKS + "geode/%s.png" % rarity, "textures/block/fallendor_geode_%s.png" % rarity, (16, 16)))
+    files.append((JAR_BLOCKS + "machine/geode_crusher.png", "textures/block/geode_crusher.png", (16, 16)))
+    for size in GEODES:
+        files.append((JAR_MODELS + "geode/%s_close/model.json" % size, "fallendor/geode/%s.json" % size, "json"))
+        for rarity in RARITIES:
+            files.append((JAR_MODELS + "geode/%s_close/%s.png" % (size, rarity),
+                          "textures/block/fallendor_geode_%s_%s.png" % (size, rarity), (64, 64)))
+    files.append((JAR_MODELS + "geode_crusher/model.json", "fallendor/geode_crusher/model.json", "json"))
+    files.append((JAR_MODELS + "geode_crusher/animation.json", "fallendor/geode_crusher/animation.json",
+                  "animation"))
+    files.append((JAR_MODELS + "geode_crusher/texture.png", "textures/fallendor/geode_crusher.png", (80, 80)))
+    for name, (folder, side) in ITEMS_3D.items():
+        files.append((JAR_MODELS + "items/%s/model.json" % folder, "fallendor/item/%s/model.json" % name, "json"))
+        files.append((JAR_MODELS + "items/%s/display.json" % folder, "fallendor/item/%s/display.json" % name, "json"))
+        files.append((JAR_MODELS + "items/%s/texture.png" % folder, "textures/fallendor/item/%s.png" % name,
+                      (side, side)))
+    for suit, side in SUITS_3D.items():
+        files.append((JAR_MODELS + "armor/%s/model.json" % suit, "fallendor/armor/%s.json" % suit, "json"))
+        files.append((JAR_MODELS + "armor/%s/texture.png" % suit, "textures/fallendor/armor/%s.png" % suit,
+                      (side, side)))
+    files.append((JAR_SOUNDS + "geode_crusher/working.ogg", "sounds/fallendor/crusher.ogg", "ogg"))
+    for stratum, names in AMBIENCE.items():
+        for name in names:
+            files.append((JAR_SOUNDS + "ambience/%s/%s.ogg" % (stratum, name),
+                          "sounds/fallendor/%s/%s.ogg" % (stratum, name), "ogg"))
+    return files
+
+
+def import_from(jar):
+    """Reprend du jar ce que liste v13_files(), et rend l'icone du concasseur depuis son modele."""
+    import io
+    import struct
+    import tempfile
+    import zipfile
+    from PIL import Image
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import palapet_assets  # nos outils : le rendu en logiciel d'un modele Bedrock
+    import rpg_entities  # nos outils : la normalisation des animations Bedrock
+
+    def save(relative, data):
+        full = os.path.join(RES, "assets", NS, relative)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "wb") as handle:
+            handle.write(data)
+
+    with zipfile.ZipFile(jar) as archive, tempfile.TemporaryDirectory() as scratch:
+        names = set(archive.namelist())
+
+        def read_jar(source):
+            if source not in names:
+                raise SystemExit("%s absent du jar %s" % (source, jar))
+            return archive.read(source)
+
+        for source, target, check in v13_files():
+            data = read_jar(source)
+            if check == "json":
+                json.loads(data.decode("utf-8"))
+            elif check == "ogg":
+                if data[:4] != b"OggS":
+                    raise SystemExit("%s : ce n'est pas un Ogg" % source)
+            elif check == "animation":
+                raw = os.path.join(scratch, "animation.json")
+                with open(raw, "wb") as handle:
+                    handle.write(data)
+                data = (json.dumps(rpg_entities.convert_animations(raw), separators=(",", ":")) + "\n").encode("utf-8")
+            elif data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != check:
+                raise SystemExit("%s : pas un PNG de %s" % (source, check))
+            save(target, data)
+        # L'icone du concasseur, de trois quarts et d'en haut : sa face, sa vitre et sa roue.
+        geometry = json.loads(read_jar(JAR_MODELS + "geode_crusher/model.json").decode("utf-8"))[
+            "minecraft:geometry"][0]
+        texture = Image.open(io.BytesIO(read_jar(JAR_MODELS + "geode_crusher/texture.png"))).convert("RGBA")
+        icon = palapet_assets.render(geometry, texture, CRUSHER_ICON, yaw=-125.0, pitch=-28.0, margin=1)
+        save("textures/item/geode_crusher.png", palapet_assets.png_bytes(icon))
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 1, os.path.basename(jar)))
+
+
+def read(path):
+    with open(os.path.join(RES, path), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def sounds():
+    """Les sons de la V13 dans assets/dohy/sounds.json : ceux de ce script remplaces, les autres gardes."""
+    path = "assets/%s/sounds.json" % NS
+    events = read(path) if os.path.exists(os.path.join(RES, path)) else {}
+    events["fallendor.crusher"] = {"sounds": ["%s:fallendor/crusher" % NS],
+                                   "subtitle": "subtitles.%s.fallendor.crusher" % NS}
+    for stratum, names in AMBIENCE.items():
+        events["fallendor.ambience.%s" % stratum] = {
+            "sounds": [{"name": "%s:fallendor/%s/%s" % (NS, stratum, name), "volume": 0.6} for name in names]}
+    write(path, dict(sorted(events.items())))
+
+
+def geode_model(size, rarity):
+    """Une geode fermee de la V13 (modele Bedrock, posee au sol) en modele de bloc : X en miroir, les
+    UV ramenees de sa texture (64 pixels) a l'espace des modeles de bloc, les faces du dessus et du
+    dessous retournees (conventions de tools/geo_block_model.py), le gonflement porte sur les bornes.
+    La face du dessous, contre la roche, ne se dessine pas."""
+    geometry = read("assets/%s/fallendor/geode/%s.json" % (NS, size))["minecraft:geometry"][0]
+    width = float(geometry["description"]["texture_width"])
+    height = float(geometry["description"]["texture_height"])
+    elements = []
+    for bone in geometry["bones"]:
+        if any(bone.get("rotation") or [0, 0, 0]):
+            raise SystemExit("geode %s : un os tourne" % size)
+        for cube in bone.get("cubes", []):
+            if any(cube.get("rotation") or [0, 0, 0]):
+                raise SystemExit("geode %s : une boite tourne" % size)
+            x, y, z = cube["origin"]
+            w, h, d = cube["size"]
+            grow = cube.get("inflate", 0)
+            faces = {}
+            for name, spec in sorted(cube["uv"].items()):
+                u, v = spec["uv"]
+                du, dv = spec["uv_size"]
+                box = [u + du, v + dv, u, v] if name in ("up", "down") else [u, v, u + du, v + dv]
+                face = {"uv": [round(box[0] * 16 / width, 4), round(box[1] * 16 / height, 4),
+                               round(box[2] * 16 / width, 4), round(box[3] * 16 / height, 4)],
+                        "texture": "#geode"}
+                if name == "down":
+                    face["cullface"] = "down"
+                faces[{"east": "west", "west": "east"}.get(name, name)] = face
+            elements.append({"from": [round(8 - x - w - grow, 4), round(y - grow, 4), round(z + 8 - grow, 4)],
+                             "to": [round(8 - x + grow, 4), round(y + h + grow, 4), round(z + 8 + d + grow, 4)],
+                             "faces": faces})
+    return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"geode": "%s:block/fallendor_geode_%s_%s" % (NS, size, rarity),
+                         "particle": "%s:block/fallendor_geode_%s" % (NS, rarity)},
+            "elements": elements}
+
+
+# La geode pointe vers `facing`, depuis la roche qui la porte (comme une grappe d'amethyste).
+GEODE_TURNS = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
+               "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}
 
 
 def models():
-    for name in PLAIN_ITEMS + ["%s_%s" % (suit, piece) for suit in ("diving", "thermal") for piece in ARMOR]:
+    flat = PLAIN_ITEMS + ["gas_mask"] + ["%s_%s" % (suit, piece) for suit in SUITS for piece in ARMOR]
+    for name in flat:
         write("assets/%s/models/item/%s.json" % (NS, name),
               {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/%s" % (NS, name)}})
         write("assets/%s/items/%s.json" % (NS, name),
               {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, name)}})
-    for suit in ("diving", "thermal"):
+    # Les objets en 3D (BedrockItemRenderer) : dans la main, au sol et dans un cadre ; l'icone plate
+    # reste dans les inventaires. Le modele de base ne porte que les reglages d'affichage de Blockbench.
+    for name in ITEMS_3D:
+        display = read("assets/%s/fallendor/item/%s/display.json" % (NS, name))["display"]
+        write("assets/%s/models/item/%s_3d.json" % (NS, name), {
+            "textures": {"particle": "%s:item/%s" % (NS, name)},
+            "gui_light": "front",
+            "display": {context: display[context] for context in sorted(display) if context != "gui"}})
+        write("assets/%s/items/%s.json" % (NS, name), {"model": {
+            "type": "minecraft:select",
+            "property": "minecraft:display_context",
+            "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, name)}}],
+            "fallback": {"type": "minecraft:special", "base": "%s:item/%s_3d" % (NS, name),
+                         "model": {"type": "%s:bedrock_item" % NS,
+                                   "geometry": "%s:fallendor/item/%s/model.json" % (NS, name),
+                                   "texture": "%s:textures/fallendor/item/%s.png" % (NS, name)}}}})
+    for suit in SUITS:
         write("assets/%s/equipment/%s.json" % (NS, suit), {"layers": {
             "humanoid": [{"texture": "%s:%s" % (NS, suit)}],
             "humanoid_leggings": [{"texture": "%s:%s" % (NS, suit)}],
@@ -412,29 +658,36 @@ def models():
         "textures": {"end": "minecraft:block/reinforced_deepslate_top",
                      "side": "minecraft:block/reinforced_deepslate_side"},
     })
-    write("assets/%s/blockstates/fallendor_geode.json" % NS,
-          {"variants": {"": {"model": "%s:block/fallendor_geode" % NS}}})
-    write("assets/%s/models/block/fallendor_geode.json" % NS,
-          {"parent": "minecraft:block/cube_all", "textures": {"all": "%s:block/fallendor_geode" % NS}})
+    for size in GEODES:
+        for rarity in RARITIES:
+            write("assets/%s/models/block/fallendor_geode_%s_%s.json" % (NS, size, rarity), geode_model(size, rarity))
+        remove("assets/%s/models/block/fallendor_geode_%s.json" % (NS, size))
+        remove("assets/%s/textures/block/fallendor_geode_%s.png" % (NS, size))
+    remove("assets/%s/textures/block/fallendor_geode.png" % NS)
+    write("assets/%s/blockstates/fallendor_geode.json" % NS, {"variants": {
+        "facing=%s,large=%s,rarity=%s" % (facing, large, rarity):
+            dict({"model": "%s:block/fallendor_geode_%s_%s" % (NS, size, rarity)}, **turn)
+        for facing, turn in GEODE_TURNS.items() for large, size in (("true", "a"), ("false", "b"))
+        for rarity in RARITIES}})
+    # Le concasseur n'a que ses particules : son modele de la V13 est dessine par GeodeCrusherRenderer.
+    write("assets/%s/models/block/geode_crusher.json" % NS, {"textures": {"particle": "%s:block/geode_crusher" % NS}})
     write("assets/%s/blockstates/geode_crusher.json" % NS, {"variants": {
-        "facing=north": {"model": "%s:block/geode_crusher" % NS},
-        "facing=east": {"model": "%s:block/geode_crusher" % NS, "y": 90},
-        "facing=south": {"model": "%s:block/geode_crusher" % NS, "y": 180},
-        "facing=west": {"model": "%s:block/geode_crusher" % NS, "y": 270},
-    }})
-    write("assets/%s/models/block/geode_crusher.json" % NS, {
-        "parent": "minecraft:block/orientable",
-        "textures": {"front": "%s:block/geode_crusher_front" % NS, "side": "%s:block/geode_crusher_side" % NS,
-                     "top": "%s:block/geode_crusher_top" % NS},
-    })
-    for name in ("fallendor_wall", "fallendor_geode", "geode_crusher"):
-        write("assets/%s/items/%s.json" % (NS, name),
-              {"model": {"type": "minecraft:model", "model": "%s:block/%s" % (NS, name)}})
-    for stale in ("block/geode_crusher_bottom.png",):
-        remove("assets/%s/textures/%s" % (NS, stale))
+        "facing=%s,part=%s" % (facing, part): {"model": "%s:block/geode_crusher" % NS}
+        for facing in ("north", "south", "west", "east") for part in CRUSHER_PARTS}})
+    write("assets/%s/models/item/geode_crusher.json" % NS,
+          {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/geode_crusher" % NS}})
+    write("assets/%s/items/geode_crusher.json" % NS,
+          {"model": {"type": "minecraft:model", "model": "%s:item/geode_crusher" % NS}})
+    write("assets/%s/items/fallendor_wall.json" % NS,
+          {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_wall" % NS}})
+    write("assets/%s/items/fallendor_geode.json" % NS,
+          {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_geode_a_common" % NS}})
+    remove("assets/%s/models/block/fallendor_geode.json" % NS)
+    for stale in ("geode_crusher_bottom", "geode_crusher_front", "geode_crusher_side", "geode_crusher_top"):
+        remove("assets/%s/textures/block/%s.png" % (NS, stale))
 
 
-# -- Les textures : celles du PalaMod, recolorees ---------------------------------------------------
+# -- Les couches plates des armures : le rendu de secours, recolore du PalaMod ----------------------
 
 PALAMOD = os.path.join(RES, "assets", "palamod", "textures")
 
@@ -455,8 +708,8 @@ def textures():
         os.makedirs(os.path.dirname(full), exist_ok=True)
         image.save(full)
 
-    def recolor(image, hue=None, sat=1.0, val=1.0, only=None):
-        """Change la teinte (en degres) des pixels, ou de ceux dont la teinte est dans `only`."""
+    def recolor(image, hue, sat=1.0, val=1.0):
+        """Donne a chaque pixel la teinte `hue` (en degres)."""
         out = image.copy()
         pixels = out.load()
         for y in range(out.size[1]):
@@ -464,16 +717,8 @@ def textures():
                 r, g, b, a = pixels[x, y]
                 if a == 0:
                     continue
-                h, s_, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
-                if only is not None:
-                    low, high, minimum = only
-                    degrees = h * 360.0
-                    inside = low <= degrees <= high if low <= high else degrees >= low or degrees <= high
-                    if not inside or s_ < minimum:
-                        continue
-                if hue is not None:
-                    h = (hue % 360) / 360.0
-                r2, g2, b2 = colorsys.hsv_to_rgb(h, min(1.0, s_ * sat), min(1.0, v * val))
+                _h, s_, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+                r2, g2, b2 = colorsys.hsv_to_rgb((hue % 360) / 360.0, min(1.0, s_ * sat), min(1.0, v * val))
                 pixels[x, y] = (int(r2 * 255 + 0.5), int(g2 * 255 + 0.5), int(b2 * 255 + 0.5), a)
         return out
 
@@ -490,59 +735,30 @@ def textures():
                 pixels[x, y] = tuple(max(0, min(255, int(c * lum))) for c in rgb) + (a,)
         return out
 
-    # Les objets
-    save(recolor(load("item/galactic_pile.png"), hue=188, sat=0.75, val=1.1), "item/cooling_cell.png")
-    save(recolor(load("item/endium_fragment.png"), hue=168, sat=0.9, val=1.35), "item/telluric_endium.png")
-    save(recolor(load("item/invoker_stone.png"), hue=282, sat=1.1), "item/geode.png")
-    save(recolor(load("item/flask_6.png"), hue=196, sat=0.8, val=1.25, only=(240, 320, 0.25)),
-         "item/oxygen_bottle.png")
-    save(colorize(load("item/capture_stone.png"), (120, 150, 92)), "item/gas_filter.png")
-    for piece in ARMOR:
-        save(colorize(load("item/titane_%s.png" % piece), (86, 150, 196)), "item/diving_%s.png" % piece)
-        save(recolor(load("item/green_paladium_%s.png" % piece), hue=24, sat=1.45, val=0.95),
-             "item/thermal_%s.png" % piece)
+    # Le scaphandre de la V13 est rouge orange, la combinaison thermique turquoise.
     for layer in ("humanoid", "humanoid_leggings"):
-        save(colorize(load("entity/equipment/%s/titane.png" % layer), (86, 150, 196)),
+        save(colorize(load("entity/equipment/%s/titane.png" % layer), (214, 92, 48)),
              "entity/equipment/%s/diving.png" % layer)
-        save(recolor(load("entity/equipment/%s/green_paladium.png" % layer), hue=24, sat=1.45, val=0.95),
+        save(recolor(load("entity/equipment/%s/green_paladium.png" % layer), hue=162, sat=0.9, val=1.05),
              "entity/equipment/%s/thermal.png" % layer)
-    # Le concasseur : le broyeur du PalaMod, son feu devenu amethyste
-    for face in ("front", "side", "top"):
-        save(recolor(load("block/crusher_%s.png" % face), hue=280, only=(350, 70, 0.35)),
-             "block/geode_crusher_%s.png" % face)
-
-    # Le bloc de geode, dessine ici : une coque claire, l'amethyste au coeur, dans la roche.
-    def shade(color, factor):
-        r, g, b = color[:3]
-        return (max(0, min(255, int(r * factor))), max(0, min(255, int(g * factor))),
-                max(0, min(255, int(b * factor))), 255)
-
-    block = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-    for y in range(16):
-        for x in range(16):
-            n = ((x * 7 + y * 13) % 5) / 10.0
-            block.putpixel((x, y), shade((96, 92, 90, 255), 0.85 + n))
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x - 7.5, y - 7.5
-            d = dx * dx + dy * dy
-            if d <= 26:
-                block.putpixel((x, y), shade((222, 214, 200, 255), 0.95 + ((x + y) % 2) * 0.05))
-            if d <= 14:
-                light = 1.3 if (x * 5 + y) % 4 == 0 else 1.0
-                block.putpixel((x, y), shade((138, 84, 206, 255), light))
-    save(block, "block/fallendor_geode.png")
 
 
-def main():
+def main(argv):
+    if len(argv) == 3 and argv[1] == "--import":
+        import_from(argv[2])
+    elif len(argv) != 1:
+        print(__doc__)
+        return 1
     fallendor()
     landes()
     legacy_mine()
     recipes()
     loot()
     models()
+    sounds()
     textures()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv))

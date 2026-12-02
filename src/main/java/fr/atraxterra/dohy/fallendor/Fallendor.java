@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -75,7 +76,7 @@ public final class Fallendor {
     public static final ResourceKey<Level> DIMENSION =
             ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor"));
     /** La version des grottes : la changer refait celles des joueurs a leur prochaine visite. */
-    static final int VERSION = 1;
+    static final int VERSION = 3;
     /** La marque des creatures des grottes. */
     public static final String MOB_TAG = "dohy_fallendor";
 
@@ -90,7 +91,7 @@ public final class Fallendor {
     private static final long SECRET_MILLIS = 20L * 60L * 1000L;
     /** Une chance sur 220, a chaque ressource cassee, d'ouvrir une zone secrete. */
     private static final int SECRET_CHANCE = 220;
-    private static final int MOB_CAP = 4;
+    private static final int MOB_CAP = 5;
 
     private static final ArrayDeque<CaveBuilder> JOBS = new ArrayDeque<>();
     private static final Map<UUID, List<Pending>> PENDING = new HashMap<>();
@@ -124,7 +125,7 @@ public final class Fallendor {
     /** La grotte du joueur, ou {@code null} s'il n'en a pas. */
     static CaveShape shape(ServerPlayer player) {
         FallendorData data = data(player);
-        return data.slot == FallendorData.NO_SLOT ? null : new CaveShape(data.slot);
+        return data.slot == FallendorData.NO_SLOT ? null : CaveShape.of(data.slot);
     }
 
     /** La grotte du joueur est creusee, a la version en cours. */
@@ -195,14 +196,15 @@ public final class Fallendor {
                 JOBS.add(job);
             }
             job.waiting.put(player.getUUID(), stratum);
-            tell(player, "Ta grotte se creuse : tu y seras envoye dans quelques secondes.", ChatFormatting.GOLD);
+            tell(player, "Ta grotte se creuse : tu y seras envoye des qu'elle sera prete (une vingtaine de secondes).",
+                    ChatFormatting.GOLD);
             return;
         }
         send(player, level, data, stratum);
     }
 
     private static void send(ServerPlayer player, ServerLevel level, FallendorData data, int stratum) {
-        CaveShape shape = new CaveShape(data.slot);
+        CaveShape shape = CaveShape.of(data.slot);
         BlockPos at = shape.arrival(stratum);
         player.closeContainer();
         player.fallDistance = 0.0f;
@@ -299,9 +301,14 @@ public final class Fallendor {
             return;
         }
         FallendorData data = data(player);
-        CaveShape shape = data.slot == FallendorData.NO_SLOT ? null : new CaveShape(data.slot);
+        CaveShape shape = data.slot == FallendorData.NO_SLOT ? null : CaveShape.of(data.slot);
         if (!player.isCreative() && (shape == null || data.built != VERSION || !shape.inSlot(player.getX()))) {
-            tell(player, "Cette grotte n'est pas la tienne : retour au spawn.", ChatFormatting.GRAY);
+            if (shape != null && shape.inSlot(player.getX())) {
+                tell(player, "Les grottes ont change : retour au spawn, la tienne sera recreusee a ta prochaine"
+                        + " descente.", ChatFormatting.GOLD);
+            } else {
+                tell(player, "Cette grotte n'est pas la tienne : retour au spawn.", ChatFormatting.GRAY);
+            }
             leave(player);
             return;
         }
@@ -484,61 +491,83 @@ public final class Fallendor {
             if (resource.onFloor() && k == Stratum.AQUATIQUE.ordinal()) {
                 resource = Resource.GEODE;
             }
-            BlockPos spot = spot(level, shape, k, resource.onFloor(), random);
+            Spot spot = spot(level, shape, k, resource.onFloor(), random);
             if (spot == null) {
                 continue;
             }
+            BlockPos at;
             if (resource.onFloor()) {
-                level.setBlock(spot.below(), Blocks.MOSS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                level.setBlock(spot.rock(), Blocks.MOSS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                at = spot.open();
+                level.setBlock(at, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
+            } else if (resource.attached()) {
+                // la geode de la V13 : contre la roche, grande ou petite, dans l'eau s'il y en a, sa rarete
+                // tiree selon la strate
+                at = spot.open();
+                Direction facing = Direction.getNearest(at.subtract(spot.rock()), Direction.UP);
+                boolean water = level.getFluidState(at).is(Fluids.WATER);
+                level.setBlock(at, DoHyFallendor.GEODE_BLOCK.get().attached(facing, random.nextInt(5) < 3, water,
+                        GeodeRarity.roll(k, random)), Block.UPDATE_ALL);
+            } else {
+                at = spot.rock();
+                level.setBlock(at, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
             }
-            level.setBlock(spot, resource.state(stratum.deepslate()), Block.UPDATE_ALL);
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.getX() + 0.5d, spot.getY() + 0.5d,
-                    spot.getZ() + 0.5d, 4, 0.4d, 0.4d, 0.4d, 0.0d);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5d, at.getY() + 0.5d,
+                    at.getZ() + 0.5d, 4, 0.4d, 0.4d, 0.4d, 0.0d);
             placed++;
         }
         return placed;
     }
 
+    /** Une case de roche exposee, et la case libre (air ou eau) qui la touche. */
+    private record Spot(BlockPos rock, BlockPos open) {
+    }
+
     /**
-     * Une case de roche exposee de la strate : au sol, au plafond ou dans une paroi. Pour un buisson,
-     * la case d'air au-dessus du sol.
+     * Une case de roche exposee de la strate, la ou l'on va : au sol, au plafond (s'il est a portee de
+     * main) ou dans une paroi, a hauteur d'homme. Pour un buisson, le sol et la case d'air au-dessus.
      */
-    private static BlockPos spot(ServerLevel level, CaveShape shape, int k, boolean floorOnly, RandomSource random) {
+    private static Spot spot(ServerLevel level, CaveShape shape, int k, boolean floorOnly, RandomSource random) {
         Stratum stratum = Stratum.of(k);
         for (int attempt = 0; attempt < 40; attempt++) {
             int x = shape.cx + random.nextInt(2 * CaveShape.RX + 1) - CaveShape.RX;
             int z = shape.cz(k) + random.nextInt(2 * CaveShape.RZ + 1) - CaveShape.RZ;
-            if (!shape.open(k, x, z) || shape.nearArrival(k, x, z) || shape.lava(k, x, z)) {
+            CaveShape.Col col = shape.probe(k, x, z);
+            if (col.type != CaveShape.OPEN || !col.reach || col.lake || shape.nearArrival(k, x, z)) {
                 continue;
             }
-            int f = shape.floor(k, x, z);
-            int c = shape.ceiling(k, x, z);
+            int f = col.floor;
+            int c = col.archLow != CaveShape.NONE ? col.archLow : col.roof;
             int roll = floorOnly ? 0 : random.nextInt(100);
             BlockPos pos;
             BlockPos face;
             if (roll < 45) {
                 pos = new BlockPos(x, f - 1, z);
                 face = pos.above();
-            } else if (roll < 70) {
+            } else if (roll < 70 && c - f <= 5) {
                 pos = new BlockPos(x, c, z);
                 face = pos.below();
             } else {
+                // la paroi la plus proche dans une direction, depuis la derniere colonne libre
                 Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-                int y = f + random.nextInt(Math.max(1, Math.min(4, c - f)));
                 int wx = x;
                 int wz = z;
+                CaveShape.Col last = col;
                 boolean found = false;
                 for (int step = 0; step < 16; step++) {
+                    CaveShape.Col next = shape.probe(k, wx + direction.getStepX(), wz + direction.getStepZ());
                     wx += direction.getStepX();
                     wz += direction.getStepZ();
-                    if (!shape.open(k, wx, wz)) {
+                    if (next.type != CaveShape.OPEN) {
                         found = true;
                         break;
                     }
+                    last = next;
                 }
-                if (!found) {
+                if (!found || !last.reach || last.lake) {
                     continue;
                 }
+                int y = last.floor + random.nextInt(Math.max(1, Math.min(4, last.roof - last.floor - 1)));
                 pos = new BlockPos(wx, y, wz);
                 face = pos.relative(direction.getOpposite());
             }
@@ -548,19 +577,20 @@ public final class Fallendor {
             BlockState open = level.getBlockState(face);
             if (floorOnly) {
                 if (open.isAir()) {
-                    return face;
+                    return new Spot(pos, face);
                 }
                 continue;
             }
             if (open.isAir() || open.is(Blocks.WATER)) {
-                return pos;
+                return new Spot(pos, face);
             }
         }
         return null;
     }
 
     /**
-     * Une ressource cassee par son mineur : elle repoussera ailleurs, sa case se rebouche, et parfois
+     * Une ressource cassee par son mineur : elle repoussera ailleurs, sa case se rebouche avec le bloc
+     * qui etait la (la roche de sa couche, le sol de sa zone, la pierre de sa formation), et parfois
      * une zone secrete s'ouvre.
      */
     static void broken(ServerLevel level, ServerPlayer player, BlockPos pos, Resource resource) {
@@ -568,7 +598,7 @@ public final class Fallendor {
         if (data.slot == FallendorData.NO_SLOT) {
             return;
         }
-        CaveShape shape = new CaveShape(data.slot);
+        CaveShape shape = CaveShape.of(data.slot);
         int k = shape.stratumAt(pos.getX(), pos.getZ());
         if (k < 0 || !shape.inSlot(pos.getX())) {
             return;
@@ -577,11 +607,30 @@ public final class Fallendor {
         data.present[k] = Math.max(0, data.present[k] - 1);
         PENDING.computeIfAbsent(player.getUUID(), id -> new ArrayList<>())
                 .add(new Pending(k, System.currentTimeMillis() + (20L + random.nextInt(41)) * 1000L));
-        if (!resource.onFloor()) {
-            Stratum stratum = Stratum.of(k);
-            BlockState above = level.getBlockState(pos.above());
-            boolean surface = above.isAir() || above.is(Blocks.WATER);
-            RESTORE.add(new Restore(pos.immutable(), surface ? stratum.floor(random) : stratum.rock(random), 0));
+        Stratum stratum = Stratum.of(k);
+        CaveBlocks blocks = new CaveBlocks(shape);
+        if (resource.attached()) {
+            // la geode laisse sa case libre (l'eau y revient seule) ; une geode d'avant, dans la roche,
+            // la rend
+            BlockState original = blocks.original(k, pos.getX(), pos.getY(), pos.getZ());
+            if (stratum.isRock(original)) {
+                RESTORE.add(new Restore(pos.immutable(), original, 0));
+            }
+        } else if (!resource.onFloor()) {
+            BlockState original = blocks.original(k, pos.getX(), pos.getY(), pos.getZ());
+            if (!stratum.isRock(original)) {
+                BlockState above = level.getBlockState(pos.above());
+                boolean surface = above.isAir() || above.is(Blocks.WATER);
+                original = surface ? stratum.floor(random) : stratum.rock(random);
+            }
+            RESTORE.add(new Restore(pos.immutable(), original, 0));
+        } else {
+            // le buisson parti, le sol d'origine reprend la place de sa mousse
+            BlockPos below = pos.below();
+            BlockState original = blocks.original(k, below.getX(), below.getY(), below.getZ());
+            if (level.getBlockState(below).is(Blocks.MOSS_BLOCK) && stratum.isRock(original)) {
+                level.setBlock(below, original, Block.UPDATE_ALL);
+            }
         }
         if (!data.hasSecret() && random.nextInt(SECRET_CHANCE) == 0) {
             openSecret(level, player, data, shape, k);
@@ -626,11 +675,11 @@ public final class Fallendor {
         if (data.slot == FallendorData.NO_SLOT) {
             return;
         }
-        CaveShape shape = new CaveShape(data.slot);
+        CaveShape shape = CaveShape.of(data.slot);
         int z = shape.wallZ(k);
         int f = shape.tunnelFloor(k, z);
-        for (int x = shape.cx - 1; x <= shape.cx + 1; x++) {
-            for (int y = f; y <= f + 3; y++) {
+        for (int x = shape.cx - CaveShape.TUNNEL; x <= shape.cx + CaveShape.TUNNEL; x++) {
+            for (int y = f; y < f + CaveShape.TUNNEL_HEIGHT; y++) {
                 BlockPos pos = new BlockPos(x, y, z);
                 if (level.getBlockState(pos).is(DoHyFallendor.WALL.get())) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -665,7 +714,7 @@ public final class Fallendor {
         for (int attempt = 0; attempt < 30; attempt++) {
             int x = shape.cx + random.nextInt(2 * CaveShape.RX + 1) - CaveShape.RX;
             int z = shape.cz(k) + random.nextInt(2 * CaveShape.RZ + 1) - CaveShape.RZ;
-            if (!shape.open(k, x, z) || shape.spine(k, x, z)) {
+            if (!shape.reachable(k, x, z) || shape.spine(k, x, z)) {
                 continue;
             }
             Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
@@ -684,7 +733,7 @@ public final class Fallendor {
                     break;
                 }
             }
-            if (!found || shape.lava(k, lx, lz)) {
+            if (!found || !shape.reachable(k, lx, lz) || shape.pool(k, lx, lz)) {
                 continue;
             }
             int y = shape.floor(k, lx, lz);
@@ -756,11 +805,14 @@ public final class Fallendor {
             double distance = 10.0d + random.nextDouble() * 14.0d;
             int x = (int) Math.floor(player.getX() + Math.cos(angle) * distance);
             int z = (int) Math.floor(player.getZ() + Math.sin(angle) * distance);
-            if (!shape.open(k, x, z) || shape.stratumAt(x, z) != k || shape.lava(k, x, z)
-                    || shape.nearArrival(k, x, z)) {
+            if (shape.stratumAt(x, z) != k || shape.nearArrival(k, x, z)) {
                 continue;
             }
-            int y = shape.floor(k, x, z);
+            CaveShape.Col col = shape.probe(k, x, z);
+            if (col.type != CaveShape.OPEN || !col.reach || col.lake) {
+                continue;
+            }
+            int y = col.floor;
             if (!level.noCollision(type.getSpawnAABB(x + 0.5d, y, z + 0.5d))) {
                 continue;
             }
@@ -884,7 +936,7 @@ public final class Fallendor {
                     if (along >= 2 && shape.open(k, column.getX(), column.getZ())) {
                         return false;
                     }
-                    if (Math.abs(column.getX() - shape.cx) <= CaveShape.SPINE + 1
+                    if (Math.abs(column.getX() - shape.cx) <= CaveShape.SHEATH + 1
                             && (shape.inTunnel(k, column.getZ()) || k > 0 && shape.inTunnel(k - 1, column.getZ()))) {
                         return false;
                     }
@@ -933,10 +985,19 @@ public final class Fallendor {
             if (level.getBlockEntity(chest) instanceof ChestBlockEntity box) {
                 box.clearContent();
             }
+            CaveBlocks blocks = new CaveBlocks(shape);
             for (BlockPos cell : inside(wall, direction)) {
-                level.setBlock(cell, stratum.rock(random), Block.UPDATE_CLIENTS);
+                level.setBlock(cell, solid(blocks, k, cell, stratum, random), Block.UPDATE_CLIENTS);
             }
-            level.setBlock(wall.relative(direction, 4).above(3), stratum.rock(random), Block.UPDATE_CLIENTS);
+            BlockPos light = wall.relative(direction, 4).above(3);
+            level.setBlock(light, solid(blocks, k, light, stratum, random), Block.UPDATE_CLIENTS);
+        }
+
+        /** La roche d'origine de la case, ou de la roche de la strate : la piece se referme sans trace. */
+        private static BlockState solid(CaveBlocks blocks, int k, BlockPos cell, Stratum stratum,
+                                        RandomSource random) {
+            BlockState original = blocks.original(k, cell.getX(), cell.getY(), cell.getZ());
+            return stratum.isRock(original) ? original : stratum.rock(random);
         }
 
         /** Le butin, plus riche en profondeur. */
@@ -960,11 +1021,21 @@ public final class Fallendor {
             };
             List<ItemStack> out = new ArrayList<>();
             for (String[] entry : table) {
-                BuiltInRegistries.ITEM.getOptional(Identifier.parse(entry[0])).ifPresent(item -> {
-                    int low = Integer.parseInt(entry[1]);
-                    int high = Integer.parseInt(entry[2]);
-                    out.add(new ItemStack(item, low + random.nextInt(high - low + 1)));
-                });
+                int low = Integer.parseInt(entry[1]);
+                int high = Integer.parseInt(entry[2]);
+                int count = low + random.nextInt(high - low + 1);
+                if (entry[0].equals("dohy:geode")) {
+                    // des geodes de la strate, chacune a sa rarete
+                    java.util.Map<GeodeRarity, Integer> rolled = new java.util.EnumMap<>(GeodeRarity.class);
+                    for (int index = 0; index < count; index++) {
+                        rolled.merge(GeodeRarity.roll(k, random), 1, Integer::sum);
+                    }
+                    rolled.forEach((rarity, amount) -> out.add(GeodeItem.stamp(
+                            new ItemStack(DoHyFallendor.geode(rarity), amount), k)));
+                    continue;
+                }
+                BuiltInRegistries.ITEM.getOptional(Identifier.parse(entry[0]))
+                        .ifPresent(item -> out.add(new ItemStack(item, count)));
             }
             return out;
         }

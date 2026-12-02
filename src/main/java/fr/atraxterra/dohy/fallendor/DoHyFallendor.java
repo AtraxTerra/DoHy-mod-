@@ -3,11 +3,14 @@ package fr.atraxterra.dohy.fallendor;
 import com.mojang.serialization.Codec;
 import fr.atraxterra.dohy.DoHy;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -31,6 +35,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -51,6 +56,19 @@ public final class DoHyFallendor {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, DoHy.MOD_ID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, DoHy.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, DoHy.MOD_ID);
+    private static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(Registries.SOUND_EVENT, DoHy.MOD_ID);
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, DoHy.MOD_ID);
+
+    // -- Les composants ---------------------------------------------------------------------------
+
+    /** La strate d'ou vient une geode (1 Pierre a 4 Volcanique) : son butin en depend. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GEODE_STRATUM =
+            COMPONENTS.registerComponentType("geode_stratum", builder -> builder
+                    .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     // -- Les blocs --------------------------------------------------------------------------------
 
@@ -61,14 +79,31 @@ public final class DoHyFallendor {
     public static final DeferredBlock<Block> WALL = BLOCKS.registerSimpleBlock("fallendor_wall",
             properties -> properties.strength(30.0f, 3_600_000.0f).sound(SoundType.DEEPSLATE_BRICKS)
                     .mapColor(MapColor.DEEPSLATE).pushReaction(PushReaction.BLOCK));
-    /** Une geode, ressource des strates 2 a 5 : elle donne une geode a broyer. */
-    public static final DeferredBlock<Block> GEODE_BLOCK = BLOCKS.registerSimpleBlock("fallendor_geode",
-            properties -> properties.strength(3.0f, 3.0f).requiresCorrectToolForDrops()
-                    .sound(SoundType.AMETHYST).mapColor(MapColor.COLOR_PURPLE));
-    /** Le concasseur de geodes : une geode en main, clic droit, de l'endium tellurique. */
+    /**
+     * Une geode, ressource des strates 2 a 5 : la boule moussue de la V13, posee contre la roche ; elle
+     * donne une geode a broyer.
+     */
+    public static final DeferredBlock<FallendorGeodeBlock> GEODE_BLOCK = BLOCKS.registerBlock("fallendor_geode",
+            FallendorGeodeBlock::new, properties -> properties.strength(3.0f, 3.0f).requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST).mapColor(MapColor.COLOR_GREEN).noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+    /** Le concasseur de geodes, sur six cases : une geode en main, clic droit, de l'endium tellurique. */
     public static final DeferredBlock<GeodeCrusherBlock> CRUSHER = BLOCKS.registerBlock("geode_crusher",
             GeodeCrusherBlock::new, properties -> properties.strength(3.5f, 6.0f).requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL).mapColor(MapColor.METAL));
+                    .sound(SoundType.WOOD).mapColor(MapColor.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeodeCrusherBlockEntity>> CRUSHER_TYPE =
+            TYPES.register("geode_crusher", () -> new BlockEntityType<>(GeodeCrusherBlockEntity::new,
+                    Set.<Block>of(CRUSHER.get())));
+
+    // -- Les sons de la V13 (JobsReborn) --------------------------------------------------------------
+
+    /** Le concasseur qui broie. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUSHER_SOUND = sound("fallendor.crusher");
+    /** L'ambiance des strates pierre, toxique et volcanique (leurs biomes). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_PIERRE = sound("fallendor.ambience.pierre");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_TOXIQUE = sound("fallendor.ambience.toxique");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_VOLCANIQUE =
+            sound("fallendor.ambience.volcanique");
 
     public static final DeferredItem<BlockItem> WALL_ITEM = ITEMS.registerSimpleBlockItem(WALL);
     public static final DeferredItem<BlockItem> GEODE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(GEODE_BLOCK);
@@ -76,8 +111,15 @@ public final class DoHyFallendor {
 
     // -- Les geodes -------------------------------------------------------------------------------
 
-    public static final DeferredItem<Item> GEODE = ITEMS.registerItem("geode",
-            properties -> new Item(properties.component(DataComponents.LORE, lore("tooltip.dohy.geode"))));
+    /** Les geodes de la V13, une par rarete ({@link GeodeRarity}) ; la commune garde l'ancien nom. */
+    public static final DeferredItem<GeodeItem> GEODE = ITEMS.registerItem("geode",
+            properties -> new GeodeItem(properties, GeodeRarity.COMMON));
+    public static final DeferredItem<GeodeItem> GEODE_RARE = ITEMS.registerItem("geode_rare",
+            properties -> new GeodeItem(properties, GeodeRarity.RARE));
+    public static final DeferredItem<GeodeItem> GEODE_EPIC = ITEMS.registerItem("geode_epic",
+            properties -> new GeodeItem(properties, GeodeRarity.EPIC));
+    public static final DeferredItem<GeodeItem> GEODE_LEGENDARY = ITEMS.registerItem("geode_legendary",
+            properties -> new GeodeItem(properties, GeodeRarity.LEGENDARY));
     public static final DeferredItem<Item> TELLURIC_ENDIUM = ITEMS.registerItem("telluric_endium",
             properties -> new Item(properties.component(DataComponents.LORE, lore("tooltip.dohy.telluric_endium"))));
 
@@ -153,6 +195,24 @@ public final class DoHyFallendor {
         ITEMS.register(modBus);
         TABS.register(modBus);
         ATTACHMENTS.register(modBus);
+        TYPES.register(modBus);
+        SOUNDS.register(modBus);
+        COMPONENTS.register(modBus);
+    }
+
+    /** La geode d'une rarete. */
+    public static GeodeItem geode(GeodeRarity rarity) {
+        return switch (rarity) {
+            case COMMON -> GEODE.get();
+            case RARE -> GEODE_RARE.get();
+            case EPIC -> GEODE_EPIC.get();
+            case LEGENDARY -> GEODE_LEGENDARY.get();
+        };
+    }
+
+    private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
+                Identifier.fromNamespaceAndPath(DoHy.MOD_ID, name)));
     }
 
     /** Vrai pour une piece du scaphandre. */
@@ -162,9 +222,10 @@ public final class DoHyFallendor {
     }
 
     private static List<Supplier<? extends Item>> ordered() {
-        return new ArrayList<>(List.of(GEODE, TELLURIC_ENDIUM, CRUSHER_ITEM, GAS_FILTER, OXYGEN_BOTTLE,
-                COOLING_CELL, DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS, DIVING_BOOTS, THERMAL_HELMET,
-                THERMAL_CHESTPLATE, THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM, WALL_ITEM));
+        return new ArrayList<>(List.of(GEODE, GEODE_RARE, GEODE_EPIC, GEODE_LEGENDARY, TELLURIC_ENDIUM, CRUSHER_ITEM,
+                GAS_FILTER, OXYGEN_BOTTLE, COOLING_CELL, DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS,
+                DIVING_BOOTS, THERMAL_HELMET, THERMAL_CHESTPLATE, THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM,
+                WALL_ITEM));
     }
 
     private static DeferredItem<Item> armor(String name, ArmorMaterial material, ArmorType type, String tooltip,

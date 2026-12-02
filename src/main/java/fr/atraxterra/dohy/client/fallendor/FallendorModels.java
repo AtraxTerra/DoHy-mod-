@@ -1,0 +1,65 @@
+package fr.atraxterra.dohy.client.fallendor;
+
+import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.client.rpg.BedrockHumanoid;
+import fr.atraxterra.dohy.client.rpg.BedrockModel;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.resources.Identifier;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Les modeles de la V13 (JobsReborn 1.111.1, repris par {@code tools/fallendor_assets.py}) : le
+ * concasseur et les armures portees, lus au premier dessin, gardes jusqu'au rechargement des
+ * ressources. Un modele illisible est note une fois et n'est plus retente.
+ */
+public final class FallendorModels {
+
+    static final Identifier CRUSHER_TEXTURE = id("textures/fallendor/geode_crusher.png");
+
+    private static Optional<BedrockModel> crusher;
+    private static final Map<String, Optional<HumanoidModel<HumanoidRenderState>>> ARMOR = new HashMap<>();
+
+    private FallendorModels() {
+    }
+
+    static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(DoHy.MOD_ID, path);
+    }
+
+    static synchronized BedrockModel crusher() {
+        if (crusher == null) {
+            crusher = Optional.ofNullable(BedrockModel.load(id("fallendor/geode_crusher/model.json"),
+                    id("fallendor/geode_crusher/animation.json")));
+        }
+        return crusher.orElse(null);
+    }
+
+    /** La texture d'une armure portee ({@code diving}, {@code thermal}, {@code gas_mask}). */
+    static Identifier armorTexture(String suit) {
+        return id("textures/fallendor/armor/" + suit + ".png");
+    }
+
+    /**
+     * Le modele d'une piece d'armure : les os {@code keep} de l'armure {@code suit}, sans ceux de
+     * {@code hide} ; nul si son fichier ne se lit pas (l'armure plate reste alors).
+     */
+    static synchronized HumanoidModel<HumanoidRenderState> armor(String piece, String suit, Set<String> keep,
+                                                                 Set<String> hide) {
+        return ARMOR.computeIfAbsent(piece, key -> {
+            ModelPart root = BedrockHumanoid.build(id("fallendor/armor/" + suit + ".json"), keep, hide);
+            return Optional.ofNullable(root == null ? null : new HumanoidModel<HumanoidRenderState>(root));
+        }).orElse(null);
+    }
+
+    /** Au rechargement des ressources. */
+    static synchronized void clear() {
+        crusher = null;
+        ARMOR.clear();
+    }
+}

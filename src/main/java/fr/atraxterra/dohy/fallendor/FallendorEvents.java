@@ -64,7 +64,7 @@ public final class FallendorEvents {
         if (pos == null) {
             return 0;
         }
-        int wall = new CaveShape(CaveShape.slotOf(pos.getX())).wallAt(pos);
+        int wall = CaveShape.of(CaveShape.slotOf(pos.getX())).wallAt(pos);
         return wall < 0 ? 0 : Stratum.of(wall).wall();
     }
 
@@ -107,7 +107,7 @@ public final class FallendorEvents {
         }
         if (state.is(DoHyFallendor.WALL.get())) {
             BlockPos pos = event.getPos();
-            int wall = new CaveShape(CaveShape.slotOf(pos.getX())).wallAt(pos);
+            int wall = CaveShape.of(CaveShape.slotOf(pos.getX())).wallAt(pos);
             CaveShape own = Fallendor.shape(server);
             if (wall >= 0 && own != null && own.inSlot(pos.getX())
                     && Fallendor.godLevel(server.getMainHandItem()) >= Stratum.of(wall).wall()) {
@@ -128,6 +128,26 @@ public final class FallendorEvents {
         Resource resource = Resource.of(event.getState());
         if (resource != null) {
             Fallendor.broken(event.getLevel(), player, event.getPos(), resource);
+        }
+    }
+
+    /**
+     * Une geode de grotte cassee : ses geodes portent la strate d'ou elles viennent (leur butin en
+     * depend). En dernier, pour marquer aussi les copies des bonus de metier.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onGeodeDrops(BlockDropsEvent event) {
+        if (event.getLevel().dimension() != Fallendor.DIMENSION
+                || !event.getState().is(DoHyFallendor.GEODE_BLOCK.get())) {
+            return;
+        }
+        BlockPos pos = event.getPos();
+        int stratum = CaveShape.of(CaveShape.slotOf(pos.getX())).stratumAt(pos.getX(), pos.getZ());
+        for (net.minecraft.world.entity.item.ItemEntity drop : event.getDrops()) {
+            if (drop.getItem().getItem() instanceof GeodeItem) {
+                ItemStack stamped = GeodeItem.stamp(drop.getItem().copy(), stratum);
+                drop.setItem(stamped);
+            }
         }
     }
 

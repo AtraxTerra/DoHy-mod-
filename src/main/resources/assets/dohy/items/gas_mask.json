@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "dohy:item/gas_mask"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dohy:item/gas_mask"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "dohy:item/gas_mask_3d",
+      "model": {
+        "type": "dohy:bedrock_item",
+        "geometry": "dohy:fallendor/item/gas_mask/model.json",
+        "texture": "dohy:textures/fallendor/item/gas_mask.png"
+      }
+    }
   }
 }

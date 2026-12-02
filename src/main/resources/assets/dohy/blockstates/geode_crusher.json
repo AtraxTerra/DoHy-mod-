@@ -1,19 +1,76 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,part=main": {
       "model": "dohy:block/geode_crusher"
     },
-    "facing=east": {
-      "model": "dohy:block/geode_crusher",
-      "y": 90
+    "facing=north,part=front": {
+      "model": "dohy:block/geode_crusher"
     },
-    "facing=south": {
-      "model": "dohy:block/geode_crusher",
-      "y": 180
+    "facing=north,part=back": {
+      "model": "dohy:block/geode_crusher"
     },
-    "facing=west": {
-      "model": "dohy:block/geode_crusher",
-      "y": 270
+    "facing=north,part=main_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=north,part=front_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=north,part=back_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=south,part=main": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=south,part=front": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=south,part=back": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=south,part=main_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=south,part=front_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=south,part=back_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=west,part=main": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=west,part=front": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=west,part=back": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=west,part=main_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=west,part=front_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=west,part=back_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=east,part=main": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=east,part=front": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=east,part=back": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=east,part=main_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=east,part=front_top": {
+      "model": "dohy:block/geode_crusher"
+    },
+    "facing=east,part=back_top": {
+      "model": "dohy:block/geode_crusher"
     }
   }
 }

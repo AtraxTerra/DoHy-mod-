@@ -194,6 +194,11 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
   seulement). → **corrigé le 2026-11-23** : `util/Soils` (les tags `substrate_overworld` et
   `grass_blocks` de 26.2, et les blocs nommés un par un) pour `EarthBodies.natural()` et
   `EarthSites` ; une herbe voisine donne de la terre au remplissage d'une poche.
+- ~~**Jar de Paladium (V13), en attente du joueur**~~ → **reçu le 2026-12-01** (le dossier des mods
+  de son launcher) : le contenu V13 de Fallendor est dans **JobsReborn** (1.111.1, et déjà dans la
+  1.92.0 du dossier « Modif »). Textures, modèles et sons repris (journal ci-dessous) ; la liste de
+  ce qui manque encore lui a été proposée. Rappels : ne jamais ouvrir le dossier `fichers source`,
+  ne pas utiliser `palamod-26.11.8-neoforge-1.21.1.jar`.
 - **`minecraft:potent_sulfur`** classé farmable sur la base des tags de geyser de 26.2 — **à vérifier en jeu** : si l'éruption ne produit pas de gain net, le reclasser en `FOUND`.
 - ~~**Les minerais de PalaMod ne rapportent pas d'XP de Mineur** (relevé le 2026-11-15 en écrivant
   l'onglet XP).~~ → **corrigé le 2026-11-15** : des lignes propres dans `job_progression.json`,
@@ -202,6 +207,86 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-01 (suite) — Fallendor prend l'apparence de la V13
+
+**Demande** : « voici le lien des mods jar pour continuer » (le dossier `.paladium\mods` de son
+PC) : remplacer les textures provisoires de Fallendor par les vraies, et relever ce qui manque.
+
+**Fait** (`feat/fallendor-landes`, grottes à la version 3) — tout vient de **JobsReborn 1.111.1**,
+repris par `python3 -I tools/fallendor_assets.py --import <jar>` (le jar reste hors du dépôt) :
+- **Icônes** de la V13 pour les quatorze objets ; le masque à gaz de DoHy prend celle du masque de
+  la V13 (`tools/underground_assets.py` ne le dessine plus).
+- **Géode de grotte** (`FallendorGeodeBlock`) : la boule de pierre moussue de la V13, **posée contre
+  la roche** dans la case libre qui la touche (`Resource.attached`, `Fallendor.Spot`), au sol, sur
+  une paroi ou au plafond, grande ou petite (3 sur 5 grandes), dans l'eau de la strate aquatique ;
+  elle tombe si sa roche part. Ses deux modèles Bedrock fermés sont traduits en modèles de bloc
+  (UV ramenées de 64 à 16, X en miroir, gonflement porté sur les bornes). Cassée, sa case reste
+  libre ; une géode d'avant, dans la roche, rend sa roche.
+- **Concasseur** (`GeodeCrusherBlock`, `GeodeCrusherBlockEntity`) : six cases comme dans la V13
+  (principale au milieu, devant, derrière, et les trois du dessus, aux formes de ses six boîtes),
+  face vers qui le pose ; une partie sans sa principale tombe, casser une partie casse la machine
+  (l'objet une fois). Son modèle Bedrock est dessiné par `GeodeCrusherRenderer`, la roue tourne
+  (`on`) le temps de son bruit ; son icône est rendue en logiciel depuis son modèle.
+- **Objets en 3D** dans la main, au sol et dans un cadre (`BedrockItemRenderer`, type de modèle
+  spécial `dohy:bedrock_item`) : cellule de refroidissement, filtre, masque à gaz, bouteille
+  d'oxygène ; l'icône plate reste dans les inventaires.
+- **Armures portées en 3D** (`BedrockHumanoid`, `FallendorClient`) : scaphandre, combinaison
+  thermique (sans ses bouffées, animées dans la V13), masque à gaz. Les os humanoïdes du fichier
+  passent aux pivots vanilla, les pieds suivent les jambes ; une pièce ne garde que ses os. Couche
+  plate de secours recolorée aux teintes de la V13.
+- **Ambiance** des strates pierre, toxique et volcanique (47 bruits, par leurs biomes) et bruit du
+  concasseur (`assets/dohy/sounds.json`, nouveau).
+- `Fallendor.VERSION` 3 : chaque grotte est recreusée une fois, pour poser les géodes de la V13.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : géodes posées (pierre 6, toxique 13, aquatique
+10 dans l'eau, volcanique 10 ; au sol et sur les parois), toutes tenues par leur roche ; une géode
+cassée en survie donne sa géode et 28 XP, sa case reste de l'air, la strate repasse de 110 à 109
+ressources. Concasseur : six parties posées dans les deux sens essayés ; une géode au clic sur une
+partie du dessus donne un endium tellurique et fait tourner la roue ; casser la partie de devant
+vide les six cases et rend un seul concasseur. Le concasseur se voit à sa taille, sa face aux trois
+voyants vers qui le pose, la roue tournée quand il broie ; le scaphandre se voit en 3D sur le joueur,
+les trois armures sur des mannequins (de face et de dos), la cellule, la bouteille, le filtre, le
+masque et la géode en 3D en main et au sol.
+
+**Au passage** : ces fichiers étaient déjà dans JobsReborn 1.92.0 (dossier « Modif », 27 novembre) ;
+je ne les avais pas vus, d'où les textures recolorées de la première version.
+
+### 2026-12-01 (suite) — de grandes cavernes à Fallendor
+
+**Demande** : « Pour les grottes de Fallendor, peux-tu utiliser ou me dire comment pour avoir de
+belles et grandes cavernes ? » → choix « Générateur amélioré » (cavernes 2 à 3 fois plus grandes,
+creusées en 3D, automatiques pour chaque joueur, toujours praticables).
+
+**Fait** (`feat/fallendor-landes`, grottes à la version 2) :
+- `CaveShape` réécrit (géométrie seule, testable hors du jeu) : ellipses de 108 × 124 blocs sous un
+  dôme d'une trentaine de blocs, sol ondulé à pente bornée (jamais plus d'un bloc d'une colonne à la
+  voisine), grands piliers évasés, stalagmites, stalactites et colonnes, arche naturelle, niches au
+  pied des parois, lacs dans les creux (niveau choisi par caverne : ~8 % du sol, 5 % de lave),
+  allée de 9 blocs toujours libre et sèche (chaussée sur les lacs), tunnels de 5 × 5, plongée
+  courte vers la strate aquatique (noyée à 15 blocs). Un parcours depuis l'allée (`Layer.survey`)
+  rebouche ce qu'on n'atteint pas et les creux où l'on resterait coincé ; ressources et créatures
+  n'apparaissent que là où l'on va. Formes mises en cache par emplacement (`CaveShape.of`).
+- `CaveBlocks` (nouveau) : roche en couches, sols par zones et par plaques, lumières (celles du sol
+  sous un tapis de mousse dans la Plaine et la Toxique), décor par strate (lianes à baies, racines,
+  spores, lichen, améthystes, spéléothèmes pointus, coraux, kelp, cornichons, nylium, vignes
+  pleureuses, nénuphars).
+- `CaveBuilder` : 30 ms par tick au plus, chunk par chunk ; vide d'abord ce qui reste de la grotte
+  de la version 1. Ressources en place : 120/110/100/90/80 ; jusqu'à 5 créatures.
+- Une ressource cassée, ou l'entrée d'une zone secrète refermée, reprend **le bloc d'origine**
+  (`CaveBlocks.original`, recalculé) ; le buisson d'XP parti, son sol remplace la mousse. Décor
+  léger dans les tunnels.
+- Les plantes suivent `#minecraft:supports_vegetation` (et `supports_azalea`) : en 26.2,
+  `#minecraft:dirt` ne compte plus l'herbe ni la mousse, et la Plaine n'avait presque pas de plantes.
+
+**Vérifié** : hors du jeu (`sh tools/check_caves.sh [n] [img DOSSIER]`, nouveau : `CaveShape` compilé
+avec deux classes bouchons, chaque grotte creusée case par case et parcourue) sur 40 grottes,
+aucune fuite d'eau ou de lave, aucune position piège (une seule composante en marche réversible),
+toutes les arrivées et tous les murs atteints, pentes des tunnels d'au plus un bloc. En CI
+(capture `tmp/shots-fallendor`) : grotte creusée en 223 à 304 ticks sur 424 chunks,
+120/110/100/90/80 ressources posées ; un fer cassé donne 16 XP et sa case se rebouche, la roche
+résiste, le mur de 5 × 5 résiste à la netherite et cède entièrement à la pioche des dieux niv. 14,
+le gaz fait perdre ~11 PV sans masque et rien avec, cinq créatures arrivent.
 
 ### 2026-12-01 — les Grottes de Fallendor et les Landes remplacent la Mine
 

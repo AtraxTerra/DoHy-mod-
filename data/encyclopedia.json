@@ -4457,6 +4457,7 @@
         {
           "title": "Les strates",
           "text": [
+            "- Chaque strate est une grande caverne sous un dome : piliers, stalactites, arches, lacs. Une allee seche mene toujours de l'arrivee au tunnel du fond, et tout se parcourt sans creuser.",
             "- 1 Plaine et 2 Pierre : sans equipement.",
             "- 3 Toxique : masque a gaz et filtres a gaz (5 min chacun).",
             "- 4 Aquatique, sous l'eau : scaphandre complet et bouteilles d'oxygene (10 min chacune).",
@@ -4477,7 +4478,10 @@
         {
           "title": "Les geodes",
           "text": [
-            "Le concasseur de geodes les broie en endium tellurique (une geode en main, clic droit ; accroupi, toute la pile). L'endium tellurique donne un fragment d'endium a l'etabli."
+            "Les geodes, des boules de pierre moussue, poussent contre la roche des strates 2 a 5 : au sol, sur les parois, au plafond, et sous l'eau de la strate aquatique.",
+            "- Quatre raretes, comme dans la V13 : commune (verte), rare (bleue), epique (violette), legendaire (rouge). Plus on descend, plus elles sont rares : la Pierre donne surtout des communes, la strate volcanique une fois sur trois une epique ou une legendaire.",
+            "- Une geode cassee garde la grotte d'ou elle vient (dans sa description).",
+            "Le concasseur de geodes (trois blocs de long, deux de haut, pose face a toi) les broie en endium tellurique : 1 pour une commune ou une rare, 2 pour une epique, 3 pour une legendaire. Une geode en main, clic droit sur la machine ; accroupi, toute la pile. L'endium tellurique donne un fragment d'endium a l'etabli."
           ]
         }
       ],

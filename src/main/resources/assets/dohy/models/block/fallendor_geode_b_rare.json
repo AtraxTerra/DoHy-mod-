@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "geode": "dohy:block/fallendor_geode_b_rare",
+    "particle": "dohy:block/fallendor_geode_rare"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        8,
+        12
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.0,
+            0.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#geode",
+          "cullface": "down"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.0,
+            2.0,
+            4.0
+          ],
+          "texture": "#geode"
+        },
+        "north": {
+          "uv": [
+            2.0,
+            2.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#geode"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            2.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#geode"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            2.0,
+            2.0,
+            0.0
+          ],
+          "texture": "#geode"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            2.0,
+            6.0,
+            4.0
+          ],
+          "texture": "#geode"
+        }
+      }
+    },
+    {
+      "from": [
+        3.73,
+        -0.27,
+        3.73
+      ],
+      "to": [
+        12.27,
+        8.27,
+        12.27
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.0,
+            4.0,
+            4.0,
+            6.0
+          ],
+          "texture": "#geode",
+          "cullface": "down"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            6.0,
+            2.0,
+            8.0
+          ],
+          "texture": "#geode"
+        },
+        "north": {
+          "uv": [
+            2.0,
+            6.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#geode"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            6.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#geode"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            6.0,
+            2.0,
+            4.0
+          ],
+          "texture": "#geode"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            6.0,
+            6.0,
+            8.0
+          ],
+          "texture": "#geode"
+        }
+      }
+    }
+  ]
+}

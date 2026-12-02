@@ -504,32 +504,6 @@ def item_lab_glassware():
     return c
 
 
-def item_gas_mask():
-    c = Canvas()
-    rows = [
-        "................",
-        "....11111111....",
-        "...1222222221...",
-        "..122222222221..",
-        "..12GG2222GG21..",
-        "..1GLLG22GLLG1..",
-        "..1GLLG22GLLG1..",
-        "..12GG2222GG21..",
-        "..122222222221..",
-        "...1222332221...",
-        "....12344321....",
-        ".....134431.....",
-        ".....133331.....",
-        "......1111......",
-        "................",
-        "................",
-    ]
-    c.grid(rows, {"1": RUBBER[0], "2": RUBBER[1], "G": METAL[2], "L": GLASS[1], "3": METAL[1],
-                  "4": METAL[3]})
-    c.points([(4, 5), (11, 5)], GLASS[2])
-    return c
-
-
 def item_hazmat_suit():
     c = Canvas()
     rows = [
@@ -621,6 +595,8 @@ def item_incomplete_sealed_crate():
     return c
 
 
+# Le masque a gaz n'est plus dessine ici : c'est celui de la V13 (JobsReborn), ecrit par
+# tools/fallendor_assets.py, comme son modele d'objet.
 ITEMS = {
     "cannabis_seeds": item_cannabis_seeds,
     "coca_seeds": item_coca_seeds,
@@ -646,7 +622,6 @@ ITEMS = {
     "synthetic_parcel": item_synthetic_parcel,
     "precision_scale": item_precision_scale,
     "lab_glassware": item_lab_glassware,
-    "gas_mask": item_gas_mask,
     "hazmat_suit": item_hazmat_suit,
     "machined_parts": item_machined_parts,
     "sealed_crate": item_sealed_crate,

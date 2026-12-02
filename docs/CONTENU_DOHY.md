@@ -1157,7 +1157,10 @@ Paladium (articles Mineur et Grottes de Fallendor).
 - Le **contremaître** du spawn (le PNJ « MINE ») ouvre son menu : les cinq strates, ouvertes ou non,
   ce qu'il faut pour y descendre, l'équipement, et les **Landes**. `/minage` (Héros) mène à la
   dernière strate visitée.
-- La première visite **creuse la grotte** du joueur : quelques secondes, puis il y est envoyé.
+- La première visite **creuse la grotte** du joueur : quelques secondes (le creusement prend au plus
+  30 ms par tick, chunk par chunk), puis il y est envoyé. Quand la forme des grottes change
+  (`Fallendor.VERSION`), la grotte de chacun est recreusée à sa visite suivante et l'ancienne est
+  vidée : rien ne traîne.
 - Chaque strate a son arrivée, avec une **borne RETOUR** et un panneau ; on en sort par la borne ou
   `/spawn`. Pas de `/tpa` vers une grotte : elle est à son joueur seul.
 
@@ -1167,27 +1170,53 @@ Paladium (articles Mineur et Grottes de Fallendor).
   pour toutes (`FallendorData`, l'emplacement suivant gardé sur la dimension). Elle est calculée et
   jamais stockée (`CaveShape`, graine = l'emplacement) : la même forme sert à la creuser, à y faire
   repousser les ressources et à y faire venir les créatures.
-- **Cinq cavernes** l'une après l'autre vers le sud, chacune 20 blocs plus bas que la précédente :
-  une ellipse de 60 × 72 blocs au contour bosselé, au sol presque plat (la roche est incassable : on
-  doit pouvoir tout parcourir sans creuser), au plafond de 5 à 16 blocs, avec des piliers. Une
-  **allée de 7 blocs** reste toujours libre au milieu, de l'arrivée au tunnel du fond.
-- **Un tunnel** (3 de large, 4 de haut) descend vers la caverne suivante ; le **mur de fin** le
-  bouche juste après la sortie de la caverne.
+- **Cinq grandes cavernes** l'une après l'autre vers le sud, chacune 20 blocs plus bas que la
+  précédente (version 2, demande du joueur : « de belles et grandes cavernes », générateur amélioré) :
+  - une ellipse de **108 × 124 blocs** au contour bosselé (trois fois la surface de la version 1),
+    coiffée d'un **dôme** qui monte jusqu'à une trentaine de blocs au centre et retombe vers chaque
+    paroi, baies comprises ;
+  - un **sol ondulé** (collines et creux d'une dizaine de blocs) qui se marche toujours : jamais plus
+    d'un bloc de marche d'une colonne à la voisine — la roche est incassable, on doit pouvoir tout
+    parcourir sans creuser ;
+  - de **grands piliers** évasés en pied et en tête, des **stalagmites** et des **stalactites** (des
+    **colonnes** quand elles se rejoignent), parfois une **arche naturelle** qui traverse la caverne
+    à mi-hauteur, des **niches basses** au pied des parois ;
+  - des **lacs** dans les creux les plus bas (environ 8 % du sol ; de **lave** dans la strate
+    volcanique, 5 %) : leurs bords sont toujours au moins un bloc au-dessus de leur surface, ils ne
+    débordent jamais.
+- Une **allée de 9 blocs** reste toujours libre et sèche au milieu, de l'arrivée au tunnel du fond :
+  elle passe en chaussée sur les lacs. Aucune formation ne l'encombre, ni l'arrivée.
+- **Toujours praticable** : la grotte est parcourue depuis l'allée (à pied en montant d'un bloc au
+  plus, la tête libre, ou à la nage, jamais dans la lave) ; toute colonne de sol qu'on n'atteint pas
+  est rebouchée, et aussi tout creux où l'on tomberait sans pouvoir en ressortir. Les ressources et
+  les créatures n'apparaissent que là où l'on va. Vérifié hors du jeu sur 40 grottes
+  (`sh tools/check_caves.sh`) : aucune fuite d'eau ou de lave, aucun piège, toutes les arrivées et
+  tous les murs atteints.
+- **Un tunnel** (5 de large, 5 de haut, éclairé tous les 6 blocs, avec un peu du décor de sa strate,
+  rien qui pende de plus d'un bloc) mène à la caverne suivante : il
+  monte au besoin au-dessus de l'eau de la strate aquatique, passe une crête où le **mur de fin** le
+  bouche, puis descend (au plus un bloc par bloc).
 
 | Strate | Décor | Il faut | Mur de fin |
 |---|---|---|---|
-| 1 · Plaine | herbe, mousse, terre, racines, fougères, fleurs ; grenouillères ocre | rien | pioche des dieux niv. 5 |
-| 2 · Pierre | pierre, andésite, pavés, tuf, calcite ; pierre lumineuse | rien | niv. 15 |
-| 3 · Toxique | ardoise des abîmes, sculk, mousse, boue ; grenouillères vertes, fleurs de spores | **masque à gaz** et **filtres** | niv. 30 |
-| 4 · Aquatique | prismarine, sable, gravier, argile ; lanternes aquatiques, algues, cornichons | **scaphandre** complet et **bouteilles d'oxygène** | niv. 50 |
-| 5 · Volcanique | pierre noire, basalte, magma, netherrack ; champilumes, fosses de lave | **combinaison thermique** et **cellules de refroidissement** | — |
+| 1 · Plaine | herbe, mousse, terre, racines ; herbes hautes, fougères, fleurs, azalées, lucioles, mousse ; lianes à baies lumineuses, racines pendantes, fleurs de spores, lichen ; nénuphars et algues des lacs ; grenouillères ocre | rien | pioche des dieux niv. 5 |
+| 2 · Pierre | pierre, andésite, pavés, tuf, calcite, plaques de gravier ; formations en blocs de spéléothème, spéléothèmes pointus (stalactites et stalagmites effilées), cristaux d'améthyste, lichen luisant ; pierre lumineuse | rien | niv. 15 |
+| 3 · Toxique | ardoise des abîmes, sculk, mousse, boue ; tapis de mousse, herbes, fleurs de spores, racines, lichen, pointes effilées ; nénuphars ; grenouillères vertes | **masque à gaz** et **filtres** | niv. 30 |
+| 4 · Aquatique | prismarine, sable, gravier, argile, plaques de corail ; algues, grandes algues, kelp, coraux, éventails, cornichons de mer, lichen ; lanternes aquatiques | **scaphandre** complet et **bouteilles d'oxygène** | niv. 50 |
+| 5 · Volcanique | pierre noire, basalte, magma, netherrack, plaques de nylium carmin et de sol des âmes ; colonnes de basalte, racines et champignons carmin, vignes pleureuses ; champilumes, lacs de lave | **combinaison thermique** et **cellules de refroidissement** | — |
 
-- La **strate aquatique est noyée** jusqu'à 7 blocs au-dessus de son sol de référence (des poches
-  d'air sous les plafonds hauts). On y plonge depuis le tunnel ; on en sort par un tunnel qui
-  remonte au-dessus de l'eau (le mur est sur la crête, au sec) avant de redescendre : l'eau ne
-  passe jamais la crête. L'arrivée de la strate aquatique est dans son tunnel, au sec.
-- Les **fosses de lave** de la strate volcanique sont toujours dans un creux du sol, loin de
-  l'allée et de l'arrivée : la lave ne s'en échappe pas.
+- La roche est **en couches** (trois blocs sur quatre suivent la couche de leur hauteur), les sols
+  **par zones et par plaques**, les formations dans leur propre roche. Des **lumières** dans le sol
+  (sous un tapis de mousse dans la Plaine et la Toxique : on voit la mousse, pas la lampe), aux
+  plafonds bas et au haut des dômes, et celles du décor (baies, lichen, cornichons, lave).
+
+- La **strate aquatique est noyée** jusqu'à 15 blocs au-dessus de son sol de référence : de l'air ne
+  reste que sous le haut du dôme. On y plonge depuis le tunnel, qui reste au sec sur la crête puis
+  plonge sur la fin (une vingtaine de blocs sous l'eau) ; on en sort par un tunnel qui remonte
+  au-dessus de l'eau (le mur est sur la crête, au sec) avant de redescendre : l'eau ne passe jamais
+  la crête. L'arrivée de la strate aquatique est dans son tunnel, au sec.
+- Les **lacs de lave** de la strate volcanique sont toujours dans les creux du sol, loin de l'allée
+  et de l'arrivée : la lave ne s'en échappe pas, et l'on n'a jamais à la traverser.
 - Chaque strate a son **biome** (brouillard et eau à sa couleur).
 
 ### Les règles
@@ -1196,8 +1225,10 @@ Paladium (articles Mineur et Grottes de Fallendor).
   Rien ne se pose, rien n'explose, ni seau ni briquet.
 - **Les ressources repoussent** : une ressource cassée réapparaît ailleurs dans la strate, 20 à 60
   secondes plus tard, et pas forcément la même — parfois une **géode**, parfois un **buisson d'XP**
-  (posé sur la mousse). Sa case se rebouche dès que personne ne s'y tient. **Plus on descend, plus
-  elles sont rares** : de 56 en place à la fois (Plaine) à 40 (Volcanique). En revenant, les
+  (posé sur la mousse). Sa case se rebouche dès que personne ne s'y tient, **avec le bloc qui était là**
+  (la roche de sa couche, le sol de sa zone, la pierre de sa formation) : la grotte ne se couvre pas de
+  rustines ; le buisson parti, son sol d'origine reprend la place de la mousse. **Plus on descend, plus
+  elles sont rares** : de 120 en place à la fois (Plaine) à 80 (Volcanique). En revenant, les
   ressources qui manquent repoussent en quelques secondes.
 - **L'XP de Mineur suit le barème fixe de la V13**, quel que soit le niveau :
 
@@ -1235,6 +1266,22 @@ Paladium (articles Mineur et Grottes de Fallendor).
 
 - **Géode** → **concasseur de géodes** (une géode en main, clic droit ; accroupi, toute la pile) →
   **endium tellurique** → à l'établi, un **fragment d'endium**.
+- **Les raretés** de la V13 (`GeodeRarity`, couleurs de `MinerGeodeRarity`) : chaque géode de grotte
+  tire la sienne à sa pose, selon sa strate (nos poids, la configuration des serveurs de Paladium
+  n'étant pas dans le jar) :
+
+  | Strate | Commune | Rare | Épique | Légendaire |
+  |---|---|---|---|---|
+  | 2 Pierre | 80 % | 17 % | 3 % | — |
+  | 3 Toxique | 60 % | 30 % | 9 % | 1 % |
+  | 4 Aquatique | 45 % | 35 % | 16 % | 4 % |
+  | 5 Volcanique | 30 % | 38 % | 24 % | 8 % |
+
+  Cassée, elle donne la géode de sa rareté (un objet par rareté, nommé à sa couleur), qui garde la
+  strate d'où elle vient (composant `dohy:geode_stratum`, montré dans sa description). Le
+  concasseur tire un endium tellurique d'une géode commune ou rare, deux d'une épique, trois d'une
+  légendaire : 1 à 1,4 par géode en moyenne, de la Pierre à la strate volcanique. Les coffres des
+  zones secrètes donnent des géodes de leur strate, chacune à sa rareté.
 - Les recettes de la V13 :
 
   | Objet | Recette |
@@ -1254,12 +1301,29 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | Concasseur de géodes | 4 lingots de fer, 1 titane compressé, 1 meule, 3 pierres lisses |
   | Fragment d'endium | 1 endium tellurique |
 
-- **Les textures** des objets de la V13 (aucun des jars fournis ne les a) sont **celles du PalaMod,
-  recolorées** (`tools/fallendor_assets.py`) : la pile galactique devient la cellule de
-  refroidissement, le fragment d'endium l'endium tellurique, la pierre d'invocateur la géode, la
-  fiole pleine la bouteille d'oxygène, la pierre de capture le filtre, l'armure de titane le
-  scaphandre (bleu acier), celle de paladium vert la combinaison thermique (orange), le broyeur le
-  concasseur (au feu d'améthyste, tourné vers qui le pose). Seul le bloc de géode est dessiné.
+- **L'apparence de la V13** : textures, modèles 3D et sons du jar **JobsReborn 1.111.1** (Paladium
+  Games), repris par `tools/fallendor_assets.py --import` :
+  - les **icônes** de tous les objets (le masque à gaz de DoHy prend celle du masque de la V13) ;
+  - la **géode de grotte** : une boule de pierre moussue **posée contre la roche** (au sol, sur une
+    paroi, au plafond, et dans l'eau de la strate aquatique), grande (12 pixels) ou petite (8), comme
+    dans la V13 ; ses deux modèles Bedrock sont traduits en modèles de bloc. Sa roche partie, elle
+    tombe ; cassée, sa case reste libre ;
+  - le **concasseur** à sa taille : **trois blocs de long et deux de haut**, posé dans le sens du
+    regard, sa face (le panneau aux trois voyants) vers qui le pose ; il faut la place de ses six
+    cases. Chaque case a la forme de la boîte de la V13 ; un clic sur n'importe laquelle broie,
+    casser l'une casse la machine (l'objet tombe une fois). Sa roue tourne le temps de son bruit
+    (`GeodeCrusherRenderer`, l'animation `on` du jar). Son icône est rendue depuis son modèle ;
+  - en **3D dans la main**, au sol et dans un cadre : la cellule de refroidissement, le filtre, le
+    masque à gaz, la bouteille d'oxygène (l'icône plate reste dans les inventaires) ;
+  - les **armures portées en 3D** : le scaphandre (rouge orange, hublot et bouteilles), la
+    combinaison thermique (turquoise, respirateur et cellule dans le dos) et le masque à gaz, montés
+    sur le modèle du joueur (`BedrockHumanoid`). Si leur modèle ne se lit pas, la couche plate reste
+    (celle du PalaMod, recolorée aux teintes de la V13) ;
+  - les **bruits d'ambiance** des strates pierre (cailloux, roche), toxique (acide, souffles,
+    végétation) et volcanique (bulles, feu, magma, grésillements), une chance sur 125 par tick, par
+    leur biome.
+- Les grottes passent en **version 3** : chacune est recreusée à la prochaine descente de son
+  mineur (une vingtaine de secondes), pour y poser les géodes de la V13.
 
 ### Administration
 
