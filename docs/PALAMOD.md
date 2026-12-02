@@ -1168,6 +1168,20 @@ Pas un objet du Fermier, mais l'ingrédient de sa graine de racinier, et demand�
   que ces types) : le joueur le traversait comme de l'air et le soin ne se déclenchait jamais —
   trouvé au premier test en jeu. Le soin lit maintenant le fluide aux pieds ou aux yeux du
   joueur, sans dépendre de ce suivi.
+- **La lave durcit à son contact, comme à celui de l'eau** (demandé par le joueur le
+  2026-12-02) : PalaMod en faisait un fluide de `Material.water`, et la lave de 1.7.10 durcit au
+  contact de cette matière (`BlockLiquid.func_149805_n`, `BlockDynamicLiquid`). Une source de lave
+  qui la touche par-dessus ou par un côté devient de l'obsidienne, une coulée de la pierre
+  taillée ; la lave qui coule dessus en fait de la pierre. En 26.2, trois chemins y mènent pour
+  l'eau, les trois sont repris (`AngelicWaterLava`) : le registre de NeoForge
+  (`FluidInteractionRegistry`, lu par `LiquidBlock.neighborChanged` quand une voisine change),
+  le test du jeu que `LiquidBlock.onPlace` garde pour la lave posée (`shouldSpreadLiquid`,
+  `LiquidBlockMixin`) et `LavaFluid.spreadTo` (`LavaFluidMixin`). Sans ce dernier, la lave
+  versée sur l'eau angélique la remplaçait.
+- **Dans le Nether** : le seau la pose, comme dans PalaMod où il n'évaporait que l'eau du jeu, et
+  elle y fait de l'obsidienne. Elle reste hors de `#minecraft:water` : cette étiquette la ferait
+  s'évaporer (le seau et `FluidType.isVaporizedOnPlacement` évaporent l'eau du jeu et ce qui la
+  porte), et la donnerait aux éponges, aux fioles et au béton.
 - Rendu : en 26.2 un fluide se dessine par un **modèle de fluide** (`RegisterFluidModelsEvent`,
   `FluidModel.Unbaked`), plus par les textures de son type. Textures animées de PalaMod, sans
   teinte.

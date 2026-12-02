@@ -208,6 +208,39 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-02 (suite) — l'eau angélique durcit la lave, aussi dans le Nether
+
+Demandé par le joueur : « Pour l'angélique water, j'aimerais qu'elle ait le même comportement que
+l'eau (obsidienne lors du contact avec la lave) et qui fonctionne dans le nether ».
+
+**Fait** (`feat/eau-angelique-lave`, empilée sur `feat/fallendor-ecrans`) :
+- **La lave durcit au contact de l'eau angélique comme à celui de l'eau** (`AngelicWaterLava`) :
+  obsidienne pour une source, pierre taillée pour une coulée, pierre quand la lave coule dessus.
+  C'était le `Material.water` de PalaMod. Les trois chemins de la 26.2 sont repris : le registre
+  de NeoForge (`FluidInteractionRegistry`, voisine qui change), `LiquidBlock.shouldSpreadLiquid`
+  (lave posée : `onPlace` garde le test du jeu, `LiquidBlockMixin`) et `LavaFluid.spreadTo` (lave
+  qui coule dessus, `LavaFluidMixin`).
+- **Le Nether** : rien à changer, le seau l'y posait déjà (NeoForge n'évapore que l'eau du jeu et
+  `#minecraft:water`). L'eau angélique reste hors de cette étiquette, exprès ; c'est écrit dans le
+  code et dans `docs/PALAMOD.md`.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`, dans le Nether, sur un banc de barrières) : lave
+posée contre l'eau → obsidienne ; eau posée contre la lave → obsidienne ; coulée posée contre
+l'eau et eau posée contre une coulée → pierre taillée ; lave posée sur l'eau et eau posée sous la
+lave → pierre au tick suivant de la lave ; eau posée sur la lave → obsidienne ; le seau d'eau
+angélique vidé dans le Nether → l'eau reste ; le seau d'eau du jeu, témoin → évaporé. Les deux
+mixins s'appliquent sur le serveur dédié comme sur le client.
+
+**Au passage — la pile de PR visait la mauvaise branche** : #253 à #266 étaient empilées chacune
+sur la branche de la précédente, et #253 sur `feat/fallendor-landes`, déjà fusionnée (#252). Le
+dépôt ne supprime pas les branches à la fusion (`delete_branch_on_merge` faux) et la session ne
+peut pas en supprimer : GitHub ne les aurait jamais reportées sur `main`, chaque fusion serait
+allée dans la branche du dessous. Les quatorze visent maintenant `main` (fusion sans conflit
+vérifiée) ; fusionnées dans l'ordre, chacune n'apporte que ses commits. **#253 porte aussi les 8
+commits poussés sur `feat/fallendor-landes` après la fusion de #252** (grandes cavernes v2,
+apparence de la V13), qui n'étaient dans aucune PR vers `main`. À retenir : une PR empilée vise
+`main` dès son ouverture, et on ne pousse plus sur la branche d'une PR fusionnée.
+
 ### 2026-12-02 — Fallendor : la profondeur, la découverte et la mort des grottes de la V13
 
 Point 10 de la liste de ce qui manquait à Fallendor face à la V13 (« Tout », puis « Sauf 11 12

@@ -35,7 +35,10 @@ import java.util.List;
  *       reste faux) ;</li>
  *   <li>un joueur dedans regagne un demi-coeur toutes les 40 ticks s'il est
  *       blesse ({@code onEntityCollidedWithBlock}, voir {@link AngelicWaterEvents}) ;</li>
- *   <li>un seau, par un, fait d'une potion de regeneration sur un seau d'eau.</li>
+ *   <li>un seau, par un, fait d'une potion de regeneration sur un seau d'eau ;</li>
+ *   <li>la lave durcit a son contact comme a celui de l'eau, obsidienne, pierre
+ *       taillee ou pierre ({@code Material.water}, voir {@link AngelicWaterLava}) ;
+ *       le seau la pose aussi dans le Nether, qui n'evapore que l'eau du jeu.</li>
  * </ul>
  * Ses autres usages dans PalaMod (chaudron de l'alchimiste, reservoirs, pistolet
  * a reservoir, familiers) viendront avec leurs modules.
@@ -107,5 +110,6 @@ public final class PalaFluids {
         FLUIDS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        modBus.addListener(AngelicWaterLava::onSetup);
     }
 }
