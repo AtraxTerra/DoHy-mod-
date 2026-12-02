@@ -4451,7 +4451,7 @@
         "Les ressources repoussent"
       ],
       "summary": [
-        "Une grotte a toi, cinq strates de plus en plus profondes : seules les ressources se cassent, et elles repoussent. Entree : le contremaitre du spawn (MINE), ou /minage (Heros)."
+        "Une grotte a toi, cinq strates de plus en plus profondes : seules les ressources se cassent, et elles repoussent. Entree : le contremaitre du spawn (MINE), l'ascenseur a cote de lui, ou /minage (Heros)."
       ],
       "sections": [
         {
@@ -4463,7 +4463,7 @@
             "- 3 Toxique : masque a gaz et filtres a gaz (5 min chacun).",
             "- 4 Aquatique, sous l'eau : scaphandre complet et bouteilles d'oxygene (10 min chacune).",
             "- 5 Volcanique : combinaison thermique et cellules de refroidissement (5 min chacune).",
-            "! Le mur de fin d'une strate ne cede qu'a la pioche des dieux niv. 5, 15, 30 puis 50 ; la strate suivante reste ouverte."
+            "! Le mur de fin d'une strate ne cede qu'a la pioche des dieux niv. 5, 15, 30 puis 50 : frappe, il gronde, puis s'effondre, et la strate suivante reste ouverte."
           ]
         },
         {

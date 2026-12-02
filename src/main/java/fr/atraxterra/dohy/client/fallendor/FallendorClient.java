@@ -4,7 +4,9 @@ import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.client.hud.RoomCompassHud;
 import fr.atraxterra.dohy.client.rpg.BedrockItemRenderer;
 import fr.atraxterra.dohy.client.ui.screen.MachineKitScreen;
+import fr.atraxterra.dohy.fallendor.Descent;
 import fr.atraxterra.dohy.fallendor.DoHyFallendor;
+import fr.atraxterra.dohy.fallendor.PassageCollapse;
 import fr.atraxterra.dohy.fallendor.RoomGuide;
 import fr.atraxterra.dohy.palamod.machine.MachineMenu;
 import fr.atraxterra.dohy.underground.DoHyUnderground;
@@ -105,16 +107,25 @@ public final class FallendorClient {
         }, item);
     }
 
-    /** La boussole de salle : ou elle pointe, du serveur. */
+    /** La boussole de salle (ou elle pointe), le mur qui s'effondre (la frappe) et la descente, du serveur. */
     @SubscribeEvent
     public static void onRegisterPayloads(RegisterClientPayloadHandlersEvent event) {
         event.register(RoomGuide.Target.TYPE, (payload, context) -> RoomCompassHud.accept(payload));
+        event.register(PassageCollapse.Strike.TYPE, (payload, context) -> PassageEffects.accept(payload));
+        event.register(Descent.Transition.TYPE, (payload, context) -> DescentOverlay.accept(payload));
     }
 
     @SubscribeEvent
     public static void onRegisterLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_room_compass"),
                 new RoomCompassHud());
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_wall_hint"),
+                new PassageEffects.Hint());
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_strata_unlocked"),
+                new PassageEffects.Banner());
+        // la descente couvre tout le reste
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor_descent"),
+                new DescentOverlay());
     }
 
     @SubscribeEvent

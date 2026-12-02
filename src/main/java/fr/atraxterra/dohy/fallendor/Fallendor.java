@@ -128,6 +128,11 @@ public final class Fallendor {
         return data.slot == FallendorData.NO_SLOT ? null : CaveShape.of(data.slot);
     }
 
+    /** Le mur de fin d'une strate a cette position (-1 sinon) : un calcul, valable aussi chez le client. */
+    public static int wallStratum(BlockPos pos) {
+        return CaveShape.of(CaveShape.slotOf(pos.getX())).wallAt(pos);
+    }
+
     /** La grotte du joueur est creusee, a la version en cours. */
     public static boolean ready(ServerPlayer player) {
         FallendorData data = data(player);

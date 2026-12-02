@@ -44,7 +44,7 @@ import java.util.List;
 final class SpawnBuilder {
 
     /** A augmenter des que le dessin change : un spawn d'une autre version est reconstruit. */
-    static final int VERSION = 13;
+    static final int VERSION = 14;
 
     /** Le niveau du sol du parvis : on marche a {@code FLOOR + 1}. */
     static final int FLOOR = 200;
@@ -81,6 +81,8 @@ final class SpawnBuilder {
      */
     static final BlockPos BOARD_CONTEST = new BlockPos(-6, FLOOR + 9, -19);
     static final BlockPos BOARD_PROFILE = new BlockPos(6, FLOOR + 9, -19);
+    /** L'ascenseur des grottes, dans la nef, a cote du contremaitre : le milieu de sa cage, ou l'on marche. */
+    static final BlockPos ELEVATOR = new BlockPos(5, FLOOR + 1, -4);
     static final float BOARD_SCALE = 0.9f;
 
     /** Une etiquette a poser : ou, quoi, de quelle couleur, a quelle taille. */
@@ -336,12 +338,12 @@ final class SpawnBuilder {
      * ligne en z, son niveau).
      */
     record Layout(double x, double y, double z, float yaw, BlockPos boardContest, BlockPos boardProfile,
-                  int mapX, int mapZ, int mapFloor) {
+                  int mapX, int mapZ, int mapFloor, BlockPos elevator) {
     }
 
     /** L'ancien dessin : la plateforme ronde, l'atrium, la carte derriere la plateforme. */
     static final Layout BRUTALIST = new Layout(0.5d, FLOOR + 1.0d, PAD_Z + 0.5d, 180.0f, BOARD_CONTEST,
-            BOARD_PROFILE, 0, MAP_Z, FLOOR);
+            BOARD_PROFILE, 0, MAP_Z, FLOOR, ELEVATOR);
 
     /** Ou tombe la carte dans le spawn, et ou s'ouvre son puits. */
     record MapSite(int width, int height, int pitX, int pitZ, int centerX, int startZ, int floor) {
@@ -554,6 +556,7 @@ final class SpawnBuilder {
         builder.pylon();
         builder.industry();
         builder.worldMap(site(mosaic, BRUTALIST), mosaic, true);
+        builder.elevator(ELEVATOR);
         builder.checkNpcs();
         return new Plan(builder.blocks, builder.labels, builder.npcs);
     }
@@ -1897,7 +1900,7 @@ final class SpawnBuilder {
     // -- Le village -------------------------------------------------------------------------
 
     /** A augmenter des que ce qui est pose sur le village change : le spawn est reconstruit. */
-    static final int VILLAGE_VERSION = 1;
+    static final int VILLAGE_VERSION = 2;
     /** Le niveau de la place du village, son pave : on y marche un bloc au-dessus. */
     static final int SQUARE = FLOOR + 5;
     /** La place : le pre en pente douce au sud-est de la taverne, mis de niveau. */
@@ -1918,9 +1921,12 @@ final class SpawnBuilder {
     /** La carte du monde du village : au sud de l'ile, au bout du ponton. */
     private static final int VILLAGE_MAP_Z = 140;
 
+    /** L'ascenseur des grottes, sur la place, a l'est du contremaitre (hors du disque du Grand cristal). */
+    static final BlockPos VILLAGE_ELEVATOR = new BlockPos(ALLEY_X + 9, SQUARE + 1, ARRIVAL_Z - 6);
+
     static final Layout VILLAGE = new Layout(ALLEY_X + 0.5d, SQUARE + 1.0d, ARRIVAL_Z + 0.5d, 180.0f,
             new BlockPos(79, SQUARE + 4, HALL_Z1 + 3), new BlockPos(89, SQUARE + 4, HALL_Z1 + 3), ALLEY_X,
-            VILLAGE_MAP_Z, SQUARE);
+            VILLAGE_MAP_Z, SQUARE, VILLAGE_ELEVATOR);
 
     /**
      * Ce qui se pose sur le village recopie ({@link SpawnVillage}) : la place du marche, de
@@ -1958,8 +1964,50 @@ final class SpawnBuilder {
         MapSite site = site(mosaic, VILLAGE);
         builder.boardwalk(site);
         builder.worldMap(site, mosaic, false);
+        builder.at(0, 0, 0);
+        builder.elevator(VILLAGE_ELEVATOR);
         builder.checkNpcs();
         return new Plan(builder.blocks, builder.labels, builder.npcs);
+    }
+
+    /**
+     * L'ascenseur des grottes de la V13 ({@code MinerElevatorManager}) : une cage ouverte de 3 x 3, ou
+     * l'on entre par n'importe quel cote, quatre montants de barreaux, un toit de dalles, une lanterne
+     * dessous et son enseigne. Y rester une seconde, c'est descendre aux Grottes de Fallendor
+     * ({@code fallendor/Elevator}).
+     *
+     * @param at le milieu de la cage, la ou l'on marche
+     */
+    private void elevator(BlockPos at) {
+        int cx = at.getX();
+        int y = at.getY();
+        int cz = at.getZ();
+        BlockState floor = block("polished_deepslate");
+        BlockState core = block("chiseled_polished_blackstone");
+        BlockState rim = block("polished_blackstone_bricks");
+        BlockState bars = block("iron_bars");
+        BlockState slab = with(block("polished_deepslate_slab"), "type", "bottom");
+        carve(cx - 2, y, cz - 2, cx + 2, y + 4, cz + 2);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean inside = Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
+                put(cx + dx, y - 1, cz + dz, dx == 0 && dz == 0 ? core : inside ? floor : rim);
+                put(cx + dx, y + 4, cz + dz, slab);
+            }
+        }
+        for (int dx = -2; dx <= 2; dx += 4) {
+            for (int dz = -2; dz <= 2; dz += 4) {
+                fill(cx + dx, y, cz + dz, cx + dx, y + 3, cz + dz, bars);
+            }
+        }
+        put(cx, y + 3, cz, lantern);
+        // l'enseigne au-dessus du toit ; sous un plafond (la galerie de la nef), son seul titre
+        if (has(cx, y + 6, cz)) {
+            label(new BlockPos(cx, y + 5, cz), "ASCENSEUR", 0xFFFFFF, 1.2f);
+        } else {
+            label(new BlockPos(cx, y + 6, cz), "ASCENSEUR", 0xFFFFFF, 1.2f);
+            label(new BlockPos(cx, y + 5, cz), "Grottes de Fallendor", 0x5FD8E8, 0.7f);
+        }
     }
 
     /** Le village : la pierre, le bois et les lanternes au lieu du beton, de l'acier et des lampes. */
