@@ -1451,19 +1451,36 @@ Paladium (articles Mineur et Grottes de Fallendor).
   tourné vers l'arrivée. Son modèle 3D et son animation (`idle` : le cristal qui flotte) sont ceux du
   jar (`StrataPanelRenderer`). Il est incassable ; en créatif, il se pose s'il a la place de ses
   trois cases, le tableau vers qui le pose, et casser l'une de ses cases l'enlève entier.
-- Un clic droit ouvre l'**écran des strates** (`StrataScreen`, `UIJobsMinerStrata` dans la V13) :
-  - à gauche, **la coupe de la grotte** : le ciel, puis les cinq strates aux bandes de la V13 ; une
-    strate fermée est assombrie, sous un cadenas, une ouverte porte une coche, et « TU ES ICI »
-    marque celle où l'on est. Dessous : la meilleure pioche des dieux du sac et le nombre de strates
-    ouvertes ;
-  - à droite, **la fiche** de la strate cliquée : ouverte ou fermée (et alors le mur à casser, la
-    pioche **obligatoire**), le mur du fond, les **minerais** (icônes et part de chacun), les
-    **géodes** (part de chaque rareté), les **créatures** (leur part), l'équipement **recommandé** et
-    ce que l'on en porte (« Équipement prêt » en vert, sinon ce qui manque, en rouge) ;
-  - **DESCENDRE** envoie à l'arrivée d'une strate ouverte (le serveur revérifie, comme pour le
-    contremaître) ; sinon « TU Y ES » ou « PAS ENCORE OUVERTE ».
+- Un clic droit ouvre l'**écran des strates** (`StrataScreen`, `UIJobsMinerStrata` dans la V13),
+  refait d'après la capture du joueur et aux mesures du jar (le fond de l'écran fait 1704 × 944
+  pixels en 1920 × 1080, ramenés à 600 unités de large) :
+  - à droite, **la carte** : le ciel, puis les cinq bandes peintes de la V13, l'une sous l'autre ; la
+    strate choisie en couleur, les autres presque éteintes (elles s'allument et s'éteignent en
+    fondu), un liseré de roche entre les strates profondes. Les losanges des strates sont reliés en
+    pointillés ; la strate choisie a son halo rouge, ses anneaux et son **étiquette rouge**
+    (« STRATE PLAINE »), une strate survolée une étiquette sombre, et un **anneau qui bat** marque
+    celle où l'on est. Une strate pas encore ouverte est barrée de **chaînes**, sous un **cadenas** ;
+    sa bulle dit le mur à percer et la pioche qu'il faut. Un clic sur une bande la choisit ;
+  - à gauche, **la fiche** de la strate choisie : « STRATE 1 », sa bande (assombrie et sous cadenas
+    si elle est fermée), son nom en grand (« LES PRAIRIES ENFOUIES », celui de la capture ; ceux des
+    autres strates sont de DoHy) et sa description, puis une liste qui défile (molette ou barre) :
+    - **PRÉREQUIS** : « ACCESSIBLE À TOUS » pour la plaine ; sinon le mur du fond de la strate
+      d'avant à percer et la pioche des dieux qu'il faut, en vert et cochés s'ils sont remplis,
+      gris et sous cadenas sinon (la bulle : « Rempli » ou « Manquant ») ;
+    - **RECOMMANDÉ** (strates toxique, aquatique et volcanique) : l'équipement contre ses dangers,
+      une ligne par pièce, et ce que l'on en a (« Équipement prêt » en vert, sinon « Conseillé ») ;
+    - **BOOST DE GROTTE** : le Filon riche (ci-dessous), à sa place dans la liste du jar ;
+    - **MINERAIS** et **GÉODES** : des losanges, six par rangée, le nom dessous ; au survol, la chance
+      de la case remplace son icône, et la bulle dit sa chance et son XP de Mineur (pour une géode,
+      sa part dans la strate et parmi les géodes) ;
+    - **MOBS** : une carte par créature, son portrait (son modèle de Paladium de trois quarts, rendu
+      par `tools/fallendor_assets.py`) et son nom ; la bulle dit sa chance d'apparition ;
+  - en bas, **SE TÉLÉPORTER au point d'accès central** (le bouton rouge de Paladium) envoie à
+    l'arrivée d'une strate ouverte (le serveur revérifie, comme pour le contremaître) ; **STRATE
+    ACTUELLE / TU ES ICI** en vert là où l'on est ; **VERROUILLÉE / REMPLIS LES PRÉREQUIS
+    OBLIGATOIRES** en gris sinon. La croix rouge, en haut à droite, ferme l'écran.
 - Le **contremaître** a une carte « Panneau des strates » qui ouvre le même écran depuis le spawn (sans
-  « TU ES ICI »).
+  anneau de la strate actuelle).
 - Les grottes passent en **version 4** : chacune est recreusée à la prochaine descente de son
   mineur, pour y poser les panneaux.
 
@@ -1497,8 +1514,8 @@ l'objet et de la quantité). La V13 lit ces commandes dans la configuration du s
 
 ### Le boost de grotte : le Filon riche (V13)
 
-`CaveBoost` (`MinerBoostManager` dans la V13). Sous la coupe de l'écran des strates, la carte
-**BOOST DE GROTTE** (l'éclair de la V13) :
+`CaveBoost` (`MinerBoostManager` dans la V13). Dans la liste de l'écran des strates, sous les
+prérequis, la carte **BOOST DE GROTTE** (l'éclair de la V13, « FILON RICHE ») :
 
 - **Ce qu'il fait** : la grotte garde **deux fois plus de ressources** en place (« Ta grotte
   contient x2 minerais : moins de trajet entre deux coups de pioche ») ; à l'achat, celles qui
@@ -1512,12 +1529,13 @@ l'objet et de la quantité). La V13 lit ces commandes dans la configuration du s
 - **Le prix** : **10 000 $** (la V13 le paie en PB, au prix fixé par la configuration du serveur de
   Paladium, absente du jar ; DoHy compte 1 PB pour 1 000 $). **Une heure de boost par jour** au plus
   (le quota de la V13 se compte en temps : deux achats), qui revient à 5 h, heure du serveur.
-- **La carte**, d'après la V13 : « MINERAIS X2 PENDANT 30 MIN » et **ACTIVER** quand il est
-  disponible ; « BOOST ACTIF », une barre et le temps qui reste (violet) ; « EN PAUSE : HORS DE TA
-  GROTTE » (ambre) ; sinon ce qui l'empêche, en rouge et dans l'ordre de la V13 : « Ton Filon riche
-  est déjà actif », « Déjà utilisé aujourd'hui, revient dans … », « Disponible dans ta grotte »,
-  « Il te manque … $ ». Au survol, la bulle « FILON RICHE » : ce qu'il fait, sa durée, ses minerais,
-  ce qui reste aujourd'hui, le temps restant, son coût.
+- **La carte**, d'après la V13 : « Minerais x2 pendant 30 min » et, à droite, le bouton à son prix
+  (l'éclair et « 10 000 $ ») quand il est disponible ; « Boost actif » et le temps qui reste
+  (violet) ; « En pause : hors de ta grotte » (ambre) ; sinon ce qui l'empêche, en rouge et dans
+  l'ordre de la V13 (le bouton grisé) : « Ton Filon riche est déjà actif », « Déjà utilisé
+  aujourd'hui, revient dans … », « Disponible dans ta grotte », « Il te manque … $ ». Au survol, la
+  bulle « FILON RICHE » : ce qu'il fait, sa durée, ses minerais, ce qui reste aujourd'hui, le temps
+  restant, son coût.
 - **Les messages** : à l'achat, « Filon riche activé… » (balise, carillon d'améthyste) ; à la fin, celui
   de la V13, « Ton Filon riche est terminé : ta grotte retrouve sa quantité de minerais habituelle. »
 

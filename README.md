@@ -100,12 +100,14 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   grotte, ses deux formes et leurs textures ; les géodes pré-ouvertes ; le concasseur et le broyeur,
   leurs modèles 3D, leurs animations et leurs bruits ; l'étau de l'écran du broyeur, la presse de
   celui du concasseur et les icônes de ses modules ; les vingt apparences de la pioche des dieux
-  (icônes et modèles 3D) ; le panneau des strates, son modèle 3D, son animation et les bandes des
-  strates de son écran ; le coffre secret, son modèle 3D et son animation, et les formes de la
+  (icônes et modèles 3D) ; le panneau des strates, son modèle 3D, son animation et son écran (les
+  bandes des strates et le ciel de sa carte, le liseré entre deux bandes, la pointe de l'étiquette
+  rouge, la flèche, la coche, le cadenas et les chaînes) ; le coffre secret, son modèle 3D et son animation, et les formes de la
   boussole de salle ; la lueur de « strate débloquée » et le vignettage de la descente ; l'éclair du
   Filon riche ; les objets et les armures portées en 3D ; les bruits d'ambiance des strates) :
   le jar JobsReborn 1.111.1, de Paladium Games. Les icônes du concasseur, du broyeur, du panneau et
-  du coffre secret sont rendues depuis leurs modèles ; seules les couches plates des armures (le
+  du coffre secret sont rendues depuis leurs modèles ; les portraits des créatures de l'écran des
+  strates, depuis les modèles des monstres de donjon du PalaRPG ; seules les couches plates des armures (le
   rendu de secours) restent celles du PalaMod, recolorées.
 - **Les Landes** : les biomes de *Biomes O' Plenty* et *TerraBlender* (Glitchfiend), installés à
   part sur le serveur et le client ; rien n'en est copié.

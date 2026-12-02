@@ -153,6 +153,32 @@ public enum Stratum {
         return (ordinal() + 1) + " \u00B7 " + label;
     }
 
+    /**
+     * Le nom de la strate dans l'ecran des strates de la V13 : « Les prairies enfouies » pour la
+     * plaine (la capture du joueur) ; ceux des autres strates sont de DoHy, la configuration du
+     * serveur de Paladium n'etant pas dans le jar.
+     */
+    public String heading() {
+        return switch (this) {
+            case PLAINE -> "Les prairies enfouies";
+            case PIERRE -> "Les galeries de pierre";
+            case TOXIQUE -> "Les marais toxiques";
+            case AQUATIQUE -> "Les abysses noyees";
+            case VOLCANIQUE -> "Le coeur de magma";
+        };
+    }
+
+    /** Sa description sous ce nom ; celle de la plaine est de la V13, les autres de DoHy. */
+    public String description() {
+        return switch (this) {
+            case PLAINE -> "Les prairies a l'entree des grottes. Minerais communs et creatures peu dangereuses.";
+            case PIERRE -> "De longues galeries de roche nue. Plus de fer et d'or, les premieres emeraudes et geodes.";
+            case TOXIQUE -> "Un air qui ronge les poumons sans masque a gaz. Titane, diamants et creatures venimeuses.";
+            case AQUATIQUE -> "Des cavernes englouties : scaphandre et oxygene. Le paladium et le findium y dorment.";
+            case VOLCANIQUE -> "Une fournaise ou rien ne survit sans combinaison. Trixium, invoker et paladium vert.";
+        };
+    }
+
     /** Le niveau de pioche des dieux (affiche) qui ouvre le mur de fin ; 0 pour la derniere strate. */
     public int wall() {
         return wall;

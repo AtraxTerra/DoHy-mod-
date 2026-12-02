@@ -208,6 +208,39 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : l'écran des strates refait comme la V13
+
+Demande du joueur, avec une capture de Paladium : « la deuxième c'est l'interface des strates de
+Fallendor ». L'écran (la coupe à gauche, la fiche à droite) ne lui ressemblait pas.
+
+**Fait** (`feat/fallendor-ecran-v13`) :
+- `StrataScreen` refait aux **mesures du jar** : `UIJobsMinerStrata`, `MinerStratumNode`,
+  `MinerOreNode` et `MinerScrollbarNode` lus au bytecode (positions en pixels de 1920 × 1080,
+  couleurs, animations), le kit de Paladium-UI pour les boutons (face et liserets) et les couleurs
+  de fond. La maquette garde le rapport du fond de la V13 (1704 × 944, 600 × 332 unités).
+- **La carte** à droite : ciel, bandes (la choisie en couleur, les autres à 10 %, en fondu), liserés
+  de roche, vignettage, pointillés, losanges (halo, anneaux, étiquette rouge de la strate choisie,
+  étiquette sombre au survol, anneau qui bat sur la strate actuelle) ; les strates fermées sous
+  chaînes et cadenas, avec leur bulle.
+- **La fiche** à gauche : « STRATE n », la bande, le nom en grand et la description
+  (`Stratum.heading()` et `description()`, ceux de la plaine sont ceux de la capture), la liste qui
+  défile (molette ou barre) : prérequis, équipement recommandé, boost de grotte, minerais et géodes
+  en losanges (la chance au survol), créatures (portraits rendus depuis leurs modèles de Paladium) ;
+  le bouton rouge « SE TÉLÉPORTER », vert sur la strate actuelle, gris si elle est fermée.
+- Le **Filon riche** passe dans la liste, à sa place dans le jar (sous les prérequis) : la capture du
+  joueur vient d'une version de la V13 d'avant le boost. Le bouton d'achat porte son prix.
+- `tools/fallendor_assets.py` : les chemins SVG H et V, la coche, le cadenas, les chaînes et le
+  liseré du jar ; les 24 portraits des monstres de donjon (`textures/gui/fallendor/mobs/`).
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : la plaine au spawn (toutes les autres sous
+chaînes), la volcanique fermée (prérequis manquants, bouton gris), toutes les strates ouvertes, la
+strate actuelle dans la grotte (anneau, bouton vert), la toxique (équipement recommandé, géodes,
+créatures en bas de liste), l'achat du Filon riche depuis la liste (« Boost actif », 29:58) et la
+croix qui ferme l'écran.
+
+**Question au joueur, en attente** : la plaine de la capture montre les quatorze minerais ;
+faut-il les mettre dans chaque strate, les rares très rares en haut ?
+
 ### 2026-12-01 (suite) — Fallendor : les PNJ des strates et leurs commandes de la V13
 
 **Fait — 9, les quêtes de strate et les PNJ** (`feat/fallendor-commandes`) :

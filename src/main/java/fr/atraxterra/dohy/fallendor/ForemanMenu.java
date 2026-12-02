@@ -56,7 +56,7 @@ public final class ForemanMenu extends MenuController {
             strata.add(card);
         }
 
-        // L'ecran des strates de la V13 : la coupe de la grotte, et ce que chaque strate contient.
+        // L'ecran des strates de la V13 : la carte des strates, et ce que chaque strate contient.
         strata.add(Card.of(new ItemStack(DoHyFallendor.PANEL_ITEM.get()), "Panneau des strates",
                         List.of("Minerais, geodes, creatures", "et l'equipement de chacune"))
                 .accent(0xFF5FD8E8).action("strata|voir"));
