@@ -2,7 +2,8 @@
 
 // The world effects of the Fallendor caves, after the V13 jar (MinerWorldPostRenderer, world.fsh):
 // the scan that reveals a stratum on arrival, the washed-out view of a cave death and its red
-// marker, and the flash and shock wave of a collapsing end wall.
+// marker, the flash and shock wave of a collapsing end wall, and the ambience of each stratum
+// (light shafts, heat haze, water caustics, bloom, grade, vignette, mist and the danger edge).
 
 uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
@@ -16,6 +17,17 @@ layout(std140) uniform FallendorWorld {
     vec4 Scan;
     vec4 Effects;
     vec4 Texel;
+    vec4 Ambience;
+    vec4 Ambience2;
+    vec4 Weather;
+    vec4 GradeTint;
+    vec4 RaysColor;
+    vec4 EdgeColor;
+    vec4 CausticsColor;
+    vec4 MistColor;
+    vec4 Camera;
+    vec4 Shaft[6];
+    vec4 ShaftY[6];
 };
 
 in vec2 texCoord;
@@ -46,6 +58,153 @@ float distanceAt(vec2 uv) {
         return Scan.z;
     }
     return length(relativeAt(uv, depth));
+}
+
+// A point of the scene seen from the camera; the sky (nothing drawn) is pushed to the far distance.
+vec3 sceneAt(vec2 uv, float depth) {
+    if (isSky(depth)) {
+        return normalize(relativeAt(uv, 0.5)) * Scan.z;
+    }
+    return relativeAt(uv, depth);
+}
+
+// The water caustics of the V13 (a few turns of a classic water pattern).
+float caustic(vec2 position, float time) {
+    vec2 point = mod(position, 6.28318) - 250.0;
+    vec2 iterate = point;
+    float sum = 1.0;
+    for (int index = 0; index < 4; index++) {
+        float phase = time * (1.0 - 3.5 / float(index + 1));
+        iterate = point + vec2(cos(phase - iterate.x) + sin(phase + iterate.y),
+                sin(phase - iterate.y) + cos(phase + iterate.x));
+        sum += 1.0 / length(vec2(point.x / (sin(iterate.x + phase) / 0.005),
+                point.y / (cos(iterate.y + phase) / 0.005)));
+    }
+    sum /= 4.0;
+    sum = 1.17 - pow(sum, 1.4);
+    return pow(abs(sum), 8.0);
+}
+
+// The light shafts of the V13 (MinerLightShafts): soft columns of light from the floor to the
+// ceiling, marched in twelve slices where the view ray crosses them, and the pool they light on the
+// floor. Returns the light in the air (x) and on the floor (y).
+vec2 shafts(vec3 direction, float scene, vec3 relative) {
+    vec3 origin = vec3(0.0);
+    float light = 0.0;
+    float pool = 0.0;
+    float planar = dot(direction.xz, direction.xz);
+    for (int index = 0; index < 6; index++) {
+        vec4 shaft = Shaft[index];
+        if (shaft.w > 0.0) {
+            float floorY = ShaftY[index].x;
+            float ceilingY = ShaftY[index].y;
+            float radius = shaft.z;
+            float span = max(ceilingY - floorY, 1.0);
+            vec2 offset = origin.xz - shaft.xy;
+            float bound = radius * 3.2;
+            float outside = dot(offset, offset) - bound * bound;
+            float enter = 0.0;
+            float leave = outside > 0.0 ? 0.0 : scene;
+            if (planar > 0.000001) {
+                float middle = dot(offset, direction.xz);
+                float reach = middle * middle - planar * outside;
+                float root = sqrt(max(reach, 0.0));
+                enter = max(enter, (-middle - root) / planar);
+                leave = reach > 0.0 ? min(scene, (root - middle) / planar) : 0.0;
+            }
+            if (abs(direction.y) > 0.000001) {
+                float low = (floorY - origin.y) / direction.y;
+                float high = (ceilingY - origin.y) / direction.y;
+                enter = max(enter, min(low, high));
+                leave = min(leave, max(low, high));
+            } else if (origin.y < floorY || origin.y > ceilingY) {
+                leave = 0.0;
+            }
+            if (leave > enter) {
+                float stride = (leave - enter) / 12.0;
+                float density = 0.0;
+                for (int slice = 0; slice < 12; slice++) {
+                    vec3 point = origin + direction * (enter + (float(slice) + 0.5) * stride);
+                    float height = clamp((point.y - floorY) / span, 0.0, 1.0);
+                    float width = radius * (1.15 - 0.3 * height);
+                    vec2 spread = point.xz - shaft.xy;
+                    float fade = smoothstep(0.0, 1.5, point.y - floorY)
+                            * (1.0 - smoothstep(ceilingY - 1.2, ceilingY + 0.2, point.y));
+                    density += exp(-dot(spread, spread) / (width * width)) * fade * (0.45 + 0.55 * height);
+                }
+                light += density * stride * shaft.w;
+            }
+            float ground = length(relative.xz - shaft.xy);
+            float onFloor = 1.0 - smoothstep(0.15, 1.1, abs(relative.y - floorY));
+            pool += exp(-ground * ground / (radius * radius * 1.5)) * onFloor * shaft.w;
+        }
+    }
+    return vec2(light * 0.75 / (1.0 + light * 0.75), pool);
+}
+
+// The ambience of the V13 (world.fsh, ambience): caustics, light shafts, bloom, grade, vignette and
+// the beating danger edge.
+vec3 ambience(vec3 color, vec2 uv, float depth, float time, float aspect) {
+    float rays = Ambience.x;
+    float edgeStrength = Ambience.z;
+    float grade = Ambience.w;
+    float caustics = Ambience2.x;
+    float vignette = Ambience2.y;
+    float bloom = Ambience2.z;
+    float luminance = dot(color, vec3(0.299, 0.587, 0.114));
+    vec3 relative = sceneAt(uv, depth);
+    vec3 direction = normalize(relativeAt(uv, 0.5));
+    float scene = isSky(depth) ? Scan.z : length(relative);
+
+    if (caustics > 0.0 && scene < Scan.z * 0.98) {
+        vec3 world = Camera.xyz + relative;
+        float pattern = min(caustic(world.xz * 0.45 + vec2(world.y * 0.25), time * 0.5), 1.0);
+        float near = 1.0 - smoothstep(8.0, 28.0, scene);
+        color += CausticsColor.rgb * pattern * caustics * near * (0.25 + 0.5 * luminance) * 0.6;
+    }
+
+    if (rays > 0.0) {
+        vec2 shaft = shafts(direction, scene, relative);
+        vec3 lit = RaysColor.rgb * (shaft.x * 0.6 + shaft.y * 0.4) * rays;
+        color += lit / (1.0 + max(max(lit.r, lit.g), lit.b));
+    }
+
+    if (bloom > 0.0) {
+        vec3 glow = vec3(0.0);
+        vec3 halo = vec3(0.0);
+        float total = 0.0;
+        for (int tap = 0; tap < 8; tap++) {
+            float angle = float(tap) * 0.785398 + 0.2;
+            vec3 around = texture(SceneSampler, uv + vec2(cos(angle) / aspect, sin(angle)) * 0.045).rgb;
+            halo += around * smoothstep(0.84, 1.0, dot(around, vec3(0.299, 0.587, 0.114)));
+        }
+        color += halo / 8.0 * mix(vec3(1.0), RaysColor.rgb, 0.5) * bloom * 0.4 * (1.0 - 0.8 * luminance);
+        for (int ring = 1; ring <= 3; ring++) {
+            float weight = 1.0 / float(ring);
+            for (int tap = 0; tap < 8; tap++) {
+                float angle = (float(tap) + float(ring) * 0.5) * 0.785398;
+                vec3 around = texture(SceneSampler, uv + vec2(cos(angle) / aspect, sin(angle))
+                        * float(ring) * 0.0055).rgb;
+                glow += around * smoothstep(0.78, 1.0, dot(around, vec3(0.299, 0.587, 0.114))) * weight;
+                total += weight;
+            }
+        }
+        glow /= total;
+        color += glow * bloom * (1.0 - 0.6 * luminance) * 1.6;
+    }
+
+    vec3 graded = color * (0.55 + GradeTint.rgb * 0.75) + GradeTint.rgb * 0.035 * (1.0 - luminance);
+    color = mix(color, graded, grade);
+    float edgeDistance = length((uv - 0.5) * vec2(aspect, 1.0));
+    color *= 1.0 - vignette * smoothstep(0.45, 1.15, edgeDistance);
+    if (edgeStrength > 0.0) {
+        float beat = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(time * 4.2), 2.0);
+        float rim = smoothstep(0.12, 0.9, edgeDistance + 0.08 * sin(atan(uv.y - 0.5, uv.x - 0.5) * 7.0
+                + time * 1.5));
+        color *= 1.0 - 0.55 * rim * edgeStrength * beat;
+        color = mix(color, EdgeColor.rgb * (0.6 + 0.6 * luminance), clamp(rim * edgeStrength * beat, 0.0, 0.85));
+    }
+    return color;
 }
 
 float edge(vec2 uv, float center) {
@@ -123,9 +282,37 @@ void main() {
         uv -= push * ring * 0.045;
         chroma = push * (ring * 0.012 + 0.006 * (1.0 - clamp(wave / 0.6, 0.0, 1.0)));
     }
+    float ambient = Weather.w;
+    float haze = Ambience.y;
+    if (haze > 0.0 && ambient > 0.0) {
+        // the heat haze of the V13: the far image shimmers, rising with time
+        vec3 world = Camera.xyz + sceneAt(texCoord, depthHere);
+        float shimmer = haze * ambient * clamp((dist - Weather.y) / 18.0, 0.0, 1.0) * 0.0025;
+        float rise = world.y * 2.2 - time * 2.6 * Weather.x;
+        uv += vec2(sin(rise + world.x * 1.3 + world.z * 0.7), cos(rise * 1.3 + world.z * 1.1)) * shimmer;
+    }
     vec3 color = texture(SceneSampler, uv).rgb;
     if (wave >= 0.0) {
         color = vec3(texture(SceneSampler, uv + chroma).r, color.g, texture(SceneSampler, uv - chroma).b);
+    }
+    float danger = Ambience.z;
+    if (danger > 0.0) {
+        // the danger edge splits and drains the image as it beats
+        float beat = pow(0.5 + 0.5 * sin(time * 4.2), 3.0);
+        vec2 split = (uv - 0.5) * (0.008 + 0.014 * beat) * danger;
+        color = vec3(texture(SceneSampler, uv + split).r, texture(SceneSampler, uv).g,
+                texture(SceneSampler, uv - split).b);
+        float gray = dot(color, vec3(0.299, 0.587, 0.114));
+        color = mix(color, vec3(gray), 0.45 * danger);
+    }
+    float mist = Ambience2.w;
+    if (mist > 0.0) {
+        // the mist of the V13 (GL_EXP fog, density per stratum), toward the color of the stratum
+        float fog = 1.0 - exp(-Weather.z * dist);
+        color = mix(color, MistColor.rgb, fog * mist);
+    }
+    if (ambient > 0.0) {
+        color = mix(color, ambience(color, texCoord, depthHere, time, aspect), ambient);
     }
 
     float scan = Scan.x;

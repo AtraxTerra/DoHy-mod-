@@ -1,6 +1,14 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#0f2a44"
+    "minecraft:visual/fog_color": "#0f2a44",
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:underwater"
+        },
+        "probability": 0.01
+      }
+    ]
   },
   "carvers": [],
   "downfall": 0.4,
