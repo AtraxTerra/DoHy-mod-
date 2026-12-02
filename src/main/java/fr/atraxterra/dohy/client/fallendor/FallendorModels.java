@@ -8,6 +8,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -104,8 +105,10 @@ public final class FallendorModels {
     private static final Set<String> ANIMATED = Set.of("thermal");
 
     /**
-     * Une piece d'armure animee : avant chaque dessin, la pose de repos puis l'animation a cet instant,
-     * en boucle (NeoForge recopie ensuite la pose du joueur sur la tete, le corps et les membres).
+     * Une piece d'armure animee, en boucle. Le jeu la pose juste avant de la dessiner
+     * ({@code setupAnim} : la pose de repos, puis celle du joueur sur la tete, le corps et les
+     * membres) ; l'animation de la V13 vient par-dessus, a cet instant. NeoForge la donne aussi deja
+     * animee ({@link #animate}), pour un dessin qui ne la poserait pas.
      */
     static final class AnimatedArmor extends HumanoidModel<HumanoidRenderState> {
 
@@ -119,6 +122,13 @@ public final class FallendorModels {
         void animate(long millis) {
             resetPose();
             clip.animation().apply(millis, 1.0f);
+        }
+
+        /** La pose du joueur, puis l'animation par-dessus (sinon la pose de repos efface les bouffees). */
+        @Override
+        public void setupAnim(HumanoidRenderState state) {
+            super.setupAnim(state);
+            clip.animation().apply(Util.getMillis(), 1.0f);
         }
     }
 

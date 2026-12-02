@@ -75,8 +75,9 @@ public final class CaveFalls {
                     // La Pierre : la poussiere de la roche, des gouttes d'eau.
                     List.of(new Source(null, Place.CEILING, 16.0f, 0.8f),
                             new Source(ParticleTypes.DRIPPING_DRIPSTONE_WATER, Place.CEILING, 16.0f, 0.15f)),
-                    // La Toxique : des spores qui flottent et qui tombent, de la poussiere.
-                    List.of(new Source(ParticleTypes.SPORE_BLOSSOM_AIR, Place.AIR, 14.0f, 1.0f),
+                    // La Toxique : des spores qui flottent et qui tombent, de la poussiere (les spores
+                    // vivent 25 a 50 s et les fleurs de spores de la strate en lachent deja).
+                    List.of(new Source(ParticleTypes.SPORE_BLOSSOM_AIR, Place.AIR, 14.0f, 0.6f),
                             new Source(ParticleTypes.FALLING_SPORE_BLOSSOM, Place.CEILING, 16.0f, 0.25f),
                             new Source(null, Place.CEILING, 16.0f, 0.4f)),
                     // L'Aquatique : les particules de l'eau, des bulles.
@@ -103,7 +104,8 @@ public final class CaveFalls {
         if (status == ParticleStatus.MINIMAL) {
             return;
         }
-        float scale = status == ParticleStatus.DECREASED ? 1.0f / 3.0f : 1.0f;
+        // le jeu en garde deja deux sur trois en reduit : la moitie de plus, un tiers en tout
+        float scale = status == ParticleStatus.DECREASED ? 0.5f : 1.0f;
         int here = Fallendor.stratumAt(player.getX(), player.getZ());
         int k = here >= 0 ? here : Fallendor.nearestStratum(player.getZ());
         for (Source source : strata().get(Math.clamp(k, 0, Stratum.COUNT - 1))) {
