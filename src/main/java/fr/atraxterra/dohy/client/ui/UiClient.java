@@ -81,6 +81,10 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.palamod.dungeon.RpgView.ID,
                 view -> new fr.atraxterra.dohy.client.rpg.RpgProfileScreen(
                         (fr.atraxterra.dohy.palamod.dungeon.RpgView) view));
+        // ProfileMod : le profil et la vitrine.
+        SCREENS.put(fr.atraxterra.dohy.profile.ProfileView.ID,
+                view -> new fr.atraxterra.dohy.client.profile.ProfileScreen(
+                        (fr.atraxterra.dohy.profile.ProfileView) view));
         SCREENS.put(fr.atraxterra.dohy.palamod.lucky.OneMillionView.ID,
                 view -> new fr.atraxterra.dohy.client.lucky.OneMillionScreen(
                         (fr.atraxterra.dohy.palamod.lucky.OneMillionView) view));

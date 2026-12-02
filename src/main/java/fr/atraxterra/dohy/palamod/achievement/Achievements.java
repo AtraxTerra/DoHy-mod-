@@ -293,6 +293,11 @@ public final class Achievements {
         }
     }
 
+    /** Tous les succes, dans l'ordre du catalogue (les badges du profil). */
+    public static java.util.List<Achievement> catalogue() {
+        return AchievementCatalogue.all();
+    }
+
     /** Le nombre de succes du catalogue. */
     public static int total() {
         return AchievementCatalogue.all().size();

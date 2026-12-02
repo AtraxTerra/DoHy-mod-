@@ -256,6 +256,8 @@ public final class UiNet {
                 fr.atraxterra.dohy.palamod.foundry.Foundry::handle);
         register(fr.atraxterra.dohy.palamod.pet.TamingView.ID, fr.atraxterra.dohy.palamod.pet.TamingView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.pet.PetTaming::handle);
+        register(fr.atraxterra.dohy.profile.ProfileView.ID, fr.atraxterra.dohy.profile.ProfileView.STREAM_CODEC,
+                fr.atraxterra.dohy.profile.Profiles::handle);
         register(fr.atraxterra.dohy.communaute.CommunityView.ID,
                 fr.atraxterra.dohy.communaute.CommunityView.STREAM_CODEC,
                 fr.atraxterra.dohy.communaute.CommunityScreens::handle);

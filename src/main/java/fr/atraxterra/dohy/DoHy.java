@@ -71,6 +71,8 @@ public final class DoHy {
         fr.atraxterra.dohy.mine.DoHyLandes.register(modBus);
         // Les Grottes de Fallendor (V13 de Paladium), qui remplacent la Mine.
         fr.atraxterra.dohy.fallendor.DoHyFallendor.register(modBus);
+        // Le profil et la vitrine (ProfileMod) : la description, la banniere, les badges, les objets.
+        fr.atraxterra.dohy.profile.Profiles.register(modBus);
         LOGGER.info("DoHy charge");
     }
 }
