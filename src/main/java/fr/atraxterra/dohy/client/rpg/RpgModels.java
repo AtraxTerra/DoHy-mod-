@@ -185,6 +185,11 @@ public final class RpgModels {
         return name == null || name.isJsonNull() ? null : name.getAsString();
     }
 
+    /** Une animation d'un fichier deja converti, cuite sur un modele monte ailleurs (une armure). */
+    static Clip bake(JsonObject animations, String name, RpgGeometry.Built built, boolean loop) {
+        return clip(animations, name, built, loop);
+    }
+
     /**
      * Une animation du fichier, cuite sur le modele. Les os qu'elle anime et
      * que le modele n'a pas sont ignores ({@code bake} les refuserait).

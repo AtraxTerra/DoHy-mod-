@@ -44,11 +44,42 @@ public final class BedrockHumanoid {
     private BedrockHumanoid() {
     }
 
+    /** Une piece animee : sa racine, et l'animation cuite sur elle ({@code null} si absente). */
+    public record Animated(ModelPart root, RpgModels.Clip clip) {
+    }
+
     /**
      * La racine du modele d'une piece : les os {@code keep} et leurs enfants, sauf ceux de {@code hide}
      * (et les leurs). Nul (et note) si le fichier manque ou ne se lit pas.
      */
     public static ModelPart build(Identifier geometry, Set<String> keep, Set<String> hide) {
+        RpgGeometry.Built built = built(geometry, keep, hide);
+        return built == null ? null : built.root();
+    }
+
+    /**
+     * Comme {@link #build}, avec l'animation {@code name} du fichier converti {@code animations}, cuite
+     * sur la piece (les os qu'elle n'a pas sont ignores). Nul si la piece ne se lit pas.
+     */
+    public static Animated buildAnimated(Identifier geometry, Set<String> keep, Set<String> hide,
+                                         Identifier animations, String name) {
+        RpgGeometry.Built built = built(geometry, keep, hide);
+        if (built == null) {
+            return null;
+        }
+        RpgModels.Clip clip = null;
+        try {
+            JsonObject file = RpgModels.read(animations);
+            if (file != null) {
+                clip = RpgModels.bake(file, name, built, true);
+            }
+        } catch (Exception error) {
+            DoHy.LOGGER.error("Animation d'armure illisible : {}", animations, error);
+        }
+        return new Animated(built.root(), clip);
+    }
+
+    private static RpgGeometry.Built built(Identifier geometry, Set<String> keep, Set<String> hide) {
         try {
             JsonObject file = RpgModels.read(geometry);
             if (file == null) {
@@ -102,7 +133,7 @@ public final class BedrockHumanoid {
             list.add(model);
             JsonObject wrapped = new JsonObject();
             wrapped.add("minecraft:geometry", list);
-            return RpgGeometry.build(wrapped, Set.of()).root();
+            return RpgGeometry.build(wrapped, Set.of());
         } catch (Exception error) {
             DoHy.LOGGER.error("Armure Bedrock illisible : {}", geometry, error);
             return null;

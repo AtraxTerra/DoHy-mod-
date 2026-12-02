@@ -16,6 +16,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,8 +49,6 @@ public final class FallendorClient {
     private static final Set<String> CHESTPLATE = Set.of("top", "left_arm", "right_arm");
     private static final Set<String> LEGGINGS = Set.of("bottom", "left_leg", "right_leg");
     private static final Set<String> BOOTS = Set.of("left_foot", "right_foot");
-    /** Les bouffees de la combinaison thermique : animees dans la V13, elles resteraient figees ici. */
-    private static final Set<String> SMOKE = Set.of("smoke_vfx");
 
     private FallendorClient() {
     }
@@ -83,10 +82,11 @@ public final class FallendorClient {
         armor(event, DoHyFallendor.DIVING_CHESTPLATE.get(), "diving_chestplate", "diving", CHESTPLATE, Set.of());
         armor(event, DoHyFallendor.DIVING_LEGGINGS.get(), "diving_leggings", "diving", LEGGINGS, Set.of());
         armor(event, DoHyFallendor.DIVING_BOOTS.get(), "diving_boots", "diving", BOOTS, Set.of());
-        armor(event, DoHyFallendor.THERMAL_HELMET.get(), "thermal_helmet", "thermal", HELMET, SMOKE);
-        armor(event, DoHyFallendor.THERMAL_CHESTPLATE.get(), "thermal_chestplate", "thermal", CHESTPLATE, SMOKE);
-        armor(event, DoHyFallendor.THERMAL_LEGGINGS.get(), "thermal_leggings", "thermal", LEGGINGS, SMOKE);
-        armor(event, DoHyFallendor.THERMAL_BOOTS.get(), "thermal_boots", "thermal", BOOTS, SMOKE);
+        // le casque garde les bouffees de son respirateur, animees comme dans la V13
+        armor(event, DoHyFallendor.THERMAL_HELMET.get(), "thermal_helmet", "thermal", HELMET, Set.of());
+        armor(event, DoHyFallendor.THERMAL_CHESTPLATE.get(), "thermal_chestplate", "thermal", CHESTPLATE, Set.of());
+        armor(event, DoHyFallendor.THERMAL_LEGGINGS.get(), "thermal_leggings", "thermal", LEGGINGS, Set.of());
+        armor(event, DoHyFallendor.THERMAL_BOOTS.get(), "thermal_boots", "thermal", BOOTS, Set.of());
         armor(event, DoHyUnderground.GAS_MASK.get(), "gas_mask", "gas_mask", HELMET, Set.of());
     }
 
@@ -96,6 +96,9 @@ public final class FallendorClient {
             @Override
             public Model getHumanoidArmorModel(ItemStack stack, EquipmentClientInfo.LayerType type, Model original) {
                 HumanoidModel<HumanoidRenderState> model = FallendorModels.armor(piece, suit, keep, hide);
+                if (model instanceof FallendorModels.AnimatedArmor animated) {
+                    animated.animate(Util.getMillis());
+                }
                 return model == null ? original : model;
             }
 

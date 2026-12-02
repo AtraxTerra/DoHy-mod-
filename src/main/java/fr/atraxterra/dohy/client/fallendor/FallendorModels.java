@@ -3,10 +3,12 @@ package fr.atraxterra.dohy.client.fallendor;
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.client.rpg.BedrockHumanoid;
 import fr.atraxterra.dohy.client.rpg.BedrockModel;
+import fr.atraxterra.dohy.client.rpg.RpgModels;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -78,14 +80,56 @@ public final class FallendorModels {
 
     /**
      * Le modele d'une piece d'armure : les os {@code keep} de l'armure {@code suit}, sans ceux de
-     * {@code hide} ; nul si son fichier ne se lit pas (l'armure plate reste alors).
+     * {@code hide} ; nul si son fichier ne se lit pas (l'armure plate reste alors). La combinaison
+     * thermique a son animation de la V13 ({@code idle} : les bouffees du respirateur).
      */
     static synchronized HumanoidModel<HumanoidRenderState> armor(String piece, String suit, Set<String> keep,
                                                                  Set<String> hide) {
         return ARMOR.computeIfAbsent(piece, key -> {
-            ModelPart root = BedrockHumanoid.build(id("fallendor/armor/" + suit + ".json"), keep, hide);
+            Identifier geometry = id("fallendor/armor/" + suit + ".json");
+            if (ANIMATED.contains(suit)) {
+                BedrockHumanoid.Animated animated = BedrockHumanoid.buildAnimated(geometry, keep, hide,
+                        id("fallendor/armor/" + suit + "_animation.json"), "idle");
+                if (animated == null) {
+                    return Optional.empty();
+                }
+                return Optional.of(animated.clip() == null ? new HumanoidModel<HumanoidRenderState>(animated.root())
+                        : new AnimatedArmor(animated.root(), animated.clip()));
+            }
+            ModelPart root = BedrockHumanoid.build(geometry, keep, hide);
             return Optional.ofNullable(root == null ? null : new HumanoidModel<HumanoidRenderState>(root));
         }).orElse(null);
+    }
+
+    /** Les armures qui ont une animation de la V13. */
+    private static final Set<String> ANIMATED = Set.of("thermal");
+
+    /**
+     * Une piece d'armure animee, en boucle. Le jeu la pose juste avant de la dessiner
+     * ({@code setupAnim} : la pose de repos, puis celle du joueur sur la tete, le corps et les
+     * membres) ; l'animation de la V13 vient par-dessus, a cet instant. NeoForge la donne aussi deja
+     * animee ({@link #animate}), pour un dessin qui ne la poserait pas.
+     */
+    static final class AnimatedArmor extends HumanoidModel<HumanoidRenderState> {
+
+        private final RpgModels.Clip clip;
+
+        AnimatedArmor(ModelPart root, RpgModels.Clip clip) {
+            super(root);
+            this.clip = clip;
+        }
+
+        void animate(long millis) {
+            resetPose();
+            clip.animation().apply(millis, 1.0f);
+        }
+
+        /** La pose du joueur, puis l'animation par-dessus (sinon la pose de repos efface les bouffees). */
+        @Override
+        public void setupAnim(HumanoidRenderState state) {
+            super.setupAnim(state);
+            clip.animation().apply(Util.getMillis(), 1.0f);
+        }
     }
 
     /** Au rechargement des ressources. */

@@ -1,14 +1,6 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#2b3a26",
-    "minecraft:visual/ambient_particles": [
-      {
-        "particle": {
-          "type": "minecraft:firefly"
-        },
-        "probability": 0.0015
-      }
-    ]
+    "minecraft:visual/fog_color": "#2b3a26"
   },
   "carvers": [],
   "downfall": 0.4,
