@@ -41,10 +41,10 @@ public enum Stratum {
             rocks(w(Blocks.STONE, 40), w(Blocks.MOSSY_COBBLESTONE, 30), w(Blocks.MOSS_BLOCK, 20),
                     w(Blocks.COBBLESTONE, 10)),
             Blocks.OCHRE_FROGLIGHT,
-            List.of(w(Resource.COAL, 285), w(Resource.IRON, 250), w(Resource.REDSTONE, 135), w(Resource.XP_BUSH, 155),
-                    w(Resource.GOLD, 88), w(Resource.AMETHYST, 49), w(Resource.TITANE, 10), w(Resource.EMERALD, 8),
+            List.of(w(Resource.COAL, 268), w(Resource.IRON, 238), w(Resource.REDSTONE, 128), w(Resource.XP_BUSH, 147),
+                    w(Resource.GOLD, 84), w(Resource.AMETHYST, 47), w(Resource.TITANE, 10), w(Resource.EMERALD, 8),
                     w(Resource.DIAMOND, 6), w(Resource.PALADIUM, 5), w(Resource.FINDIUM, 3), w(Resource.INVOKER, 2),
-                    w(Resource.TRIXIUM, 2), w(Resource.GREEN_PALADIUM, 2)),
+                    w(Resource.TRIXIUM, 2), w(Resource.GREEN_PALADIUM, 2), w(Resource.GEODE, 50)),
             List.of(mob(TALIKUS, MELEE, 50), mob(TALIKUS, RANGED, 30), mob(TALIKUS, ASSASSIN, 20))),
     PIERRE("Pierre", 15, Hazard.NONE, 110, 0xFFB8BCC6, () -> Items.STONE,
             rocks(w(Blocks.STONE, 52), w(Blocks.ANDESITE, 15), w(Blocks.COBBLESTONE, 12), w(Blocks.TUFF, 12),
@@ -191,8 +191,7 @@ public enum Stratum {
     public String description() {
         return switch (this) {
             case PLAINE -> "Les prairies a l'entree des grottes. Minerais communs et creatures peu dangereuses.";
-            case PIERRE ->
-                    "De longues galeries de roche nue. Plus de fer et d'or, des emeraudes, les premieres geodes.";
+            case PIERRE -> "De longues galeries de roche nue. Plus de fer et d'or, des emeraudes et des geodes.";
             case TOXIQUE -> "Un air qui ronge les poumons sans masque a gaz. Titane, diamants et creatures venimeuses.";
             case AQUATIQUE -> "Des cavernes englouties : scaphandre et oxygene. Le paladium et le findium y dorment.";
             case VOLCANIQUE -> "Une fournaise ou rien ne survit sans combinaison. Trixium, invoker et paladium vert.";

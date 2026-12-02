@@ -12,8 +12,8 @@ import net.minecraft.util.StringRepresentable;
  */
 public enum GeodeRarity implements StringRepresentable {
 
-    COMMON("common", "Commune", ChatFormatting.GREEN, 0x70C662, new int[] {0, 80, 60, 45, 30}),
-    RARE("rare", "Rare", ChatFormatting.AQUA, 0x5FBADA, new int[] {0, 17, 30, 35, 38}),
+    COMMON("common", "Commune", ChatFormatting.GREEN, 0x70C662, new int[] {92, 80, 60, 45, 30}),
+    RARE("rare", "Rare", ChatFormatting.AQUA, 0x5FBADA, new int[] {8, 17, 30, 35, 38}),
     EPIC("epic", "Epique", ChatFormatting.LIGHT_PURPLE, 0xDA58C7, new int[] {0, 3, 9, 16, 24}),
     LEGENDARY("legendary", "Legendaire", ChatFormatting.RED, 0xEE4435, new int[] {0, 0, 1, 4, 8});
 
@@ -21,7 +21,7 @@ public enum GeodeRarity implements StringRepresentable {
     private final String label;
     private final ChatFormatting format;
     private final int color;
-    /** Le poids de cette rarete dans chaque strate (0 Plaine, sans geode, a 4 Volcanique). */
+    /** Le poids de cette rarete dans chaque strate (0 Plaine a 4 Volcanique). */
     private final int[] weights;
 
     GeodeRarity(String id, String label, ChatFormatting format, int color, int[] weights) {

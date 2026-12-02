@@ -208,6 +208,26 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-02 (suite) — Fallendor : des géodes dans la Plaine, comme la V13
+
+Choisi par le joueur dans la liste de « Quoi faire d'autre ? » (« 2 3 4 5 » ; 2 : les géodes dans
+la Plaine, comme la V13).
+
+**Fait** (`feat/fallendor-geodes-plaine`, empilée sur `feat/fallendor-ambiance`) :
+- **La Plaine a ses géodes**, comme la section géodes de la Plaine dans l'écran des strates de la
+  V13 : 5 % de ce qui repousse (`Stratum`, 50 pour mille), 92 % de communes et 8 % de rares
+  (`GeodeRarity`), et cinq paliers de butin sous ceux de la Pierre (`GeodeLoot` : 2–4 fer,
+  1–3 améthyste, 1–2 titane, 1–2 or, 1 diamant). Les coffres secrets de la Plaine en donnent une ou
+  deux. La Pierre se décrit maintenant « des émeraudes et des géodes ».
+- Doc : `CONTENU_DOHY.md` (raretés, butin, parts des ressources), `BALANCE.md` (la géode de la
+  Plaine vaut 171 $ en moyenne ; une ressource de la Plaine passe de 73 $ à 79 $, 54 $ avant les
+  minerais ; l'échelle de la Plaine à la volcanique est de ×15), encyclopédie.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : 200 000 tirages dans la Plaine donnent 4,98 %
+de géodes (5 % attendus) et les autres parts au dixième près ; sur 100 000 géodes de la Plaine,
+91 869 communes et 8 131 rares ; une commune ouverte donne 5 fers, une rare 2 titanes et 3 fers, des
+paliers de la Plaine ; l'écran des strates montre la section géodes de la Plaine.
+
 ### 2026-12-02 (suite) — Fallendor : l'ambiance des grottes de la V13
 
 Réponse du joueur à « Quoi d'autre ? » : « Minerais et ambiance des grottes » (l'ambiance du shader

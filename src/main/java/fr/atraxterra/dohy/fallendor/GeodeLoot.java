@@ -38,9 +38,11 @@ public final class GeodeLoot {
         }
     }
 
-    /** Les cinq paliers de chaque strate, la Plaine (0, sans geode) comprise pour l'indice. */
+    /** Les cinq paliers de chaque strate, de la Plaine (0) a la Volcanique (4). */
     private static final Entry[][] POOLS = {
-        {},
+        {new Entry("minecraft:iron_ingot", 2, 4), new Entry("palamod:amethyst_ingot", 1, 3),
+            new Entry("palamod:titane_ingot", 1, 2), new Entry("minecraft:gold_ingot", 1, 2),
+            new Entry("minecraft:diamond", 1, 1)},
         {new Entry("minecraft:iron_ingot", 3, 6), new Entry("palamod:amethyst_ingot", 2, 4),
             new Entry("palamod:titane_ingot", 1, 3), new Entry("minecraft:gold_ingot", 2, 4),
             new Entry("minecraft:diamond", 1, 1)},
@@ -63,7 +65,7 @@ public final class GeodeLoot {
 
     /** Les cinq paliers de la strate {@code k} (la Pierre pour une geode sans strate). */
     public static List<Entry> pool(int k) {
-        return List.of(POOLS[k >= 1 && k < POOLS.length ? k : 1]);
+        return List.of(POOLS[k >= 0 && k < POOLS.length ? k : 1]);
     }
 
     /** Les tirages d'une geode de cette rarete. */
