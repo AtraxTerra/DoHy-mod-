@@ -75,6 +75,7 @@ public final class StatusCard {
     static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        HudKit.statusBottom = 0;
         if (player == null || HudKit.hidden(minecraft)) {
             bottom = MARGIN - 4;
             return;
@@ -101,6 +102,8 @@ public final class StatusCard {
         float x = graphics.guiWidth() - MARGIN - WIDTH;
         float y = MARGIN;
         HudKit.card(paint, x, y, WIDTH, height, RADIUS);
+        HudKit.statusLeftFromRight = (int) Math.ceil(MARGIN + WIDTH);
+        HudKit.statusBottom = (int) Math.ceil(y + height);
 
         // Le solde : le billet, le montant en or, le dernier gain ou la derniere perte qui s'efface.
         float row = y + PAD - 0.5f;
