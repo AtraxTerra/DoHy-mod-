@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "GPG",
+    "SGS"
+  ],
+  "key": {
+    "S": "palamod:speed_modifier",
+    "G": "minecraft:gold_block",
+    "P": "palamod:compressed_paladium"
+  },
+  "result": {
+    "id": "dohy:crusher_module_production",
+    "count": 1
+  }
+}

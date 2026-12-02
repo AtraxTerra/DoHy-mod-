@@ -80,9 +80,14 @@ public final class ForemanMenu extends MenuController {
         gear.add(Card.of(new ItemStack(DoHyFallendor.THERMAL_HELMET.get()), "Combinaison thermique",
                 List.of("Strate volcanique", "Refroidissement : " + reserve(data.cooling())))
                 .accent(Stratum.VOLCANIQUE.color()));
+        gear.add(Card.of(new ItemStack(DoHyFallendor.CRACKER_ITEM.get()), "Broyeur de geodes",
+                List.of("Une geode a la fois", "Elle ressort pre-ouverte"))
+                .accent(0xFFC77B3B));
         gear.add(Card.of(new ItemStack(DoHyFallendor.CRUSHER_ITEM.get()), "Concasseur de geodes",
-                List.of("Geode : endium tellurique", "Puis fragment d'endium"))
-                .accent(0xFF9B6BFF));
+                List.of("Pre-ouvre les geodes", "Fuel : charbon mixte"))
+                .accent(0xFF9B6BFF)
+                .tooltip(List.of("Une geode pre-ouverte, clic droit : son butin",
+                        "Parfois un endium tellurique : une pepite d'endium")));
 
         List<MenuView.Stat> stats = List.of(
                 new MenuView.Stat("MINEUR", "NIV. " + JobApi.level(player, Job.MINER), 0xFFFFFFFF),

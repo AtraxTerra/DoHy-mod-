@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TCT",
+    "CHC",
+    "TCT"
+  ],
+  "key": {
+    "T": "palamod:titane_ingot",
+    "C": "minecraft:chest",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "dohy:crusher_module_storage",
+    "count": 1
+  }
+}

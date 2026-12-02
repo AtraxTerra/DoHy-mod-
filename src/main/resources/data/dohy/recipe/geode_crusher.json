@@ -2,15 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ITI",
-    "IGI",
-    "SSS"
+    "AGA",
+    "PFP",
+    "TTT"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
-    "T": "palamod:compressed_titane",
-    "G": "minecraft:grindstone",
-    "S": "minecraft:smooth_stone"
+    "A": "palamod:compressed_amethyst",
+    "G": "dohy:geode_cracker",
+    "P": "minecraft:piston",
+    "F": "palamod:paladium_furnace",
+    "T": "palamod:compressed_titane"
   },
   "result": {
     "id": "dohy:geode_crusher",

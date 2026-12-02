@@ -17,7 +17,8 @@ Ce que ce script ecrit (et lui seul) :
   (`dohy:in_dimension`) : les minerais du jeu, le zinc de Create et ceux de NTM NEXT (le datapack
   de la Terre les retire de tous les biomes de l'overworld), et les salles a spawner du Chasseur ;
 - `dohy:mine` : l'ancienne Mine, gardee vide pour qu'un joueur deconnecte la-bas en revienne ;
-- les recettes de l'equipement de la V13, le concasseur, le broyeur, l'endium tellurique ;
+- les recettes de l'equipement de la V13, le concasseur et ses modules, le broyeur, l'endium
+  tellurique (une pepite d'endium, comme dans la V13) ;
 - les modeles des objets et des blocs de la V13.
 
 Les textures, les modeles 3D et les sons de la V13 sont ceux du jar JobsReborn 1.111.1 (Paladium
@@ -36,6 +37,8 @@ reprend :
 - le broyeur de geodes, de meme (`GeodeCrackerRenderer`), son icone rendue sans la geode, le faisceau
   ni la fumee de son animation ; l'etau de son ecran (`vise.png`, reduit, et une copie en miroir pour
   la machoire de gauche) ; les icones des geodes pre-ouvertes ;
+- la presse de l'ecran du concasseur (`press_top.png` et `press_bottom.png`, la partie qui touche la
+  geode, reduite) et les icones de ses trois modules ;
 - la cellule de refroidissement, le filtre, le masque a gaz et la bouteille d'oxygene en 3D, dans la
   main, au sol et dans un cadre (modeles, reglages d'affichage de Blockbench, textures) ; l'icone
   plate reste dans les inventaires ;
@@ -405,10 +408,23 @@ def recipes():
            "dohy:thermal_boots")
     shapeless("cooling_cell", ["minecraft:ice", "minecraft:water_bucket", pal], "dohy:cooling_cell", count=4,
               category="equipment")
-    shapeless("endium_fragment_from_telluric_endium", ["dohy:telluric_endium"], "palamod:endium_fragment")
-    shaped("geode_crusher", ["ITI", "IGI", "SSS"],
-           {"I": "minecraft:iron_ingot", "T": ctit, "G": "minecraft:grindstone", "S": "minecraft:smooth_stone"},
-           "dohy:geode_crusher", category="misc")
+    # L'endium tellurique de la V13 : une pepite d'endium (la recette d'avant, un fragment, est retiree).
+    shapeless("endium_nugget_from_telluric_endium", ["dohy:telluric_endium"], "palamod:endium_nugget")
+    remove("data/%s/recipe/endium_fragment_from_telluric_endium.json" % NS)
+    # Le concasseur de la V13 : amethyste et titane compresses, le broyeur, deux pistons, le four en paladium.
+    shaped("geode_crusher", ["AGA", "PFP", "TTT"],
+           {"A": "palamod:compressed_amethyst", "G": "dohy:geode_cracker", "P": "minecraft:piston",
+            "F": "palamod:paladium_furnace", "T": ctit}, "dohy:geode_crusher", category="misc")
+    # Ses modules (MinerUpgradeType) : stockage, butin, production.
+    shaped("crusher_module_storage", ["TCT", "CHC", "TCT"],
+           {"T": "palamod:titane_ingot", "C": "minecraft:chest", "H": "minecraft:hopper"},
+           "dohy:crusher_module_storage", category="misc")
+    shaped("crusher_module_loot", ["FDF", "DPD", "FDF"],
+           {"F": "palamod:fortune_modifier", "D": "minecraft:diamond_block", "P": "palamod:compressed_paladium"},
+           "dohy:crusher_module_loot", category="misc")
+    shaped("crusher_module_production", ["SGS", "GPG", "SGS"],
+           {"S": "palamod:speed_modifier", "G": "minecraft:gold_block", "P": "palamod:compressed_paladium"},
+           "dohy:crusher_module_production", category="misc")
     # Le broyeur de la V13 : fer, piston, pierre.
     shaped("geode_cracker", ["IPI", "S S", "III"],
            {"I": "minecraft:iron_ingot", "P": "minecraft:piston", "S": "minecraft:stone"}, "dohy:geode_cracker",
@@ -466,8 +482,11 @@ def geode_item(rarity):
     return "geode" if rarity == "common" else "geode_%s" % rarity
 
 
+# Les modules du concasseur : nom dans le mod, icone dans le jar (MinerUpgradeType).
+MODULES = {"production": "production", "storage": "container", "loot": "loot"}
 PLAIN_ITEMS = [geode_item(rarity) for rarity in RARITIES] + [geode_item(rarity) + "_opened" for rarity in RARITIES] \
-    + ["telluric_endium", "gas_filter", "oxygen_bottle", "cooling_cell"]
+    + ["telluric_endium", "gas_filter", "oxygen_bottle", "cooling_cell"] \
+    + ["crusher_module_%s" % name for name in MODULES]
 ARMOR = ["helmet", "chestplate", "leggings", "boots"]
 SUITS = ("diving", "thermal")
 
@@ -502,6 +521,11 @@ CRACKER_HIDDEN = {"geode", "beam", "vfx_smoke"}
 # L'etau de l'ecran du broyeur : vise.png (1450 x 583) reduit a deux fois sa taille a l'ecran (80 x 32).
 VISE = JAR + "textures/ui/miner/geodecracker/vise.png"
 VISE_SIZE = (160, 64)
+# La presse de l'ecran du concasseur (235 x 212 chacune) : les 118 pixels qui touchent la geode, reduits
+# a deux fois leur taille a l'ecran (36 x 18).
+PRESS = JAR + "textures/ui/miner/geodecrusher/press_%s.png"
+PRESS_KEEP = 118
+PRESS_SIZE = (72, 36)
 
 
 def v13_files():
@@ -525,6 +549,9 @@ def v13_files():
                   "animation"))
     files.append((JAR_MODELS + "geode_crusher/texture.png", "textures/fallendor/geode_crusher.png", (80, 80)))
     files.append((JAR_BLOCKS + "machine/geode_cracker.png", "textures/block/geode_cracker.png", (16, 16)))
+    for name, source in MODULES.items():
+        files.append((JAR_ITEMS + "upgrade/%s.png" % source, "textures/item/crusher_module_%s.png" % name,
+                      (16, 16)))
     files.append((JAR_MODELS + "geode_cracker/model.json", "fallendor/geode_cracker/model.json", "json"))
     files.append((JAR_MODELS + "geode_cracker/animation.json", "fallendor/geode_cracker/animation.json",
                   "animation"))
@@ -608,7 +635,15 @@ def import_from(jar):
         save("textures/gui/fallendor/vise.png", palapet_assets.png_bytes(vise))
         save("textures/gui/fallendor/vise_left.png",
              palapet_assets.png_bytes(vise.transpose(Image.FLIP_LEFT_RIGHT)))
-    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 4, os.path.basename(jar)))
+        # La presse : le bas de la moitie du haut, le haut de la moitie du bas.
+        for half in ("top", "bottom"):
+            press = Image.open(io.BytesIO(read_jar(PRESS % half))).convert("RGBA")
+            if press.size != (235, 212):
+                raise SystemExit("%s : %s au lieu de 235 x 212" % (PRESS % half, press.size))
+            box = (0, 212 - PRESS_KEEP, 235, 212) if half == "top" else (0, 0, 235, PRESS_KEEP)
+            save("textures/gui/fallendor/press_%s.png" % half,
+                 palapet_assets.png_bytes(press.crop(box).resize(PRESS_SIZE, Image.LANCZOS)))
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 6, os.path.basename(jar)))
 
 
 def without(geometry, hidden):

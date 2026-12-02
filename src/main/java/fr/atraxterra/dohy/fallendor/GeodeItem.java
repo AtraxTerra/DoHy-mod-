@@ -20,8 +20,9 @@ import java.util.function.Consumer;
  * couleur. Cassee dans une grotte, elle porte la strate d'ou elle vient (le composant
  * {@code dohy:geode_stratum}) : son butin en depend, comme dans la V13.
  *
- * <p>Fermee, elle se pre-ouvre au broyeur de geodes ; pre-ouverte, un clic droit l'ouvre
- * ({@link GeodeLoot}). Chaque rarete a ses deux objets, la fermee et la pre-ouverte.
+ * <p>Fermee, elle se pre-ouvre au broyeur ou au concasseur de geodes ; pre-ouverte, un clic droit
+ * l'ouvre ({@link GeodeLoot}). Chaque rarete a ses deux objets, la fermee et la pre-ouverte. Le
+ * concasseur muni du module de butin y ajoute un bonus ({@code dohy:geode_bonus}), comme la V13.
  */
 public class GeodeItem extends Item {
 
@@ -66,25 +67,26 @@ public class GeodeItem extends Item {
         return stack;
     }
 
+    /** Le bonus de butin d'une geode pre-ouverte (0,1 par passage au concasseur muni du module de butin). */
+    public static float bonus(ItemStack stack) {
+        Float bonus = stack.get(DoHyFallendor.GEODE_BONUS.get());
+        return bonus == null || bonus < 0.0f ? 0.0f : bonus;
+    }
+
+    /** La geode avec ce bonus de butin. */
+    public static ItemStack bonus(ItemStack stack, float bonus) {
+        if (stack.getItem() instanceof GeodeItem && bonus > 0.0f) {
+            stack.set(DoHyFallendor.GEODE_BONUS.get(), bonus);
+        }
+        return stack;
+    }
+
     /** La geode fermee {@code stack} pre-ouverte : meme rarete, memes composants (sa strate). */
     public static ItemStack preopen(ItemStack stack) {
         if (!(stack.getItem() instanceof GeodeItem geode) || geode.opened()) {
             return stack;
         }
         return stack.transmuteCopy(DoHyFallendor.geode(geode.rarity(), true), stack.getCount());
-    }
-
-    /**
-     * L'endium tellurique qu'en tire le concasseur : une geode commune ou rare en donne un comme avant,
-     * une epique deux, une legendaire trois (en moyenne 1 a 1,4 par geode, de la Pierre a la strate
-     * volcanique).
-     */
-    public int telluric() {
-        return switch (rarity) {
-            case COMMON, RARE -> 1;
-            case EPIC -> 2;
-            case LEGENDARY -> 3;
-        };
     }
 
     @Override
@@ -116,9 +118,13 @@ public class GeodeItem extends Item {
         }
         if (!opened) {
             tooltip.accept(Component.translatable("tooltip.dohy.geode.crack").withStyle(ChatFormatting.GRAY));
-            tooltip.accept(Component.translatable("tooltip.dohy.geode.crush", telluric())
-                    .withStyle(ChatFormatting.GRAY));
             return;
+        }
+        float bonus = bonus(stack);
+        if (bonus > 0.0f) {
+            tooltip.accept(Component.translatable("tooltip.dohy.geode.bonus",
+                    Component.literal("+" + Math.round(bonus * 100.0f) + " %").withStyle(ChatFormatting.AQUA))
+                    .withStyle(ChatFormatting.GRAY));
         }
         // Le butin possible, comme la V13 : chaque palier de la strate avec sa chance par tirage.
         tooltip.accept(Component.translatable("tooltip.dohy.geode.loot", GeodeLoot.rolls(rarity))

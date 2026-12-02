@@ -2280,6 +2280,34 @@ taxe en pénurie — la marge de l'atelier, qui existait déjà par les trafics.
 tant que les armes ne sont pas légales : il passe par le blanchiment (15 à 20 % de commission),
 et ne contourne donc ni les sociétés écrans ni les casinos.
 
+## 6 sexquadragesies. Les géodes de Fallendor — ce que vaut une géode (2026-12-01)
+
+Règles : `docs/CONTENU_DOHY.md`, « Les géodes et l'équipement ». Comme dans la V13, une géode se
+pré-ouvre (broyeur ou concasseur) puis s'ouvre : cinq paliers par grotte, 2 à 4 tirages selon la
+rareté, et 1 %, 4 % ou 12 % d'un endium tellurique (rare, épique, légendaire), qui donne une
+**pépite d'endium** (40 000 $) au lieu d'un fragment. Valeurs aux prix de base de `data/prices.csv`
+(fer 15, améthyste 30, titane 45, or 82, paladium 72, findium 400, paladium vert 500, trixium 800,
+diamant 1 000) :
+
+| Grotte | Commune | Rare | Épique | Légendaire | Moyenne (raretés de la grotte) | Pépites pour 100 géodes |
+|---|---|---|---|---|---|---|
+| 2 Pierre | 191 $ | 860 $ | 2 322 $ | 6 284 $ | 369 $ | 0,29 |
+| 3 Toxique | 346 $ | 1 106 $ | 2 631 $ | 6 725 $ | 843 $ | 0,78 |
+| 4 Aquatique | 562 $ | 1 592 $ | 3 314 $ | 7 872 $ | 1 655 $ | 1,47 |
+| 5 Volcanique | 939 $ | 2 250 $ | 3 912 $ | 8 453 $ | 2 752 $ | 2,3 |
+
+Le module de butin du concasseur ajoute 10 % à tout (l'endium tellurique compris). Le fuel coûte
+environ 30 $ par géode (un charbon mixte de paladium, quatre lingots de paladium et un charbon mixte
+d'or, pour seize géodes) ; le broyeur ne coûte rien, mais une géode à la fois et un clic chacune.
+
+**Ce qui a changé** : le concasseur des PR #252 à #254 broyait chaque
+géode en 1 à 3 endiums telluriques, donc 1 à 1,4 fragment d'endium par géode (4 600 à 6 200 $), soit
+11 à 16 pépites pour 100 géodes. C'était la meilleure source d'endium du jeu de loin, et sans limite
+puisque les ressources des grottes repoussent : à soixante géodes par heure à la strate volcanique,
+neuf pépites par heure, quand une session de dimension en donne une. Avec la V13, l'endium des
+grottes tombe à 0,3 à 2,3 pépites pour 100 géodes, et la géode vaut surtout les lingots et les gemmes
+de sa grotte : plus on descend, plus elle rapporte (×7,5 de la Pierre à la strate volcanique).
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

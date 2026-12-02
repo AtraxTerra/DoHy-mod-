@@ -98,7 +98,8 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   la géode, de l'endium tellurique, du filtre, de la bouteille d'oxygène, de la cellule de
   refroidissement, du masque à gaz, du scaphandre et de la combinaison thermique ; la géode de
   grotte, ses deux formes et leurs textures ; les géodes pré-ouvertes ; le concasseur et le broyeur,
-  leurs modèles 3D, leurs animations et leurs bruits ; l'étau de l'écran du broyeur ; les objets et
+  leurs modèles 3D, leurs animations et leurs bruits ; l'étau de l'écran du broyeur, la presse de
+  celui du concasseur et les icônes de ses modules ; les objets et
   les armures portées en 3D ; les bruits d'ambiance des strates) : le jar JobsReborn 1.111.1, de
   Paladium Games. Les icônes du concasseur et du broyeur sont rendues depuis leurs modèles ; seules
   les couches plates des armures (le rendu de secours) restent celles du PalaMod, recolorées.

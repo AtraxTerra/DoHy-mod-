@@ -51,11 +51,13 @@ public final class FallendorClient {
         event.registerBlockEntityRenderer(DoHyFallendor.CRACKER_TYPE.get(), GeodeCrackerRenderer::new);
     }
 
-    /** L'ecran du broyeur de geodes : l'etau de la V13 ({@link FallendorScreens#CRACKER}). */
+    /** Les ecrans du broyeur (l'etau de la V13) et du concasseur de geodes (sa presse). */
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.<MachineMenu, MachineKitScreen>register(DoHyFallendor.CRACKER_MENU.get(),
                 (menu, inventory, title) -> new MachineKitScreen(menu, inventory, title, FallendorScreens.CRACKER));
+        event.<MachineMenu, MachineKitScreen>register(DoHyFallendor.CRUSHER_MENU.get(),
+                (menu, inventory, title) -> new MachineKitScreen(menu, inventory, title, FallendorScreens.CRUSHER));
     }
 
     /** Les objets en 3D de la V13 : le type de modele special de leurs objets. */
