@@ -208,6 +208,29 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-02 (suite) — Fallendor : les quatorze minerais dans chaque strate
+
+Réponse du joueur à la question en attente (« la plaine de la capture montre les quatorze
+minerais ; faut-il les mettre dans chaque strate, les rares très rares en haut ? ») : « Minerais ».
+
+**Fait** (`feat/fallendor-minerais`) :
+- **Les quatorze de la Plaine de la V13 dans chaque strate** (`Stratum`) : les treize minerais et
+  le buisson d'XP, la strate aquatique sans le buisson (il ne pousse pas sous l'eau, la règle
+  d'avant le changeait déjà en géode). Poids en pour mille : chaque strate garde les siens en
+  abondance, ceux du fond à 0,2–1 % en haut, ceux du haut à 1–3 % en bas ; la table est dans
+  `CONTENU_DOHY.md`, l'effet sur la valeur d'une ressource dans `BALANCE.md` (§ 6
+  septquadragesies : +34 % à la Plaine, −7 % à la strate volcanique, l'échelle reste ×16).
+- **L'écran des strates** range les minerais des plus fréquents aux plus rares, comme la liste de la
+  V13, et donne une décimale sous 10 % (`Stratum.resourceShares`, en flottants : 0,2 % ne s'arrondit
+  plus à 0). **Le contremaître** ne cite que les principaux (4 % et plus), puis « Et les autres
+  minerais, plus rares ». Description de la Pierre : « des émeraudes, les premières géodes ».
+- Encyclopédie (Fallendor, les règles), `CONTENU_DOHY.md`, `BALANCE.md`.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : 200 000 tirages par strate, ceux qui posent les
+ressources, retrouvent chaque part au dixième près (Plaine 14 ressources, aquatique 14, les trois
+autres 15 avec la géode) ; l'écran des strates montre les quatorze minerais de chaque strate dans
+l'ordre de leur chance ; le contremaître cite les mêmes listes qu'avant.
+
 ### 2026-12-02 (suite) — l'eau angélique durcit la lave, aussi dans le Nether
 
 Demandé par le joueur : « Pour l'angélique water, j'aimerais qu'elle ait le même comportement que

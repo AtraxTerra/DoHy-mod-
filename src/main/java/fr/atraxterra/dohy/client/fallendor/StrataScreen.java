@@ -699,18 +699,18 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
                 gray("N'empeche pas d'entrer dans la strate, mais protege de ses dangers."), gray(need)));
     }
 
-    /** Les minerais de la strate, avec leur chance et leur experience. */
+    /** Les minerais de la strate, des plus frequents aux plus rares, avec leur chance et leur experience. */
     private List<Tile> ores(Stratum here) {
         List<Tile> tiles = new ArrayList<>();
-        for (Map.Entry<Resource, Integer> entry : here.resourceChances()) {
+        for (Map.Entry<Resource, Float> entry : here.resourceShares()) {
             Resource resource = entry.getKey();
             if (resource == Resource.GEODE) {
                 continue;
             }
             String name = resource.label().toUpperCase(Locale.ROOT);
-            String chance = entry.getValue() + "%";
+            String chance = percent(entry.getValue());
             tiles.add(new Tile(new ItemStack(resource.state(here.deepslate()).getBlock().asItem()), name, chance,
-                    tip(name, accent(here), row("Apparition", entry.getValue() + " %", 0xFFFFFF),
+                    tip(name, accent(here), row("Apparition", chance.replace("%", " %"), 0xFFFFFF),
                             row("XP de Mineur", String.valueOf(resource.xp()), 0xFFFFFF))));
         }
         return tiles;
@@ -718,8 +718,8 @@ public class StrataScreen extends UiScreen implements ViewScreen<StrataView> {
 
     /** Les geodes de la strate : la part de chaque rarete dans ses ressources. */
     private List<Tile> geodes(Stratum here) {
-        int share = 0;
-        for (Map.Entry<Resource, Integer> entry : here.resourceChances()) {
+        float share = 0.0f;
+        for (Map.Entry<Resource, Float> entry : here.resourceShares()) {
             if (entry.getKey() == Resource.GEODE) {
                 share = entry.getValue();
             }
