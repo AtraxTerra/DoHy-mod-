@@ -86,7 +86,7 @@ public final class Fallendor {
     public static final ResourceKey<Level> DIMENSION =
             ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor"));
     /** La version des grottes : la changer refait celles des joueurs a leur prochaine visite. */
-    static final int VERSION = 4;
+    static final int VERSION = 5;
     /** La marque des creatures des grottes. */
     public static final String MOB_TAG = "dohy_fallendor";
 

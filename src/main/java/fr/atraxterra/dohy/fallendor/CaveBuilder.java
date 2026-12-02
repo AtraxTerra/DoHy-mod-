@@ -3,6 +3,8 @@ package fr.atraxterra.dohy.fallendor;
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.spawn.DoHySpawn;
 import fr.atraxterra.dohy.spawn.HologramBlockEntity;
+import fr.atraxterra.dohy.spawn.NpcPostBlockEntity;
+import fr.atraxterra.dohy.spawn.SpawnNpc;
 import fr.atraxterra.dohy.spawn.SpawnTerminalBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -234,8 +236,9 @@ final class CaveBuilder {
     }
 
     /**
-     * L'arrivee d'une strate : la borne RETOUR a cote, son nom au-dessus, et en face de la borne le
-     * panneau des strates de la V13 (le point d'acces de la strate).
+     * L'arrivee d'une strate : la borne RETOUR a cote, son nom au-dessus, en face de la borne le
+     * panneau des strates de la V13 (le point d'acces de la strate), et un peu plus loin le PNJ de la
+     * strate et ses commandes.
      */
     private void arrival(int stratum) {
         BlockPos at = shape.arrival(stratum);
@@ -262,6 +265,39 @@ final class CaveBuilder {
         if (here.hazard() != Stratum.Hazard.NONE) {
             label(at.above(2), here.hazard().need(), 0xFFFFFF, scale);
         }
+        npc(stratum, at, scale);
+    }
+
+    /**
+     * Le PNJ de la strate ({@link StratumOrders}) : sur la premiere place libre, au sec et sur un sol,
+     * un peu en avant de l'arrivee (au bord du tunnel dans la strate aquatique), tourne vers elle ; son
+     * enseigne au-dessus. Son poste le fait venir, comme les guichetiers du spawn.
+     */
+    private void npc(int stratum, BlockPos at, float scale) {
+        boolean tunnel = stratum == Stratum.AQUATIQUE.ordinal();
+        // dans la strate aquatique, le tunnel descend sous l'eau au sud de l'arrivee : on reste au nord
+        int[][] spots = tunnel
+                ? new int[][] {{CaveShape.TUNNEL, -2}, {-CaveShape.TUNNEL, -2}, {CaveShape.TUNNEL, -3},
+                        {-CaveShape.TUNNEL, -3}, {CaveShape.TUNNEL, -4}, {-CaveShape.TUNNEL, -4}}
+                : new int[][] {{3, 3}, {-3, 3}, {4, 5}, {-4, 5}, {2, 6}, {-2, 6}};
+        for (int[] spot : spots) {
+            int x = shape.cx + spot[0];
+            int z = at.getZ() + spot[1];
+            int y = tunnel ? shape.tunnelFloor(stratum - 1, z) : shape.floor(stratum, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            if (!level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir()
+                    || !level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) {
+                continue;
+            }
+            float facing = (float) Math.toDegrees(Math.atan2(-(at.getX() - x), at.getZ() - z));
+            level.setBlock(feet, DoHySpawn.NPC_POST.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (level.getBlockEntity(feet) instanceof NpcPostBlockEntity post) {
+                post.set(SpawnNpc.Role.ofStratum(stratum), facing);
+            }
+            label(feet.above(3), "COMMANDES", Stratum.of(stratum).color(), scale);
+            return;
+        }
+        DoHy.LOGGER.warn("Fallendor : pas de place pour le PNJ de la strate {} pres de {}", stratum, at);
     }
 
     /** Le panneau des strates, s'il a la place de ses trois cases et un sol ou se poser. */

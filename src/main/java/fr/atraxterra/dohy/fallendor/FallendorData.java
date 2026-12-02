@@ -4,13 +4,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * La grotte d'un joueur : l'emplacement qui lui est attribue dans {@code dohy:fallendor}, la version
  * de la grotte creusee, la strate la plus profonde ouverte, les ressources en place par strate, la
- * zone secrete ouverte, ce qui reste du filtre, de l'oxygene et du refroidissement en cours, et le
- * Filon riche ({@link CaveBoost}).
+ * zone secrete ouverte, ce qui reste du filtre, de l'oxygene et du refroidissement en cours, le
+ * Filon riche ({@link CaveBoost}) et les commandes livrees aux PNJ des strates ({@link StratumOrders}).
  */
 public final class FallendorData {
 
@@ -32,7 +34,9 @@ public final class FallendorData {
             Codec.INT.listOf().optionalFieldOf("reserves", List.of()).forGetter(data -> List.of(
                     data.filter, data.oxygen, data.cooling)),
             Codec.LONG.listOf().optionalFieldOf("boost", List.of()).forGetter(data -> List.of(
-                    (long) data.boostLeft, data.boostDay, (long) data.boostUsed))
+                    (long) data.boostLeft, data.boostDay, (long) data.boostUsed)),
+            Codec.LONG.optionalFieldOf("order_day", -1L).forGetter(data -> data.orderDay),
+            Codec.STRING.listOf().optionalFieldOf("orders", List.of()).forGetter(data -> List.copyOf(data.orders))
     ).apply(instance, FallendorData::new));
 
     int slot;
@@ -51,13 +55,17 @@ public final class FallendorData {
     int boostLeft;
     long boostDay = -1L;
     int boostUsed;
+    /** Les commandes livrees le jour {@code orderDay} : « strate:commande ». */
+    long orderDay = -1L;
+    final Set<String> orders = new LinkedHashSet<>();
 
     public FallendorData() {
-        this(NO_SLOT, 0, 0, 0, List.of(), NO_SECRET, 0, 0L, List.of(), List.of());
+        this(NO_SLOT, 0, 0, 0, List.of(), NO_SECRET, 0, 0L, List.of(), List.of(), -1L, List.of());
     }
 
     private FallendorData(int slot, int built, int unlocked, int last, List<Integer> present, long secret,
-                          int secretStratum, long secretUntil, List<Integer> reserves, List<Long> boost) {
+                          int secretStratum, long secretUntil, List<Integer> reserves, List<Long> boost,
+                          long orderDay, List<String> orders) {
         this.slot = slot;
         this.built = built;
         this.unlocked = Math.clamp(unlocked, 0, Stratum.COUNT - 1);
@@ -74,6 +82,8 @@ public final class FallendorData {
         this.boostLeft = boost.size() > 0 ? (int) Math.max(0L, boost.get(0)) : 0;
         this.boostDay = boost.size() > 1 ? boost.get(1) : -1L;
         this.boostUsed = boost.size() > 2 ? (int) Math.max(0L, boost.get(2)) : 0;
+        this.orderDay = orderDay;
+        this.orders.addAll(orders);
     }
 
     boolean isEmpty() {
