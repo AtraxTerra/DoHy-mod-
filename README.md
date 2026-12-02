@@ -107,8 +107,9 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   boussole de salle ; la lueur de « strate débloquée » et le vignettage de la descente ; l'éclair du
   Filon riche ; les objets et les armures portées en 3D ; les bruits d'ambiance des strates ; la
   flèche de la jauge de profondeur, les ornements de la découverte d'une strate, la tête de mort et
-  les braises de l'écran de mort ; le balayage, le délavage de la mort et l'onde du mur qui cède,
-  son shader réécrit pour la 26.2) : le jar JobsReborn 1.111.1, de Paladium Games. Les icônes du concasseur, du broyeur, du panneau et
+  les braises de l'écran de mort ; le balayage, le délavage de la mort, l'onde du mur qui cède et
+  l'ambiance des strates (rayons de lumière, brume de chaleur, reflets de l'eau, halo), son shader
+  réécrit pour la 26.2) : le jar JobsReborn 1.111.1, de Paladium Games. Les icônes du concasseur, du broyeur, du panneau et
   du coffre secret sont rendues depuis leurs modèles ; les portraits des créatures de l'écran des
   strates, depuis les modèles des monstres de donjon du PalaRPG ; seules les couches plates des armures (le
   rendu de secours) restent celles du PalaMod, recolorées.

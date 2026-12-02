@@ -1617,9 +1617,44 @@ l'échelle de celui du joueur).
   il est tombé, deux losanges tournant au sol (le même shader).
 - **Le mur qui s'effondre**, de plus : la lueur de la strate qui monte pendant la charge, l'éclair
   quand il cède et l'onde de choc qui déforme l'image (le même shader).
-- **Pas repris** : les effets d'ambiance des strates de la V13 (rayons de lumière, brume de chaleur,
-  caustiques, particules et chutes de pierres réglées par le serveur de Paladium, absentes du jar).
-  Le brouillard et les bruits d'ambiance restent ceux des biomes des strates.
+
+### L'ambiance des strates (V13)
+
+Demandée par le joueur le 2026-12-02 (« ambiance des grottes »). La V13 règle par zone un profil
+d'ambiance — un écran (`AmbienceScreenView`, que dessine le shader `world.fsh`), une brume
+(`AmbienceFogView`) et des chutes de particules (`AmbienceFallView`) — depuis la configuration de
+ses serveurs, absente du jar (valeurs par défaut : tout à zéro, couleurs blanches). Le shader et sa
+logique sont repris ; les valeurs de chaque strate sont celles de DoHy (`CaveAmbience`).
+
+- **Rayons de lumière** (`CaveLightShafts`, d'après `MinerLightShafts`) : jusqu'à six colonnes de
+  lumière, du sol au plafond, naissent devant le mineur (à 6–28 blocs, visibles d'où il est, une
+  toutes les 1,5 à 4 s), s'allument en 3,5 s, durent 8 à 18 s et s'éteignent en 4,5 s : la lumière
+  dans l'air et sa flaque au sol, à la couleur de la strate.
+- **Brume de chaleur** : l'image ondule au loin, fort dans la strate volcanique, un peu dans la
+  toxique.
+- **Reflets de l'eau** (les caustiques de la V13) sur la roche proche, dans la strate aquatique :
+  forts sous l'eau, faibles au sec.
+- **Halo** autour des lumières (lave, lanternes, champilumes), **teinte** de la strate et
+  **vignettage**.
+- **Brume** : un brouillard exponentiel, comme celui de la V13 (`GL_EXP`), à la couleur de la
+  strate, plus dense dans la toxique.
+- **Le bord qui bat** : quand la strate blesse (gaz sans filtre, feu sans refroidissement, plus
+  d'air sous l'eau), un liseré à la couleur du danger bat sur les bords, l'image se dédouble et se
+  décolore.
+- **Particules** (les biomes des strates) : lucioles dans la Plaine, poussière dans la Pierre, spores
+  dans la Toxique, particules de l'eau dans l'Aquatique, cendres dans la Volcanique.
+- Tout glisse vers le profil de la strate où l'on est (1,2 de l'écart par seconde, comme dans le
+  jar) ; hors d'une caverne (l'arrivée de l'aquatique, un tunnel), celui de la strate la plus proche.
+
+  | Strate | Rayons | Brume de chaleur | Reflets | Halo | Teinte | Vignettage | Brume (densité) |
+  |---|---|---|---|---|---|---|---|
+  | Plaine | 0,7, chauds | — | — | 0,35 | 0,35, prairie | 0,25 | 0,55 (0,012) |
+  | Pierre | 0,5, froids | — | — | 0,3 | 0,3, gris-bleu | 0,35 | 0,55 (0,015) |
+  | Toxique | 0,45, verts | 0,25 | — | 0,4 | 0,5, vert | 0,4 | 0,7 (0,028) |
+  | Aquatique | 0,55, bleus | — | 1,6 sous l'eau, 0,5 au sec | 0,4 | 0,55, bleu | 0,45 | 0,6 (0,02) |
+  | Volcanique | 0,4, orange | 1 | — | 0,6 | 0,55, rouge | 0,45 | 0,6 (0,02) |
+
+- Les bruits d'ambiance restent ceux des biomes des strates (repris de la V13 plus tôt).
 
 ### Administration
 
@@ -1646,7 +1681,8 @@ l'échelle de celui du joueur).
   `CaveDeath` (la mort des grottes ; `client/fallendor/DeathOverlay` pour l'écran et la caméra,
   `mixin/CameraMixin`), `DoHyFallendor` (blocs, objets, données) ; `client/fallendor/DepthHud` (la
   jauge de profondeur), `DiscoveryOverlay` (la découverte) et `CaveWorldEffects` (le balayage, la
-  mort et le mur qui cède, sur l'image du monde) ; `mine/KeepOnDeath` (la mort sans perte ailleurs,
+  mort, le mur qui cède et l'ambiance, sur l'image du monde ; `CaveAmbience` pour les profils des
+  strates, `CaveLightShafts` pour les rayons) ; `mine/KeepOnDeath` (la mort sans perte ailleurs,
   Landes comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
 - Les données, les modèles et les textures provisoires : `tools/fallendor_assets.py`.
 

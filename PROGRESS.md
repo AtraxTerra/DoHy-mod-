@@ -208,6 +208,40 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-02 (suite) — Fallendor : l'ambiance des grottes de la V13
+
+Réponse du joueur à « Quoi d'autre ? » : « Minerais et ambiance des grottes » (l'ambiance du shader
+des grottes, laissée de côté au point 10 : rayons de lumière, brume, reflets de l'eau).
+
+**Fait** (`feat/fallendor-ambiance`, empilée sur `feat/fallendor-minerais`) :
+- **Le shader des grottes** (`shaders/post/fallendor_world.fsh`) reprend l'ambiance de `world.fsh` :
+  colonnes de lumière marchées en douze tranches et leur flaque au sol, brume de chaleur, caustiques
+  de l'eau, halo, teinte, vignettage, et le bord qui bat (liseré, image dédoublée et décolorée). En
+  plus, la brume exponentielle de la V13 (`JobsAmbienceClientFogListener`, `GL_EXP`), faite sur la
+  profondeur. Le tampon passe à 512 octets.
+- **`CaveLightShafts`** : `MinerLightShafts` relu au bytecode (recherche d'une colonne devant le
+  mineur, sol, plafond, visibilité, vie de 16 à 26 s, six au plus, rien au-delà de 48 blocs).
+- **`CaveAmbience`** : un profil par strate (valeurs de DoHy, la configuration des serveurs de
+  Paladium n'étant pas dans le jar) qui glisse comme `blendScreens` (1,2 par seconde) ; le bord quand
+  la strate blesse, vu du client (nausée du gaz, feu sans résistance, air sous 35 % sous l'eau) ; les
+  reflets pleins sous l'eau seulement. Hors d'une caverne, la strate la plus proche
+  (`Fallendor.nearestStratum`, nouveau) : l'arrivée de l'aquatique est au sec, dans son tunnel.
+- **Particules d'ambiance** dans les biomes des strates (`tools/fallendor_assets.py`, attribut
+  `minecraft:visual/ambient_particles` relu dans les biomes du Nether de 26.2) : lucioles, poussière
+  blanche, spores, particules de l'eau, cendres.
+- `CaveWorldEffects` passe tout le temps dans les grottes (la passe ne sautait que sans balayage,
+  mort ni mur).
+- Doc : `CONTENU_DOHY.md` (« L'ambiance des strates (V13) », avec la table des profils), encyclopédie,
+  crédits du README.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`, luminosité au maximum) : dans chaque strate, les
+forces de son profil, quatre à cinq colonnes de lumière vivantes au bout de dix secondes (dans la
+Plaine, la lumière visible dans la caverne, la brume verte, les lucioles) ; la brume de chaleur qui
+fait onduler la paroi de la volcanique, ses cendres, le halo de la lave ; sous l'eau de l'aquatique,
+les reflets sur la roche et les rayons dans l'eau ; à l'arrivée de l'aquatique, hors de la caverne,
+déjà le profil de l'aquatique ; en survie sans combinaison dans la volcanique, le bord qui bat
+(0,8) et l'image dédoublée. Le serveur dédié lit les nouveaux biomes.
+
 ### 2026-12-02 (suite) — Fallendor : les quatorze minerais dans chaque strate
 
 Réponse du joueur à la question en attente (« la plaine de la capture montre les quatorze
