@@ -40,6 +40,10 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.palamod.fishing.FishingView.ID,
                 view -> new fr.atraxterra.dohy.client.ui.screen.FishingScreen(
                         (fr.atraxterra.dohy.palamod.fishing.FishingView) view));
+        // Fallendor : l'ecran des strates de la V13.
+        SCREENS.put(fr.atraxterra.dohy.fallendor.StrataView.ID,
+                view -> new fr.atraxterra.dohy.client.fallendor.StrataScreen(
+                        (fr.atraxterra.dohy.fallendor.StrataView) view));
         // La fidelite (PalaLoyalty) : le calendrier de sept jours.
         SCREENS.put(fr.atraxterra.dohy.palamod.loyalty.LoyaltyView.ID,
                 view -> new fr.atraxterra.dohy.client.loyalty.DailyRewardScreen(

@@ -39,6 +39,9 @@ reprend :
   la machoire de gauche) ; les icones des geodes pre-ouvertes ;
 - la presse de l'ecran du concasseur (`press_top.png` et `press_bottom.png`, la partie qui touche la
   geode, reduite) et les icones de ses trois modules ;
+- le panneau des strates (`BlockMinerPanel`) : son modele Bedrock, son animation et sa texture, lus
+  par le mod (`StrataPanelRenderer`) ; son icone est rendue sans ses eclats ; et l'ecran des strates :
+  le ciel et les cinq bandes peintes de la coupe de la grotte, reduits ;
 - la pioche des dieux de la V13 (`ItemMinerGodPickaxe`) : ses vingt apparences, une tous les cinq
   niveaux, en icone dans les inventaires et en 3D dans la main (modeles, reglages d'affichage,
   textures ; la derniere s'anime). Ce script ecrit la definition d'objet `palamod:god_pickaxe` ;
@@ -533,6 +536,13 @@ PRESS_SIZE = (72, 36)
 # La pioche des dieux : vingt apparences (getTier : niveau affiche - 1, divise par 5) ; le cote de la
 # texture de chaque modele 3D (le dossier du jar est l'apparence + 1) ; la derniere s'anime (idle).
 POG_TIERS = 20
+# Le panneau des strates : son icone sans les eclats de son animation ; la coupe de l'ecran des strates
+# (1920 pixels de large), reduite a deux fois sa taille a l'ecran (200 de large).
+PANEL_ICON = 32
+PANEL_HIDDEN = {"vfx_particle"}
+STRATA_UI = JAR + "textures/ui/miner/strata/"
+STRATA_BANDS = {"space": (416, 26), "plaine": (416, 52), "pierre": (416, 52), "toxique": (416, 52),
+                "aquatique": (416, 52), "volcanique": (416, 43)}
 POG_SIDES = [32, 32, 32, 32, 32, 32, 32, 48, 48, 32, 32, 48, 48, 48, 48, 64, 48, 64, 48, 64]
 POG_ANIMATED = {19: "idle"}
 
@@ -558,6 +568,10 @@ def v13_files():
                   "animation"))
     files.append((JAR_MODELS + "geode_crusher/texture.png", "textures/fallendor/geode_crusher.png", (80, 80)))
     files.append((JAR_BLOCKS + "machine/geode_cracker.png", "textures/block/geode_cracker.png", (16, 16)))
+    files.append((JAR_BLOCKS + "panel.png", "textures/block/strata_panel.png", (16, 16)))
+    files.append((JAR_MODELS + "panel/model.json", "fallendor/strata_panel/model.json", "json"))
+    files.append((JAR_MODELS + "panel/animation.json", "fallendor/strata_panel/animation.json", "animation"))
+    files.append((JAR_MODELS + "panel/texture.png", "textures/fallendor/strata_panel.png", (64, 64)))
     for tier in range(POG_TIERS):
         folder = JAR_MODELS + "items/pog/%d/" % (tier + 1)
         files.append((JAR_ITEMS + "pog/god_pickaxe_%d.png" % tier, "textures/item/god_pickaxe_%d.png" % tier,
@@ -654,6 +668,20 @@ def import_from(jar):
         save("textures/gui/fallendor/vise.png", palapet_assets.png_bytes(vise))
         save("textures/gui/fallendor/vise_left.png",
              palapet_assets.png_bytes(vise.transpose(Image.FLIP_LEFT_RIGHT)))
+        # Le panneau des strates, de face, sans ses eclats.
+        geometry = json.loads(read_jar(JAR_MODELS + "panel/model.json").decode("utf-8"))["minecraft:geometry"][0]
+        texture = Image.open(io.BytesIO(read_jar(JAR_MODELS + "panel/texture.png"))).convert("RGBA")
+        icon = palapet_assets.render(without(geometry, PANEL_HIDDEN), texture, PANEL_ICON, yaw=-25.0, pitch=-10.0,
+                                     margin=1)
+        save("textures/item/strata_panel.png", palapet_assets.png_bytes(icon))
+        # La coupe de la grotte : le ciel et les cinq bandes, reduits.
+        for name, size in STRATA_BANDS.items():
+            source = STRATA_UI + ("%s.png" % name if name == "space" else "band/%s.png" % name)
+            band = Image.open(io.BytesIO(read_jar(source))).convert("RGBA")
+            if band.size[0] != 1920:
+                raise SystemExit("%s : %s pixels de large au lieu de 1920" % (source, band.size[0]))
+            save("textures/gui/fallendor/strata/%s.png" % name,
+                 palapet_assets.png_bytes(band.resize(size, Image.LANCZOS)))
         # La presse : le bas de la moitie du haut, le haut de la moitie du bas.
         for half in ("top", "bottom"):
             press = Image.open(io.BytesIO(read_jar(PRESS % half))).convert("RGBA")
@@ -662,7 +690,8 @@ def import_from(jar):
             box = (0, 212 - PRESS_KEEP, 235, 212) if half == "top" else (0, 0, 235, PRESS_KEEP)
             save("textures/gui/fallendor/press_%s.png" % half,
                  palapet_assets.png_bytes(press.crop(box).resize(PRESS_SIZE, Image.LANCZOS)))
-    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 6, os.path.basename(jar)))
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 7 + len(STRATA_BANDS),
+                                                     os.path.basename(jar)))
 
 
 def without(geometry, hidden):
@@ -806,6 +835,15 @@ def models():
     write("assets/%s/items/geode_cracker.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:item/geode_cracker" % NS}})
     god_pickaxe()
+    # Le panneau des strates : ses particules ; son modele de la V13 par StrataPanelRenderer.
+    write("assets/%s/models/block/strata_panel.json" % NS, {"textures": {"particle": "%s:block/strata_panel" % NS}})
+    write("assets/%s/blockstates/strata_panel.json" % NS, {"variants": {
+        "facing=%s,part=%s" % (facing, part): {"model": "%s:block/strata_panel" % NS}
+        for facing in ("north", "south", "west", "east") for part in ("bottom", "middle", "top")}})
+    write("assets/%s/models/item/strata_panel.json" % NS,
+          {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/strata_panel" % NS}})
+    write("assets/%s/items/strata_panel.json" % NS,
+          {"model": {"type": "minecraft:model", "model": "%s:item/strata_panel" % NS}})
     write("assets/%s/items/fallendor_wall.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_wall" % NS}})
     write("assets/%s/items/fallendor_geode.json" % NS,

@@ -76,7 +76,7 @@ public final class Fallendor {
     public static final ResourceKey<Level> DIMENSION =
             ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "fallendor"));
     /** La version des grottes : la changer refait celles des joueurs a leur prochaine visite. */
-    static final int VERSION = 3;
+    static final int VERSION = 4;
     /** La marque des creatures des grottes. */
     public static final String MOB_TAG = "dohy_fallendor";
 
@@ -155,6 +155,12 @@ public final class Fallendor {
         CaveShape shape = shape(player);
         return shape == null ? null
                 : new BlockPos(shape.cx, shape.floor(stratum, shape.cx, shape.cz(stratum)), shape.cz(stratum));
+    }
+
+    /** La strate ou se trouve le joueur, dans sa grotte ; -1 ailleurs. */
+    public static int stratumOf(ServerPlayer player) {
+        CaveShape shape = inFallendor(player) ? shape(player) : null;
+        return shape == null || !shape.inSlot(player.getX()) ? -1 : shape.stratumAt(player.getX(), player.getZ());
     }
 
     // -- Entrer, sortir ---------------------------------------------------------------------------

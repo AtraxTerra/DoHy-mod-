@@ -49,6 +49,7 @@ public final class FallendorClient {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(DoHyFallendor.CRUSHER_TYPE.get(), GeodeCrusherRenderer::new);
         event.registerBlockEntityRenderer(DoHyFallendor.CRACKER_TYPE.get(), GeodeCrackerRenderer::new);
+        event.registerBlockEntityRenderer(DoHyFallendor.PANEL_TYPE.get(), StrataPanelRenderer::new);
     }
 
     /** Les ecrans du broyeur (l'etau de la V13) et du concasseur de geodes (sa presse). */

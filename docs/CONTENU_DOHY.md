@@ -1161,8 +1161,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
   30 ms par tick, chunk par chunk), puis il y est envoyé. Quand la forme des grottes change
   (`Fallendor.VERSION`), la grotte de chacun est recreusée à sa visite suivante et l'ancienne est
   vidée : rien ne traîne.
-- Chaque strate a son arrivée, avec une **borne RETOUR** et un panneau ; on en sort par la borne ou
-  `/spawn`. Pas de `/tpa` vers une grotte : elle est à son joueur seul.
+- Chaque strate a son arrivée, avec une **borne RETOUR**, son nom au-dessus et, en face de la borne,
+  le **panneau des strates** de la V13 (ci-dessous) ; on en sort par la borne ou `/spawn`. Pas de
+  `/tpa` vers une grotte : elle est à son joueur seul.
 
 ### La grotte
 
@@ -1383,6 +1384,30 @@ Paladium (articles Mineur et Grottes de Fallendor).
 - Les grottes passent en **version 3** : chacune est recreusée à la prochaine descente de son
   mineur (une vingtaine de secondes), pour y poser les géodes de la V13.
 
+### Le panneau et l'écran des strates (V13)
+
+- Le **panneau des strates** (`StrataPanelBlock`, `BlockMinerPanel` dans la V13) : le chevalet de la
+  V13, trois blocs de haut, posé par la grotte à chaque arrivée, à deux blocs de l'arrivée et en face
+  de la borne RETOUR (dans la strate aquatique, contre la paroi ouest de son tunnel), son tableau
+  tourné vers l'arrivée. Son modèle 3D et son animation (`idle` : le cristal qui flotte) sont ceux du
+  jar (`StrataPanelRenderer`). Il est incassable ; en créatif, il se pose s'il a la place de ses
+  trois cases, le tableau vers qui le pose, et casser l'une de ses cases l'enlève entier.
+- Un clic droit ouvre l'**écran des strates** (`StrataScreen`, `UIJobsMinerStrata` dans la V13) :
+  - à gauche, **la coupe de la grotte** : le ciel, puis les cinq strates aux bandes de la V13 ; une
+    strate fermée est assombrie, sous un cadenas, une ouverte porte une coche, et « TU ES ICI »
+    marque celle où l'on est. Dessous : la meilleure pioche des dieux du sac et le nombre de strates
+    ouvertes ;
+  - à droite, **la fiche** de la strate cliquée : ouverte ou fermée (et alors le mur à casser, la
+    pioche **obligatoire**), le mur du fond, les **minerais** (icônes et part de chacun), les
+    **géodes** (part de chaque rareté), les **créatures** (leur part), l'équipement **recommandé** et
+    ce que l'on en porte (« Équipement prêt » en vert, sinon ce qui manque, en rouge) ;
+  - **DESCENDRE** envoie à l'arrivée d'une strate ouverte (le serveur revérifie, comme pour le
+    contremaître) ; sinon « TU Y ES » ou « PAS ENCORE OUVERTE ».
+- Le **contremaître** a une carte « Panneau des strates » qui ouvre le même écran depuis le spawn (sans
+  « TU ES ICI »).
+- Les grottes passent en **version 4** : chacune est recreusée à la prochaine descente de son
+  mineur, pour y poser les panneaux.
+
 ### Administration
 
 - `/fallendor admin info <joueur>` : son emplacement, sa strate ouverte, ses ressources, sa zone secrète.
@@ -1396,7 +1421,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
   zone secrète, créatures ; les ressources cassées, les murs, les crochets d'XP), `FallendorEvents`
   (règles, commande), `CaveShape` (la forme), `CaveBuilder` (le creusement, 320 colonnes par tick),
   `Stratum`, `Resource`, `FallendorData`, `ForemanMenu` (le contremaître), `GeodeCrusherBlock`,
-  `DoHyFallendor` (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
+  `StrataPanelBlock` (le panneau), `StrataScreens` et `StrataView` (l'écran des strates, côté
+  serveur ; `client/fallendor/StrataScreen` pour l'écran), `DoHyFallendor` (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
   comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
 - Les données, les modèles et les textures provisoires : `tools/fallendor_assets.py`.
 

@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Les cinq strates des Grottes de Fallendor, de la surface vers le fond : leurs roches, leurs
@@ -230,6 +231,22 @@ public enum Stratum {
     /** Les ressources de la strate, pour les ecrans : « Charbon, Fer, ... ». */
     public List<String> resourceNames() {
         return resources.stream().map(entry -> entry.value().label()).toList();
+    }
+
+    /** Les ressources et leur chance (en pour cent, sur toutes celles de la strate), pour l'ecran des strates. */
+    public List<Map.Entry<Resource, Integer>> resourceChances() {
+        return chances(resources);
+    }
+
+    /** Les creatures (identifiants d'entite) et leur chance, en pour cent. */
+    public List<Map.Entry<String, Integer>> creatureChances() {
+        return chances(creatures);
+    }
+
+    private static <T> List<Map.Entry<T, Integer>> chances(List<Weighted<T>> list) {
+        int total = Math.max(1, list.stream().mapToInt(Weighted::weight).sum());
+        return list.stream().filter(entry -> entry.weight() > 0)
+                .map(entry -> Map.entry(entry.value(), Math.round(entry.weight() * 100.0f / total))).toList();
     }
 
     private static BlockState state(Block block) {

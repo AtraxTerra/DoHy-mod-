@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "facing=north,part=bottom": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=north,part=middle": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=north,part=top": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=south,part=bottom": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=south,part=middle": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=south,part=top": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=west,part=bottom": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=west,part=middle": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=west,part=top": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=east,part=bottom": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=east,part=middle": {
+      "model": "dohy:block/strata_panel"
+    },
+    "facing=east,part=top": {
+      "model": "dohy:block/strata_panel"
+    }
+  }
+}

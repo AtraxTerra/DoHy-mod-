@@ -56,6 +56,11 @@ public final class ForemanMenu extends MenuController {
             strata.add(card);
         }
 
+        // L'ecran des strates de la V13 : la coupe de la grotte, et ce que chaque strate contient.
+        strata.add(Card.of(new ItemStack(DoHyFallendor.PANEL_ITEM.get()), "Panneau des strates",
+                        List.of("Minerais, geodes, creatures", "et l'equipement de chacune"))
+                .accent(0xFF5FD8E8).action("strata|voir"));
+
         List<Card> landes = new ArrayList<>();
         if (Landes.inLandes(player)) {
             landes.add(Card.of(new ItemStack(Items.COMPASS), "Retour au spawn", List.of("", "ou /spawn"))
@@ -134,6 +139,8 @@ public final class ForemanMenu extends MenuController {
             }
             UiNet.close(player);
             Fallendor.enter(player, Math.clamp(stratum, 0, Stratum.COUNT - 1));
+        } else if ("strata".equals(key)) {
+            StrataScreens.open(player);
         } else if ("landes".equals(key)) {
             UiNet.close(player);
             Landes.enter(player);

@@ -299,6 +299,7 @@
   "block.dohy.fallendor_geode": "Geode de Fallendor",
   "block.dohy.geode_crusher": "Concasseur de geodes",
   "block.dohy.geode_cracker": "Broyeur de geodes",
+  "block.dohy.strata_panel": "Panneau des strates",
   "subtitles.dohy.fallendor.crusher": "Le concasseur broie",
   "subtitles.dohy.fallendor.cracker": "Le broyeur resserre son etau",
   "tooltip.dohy.geode.rarity": "Rarete : %s",

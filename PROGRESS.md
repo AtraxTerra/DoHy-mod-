@@ -208,6 +208,33 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : le panneau et l'écran des strates de la V13
+
+**Fait — 5, le panneau et l'écran des strates** (`feat/fallendor-strates`) :
+- **Panneau des strates** (`StrataPanelBlock`, `BlockMinerPanel` de la V13) : le chevalet de trois
+  blocs de haut, son modèle 3D et son animation (`StrataPanelRenderer`), posé par la grotte à chaque
+  arrivée, en face de la borne RETOUR (contre la paroi ouest du tunnel dans la strate aquatique), le
+  tableau vers l'arrivée. Incassable ; en créatif, il se pose tourné vers le joueur s'il a la place
+  de ses trois cases, et part entier quand on casse l'une d'elles.
+- **Écran des strates** (`StrataView`, `StrataScreens`, `client/fallendor/StrataScreen` ;
+  `UIJobsMinerStrata` et `MinerStrataViewFactory` de la V13) : la coupe de la grotte aux bandes de
+  la V13 (fermées sous cadenas, ouvertes cochées, « TU ES ICI »), la fiche de la strate cliquée
+  (mur à casser, minerais et leur part, raretés des géodes, créatures, équipement recommandé et ce
+  que l'on porte), et **DESCENDRE** vers une strate ouverte. Ouvert par le panneau et par une carte
+  du contremaître.
+- `Fallendor.VERSION` 4 : chaque grotte est recreusée une fois, pour y poser les panneaux.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : une grotte neuve a ses cinq panneaux (un par
+arrivée, les trois cases, tournés vers l'est, leur bloc-entité), vus en 3D dans les cinq strates. Le
+clic droit sur le panneau ouvre l'écran (strate du joueur : la plaine, « TU ES ICI ») ; avec trois
+strates ouvertes, la toxique sans équipement (manque en rouge), la volcanique fermée (« Pioche des
+dieux niv. 50 » obligatoire, PAS ENCORE OUVERTE), puis masque et quatre filtres : « Équipement prêt »
+en vert. DESCENDRE ferme l'écran et pose le joueur à l'arrivée toxique (128, 81, 390). À la surface,
+trois panneaux tournés vers le nord, l'est et l'ouest ; posé à la main face au sud, il se tourne vers
+le nord ; sous un plafond trop bas, refusé ; casser son haut ou son bas en créatif l'enlève entier,
+sans rien laisser tomber. La carte du contremaître ouvre l'écran (sans « TU ES ICI » hors de la
+grotte).
+
 ### 2026-12-01 (suite) — la pioche des dieux aux vingt apparences de la V13
 
 **Fait — 4, la pioche des dieux** (`feat/fallendor-pioche`) :
