@@ -7,12 +7,16 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.function.Supplier;
 
 /**
- * L'aide au joueur : l'encyclopedie et les plans de construction.
+ * L'aide au joueur : l'encyclopedie, les plans de construction et le didacticiel d'Arty.
  *
  * <p>L'encyclopedie n'enregistre rien ici (un menu, des fiches de datapack,
  * une piece jointe) ; le plan est un objet, qui porte sa structure et sa pose
@@ -32,11 +36,24 @@ public final class DoHyGuide {
     public static final DeferredItem<PlanItem> PLAN = ITEMS.registerItem("plan", PlanItem::new,
             properties -> properties.stacksTo(1).rarity(Rarity.UNCOMMON));
 
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, DoHy.MOD_ID);
+
+    /** Ou en est le joueur dans le didacticiel d'Arty ({@link fr.atraxterra.dohy.guide.ariane.Ariane}). */
+    public static final Supplier<AttachmentType<fr.atraxterra.dohy.guide.ariane.ArianeData>> ARIANE =
+            ATTACHMENTS.register("ariane", () -> AttachmentType.builder(
+                            () -> fr.atraxterra.dohy.guide.ariane.ArianeData.NONE)
+                    .serialize(fr.atraxterra.dohy.guide.ariane.ArianeData.CODEC.fieldOf("ariane"),
+                            data -> !data.isEmpty())
+                    .copyOnDeath()
+                    .build());
+
     private DoHyGuide() {
     }
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         COMPONENTS.register(modBus);
+        ATTACHMENTS.register(modBus);
     }
 }

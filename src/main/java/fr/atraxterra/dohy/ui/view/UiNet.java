@@ -68,6 +68,7 @@ public final class UiNet {
         }
         PacketDistributor.sendToPlayer(player, new Show(view));
         fr.atraxterra.dohy.guide.EncyclopediaEvents.viewed(player, view.viewId());
+        fr.atraxterra.dohy.guide.ariane.Ariane.viewed(player, view.viewId());
     }
 
     private static final Map<UUID, Nav> NAV_SENT = new ConcurrentHashMap<>();

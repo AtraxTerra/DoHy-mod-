@@ -5757,3 +5757,55 @@ Choisi le 2026-12-02 (« 2 3 4 5 » ; 3 : les événements communautaires, remix
 - **Pas de `/pce gui|deposit|claim`** : `/evenement` (et `/evenement reset <joueurs>` pour les
   opérateurs) ; le dépôt et les réclamations passent par l'écran.
 - **Le thème d'exemple du jar** (`example`) n'est pas repris.
+
+## 58. Le didacticiel d'Arty (Ariane 3.7.0, 2026-12-02)
+
+Choisi le 2026-12-02 (« 2 3 4 5 » ; 5 : Ariane, le didacticiel guidé) : **Ariane 3.7.0** (Paladium
+Games), au bytecode : `ArianeBuilder`, `ArianeStep` (`trigger`, `finish`, `skip`, `fail`, `end`),
+`StartCondition` (`SUCCESS`, `FAIL`, `SKIP`, `ANYWAY`), `ArianeState`, `ArianeProgress`,
+`IArianeController`, `ArianeLoader`, `ArianeHierarchy`, `ArianeDialog` et
+`ArianeDialogExpression`, `ArianePlayer`, l'écran `UIArianeDialog` et ses choix
+(`UIArianeDialogOptionNode`), `OverlayCurrentStep`, les paquets `SCPacketArianeOpenDialog`,
+`CSPacketArianeCloseDialog`, `CSPacketArianeSkipDialog`, et l'accueil (`WelcomeCommand`,
+`ArianeWelcomeServerListener`, `RBPacketWelcomeBroadcast`).
+
+### Ce qui vient du jar
+
+- **Le moteur** : des étapes, chacune avec un nom et une description, ouvertes l'une après
+  l'autre (`startAfter`) ; un contrôleur dit quand le joueur a fait ce qu'elle demande ; une étape
+  finie (réussie ou passée) ouvre la suivante, avec le son `random.levelup`.
+- **L'étape en cours en haut de l'écran** (`OverlayCurrentStep`) : « rang / total », le nom en
+  capitales (police Minecraft Dungeons, ombré), la description en jaune orangé (255, 209, 116),
+  coupée à la largeur du nom (15 % de l'écran au moins).
+- **Le dialogue** (`UIArianeDialog`) : la boîte du jar (17,4 % ; 58,7 %), la mascotte à droite
+  (65,2 % ; 41,6 %) avec le visage du dialogue, le texte qui s'écrit lettre à lettre (20 % ; 67 %,
+  sur 40 % de large), « APPUIE SUR UNE TOUCHE » et la flèche en bas à droite, ou deux choix (le
+  premier rouge, le second gris), « PASSER LE DIDACTICIEL >> » en haut à droite. Une touche ou un
+  clic achève le texte, puis ferme le dialogue.
+- **La mascotte** : Arty (l'étiquette de la boîte), ses quatorze visages (`BASE`, `ANGRY`, `CLING`,
+  `CRY`, `HAPPY`, `LOVE`, `SHOCKED`, `SHY`, `SLEEPY`, `SUPER_HAPPY`, `UPSET`, `WHOOPS`, `SHOW`,
+  `WHAT`), repris par `tools/ariane_assets.py` (crédit au README).
+
+### Ce qui est adapté
+
+- **Les étapes sont les nôtres** : le jar n'en contient aucune (les serveurs de Paladium les
+  enregistraient, avec leurs contrôleurs). Neuf étapes de DoHy (`CONTENU_DOHY.md`, « Le didacticiel
+  d'Arty ») : chacune ouvre un dialogue d'Arty, son visage choisi pour ce qu'elle dit ; leurs
+  contrôleurs lisent ce que le mod compte déjà (XP des métiers, ventes, XP des contrats, kits pris,
+  écrans ouverts, présence au spawn), deux fois par seconde.
+- **Une seule file** : les étapes de DoHy se suivent toutes, sans échec (`fail`) ni branche ;
+  « Non » à la première question, ou « passer », passe tout ce qui reste.
+- **Le cadeau de la fin** (10 000 $ et une clé de box Améthyste, une fois) : le jar laissait les
+  récompenses aux contrôleurs.
+- **Un dialogue attend** qu'un autre écran (coffre, menu) se ferme, au lieu de le remplacer.
+- **Pour qui** : un nouveau joueur le commence en arrivant ; celui qui était déjà là en est prévenu
+  une fois ; `/didacticiel` le reprend ou le recommence, `/didacticiel passer` le passe.
+
+### Écarts
+
+- **Pas d'accueil entre joueurs** (`/welcome`, l'annonce d'un nouveau joueur à tout Paladium) : un
+  mod pour jouer seul.
+- **Pas de BigBrother** (les statistiques des étapes envoyées aux serveurs de Paladium).
+- **Pas de commandes, d'URL ni de suggestions envoyées au client**
+  (`SCPacketArianeExecuteCommand`, `SCPacketArianeOpenUrl`, `SCPacketArianeSuggestCommand`) :
+  les dialogues de DoHy donnent les commandes en clair.

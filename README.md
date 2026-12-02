@@ -78,6 +78,8 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   des rois, le trésor des pirates, la course au trixium, le Summer Rush, août, Halloween et Noël ;
   la case des petits paliers) : le jar PalaCommunityEvent 2.4.0, de Paladium Games. Les peaux des
   sept PNJ des événements sont dessinées pour le mod (`tools/spawn_npc_assets.py`).
+- **Didacticiel** (Arty, la mascotte, et ses quatorze visages ; la boîte de dialogue et sa flèche) :
+  le jar Ariane 3.7.0, de Paladium Games.
 - **Maîtrises** (le Grand cristal d'arcanium et l'Atelier des maîtrises, leurs modèles 3D,
   animations, textures et sons ; les veines de lumière et le faisceau du cristal, ses shaders
   réécrits pour la 26.2 ; la gemme, le cadenas, la coche et les formes des nœuds de l'écran ;
