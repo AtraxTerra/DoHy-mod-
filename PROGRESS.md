@@ -231,6 +231,13 @@ Choisi par le joueur dans la même demande (« 4 et 5 » ; 5 : le profil et la v
 **Pas repris** : l'annuaire des joueurs de Paladium, les profils hors ligne, les boutons de serveur
 (courrier, échange, HDV, téléportation, blocage), la visibilité par morceau, les versions de badges.
 
+**Vérifié en CI** (captures v34) : `/vitrine` ouvre le profil (bannière Crépuscule, tête, en ligne
+au spawn, métiers, description vide) ; le crayon ouvre les bannières (les ouvertes et celles à 15,
+25, 35 et 50 succès), Océan choisie puis validée ; la description écrite sur deux lignes, gardée
+(Ctrl+Entrée) ; l'onglet Vitrine (13 succès validés sur 127, 41 étapes sur 244) ; un badge choisi
+dans la fenêtre, deux autres par action, quatre objets en vitrine ; la liste des 127 badges et sa
+bulle ; Échap ferme. Le feu de Helios (sur la même pile) : les flammes du jeu, puis plus basses.
+
 ### 2026-12-02 (suite) — Le confort Helios
 
 Choisi par le joueur (« 4 et 5 » ; 4 : le confort de Helios, les modules que DoHy n'avait pas et

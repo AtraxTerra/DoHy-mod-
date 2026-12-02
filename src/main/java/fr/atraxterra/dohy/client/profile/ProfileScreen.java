@@ -656,6 +656,17 @@ public final class ProfileScreen extends UiScreen implements ViewScreen<ProfileV
             paint.framed(cx, cy, cell, cell, 3.0f, hovered ? 0xFF1B1A21 : DARK,
                     selected ? ACCENT : badge.done() ? 0xFF3A3946 : EDGE, selected ? 2 : 1);
             ui.item(badge.icon(), cx + 5.0f, cy + 5.0f, 16.0f, false);
+        }
+        // les objets se dessinent apres les formes : le voile des succes a valider passe devant eux
+        ui.raw().nextStratum();
+        for (int index = 0; index < list.size(); index++) {
+            ProfileView.Badge badge = list.get(index);
+            float cx = x + (index % columns) * (cell + 2.0f);
+            float cy = y + (index / columns) * (cell + 2.0f) - popupScroll;
+            if (cy + cell < y || cy > y + h) {
+                continue;
+            }
+            boolean hovered = area && hover(cx, cy, cell, cell);
             if (!badge.done()) {
                 paint.round(cx + 1.0f, cy + 1.0f, cell - 2.0f, cell - 2.0f, 2.5f, 0xB3121216);
             }
