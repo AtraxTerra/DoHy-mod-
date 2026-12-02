@@ -97,9 +97,10 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   textures du PalaMod ci-dessus. Les objets, les blocs et les sons propres à la V13 (les icônes de
   la géode, de l'endium tellurique, du filtre, de la bouteille d'oxygène, de la cellule de
   refroidissement, du masque à gaz, du scaphandre et de la combinaison thermique ; la géode de
-  grotte, ses deux formes et leurs textures ; le concasseur, son modèle 3D, ses animations et son
-  bruit ; les objets et les armures portées en 3D ; les bruits d'ambiance des strates) : le jar
-  JobsReborn 1.111.1, de Paladium Games. L'icône du concasseur est rendue depuis son modèle ; seules
+  grotte, ses deux formes et leurs textures ; les géodes pré-ouvertes ; le concasseur et le broyeur,
+  leurs modèles 3D, leurs animations et leurs bruits ; l'étau de l'écran du broyeur ; les objets et
+  les armures portées en 3D ; les bruits d'ambiance des strates) : le jar JobsReborn 1.111.1, de
+  Paladium Games. Les icônes du concasseur et du broyeur sont rendues depuis leurs modèles ; seules
   les couches plates des armures (le rendu de secours) restent celles du PalaMod, recolorées.
 - **Les Landes** : les biomes de *Biomes O' Plenty* et *TerraBlender* (Glitchfiend), installés à
   part sur le serveur et le client ; rien n'en est copié.

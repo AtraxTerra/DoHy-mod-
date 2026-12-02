@@ -208,6 +208,46 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : les raretés des géodes et le broyeur de la V13
+
+**Demande** : « Tout », puis « Sauf 11 12 13 » : les points 1 à 10 de la liste de ce qui manque à
+Fallendor face à la V13, une PR par point, empilées après la #252.
+
+**Fait — 1, les raretés** (`feat/fallendor-geodes`) : quatre géodes (commune, rare, épique,
+légendaire, `GeodeRarity` aux couleurs de `MinerGeodeRarity`), tirées à la pose selon la strate ; la
+géode cassée garde sa grotte (composant `dohy:geode_stratum`) ; le concasseur en tire 1, 1, 2 ou 3
+endiums telluriques.
+
+**Fait — 2, le broyeur** (`feat/fallendor-broyeur`) :
+- **Broyeur de géodes** (`GeodeCrackerBlock`, `GeodeCrackerBlockEntity`, deux blocs de haut) : la
+  logique de `TileEntityMinerGeodeCracker` — une case d'une géode fermée, le bouton « Resserrer »
+  (`MachineMenu.Buttons`), 40 ticks, la géode ressort pré-ouverte (`GeodeItem.preopen`, composants
+  gardés) ; la case est verrouillée pendant le broyage (`MachineMenu.SlotLocks`, nouveau) et le
+  travail s'arrête si la géode n'y est plus. Sons de la V13 (le sien, puis l'enclume).
+- **Écran** (`FallendorScreens.CRACKER`) : l'étau de la V13 (`vise.png`), ses quatre lignes d'état,
+  les mâchoires qui se referment et tremblent, les fissures de la géode (les étapes de casse du jeu,
+  dessinées après les objets : `Design.front`, nouveau, dans `MachineKitScreen`).
+- **Modèle** (`GeodeCrackerRenderer`) : celui du jar, animation `on` depuis l'appui, `off` sinon.
+- **Géodes pré-ouvertes** (quatre objets) : clic droit, le butin saute devant le joueur
+  (`GeodeLoot` : cinq paliers par grotte, tirages et poids par rareté, un endium tellurique parfois) ;
+  la description donne le butin possible. Le concasseur ne prend plus que les géodes fermées.
+- Recette de la V13 (fer, piston, pierre) ; `check_assets.py` cherche l'entité d'une disposition
+  d'interface dans toute la source du mod.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : les géodes des grottes à leurs raretés (toxique
+10 communes, 5 rares, 2 épiques ; aquatique 7, 4, 3 ; volcanique 3, 5, 6), chacune à sa texture ; une
+géode rare cassée à la strate volcanique tombe en géode rare de la grotte 5. Le broyeur posé par un
+joueur se tourne vers lui, ses deux moitiés en place ; « Resserrer » le lance (son animation de la
+V13 en marche), la case refuse le clic pendant le broyage, et la géode ressort pré-ouverte avec sa
+rareté et sa grotte. L'écran montre ses quatre états (l'étau fermé et la géode fissurée pendant le
+broyage). Une géode légendaire pré-ouverte ouverte en survie donne son butin (trois trixiums et un
+diamant) et il en reste deux ; le concasseur refuse une géode pré-ouverte ; casser la tête d'un
+broyeur emporte ses deux moitiés et rend un seul broyeur. Butin moyen sur 4 000 géodes : à la Pierre,
+une commune donne 4 fers, 1,8 améthyste, 0,6 or et 0,6 titane, une légendaire 4,3 ors, 2 titanes,
+1 diamant et 0,12 endium tellurique ; à la strate volcanique, une commune 2,7 paladiums, 0,9 findium,
+0,4 paladium vert et 0,2 trixium, une légendaire 1,5 diamant, 1,5 paladium vert, 1,4 trixium et 0,12
+endium tellurique.
+
 ### 2026-12-01 (suite) — Fallendor prend l'apparence de la V13
 
 **Demande** : « voici le lien des mods jar pour continuer » (le dossier `.paladium\mods` de son

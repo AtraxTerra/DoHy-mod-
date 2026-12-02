@@ -118,6 +118,12 @@ public class MachineMenu extends AbstractContainerMenu {
                     ? Math.min(super.getMaxStackSize(), limits.slotLimit(machineIndex)) : super.getMaxStackSize();
         }
 
+        /** Une case verrouillee ({@link SlotLocks}) ne rend rien, ni au clic, ni au maj-clic. */
+        @Override
+        public boolean mayPickup(Player player) {
+            return !(machine instanceof SlotLocks locks && locks.slotLocked(machineIndex)) && super.mayPickup(player);
+        }
+
         @Override
         public void onTake(Player player, ItemStack stack) {
             super.onTake(player, stack);
@@ -209,6 +215,15 @@ public class MachineMenu extends AbstractContainerMenu {
      */
     public interface SlotLimits {
         int slotLimit(int slot);
+    }
+
+    /**
+     * Une machine qui garde une case le temps de son travail (l'etau du broyeur de geodes, comme
+     * {@code isSlotLocked} de la V13). Le verrou est tenu par le serveur ; un clic du client sur une case
+     * verrouillee est corrige par la synchronisation du menu.
+     */
+    public interface SlotLocks {
+        boolean slotLocked(int slot);
     }
 
     @Override

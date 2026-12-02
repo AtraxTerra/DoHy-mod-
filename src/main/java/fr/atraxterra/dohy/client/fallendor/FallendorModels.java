@@ -15,14 +15,16 @@ import java.util.Set;
 
 /**
  * Les modeles de la V13 (JobsReborn 1.111.1, repris par {@code tools/fallendor_assets.py}) : le
- * concasseur et les armures portees, lus au premier dessin, gardes jusqu'au rechargement des
+ * concasseur, le broyeur et les armures portees, lus au premier dessin, gardes jusqu'au rechargement des
  * ressources. Un modele illisible est note une fois et n'est plus retente.
  */
 public final class FallendorModels {
 
     static final Identifier CRUSHER_TEXTURE = id("textures/fallendor/geode_crusher.png");
+    static final Identifier CRACKER_TEXTURE = id("textures/fallendor/geode_cracker.png");
 
     private static Optional<BedrockModel> crusher;
+    private static Optional<BedrockModel> cracker;
     private static final Map<String, Optional<HumanoidModel<HumanoidRenderState>>> ARMOR = new HashMap<>();
 
     private FallendorModels() {
@@ -38,6 +40,14 @@ public final class FallendorModels {
                     id("fallendor/geode_crusher/animation.json")));
         }
         return crusher.orElse(null);
+    }
+
+    static synchronized BedrockModel cracker() {
+        if (cracker == null) {
+            cracker = Optional.ofNullable(BedrockModel.load(id("fallendor/geode_cracker/model.json"),
+                    id("fallendor/geode_cracker/animation.json")));
+        }
+        return cracker.orElse(null);
     }
 
     /** La texture d'une armure portee ({@code diving}, {@code thermal}, {@code gas_mask}). */
@@ -60,6 +70,7 @@ public final class FallendorModels {
     /** Au rechargement des ressources. */
     static synchronized void clear() {
         crusher = null;
+        cracker = null;
         ARMOR.clear();
     }
 }

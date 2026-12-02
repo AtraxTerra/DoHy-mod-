@@ -469,7 +469,8 @@ def check_gui():
         slots = [(int(x), int(y), flag == "true")
                  for x, y, flag in re.findall(r"new SlotPos\((-?\d+),\s*(-?\d+),\s*(true|false)\)", body)]
         camel = "".join(part.capitalize() for part in name.split("_"))
-        found = sorted(JAVA.rglob(camel + "BlockEntity.java")) or sorted(JAVA.rglob(camel + "Container.java"))
+        # Toute la source du mod : le broyeur de geodes est dans fallendor, pas dans palamod.
+        found = sorted(JAVA.parent.rglob(camel + "BlockEntity.java")) or sorted(JAVA.rglob(camel + "Container.java"))
         if not found:
             fail(f"gui : {name} n'a ni BlockEntity ni Container — la convention de nom "
                  "a change, ce controle ne verifie plus rien")

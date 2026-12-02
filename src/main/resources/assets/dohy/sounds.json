@@ -199,6 +199,12 @@
       }
     ]
   },
+  "fallendor.cracker": {
+    "sounds": [
+      "dohy:fallendor/cracker"
+    ],
+    "subtitle": "subtitles.dohy.fallendor.cracker"
+  },
   "fallendor.crusher": {
     "sounds": [
       "dohy:fallendor/crusher"
