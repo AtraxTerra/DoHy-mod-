@@ -4,6 +4,7 @@ import fr.atraxterra.dohy.contract.ContractApi;
 import fr.atraxterra.dohy.job.Job;
 import fr.atraxterra.dohy.job.JobApi;
 import fr.atraxterra.dohy.kits.DoHyKits;
+import fr.atraxterra.dohy.kits.PlayerKits;
 import fr.atraxterra.dohy.palamod.achievement.Achievements;
 import fr.atraxterra.dohy.spawn.SpawnApi;
 import fr.atraxterra.dohy.ui.view.UiNet;
@@ -159,6 +160,25 @@ public enum ArianeStep {
             case DIALOG, VIEW -> 0L;
         };
     }
+
+    /**
+     * L'etape est-elle deja faite en s'ouvrant ? Le joueur est deja au spawn, ou il a deja pris son
+     * kit de depart (il ne se prend qu'une fois : l'etape ne finirait jamais). Elle passe alors sans
+     * dialogue.
+     */
+    boolean alreadyDone(ServerPlayer player) {
+        return switch (goal) {
+            case SPAWN -> SpawnApi.inSpawn(player);
+            case KIT -> {
+                PlayerKits.Kit starter = PlayerKits.find(STARTER_KIT);
+                yield starter != null && PlayerKits.spent(player, starter);
+            }
+            default -> false;
+        };
+    }
+
+    /** Le kit de depart ({@code data/kits.json}), qui ne se prend qu'une fois. */
+    private static final String STARTER_KIT = "depart";
 
     /** L'etape est-elle faite ? ({@code baseline} : le compte a son ouverture ; {@code seen} : l'ecran vu.) */
     boolean reached(ServerPlayer player, long baseline, boolean seen) {

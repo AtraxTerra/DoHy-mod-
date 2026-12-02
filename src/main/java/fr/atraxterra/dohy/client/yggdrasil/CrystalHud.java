@@ -32,6 +32,7 @@ final class CrystalHud implements GuiLayer {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        HudKit.topCenterBottom = 0;
         try {
             draw(graphics);
         } catch (Throwable error) {
@@ -64,6 +65,7 @@ final class CrystalHud implements GuiLayer {
         int y = Math.max(4, ClientCrystal.bossBottom + 3);
         int accent = phase == Crystal.ACTIVE ? sync.color() : VIOLET;
         HudKit.card(paint, x, y, WIDTH, HEIGHT, 5.0f);
+        HudKit.topCenterBottom = y + HEIGHT;
         int tile = Paint.mix(0xFF1A1B1E, accent, 0.18f);
         if (phase == Crystal.OVERCHARGE) {
             paint.glow(x + 16.0f, y + 18.0f, 18.0f, Paint.alpha(accent, 0.25f + 0.25f * Anim.pulse(0.6d)));

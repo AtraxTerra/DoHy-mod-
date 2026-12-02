@@ -18,6 +18,12 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class HudKit {
 
+    /**
+     * Le bas de ce qui occupe le haut du milieu de l'ecran a la derniere image (la carte du Grand
+     * cristal, sous les barres de boss), 0 si rien : le didacticiel d'Arty se place dessous.
+     */
+    public static volatile int topCenterBottom;
+
     /** La largeur de la hotbar, celle du jeu. */
     static final int WIDTH = 182;
     /** La hauteur de la carte de la hotbar. */

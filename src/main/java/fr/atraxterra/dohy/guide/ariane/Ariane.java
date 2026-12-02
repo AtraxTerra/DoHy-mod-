@@ -112,8 +112,8 @@ public final class Ariane {
     /** Ouvre une etape : son compte de depart, le haut de l'ecran, le dialogue d'Arty. */
     private static void begin(ServerPlayer player, ArianeStep step) {
         save(player, data(player).begin(step, step.measure(player)));
-        // une etape deja faite (le joueur est deja au spawn) passe sans dialogue
-        if (step.goal() == ArianeStep.Goal.SPAWN && step.reached(player, 0L, false)) {
+        // une etape deja faite (le joueur est deja au spawn, son kit de depart est pris) passe sans dialogue
+        if (step.alreadyDone(player)) {
             complete(player, step);
             return;
         }

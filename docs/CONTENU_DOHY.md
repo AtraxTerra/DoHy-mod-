@@ -2929,7 +2929,7 @@ serveurs de Paladium : ici, ce sont celles de DoHy. Détail du portage : `PALAMO
 |---|---|---|
 | 1 | Bienvenue | répondre « Oui » à « On fait le tour ensemble ? » (« Non » passe le didacticiel) |
 | 2 | Le spawn | être au spawn (déjà fait pour un nouveau joueur : l'étape passe sans dialogue) |
-| 3 | Ton kit de départ | prendre un kit auprès de l'intendant |
+| 3 | Ton kit de départ | prendre un kit auprès de l'intendant (kit de départ déjà pris : l'étape passe) |
 | 4 | Le menu | ouvrir le menu (`/menu`, ou depuis l'inventaire) |
 | 5 | Un métier | gagner de l'XP de métier |
 | 6 | Le marchand | vendre quelque chose au marchand |
