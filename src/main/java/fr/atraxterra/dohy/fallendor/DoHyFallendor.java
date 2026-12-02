@@ -92,7 +92,7 @@ public final class DoHyFallendor {
             properties -> properties.strength(30.0f, 3_600_000.0f).sound(SoundType.DEEPSLATE_BRICKS)
                     .mapColor(MapColor.DEEPSLATE).pushReaction(PushReaction.BLOCK));
     /**
-     * Une geode, ressource des strates 2 a 5 : la boule moussue de la V13, posee contre la roche ; elle
+     * Une geode, ressource de toutes les strates : la boule moussue de la V13, posee contre la roche ; elle
      * donne une geode a broyer.
      */
     public static final DeferredBlock<FallendorGeodeBlock> GEODE_BLOCK = BLOCKS.registerBlock("fallendor_geode",

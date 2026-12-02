@@ -1249,7 +1249,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
   ressources qui manquent repoussent en quelques secondes.
 - **Les quatorze ressources dans chaque strate** (demandé par le joueur le 2026-12-02, d'après la
   Plaine de l'écran des strates de la V13, qui montre ses quatorze minerais) : les treize minerais et
-  le buisson d'XP, sauf dans la strate aquatique, où le buisson ne pousse pas sous l'eau. Chaque
+  le buisson d'XP, sauf dans la strate aquatique, où le buisson ne pousse pas sous l'eau ; et des
+  géodes partout, la Plaine comprise (comme la V13, depuis le 2026-12-02, presque toutes communes). Chaque
   strate garde les siennes en nombre ; celles du fond y sont **très rares en haut**, celles du haut
   rares en bas. L'écran des strates les range des plus fréquentes aux plus rares, comme la V13, et
   donne leur chance (une décimale sous 10 %) ; le contremaître ne cite que les principales (4 % et
@@ -1257,12 +1258,12 @@ Paladium (articles Mineur et Grottes de Fallendor).
 
   | Ressource | Plaine | Pierre | Toxique | Aquatique | Volcanique |
   |---|---|---|---|---|---|
-  | Charbon | 28 % | 13 % | 3 % | 1,5 % | 0,8 % |
-  | Fer | 25 % | 19 % | 7,5 % | 2,5 % | 1,2 % |
-  | Redstone | 14 % | 12 % | 5,6 % | 2 % | 1 % |
-  | Buisson d'XP | 16 % | 8,5 % | 7,4 % | — | 0,8 % |
-  | Or | 8,8 % | 15 % | 10 % | 7,3 % | 1,5 % |
-  | Améthyste | 4,9 % | 13 % | 16 % | 9,2 % | 1,2 % |
+  | Charbon | 27 % | 13 % | 3 % | 1,5 % | 0,8 % |
+  | Fer | 24 % | 19 % | 7,5 % | 2,5 % | 1,2 % |
+  | Redstone | 13 % | 12 % | 5,6 % | 2 % | 1 % |
+  | Buisson d'XP | 15 % | 8,5 % | 7,4 % | — | 0,8 % |
+  | Or | 8,4 % | 15 % | 10 % | 7,3 % | 1,5 % |
+  | Améthyste | 4,7 % | 13 % | 16 % | 9,2 % | 1,2 % |
   | Titane | 1 % | 2 % | 19 % | 13 % | 7,4 % |
   | Émeraude | 0,8 % | 4,7 % | 7,5 % | 9,1 % | 1,2 % |
   | Diamant | 0,6 % | 1,2 % | 8,4 % | 13 % | 11 % |
@@ -1271,7 +1272,7 @@ Paladium (articles Mineur et Grottes de Fallendor).
   | Invoker | 0,2 % | 0,4 % | 0,5 % | 1 % | 9,2 % |
   | Trixium | 0,2 % | 0,3 % | 0,4 % | 0,8 % | 11 % |
   | Paladium vert | 0,2 % | 0,3 % | 0,4 % | 0,7 % | 13 % |
-  | Géode | — | 8,6 % | 12 % | 15 % | 15 % |
+  | Géode | 5 % | 8,6 % | 12 % | 15 % | 15 % |
 
 - **L'XP de Mineur suit le barème fixe de la V13**, quel que soit le niveau :
 
@@ -1354,6 +1355,7 @@ Paladium (articles Mineur et Grottes de Fallendor).
 
   | Strate | Commune | Rare | Épique | Légendaire |
   |---|---|---|---|---|
+  | 1 Plaine | 92 % | 8 % | — | — |
   | 2 Pierre | 80 % | 17 % | 3 % | — |
   | 3 Toxique | 60 % | 30 % | 9 % | 1 % |
   | 4 Aquatique | 45 % | 35 % | 16 % | 4 % |
@@ -1379,6 +1381,7 @@ Paladium (articles Mineur et Grottes de Fallendor).
 
   | Grotte | Palier 1 | Palier 2 | Palier 3 | Palier 4 | Palier 5 |
   |---|---|---|---|---|---|
+  | 1 Plaine | 2–4 fer | 1–3 améthyste | 1–2 titane | 1–2 or | 1 diamant |
   | 2 Pierre | 3–6 fer | 2–4 améthyste | 1–3 titane | 2–4 or | 1 diamant |
   | 3 Toxique | 3–6 améthyste | 2–4 titane | 1–3 paladium | 1 paladium vert | 1 diamant |
   | 4 Aquatique | 3–5 titane | 2–4 paladium | 1 findium | 1–2 paladium vert | 1–2 diamants |

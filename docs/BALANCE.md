@@ -2291,6 +2291,7 @@ diamant 1 000) :
 
 | Grotte | Commune | Rare | Épique | Légendaire | Moyenne (raretés de la grotte) | Pépites pour 100 géodes |
 |---|---|---|---|---|---|---|
+| 1 Plaine | 121 $ | 744 $ | 2 174 $ | 6 073 $ | 171 $ | 0,08 |
 | 2 Pierre | 191 $ | 860 $ | 2 322 $ | 6 284 $ | 369 $ | 0,29 |
 | 3 Toxique | 346 $ | 1 106 $ | 2 631 $ | 6 725 $ | 843 $ | 0,78 |
 | 4 Aquatique | 562 $ | 1 592 $ | 3 314 $ | 7 872 $ | 1 655 $ | 1,47 |
@@ -2319,15 +2320,16 @@ le buisson ne compte pas ; la géode à sa valeur de la section précédente), s
 
 | Strate | Avant | Après | Écart | Part des minerais ajoutés |
 |---|---|---|---|---|
-| 1 Plaine | 54 $ | 73 $ | +34 % | 3,8 % |
+| 1 Plaine | 54 $ | 79 $ | +45 % | 8,8 % (géodes comprises) |
 | 2 Pierre | 102 $ | 133 $ | +31 % | 5,5 % |
 | 3 Toxique | 273 $ | 286 $ | +5 % | 6,6 % |
 | 4 Aquatique | 567 $ | 562 $ | −1 % | 8,5 % |
 | 5 Volcanique | 1 253 $ | 1 162 $ | −7 % | 7,7 % |
 
 Le haut gagne surtout par l'invoker, le trixium et le diamant : à 0,2 % un invoker vaut 4 $ par
-ressource, autant que tout le charbon de la Plaine. L'échelle reste très raide (×16 de la Plaine à
-la strate volcanique, ×23 avant) : descendre rapporte toujours bien plus que de miner les raretés
+ressource, autant que tout le charbon de la Plaine. La Plaine a aussi ses géodes (5 %, à 171 $ en
+moyenne : 2026-12-02, comme la V13). L'échelle reste très raide (×15 de la Plaine à la strate
+volcanique, ×23 avant) : descendre rapporte toujours bien plus que de miner les raretés
 du haut. Les commandes des PNJ ne changent pas (les ressources qu'elles demandent restent les
 principales de leur strate).
 

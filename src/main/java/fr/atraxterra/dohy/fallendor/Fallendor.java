@@ -1165,7 +1165,7 @@ public final class Fallendor {
             String[][] table = switch (Stratum.of(k)) {
                 case PLAINE -> new String[][] {{"minecraft:iron_ingot", "4", "10"}, {"minecraft:gold_ingot", "2", "6"},
                         {"minecraft:redstone", "8", "16"}, {"palamod:xp_berry", "3", "8"},
-                        {"palamod:amethyst_ingot", "1", "3"}};
+                        {"palamod:amethyst_ingot", "1", "3"}, {"dohy:geode", "1", "2"}};
                 case PIERRE -> new String[][] {{"palamod:amethyst_ingot", "3", "8"},
                         {"minecraft:gold_ingot", "4", "10"},
                         {"minecraft:emerald", "2", "5"}, {"dohy:geode", "1", "3"}, {"dohy:gas_filter", "2", "4"},
