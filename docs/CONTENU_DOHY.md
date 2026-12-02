@@ -1260,8 +1260,21 @@ Paladium (articles Mineur et Grottes de Fallendor).
   **10 XP de Mineur**, rien pour les autres métiers. **Mourir ne fait rien perdre.**
 - **Les zones secrètes** : à chaque ressource cassée, une chance sur 220 d'ouvrir une pièce
   derrière une paroi de la strate, avec un **coffre** (lingots, gemmes, géodes, recharges, plus
-  riche en profondeur). Le chat dit dans quelle direction, des particules en marquent l'entrée ;
-  elle se **referme au bout de 20 minutes**, avec ce qui reste dans le coffre.
+  riche en profondeur). Le mur s'effondre dans un fracas (des éclats de sa roche, comme le
+  `crumble` de la V13) ; le chat dit dans quelle direction et à combien de blocs, des particules en
+  marquent l'entrée ; elle se **referme au bout de 20 minutes**, avec ce qui reste dans le coffre.
+- **Le coffre secret de la V13** (`SecretChestBlock`, `BlockMinerChest` dans la V13) : la caisse
+  rouge et or du jar, sa serrure vers l'entrée ; incassable, vingt-sept cases comme un coffre, le
+  titre « Coffre secret ». Son couvercle se lève le temps qu'on regarde dedans et des bulles s'en
+  échappent (l'animation `oppening` du jar, deux fois et demie plus vite, comme dans la V13), puis il
+  retombe en 0,35 seconde (`SecretChestRenderer`).
+- **La boussole de salle** (`RoomCompassHud`, `UIJobsMinerRoomCompass` dans la V13) : tant que le
+  coffre de la zone ouverte n'est pas vide, à droite de l'écran (sous la carte d'état et les effets),
+  un losange sombre cerclé de vert où tourne la flèche vers l'entrée, la distance (« 12 BLOCS ») et
+  « SALLE OUVERTE ». Elle n'apparaît que dans la strate de la zone (ou tout près de son entrée), en
+  fondu ; elle s'efface quand le coffre est vide (et revient s'il se remplit), quand la zone se
+  referme ou hors de Fallendor. Le serveur ne lui envoie la cible que quand elle change
+  (`RoomGuide`).
 
 ### Les géodes et l'équipement
 
@@ -1369,6 +1382,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
   - le **broyeur** à sa taille (deux blocs de haut), son animation le temps du broyage
     (`GeodeCrackerRenderer`), son bruit, son icône rendue depuis son modèle ; l'étau de son écran
     (`vise.png`, réduit, en miroir pour la mâchoire de gauche) ; les icônes des géodes pré-ouvertes ;
+  - le **coffre secret** : son modèle 3D, son animation d'ouverture et sa texture, son icône rendue
+    depuis son modèle (sans les bulles) ; les formes de la **boussole de salle** (la flèche, le
+    losange et son cercle), des SVG du jar remplis en PNG blancs ;
   - la **pioche des dieux** de la V13 : ses vingt apparences (une tous les cinq niveaux), en icône
     dans les inventaires et en 3D dans la main, la dernière animée ; son nom à la couleur de
     l'apparence (voir `PALAMOD.md`, « La pioche des dieux ») ;
@@ -1422,7 +1438,9 @@ Paladium (articles Mineur et Grottes de Fallendor).
   (règles, commande), `CaveShape` (la forme), `CaveBuilder` (le creusement, 320 colonnes par tick),
   `Stratum`, `Resource`, `FallendorData`, `ForemanMenu` (le contremaître), `GeodeCrusherBlock`,
   `StrataPanelBlock` (le panneau), `StrataScreens` et `StrataView` (l'écran des strates, côté
-  serveur ; `client/fallendor/StrataScreen` pour l'écran), `DoHyFallendor` (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
+  serveur ; `client/fallendor/StrataScreen` pour l'écran), `SecretChestBlock` (le coffre secret),
+  `RoomGuide` (la cible de la boussole ; `client/hud/RoomCompassHud` la dessine), `DoHyFallendor`
+  (blocs, objets, données) ; `mine/KeepOnDeath` (la mort sans perte, Landes
   comprises) ; les crochets dans `JobXpEvents` (barème fixe, créatures) et `GodPickaxeItem`.
 - Les données, les modèles et les textures provisoires : `tools/fallendor_assets.py`.
 

@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.underground.DoHyUnderground;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,8 +35,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -272,6 +272,7 @@ public final class Fallendor {
         PENDING.clear();
         RESTORE.clear();
         WARNED.clear();
+        RoomGuide.stop();
         ticks = 0;
     }
 
@@ -327,6 +328,7 @@ public final class Fallendor {
         }
         regrow(level, player, data, shape, now);
         secret(level, player, data, shape, now);
+        guide(level, player, data, stratum);
         if (stratum >= 0 && !player.isCreative()) {
             creatures(level, player, shape, stratum);
         }
@@ -748,14 +750,17 @@ public final class Fallendor {
                 continue;
             }
             SecretRoom.build(level, shape, k, wall, direction, random);
+            SecretRoom.crumble(level, Stratum.of(k), wall);
             data.secret = wall.asLong();
             data.secretStratum = k | direction.get2DDataValue() << 3;
             data.secretUntil = System.currentTimeMillis() + SECRET_MILLIS;
             WARNED.remove(player.getUUID());
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.3f);
+            int blocks = (int) Math.round(Math.sqrt(player.distanceToSqr(Vec3.atBottomCenterOf(wall))));
             tell(player, "Une zone secrete vient de s'ouvrir dans cette strate, vers le "
-                    + cardinal(wall.getX() - player.getBlockX(), wall.getZ() - player.getBlockZ())
-                    + " : un coffre t'attend, 20 minutes avant qu'elle se referme !", ChatFormatting.LIGHT_PURPLE);
+                    + cardinal(wall.getX() - player.getBlockX(), wall.getZ() - player.getBlockZ()) + ", a " + blocks
+                    + (blocks > 1 ? " blocs" : " bloc") + " : un coffre t'attend, 20 minutes avant qu'elle se"
+                    + " referme ! La boussole de salle t'y guide.", ChatFormatting.LIGHT_PURPLE);
             return;
         }
     }
@@ -781,6 +786,26 @@ public final class Fallendor {
             level.sendParticles(ParticleTypes.END_ROD, wall.getX() + 0.5d, wall.getY() + 1.0d, wall.getZ() + 0.5d, 3,
                     0.2d, 0.5d, 0.2d, 0.01d);
         }
+    }
+
+    /**
+     * La boussole de salle de la V13 : l'entree de la zone secrete ouverte, pour qui est dans sa strate,
+     * tant que son coffre n'est pas vide (un coffre d'un chunk decharge compte comme plein).
+     */
+    private static void guide(ServerLevel level, ServerPlayer player, FallendorData data, int stratum) {
+        Vec3 target = null;
+        BlockPos wall = data.hasSecret() ? BlockPos.of(data.secret) : null;
+        // dans sa strate, ou tout pres de son entree (le couloir et la salle sortent de la caverne)
+        if (wall != null && ((data.secretStratum & 7) == stratum
+                || stratum < 0 && player.distanceToSqr(Vec3.atCenterOf(wall)) < 16.0d * 16.0d)) {
+            BlockPos chest = SecretRoom.chest(wall, Direction.from2DDataValue(data.secretStratum >> 3 & 3));
+            boolean emptied = level.isLoaded(chest) && level.getBlockEntity(chest) instanceof Container box
+                    && box.isEmpty();
+            if (!emptied) {
+                target = Vec3.atBottomCenterOf(wall).add(0.0d, 1.0d, 0.0d);
+            }
+        }
+        RoomGuide.guide(player, target);
     }
 
     private static String cardinal(int dx, int dz) {
@@ -973,10 +998,10 @@ public final class Fallendor {
             }
             BlockPos light = wall.relative(direction, 4).above(3);
             level.setBlock(light, stratum.light(), Block.UPDATE_ALL);
-            BlockPos chest = wall.relative(direction, 6);
-            level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, direction.getOpposite()),
-                    Block.UPDATE_ALL);
-            if (level.getBlockEntity(chest) instanceof ChestBlockEntity box) {
+            BlockPos chest = chest(wall, direction);
+            level.setBlock(chest, DoHyFallendor.SECRET_CHEST.get().defaultBlockState()
+                    .setValue(SecretChestBlock.FACING, direction.getOpposite()), Block.UPDATE_ALL);
+            if (level.getBlockEntity(chest) instanceof SecretChestBlockEntity box) {
                 List<ItemStack> loot = loot(k, random);
                 for (int index = 0; index < loot.size() && index < box.getContainerSize(); index++) {
                     box.setItem(random.nextInt(box.getContainerSize()), loot.get(index));
@@ -984,11 +1009,28 @@ public final class Fallendor {
             }
         }
 
+        /** Le coffre, au fond de la salle, face a l'entree. */
+        static BlockPos chest(BlockPos wall, Direction direction) {
+            return wall.relative(direction, 6);
+        }
+
+        /** Le mur s'effondre ({@code crumble} de la V13) : un fracas, et des eclats de sa roche. */
+        static void crumble(ServerLevel level, Stratum stratum, BlockPos wall) {
+            level.playSound(null, wall, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.7f, 1.25f);
+            BlockState rock = stratum.rock(level.getRandom());
+            for (int up = 0; up <= 1; up++) {
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, rock), wall.getX() + 0.5d,
+                        wall.getY() + up + 0.5d, wall.getZ() + 0.5d, 24, 0.4d, 0.4d, 0.4d, 0.15d);
+            }
+            level.sendParticles(ParticleTypes.POOF, wall.getX() + 0.5d, wall.getY() + 1.0d, wall.getZ() + 0.5d, 8,
+                    0.4d, 0.6d, 0.4d, 0.02d);
+        }
+
         static void close(ServerLevel level, CaveShape shape, int k, BlockPos wall, Direction direction) {
             Stratum stratum = Stratum.of(k);
             RandomSource random = level.getRandom();
-            BlockPos chest = wall.relative(direction, 6);
-            if (level.getBlockEntity(chest) instanceof ChestBlockEntity box) {
+            // le coffre de la V13, ou celui du jeu d'une zone ouverte avant lui : vide, rien ne tombe
+            if (level.getBlockEntity(chest(wall, direction)) instanceof Container box) {
                 box.clearContent();
             }
             CaveBlocks blocks = new CaveBlocks(shape);

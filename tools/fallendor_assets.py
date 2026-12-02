@@ -42,6 +42,10 @@ reprend :
 - le panneau des strates (`BlockMinerPanel`) : son modele Bedrock, son animation et sa texture, lus
   par le mod (`StrataPanelRenderer`) ; son icone est rendue sans ses eclats ; et l'ecran des strates :
   le ciel et les cinq bandes peintes de la coupe de la grotte, reduits ;
+- le coffre secret des zones secretes (`BlockMinerChest`) : son modele Bedrock, son animation
+  d'ouverture et sa texture, lus par le mod (`SecretChestRenderer`) ; son icone est rendue sans ses
+  bulles ; et la boussole de salle (`UIJobsMinerRoomCompass`) : la fleche, le losange et son cercle,
+  des SVG du jar que ce script remplit en PNG blancs (le mod les teinte) ;
 - la pioche des dieux de la V13 (`ItemMinerGodPickaxe`) : ses vingt apparences, une tous les cinq
   niveaux, en icone dans les inventaires et en 3D dans la main (modeles, reglages d'affichage,
   textures ; la derniere s'anime). Ce script ecrit la definition d'objet `palamod:god_pickaxe` ;
@@ -543,6 +547,13 @@ PANEL_HIDDEN = {"vfx_particle"}
 STRATA_UI = JAR + "textures/ui/miner/strata/"
 STRATA_BANDS = {"space": (416, 26), "plaine": (416, 52), "pierre": (416, 52), "toxique": (416, 52),
                 "aquatique": (416, 52), "volcanique": (416, 43)}
+# Le coffre secret : son icone sans les bulles de son animation.
+CHEST_ICON = 32
+CHEST_HIDDEN = {"bubbles"}
+# La boussole de salle : les formes SVG de la V13 (des chemins M, L, Z), en PNG blancs de ce cote.
+COMPASS_SHAPES = {"compass": ("boost/compass.svg", 40), "diamond": ("kit/diamond.svg", 64),
+                  "diamond_ring": ("strata/diamond_ring.svg", 64)}
+MINER_UI = JAR + "textures/ui/miner/"
 POG_SIDES = [32, 32, 32, 32, 32, 32, 32, 48, 48, 32, 32, 48, 48, 48, 48, 64, 48, 64, 48, 64]
 POG_ANIMATED = {19: "idle"}
 
@@ -572,6 +583,10 @@ def v13_files():
     files.append((JAR_MODELS + "panel/model.json", "fallendor/strata_panel/model.json", "json"))
     files.append((JAR_MODELS + "panel/animation.json", "fallendor/strata_panel/animation.json", "animation"))
     files.append((JAR_MODELS + "panel/texture.png", "textures/fallendor/strata_panel.png", (64, 64)))
+    files.append((JAR_BLOCKS + "chest.png", "textures/block/secret_chest.png", (16, 16)))
+    files.append((JAR_MODELS + "chest/model.json", "fallendor/secret_chest/model.json", "json"))
+    files.append((JAR_MODELS + "chest/animation.json", "fallendor/secret_chest/animation.json", "animation"))
+    files.append((JAR_MODELS + "chest/texture.png", "textures/fallendor/secret_chest.png", (128, 128)))
     for tier in range(POG_TIERS):
         folder = JAR_MODELS + "items/pog/%d/" % (tier + 1)
         files.append((JAR_ITEMS + "pog/god_pickaxe_%d.png" % tier, "textures/item/god_pickaxe_%d.png" % tier,
@@ -674,6 +689,16 @@ def import_from(jar):
         icon = palapet_assets.render(without(geometry, PANEL_HIDDEN), texture, PANEL_ICON, yaw=-25.0, pitch=-10.0,
                                      margin=1)
         save("textures/item/strata_panel.png", palapet_assets.png_bytes(icon))
+        # Le coffre secret, de trois quarts, sa serrure devant, sans ses bulles.
+        geometry = json.loads(read_jar(JAR_MODELS + "chest/model.json").decode("utf-8"))["minecraft:geometry"][0]
+        texture = Image.open(io.BytesIO(read_jar(JAR_MODELS + "chest/texture.png"))).convert("RGBA")
+        icon = palapet_assets.render(without(geometry, CHEST_HIDDEN), texture, CHEST_ICON, yaw=-30.0, pitch=-25.0,
+                                     margin=1)
+        save("textures/item/secret_chest.png", palapet_assets.png_bytes(icon))
+        # La boussole de salle : ses trois formes, blanches.
+        for name, (source, side) in COMPASS_SHAPES.items():
+            save("textures/gui/fallendor/%s.png" % name,
+                 palapet_assets.png_bytes(svg_shape(read_jar(MINER_UI + source), side)))
         # La coupe de la grotte : le ciel et les cinq bandes, reduits.
         for name, size in STRATA_BANDS.items():
             source = STRATA_UI + ("%s.png" % name if name == "space" else "band/%s.png" % name)
@@ -690,8 +715,32 @@ def import_from(jar):
             box = (0, 212 - PRESS_KEEP, 235, 212) if half == "top" else (0, 0, 235, PRESS_KEEP)
             save("textures/gui/fallendor/press_%s.png" % half,
                  palapet_assets.png_bytes(press.crop(box).resize(PRESS_SIZE, Image.LANCZOS)))
-    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 7 + len(STRATA_BANDS),
+    print("JobsReborn : %d fichiers repris de %s" % (len(v13_files()) + 8 + len(STRATA_BANDS) + len(COMPASS_SHAPES),
                                                      os.path.basename(jar)))
+
+
+def svg_shape(data, side):
+    """Une forme d'un SVG de la V13 (des chemins M, L, Z, remplis pair-impair), blanche, de `side`
+    pixels : remplie huit fois plus grande, puis reduite (les bords lisses)."""
+    import re
+    from PIL import Image, ImageChops, ImageDraw
+    text = data.decode("utf-8")
+    view = [float(value) for value in re.search(r'viewBox="([^"]+)"', text).group(1).split()]
+    big = side * 8
+    mask = Image.new("L", (big, big), 0)
+    for path in re.findall(r'<path[^>]*\sd="([^"]+)"', text):
+        if re.search(r"[^MLZ0-9.\s,-]", path):
+            raise SystemExit("chemin SVG inattendu : %s" % path)
+        for sub in re.findall(r"M[^M]*", path):
+            numbers = [float(value) for value in re.findall(r"-?\d+(?:\.\d+)?", sub)]
+            points = [((numbers[i] - view[0]) / view[2] * big, (numbers[i + 1] - view[1]) / view[3] * big)
+                      for i in range(0, len(numbers), 2)]
+            layer = Image.new("L", (big, big), 0)
+            ImageDraw.Draw(layer).polygon(points, fill=255)
+            mask = ImageChops.difference(mask, layer)
+    image = Image.new("RGBA", (side, side), (255, 255, 255, 0))
+    image.putalpha(mask.resize((side, side), Image.LANCZOS))
+    return image
 
 
 def without(geometry, hidden):
@@ -844,6 +893,15 @@ def models():
           {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/strata_panel" % NS}})
     write("assets/%s/items/strata_panel.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:item/strata_panel" % NS}})
+    # Le coffre secret, de meme : ses particules ; son modele de la V13 par SecretChestRenderer.
+    write("assets/%s/models/block/secret_chest.json" % NS, {"textures": {"particle": "%s:block/secret_chest" % NS}})
+    write("assets/%s/blockstates/secret_chest.json" % NS, {"variants": {
+        "facing=%s" % facing: {"model": "%s:block/secret_chest" % NS}
+        for facing in ("north", "south", "west", "east")}})
+    write("assets/%s/models/item/secret_chest.json" % NS,
+          {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/secret_chest" % NS}})
+    write("assets/%s/items/secret_chest.json" % NS,
+          {"model": {"type": "minecraft:model", "model": "%s:item/secret_chest" % NS}})
     write("assets/%s/items/fallendor_wall.json" % NS,
           {"model": {"type": "minecraft:model", "model": "%s:block/fallendor_wall" % NS}})
     write("assets/%s/items/fallendor_geode.json" % NS,

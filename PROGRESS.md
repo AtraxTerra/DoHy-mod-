@@ -208,6 +208,31 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-01 (suite) — Fallendor : le coffre secret 3D et la boussole de salle de la V13
+
+**Fait — 6, les salles secrètes** (`feat/fallendor-salles`) :
+- **Coffre secret** (`SecretChestBlock`, `SecretChestBlockEntity`, `BlockMinerChest` et
+  `TileEntityMinerChest` de la V13) : la caisse rouge et or du jar remplace le coffre du jeu dans les
+  zones secrètes, sa serrure vers l'entrée. Incassable, vingt-sept cases (« Coffre secret ») ; il
+  compte ceux qui l'ont ouvert comme le coffre du jeu (sons, événement de bloc), et son couvercle
+  joue l'animation `oppening` de la V13 (2,5 fois plus vite, bulles comprises) puis retombe en
+  0,35 seconde (`SecretChestRenderer`). Une zone ouverte avant la mise à jour garde son coffre du
+  jeu, vidé de même à la fermeture.
+- **Boussole de salle** (`RoomGuide`, `client/hud/RoomCompassHud`, `UIJobsMinerRoomCompass` de la
+  V13) : à droite, sous la carte d'état et les effets, le losange cerclé de vert, la flèche vers
+  l'entrée de la zone, la distance et « SALLE OUVERTE » ; dans la strate de la zone (ou près de son
+  entrée), tant que le coffre n'est pas vide. Le serveur n'envoie la cible que quand elle change.
+- Le **mur s'effondre** à l'ouverture (fracas et éclats de sa roche, le `crumble` de la V13) ; le
+  chat donne aussi la distance.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : une zone secrète ouverte dans la plaine, le
+coffre de la V13 tourné vers l'entrée (`facing=south` pour un mur au nord), son butin (fer, or,
+baies d'XP, améthyste). La boussole pointe derrière, à gauche, devant selon le regard (70, 10, puis
+3 blocs). Le clic ouvre l'écran « Coffre secret » (un `ChestMenu` sur ce coffre, un ouvreur, zéro
+après fermeture) ; le couvercle se lève avec ses bulles, reste ouvert, retombe. Coffre vidé : la
+boussole s'efface ; rempli : elle revient ; zone refermée : coffre et entrée rebouchés, rien au sol,
+plus de boussole. À la surface, les orientations nord et est.
+
 ### 2026-12-01 (suite) — Fallendor : le panneau et l'écran des strates de la V13
 
 **Fait — 5, le panneau et l'écran des strates** (`feat/fallendor-strates`) :

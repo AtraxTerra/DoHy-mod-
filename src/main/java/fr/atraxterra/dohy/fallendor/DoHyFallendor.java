@@ -123,6 +123,13 @@ public final class DoHyFallendor {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StrataPanelBlockEntity>> PANEL_TYPE =
             TYPES.register("strata_panel", () -> new BlockEntityType<>(StrataPanelBlockEntity::new,
                     Set.<Block>of(PANEL.get())));
+    /** Le coffre des zones secretes, celui de la V13 (incassable, pose par la grotte). */
+    public static final DeferredBlock<SecretChestBlock> SECRET_CHEST = BLOCKS.registerBlock("secret_chest",
+            SecretChestBlock::new, properties -> properties.strength(-1.0f, 3_600_000.0f).sound(SoundType.WOOD)
+                    .mapColor(MapColor.WOOD).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SecretChestBlockEntity>> SECRET_CHEST_TYPE =
+            TYPES.register("secret_chest", () -> new BlockEntityType<>(SecretChestBlockEntity::new,
+                    Set.<Block>of(SECRET_CHEST.get())));
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> CRACKER_MENU =
             MENUS.register("geode_cracker", () -> new MenuType<>(
                     (containerId, inventory) -> new MachineMenu(DoHyFallendor.CRACKER_MENU.get(), containerId,
@@ -156,6 +163,7 @@ public final class DoHyFallendor {
     public static final DeferredItem<CrusherModuleItem> CRUSHER_LOOT = module(CrusherModule.LOOT);
     public static final DeferredItem<BlockItem> CRACKER_ITEM = ITEMS.registerSimpleBlockItem(CRACKER);
     public static final DeferredItem<BlockItem> PANEL_ITEM = ITEMS.registerSimpleBlockItem(PANEL);
+    public static final DeferredItem<BlockItem> SECRET_CHEST_ITEM = ITEMS.registerSimpleBlockItem(SECRET_CHEST);
 
     // -- Les geodes -------------------------------------------------------------------------------
 
@@ -303,7 +311,8 @@ public final class DoHyFallendor {
                 GEODE_EPIC_OPENED, GEODE_LEGENDARY_OPENED, TELLURIC_ENDIUM, CRACKER_ITEM, CRUSHER_ITEM,
                 CRUSHER_PRODUCTION, CRUSHER_STORAGE, CRUSHER_LOOT, GAS_FILTER, OXYGEN_BOTTLE, COOLING_CELL,
                 DIVING_HELMET, DIVING_CHESTPLATE, DIVING_LEGGINGS, DIVING_BOOTS, THERMAL_HELMET, THERMAL_CHESTPLATE,
-                THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM, WALL_ITEM, PANEL_ITEM));
+                THERMAL_LEGGINGS, THERMAL_BOOTS, GEODE_BLOCK_ITEM, WALL_ITEM, PANEL_ITEM,
+                SECRET_CHEST_ITEM));
     }
 
     private static DeferredItem<Item> armor(String name, ArmorMaterial material, ArmorType type, String tooltip,

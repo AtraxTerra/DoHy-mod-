@@ -101,10 +101,11 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   leurs modèles 3D, leurs animations et leurs bruits ; l'étau de l'écran du broyeur, la presse de
   celui du concasseur et les icônes de ses modules ; les vingt apparences de la pioche des dieux
   (icônes et modèles 3D) ; le panneau des strates, son modèle 3D, son animation et les bandes des
-  strates de son écran ; les objets et les armures portées en 3D ; les bruits d'ambiance des
-  strates) : le jar JobsReborn 1.111.1, de Paladium Games. Les icônes du concasseur, du broyeur et
-  du panneau sont rendues depuis leurs modèles ; seules les couches plates des armures (le rendu de
-  secours) restent celles du PalaMod, recolorées.
+  strates de son écran ; le coffre secret, son modèle 3D et son animation, et les formes de la
+  boussole de salle ; les objets et les armures portées en 3D ; les bruits d'ambiance des strates) :
+  le jar JobsReborn 1.111.1, de Paladium Games. Les icônes du concasseur, du broyeur, du panneau et
+  du coffre secret sont rendues depuis leurs modèles ; seules les couches plates des armures (le
+  rendu de secours) restent celles du PalaMod, recolorées.
 - **Les Landes** : les biomes de *Biomes O' Plenty* et *TerraBlender* (Glitchfiend), installés à
   part sur le serveur et le client ; rien n'en est copié.
 - **Le village du spawn** : la carte *Gendry's Tavern – Medieval Village*, de TryzzMC (CurseForge,
