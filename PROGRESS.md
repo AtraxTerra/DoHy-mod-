@@ -208,6 +208,34 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-02 (suite) — Fallendor : les finitions de la V13 (bouffées, chutes)
+
+Choisi par le joueur dans la même liste (« 2 3 4 5 » ; 4 : les finitions de la V13, les bouffées
+de la combinaison thermique et les particules de la V13 au lieu de celles du jeu).
+
+**Fait** (`feat/fallendor-finitions`, empilée sur `feat/fallendor-geodes-plaine`) :
+- **Les bouffées du respirateur** : le casque thermique garde les six bouffées de la V13 (os
+  `smoke_1` à `smoke_6`), animées en boucle par l'animation `idle` du jar (4 s : l'une après
+  l'autre, elles grossissent, montent devant la visière et s'effacent). `tools/fallendor_assets.py`
+  convertit l'animation, `BedrockHumanoid.buildAnimated` la cuit sur la pièce, `AnimatedArmor` la
+  rejoue par-dessus la pose du jeu : `setupAnim` remet la pose de repos juste avant le dessin, et
+  la première version (l'animation posée plus tôt, dans `getHumanoidArmorModel`) montrait des
+  bouffées figées.
+- **Ce qui tombe et flotte** (`CaveFalls`, les chutes de la V13 : `AmbienceFallRenderer`). Les
+  « particules de la V13 » sont celles des versions récentes du jeu, recopiées dans son jar pour la
+  1.7.10 : la 26.2 les a, on prend les siennes. Ce qui est repris, c'est d'où elles naissent (la
+  poussière et les gouttes sous la roche du plafond, teintées comme elle ; le reste autour du
+  joueur) et une cadence par strate. Réglage des particules : rien au minimum, un tiers en réduit
+  (le jeu en retire déjà un sur trois). Les biomes des strates n'ont plus l'attribut
+  `ambient_particles` du lot de l'ambiance.
+- Doc : `CONTENU_DOHY.md` (les armures portées, « Ce qui tombe et flotte »), encyclopédie.
+
+**Vérifié en CI** (capture `tmp/shots-fallendor`) : dans la volcanique, vue de face, cinq images à
+0,8 s d'écart montrent les bouffées qui sortent du respirateur et montent ; l'échelle des six os,
+relue après chaque image, va de 0 à 0,85 selon le moment de la boucle. Les particules vivent : la
+volcanique tient entre 56 et 73 cendres et gouttes (68 % d'air autour du joueur), la toxique plus
+de 1 100, surtout les spores de ses fleurs.
+
 ### 2026-12-02 (suite) — Fallendor : des géodes dans la Plaine, comme la V13
 
 Choisi par le joueur dans la liste de « Quoi faire d'autre ? » (« 2 3 4 5 » ; 2 : les géodes dans
