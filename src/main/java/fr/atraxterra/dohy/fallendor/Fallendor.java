@@ -335,8 +335,10 @@ public final class Fallendor {
             return;
         }
         if (shape == null || !shape.inSlot(player.getX())) {
+            CaveBoost.hide(player);
             return;
         }
+        CaveBoost.second(player, data);
         int stratum = shape.stratumAt(player.getX(), player.getZ());
         if (!player.isCreative()) {
             hazards(level, player, data, stratum);
@@ -466,8 +468,11 @@ public final class Fallendor {
 
     // -- Les ressources ---------------------------------------------------------------------------
 
-    /** Remet les ressources qui manquent a l'arrivee : toutes repoussent en quelques secondes. */
-    private static void topUp(ServerPlayer player, FallendorData data) {
+    /**
+     * Remet les ressources qui manquent, a l'arrivee et a l'achat du Filon riche : toutes repoussent
+     * en quelques secondes.
+     */
+    static void topUp(ServerPlayer player, FallendorData data) {
         List<Pending> list = PENDING.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
         int[] queued = new int[Stratum.COUNT];
         for (Pending pending : list) {
@@ -476,7 +481,7 @@ public final class Fallendor {
         long now = System.currentTimeMillis();
         int order = 0;
         for (int k = 0; k < Stratum.COUNT; k++) {
-            int missing = Stratum.of(k).target() - data.present[k] - queued[k];
+            int missing = CaveBoost.target(data, k) - data.present[k] - queued[k];
             for (int index = 0; index < missing; index++) {
                 list.add(new Pending(k, now + 500L + 150L * order++));
             }
@@ -498,19 +503,32 @@ public final class Fallendor {
             }
             iterator.remove();
             budget--;
-            if (data.present[pending.stratum()] < Stratum.of(pending.stratum()).target()) {
-                data.present[pending.stratum()] += place(level, shape, pending.stratum(), 1);
+            if (data.present[pending.stratum()] < CaveBoost.target(data, pending.stratum())) {
+                data.present[pending.stratum()] += place(level, shape, pending.stratum(), 1,
+                        CaveBoost.density(data));
             }
         }
     }
 
     /** Pose {@code count} ressources dans la strate ; le nombre vraiment pose. */
     static int place(ServerLevel level, CaveShape shape, int k, int count) {
+        return place(level, shape, k, count, 1.0d);
+    }
+
+    /**
+     * Pose {@code count} ressources dans la strate, a cette densite (celle du Filon riche) : les
+     * geodes n'en profitent pas, une geode tiree n'est gardee qu'une fois sur {@code density}.
+     */
+    static int place(ServerLevel level, CaveShape shape, int k, int count, double density) {
         RandomSource random = level.getRandom();
         Stratum stratum = Stratum.of(k);
         int placed = 0;
         for (int index = 0; index < count; index++) {
             Resource resource = stratum.resource(random);
+            for (int retry = 0; retry < 8 && resource == Resource.GEODE && random.nextDouble() * density >= 1.0d;
+                 retry++) {
+                resource = stratum.resource(random);
+            }
             if (resource.onFloor() && k == Stratum.AQUATIQUE.ordinal()) {
                 resource = Resource.GEODE;
             }

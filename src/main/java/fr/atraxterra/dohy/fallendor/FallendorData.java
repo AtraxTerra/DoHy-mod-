@@ -9,7 +9,8 @@ import java.util.List;
 /**
  * La grotte d'un joueur : l'emplacement qui lui est attribue dans {@code dohy:fallendor}, la version
  * de la grotte creusee, la strate la plus profonde ouverte, les ressources en place par strate, la
- * zone secrete ouverte et ce qui reste du filtre, de l'oxygene et du refroidissement en cours.
+ * zone secrete ouverte, ce qui reste du filtre, de l'oxygene et du refroidissement en cours, et le
+ * Filon riche ({@link CaveBoost}).
  */
 public final class FallendorData {
 
@@ -29,7 +30,9 @@ public final class FallendorData {
             Codec.INT.optionalFieldOf("secret_stratum", 0).forGetter(data -> data.secretStratum),
             Codec.LONG.optionalFieldOf("secret_until", 0L).forGetter(data -> data.secretUntil),
             Codec.INT.listOf().optionalFieldOf("reserves", List.of()).forGetter(data -> List.of(
-                    data.filter, data.oxygen, data.cooling))
+                    data.filter, data.oxygen, data.cooling)),
+            Codec.LONG.listOf().optionalFieldOf("boost", List.of()).forGetter(data -> List.of(
+                    (long) data.boostLeft, data.boostDay, (long) data.boostUsed))
     ).apply(instance, FallendorData::new));
 
     int slot;
@@ -44,13 +47,17 @@ public final class FallendorData {
     int filter;
     int oxygen;
     int cooling;
+    /** Le Filon riche : les secondes qui lui restent (dans la grotte), le jour de son quota, ce qui en est pris. */
+    int boostLeft;
+    long boostDay = -1L;
+    int boostUsed;
 
     public FallendorData() {
-        this(NO_SLOT, 0, 0, 0, List.of(), NO_SECRET, 0, 0L, List.of());
+        this(NO_SLOT, 0, 0, 0, List.of(), NO_SECRET, 0, 0L, List.of(), List.of());
     }
 
     private FallendorData(int slot, int built, int unlocked, int last, List<Integer> present, long secret,
-                          int secretStratum, long secretUntil, List<Integer> reserves) {
+                          int secretStratum, long secretUntil, List<Integer> reserves, List<Long> boost) {
         this.slot = slot;
         this.built = built;
         this.unlocked = Math.clamp(unlocked, 0, Stratum.COUNT - 1);
@@ -64,6 +71,9 @@ public final class FallendorData {
         this.filter = reserves.size() > 0 ? reserves.get(0) : 0;
         this.oxygen = reserves.size() > 1 ? reserves.get(1) : 0;
         this.cooling = reserves.size() > 2 ? reserves.get(2) : 0;
+        this.boostLeft = boost.size() > 0 ? (int) Math.max(0L, boost.get(0)) : 0;
+        this.boostDay = boost.size() > 1 ? boost.get(1) : -1L;
+        this.boostUsed = boost.size() > 2 ? (int) Math.max(0L, boost.get(2)) : 0;
     }
 
     boolean isEmpty() {
@@ -105,6 +115,11 @@ public final class FallendorData {
 
     public int cooling() {
         return cooling;
+    }
+
+    /** Les secondes de Filon riche qui restent, 0 sans boost. */
+    public int boostLeft() {
+        return boostLeft;
     }
 
     /** Les ressources en place, strate par strate (pour les ecrans). */

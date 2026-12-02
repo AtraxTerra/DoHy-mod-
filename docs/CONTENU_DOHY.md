@@ -1423,6 +1423,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
     depuis son modèle (sans les bulles) ; les formes de la **boussole de salle** (la flèche, le
     losange et son cercle), des SVG du jar remplis en PNG blancs ;
   - la lueur de « STRATE DÉBLOQUÉE » (`glow.png`) et le vignettage de la descente (`vignette.png`) ;
+  - l'**éclair du Filon riche** (le bouton de boost de la V13, un SVG en pixels) : blanc sur la carte
+    de l'écran des strates (`boost.png`, teint), violet dans les effets en cours (`filon_riche.png`) ;
   - la **pioche des dieux** de la V13 : ses vingt apparences (une tous les cinq niveaux), en icône
     dans les inventaires et en 3D dans la main, la dernière animée ; son nom à la couleur de
     l'apparence (voir `PALAMOD.md`, « La pioche des dieux ») ;
@@ -1462,6 +1464,32 @@ Paladium (articles Mineur et Grottes de Fallendor).
 - Les grottes passent en **version 4** : chacune est recreusée à la prochaine descente de son
   mineur, pour y poser les panneaux.
 
+### Le boost de grotte : le Filon riche (V13)
+
+`CaveBoost` (`MinerBoostManager` dans la V13). Sous la coupe de l'écran des strates, la carte
+**BOOST DE GROTTE** (l'éclair de la V13) :
+
+- **Ce qu'il fait** : la grotte garde **deux fois plus de ressources** en place (« Ta grotte
+  contient x2 minerais : moins de trajet entre deux coups de pioche ») ; à l'achat, celles qui
+  manquent repoussent en quelques secondes, puis chaque ressource cassée repousse jusqu'au double.
+  **Les géodes ne changent pas** : une géode tirée pendant le boost n'est gardée qu'une fois sur
+  deux, elles restent à peu près aussi nombreuses. À la fin, rien n'est retiré : la grotte revient
+  à sa quantité habituelle à mesure qu'on la mine.
+- **Le temps ne s'écoule que dans sa grotte** : **30 minutes** passées dans la grotte ; à la surface
+  ou ailleurs, le boost est **en pause**. Une icône « Filon riche » dans les effets en cours (l'éclair
+  violet, la durée qui reste) le suit dans la grotte et disparaît en pause.
+- **Le prix** : **10 000 $** (la V13 le paie en PB, au prix fixé par la configuration du serveur de
+  Paladium, absente du jar ; DoHy compte 1 PB pour 1 000 $). **Une heure de boost par jour** au plus
+  (le quota de la V13 se compte en temps : deux achats), qui revient à 5 h, heure du serveur.
+- **La carte**, d'après la V13 : « MINERAIS X2 PENDANT 30 MIN » et **ACTIVER** quand il est
+  disponible ; « BOOST ACTIF », une barre et le temps qui reste (violet) ; « EN PAUSE : HORS DE TA
+  GROTTE » (ambre) ; sinon ce qui l'empêche, en rouge et dans l'ordre de la V13 : « Ton Filon riche
+  est déjà actif », « Déjà utilisé aujourd'hui, revient dans … », « Disponible dans ta grotte »,
+  « Il te manque … $ ». Au survol, la bulle « FILON RICHE » : ce qu'il fait, sa durée, ses minerais,
+  ce qui reste aujourd'hui, le temps restant, son coût.
+- **Les messages** : à l'achat, « Filon riche activé… » (balise, carillon d'améthyste) ; à la fin, celui
+  de la V13, « Ton Filon riche est terminé : ta grotte retrouve sa quantité de minerais habituelle. »
+
 ### Administration
 
 - `/fallendor admin info <joueur>` : son emplacement, sa strate ouverte, ses ressources, sa zone secrète.
@@ -1475,8 +1503,8 @@ Paladium (articles Mineur et Grottes de Fallendor).
   zone secrète, créatures ; les ressources cassées, les murs, les crochets d'XP), `FallendorEvents`
   (règles, commande), `CaveShape` (la forme), `CaveBuilder` (le creusement, 320 colonnes par tick),
   `Stratum`, `Creature` (une créature de Paladium ; son modèle est posé par
-  `palamod/dungeon/RpgSkins.dressNatural`), `Resource`, `FallendorData`, `ForemanMenu` (le
-  contremaître), `GeodeCrusherBlock`,
+  `palamod/dungeon/RpgSkins.dressNatural`), `CaveBoost` (le Filon riche), `Resource`, `FallendorData`,
+  `ForemanMenu` (le contremaître), `GeodeCrusherBlock`,
   `StrataPanelBlock` (le panneau), `StrataScreens` et `StrataView` (l'écran des strates, côté
   serveur ; `client/fallendor/StrataScreen` pour l'écran), `SecretChestBlock` (le coffre secret),
   `RoomGuide` (la cible de la boussole ; `client/hud/RoomCompassHud` la dessine), `PassageCollapse`
