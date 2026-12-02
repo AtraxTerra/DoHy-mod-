@@ -1,9 +1,8 @@
 name: ui-shots
-# Temporaire : tour des ecrans avant leur epuration.
-# dedie, puis client sous Xvfb ; pousse le tout sur shots-out.
+# Temporaire : les Grottes de Fallendor et les Landes (avec Biomes O' Plenty).
 on:
   push:
-    branches: [tmp/shots-foundry]
+    branches: [tmp/shots-fallendor]
 permissions:
   contents: write
 jobs:
@@ -26,9 +25,29 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
           fi
+      - name: Mods des Landes
+        run: |
+          mkdir -p run/mods
+          ua="Mozilla/5.0 (X11; Linux x86_64)"
+          fetch() {
+            pid=$1; fid=$2; name=$3
+            if [ -z "$fid" ]; then
+              fid=$(curl -s -A "$ua" "https://www.curseforge.com/api/v1/mods/$pid/files?pageIndex=0&pageSize=50&sort=dateCreated&sortDescending=true&removeAlphas=false" | jq -r --arg n "$name" '[.data[]? | select(.fileName == $n)][0].id // empty')
+            fi
+            url="https://www.curseforge.com/api/v1/mods/$pid/files/$fid/download"
+            echo "$name <- $url"
+            curl -sSL -A "$ua" -o "run/mods/$name" "$url" || true
+            unzip -tq "run/mods/$name" > /dev/null 2>&1 || { echo "jar invalide : $name"; rm -f "run/mods/$name"; }
+          }
+          fetch 220318 8438921 BiomesOPlenty-neoforge-26.2-26.2.0.0.24.jar
+          fetch 940057 "" TerraBlender-neoforge-26.2-26.2.0.0.2.jar
+          fetch 955399 8332871 GlitchCore-neoforge-26.2-26.2.0.0.0.jar
+          ls -la run/mods
       - name: Monde
         run: |
-          mkdir -p run
+          mkdir -p run/world/datapacks
+          git fetch -q --depth 1 origin datapack-terre
+          git show FETCH_HEAD:dohy_terre.zip > run/world/datapacks/dohy_terre.zip
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nenable-rcon=true\nrcon.password=shots\nrcon.port=25575\nlevel-seed=dohy\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
           cat > /tmp/rcon.py <<'RCON'
@@ -58,9 +77,9 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          printf 'lang:fr_fr\nonboardAccessibility:false\nnarrator:0\ntutorialStep:none\njoinedFirstServer:true\nsoundCategory_master:0.0\nguiScale:0\nfullscreen:false\nrenderDistance:6\nsimulationDistance:6\n' > run/options.txt
+          printf 'lang:fr_fr\nonboardAccessibility:false\nnarrator:0\ntutorialStep:none\njoinedFirstServer:true\nsoundCategory_master:0.0\nguiScale:0\nfullscreen:false\nrenderDistance:12\nsimulationDistance:8\n' > run/options.txt
           ( timeout 2400 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient --no-daemon > /tmp/client.log 2>&1; echo "fin du client : $?" >> /tmp/client.log ) || true
-          grep -nE "dohy-shots|Zephyr|zephyr|shader|Shader|pipeline|ERROR|Exception|Caused by|fin du client|BUILD" /tmp/client.log | grep -v DEBUG | grep -v "Missing translations" | head -300
+          grep -nE "dohy-shots|Fallendor|Landes|biomesoplenty|terrablender|ERROR|Exception|Caused by|fin du client|BUILD|error:" /tmp/client.log | grep -v DEBUG | grep -v "Missing translations" | head -300
           ls -la run/screenshots || true
       - name: Pousser
         if: always()
