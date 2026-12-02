@@ -9,7 +9,9 @@
     "BiomeAccessor",
     "BiomeTemperatureMixin",
     "CelestialGravityMixin",
-    "ArrakisTerraceMixin"
+    "ArrakisTerraceMixin",
+    "LiquidBlockMixin",
+    "LavaFluidMixin"
   ],
   "client": [
     "AdvancementToastMixin",
