@@ -46,11 +46,11 @@ import java.util.Optional;
  *       une colonne de lumiere rouge monte d'ou le joueur est tombe, deux losanges tournant au sol
  *       ({@link DeathOverlay}) ;</li>
  *   <li>le <b>mur qui s'effondre</b> : la lueur de la strate qui monte pendant la charge, l'eclair
- *       quand il cede, et l'onde de choc qui deforme l'image ({@link PassageEffects}).</li>
+ *       quand il cede, et l'onde de choc qui deforme l'image ({@link PassageEffects}) ;</li>
+ *   <li>l'<b>ambiance</b> de chaque strate, tout le temps : rayons de lumiere, brume de chaleur,
+ *       reflets de l'eau, halo, teinte, vignettage, brume, et le bord qui bat quand la strate
+ *       blesse ({@link CaveAmbience}).</li>
  * </ul>
- *
- * <p>Les effets d'ambiance des strates de la V13 (rayons, brume de chaleur, caustiques) ne sont
- * pas repris ici.
  */
 @EventBusSubscriber(Dist.CLIENT)
 public final class CaveWorldEffects {
@@ -68,8 +68,8 @@ public final class CaveWorldEffects {
             .withLocation(Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "pipeline/fallendor_world"))
             .build();
 
-    /** Une matrice et sept vecteurs (std140). */
-    private static final int UNIFORM_SIZE = 64 + 7 * 16;
+    /** Une matrice, sept vecteurs, puis ceux de l'ambiance (std140). */
+    private static final int UNIFORM_SIZE = 64 + (7 + CaveAmbience.vectors()) * 16;
     /** La vitesse du delavage de la mort, celle du jar (2,5 de l'ecart par seconde). */
     private static final float DEATH_RISE = 2.5f;
 
@@ -115,6 +115,13 @@ public final class CaveWorldEffects {
             death = 0.0f;
         }
         boolean inCaves = minecraft.level != null && minecraft.level.dimension() == Fallendor.DIMENSION;
+        if (!inCaves) {
+            CaveAmbience.reset();
+            return;
+        }
+        CameraRenderState camera = event.getLevelRenderState().cameraRenderState;
+        Vec3 eye = camera.pos;
+        CaveAmbience.update(minecraft.level, minecraft.player, eye, frame, now);
         double scanTime = DiscoveryOverlay.scanSeconds(now);
         float scan = scanTime < 0.0d ? 0.0f
                 : scanTime < 2.4d ? 1.0f : (float) Math.max(0.0d, 1.0d - (scanTime - 2.4d) / 0.8d);
@@ -123,13 +130,13 @@ public final class CaveWorldEffects {
                 : strike < 1200L ? 0.12f * strike / 1200.0f : (float) (0.6d * Math.exp(-(strike - 1200.0d) / 220.0d));
         float wave = strike < 1200L || strike > 2100L ? -1.0f : (float) ((strike - 1200.0d) / 900.0d * 1.4d);
         double markerTime = dead == null ? -1.0d : DeathOverlay.seconds(now);
-        if (!inCaves || (scan <= 0.0f && death <= 0.0f && burst <= 0.0f && wave < 0.0f && markerTime < 0.0d)) {
+        if (scan <= 0.0f && death <= 0.0f && burst <= 0.0f && wave < 0.0f && markerTime < 0.0d
+                && !CaveAmbience.active()) {
             return;
         }
         if (!ready()) {
             return;
         }
-        CameraRenderState camera = event.getLevelRenderState().cameraRenderState;
         RenderTarget main = minecraft.gameRenderer.mainRenderTarget();
         GpuDevice device = RenderSystem.getDevice();
         prepare(device, main);
@@ -145,7 +152,6 @@ public final class CaveWorldEffects {
         Matrix4f inverse = projection.mul(new Matrix4f(event.getModelViewMatrix()), new Matrix4f()).invert();
         int tint = DiscoveryOverlay.color();
         int burstColor = PassageEffects.strikeColor();
-        Vec3 eye = camera.pos;
         double renderDistance = minecraft.options.getEffectiveRenderDistance() * 16.0d + 16.0d;
         float radius = (float) (renderDistance * Anim.Ease.SINE_IN.apply((float) Math.min(1.0d,
                 Math.max(0.0d, scanTime) / 2.4d)));
@@ -164,6 +170,7 @@ public final class CaveWorldEffects {
             builder.putVec4(scan, radius, Math.max(camera.depthFar, (float) renderDistance), depthMode);
             builder.putVec4(burst, wave, (now % 3600000L) / 1000.0f, main.width / (float) Math.max(1, main.height));
             builder.putVec4(1.0f / main.width, 1.0f / main.height, 0.0f, 0.0f);
+            CaveAmbience.write(builder, eye, now);
             encoder.writeToBuffer(uniforms.slice(), builder.get());
         }
         try (RenderPass pass = encoder.createRenderPass(() -> "dohy fallendor world", main.getColorTextureView(),
