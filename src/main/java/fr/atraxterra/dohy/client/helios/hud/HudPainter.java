@@ -26,6 +26,9 @@ public final class HudPainter {
     public static final float NOTCH = 2.0f;
 
     private static final float TRUE_TYPE_SIZE = 7.0f;
+    /** Les seize couleurs des codes « \u00A7 » du jeu, de 0 a f. */
+    private static final int[] LEGACY = {0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00,
+        0xAAAAAA, 0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
 
     private final GuiGraphicsExtractor graphics;
     private final Font font;
@@ -233,16 +236,15 @@ public final class HudPainter {
         StringBuilder run = new StringBuilder();
         for (int index = 0; index < text.length(); index++) {
             char c = text.charAt(index);
-            if (c == '§' && index + 1 < text.length()) {
+            if (c == '\u00A7' && index + 1 < text.length()) {
                 if (!run.isEmpty()) {
                     ui.text(face, run.toString(), cursor, y, TRUE_TYPE_SIZE, current);
                     cursor += ui.width(face, run.toString(), TRUE_TYPE_SIZE);
                     run.setLength(0);
                 }
                 char code = Character.toLowerCase(text.charAt(++index));
-                Integer rgb = net.minecraft.ChatFormatting.getByCode(code) == null ? null
-                        : net.minecraft.ChatFormatting.getByCode(code).getColor();
-                current = code == 'r' ? color : rgb == null ? current : (color & 0xFF000000) | rgb;
+                int digit = Character.digit(code, 16);
+                current = code == 'r' ? color : digit < 0 ? current : (color & 0xFF000000) | LEGACY[digit];
                 continue;
             }
             run.append(c);
@@ -259,7 +261,7 @@ public final class HudPainter {
         StringBuilder out = new StringBuilder(text.length());
         for (int index = 0; index < text.length(); index++) {
             char c = text.charAt(index);
-            if (c == '§' && index + 1 < text.length()) {
+            if (c == '\u00A7' && index + 1 < text.length()) {
                 index++;
                 continue;
             }

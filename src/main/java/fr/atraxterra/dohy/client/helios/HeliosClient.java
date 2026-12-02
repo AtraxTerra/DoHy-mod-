@@ -75,7 +75,7 @@ public final class HeliosClient {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         Helios.tick();
-        if (pending != null && minecraft.screen == null) {
+        if (pending != null && minecraft.gui.screen() == null) {
             Runnable open = pending;
             pending = null;
             open.run();

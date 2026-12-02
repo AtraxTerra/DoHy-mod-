@@ -93,7 +93,7 @@ public final class ToggleSprintModule extends HeliosModule {
             return;
         }
         var options = minecraft.options;
-        boolean playing = minecraft.screen == null;
+        boolean playing = minecraft.gui.screen() == null;
         apply(options.keySprint, playing && (sprintToggled() || held(options.keySprint)));
         apply(options.keyShift, playing && (sneakToggled() || held(options.keyShift)));
     }

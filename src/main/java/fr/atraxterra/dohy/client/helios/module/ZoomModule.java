@@ -78,7 +78,7 @@ public final class ZoomModule extends HeliosModule {
             module.current = target;
         }
         if (module.current > 1.0005d) {
-            event.setFOV(event.getFOV() / module.current);
+            event.setFOV((float) (event.getFOV() / module.current));
         }
     }
 
@@ -86,7 +86,7 @@ public final class ZoomModule extends HeliosModule {
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         ZoomModule module = INSTANCE;
         if (!module.active() || !module.key.isActive() || !module.scroll.on()
-                || Minecraft.getInstance().screen != null || event.getScrollDeltaY() == 0.0d) {
+                || Minecraft.getInstance().gui.screen() != null || event.getScrollDeltaY() == 0.0d) {
             return;
         }
         module.wheel = Math.max(0.25d, Math.min(4.0d, module.wheel * (event.getScrollDeltaY() > 0.0d ? 1.25d : 0.8d)));

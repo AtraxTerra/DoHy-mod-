@@ -218,7 +218,7 @@ public final class HeliosEditorScreen extends Screen {
 
     /** Ouvre l'editeur, le widget de {@code focus} selectionne s'il n'est pas {@code null}. */
     public static void open(HeliosModule focus) {
-        Minecraft.getInstance().setScreen(new HeliosEditorScreen(focus));
+        Minecraft.getInstance().gui.setScreen(new HeliosEditorScreen(focus));
     }
 
     /** Au retour du menu : selectionne le widget de {@code module}. */

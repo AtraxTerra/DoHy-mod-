@@ -102,7 +102,7 @@ public final class HeliosMenuScreen extends UiScreen {
 
     /** Ouvre le menu par-dessus {@code parent}, ou il revient en se fermant (l'editeur du HUD). */
     public static void open(HeliosModule focus, Screen parent) {
-        Minecraft.getInstance().setScreen(new HeliosMenuScreen(focus, parent));
+        Minecraft.getInstance().gui.setScreen(new HeliosMenuScreen(focus, parent));
     }
 
     @Override
@@ -128,7 +128,7 @@ public final class HeliosMenuScreen extends UiScreen {
     @Override
     public void onClose() {
         if (parent != null) {
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
         } else {
             super.onClose();
         }
@@ -138,7 +138,7 @@ public final class HeliosMenuScreen extends UiScreen {
     private void editHud(HeliosModule focus) {
         if (parent instanceof HeliosEditorScreen editor) {
             editor.select(focus);
-            minecraft.setScreen(editor);
+            minecraft.gui.setScreen(editor);
         } else {
             HeliosEditorScreen.open(focus);
         }

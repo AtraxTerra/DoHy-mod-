@@ -41,14 +41,14 @@ public final class HeliosInput {
         if (button >= 0 && button < MOUSE.length) {
             MOUSE[button] = event.getAction() != GLFW.GLFW_RELEASE;
         }
-        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().screen == null) {
+        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().gui.screen() == null) {
             ClickCounter.click(button);
         }
         dispatch(InputConstants.Type.MOUSE.getOrCreate(button), event.getAction());
     }
 
     private static void dispatch(InputConstants.Key key, int action) {
-        boolean playing = Minecraft.getInstance().screen == null && Minecraft.getInstance().player != null;
+        boolean playing = Minecraft.getInstance().gui.screen() == null && Minecraft.getInstance().player != null;
         for (KeySetting setting : Helios.keys()) {
             if (!setting.matches(key)) {
                 continue;
