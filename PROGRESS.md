@@ -231,6 +231,16 @@ lave → pierre au tick suivant de la lave ; eau posée sur la lave → obsidien
 angélique vidé dans le Nether → l'eau reste ; le seau d'eau du jeu, témoin → évaporé. Les deux
 mixins s'appliquent sur le serveur dédié comme sur le client.
 
+**Au passage — la pile de PR visait la mauvaise branche** : #253 à #266 étaient empilées chacune
+sur la branche de la précédente, et #253 sur `feat/fallendor-landes`, déjà fusionnée (#252). Le
+dépôt ne supprime pas les branches à la fusion (`delete_branch_on_merge` faux) et la session ne
+peut pas en supprimer : GitHub ne les aurait jamais reportées sur `main`, chaque fusion serait
+allée dans la branche du dessous. Les quatorze visent maintenant `main` (fusion sans conflit
+vérifiée) ; fusionnées dans l'ordre, chacune n'apporte que ses commits. **#253 porte aussi les 8
+commits poussés sur `feat/fallendor-landes` après la fusion de #252** (grandes cavernes v2,
+apparence de la V13), qui n'étaient dans aucune PR vers `main`. À retenir : une PR empilée vise
+`main` dès son ouverture, et on ne pousse plus sur la branche d'une PR fusionnée.
+
 ### 2026-12-02 — Fallendor : la profondeur, la découverte et la mort des grottes de la V13
 
 Point 10 de la liste de ce qui manquait à Fallendor face à la V13 (« Tout », puis « Sauf 11 12
