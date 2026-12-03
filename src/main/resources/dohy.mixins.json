@@ -14,7 +14,8 @@
     "LavaFluidMixin",
     "ConnectionAccessor",
     "FishingHookAccessor",
-    "PlayerListBotMixin"
+    "PlayerListBotMixin",
+    "SleepStatusMixin"
   ],
   "client": [
     "AdvancementToastMixin",
