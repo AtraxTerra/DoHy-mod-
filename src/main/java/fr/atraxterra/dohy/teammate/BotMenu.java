@@ -1,5 +1,6 @@
 package fr.atraxterra.dohy.teammate;
 
+import fr.atraxterra.dohy.palamod.golem.PalaGolem;
 import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
@@ -94,6 +95,8 @@ public final class BotMenu extends MenuController {
                     "Il mange seul s'il a faim")).accent(GOLD).action("eat"));
             actions.add(Card.of(new ItemStack(Items.BREAD), "Se ravitailler", List.of("Au coffre : a manger, une",
                     "arme, une canne, des graines")).accent(GOLD).action("supply"));
+            actions.add(Card.of(new ItemStack(PalaGolem.CROQUETTE.get()), "Boite a golem", List.of(
+                    "Sortir le metal, remettre", "des croquettes")).accent(GOLD).action("golem"));
             actions.add(Card.of(new ItemStack(Items.ENDER_PEARL), "Rappeler", List.of("Il vient a cote de toi",
                     "et te suit")).accent(BLUE).action("recall"));
             actions.add(Card.of(new ItemStack(Items.OAK_DOOR), "Renvoyer", List.of("Il se deconnecte",
@@ -121,6 +124,7 @@ public final class BotMenu extends MenuController {
                         "- range, mange, sac",
                         "- ravitaille-toi : il prend au coffre ce qui lui manque (seul aussi, sans objet "
                                 + "enchante, renomme ou rare)",
+                        "- golem : il vide ta boite a golem au coffre et y remet des croquettes (seul aussi)",
                         "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
                         "! Il reste connecte quand tu pars et revient au demarrage du serveur : "
                                 + "tes chunks restent charges autour de lui.")))));
@@ -139,6 +143,7 @@ public final class BotMenu extends MenuController {
                         + "autour de lui comme autour d'un joueur",
                 "- il recolte, replante, peche, et range dans le coffre le plus proche",
                 "- il se ravitaille seul au coffre : a manger, une arme, une canne, des graines",
+                "- il s'occupe de ta boite a golem : le metal au coffre, des croquettes dedans",
                 "- a zero point de vie, il est KO : il se releve plus loin et garde tout son sac",
                 "/bot invoquer <nom> pour choisir son nom.")));
         return new MenuView(INSTANCE.id(), "Coequipier", "Un bot joueur", List.of(), List.of(
@@ -199,6 +204,7 @@ public final class BotMenu extends MenuController {
             case "store" -> BotOrders.store(player);
             case "eat" -> BotOrders.eat(player);
             case "supply" -> BotOrders.supply(player);
+            case "golem" -> BotOrders.golem(player);
             case "recall" -> BotOrders.recall(player);
             case "dismiss" -> BotOrders.dismiss(player);
             case "talk" -> BotOrders.talk(player);
