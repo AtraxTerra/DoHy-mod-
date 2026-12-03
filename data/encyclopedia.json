@@ -4552,6 +4552,9 @@
             "- salut, merci, bravo, et ce que tu lui dis de toi (j'ai faim, je suis fatigue, je m'ennuie...).",
             "Il pose parfois ses propres questions (Et toi ? Tu veux que je te rejoigne ?) : reponds oui ou non.",
             "Seul en ligne avec lui, parle-lui directement dans le chat, sans son nom : il repond a ce qu'il comprend (jamais a un ordre : pour un ordre, dis son nom).",
+            "Il dit aussi ce qui se passe : un diamant, la nuit qui tombe, la pluie, tes blessures, ta mort, tes progres, un gros monstre vaincu ; bavard, ce qui lui passe par la tete.",
+            "- sa carte Bavard (jamais, parfois, souvent), /bot remarques, ou dis-lui : parle moins, parle plus.",
+            "- tais-toi : il se tait dans le chat (il obeit toujours) ; tu peux parler : il reparle.",
             "/msg Gaston ... : il repond en prive."
           ]
         },
@@ -4593,6 +4596,7 @@
         "/bot ravitaille : se servir au coffre",
         "/bot golem : la boite a golem",
         "/bot xp : il te donne son experience",
+        "/bot remarques : combien il parle de lui-meme",
         "/bot apporte 10 fer : il te l'apporte",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",

@@ -3231,6 +3231,26 @@ son état réel.
 - **En privé** : `/msg Gaston ...` (ou `/tell`, `/w`) : il comprend de même et répond en privé,
   même s'il se tait dans le chat.
 
+### Ses remarques (2026-12-03)
+
+Il parle aussi **de lui-même**, comme un joueur qui pense tout haut : *un diamant !* (une émeraude,
+des débris antiques) quand il en casse un, *la nuit tombe : attention aux monstres*, la pluie,
+l'orage, *attention, il ne te reste que 3 cœurs !*, ta mort (*tes affaires sont restées là où tu es
+tombé*) et ton retour, tes progrès que le chat annonce (*Bravo pour [L'âge de pierre] !*), un gros
+monstre vaincu (*Et un Enderman de moins !*). **Bavard**, il dit aussi ce qui lui passe par la tête
+quand rien ne se passe (toutes les quatre à huit minutes, selon ce qu'il voit : son sac qui se
+remplit, la faim, le noir, la profondeur, un bouclier qui lui manque).
+
+Jamais deux remarques à moins d'une demi-minute, chaque sujet a son délai (la nuit, une fois par
+nuit), jamais la même phrase deux fois de suite. Seulement près de son propriétaire (48 blocs),
+réveillé, debout.
+
+**Le réglage** (gardé avec lui) : *jamais* (il ne parle que si on lui parle), *parfois* (ce qui se
+passe ; par défaut), *souvent* (et ce qui lui passe par la tête) — la carte « Bavard » de son
+menu, `/bot remarques`, ou dans le chat *parle moins*, *parle plus*. *Tais-toi* (*chut*, *silence*) :
+il se tait dans le chat (il obéit toujours, et répond en privé) ; *tu peux parler* pour l'entendre
+de nouveau.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent

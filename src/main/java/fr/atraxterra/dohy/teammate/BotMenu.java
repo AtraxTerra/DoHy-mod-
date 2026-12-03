@@ -127,6 +127,10 @@ public final class BotMenu extends MenuController {
                         List.of(record.talk() ? "Il te repond dans le chat" : "Plus un mot dans le chat",
                                 "Clic : changer"))
                 .accent(GRAY).action("talk").state(record.talk() ? MenuView.DONE : MenuView.NORMAL));
+        BotMind.Chatter chatter = record.mind().chatter();
+        actions.add(Card.of(new ItemStack(Items.BELL), "Bavard : " + chatter.label().toLowerCase(
+                        java.util.Locale.ROOT), List.of(chatter.hint(), "Clic : changer")).accent(GRAY)
+                .action("chatter").state(chatter == BotMind.Chatter.QUIET ? MenuView.NORMAL : MenuView.DONE));
         sections.add(new MenuView.Section("ACTIONS", "craft", MenuView.GRID, actions));
         if (bot != null && bot.level() instanceof ServerLevel level) {
             List<Card> stock = stock(player, bot, level);
@@ -155,6 +159,8 @@ public final class BotMenu extends MenuController {
                         "- et des questions : ca va ?, tu fais quoi ?, t'es ou ?, ton sac ?, combien de fer ?, "
                                 + "quoi de neuf ?, t'as faim ?, une blague... (seul en ligne avec lui, sans son nom : "
                                 + "il repond a ce qu'il comprend ; /msg " + record.name() + " : en prive)",
+                        "- parle moins, parle plus : ses remarques (un diamant, la nuit, tes blessures) ; "
+                                + "tais-toi, tu peux parler",
                         "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
                         "! Il reste connecte quand tu pars et revient au demarrage du serveur : "
                                 + "tes chunks restent charges autour de lui.")))));
@@ -264,6 +270,7 @@ public final class BotMenu extends MenuController {
             case "recall" -> BotOrders.recall(player);
             case "dismiss" -> BotOrders.dismiss(player);
             case "talk" -> BotOrders.talk(player);
+            case "chatter" -> BotOrders.chatter(player, null);
             default -> {
             }
         }

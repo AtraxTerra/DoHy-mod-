@@ -46,6 +46,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -495,13 +496,58 @@ public final class PlayerBots {
                 drops.remove();
             }
         }
+        // un diamant dans sa mine : il le dit
+        bot.brain().remarks().found(bot.brain().record(), event.getState());
     }
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getSource().getEntity() instanceof BotPlayer bot && !(event.getEntity() instanceof Player)) {
             count(bot, BotStats::kill);
+            bot.brain().remarks().slain(bot.brain().record(), event.getEntity());
         }
+        if (event.getEntity() instanceof ServerPlayer player && !(player instanceof BotPlayer)) {
+            BotPlayer bot = mineOnline(player);
+            if (bot != null) {
+                bot.brain().remarks().ownerDied(bot.brain().record(), player);
+            }
+        }
+    }
+
+    /** Son proprietaire revient a la vie. */
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!event.isEndConquered() && event.getEntity() instanceof ServerPlayer player
+                && !(player instanceof BotPlayer)) {
+            BotPlayer bot = mineOnline(player);
+            if (bot != null) {
+                bot.brain().remarks().ownerBack(bot.brain().record());
+            }
+        }
+    }
+
+    /** Un progres de son proprietaire, de ceux que le chat annonce : il le felicite. */
+    @SubscribeEvent
+    public static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof BotPlayer) {
+            return;
+        }
+        BotPlayer bot = mineOnline(player);
+        if (bot == null) {
+            return;
+        }
+        event.getAdvancement().value().display().ifPresent(display -> {
+            if (display.shouldAnnounceChat() && !display.isHidden()) {
+                bot.brain().remarks().advancement(bot.brain().record(), display.getTitle());
+            }
+        });
+    }
+
+    /** Le coequipier connecte de ce joueur (null sans). */
+    static BotPlayer mineOnline(ServerPlayer owner) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = book(server).ofOwner(owner.getUUID());
+        return mine == null || !mine.active() ? null : online(server, mine);
     }
 
     /** Un coequipier ne blesse ni son proprietaire, ni ses animaux, ni ses soldats, ni un autre coequipier. */

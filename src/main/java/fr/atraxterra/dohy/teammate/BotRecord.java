@@ -16,10 +16,11 @@ import java.util.UUID;
  * @param active connecte (il revient au demarrage du serveur) ; faux une fois renvoye
  * @param talk   parle dans le chat
  * @param away   le releve pris quand le proprietaire s'est deconnecte (le rapport d'absence)
+ * @param mind   ce qu'il garde en tete : combien il parle de lui-meme
  */
 public record BotRecord(UUID id, String name, UUID owner, String ownerName, Optional<Skin> skin, BotOrder order,
                         Optional<GlobalPos> post, float postYaw, AfkAction afk, boolean active, boolean talk,
-                        BotStats stats, Optional<Away> away, long created) {
+                        BotStats stats, Optional<Away> away, long created, BotMind mind) {
 
     /** Un skin copie d'un compte Minecraft : la propriete signee « textures » de son profil. */
     public record Skin(String from, String value, String signature) {
@@ -52,52 +53,58 @@ public record BotRecord(UUID id, String name, UUID owner, String ownerName, Opti
             Codec.BOOL.optionalFieldOf("talk", true).forGetter(BotRecord::talk),
             BotStats.CODEC.optionalFieldOf("stats", BotStats.NONE).forGetter(BotRecord::stats),
             Away.CODEC.optionalFieldOf("away").forGetter(BotRecord::away),
-            Codec.LONG.optionalFieldOf("created", 0L).forGetter(BotRecord::created)
+            Codec.LONG.optionalFieldOf("created", 0L).forGetter(BotRecord::created),
+            BotMind.CODEC.optionalFieldOf("mind", BotMind.NONE).forGetter(BotRecord::mind)
     ).apply(instance, BotRecord::new));
 
     public static BotRecord fresh(UUID id, String name, UUID owner, String ownerName, long now) {
         return new BotRecord(id, name, owner, ownerName, Optional.empty(), BotOrder.FOLLOW, Optional.empty(), 0.0f,
-                AfkAction.NONE, true, true, BotStats.NONE, Optional.empty(), now);
+                AfkAction.NONE, true, true, BotStats.NONE, Optional.empty(), now, BotMind.NONE);
     }
 
     public BotRecord withName(String value) {
         return new BotRecord(id, value, owner, ownerName, skin, order, post, postYaw, afk, active, talk, stats, away,
-                created);
+                created, mind);
     }
 
     public BotRecord withOwnerName(String value) {
         return new BotRecord(id, name, owner, value, skin, order, post, postYaw, afk, active, talk, stats, away,
-                created);
+                created, mind);
     }
 
     public BotRecord withSkin(Optional<Skin> value) {
         return new BotRecord(id, name, owner, ownerName, value, order, post, postYaw, afk, active, talk, stats, away,
-                created);
+                created, mind);
     }
 
     /** Un ordre ; un poste vide garde l'ancien. */
     public BotRecord withOrder(BotOrder value, Optional<GlobalPos> where, float yaw, AfkAction action) {
         return new BotRecord(id, name, owner, ownerName, skin, value, where.isPresent() ? where : post,
-                where.isPresent() ? yaw : postYaw, action, active, talk, stats, away, created);
+                where.isPresent() ? yaw : postYaw, action, active, talk, stats, away, created, mind);
     }
 
     public BotRecord withActive(boolean value) {
         return new BotRecord(id, name, owner, ownerName, skin, order, post, postYaw, afk, value, talk, stats, away,
-                created);
+                created, mind);
     }
 
     public BotRecord withTalk(boolean value) {
         return new BotRecord(id, name, owner, ownerName, skin, order, post, postYaw, afk, active, value, stats, away,
-                created);
+                created, mind);
     }
 
     public BotRecord withStats(BotStats value) {
         return new BotRecord(id, name, owner, ownerName, skin, order, post, postYaw, afk, active, talk, value, away,
-                created);
+                created, mind);
     }
 
     public BotRecord withAway(Optional<Away> value) {
         return new BotRecord(id, name, owner, ownerName, skin, order, post, postYaw, afk, active, talk, stats, value,
-                created);
+                created, mind);
+    }
+
+    public BotRecord withMind(BotMind value) {
+        return new BotRecord(id, name, owner, ownerName, skin, order, post, postYaw, afk, active, talk, stats, away,
+                created, value);
     }
 }

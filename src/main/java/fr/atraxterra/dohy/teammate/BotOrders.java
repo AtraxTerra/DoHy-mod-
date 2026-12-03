@@ -105,6 +105,8 @@ public final class BotOrders {
                 .then(Commands.literal("mange").executes(context -> eat(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("sac").executes(context -> bag(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("parle").executes(context -> talk(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("remarques").executes(context -> chatter(
+                        context.getSource().getPlayerOrException(), null)))
                 .then(Commands.literal("nom").then(Commands.argument("nom", StringArgumentType.word())
                         .executes(context -> rename(context.getSource().getPlayerOrException(),
                                 StringArgumentType.getString(context, "nom")))))
@@ -385,15 +387,52 @@ public final class BotOrders {
     }
 
     static int talk(ServerPlayer owner) {
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas de coequipier.");
+        }
+        return talk(owner, !mine.talk());
+    }
+
+    /** Il parle dans le chat, ou se tait (il obeit toujours, et repond toujours en prive). */
+    static int talk(ServerPlayer owner, boolean talk) {
         MinecraftServer server = owner.level().getServer();
         BotRecord mine = PlayerBots.of(owner);
         if (mine == null) {
             return fail(owner, "Tu n'as pas de coequipier.");
         }
-        boolean talk = !mine.talk();
+        BotPlayer bot = PlayerBots.online(server, mine);
+        if (bot != null && !talk && mine.talk()) {
+            bot.brain().say("D'accord, je me tais. Dis-moi \"tu peux parler\" quand tu veux.", true);
+        }
         PlayerBots.update(server, mine.id(), record -> record.withTalk(talk));
+        if (bot != null && talk && !mine.talk()) {
+            bot.brain().refresh();
+            bot.brain().say("Je reparle !", true);
+        }
         owner.sendSystemMessage(Component.literal(mine.name() + (talk ? " parle dans le chat." : " se tait."))
                 .withStyle(ChatFormatting.GRAY));
+        return 1;
+    }
+
+    /** Combien il parle de lui-meme : ce reglage, ou le suivant (null : le clic du menu, /bot remarques). */
+    static int chatter(ServerPlayer owner, BotMind.Chatter value) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas de coequipier.");
+        }
+        BotMind.Chatter chatter = value != null ? value : mine.mind().chatter().next();
+        PlayerBots.update(server, mine.id(), record -> record.withMind(record.mind().withChatter(chatter)));
+        BotPlayer bot = PlayerBots.online(server, mine);
+        if (bot != null) {
+            bot.brain().refresh();
+            bot.brain().say(switch (chatter) {
+                case QUIET -> "D'accord, je ne dirai plus rien de moi-meme. Je reponds quand tu me parles.";
+                case SOME -> "D'accord, je te dirai ce qui se passe.";
+                case OFTEN -> "D'accord, je te dirai aussi ce qui me passe par la tete.";
+            }, true);
+        }
         return 1;
     }
 
@@ -567,6 +606,25 @@ public final class BotOrders {
         // une question sur lui (« t'as vu des arbres ? » ne lance pas le bucheron), sa reponse a ce qu'il
         // vient de demander, ce que son proprietaire dit de lui-meme : avant les ordres
         if (talk.answer(owner, record, raw)) {
+            return;
+        }
+        // ses reglages : combien il parle de lui-meme, se taire
+        if (has(rest, "parle moins", "moins bavard", "arrete tes remarques", "arrete de commenter")) {
+            chatter(owner, record.mind().chatter() == BotMind.Chatter.OFTEN ? BotMind.Chatter.SOME
+                    : BotMind.Chatter.QUIET);
+            return;
+        }
+        if (has(rest, "parle plus", "plus bavard", "raconte moi des trucs", "papote", "dis moi ce que tu vois")) {
+            chatter(owner, record.mind().chatter() == BotMind.Chatter.QUIET ? BotMind.Chatter.SOME
+                    : BotMind.Chatter.OFTEN);
+            return;
+        }
+        if (has(rest, "tais toi", "tais-toi", "chut", "silence")) {
+            talk(owner, false);
+            return;
+        }
+        if (has(rest, "tu peux parler", "reparle", "parle a nouveau")) {
+            talk(owner, true);
             return;
         }
         // « donne-moi ton experience » avant « donne-moi 10 fer » (mais une fiole d'experience est un objet)
