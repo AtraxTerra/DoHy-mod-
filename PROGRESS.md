@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-02
+Dernière mise à jour : 2026-12-03
 
 ---
 
@@ -211,6 +211,27 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-03 (suite) — AE2 dans le reste du serveur : les machines du PalaMod
+
+Demandé le 2026-12-03 (« Peux-tu aborder la partie Applied Energistic ? ») ; à la question, le
+joueur a choisi « AE2 dans le reste du serveur » (recettes, quartz, boutique, machines du PalaMod)
+et « Rien » pour le coéquipier et les réseaux ME. Une PR par partie, empilées sur
+`feat/bot-lumiere`.
+
+**Les machines du PalaMod** (`feat/ae2-machines`) : `PalaCapabilities` donne la capacité d'objets
+de NeoForge (`Capabilities.Item.BLOCK`) aux machines et aux coffres du PalaMod, par leurs faces
+(`WorldlyContainerWrapper`) : AE2 (bus, interface, fournisseur de motifs), Create et NTM NEXT les
+voient enfin. `MachineBlockEntity` devient un `WorldlyContainer` aux règles des entonnoirs
+(`canPlaceItem`, `hopperMayTake`) ; les machines à faces propres gardent les leurs, celles qu'on
+travaille à la main (broyeur, palaforge, palamachine, créateur d'alchimie) restent fermées, comme le
+coffre-fort. L'entonnoir en paladium, à défaut d'un inventaire du jeu, passe par la capacité du
+bloc visé et de celui du dessus : il remplit et vide les blocs d'AE2. Vérifié en jeu avec AE2
+26.2.1-alpha et GuideME chargés (ajoutés aux mods des captures) : faces du palafurnace et du
+cobblebreaker, coffre en améthyste, palaforge fermée, entonnoir vanilla sous le palafurnace, et
+l'entonnoir en paladium dans les deux sens avec un coffre en pierre céleste d'AE2. Fiche « AE2 »
+de l'encyclopédie (quartz certus, météorites des Landes, énergie, machines) et section « Applied
+Energistics 2 sur le serveur » de `docs/CONTENU_DOHY.md` ; `docs/PALAMOD.md`, section 61.
 
 ### 2026-12-03 (suite) — Le coéquipier : tes affaires, l'artisan, le four, la lumière
 
