@@ -3050,3 +3050,96 @@ vitrine d'objets ; les badges de DoHy sont ses succès. Détail du portage : `PA
   `ProfileView`.
 - `client/profile/ProfileScreen` (les deux onglets et les fenêtres) et `BannerArt` (le dessin des
   bannières). `Achievements.catalogue()` donne les succès au profil.
+
+## Le coéquipier, un bot joueur (2026-12-03)
+
+Demandé le 2026-12-03 (« J'aimerais un bot joueur »). Choix du joueur : **un coéquipier** et **un
+remplaçant AFK**, **autonome avec des ordres**, qui **continue quand on est déconnecté**, et qui
+apparaît **comme un vrai joueur**. Un coéquipier par joueur.
+
+### Ce que c'est
+
+Un vrai joueur côté serveur, sans client au bout : il est dans la **liste TAB**, ses arrivées et
+départs passent dans le chat, il **parle dans le chat** (« <Gaston> ... »), il a sa vitrine
+(`/vitrine Gaston`), ses succès et ses métiers à lui. Comme tout joueur, il **charge les chunks
+autour de lui** (à la distance de vue du serveur), les y fait tourner (distance de simulation) et y
+fait **apparaître les monstres** : c'est ce qui en fait un remplaçant AFK. Il **reste connecté
+quand son propriétaire part**, et **revient seul au démarrage du serveur**, là où il était.
+
+Son corps suit les règles d'un joueur : il marche, saute, nage, court, ouvre les portes en bois,
+ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
+en main, clic droit maintenu). Le chemin est calculé par la navigation d'un zombie « pilote » jamais
+posé dans le monde, de la taille d'un joueur ; le coéquipier le suit en tenant ses touches.
+
+### Les ordres
+
+Par `/bot` (son menu), par la commande, ou **dans le chat en commençant par son nom**
+(« Gaston, suis-moi », accents et majuscules indifférents). Les ordres qui tiennent une place la
+prennent **là où se tient le propriétaire, tourné comme lui**.
+
+| Ordre | Chat | Ce qu'il fait |
+|---|---|---|
+| Suivre | suis, viens, ici | Il suit à 3 blocs, court s'il est loin ; au-delà de 32 blocs, sans chemin, ou dans une autre dimension, il rejoint son propriétaire d'un coup. Propriétaire déconnecté : il garde l'endroit. |
+| Poste AFK | reste, attends, stop, afk | Il tient sa place, tourné comme demandé. |
+| Taper devant | tape, frappe, attaque | À sa place, il frappe les monstres qui passent devant lui (portée d'un joueur), à pleine recharge : une ferme à monstres. |
+| Pêcher | pêche | À sa place, il pêche devant lui (une canne dans son sac) : il lance, ferre quand ça mord, relance. |
+| Garder | garde, protège, surveille | Il défend le coin (12 blocs autour de sa place) et y revient. |
+| Récolter | récolte, champ, culture | Les cultures mûres à 8 blocs (celles du bot de farming : blé, carottes, pommes de terre, betteraves, PalaMod, céréales, verrues, cacao, pastèques, citrouilles, canne à sucre, baies), replantées avec la récolte ; il range au coffre (ou baril) le plus proche quand son sac se remplit. |
+
+Et : **range** (au coffre le plus proche), **mange**, **sac** (son inventaire, ouvert de loin par son
+propriétaire), **ça va** (il répond), **merci**.
+
+### Ce qu'il fait seul
+
+- **Se défendre et défendre son propriétaire** : ce qui le frappe, ce qui frappe son propriétaire
+  ou que son propriétaire combat, et les monstres qui les visent ; en suivant, les monstres à
+  10 blocs, en gardant à 12, en récoltant à 8. Les neutres (piglins zombifiés, endermen) seulement
+  s'ils sont en colère. Jamais un joueur, un villageois, un golem, les animaux ou les soldats de son
+  propriétaire.
+- **S'équiper** : la meilleure arme du sac en main, la meilleure armure sur lui (toutes les cinq
+  secondes).
+- **Manger** sous 14 de nourriture (ou blessé sous 18), et à 3 cœurs en combat ; rien à manger : il
+  le dit (toutes les dix minutes au plus).
+- **Garder** sur lui ce qui s'use (armes, outils, armures), sa nourriture et une pile de chaque
+  graine ; le reste part au coffre.
+
+### Le KO
+
+À zéro point de vie, pas de mort : la ligne de mort habituelle suivie de « (KO) », **dix secondes de
+repos** (Régénération, Résistance), et il se relève près de son propriétaire (ou à sa place),
+**avec tout son sac**. Trois KO en cinq minutes : il se met à l'abri au point de départ du monde et
+y tient sa place. Il ne prend pas les portails ; son propriétaire ne peut pas le blesser, et lui ne
+blesse ni son propriétaire, ni ses animaux, ni ses soldats.
+
+### Avec le reste du mod
+
+- **Les claims** : il agit dans ceux de son propriétaire comme lui (casser, poser, ouvrir).
+- **Le rapport d'absence** : une section **TON COÉQUIPIER** (monstres vaincus, récoltes, prises,
+  objets rangés, KO), reprise dans la phrase du chat ; à la connexion, il dit bonjour et résume.
+- **L'accueil** : une carte « Coéquipier » dans « À faire ».
+- Le didacticiel, le spawn d'arrivée, le kit de bienvenue, le calendrier de fidélité et le rapport
+  d'absence l'ignorent.
+
+### Commandes
+
+`/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
+`/bot range|mange|sac`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+(le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
+`/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
+`/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
+Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
+
+### Code
+
+- `teammate/BotPlayer` (le joueur : son tick complet, le KO au lieu de la mort, pas de portails),
+  `BotConnection` et `BotListener` (une connexion qui se dit ouverte et jette tout, avant la
+  vérification des canaux de NeoForge), `BotBrain` (défense, faim, ordres, AFK, KO, parole),
+  `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
+  ranger, où poser les pieds), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
+  les événements), `BotOrders` (`/bot` et le chat), `BotMenu` et `BotBag` (le menu et le sac),
+  `BotRecord`, `BotBook`, `BotStats`, `BotOrder`, `AfkAction`, `DoHyTeammates` (le carnet,
+  attachement `teammates` de l'Overworld).
+- Mixins : `PlayerListBotMixin` (la connexion du coéquipier substituée dans `placeNewPlayer`),
+  `ConnectionAccessor` (son canal en mémoire), `FishingHookAccessor` (le poisson qui mord).
+- `ClaimProtection` (le propriétaire), `AbsenceReport`, `AbsenceData` (champ `team`) et
+  `AbsenceMenu`, `HubController`, `FarmBot.kindOf` rendu public.

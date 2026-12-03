@@ -371,8 +371,10 @@ public final class BotOrders {
             BotPlayer bot = PlayerBots.online(server, record);
             String where = bot == null ? (record.active() ? "attendu" : "renvoye")
                     : bot.level().dimension().identifier() + " " + bot.blockPosition().toShortString();
+            List<String> done = PlayerBots.summary(record.stats());
             source.sendSuccess(() -> Component.literal(record.name() + " (a " + record.ownerName() + ") : "
-                    + record.order().label() + ", " + where), false);
+                    + record.order().label() + ", " + where + (done.isEmpty() ? "" : " ; " + String.join(", ", done))),
+                    false);
         }
         return bots.size();
     }
@@ -478,7 +480,7 @@ public final class BotOrders {
 
     // -- Les noms ------------------------------------------------------------------------------------------------
 
-    /** Pourquoi ce nom ne va pas (null s'il va) : la forme d'un pseudo, et personne ne le porte deja. */
+    /** Pourquoi ce nom ne va pas (null s'il va) : la forme d'un pseudo, et personne de connecte ne le porte. */
     static String refuse(MinecraftServer server, String name, UUID self, ServerPlayer owner) {
         if (!NAME.matcher(name).matches()) {
             return "Un nom de 3 a 16 lettres, chiffres ou _ .";
@@ -494,11 +496,8 @@ public final class BotOrders {
         if (player != null && !player.getUUID().equals(self)) {
             return "Un joueur connecte s'appelle deja " + name + ".";
         }
-        Optional<NameAndId> known = server.services().nameToIdCache().get(name);
-        if (known.isPresent() && !known.get().id().equals(self)
-                && PlayerBots.book(server).find(known.get().id()) == null) {
-            return "C'est le nom d'un joueur de ce serveur.";
-        }
+        // pas de recherche dans le cache des pseudos : hors ligne, elle invente un joueur pour
+        // n'importe quel nom ; en ligne, elle interroge Mojang depuis le fil du serveur
         return null;
     }
 

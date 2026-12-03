@@ -233,14 +233,16 @@ public final class PlayerBots {
 
     /**
      * Sa connexion a ete coupee ({@code /kick}, un renvoi) : il est renvoye pour de bon. L'arret
-     * du serveur ne compte pas : il reviendra au prochain demarrage.
+     * du serveur ne compte pas (il reviendra au prochain demarrage), ni une liste blanche
+     * appliquee aux joueurs deja connectes : c'est le coequipier d'un joueur de la liste.
      */
     static void dropped(ServerPlayer player, Component reason) {
         if (!(player instanceof BotPlayer bot)) {
             return;
         }
         if (reason.getContents() instanceof TranslatableContents translatable
-                && translatable.getKey().equals("multiplayer.disconnect.server_shutdown")) {
+                && (translatable.getKey().equals("multiplayer.disconnect.server_shutdown")
+                || translatable.getKey().equals("multiplayer.disconnect.not_whitelisted"))) {
             return;
         }
         MinecraftServer server = bot.level().getServer();
