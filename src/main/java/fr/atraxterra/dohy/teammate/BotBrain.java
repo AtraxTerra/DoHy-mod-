@@ -5,6 +5,7 @@ import fr.atraxterra.dohy.mixin.FishingHookAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -12,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -69,6 +71,8 @@ final class BotBrain {
     private BotRecord record;
     /** Le bucheron (son ordre « bucheron ») : l'arbre en cours, les pousses a replanter. */
     private BotLumber lumber;
+    /** Le mineur (son ordre « mineur ») : les galeries arretees, le filon en cours. */
+    private BotMiner miner;
     private LivingEntity target;
     /** En l'air pour un coup critique : les ticks qu'il reste pour frapper en retombant. */
     private int critTimer;
@@ -139,6 +143,7 @@ final class BotBrain {
         this.bot = bot;
         this.nav = new BotNavigator(bot);
         this.lumber = new BotLumber(bot);
+        this.miner = new BotMiner(bot);
     }
 
     // -- Le tick ---------------------------------------------------------------------------------------
@@ -236,6 +241,7 @@ final class BotBrain {
             case GUARD -> guard(owner);
             case HARVEST -> harvest(owner);
             case LUMBER -> lumber(owner);
+            case MINE -> mine(owner);
         }
         nav.tick();
     }
@@ -410,6 +416,47 @@ final class BotBrain {
             return;
         }
         if (reach(spot, 3.0d)) {
+            hold(owner);
+        }
+    }
+
+    /**
+     * Le mineur : sa mine part de sa place, dans le sens ou regardait son proprietaire ; le butin au
+     * coffre le plus proche de l'entree quand son sac se remplit, et a la fin.
+     */
+    private void mine(ServerPlayer owner) {
+        Spot spot = spot();
+        if (spot == null) {
+            hold(owner);
+            return;
+        }
+        if (spot.level() != bot.level()) {
+            reach(spot, POST_SLACK);
+            return;
+        }
+        ServerLevel level = spot.level();
+        BlockPos post = BlockPos.containing(spot.pos());
+        if (storing || BotGear.used(bot) >= 30 && BotGear.hasLoot(bot)) {
+            if (!store(level, post)) {
+                return;
+            }
+        }
+        if (BotGear.find(bot, stack -> stack.is(ItemTags.PICKAXES) && !BotGear.worn(stack)) < 0) {
+            // sans pioche, la pierre ne donne rien : il en cherche une au coffre (et le dit s'il n'y en a pas)
+            supplyTimer = Math.min(supplyTimer, 20);
+            if (reach(spot, 2.0d)) {
+                hold(owner);
+            }
+            return;
+        }
+        if (miner.tick(this, level, post, Direction.fromYRot(record.postYaw()))) {
+            return;
+        }
+        if (BotGear.hasLoot(bot)) {
+            storing = true;
+            return;
+        }
+        if (reach(spot, 2.0d)) {
             hold(owner);
         }
     }
@@ -669,6 +716,7 @@ final class BotBrain {
             case FOLLOW -> owner == null ? 6.0d : 10.0d;
             case GUARD -> 12.0d;
             case HARVEST, LUMBER -> 8.0d;
+            case MINE -> 5.0d;
             case POST -> 0.0d;
         };
         // une place a tenir (un poste, ou l'endroit ou le proprietaire l'a laisse) : il ne s'en eloigne
@@ -1256,6 +1304,8 @@ final class BotBrain {
             case ROD -> "Il me faut une canne a peche : il n'y en a pas dans les coffres pres d'ici.";
             case SEEDS -> "Il me manque des graines pour replanter, et il n'y en a pas dans les coffres pres d'ici.";
             case AXE -> "Je n'ai pas de hache : je coupe a la main, c'est long. Il n'y en a pas dans les coffres.";
+            case PICKAXE -> "Il me faut une pioche pour miner, et il n'y en a pas dans les coffres pres d'ici.";
+            case TORCH -> "Je n'ai pas de torches, et il n'y en a pas dans les coffres : je mine dans le noir.";
         }, true);
     }
 
@@ -1284,6 +1334,7 @@ final class BotBrain {
         cancelErrand();
         missingSeed = null;
         lumber = new BotLumber(bot);
+        miner = new BotMiner(bot);
         nav.stop();
         nav.forgetFailures();
         teleportCooldown = 0;

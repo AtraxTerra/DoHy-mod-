@@ -41,6 +41,13 @@ final class BotNavigator {
     /** Demandes de chemin de suite sans chemin complet. */
     private int failures;
     private int doorCooldown;
+    /** Le dernier pas (droit sur le point) : vers ou, le plus pres atteint, depuis quand sans approcher. */
+    private Vec3 stepTarget;
+    private double stepBest;
+    private int stepTicks;
+    private int stepCooldown;
+    /** Un dernier pas demande a ce tick (sinon ses touches sont relachees). */
+    private boolean stepped;
 
     BotNavigator(BotPlayer bot) {
         this.bot = bot;
@@ -53,6 +60,9 @@ final class BotNavigator {
             return true;
         }
         run = sprint;
+        if (lastStep(target)) {
+            return false;
+        }
         BlockPos block = BlockPos.containing(target);
         boolean renew = path == null || goal == null || goal.distSqr(block) > 2.25d || age > 40 || stuck >= 2
                 || path.isDone();
@@ -82,6 +92,43 @@ final class BotNavigator {
         bot.xxa = 0.0f;
         bot.setSprinting(false);
         bot.setJumping(bot.isInWater() || bot.isInLava());
+    }
+
+    /**
+     * Le dernier pas, droit sur le point : le chemin du pilote s'arrete a un bloc pres (assez pour
+     * un coffre, pas pour la case exacte d'une galerie). Un pas qui n'approche plus (un obstacle
+     * entre les deux) : retour au chemin, et cela compte comme un echec. Vrai s'il fait ce pas.
+     */
+    private boolean lastStep(Vec3 target) {
+        double dx = target.x - bot.getX();
+        double dz = target.z - bot.getZ();
+        double dy = target.y - bot.getY();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        if (stepCooldown > 0 || flat >= 1.5d || Math.abs(dy) >= 0.5d || !bot.onGround()) {
+            stepTarget = null;
+            return false;
+        }
+        if (stepTarget == null || stepTarget.distanceToSqr(target) > 0.01d) {
+            stepTarget = target;
+            stepBest = Double.MAX_VALUE;
+            stepTicks = 0;
+        }
+        if (flat < stepBest - 0.02d) {
+            stepBest = flat;
+            stepTicks = 0;
+        } else if (++stepTicks > 20) {
+            failures++;
+            stepCooldown = 60;
+            stepTarget = null;
+            return false;
+        }
+        path = null;
+        goal = null;
+        stepped = true;
+        steer(dx, dz, dy, flat);
+        bot.setSprinting(false);
+        bot.zza = Math.min(bot.zza, (float) Math.max(0.3d, flat));
+        return true;
     }
 
     private void compute(BlockPos target) {
@@ -136,12 +183,20 @@ final class BotNavigator {
         if (doorCooldown > 0) {
             doorCooldown--;
         }
+        if (stepCooldown > 0) {
+            stepCooldown--;
+        }
         if (path == null || path.isDone()) {
             if (path != null) {
                 stop();
+            } else if (!stepped) {
+                bot.zza = 0.0f;
+                bot.xxa = 0.0f;
             }
+            stepped = false;
             return;
         }
+        stepped = false;
         Vec3 next = path.getNextEntityPos(bot);
         double dx = next.x - bot.getX();
         double dz = next.z - bot.getZ();

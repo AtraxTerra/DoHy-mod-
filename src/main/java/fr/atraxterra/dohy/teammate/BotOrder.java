@@ -6,15 +6,16 @@ import net.minecraft.world.item.Items;
 
 /**
  * Ce que fait le coequipier quand rien ne l'occupe (un monstre, sa faim) : suivre son
- * proprietaire, tenir un poste (le remplacant AFK), garder un coin, s'occuper des cultures, ou
- * des arbres.
+ * proprietaire, tenir un poste (le remplacant AFK), garder un coin, s'occuper des cultures, des
+ * arbres, ou miner.
  */
 public enum BotOrder {
     FOLLOW("Suivre", "Il te suit et se bat avec toi", Items.LEAD),
     POST("Poste AFK", "Il reste a sa place, connecte pour toi", Items.ARMOR_STAND),
     GUARD("Garder", "Il defend le coin autour de son poste", Items.SHIELD),
     HARVEST("Recolter", "Il recolte, replante et range", Items.WHEAT),
-    LUMBER("Bucheron", "Il abat les arbres, replante et range", Items.IRON_AXE);
+    LUMBER("Bucheron", "Il abat les arbres, replante et range", Items.IRON_AXE),
+    MINE("Mineur", "Il creuse une mine et prend les minerais", Items.IRON_PICKAXE);
 
     public static final Codec<BotOrder> CODEC = Codec.STRING.xmap(BotOrder::byName, BotOrder::name);
 

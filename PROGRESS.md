@@ -276,6 +276,24 @@ empilées sur `feat/bot-apporte`.
   vingt secondes, treize bûches rangées au coffre, une pousse de chêne replantée sur chaque souche
   de chêne ; le pilier et le faux arbre épargnés.
 
+**Le mineur** (`feat/bot-mineur`) :
+- Nouvel ordre « mineur » (`/bot mine`, « Gaston, mine ») : depuis sa place, dans le sens où
+  regardait son propriétaire, une galerie 1 × 2 de 32 blocs puis des branches de 12 blocs tous les
+  trois blocs (le minage en branches des joueurs). Les minerais vus (le filon à portée), une torche
+  quand il fait sombre, un trou comblé avec de la pierre du sac ; jamais un bloc qui touche un
+  liquide (Baritone) ; le butin au coffre de l'entrée. La mine se relit dans le monde (pas d'état
+  à sauver) ; les galeries arrêtées sont oubliées au redémarrage et retrouvées par la même règle.
+- Une pioche et des torches au ravitaillement ; « minerais » au menu et au rapport d'absence. Il
+  garde ses torches (elles ne partent plus au coffre) ; une pioche enchantée presque cassée ne
+  compte pas (il en cherche une autre) ; les branches au-delà d'une galerie arrêtée attendent.
+- Le dernier pas, droit sur la case (`BotNavigator`) : le chemin du pilote s'arrête à un bloc près,
+  assez pour un coffre, pas pour la case exacte d'une galerie (il n'y entrait jamais).
+- Vérifié en jeu : un massif de pierre avec deux minerais de fer, du charbon au plafond, de l'or
+  dans un mur, un diamant dans le sol et une poche de lave. La pioche et les torches prises au
+  coffre, la galerie de 32 blocs creusée avec une torche tous les sept blocs, les cinq minerais
+  pris (le trou du diamant comblé de pierre), « Il y a de la lave devant : j'arrête cette
+  galerie » à un bloc de la lave, puis les branches suivantes.
+
 ### 2026-12-03 (suite) — Le coéquipier se sert dans les coffres
 
 Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? ») ;
