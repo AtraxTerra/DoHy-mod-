@@ -52,6 +52,11 @@ import java.util.regex.Pattern;
 public final class BotOrders {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    /** « Cuis », « fonds » : le four. */
+    private static final Pattern COOK = Pattern.compile("(?:^| )(cuis|cuire|cuisine|cuisiner|grille|griller|fonds"
+            + "|fondre|rotis|rotir)(?= |$)");
+    /** La nourriture en general : « la viande », « a manger », « tout ». */
+    private static final Pattern FOOD = Pattern.compile("(?:^| )(viandes?|nourriture|manger|bouffe|repas|tout)(?= |$)");
     /** « Fabrique », « craft » : sans doute ; « fais-moi » : seulement si un objet qui se fabrique suit. */
     private static final Pattern CRAFT = Pattern.compile("(?:^| )(fabrique\\w*|craft\\w*|me fabriquer|nous fabriquer"
             + "|fais moi|fais nous|me faire|nous faire)(?= |$)");
@@ -99,6 +104,9 @@ public final class BotOrders {
                 .then(Commands.literal("golem")
                         .executes(context -> golem(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("xp").executes(context -> xp(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("four").then(Commands.argument("objet", StringArgumentType.greedyString())
+                        .executes(context -> cook(context.getSource().getPlayerOrException(), "cuis "
+                                + StringArgumentType.getString(context, "objet")) ? 1 : 0)))
                 .then(Commands.literal("fabrique").then(Commands.argument("objet", StringArgumentType.greedyString())
                         .executes(context -> craft(context.getSource().getPlayerOrException(), "fabrique "
                                 + StringArgumentType.getString(context, "objet")) ? 1 : 0)))
@@ -316,6 +324,26 @@ public final class BotOrders {
         }
         bot.brain().supplyNow();
         return 1;
+    }
+
+    /**
+     * « Cuis la viande », « fonds le fer » : au four, et il te l'apporte quand c'est cuit. Faux si ce n'est
+     * pas une demande de cuisson.
+     */
+    static boolean cook(ServerPlayer owner, String text) {
+        String plain = PlayerBots.plain(text).replace('-', ' ').replaceAll("\\s+", " ").trim();
+        Matcher verb = COOK.matcher(plain);
+        if (!verb.find()) {
+            return false;
+        }
+        String rest = (plain.substring(0, verb.start()) + " " + plain.substring(verb.end()))
+                .replaceAll("(?:^| )(fais|faire|fait|peux|tu)(?= |$)", " ").trim();
+        boolean food = FOOD.matcher(rest).find() || rest.isEmpty() && !verb.group(1).startsWith("fond");
+        BotPlayer bot = mine(owner);
+        if (bot != null) {
+            bot.brain().smelt(BotWords.parse(rest), food);
+        }
+        return true;
     }
 
     /**
@@ -713,8 +741,8 @@ public final class BotOrders {
             talk(owner, true);
             return;
         }
-        // « fabrique 16 torches », « fais-moi une pioche en fer » : avant « donne-moi », « mine »...
-        if (craft(owner, rest)) {
+        // « cuis la viande », « fonds le fer », « fabrique 16 torches » : avant « donne-moi », « mine »...
+        if (cook(owner, rest) || craft(owner, rest)) {
             return;
         }
         // ses affaires, la ou il est tombe : avant « va chercher » (un objet des coffres)

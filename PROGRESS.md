@@ -244,6 +244,19 @@ propriétaire : la plus solide des autres. Impossible : il dit ce qui manque («
 épée en pierre (sinon en bois), une canne à pêche — rien de précieux (ni fer, ni diamants, ni blé).
 L'IA : `[fabrique: 16 torches]`.
 
+**Le four** (`feat/bot-four`) : `BotSmelt`. « Cuis la viande », « fonds le fer », « fais cuire 10
+poulets », `/bot four <objet>` : ce qui se cuit (une recette du four qui change l'objet) dans son sac
+et les coffres près d'ici — « la viande », « à manger », « tout » : la nourriture crue la plus
+abondante. Le four libre le plus proche qui le cuit (16 blocs, pas dans le claim d'un autre ; un
+fumoir pour la nourriture, un haut fourneau pour les minerais, deux fois plus vite, comptent pour
+plus proches), de quoi chauffer (ce qui est déjà dans le four, puis le charbon, sinon le bois ;
+jamais ce qu'il faut cuire), le tout au four (`AbstractFurnaceBlockEntity`, cases 0 et 1) ; puis il
+**retourne à son ordre** (« C'est au four. Je reviens le chercher dans 3 minutes. ») et revient
+quand c'est cuit (`BotSmelt.Job`, un coup d'œil toutes les cinq secondes), prend la sortie (et
+l'expérience de la cuisson : `awardUsedRecipesAndPopExperience`) et te l'apporte. Pas de four :
+« dis-moi : fabrique un four ». **Seul**, quand il n'a rien d'autre à manger : huit morceaux de
+viande crue. L'IA : `[cuis: viande]`.
+
 ### 2026-12-03 (suite) — Le coéquipier : une vraie IA, en option
 
 Demandé le 2026-12-03 (« Oui », à la proposition d'une vraie IA avec sa propre clé d'API). PR

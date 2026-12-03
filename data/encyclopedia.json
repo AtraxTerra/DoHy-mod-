@@ -4604,6 +4604,13 @@
           ]
         },
         {
+          "title": "Le four",
+          "text": [
+            "Cuis la viande, fonds le fer : il prend ce qu'il faut cuire et de quoi chauffer (charbon, sinon bois), le met au four le plus proche (un fumoir ou un haut fourneau cuisent deux fois plus vite), retourne a ce qu'il faisait, et revient te l'apporter quand c'est cuit.",
+            "Pas de four : fabrique un four. Seul, quand il n'a rien d'autre a manger, il fait cuire un peu de viande crue."
+          ]
+        },
+        {
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
@@ -4638,6 +4645,7 @@
         "/bot ia : son IA est-elle branchee ?",
         "/bot apporte 10 fer : il te l'apporte",
         "/bot fabrique 16 torches : il le fabrique",
+        "/bot four viande : il la fait cuire",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",
         "/bot renvoyer : le deconnecter",

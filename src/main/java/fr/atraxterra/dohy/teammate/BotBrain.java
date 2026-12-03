@@ -139,6 +139,9 @@ final class BotBrain {
     private int bedTimer;
     /** Le prochain coup d'oeil a la boite a golem de son proprietaire (toutes les trente secondes). */
     private int golemTimer = 300;
+    /** Ce qui cuit au four : il reviendra le chercher. */
+    private final List<BotSmelt.Job> ovens = new ArrayList<>();
+    private int ovenTimer = 100;
     /** Le prochain coup d'oeil aux affaires qu'il garde pour son proprietaire (toutes les cinq secondes). */
     private int keepTimer = 100;
     /** La ou son proprietaire est tombe la derniere fois, et ses affaires : « va chercher mes affaires ». */
@@ -245,6 +248,11 @@ final class BotBrain {
         if (errand == null && --supplyTimer <= 0) {
             supplyTimer = 200;
             errand = supply(false);
+        }
+        if (errand == null && --ovenTimer <= 0) {
+            // ce qui a cuit : il va le chercher
+            ovenTimer = 100;
+            errand = ovenReady();
         }
         if (errand == null && --keepTimer <= 0) {
             // ses affaires, ramassees la ou il est tombe : il les rend des que son proprietaire est la
@@ -1250,7 +1258,9 @@ final class BotBrain {
         if (trip == null) {
             // rien aux coffres : ce qui se fabrique simplement (des torches, une pioche en pierre), il le fait
             for (BotSupply.Need need : List.copyOf(missing)) {
-                BotErrand craft = BotCraft.forSelf(this, bot, level, need);
+                // a manger : de la viande crue a cuire (s'il n'a pas deja quelque chose au four)
+                BotErrand craft = need == BotSupply.Need.FOOD ? ovens.isEmpty() ? BotSmelt.forSelf(this, bot, level)
+                        : null : BotCraft.forSelf(this, bot, level, need);
                 if (craft != null) {
                     missing.remove(need);
                     trip = craft;
@@ -1349,6 +1359,36 @@ final class BotBrain {
         }
         start(BotFetch.plan(this, bot, level, owner, item, new ItemStack(item).getMaxStackSize(), 0,
                 BotFetch.sources(bot, level, home(), owner)));
+    }
+
+    /** « Cuis la viande », « fonds le fer » : au four (cela passe avant la course en cours). */
+    void smelt(BotWords.Wish wish, boolean food) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotSmelt.ask(this, bot, level, owner, wish, food));
+    }
+
+    /** C'est au four : il reviendra le chercher quand ce sera cuit. */
+    void cooking(BotSmelt.Job job) {
+        ovens.add(job);
+    }
+
+    /** Ce qui a fini de cuire : la course pour aller le chercher, ou null. */
+    private BotErrand ovenReady() {
+        for (int index = 0; index < ovens.size(); index++) {
+            BotSmelt.Job job = ovens.get(index);
+            if (job.level().getGameTime() >= job.ready()) {
+                ovens.remove(index);
+                return BotSmelt.pickup(bot, job);
+            }
+        }
+        return null;
     }
 
     /** « Fabrique 16 torches » : il le fabrique et le lui apporte (cela passe avant la course en cours). */
