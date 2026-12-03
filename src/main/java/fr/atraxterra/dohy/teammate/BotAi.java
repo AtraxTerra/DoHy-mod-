@@ -1,0 +1,559 @@
+package fr.atraxterra.dohy.teammate;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.util.Plural;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Une vraie IA, facultative. Ce que la discussion integree ne comprend pas part chez un modele de
+ * langage : Claude (Anthropic), ou tout service compatible avec l'API d'OpenAI (OpenAI, Mistral,
+ * OpenRouter...), avec la cle d'API que le proprietaire du serveur met lui-meme dans
+ * {@code config/berskar-ia.toml}. Sans cle, rien ne change. La cle reste sur le serveur : la config
+ * commune n'est pas envoyee aux joueurs, et la cle n'est jamais ecrite dans le journal.
+ *
+ * <p>Le modele connait l'etat reel du coequipier (vie, faim, ordre, sac, lieux, notes, rappels) et le
+ * fil des derniers echanges ; il peut lancer un ordre d'une action entre crochets en fin de reponse
+ * (« J'y vais ! [bucheron] », comme les commandes que Mindcraft fait ecrire a ses bots), et se taire
+ * (« [silence] ») quand un message sans son nom ne s'adresse pas a lui. L'appel part hors du fil du
+ * serveur ; la reponse revient dans le chat (ou en prive). Une question a la fois par coequipier, et
+ * un plafond par jour pour tout le serveur (le cout).
+ */
+public final class BotAi {
+
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.ConfigValue<String> KEY;
+    public static final ModConfigSpec.ConfigValue<String> PROVIDER;
+    public static final ModConfigSpec.ConfigValue<String> URL;
+    public static final ModConfigSpec.ConfigValue<String> MODEL;
+    public static final ModConfigSpec.BooleanValue OVERHEARD;
+    public static final ModConfigSpec.BooleanValue ACTIONS;
+    public static final ModConfigSpec.IntValue DAILY;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.comment("Une vraie IA pour le coequipier (facultatif) : elle repond a ce que sa discussion integree",
+                "ne comprend pas, et peut lancer ses ordres. Sans cle : la discussion integree seulement.",
+                "La cle reste sur le serveur : elle n'est jamais envoyee aux joueurs ni ecrite dans le journal.",
+                "Le fichier se relit tout seul quand tu l'enregistres ; /bot ia montre ou ca en est.").push("ia");
+        KEY = builder.comment("Ta cle d'API, chez ton fournisseur (vide : pas d'IA).").define("cle", "");
+        PROVIDER = builder.comment("anthropic (Claude), openai, ou mistral ; tout autre service compatible avec",
+                "l'API d'OpenAI (OpenRouter, Groq...) : openai, avec son adresse ci-dessous.")
+                .define("fournisseur", "anthropic");
+        URL = builder.comment("L'adresse de l'API (vide : celle du fournisseur).").define("adresse", "");
+        MODEL = builder.comment("Le modele (vide : celui du fournisseur, claude-haiku-5-5 pour anthropic,",
+                "mistral-small-latest pour mistral ; pour openai, mets le nom d'un modele de ton compte).")
+                .define("modele", "");
+        OVERHEARD = builder.comment("Seul en ligne avec lui, il repond aussi a ce que tu ecris sans son nom (l'IA se",
+                "tait si ce n'est visiblement pas pour lui).").define("sans_nom", true);
+        ACTIONS = builder.comment("L'IA peut lui donner un ordre (suis, reste, bucheron, mine, apporte...) quand tu",
+                "le demandes avec d'autres mots que les siens.").define("actions", true);
+        DAILY = builder.comment("Au plus tant de questions a l'IA par jour, pour tout le serveur (le cout).")
+                .defineInRange("par_jour", 300, 0, 100_000);
+        SPEC = builder.pop().build();
+    }
+
+    private static final String ANTHROPIC = "https://api.anthropic.com/v1/messages";
+    private static final String OPENAI = "https://api.openai.com/v1/chat/completions";
+    private static final String MISTRAL = "https://api.mistral.ai/v1/chat/completions";
+
+    /** Les actions qu'il connait (la premiere trouvee compte). */
+    private static final Set<String> KNOWN = Set.of("suis", "suivre", "reste", "rester", "poste", "garde", "garder",
+            "recolte", "recolter", "bucheron", "bois", "mine", "miner", "peche", "pecher", "tape", "taper", "range",
+            "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va");
+    /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
+    private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
+    /** Ce qui ressemble a une cle dans un message d'erreur : jamais dans le journal. */
+    private static final Pattern SECRET = Pattern.compile("(?i)(sk|key|token)[-_a-z0-9]{6,}");
+
+    private static HttpClient http;
+    /** Les coequipiers qui attendent une reponse : une question a la fois. */
+    private static final Set<UUID> BUSY = new HashSet<>();
+    private static LocalDate day = LocalDate.now();
+    private static int used;
+    /** Ce modele refuse « thinking: disabled » (Anthropic) : on ne l'envoie plus. */
+    private static volatile boolean thinkingRefused;
+    private static volatile String lastError = "";
+
+    private BotAi() {
+    }
+
+    /** Une cle et un modele (la config lue) : l'IA est branchee. */
+    static boolean enabled() {
+        try {
+            return !KEY.get().isBlank() && !model().isEmpty();
+        } catch (IllegalStateException notLoaded) {
+            return false;
+        }
+    }
+
+    private static String provider() {
+        String provider = PROVIDER.get().trim().toLowerCase(Locale.ROOT);
+        return provider.equals("mistral") || provider.equals("openai") ? provider : "anthropic";
+    }
+
+    private static String url() {
+        String url = URL.get().trim();
+        if (!url.isEmpty()) {
+            return url;
+        }
+        return switch (provider()) {
+            case "openai" -> OPENAI;
+            case "mistral" -> MISTRAL;
+            default -> ANTHROPIC;
+        };
+    }
+
+    static String model() {
+        String model = MODEL.get().trim();
+        if (!model.isEmpty()) {
+            return model;
+        }
+        // pour openai et les services compatibles, les noms changent trop : a choisir dans son compte
+        return switch (provider()) {
+            case "mistral" -> "mistral-small-latest";
+            case "openai" -> "";
+            default -> "claude-haiku-5-5";
+        };
+    }
+
+    // -- La question --------------------------------------------------------------------------------------
+
+    /**
+     * Ce que la discussion integree n'a pas compris : a l'IA, si elle est branchee. Vrai si la question
+     * part (la reponse viendra dans le chat) ; faux sinon (pas de cle, il se tait, le plafond du jour) :
+     * la discussion integree repond comme avant. {@code named} : son nom dit (ou en prive) ; sinon,
+     * seul en ligne avec lui, un message sans son nom.
+     */
+    static boolean ask(BotPlayer bot, ServerPlayer owner, BotRecord record, String raw, boolean named) {
+        if (record == null || !enabled() || !named && !OVERHEARD.get()) {
+            return false;
+        }
+        BotBrain brain = bot.brain();
+        boolean privately = brain.whispering() != null;
+        if (!privately && !record.talk()) {
+            return false;
+        }
+        UUID id = bot.getUUID();
+        if (BUSY.contains(id)) {
+            if (named) {
+                brain.say("Une seconde, je reflechis encore a ce que tu m'as dit.", true);
+            }
+            return named;
+        }
+        LocalDate today = LocalDate.now();
+        if (!today.equals(day)) {
+            day = today;
+            used = 0;
+        }
+        if (used >= DAILY.get()) {
+            if (used == DAILY.get()) {
+                DoHy.LOGGER.info("Coequipier : plafond du jour atteint pour l'IA ({} questions)", used);
+                used++;
+            }
+            return false;
+        }
+        used++;
+        BUSY.add(id);
+        String system = system(bot, owner, record, named);
+        List<String[]> thread = thread(brain.talk());
+        MinecraftServer server = owner.level().getServer();
+        UUID ownerId = owner.getUUID();
+        send(system, thread).whenComplete((answer, error) -> server.execute(() -> {
+            BUSY.remove(id);
+            deliver(server, id, ownerId, privately, named, raw, answer, error);
+        }));
+        return true;
+    }
+
+    /** La reponse, de retour sur le fil du serveur : la dire, lancer l'action ; en panne, la discussion integree. */
+    private static void deliver(MinecraftServer server, UUID botId, UUID ownerId, boolean privately, boolean named,
+                                String raw, String answer, Throwable error) {
+        BotRecord record = PlayerBots.record(server, botId);
+        BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
+        ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
+        if (bot == null || owner == null || owner instanceof BotPlayer) {
+            return;
+        }
+        BotBrain brain = bot.brain();
+        if (error != null || answer == null) {
+            lastError = reason(error);
+            DoHy.LOGGER.warn("Coequipier : l'IA n'a pas repondu ({})", lastError);
+            if (named) {
+                speak(brain, owner, privately, () -> brain.talk().dunno());
+            }
+            return;
+        }
+        lastError = "";
+        Reply reply = parse(answer);
+        if (reply.silent()) {
+            if (!named) {
+                // ce n'etait pas pour lui : le fil l'oublie, comme sans IA
+                brain.talk().forget(raw);
+            }
+            return;
+        }
+        speak(brain, owner, privately, () -> {
+            if (!reply.text().isEmpty()) {
+                brain.say(reply.text(), true);
+            }
+            if (reply.action() != null && ACTIONS.get()) {
+                act(owner, record, reply.action(), reply.argument());
+            }
+        });
+    }
+
+    private static void speak(BotBrain brain, ServerPlayer owner, boolean privately, Runnable words) {
+        if (privately) {
+            brain.whisper(owner, words);
+        } else {
+            words.run();
+        }
+    }
+
+    /** Une action entre crochets : l'ordre qui va (ses mots a lui le disent ensuite). */
+    private static void act(ServerPlayer owner, BotRecord record, String action, String argument) {
+        switch (action) {
+            case "suis", "suivre" -> BotOrders.order(owner, BotOrder.FOLLOW, AfkAction.NONE);
+            case "reste", "rester", "poste" -> BotOrders.order(owner, BotOrder.POST, AfkAction.NONE);
+            case "garde", "garder" -> BotOrders.order(owner, BotOrder.GUARD, AfkAction.NONE);
+            case "recolte", "recolter" -> BotOrders.order(owner, BotOrder.HARVEST, AfkAction.NONE);
+            case "bucheron", "bois" -> BotOrders.order(owner, BotOrder.LUMBER, AfkAction.NONE);
+            case "mine", "miner" -> BotOrders.order(owner, BotOrder.MINE, AfkAction.NONE);
+            case "peche", "pecher" -> BotOrders.order(owner, BotOrder.POST, AfkAction.FISH);
+            case "tape", "taper" -> BotOrders.order(owner, BotOrder.POST, AfkAction.ATTACK);
+            case "range", "ranger" -> BotOrders.store(owner);
+            case "mange", "manger" -> BotOrders.eat(owner);
+            case "ravitaille" -> BotOrders.supply(owner);
+            case "golem" -> BotOrders.golem(owner);
+            case "xp", "experience" -> BotOrders.xp(owner);
+            case "apporte" -> {
+                if (!argument.isBlank()) {
+                    BotOrders.fetch(owner, "apporte-moi " + argument);
+                }
+            }
+            case "va" -> {
+                List<BotMind.Place> found = BotMemory.find(record.mind().places(), argument);
+                if (!found.isEmpty()) {
+                    BotOrders.go(owner, found.getFirst());
+                }
+            }
+            default -> DoHy.LOGGER.debug("Coequipier : action inconnue de l'IA ({})", action);
+        }
+    }
+
+    // -- Ce que le modele sait --------------------------------------------------------------------------------
+
+    /** Qui il est, comment parler, son etat reel, ses actions. */
+    private static String system(BotPlayer bot, ServerPlayer owner, BotRecord record, boolean named) {
+        BotBrain brain = bot.brain();
+        BotTalk talk = brain.talk();
+        String name = record.name();
+        String chief = owner.getGameProfile().name();
+        StringBuilder text = new StringBuilder();
+        text.append("Tu es ").append(name).append(", un joueur de Minecraft : le coequipier de ").append(chief)
+                .append(" sur le serveur Berskar (un serveur a la Paladium). Tu joues avec lui : tu le suis, tu te ")
+                .append("bats, tu recoltes, tu peches, tu coupes du bois, tu mines, tu ranges dans les coffres, ")
+                .append("tu tiens son poste quand il est absent.\n");
+        text.append("Tu parles dans le chat du jeu : une ou deux phrases courtes, en francais familier et ")
+                .append("chaleureux, sans emoji, sans mise en forme, sans accents. Tu tutoies ").append(chief)
+                .append(". Ne pretends jamais avoir fait ou vu ce que tu n'as pas fait ou vu ; si tu ne sais pas, ")
+                .append("dis-le simplement.\n");
+        text.append("Ton etat, maintenant :\n");
+        text.append("- vie ").append(Math.round(bot.getHealth())).append(" sur ").append(Math.round(bot.getMaxHealth()))
+                .append(", faim ").append(bot.getFoodData().getFoodLevel()).append(" sur 20, niveau ")
+                .append(bot.experienceLevel).append(" ;\n");
+        text.append("- ce que tu fais : ").append(talk.doing(brain, record, owner).getString()).append('\n');
+        Level level = bot.level();
+        String weather = !level.dimensionType().hasSkyLight() ? "pas de ciel ici" : level.isThundering() ? "orage"
+                : level.isRaining() ? "pluie" : "beau temps";
+        text.append("- tu es en ").append(bot.blockPosition().toShortString()).append(", ")
+                .append(BotTalk.dimension(level)).append(" ; ").append(talk.time()).append(" Meteo : ")
+                .append(weather).append(".\n");
+        text.append("- ").append(talk.bag().getString()).append('\n');
+        if (owner.level() == bot.level()) {
+            text.append("- ").append(chief).append(" est a ")
+                    .append(Plural.of(Math.round(Math.sqrt(bot.distanceToSqr(owner))), "bloc")).append(" de toi.\n");
+        } else {
+            text.append("- ").append(chief).append(" est dans une autre dimension que toi.\n");
+        }
+        BotMind mind = record.mind();
+        if (!mind.places().isEmpty()) {
+            List<String> places = new ArrayList<>();
+            for (BotMind.Place place : mind.places()) {
+                places.add(BotSaid.swap(place.name()) + " (" + BotMemory.near(owner, place) + " de " + chief + ")");
+            }
+            text.append("- les lieux que tu connais : ").append(String.join(", ", places)).append('\n');
+        }
+        if (!mind.notes().isEmpty()) {
+            List<String> notes = new ArrayList<>();
+            for (BotMind.Note note : mind.notes().subList(Math.max(0, mind.notes().size() - 8), mind.notes().size())) {
+                notes.add(note.text());
+            }
+            text.append("- ce que ").append(chief).append(" t'a demande de retenir : ")
+                    .append(String.join(" ; ", notes)).append('\n');
+        }
+        if (ACTIONS.get()) {
+            text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par UNE action ")
+                    .append("entre crochets : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
+                    .append("[range] [mange] [ravitaille] [golem] [xp] [apporte: quantite objet] [va: lieu connu]. ")
+                    .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
+                    .append("claire, pas d'action.\n");
+        } else {
+            text.append("Tu ne peux pas agir depuis cette conversation : pour un ordre, ").append(chief)
+                    .append(" doit dire ton nom puis l'ordre (suis, reste, coupe du bois, mine, range...).\n");
+        }
+        if (!named) {
+            text.append(chief).append(" n'a pas dit ton nom : s'il parle visiblement tout seul ou a quelqu'un ")
+                    .append("d'autre, reponds seulement [silence].\n");
+        }
+        return text.toString();
+    }
+
+    /** Les derniers echanges, du plus ancien au plus recent : son proprietaire, puis lui, en alternance. */
+    private static List<String[]> thread(BotTalk talk) {
+        List<String[]> messages = new ArrayList<>();
+        for (BotTalk.Line line : talk.recent(14)) {
+            String role = line.owner() ? "user" : "assistant";
+            String text = line.text().getString().trim();
+            if (text.isEmpty()) {
+                continue;
+            }
+            if (messages.isEmpty() && !line.owner()) {
+                // le fil commence par son proprietaire
+                continue;
+            }
+            if (!messages.isEmpty() && messages.getLast()[0].equals(role)) {
+                messages.getLast()[1] = messages.getLast()[1] + "\n" + text;
+            } else {
+                messages.add(new String[]{role, text});
+            }
+        }
+        if (messages.isEmpty() || !messages.getLast()[0].equals("user")) {
+            messages.add(new String[]{"user", "..."});
+        }
+        return messages;
+    }
+
+    // -- L'appel ---------------------------------------------------------------------------------------------
+
+    private static synchronized HttpClient http() {
+        if (http == null) {
+            http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
+        }
+        return http;
+    }
+
+    private static CompletableFuture<String> send(String system, List<String[]> thread) {
+        String provider = provider();
+        boolean anthropic = provider.equals("anthropic");
+        String key = KEY.get().trim();
+        String url = url();
+        String model = model();
+        try {
+            HttpRequest request = request(anthropic, url, key, body(anthropic, model, system, thread,
+                    !thinkingRefused));
+            return http().sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                    .thenCompose(response -> {
+                        if (anthropic && !thinkingRefused && response.statusCode() == 400
+                                && response.body().contains("thinking")) {
+                            // ce modele refuse qu'on coupe sa reflexion : sans le champ, une fois pour toutes
+                            thinkingRefused = true;
+                            return http().sendAsync(request(anthropic, url, key, body(true, model, system, thread,
+                                    false)), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                        }
+                        return CompletableFuture.completedFuture(response);
+                    })
+                    .thenApply(response -> read(anthropic, response));
+        } catch (RuntimeException error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
+    private static HttpRequest request(boolean anthropic, String url, String key, String body) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(25))
+                .header("content-type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
+        if (anthropic) {
+            builder.header("x-api-key", key).header("anthropic-version", "2023-06-01");
+        } else {
+            builder.header("Authorization", "Bearer " + key);
+        }
+        return builder.build();
+    }
+
+    private static String body(boolean anthropic, String model, String system, List<String[]> thread,
+                               boolean noThinking) {
+        JsonObject body = new JsonObject();
+        body.addProperty("model", model);
+        JsonArray messages = new JsonArray();
+        if (anthropic) {
+            body.addProperty("max_tokens", noThinking ? 300 : 1500);
+            body.addProperty("system", system);
+            if (noThinking) {
+                JsonObject thinking = new JsonObject();
+                thinking.addProperty("type", "disabled");
+                body.add("thinking", thinking);
+            }
+        } else {
+            messages.add(message("system", system));
+        }
+        for (String[] line : thread) {
+            messages.add(message(line[0], line[1]));
+        }
+        body.add("messages", messages);
+        return body.toString();
+    }
+
+    private static JsonObject message(String role, String content) {
+        JsonObject message = new JsonObject();
+        message.addProperty("role", role);
+        message.addProperty("content", content);
+        return message;
+    }
+
+    /** Le texte de la reponse (Anthropic : le premier bloc de texte ; OpenAI : le premier choix). */
+    private static String read(boolean anthropic, HttpResponse<String> response) {
+        if (response.statusCode() / 100 != 2) {
+            throw new IllegalStateException("HTTP " + response.statusCode() + errorType(response.body()));
+        }
+        JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+        if (anthropic) {
+            for (JsonElement block : json.getAsJsonArray("content")) {
+                JsonObject object = block.getAsJsonObject();
+                if (object.has("type") && object.get("type").getAsString().equals("text")) {
+                    return object.get("text").getAsString();
+                }
+            }
+            return "";
+        }
+        JsonArray choices = json.getAsJsonArray("choices");
+        if (choices == null || choices.isEmpty()) {
+            return "";
+        }
+        JsonElement content = choices.get(0).getAsJsonObject().getAsJsonObject("message").get("content");
+        return content == null || content.isJsonNull() ? "" : content.getAsString();
+    }
+
+    /** « (authentication_error) » : le genre d'erreur, jamais le message entier (il peut citer la cle). */
+    private static String errorType(String body) {
+        try {
+            JsonObject error = JsonParser.parseString(body).getAsJsonObject().getAsJsonObject("error");
+            if (error != null && error.has("type") && !error.get("type").isJsonNull()) {
+                return " (" + SECRET.matcher(error.get("type").getAsString()).replaceAll("***") + ")";
+            }
+            if (error != null && error.has("code") && !error.get("code").isJsonNull()) {
+                return " (" + SECRET.matcher(error.get("code").getAsString()).replaceAll("***") + ")";
+            }
+        } catch (RuntimeException ignored) {
+            // pas du JSON : le statut suffit
+        }
+        return "";
+    }
+
+    private static String reason(Throwable error) {
+        Throwable cause = error;
+        while (cause != null && cause.getCause() != null && (cause.getMessage() == null
+                || cause instanceof java.util.concurrent.CompletionException)) {
+            cause = cause.getCause();
+        }
+        if (cause == null) {
+            return "reponse vide";
+        }
+        String message = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+        return SECRET.matcher(message).replaceAll("***");
+    }
+
+    // -- La reponse ------------------------------------------------------------------------------------------
+
+    /** Ce qu'il dira, l'action demandee (null sans action), et s'il se tait. */
+    record Reply(String text, String action, String argument, boolean silent) {
+    }
+
+    static Reply parse(String answer) {
+        String text = answer == null ? "" : answer.trim();
+        String action = null;
+        String argument = "";
+        boolean silent = false;
+        Matcher matcher = ACTION.matcher(text);
+        while (matcher.find()) {
+            String word = PlayerBots.plain(matcher.group(1));
+            if (word.equals("silence")) {
+                silent = true;
+            } else if (action == null && KNOWN.contains(word)) {
+                action = word;
+                argument = matcher.group(2) == null ? "" : matcher.group(2).trim();
+            }
+        }
+        text = clean(ACTION.matcher(text).replaceAll(" "));
+        return new Reply(text, action, argument, silent && action == null);
+    }
+
+    /** Comme ses autres phrases : sans accents ni mise en forme, sur une ligne, pas trop long. */
+    static String clean(String text) {
+        String plain = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replace('\u2019', '\'').replaceAll("\u00AB\\s*", "\"").replaceAll("\\s*\u00BB", "\"")
+                .replace('\u201C', '"').replace('\u201D', '"').replace("\u0153", "oe").replace("\u0152", "Oe")
+                .replaceAll("[*_#`~>|]", "").replaceAll("[\\p{So}\\p{Cs}\\p{Cn}]", "")
+                .replaceAll("\\s+", " ").trim();
+        if (plain.length() <= 280) {
+            return plain;
+        }
+        String cut = plain.substring(0, 280);
+        int end = Math.max(cut.lastIndexOf(". "), Math.max(cut.lastIndexOf("! "), cut.lastIndexOf("? ")));
+        return end > 80 ? cut.substring(0, end + 1) : cut.substring(0, 277).trim() + "...";
+    }
+
+    // -- /bot ia -------------------------------------------------------------------------------------------------
+
+    /** Ou en est l'IA : branchee ou non, le fournisseur, le modele, le compte du jour, la derniere erreur. */
+    static int status(CommandSourceStack source) {
+        if (!enabled()) {
+            boolean keyed;
+            try {
+                keyed = !KEY.get().isBlank();
+            } catch (IllegalStateException notLoaded) {
+                keyed = false;
+            }
+            String why = keyed ? "il manque le nom du modele (modele) pour " + provider() : "mets une cle d'API "
+                    + "(cle)";
+            source.sendSuccess(() -> Component.literal("IA : non branchee : " + why + " dans config/berskar-ia.toml, "
+                    + "sur le serveur (le fichier se relit tout seul).").withStyle(ChatFormatting.GRAY), false);
+            return 0;
+        }
+        String error = lastError;
+        source.sendSuccess(() -> Component.literal("IA : branchee (" + provider() + ", " + model() + "), "
+                + Math.min(used, DAILY.get()) + " questions aujourd'hui sur " + DAILY.get()
+                + (OVERHEARD.get() ? ", aussi sans son nom" : "") + (ACTIONS.get() ? ", avec les ordres" : "")
+                + (error.isEmpty() ? "." : ". Derniere erreur : " + error + "."))
+                .withStyle(ChatFormatting.GREEN), false);
+        return 1;
+    }
+}

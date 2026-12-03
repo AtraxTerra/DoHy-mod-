@@ -3204,7 +3204,7 @@ sinon (elle répare son propre équipement à Raccommodage).
 
 Demandé le 2026-12-03 (« peut-être une partie chat pour discuter »). Sans clé d'API ni réseau : il
 comprend le français du chat (accents, majuscules et ponctuation indifférents) et répond d'après
-son état réel.
+son état réel. Une vraie IA peut s'y ajouter, en option : voir « Une vraie IA » plus bas.
 
 - **Les questions, avant les ordres** : *ça va ?* (sa vie, sa faim, et parfois « Et toi ? ») ;
   *tu fais quoi ?* (son ordre et ses compteurs, la course en cours, le monstre qu'il combat, KO,
@@ -3276,6 +3276,34 @@ Il reprend tes mots tels que tu les as écrits (accents et majuscules) ; *ma mai
 maison* dans sa bouche. *Oublie ça* : il oublie ce qu'il vient de retenir. Seul en ligne avec lui,
 il retient aussi sans son nom (*retiens que...*, *rappelle-moi...*), mais ne va nulle part sans son
 nom.
+
+### Une vraie IA, en option (2026-12-03)
+
+Demandé le 2026-12-03 (« Oui », à la proposition d'une vraie IA avec sa propre clé). Par défaut,
+rien ne change. Avec une **clé d'API** dans `config/berskar-ia.toml` **sur le serveur** (le fichier
+se crée au premier démarrage et se relit tout seul quand on l'enregistre), ce que sa discussion
+intégrée ne comprend pas part chez un modèle de langage :
+
+- **Claude** d'Anthropic (`fournisseur = "anthropic"`, modèle par défaut `claude-haiku-5-5`, le
+  plus rapide), **Mistral** (`"mistral"`, `mistral-small-latest` par défaut), ou tout service
+  compatible avec l'API d'OpenAI (`"openai"`, avec son `adresse` et son `modele` : OpenAI,
+  OpenRouter, Groq...).
+- **Ce qu'il sait** : son état réel (vie, faim, niveau, ce qu'il fait, où il est, l'heure, la
+  météo, son sac, à quelle distance tu es), ses lieux, ses notes, et le fil des derniers
+  échanges. Il répond en une ou deux phrases, à sa manière (sans accents, comme ses autres
+  phrases).
+- **Il agit** : demandé avec d'autres mots que les siens (*occupe-toi de la forêt*), l'IA lance
+  l'ordre qui va (suivre, rester, garder, récolter, bûcheron, mine, pêche, taper, ranger, manger,
+  se ravitailler, la boîte à golem, l'expérience, apporte-moi, aller à un lieu connu) ; `actions =
+  false` pour l'en empêcher.
+- **Sans son nom**, seul en ligne avec lui : elle répond aussi, et se tait quand ce n'est
+  visiblement pas pour lui (`sans_nom = false` pour l'éviter).
+- **Les ordres et les questions qu'il connaît restent à la discussion intégrée** (instantanée,
+  gratuite) ; l'IA ne prend que le reste. Une question à la fois ; **au plus 300 par jour** pour
+  tout le serveur (`par_jour`). En panne (pas de réseau, clé refusée), il répond comme sans IA.
+- **La clé reste sur le serveur** : la config commune n'est jamais envoyée aux joueurs, et la clé
+  n'est jamais écrite dans le journal (seulement le genre d'erreur). `/bot ia` : branchée ou non,
+  le fournisseur, le modèle, le compte du jour, la dernière erreur.
 
 ### La nuit (2026-12-03)
 

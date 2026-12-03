@@ -73,7 +73,7 @@ public final class DoHy {
         fr.atraxterra.dohy.fallendor.DoHyFallendor.register(modBus);
         // Le profil et la vitrine (ProfileMod) : la description, la banniere, les badges, les objets.
         fr.atraxterra.dohy.profile.Profiles.register(modBus);
-        fr.atraxterra.dohy.teammate.DoHyTeammates.register(modBus);
+        fr.atraxterra.dohy.teammate.DoHyTeammates.register(modBus, container);
         LOGGER.info("DoHy charge");
     }
 }

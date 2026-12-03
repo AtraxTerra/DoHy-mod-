@@ -2,13 +2,15 @@ package fr.atraxterra.dohy.teammate;
 
 import fr.atraxterra.dohy.DoHy;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.function.Supplier;
 
-/** L'enregistrement des coequipiers : leur carnet, garde sur l'Overworld. */
+/** L'enregistrement des coequipiers : leur carnet, garde sur l'Overworld ; la config de leur IA facultative. */
 public final class DoHyTeammates {
 
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
@@ -23,7 +25,9 @@ public final class DoHyTeammates {
     private DoHyTeammates() {
     }
 
-    public static void register(IEventBus modBus) {
+    public static void register(IEventBus modBus, ModContainer container) {
         ATTACHMENTS.register(modBus);
+        // une config commune (jamais envoyee aux joueurs, contrairement a celle du serveur) : la cle d'API
+        container.registerConfig(ModConfig.Type.COMMON, BotAi.SPEC, "berskar-ia.toml");
     }
 }

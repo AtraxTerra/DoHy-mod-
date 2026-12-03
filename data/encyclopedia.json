@@ -4569,6 +4569,16 @@
           ]
         },
         {
+          "title": "Une vraie IA",
+          "text": [
+            "En option : avec une cle d'API dans config/berskar-ia.toml, sur le serveur, ce qu'il ne comprend pas part chez une vraie IA (Claude, Mistral, ou un service compatible OpenAI).",
+            "- elle connait son etat (vie, faim, sac, ce qu'il fait), ses lieux, ses notes et vos derniers echanges, et repond en une ou deux phrases ;",
+            "- demande-lui avec tes mots (occupe-toi de la foret) : elle lance l'ordre qui va ;",
+            "- seul en ligne avec lui, elle repond aussi sans son nom, et se tait si ce n'est pas pour lui.",
+            "Les ordres et les questions qu'il connait restent instantanes et gratuits. La cle reste sur le serveur. /bot ia : ou ca en est."
+          ]
+        },
+        {
           "title": "Le remplacant AFK",
           "text": [
             "Quand tu te deconnectes, il reste : les chunks autour de lui restent charges et les monstres y apparaissent comme autour d'un joueur. Il revient seul au demarrage du serveur.",
@@ -4607,6 +4617,7 @@
         "/bot golem : la boite a golem",
         "/bot xp : il te donne son experience",
         "/bot remarques : combien il parle de lui-meme",
+        "/bot ia : son IA est-elle branchee ?",
         "/bot apporte 10 fer : il te l'apporte",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",

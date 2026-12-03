@@ -1150,6 +1150,11 @@ final class BotBrain {
         PlayerBots.say(bot, text);
     }
 
+    /** Le joueur a qui il repond en prive en ce moment (null : dans le chat). */
+    ServerPlayer whispering() {
+        return whisperTo;
+    }
+
     /** Ce qu'il dit pendant {@code action} va en prive a ce joueur. */
     void whisper(ServerPlayer to, Runnable action) {
         ServerPlayer before = whisperTo;
