@@ -4536,6 +4536,7 @@
             "- mine (creuse) : place-toi a l'entree, face a la roche, a la hauteur voulue (-59 pour les diamants) : une galerie de 32 blocs droit devant, puis des branches de 12 blocs tous les trois blocs. Il prend les minerais qu'il voit, pose des torches, comble les trous, et range au coffre pres de l'entree. Il ne casse jamais un bloc qui touche de la lave ou de l'eau : la galerie s'arrete la.",
             "- range, mange, sac, ravitaille-toi : ranger, manger, ouvrir son sac, se servir au coffre.",
             "- golem : il va tout de suite a ta boite a golem (il y va aussi seul).",
+            "- xp (donne-moi ton experience) : l'experience qu'il a gagnee (une ferme AFK, la mine) arrive a tes pieds en orbes ; elles reparent ce qui a Raccommodage.",
             "- apporte-moi 10 fer (du pain, une pile de pierre, une epee en diamant, tout le charbon) : il le prend dans les coffres pres de sa place, de lui ou de toi (sinon dans son sac) et te l'apporte, ou qu'il soit. Sans nombre : une pile.",
             "Son menu montre ce qu'il y a dans les coffres autour de lui : un clic sur un objet, il t'en apporte une pile.",
             "! Les ordres a une place la prennent la ou tu es : place-toi d'abord."
@@ -4578,6 +4579,7 @@
         "/bot sac : ouvrir son sac",
         "/bot ravitaille : se servir au coffre",
         "/bot golem : la boite a golem",
+        "/bot xp : il te donne son experience",
         "/bot apporte 10 fer : il te l'apporte",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",

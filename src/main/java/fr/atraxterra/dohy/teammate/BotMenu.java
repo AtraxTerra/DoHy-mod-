@@ -108,6 +108,10 @@ public final class BotMenu extends MenuController {
                     "arme, une canne, des graines")).accent(GOLD).action("supply"));
             actions.add(Card.of(new ItemStack(PalaGolem.CROQUETTE.get()), "Boite a golem", List.of(
                     "Sortir le metal, remettre", "des croquettes")).accent(GOLD).action("golem"));
+            actions.add(Card.of(new ItemStack(Items.EXPERIENCE_BOTTLE), "Son experience", List.of(
+                    "Niveau " + bot.experienceLevel + " (" + BotOrders.experience(bot) + " points)",
+                    "Clic : il te la donne")).accent(GREEN).action("xp")
+                    .state(BotOrders.experience(bot) > 0 ? MenuView.NORMAL : MenuView.DISABLED));
             actions.add(Card.of(new ItemStack(Items.ENDER_PEARL), "Rappeler", List.of("Il vient a cote de toi",
                     "et te suit")).accent(BLUE).action("recall"));
             actions.add(Card.of(new ItemStack(Items.OAK_DOOR), "Renvoyer", List.of("Il se deconnecte",
@@ -145,6 +149,7 @@ public final class BotMenu extends MenuController {
                         "- ravitaille-toi : il prend au coffre ce qui lui manque (seul aussi, sans objet "
                                 + "enchante, renomme ou rare)",
                         "- golem : il vide ta boite a golem au coffre et y remet des croquettes (seul aussi)",
+                        "- xp : il te donne l'experience de sa ferme AFK ou de sa mine",
                         "- apporte-moi 10 fer (du pain, une pile de pierre, tout le charbon...) : il va le "
                                 + "chercher dans les coffres et te l'apporte ; /bot apporte <objet>",
                         "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
@@ -252,6 +257,7 @@ public final class BotMenu extends MenuController {
             case "eat" -> BotOrders.eat(player);
             case "supply" -> BotOrders.supply(player);
             case "golem" -> BotOrders.golem(player);
+            case "xp" -> BotOrders.xp(player);
             case "recall" -> BotOrders.recall(player);
             case "dismiss" -> BotOrders.dismiss(player);
             case "talk" -> BotOrders.talk(player);

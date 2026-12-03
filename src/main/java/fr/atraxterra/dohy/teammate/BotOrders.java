@@ -26,6 +26,8 @@ import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
@@ -94,6 +96,7 @@ public final class BotOrders {
                         .executes(context -> supply(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("golem")
                         .executes(context -> golem(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("xp").executes(context -> xp(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("apporte")
                         .executes(context -> fetch(context.getSource().getPlayerOrException(), ""))
                         .then(Commands.argument("objet", StringArgumentType.greedyString())
@@ -312,6 +315,41 @@ public final class BotOrders {
         return SharedSuggestionProvider.suggest(ids, after);
     }
 
+    /**
+     * Son experience (une ferme AFK, la mine) : il te la donne, en orbes a tes pieds — elles reparent
+     * au passage ce qui a Raccommodage, comme toutes les orbes.
+     */
+    static int xp(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        int points = experience(bot);
+        if (points <= 0) {
+            bot.brain().say("Je n'ai pas d'experience a te donner.", true);
+            return 1;
+        }
+        int level = bot.experienceLevel;
+        bot.experienceLevel = 0;
+        bot.experienceProgress = 0.0f;
+        bot.totalExperience = 0;
+        ExperienceOrb.award(owner.level(), owner.position(), points);
+        bot.brain().say("Tiens, mon experience : " + points + " points (j'etais niveau " + level + ").", true);
+        return 1;
+    }
+
+    /**
+     * Ses points d'experience, d'apres son niveau et sa barre, comme le jeu les compte (le total que
+     * garde le jeu ignore les niveaux donnes par /xp).
+     */
+    static int experience(Player player) {
+        int points = Math.round(player.experienceProgress * player.getXpNeededForNextLevel());
+        for (int level = 0; level < player.experienceLevel; level++) {
+            points += level >= 30 ? 112 + (level - 30) * 9 : level >= 15 ? 37 + (level - 15) * 5 : 7 + level * 2;
+        }
+        return points;
+    }
+
     /** Il va tout de suite a la boite a golem, si elle a besoin de lui (il y va aussi seul). */
     static int golem(ServerPlayer owner) {
         BotPlayer bot = mine(owner);
@@ -525,7 +563,12 @@ public final class BotOrders {
         if (bot == null) {
             return;
         }
-        if (has(rest, "apporte", "ramene", "donne-moi", "donne moi", "file-moi", "passe-moi", "il me faut",
+        // « donne-moi ton experience » avant « donne-moi 10 fer » (mais une fiole d'experience est un objet)
+        boolean experience = (has(rest, "experience") || rest.matches("(?s).*\\bxp\\b.*"))
+                && !has(rest, "fiole", "bouteille");
+        if (experience) {
+            xp(owner);
+        } else if (has(rest, "apporte", "ramene", "donne-moi", "donne moi", "file-moi", "passe-moi", "il me faut",
                 "j'ai besoin", "j ai besoin")) {
             fetch(owner, rest);
         } else if (has(rest, "ravitaille", "sers-toi", "sers toi", "va te servir", "chercher a manger")) {
@@ -562,8 +605,8 @@ public final class BotOrders {
             bot.brain().say("Ca va ! J'ai " + Mth.ceil(bot.getHealth() / 2.0f) + " coeurs sur 10 et "
                     + bot.getFoodData().getFoodLevel() + " de nourriture sur 20.", true);
         } else {
-            bot.brain().say("Je n'ai pas compris. Dis-moi : suis, reste, garde, recolte, peche, tape, range, mange, "
-                    + "ravitaille-toi, la boite a golem, ou apporte-moi 10 fer.", true);
+            bot.brain().say("Je n'ai pas compris. Dis-moi : suis, reste, garde, recolte, peche, tape, coupe du bois, "
+                    + "mine, range, mange, ravitaille-toi, la boite a golem, ton xp, ou apporte-moi 10 fer.", true);
         }
     }
 
