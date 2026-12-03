@@ -72,6 +72,10 @@ final class BotBrain {
     private int chestTimer;
     private boolean storing;
     private int storeTimer = 600;
+    /** Une recolte tous les quatre ticks, comme une main qui va vite. */
+    private int workCooldown;
+    /** Recoltes depuis le dernier tour au coffre : le champ fini, il y porte la recolte. */
+    private int sinceStore;
     private int castWait;
     private int castAge;
     private int teleportCooldown;
@@ -236,6 +240,16 @@ final class BotBrain {
         }
         BlockPos crop = nearestCrop(level, now);
         if (crop == null) {
+            if (!storing && sinceStore > 0 && BotGear.hasLoot(bot)) {
+                storing = true;
+            }
+            if (storing) {
+                if (store(level, center)) {
+                    sinceStore = 0;
+                }
+                return;
+            }
+            sinceStore = 0;
             if (reach(spot, 3.0d)) {
                 hold(owner);
             }
@@ -254,9 +268,15 @@ final class BotBrain {
         }
         nav.stop();
         bot.lookAt(EntityAnchorArgument.Anchor.EYES, middle);
+        if (workCooldown > 0) {
+            workCooldown--;
+            return;
+        }
+        workCooldown = 3;
         int done = BotWork.harvest(bot, level, crop);
         crops.remove(crop);
         if (done > 0) {
+            sinceStore += done;
             PlayerBots.count(bot, stats -> stats.harvest(done));
         }
     }
@@ -392,7 +412,9 @@ final class BotBrain {
         if (teleportCooldown > 0 || owner.isSpectator() || owner.isSleeping() || owner.isFallFlying()) {
             return;
         }
-        BlockPos spot = BotWork.safeNear(owner.level(), owner.blockPosition(), 2);
+        // derriere lui, pas dans ses pieds
+        BlockPos behind = owner.blockPosition().relative(owner.getDirection().getOpposite());
+        BlockPos spot = BotWork.safeNear(owner.level(), behind, 2);
         if (spot == null) {
             return;
         }
@@ -660,7 +682,7 @@ final class BotBrain {
         eating = 0;
         nav.stop();
         bot.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REST_TICKS, 1));
-        bot.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, REST_TICKS + 100, 4));
+        bot.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, REST_TICKS + 100, 3));
         BotRecord current = record != null ? record : PlayerBots.record(server, bot.getUUID());
         ServerPlayer owner = current == null ? null : PlayerBots.ownerOnline(server, current);
         if (knockouts.size() >= 3) {

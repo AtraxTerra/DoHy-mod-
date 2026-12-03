@@ -246,10 +246,11 @@ final class BotWork {
                 && !fluid.is(Fluids.LAVA) && !fluid.is(Fluids.FLOWING_LAVA);
     }
 
-    /** Le point de reapparition du monde, au sol. */
+    /** Le point de reapparition du monde, au sol (son chunk charge d'abord : sinon, pas de sol). */
     static BlockPos worldSpawn(MinecraftServer server) {
         ServerLevel overworld = server.overworld();
         BlockPos spawn = overworld.getRespawnData().pos();
+        overworld.getChunk(spawn.getX() >> 4, spawn.getZ() >> 4);
         BlockPos ground = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
         BlockPos safe = safeNear(overworld, ground, 4);
         return safe != null ? safe : ground;

@@ -84,6 +84,18 @@ public final class PlayerBots {
     private static int startDelay = -1;
     /** Le bonjour au proprietaire qui revient, quelques secondes apres sa connexion. */
     private static final Map<UUID, Integer> GREETINGS = new HashMap<>();
+    /** Ce qui attend quelques ticks : la reponse a un message du chat vient apres lui. */
+    private static final List<Later> LATER = new ArrayList<>();
+
+    private static final class Later {
+        private int ticks;
+        private final Runnable task;
+
+        private Later(int ticks, Runnable task) {
+            this.ticks = ticks;
+            this.task = task;
+        }
+    }
 
     private PlayerBots() {
     }
@@ -279,6 +291,7 @@ public final class PlayerBots {
     public static void onStopped(ServerStoppedEvent event) {
         startDelay = -1;
         GREETINGS.clear();
+        LATER.clear();
     }
 
     @SubscribeEvent
@@ -288,6 +301,14 @@ public final class PlayerBots {
             for (BotRecord record : book(server).bots()) {
                 if (record.active()) {
                     spawn(server, record, null, null, 0.0f);
+                }
+            }
+        }
+        if (!LATER.isEmpty()) {
+            for (Later later : List.copyOf(LATER)) {
+                if (--later.ticks <= 0) {
+                    LATER.remove(later);
+                    later.task.run();
                 }
             }
         }
@@ -385,7 +406,8 @@ public final class PlayerBots {
             return;
         }
         String rest = text.substring(name.length()).replaceFirst("^[\\s,:;!.?-]+", "");
-        server.execute(() -> BotOrders.chat(player, mine.id(), rest));
+        // une demi-seconde : la reponse s'affiche apres le message du joueur
+        server.execute(() -> LATER.add(new Later(10, () -> BotOrders.chat(player, mine.id(), rest))));
     }
 
     /** Ce qu'il casse va dans son sac (la recolte, ce qu'il mine) ; le reste tombe, comme d'habitude. */
