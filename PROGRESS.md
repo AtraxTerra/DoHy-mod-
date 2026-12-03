@@ -212,6 +212,35 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-03 (suite) — Le coéquipier discute
+
+Demandé le 2026-12-03 (« Continue, peut-être une partie chat pour discuter »). Recherches : les
+compagnons IA de Minecraft de 2026 (Mindcraft, AI Companion, Shabao, Blockpal, Gemini Companion)
+passent presque tous par un modèle de langage et la clé d'API du joueur ; ici, une discussion
+intégrée, sans clé ni réseau, qui répond d'après l'état réel du coéquipier (comme les commandes
+`!stats` et `!inventory` que Mindcraft donne à ses bots), avec un mode « discussion directe » (sans
+son nom, comme Shabao) et une réponse en privé (comme Blockpal) ; côté écriture de jeu, les
+« barks » qui se répètent lassent (les gardes de Skyrim) : jamais deux fois de suite la même phrase.
+Une PR par partie, empilées sur `feat/bot-xp`.
+
+**La discussion** (`feat/bot-discussion`) :
+- `BotTalk` : les questions sur lui, comprises avant les ordres — ça va, tu fais quoi (son ordre,
+  sa course, son combat), t'es où (la distance et la direction depuis toi, les coordonnées), ton
+  sac, combien de fer / t'as des diamants (son sac et les coffres près d'ici ; « et des diamants ? »
+  juste après), t'as besoin de quoi, quoi de neuf (ses compteurs depuis la dernière fois), ta vie,
+  t'as faim, ton niveau, ton arme, quelle heure, il pleut, on est où (le biome), ton âge, ce qu'il
+  aime, une blague. Une question qu'il ne comprend pas n'est plus prise pour un ordre (« t'as vu
+  des arbres ? » lançait le bûcheron), sauf demande polie (« tu peux me suivre ? »).
+- La petite conversation, après les ordres : salut, merci, bravo, je t'aime, pardon, lol, à plus ;
+  et ce que le joueur dit de lui-même (j'ai faim : il propose d'apporter à manger ; je suis
+  fatigué ; je m'ennuie...). Ses propres questions (« Et toi ? », « Tu veux que je te rejoigne ? »,
+  « Tu veux que j'aille en chercher ? ») attendent un oui ou un non pendant trente secondes.
+- **Directement dans le chat du serveur** (précisé par le joueur) : seul en ligne avec lui, on lui
+  parle **sans son nom** ; il répond à ce qu'il comprend (une question, la petite conversation, sa
+  propre question en attente), jamais à un ordre (« le coffre est plein » ne le fait pas ranger), et
+  se tait s'il ne comprend pas. Les ordres gardent son nom. `/msg Gaston ...` : il répond **en
+  privé** (sa réponse ne passe pas dans le chat de tous).
+
 ### 2026-12-03 (suite) — Le coéquipier : la nuit, le combat, le bois, la mine
 
 Demandé le 2026-12-03 (« Continue à l'améliorer », puis « Comme tu veux, aide-toi d'internet pour

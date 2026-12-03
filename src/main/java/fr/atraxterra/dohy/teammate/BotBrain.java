@@ -113,6 +113,10 @@ final class BotBrain {
     private int minuteTimer;
     /** Une course en cours (se ravitailler au coffre, la boite a golem) : elle passe avant son ordre. */
     private BotErrand errand;
+    /** La discussion : ses reponses, le fil des derniers echanges. */
+    private final BotTalk talk;
+    /** Il repond en prive a ce joueur (un message prive, son menu) plutot que dans le chat. */
+    private ServerPlayer whisperTo;
     /** Le prochain coup d'oeil a ce qui lui manque. */
     private int supplyTimer = 100;
     /** La graine qui lui a manque pour replanter (sa recolte). */
@@ -141,6 +145,7 @@ final class BotBrain {
 
     BotBrain(BotPlayer bot) {
         this.bot = bot;
+        this.talk = new BotTalk(bot);
         this.nav = new BotNavigator(bot);
         this.lumber = new BotLumber(bot);
         this.miner = new BotMiner(bot);
@@ -1110,8 +1115,17 @@ final class BotBrain {
         say(Component.literal(text), important);
     }
 
-    /** Une phrase avec des noms d'objets : chacun les lit dans sa langue. */
+    /**
+     * Une phrase avec des noms d'objets : chacun les lit dans sa langue. En prive (on lui a parle en
+     * prive, ou depuis son menu), elle va seulement a son proprietaire, meme s'il se tait dans le chat.
+     */
     void say(Component text, boolean important) {
+        if (whisperTo != null) {
+            talk.said(text);
+            whisperTo.sendSystemMessage(Component.translatable("commands.message.display.incoming",
+                    bot.getDisplayName(), text).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            return;
+        }
         if (record != null && !record.talk()) {
             return;
         }
@@ -1119,7 +1133,33 @@ final class BotBrain {
             return;
         }
         talkCooldown = 60;
+        talk.said(text);
         PlayerBots.say(bot, text);
+    }
+
+    /** Ce qu'il dit pendant {@code action} va en prive a ce joueur. */
+    void whisper(ServerPlayer to, Runnable action) {
+        ServerPlayer before = whisperTo;
+        whisperTo = to;
+        try {
+            action.run();
+        } finally {
+            whisperTo = before;
+        }
+    }
+
+    BotTalk talk() {
+        return talk;
+    }
+
+    /** Le monstre qu'il combat (null s'il ne se bat pas). */
+    LivingEntity foe() {
+        return target;
+    }
+
+    /** Ce que fait sa course en cours, en une phrase (null sans course). */
+    Component errandDoing() {
+        return errand == null ? null : errand.doing();
     }
 
     // -- Les courses (le ravitaillement) ---------------------------------------------------------------

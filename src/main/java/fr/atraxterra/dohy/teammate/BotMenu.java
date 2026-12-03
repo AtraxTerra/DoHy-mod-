@@ -152,6 +152,9 @@ public final class BotMenu extends MenuController {
                         "- xp : il te donne l'experience de sa ferme AFK ou de sa mine",
                         "- apporte-moi 10 fer (du pain, une pile de pierre, tout le charbon...) : il va le "
                                 + "chercher dans les coffres et te l'apporte ; /bot apporte <objet>",
+                        "- et des questions : ca va ?, tu fais quoi ?, t'es ou ?, ton sac ?, combien de fer ?, "
+                                + "quoi de neuf ?, t'as faim ?, une blague... (seul en ligne avec lui, sans son nom : "
+                                + "il repond a ce qu'il comprend ; /msg " + record.name() + " : en prive)",
                         "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
                         "! Il reste connecte quand tu pars et revient au demarrage du serveur : "
                                 + "tes chunks restent charges autour de lui.")))));

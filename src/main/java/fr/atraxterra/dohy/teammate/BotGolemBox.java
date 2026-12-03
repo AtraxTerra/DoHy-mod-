@@ -169,6 +169,11 @@ final class BotGolemBox extends BotErrand {
     // -- La course ---------------------------------------------------------------------------------
 
     @Override
+    Component doing() {
+        return Component.literal("Je m'occupe de ta boite a golem.");
+    }
+
+    @Override
     protected boolean tick(BotBrain brain) {
         if (served) {
             if (--linger > 0) {

@@ -2,6 +2,7 @@ package fr.atraxterra.dohy.teammate;
 
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
@@ -53,6 +54,11 @@ abstract class BotErrand {
 
     /** Un tick ; faux quand c'est fini. */
     protected abstract boolean tick(BotBrain brain);
+
+    /** Ce qu'il fait, en une phrase (« tu fais quoi ? ») ; null : rien a en dire. */
+    Component doing() {
+        return null;
+    }
 
     /** La course s'arrete avant la fin (KO, nouvel ordre, trop longue) : le couvercle retombe. */
     void cancel(BotBrain brain) {

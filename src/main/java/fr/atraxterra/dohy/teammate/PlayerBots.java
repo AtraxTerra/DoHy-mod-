@@ -8,6 +8,7 @@ import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.faction.absence.AbsenceData;
 import fr.atraxterra.dohy.faction.garrison.GarrisonSoldier;
 import fr.atraxterra.dohy.util.Plural;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -61,6 +63,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Les coequipiers (le bot joueur) : leur carnet, leur connexion et leur deconnexion, et ce qui
@@ -410,7 +414,11 @@ public final class PlayerBots {
         }
     }
 
-    /** « Gaston, suis-moi » : un message qui commence par son nom est un ordre. */
+    /**
+     * « Gaston, suis-moi », « Gaston, ca va ? » : un message qui commence par son nom est pour lui.
+     * Seul en ligne avec lui, on lui parle aussi sans son nom : il repond a ce qu'il comprend (une
+     * question, la petite conversation), jamais a un ordre.
+     */
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
         ServerPlayer player = event.getPlayer();
@@ -422,15 +430,55 @@ public final class PlayerBots {
         if (mine == null || !mine.active()) {
             return;
         }
-        String text = plain(event.getRawText());
+        String raw = event.getRawText().trim();
+        String text = plain(raw);
         String name = plain(mine.name());
-        if (!text.startsWith(name) || (text.length() > name.length()
-                && Character.isLetterOrDigit(text.charAt(name.length())))) {
+        boolean named = text.startsWith(name) && (text.length() == name.length()
+                || !Character.isLetterOrDigit(text.charAt(name.length())));
+        if (!named) {
+            if (online(server, mine) != null && alone(server)) {
+                server.execute(() -> LATER.add(new Later(10, () -> BotOrders.overheard(player, mine.id(), raw))));
+            }
             return;
         }
         String rest = text.substring(name.length()).replaceFirst("^[\\s,:;!.?-]+", "");
+        String said = raw.substring(Math.min(raw.length(), name.length())).replaceFirst("^[\\s,:;!.?-]+", "");
         // une demi-seconde : la reponse s'affiche apres le message du joueur
-        server.execute(() -> LATER.add(new Later(10, () -> BotOrders.chat(player, mine.id(), rest))));
+        server.execute(() -> LATER.add(new Later(10, () -> BotOrders.chat(player, mine.id(), rest, said))));
+    }
+
+    /** Le seul vrai joueur en ligne (les coequipiers ne comptent pas) : personne d'autre a qui parler. */
+    private static boolean alone(MinecraftServer server) {
+        int people = 0;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!(player instanceof BotPlayer)) {
+                people++;
+            }
+        }
+        return people == 1;
+    }
+
+    private static final Pattern WHISPER = Pattern.compile("^/?(?:msg|tell|w|whisper)\\s+(\\S+)\\s+(.+)$",
+            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    /** « /msg Gaston ca va ? » : il comprend de meme, et repond en prive. */
+    @SubscribeEvent
+    public static void onCommand(CommandEvent event) {
+        CommandSourceStack source = event.getParseResults().getContext().getSource();
+        if (!(source.getEntity() instanceof ServerPlayer player) || player instanceof BotPlayer) {
+            return;
+        }
+        Matcher whisper = WHISPER.matcher(event.getParseResults().getReader().getString().trim());
+        if (!whisper.matches()) {
+            return;
+        }
+        MinecraftServer server = player.level().getServer();
+        BotRecord mine = book(server).ofOwner(player.getUUID());
+        if (mine == null || !mine.active() || !mine.name().equalsIgnoreCase(whisper.group(1))) {
+            return;
+        }
+        String raw = whisper.group(2).trim();
+        server.execute(() -> LATER.add(new Later(10, () -> BotOrders.whisper(player, mine.id(), raw))));
     }
 
     /** Ce qu'il casse va dans son sac (la recolte, ce qu'il mine) ; le reste tombe, comme d'habitude. */
