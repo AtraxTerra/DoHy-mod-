@@ -4559,6 +4559,16 @@
           ]
         },
         {
+          "title": "Sa memoire",
+          "text": [
+            "Il retient ce que tu lui apprends dans le chat, meme apres un redemarrage du serveur :",
+            "- des lieux : ici c'est la mine (la ou tu te tiens) ; puis va a la mine (il y va et t'y attend), ou est la mine ?, c'est quoi ici ?, tes lieux ; oublie la mine. Ses lieux sont aussi dans son menu : un clic, il y va.",
+            "- des notes : retiens que le portail est derriere la ferme ; tes notes ?, tu te souviens du portail ? ; oublie tes notes.",
+            "- des rappels, a l'heure reelle : rappelle-moi dans 10 minutes de sortir le pain (dans une heure et demie, dans 30 secondes... 24 heures au plus) ; mes rappels ; annule les rappels. Il te previent dans le chat, avec une cloche (en prive s'il se tait).",
+            "Oublie ca : il oublie ce qu'il vient de retenir. Seul en ligne avec lui, il retient aussi sans son nom (retiens que..., rappelle-moi...), mais ne va nulle part sans son nom."
+          ]
+        },
+        {
           "title": "Le remplacant AFK",
           "text": [
             "Quand tu te deconnectes, il reste : les chunks autour de lui restent charges et les monstres y apparaissent comme autour d'un joueur. Il revient seul au demarrage du serveur.",
