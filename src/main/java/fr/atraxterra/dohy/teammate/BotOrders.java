@@ -3,15 +3,19 @@ package fr.atraxterra.dohy.teammate;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.ui.view.UiNet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -24,15 +28,18 @@ import net.minecraft.util.Util;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -44,6 +51,8 @@ import java.util.regex.Pattern;
 public final class BotOrders {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    /** Le nombre devant l'objet, dans « /bot apporte 10 iron_ingot ». */
+    private static final Pattern COUNT = Pattern.compile("^\\d+\\s+");
     /** Les noms proposes a la premiere invocation (on le renomme quand on veut). */
     private static final List<String> NAMES = List.of("Gaston", "Margot", "Lucien", "Rosalie", "Leon", "Suzanne",
             "Marius", "Josette", "Firmin", "Odette", "Barnabe", "Colette");
@@ -81,6 +90,12 @@ public final class BotOrders {
                         .executes(context -> supply(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("golem")
                         .executes(context -> golem(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("apporte")
+                        .executes(context -> fetch(context.getSource().getPlayerOrException(), ""))
+                        .then(Commands.argument("objet", StringArgumentType.greedyString())
+                                .suggests((context, builder) -> suggest(context.getSource(), builder))
+                                .executes(context -> fetch(context.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(context, "objet")))))
                 .then(Commands.literal("mange").executes(context -> eat(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("sac").executes(context -> bag(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("parle").executes(context -> talk(context.getSource().getPlayerOrException())))
@@ -249,6 +264,45 @@ public final class BotOrders {
         }
         bot.brain().supplyNow();
         return 1;
+    }
+
+    /** « Apporte-moi 10 fer » : il va le chercher dans les coffres (ou son sac) et te l'apporte. */
+    static int fetch(ServerPlayer owner, String text) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().fetch(text);
+        return 1;
+    }
+
+    /** Une carte du menu : une pile de cet objet. */
+    static int fetch(ServerPlayer owner, Item item) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().fetch(item);
+        return 1;
+    }
+
+    /** Ce qu'il y a dans les coffres autour de lui : les identifiants, apres un nombre s'il y en a un. */
+    private static CompletableFuture<Suggestions> suggest(CommandSourceStack source, SuggestionsBuilder builder) {
+        if (!(source.getEntity() instanceof ServerPlayer owner) || owner instanceof BotPlayer) {
+            return builder.buildFuture();
+        }
+        BotRecord record = PlayerBots.of(owner);
+        BotPlayer bot = record == null ? null : PlayerBots.online(owner.level().getServer(), record);
+        if (bot == null || !(bot.level() instanceof ServerLevel level)) {
+            return builder.buildFuture();
+        }
+        Matcher number = COUNT.matcher(builder.getRemaining());
+        SuggestionsBuilder after = number.find() ? builder.createOffset(builder.getStart() + number.end()) : builder;
+        List<String> ids = new ArrayList<>();
+        for (Item item : BotFetch.stock(level, BotFetch.sources(bot, level, bot.brain().home(), owner)).keySet()) {
+            ids.add(BuiltInRegistries.ITEM.getKey(item).getPath());
+        }
+        return SharedSuggestionProvider.suggest(ids, after);
     }
 
     /** Il va tout de suite a la boite a golem, si elle a besoin de lui (il y va aussi seul). */
@@ -464,7 +518,14 @@ public final class BotOrders {
         if (bot == null) {
             return;
         }
-        if (has(rest, "reste", "attends", "stop", "afk", "bouge pas")) {
+        if (has(rest, "apporte", "ramene", "donne-moi", "donne moi", "file-moi", "passe-moi", "il me faut",
+                "j'ai besoin", "j ai besoin")) {
+            fetch(owner, rest);
+        } else if (has(rest, "ravitaille", "sers-toi", "sers toi", "va te servir", "chercher a manger")) {
+            supply(owner);
+        } else if (has(rest, "va chercher")) {
+            fetch(owner, rest);
+        } else if (has(rest, "reste", "attends", "stop", "afk", "bouge pas")) {
             order(owner, BotOrder.POST, AfkAction.NONE);
         } else if (has(rest, "peche")) {
             order(owner, BotOrder.POST, AfkAction.FISH);
@@ -474,8 +535,6 @@ public final class BotOrders {
             order(owner, BotOrder.GUARD, AfkAction.NONE);
         } else if (has(rest, "recolte", "champ", "culture")) {
             order(owner, BotOrder.HARVEST, AfkAction.NONE);
-        } else if (has(rest, "ravitaille", "sers-toi", "sers toi", "va te servir", "chercher a manger")) {
-            supply(owner);
         } else if (has(rest, "golem", "boite", "croquette")) {
             golem(owner);
         } else if (has(rest, "range", "coffre", "depose")) {
@@ -493,7 +552,7 @@ public final class BotOrders {
                     + bot.getFoodData().getFoodLevel() + " de nourriture sur 20.", true);
         } else {
             bot.brain().say("Je n'ai pas compris. Dis-moi : suis, reste, garde, recolte, peche, tape, range, mange, "
-                    + "ravitaille-toi ou la boite a golem.", true);
+                    + "ravitaille-toi, la boite a golem, ou apporte-moi 10 fer.", true);
         }
     }
 

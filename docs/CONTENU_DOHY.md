@@ -3147,6 +3147,29 @@ couvercle se lève (le son du coffre) le temps qu'il s'y serve, et retombe quand
   remises »). Le métal rangé compte dans les **objets rangés** du rapport d'absence. **golem** (ou
   **boîte**, **croquettes**) dans le chat, `/bot golem` ou la carte « Boîte à golem » du menu l'y
   envoient tout de suite, et il répond toujours (rien à faire, pas de boîte à lui).
+- **« Apporte-moi … »** : dans le chat (« Gaston, apporte-moi 10 fer », « ramène-moi du pain »,
+  « il me faut une pile de pierre », « donne-moi une épée en diamant », « apporte-moi tout le
+  charbon »), par `/bot apporte <objet>` (les identifiants de ce qu'il y a dans les coffres proposés
+  à la touche Tab, après un nombre éventuel), ou d'un clic dans son menu : la section **DANS LES
+  COFFRES** montre les douze objets les plus abondants autour de lui (un clic : une pile).
+  - **Le nombre** : en chiffres ou en lettres (« dix »), « une pile » (« deux piles »), « tout » ;
+    sans nombre, une pile (un seul objet pour ce qui ne s'empile pas). Au plus neuf piles et ce
+    que son sac peut porter.
+  - **L'objet**, parmi ce qu'il a sous la main : son nom français (les traductions du mod pour ses
+    objets ; un dictionnaire d'environ 200 mots pour ceux de Minecraft, composables : « lingot de
+    cuivre », « planches de bouleau », « laine rouge », « canne à pêche »), son nom dans la langue
+    du serveur, ou son identifiant (`iron_ingot`). Un seul mot vise la forme courante (« fer » : le
+    lingot, sinon le fer brut… ; « steak » : cuit d'abord) ; à égalité, le plus abondant.
+  - **Où** : les coffres près de sa place, de lui et de son propriétaire (16 blocs), du plus proche
+    au plus loin ; s'il en manque, son sac. Ici rien n'est interdit (enchanté, renommé) : c'est le
+    propriétaire qui demande.
+  - **La livraison** : à pied s'il est près ; à plus de 48 blocs, ou dans une autre dimension, il le
+    rejoint d'un coup (derrière lui), comme en le suivant. De la main à la main ; inventaire plein,
+    le reste à ses pieds ; propriétaire mort (l'écran de mort), il attend qu'il revienne à la vie
+    (donné à un mort, tout serait perdu). Il dit ce qu'il apporte (« Je vais chercher ça : Lingot de fer x10 »,
+    puis « Tiens : Lingot de fer x10 », ou « (sur 20 demandés) »). Une demande passe avant la
+    course en cours ; un nouvel ordre ou un KO l'annulent ; propriétaire déconnecté, il garde ce
+    qu'il a pris (cela repartira au coffre), puis reprend son ordre (sa place, sa récolte).
 
 ### Le KO
 
@@ -3169,7 +3192,7 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac|ravitaille|golem`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+`/bot range|mange|sac|ravitaille|golem`, `/bot apporte <objet>`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
 `/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
@@ -3183,7 +3206,8 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
-  `BotSupply` (le ravitaillement), `BotGolemBox` (la boîte à golem), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
+  `BotSupply` (le ravitaillement), `BotGolemBox` (la boîte à golem), `BotFetch` (« apporte-moi »)
+  et `BotWords` (la demande en français : le nombre, l'objet), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
   les événements), `BotOrders` (`/bot` et le chat), `BotMenu` et `BotBag` (le menu et le sac),
   `BotRecord`, `BotBook`, `BotStats`, `BotOrder`, `AfkAction`, `DoHyTeammates` (le carnet,
   attachement `teammates` de l'Overworld).

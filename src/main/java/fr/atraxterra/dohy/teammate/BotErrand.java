@@ -37,6 +37,11 @@ abstract class BotErrand {
         return level;
     }
 
+    /** La course tient-elle encore ? Par defaut, tant qu'il est dans la dimension ou elle a commence. */
+    boolean valid() {
+        return bot.level() == level;
+    }
+
     /** Un tick de course ; faux quand elle est finie (ou trop longue : il abandonne). */
     final boolean step(BotBrain brain) {
         if (++age > limit) {
@@ -54,10 +59,18 @@ abstract class BotErrand {
         BotChests.close(bot);
     }
 
-    /** Vers un bloc : ARRIVED a portee de main (il le regarde), STUCK sans chemin (trois essais). */
+    /**
+     * Vers un bloc : ARRIVED a portee de main (il le regarde), STUCK sans chemin (trois essais). A
+     * plus de 48 blocs (il vient de rejoindre son proprietaire au loin), il y revient d'un coup,
+     * comme a son poste.
+     */
     protected Reach approach(BotBrain brain, BlockPos pos) {
         Vec3 middle = Vec3.atCenterOf(pos);
         BotNavigator nav = brain.nav();
+        if (bot.level() != level || bot.distanceToSqr(middle) > 48.0d * 48.0d) {
+            brain.teleportNear(level, pos);
+            return Reach.WALKING;
+        }
         if (bot.distanceToSqr(middle) > REACH * REACH) {
             nav.moveTo(middle, 2.0d, false);
             if (nav.failures() >= 3) {

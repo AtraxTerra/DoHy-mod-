@@ -246,6 +246,16 @@ trois ajouts proposés, le joueur a choisi « Tout » : une PR chacun, empilées
 - Il garde ses croquettes (elles ne partent plus au coffre avec le butin). `golem` (chat),
   `/bot golem`, carte « Boîte à golem » ; l'encyclopédie du golem gardien renvoie au coéquipier.
 
+**« Apporte-moi … »** (`feat/bot-apporte`, empilée sur la boîte à golem) :
+- « Gaston, apporte-moi 10 fer » (aussi ramène-moi, donne-moi, il me faut, j'ai besoin de),
+  `/bot apporte <objet>` (Tab : ce qu'il y a dans les coffres), ou un clic dans la nouvelle section
+  **DANS LES COFFRES** de son menu. Il prend l'objet dans les coffres près de sa place, de lui et de
+  son propriétaire (puis dans son sac), et le lui apporte : à pied, ou d'un coup au-delà de 48 blocs
+  et dans une autre dimension ; de la main à la main.
+- `BotWords` : le nombre (chiffres, lettres, piles, tout) et l'objet, choisi parmi ce qu'il a sous la
+  main par ses noms (traductions françaises du mod lues dans le jar, dictionnaire des objets de
+  Minecraft, langue du serveur, identifiant) ; la forme courante d'un matériau d'abord.
+
 ### 2026-12-03 — Le coéquipier, un bot joueur
 
 Demandé le 2026-12-03 (« J'aimerais un bot joueur »). Choix du joueur : coéquipier et remplaçant
