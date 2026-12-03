@@ -60,12 +60,27 @@ public class SpawnNpc extends PathfinderMob {
         CAVE_PIERRE("cave_pierre", "Tailleur de pierre", null),
         CAVE_TOXIQUE("cave_toxique", "Chimiste", null),
         CAVE_AQUATIQUE("cave_aquatique", "Scaphandrier", null),
-        CAVE_VOLCANIQUE("cave_volcanique", "Fondeuse", null);
+        CAVE_VOLCANIQUE("cave_volcanique", "Fondeuse", null),
+        /**
+         * Les PNJ des evenements communautaires, au spawn le temps de leur evenement
+         * ({@link SpawnCommunity}) : l'ecran de l'evenement
+         * ({@link fr.atraxterra.dohy.communaute.CommunityScreens}). Leur nom est celui du fichier des
+         * evenements ; celui d'ici n'est qu'un repli.
+         */
+        EVENT_GALETTE("event_galette", "Boulangere", null),
+        EVENT_PIRATE("event_pirate", "Capitaine", null),
+        EVENT_TRIXIUM_RACE("event_trixium_race", "Arbitre", null),
+        EVENT_SUMMER_RUSH("event_summer_rush", "Maitre-nageuse", null),
+        EVENT_AUGUST("event_august", "Forgeronne", null),
+        EVENT_HALLOWEEN("event_halloween", "Sorciere", null),
+        EVENT_CHRISTMAS("event_christmas", "Lutine", null);
 
         /** La couleur des kits : le rouge de la marque. */
         private static final int KITS_COLOR = 0xEF3826;
         /** Le rouge du Pere Noel. */
         private static final int ADVENT_COLOR = 0xD42A2A;
+        /** Les PNJ des evenements, si le fichier des evenements ne dit rien : l'or des fetes. */
+        private static final int EVENT_COLOR = 0xFAC400;
 
         private final String id;
         private final String title;
@@ -114,10 +129,28 @@ public class SpawnNpc extends PathfinderMob {
             };
         }
 
+        /** Le theme de l'evenement communautaire dont il est le PNJ ({@code galette}...), {@code null} sinon. */
+        public String eventTheme() {
+            return id.startsWith("event_") ? id.substring("event_".length()) : null;
+        }
+
+        /** Le PNJ de l'evenement communautaire d'un theme, {@code null} si aucun. */
+        public static Role ofEventTheme(String theme) {
+            for (Role role : values()) {
+                if (theme.equals(role.eventTheme())) {
+                    return role;
+                }
+            }
+            return null;
+        }
+
         /** Le mot de son enseigne : celui de l'ancienne borne. */
         public String label() {
             if (service != null) {
                 return service.label();
+            }
+            if (eventTheme() != null) {
+                return "EVENEMENT";
             }
             return this == ADVENT ? "CALENDRIER" : stratum() >= 0 ? "COMMANDES" : "KITS";
         }
@@ -128,6 +161,11 @@ public class SpawnNpc extends PathfinderMob {
             }
             if (stratum() >= 0) {
                 return fr.atraxterra.dohy.fallendor.Stratum.of(stratum()).color() & 0xFFFFFF;
+            }
+            if (eventTheme() != null) {
+                return fr.atraxterra.dohy.communaute.CommunityEvents.events().stream()
+                        .filter(event -> event.theme().equals(eventTheme())).findFirst()
+                        .map(event -> event.titleColor() & 0xFFFFFF).orElse(EVENT_COLOR);
             }
             return this == ADVENT ? ADVENT_COLOR : KITS_COLOR;
         }
@@ -186,7 +224,11 @@ public class SpawnNpc extends PathfinderMob {
         this.post = post.immutable();
         this.facing = facing;
         entityData.set(DATA_ROLE, role.ordinal());
-        setCustomName(Component.literal(role.title()).withColor(role.color()));
+        String title = role.eventTheme() == null ? role.title()
+                : fr.atraxterra.dohy.communaute.CommunityEvents.events().stream()
+                        .filter(event -> event.theme().equals(role.eventTheme())).findFirst()
+                        .map(fr.atraxterra.dohy.communaute.CommunityEvent::npc).orElse(role.title());
+        setCustomName(Component.literal(title).withColor(role.color()));
         setCustomNameVisible(true);
         snapTo(post.getX() + 0.5d, post.getY(), post.getZ() + 0.5d, facing, 0.0f);
         setYHeadRot(facing);
@@ -215,6 +257,8 @@ public class SpawnNpc extends PathfinderMob {
                 fr.atraxterra.dohy.noel.AdventMenu.INSTANCE.open(server);
             } else if (role.stratum() >= 0) {
                 fr.atraxterra.dohy.fallendor.StratumOrders.talk(server, role.stratum());
+            } else if (role.eventTheme() != null) {
+                fr.atraxterra.dohy.communaute.CommunityScreens.open(server);
             } else {
                 fr.atraxterra.dohy.kits.PlayerKitsMenu.INSTANCE.open(server);
             }

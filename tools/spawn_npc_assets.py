@@ -21,6 +21,14 @@ a gaz et combinaison jaune de DoHy), le scaphandrier de la strate aquatique (le 
 et la fondeuse de la strate volcanique (la combinaison thermique de la V13), chacun avec le liseré
 de la couleur de sa strate.
 
+Les PNJ des evenements communautaires, au spawn le temps de leur evenement : la boulangere de la
+galette des rois (couronne de papier dore), le capitaine du tresor des pirates (tricorne, bandeau),
+l'arbitre de la course au trixium (maillot raye, sifflet), la maitre-nageuse du Summer Rush, la
+forgeronne des forges d'aout (tablier de cuir, gants de fer), la sorciere d'Halloween (chapeau
+pointu) et la lutine des biscuits du Pere Noel (bonnet a pompon, collants rayes).
+
+Avec --only NOM[,NOM...], seules ces peaux sont ecrites (les autres ne bougent pas).
+
 Le bras et la jambe gauches du modele reprennent, en miroir, la texture des droits : les
 details asymetriques (insigne, pochette) ne vont donc que sur le torse et la tete.
 
@@ -790,13 +798,154 @@ def cave_volcanique(s):
     s.ring(ARM, 10, 12, shade(VOLCANIQUE, 0.8), 2)
 
 
+# -- Les PNJ des evenements communautaires (PalaCommunityEvent) ------------------------------------
+#
+# Au spawn le temps de leur evenement seulement (SpawnCommunity), hors du personnel de la maison :
+# chacun a la tenue de sa fete et la couleur de son theme.
+
+PAPER_GOLD = (250, 204, 70)
+
+
+def event_galette(s):
+    # la boulangere de la galette des rois : veste blanche, tablier creme, la couronne de papier dore
+    skin = (238, 196, 160)
+    hair = (150, 92, 46)
+    head(s, skin, hair, "bun", eyes=(80, 110, 60))
+    lips(s, (200, 96, 96))
+    outfit(s, (240, 238, 232), trousers=(52, 48, 56), shoes=SHOES, skin=skin, rolled=True)
+    buttons(s, (180, 176, 170), rows=(1, 2), col=3)
+    apron(s, (236, 214, 170), strap=(200, 170, 120))
+    s.on(BODY, "front", 2, 8, (250, 250, 252), 2)  # de la farine sur le tablier
+    s.on(BODY, "front", 5, 10, (250, 250, 252), 2)
+    circlet(s, PAPER_GOLD, (219, 93, 34))
+    for face in ("right", "left", "back", "front"):
+        for col in (1, 4, 7):
+            s.on(HAT, face, col, 0, PAPER_GOLD, 1)
+
+
+def event_pirate(s):
+    # le capitaine du tresor : tricorne a galon d'or, habit rouge a boutons d'or, bandeau sur l'oeil
+    skin = (214, 160, 118)
+    hair = (40, 28, 22)
+    head(s, skin, hair, "long", eyes=(60, 50, 40))
+    beard(s, hair)
+    s.fill(HEAD, "front", 0, 2, 8, 3, (20, 20, 22), 1)  # le cordon du bandeau
+    s.fill(HEAD, "front", 5, 3, 7, 5, (20, 20, 22), 1)  # le bandeau
+    outfit(s, (150, 30, 34), trousers=(46, 40, 36), shoes=SHOES, skin=skin, cuff=GOLD)
+    shirt_v(s, WHITE, depth=4)
+    buttons(s, GOLD, rows=(5, 7, 9), col=2)
+    buttons(s, GOLD, rows=(5, 7, 9), col=5)
+    belt(s, (60, 40, 24), buckle=GOLD, row=9)
+    s.ring(LEG, 6, 12, SHOES, 3)  # les bottes hautes
+    s.ring(LEG, 6, 7, (60, 40, 24), 2)
+    hat = (26, 24, 28)
+    s.fill(HAT, "top", 0, 0, 8, 8, hat, 3)
+    for face in ("right", "left", "back", "front"):
+        s.fill(HAT, face, 0, 0, 8, 2, hat, 3)
+    s.fill(HAT, "front", 0, 2, 8, 3, GOLD, 2)
+    s.on(HAT, "front", 3, 1, WHITE, 0)  # la tete de mort du tricorne
+    s.on(HAT, "front", 4, 1, WHITE, 0)
+
+
+def event_trixium_race(s):
+    # l'arbitre de la course au trixium : maillot raye noir et blanc, casquette a bande de trixium, sifflet
+    skin = (200, 150, 110)
+    hair = (30, 24, 22)
+    stripe = (22, 22, 26)
+    head(s, skin, hair, "short", eyes=(50, 70, 90))
+    outfit(s, WHITE, trousers=(24, 24, 28), shoes=SHOES, skin=skin)
+    for col in (1, 3, 5, 7):
+        s.column(BODY, "front", col, 0, 12, stripe, 1)
+        s.column(BODY, "back", col, 0, 12, stripe, 1)
+    for face in ("right", "left"):
+        s.column(BODY, face, 1, 0, 12, stripe, 1)
+    for face in ("front", "back"):
+        s.column(ARM, face, 1, 0, 9, stripe, 1)
+    cap(s, stripe, band=(168, 222, 240), visor=stripe)
+    s.column(BODY, "front", 4, 0, 3, (196, 196, 200), 1)  # le cordon
+    s.on(BODY, "front", 4, 3, GOLD_LIGHT, 0)  # le sifflet
+
+
+def event_summer_rush(s):
+    # la maitre-nageuse du Summer Rush : haut rouge a croix blanche, short bleu, lunettes de soleil
+    skin = (222, 168, 120)
+    hair = (240, 210, 120)
+    head(s, skin, hair, "long", eyes=(60, 120, 170))
+    glasses(s, (24, 24, 28), lens=(40, 40, 46))
+    outfit(s, (226, 44, 40), sleeves=skin, trousers=(40, 110, 190), shoes=(214, 160, 70), skin=skin)
+    s.ring(LEG, 5, 10, skin, 3)  # les jambes nues sous le short
+    s.fill(BODY, "front", 3, 3, 5, 7, WHITE, 1)  # la croix
+    s.fill(BODY, "front", 2, 4, 6, 6, WHITE, 1)
+    s.column(BODY, "front", 1, 0, 3, WHITE, 1)  # le cordon du sifflet
+    s.on(BODY, "front", 1, 3, GOLD_LIGHT, 0)
+
+
+def event_august(s):
+    # la forgeronne des forges d'aout : tablier de cuir, gants de fer, bandeau rouge
+    skin = (214, 160, 122)
+    hair = (60, 36, 24)
+    head(s, skin, hair, "bun", eyes=(90, 60, 40))
+    s.on(HEAD, "front", 1, 6, (120, 110, 104), 1)  # de la suie
+    outfit(s, (70, 64, 60), trousers=(48, 44, 42), shoes=SHOES, skin=skin, rolled=True)
+    apron(s, (118, 74, 40), strap=(80, 50, 26))
+    s.ring(ARM, 9, 12, (110, 110, 118), 2)
+    s.fill(ARM, "bottom", 0, 0, 4, 4, (110, 110, 118), 2)
+    belt(s, (60, 40, 24), buckle=TITANE_LIGHT, row=9)
+    for face in ("right", "left", "back", "front"):
+        s.fill(HAT, face, 0, 1, 8, 2, (239, 57, 38), 2)
+
+
+def event_halloween(s):
+    # la sorciere d'Halloween : robe noire a liseres orange, ceinture d'amethyste, chapeau pointu
+    skin = (176, 206, 150)
+    hair = (40, 30, 50)
+    head(s, skin, hair, "long", eyes=(247, 141, 255))
+    lips(s, (90, 40, 90))
+    outfit(s, (28, 24, 34), trousers=(28, 24, 34), shoes=SHOES, skin=skin)
+    robe(s, (36, 28, 44), trim=(247, 146, 30), sash=AMETHYST)
+    hat = (22, 18, 26)
+    s.fill(HAT, "top", 0, 0, 8, 8, hat, 3)
+    s.fill(HAT, "top", 3, 3, 5, 5, shade(hat, 1.6), 1)  # la pointe
+    for face in ("right", "left", "back", "front"):
+        s.fill(HAT, face, 0, 0, 8, 3, hat, 3)
+        s.fill(HAT, face, 0, 2, 8, 3, (247, 146, 30), 2)
+
+
+def event_christmas(s):
+    # la lutine des biscuits du Pere Noel : tunique verte bordee de rouge, collants rayes, bonnet
+    skin = (238, 190, 160)
+    hair = (196, 96, 40)
+    elf_green = (40, 140, 60)
+    elf_red = (212, 42, 42)
+    head(s, skin, hair, "bob", eyes=(60, 140, 80))
+    s.on(HEAD, "front", 1, 5, (236, 146, 132), 1)  # les joues
+    s.on(HEAD, "front", 6, 5, (236, 146, 132), 1)
+    outfit(s, elf_green, trousers=WHITE, shoes=(150, 30, 30), skin=skin, cuff=elf_red)
+    for row in (1, 3, 5, 7):
+        s.ring(LEG, row, row + 1, elf_red, 2)
+    belt(s, (40, 30, 24), buckle=GOLD, row=8)
+    s.ring(BODY, 11, 12, elf_red, 2)
+    s.fill(HAT, "top", 0, 0, 8, 8, elf_red, 3)
+    for face in ("right", "left", "back", "front"):
+        s.fill(HAT, face, 0, 0, 8, 2, elf_red, 3)
+    s.fill(HAT, "front", 0, 2, 8, 3, FUR, 1)
+    s.fill(HAT, "top", 5, 1, 7, 3, FUR, 1)  # le pompon
+
+
+EVENTS = [
+    ("event_galette", event_galette), ("event_pirate", event_pirate), ("event_trixium_race", event_trixium_race),
+    ("event_summer_rush", event_summer_rush), ("event_august", event_august), ("event_halloween", event_halloween),
+    ("event_christmas", event_christmas),
+]
+
+
 NPCS = [
     ("shop", shop), ("boutique", boutique), ("market", market), ("bank", bank), ("contracts", contracts),
     ("museum", museum), ("return", return_), ("daily", daily), ("portals", portals), ("mine", mine),
     ("black_market", black_market), ("job_altar", job_altar), ("shuttle", shuttle), ("kits", kits),
     ("advent", advent), ("cave_plaine", cave_plaine), ("cave_pierre", cave_pierre), ("cave_toxique", cave_toxique),
     ("cave_aquatique", cave_aquatique), ("cave_volcanique", cave_volcanique),
-]
+] + EVENTS
 
 
 def paint(name, painter):
@@ -846,16 +995,24 @@ def preview(images, folder):
 
 
 def main():
+    args = list(sys.argv[1:])
+    only = None
+    if "--only" in args:
+        index = args.index("--only")
+        only = set(args[index + 1].split(","))
+        del args[index:index + 2]
     os.makedirs(OUT, exist_ok=True)
     images = []
     for name, painter in NPCS:
+        if only is not None and name not in only:
+            continue
         img = paint(name, painter)
         img.save(os.path.join(OUT, name + ".png"))
         images.append((name, img))
     print(f"{len(images)} peaux ecrites dans {os.path.relpath(OUT, ROOT)}")
-    if len(sys.argv) > 1:
-        preview(images, sys.argv[1])
-        print("apercu :", os.path.join(sys.argv[1], "spawn_npcs.png"))
+    if args:
+        preview(images, args[0])
+        print("apercu :", os.path.join(args[0], "spawn_npcs.png"))
 
 
 if __name__ == "__main__":

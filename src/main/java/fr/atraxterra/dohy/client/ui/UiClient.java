@@ -52,6 +52,10 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.palamod.yggdrasil.MasteryView.ID,
                 view -> new fr.atraxterra.dohy.client.yggdrasil.MasteryScreen(
                         (fr.atraxterra.dohy.palamod.yggdrasil.MasteryView) view));
+        // PalaCommunityEvent : l'ecran d'un evenement communautaire.
+        SCREENS.put(fr.atraxterra.dohy.communaute.CommunityView.ID,
+                view -> new fr.atraxterra.dohy.client.communaute.CommunityScreen(
+                        (fr.atraxterra.dohy.communaute.CommunityView) view));
         // PalaFoundry : la Fonderie ancestrale.
         SCREENS.put(fr.atraxterra.dohy.palamod.foundry.FoundryView.ID,
                 view -> new fr.atraxterra.dohy.client.foundry.FoundryScreen(

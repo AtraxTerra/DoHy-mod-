@@ -74,6 +74,10 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Fidélité** (le Gashapon, son modèle 3D, ses animations, sa texture animée et ses sons ; la pièce
   dorée ; les rubans, le cadenas et le motif de l'écran du calendrier ; l'icône du Gashapon est
   rendue depuis son modèle) : le jar PalaLoyalty 1.7.0, de Paladium Games.
+- **Événements communautaires** (les fonds, les emblèmes et les cases des sept thèmes : la galette
+  des rois, le trésor des pirates, la course au trixium, le Summer Rush, août, Halloween et Noël ;
+  la case des petits paliers) : le jar PalaCommunityEvent 2.4.0, de Paladium Games. Les peaux des
+  sept PNJ des événements sont dessinées pour le mod (`tools/spawn_npc_assets.py`).
 - **Maîtrises** (le Grand cristal d'arcanium et l'Atelier des maîtrises, leurs modèles 3D,
   animations, textures et sons ; les veines de lumière et le faisceau du cristal, ses shaders
   réécrits pour la 26.2 ; la gemme, le cadenas, la coche et les formes des nœuds de l'écran ;
