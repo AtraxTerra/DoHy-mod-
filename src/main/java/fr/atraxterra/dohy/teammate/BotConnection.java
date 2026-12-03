@@ -26,7 +26,7 @@ public final class BotConnection extends Connection {
 
     public BotConnection() {
         super(PacketFlow.SERVERBOUND);
-        ((ConnectionAccessor) this).dohy$setChannel(new EmbeddedChannel());
+        ((ConnectionAccessor) (Object) this).dohy$setChannel(new EmbeddedChannel());
     }
 
     @Override
