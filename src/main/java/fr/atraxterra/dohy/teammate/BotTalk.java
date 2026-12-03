@@ -214,6 +214,11 @@ final class BotTalk {
         return all.subList(Math.max(0, all.size() - count), all.size());
     }
 
+    /** Depuis combien de ticks personne n'a rien dit (lui ou son proprietaire). */
+    long quietFor() {
+        return lines.isEmpty() ? Long.MAX_VALUE : bot.level().getGameTime() - lines.getLast().at();
+    }
+
     // -- Comprendre --------------------------------------------------------------------------------------
 
     /**
@@ -888,7 +893,7 @@ final class BotTalk {
     }
 
     /** Une des phrases, au hasard, mais jamais la meme que la derniere fois pour ce sujet. */
-    private String pick(String key, String... options) {
+    String pick(String key, String... options) {
         int previous = picked.getOrDefault(key, -1);
         int index = bot.getRandom().nextInt(options.length);
         if (options.length > 1 && index == previous) {

@@ -241,6 +241,17 @@ Une PR par partie, empilées sur `feat/bot-xp`.
   se tait s'il ne comprend pas. Les ordres gardent son nom. `/msg Gaston ...` : il répond **en
   privé** (sa réponse ne passe pas dans le chat de tous).
 
+**Ses remarques** (`feat/bot-remarques`) : `BotRemarks`, ce qu'il dit de lui-même, comme un joueur
+qui pense tout haut — un diamant (une émeraude, des débris antiques) dans ce qu'il casse, la nuit
+qui tombe, la pluie, l'orage, tes blessures (trois cœurs), ta mort (« Tes affaires sont restées là
+où tu es tombé ») et ton retour, tes progrès annoncés (« Bravo pour [L'âge de pierre] ! »), un gros
+monstre vaincu (quarante points de vie et plus) ; bavard, ce qui lui passe par la tête quand rien
+ne se passe (selon ce qu'il voit : son sac plein, la faim, le noir, la profondeur). Au moins une
+demi-minute entre deux remarques, un délai par sujet, jamais la même phrase deux fois de suite.
+Réglage `BotMind.Chatter` (jamais, parfois, souvent) gardé avec le coéquipier : la carte
+« Bavard » du menu, `/bot remarques`, ou « parle moins », « parle plus » ; « tais-toi » le fait
+taire dans le chat (« tu peux parler »).
+
 ### 2026-12-03 (suite) — Le coéquipier : la nuit, le combat, le bois, la mine
 
 Demandé le 2026-12-03 (« Continue à l'améliorer », puis « Comme tu veux, aide-toi d'internet pour

@@ -115,6 +115,9 @@ final class BotBrain {
     private BotErrand errand;
     /** La discussion : ses reponses, le fil des derniers echanges. */
     private final BotTalk talk;
+    /** Ce qu'il dit de lui-meme. */
+    private final BotRemarks remarks;
+    private int remarkTimer;
     /** Il repond en prive a ce joueur (un message prive, son menu) plutot que dans le chat. */
     private ServerPlayer whisperTo;
     /** Le prochain coup d'oeil a ce qui lui manque. */
@@ -146,6 +149,7 @@ final class BotBrain {
     BotBrain(BotPlayer bot) {
         this.bot = bot;
         this.talk = new BotTalk(bot);
+        this.remarks = new BotRemarks(bot);
         this.nav = new BotNavigator(bot);
         this.lumber = new BotLumber(bot);
         this.miner = new BotMiner(bot);
@@ -252,6 +256,10 @@ final class BotBrain {
     }
 
     void afterTick() {
+        if (++remarkTimer >= 20 && record != null) {
+            remarkTimer = 0;
+            remarks.tick(this, record, PlayerBots.ownerOnline(bot.level().getServer(), record));
+        }
         if (++minuteTimer >= 1200) {
             minuteTimer = 0;
             PlayerBots.count(bot, BotStats::minute);
@@ -1150,6 +1158,20 @@ final class BotBrain {
 
     BotTalk talk() {
         return talk;
+    }
+
+    BotRemarks remarks() {
+        return remarks;
+    }
+
+    /** Ce que le serveur sait de lui (son ordre, ses compteurs, ses reglages), au dernier tick. */
+    BotRecord record() {
+        return record;
+    }
+
+    /** Relit sa fiche sans attendre le tick (un reglage vient de changer). */
+    void refresh() {
+        record = PlayerBots.record(bot.level().getServer(), bot.getUUID());
     }
 
     /** Le monstre qu'il combat (null s'il ne se bat pas). */
