@@ -399,7 +399,7 @@ public final class HubController extends MenuController {
     private static final java.util.Set<String> INVENTORY_TARGETS =
             java.util.Set.of("shop", "contracts", "bank", "faction", "jobs", "trixium", "clicker", "encyclopedia",
                     "pass", "sell", "boutique", "market", "collections", "museum", "altar", "achievements", "upgrades",
-                    "rpg", "plans", "lucky", "grades", "kits", "pet");
+                    "rpg", "plans", "lucky", "grades", "kits", "pet", "teammate");
 
     /**
      * Ouvre le menu demande par un bouton de l'inventaire ({@code InventoryNav}).

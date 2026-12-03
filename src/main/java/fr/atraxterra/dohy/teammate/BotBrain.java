@@ -93,6 +93,9 @@ final class BotBrain {
     private record Spot(ServerLevel level, Vec3 pos) {
     }
 
+    /** Proprietaire deconnecte pendant qu'il le suivait : l'endroit ou il l'a laisse, a garder. */
+    private Spot holdPoint;
+
     BotBrain(BotPlayer bot) {
         this.bot = bot;
         this.nav = new BotNavigator(bot);
@@ -166,10 +169,16 @@ final class BotBrain {
 
     private void follow(ServerPlayer owner) {
         if (owner == null) {
-            // proprietaire deconnecte : il garde l'endroit ou il l'a laisse
-            hold(null);
+            // proprietaire deconnecte : il garde l'endroit ou il l'a laisse, et y revient apres un combat
+            if (holdPoint == null) {
+                holdPoint = new Spot(bot.level(), bot.position());
+            }
+            if (reach(holdPoint, 2.0d)) {
+                hold(null);
+            }
             return;
         }
+        holdPoint = null;
         if (owner.level() != bot.level()) {
             join(owner);
             return;
@@ -543,12 +552,13 @@ final class BotBrain {
             }
         }
         double radius = switch (order) {
-            case FOLLOW -> 10.0d;
+            case FOLLOW -> owner == null ? 6.0d : 10.0d;
             case GUARD -> 12.0d;
             case HARVEST -> 8.0d;
             case POST -> 0.0d;
         };
-        Spot spot = order == BotOrder.GUARD || order == BotOrder.HARVEST ? spot() : null;
+        Spot spot = order == BotOrder.GUARD || order == BotOrder.HARVEST ? spot()
+                : order == BotOrder.FOLLOW && owner == null ? holdPoint : null;
         Vec3 center = spot != null && spot.level() == bot.level() ? spot.pos() : bot.position();
         double reach = Math.max(radius, 6.0d);
         AABB box = new AABB(center, center).inflate(reach, 4.0d, reach).minmax(bot.getBoundingBox().inflate(6.0d));
@@ -599,7 +609,8 @@ final class BotBrain {
             }
             if (now - lastWeak > 600L) {
                 lastWeak = now;
-                say("Il ne me reste que " + Mth.ceil(bot.getHealth() / 2.0f) + " coeurs !", true);
+                int hearts = Mth.ceil(bot.getHealth() / 2.0f);
+                say(hearts <= 1 ? "Il ne me reste qu'un coeur !" : "Il ne me reste que " + hearts + " coeurs !", true);
             }
         }
         BotGear.holdWeapon(bot);
@@ -746,6 +757,7 @@ final class BotBrain {
     /** Un nouvel ordre : on oublie la cible, le chemin et le tour au coffre en cours. */
     void reset() {
         target = null;
+        holdPoint = null;
         storing = false;
         crops = new ArrayList<>();
         scanTimer = 0;

@@ -3079,7 +3079,7 @@ prennent **là où se tient le propriétaire, tourné comme lui**.
 
 | Ordre | Chat | Ce qu'il fait |
 |---|---|---|
-| Suivre | suis, viens, ici | Il suit à 3 blocs, court s'il est loin ; au-delà de 32 blocs, sans chemin, ou dans une autre dimension, il rejoint son propriétaire d'un coup. Propriétaire déconnecté : il garde l'endroit. |
+| Suivre | suis, viens, ici | Il suit à 3 blocs, court s'il est loin ; au-delà de 32 blocs, sans chemin, ou dans une autre dimension, il rejoint son propriétaire d'un coup (derrière lui). Propriétaire déconnecté : il garde l'endroit où il l'a laissé, ne poursuit les monstres qu'à 6 blocs, et y revient après un combat. |
 | Poste AFK | reste, attends, stop, afk | Il tient sa place, tourné comme demandé. |
 | Taper devant | tape, frappe, attaque | À sa place, il frappe les monstres qui passent devant lui (portée d'un joueur), à pleine recharge : une ferme à monstres. |
 | Pêcher | pêche | À sa place, il pêche devant lui (une canne dans son sac) : il lance, ferre quand ça mord, relance. |
@@ -3116,7 +3116,8 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 - **Les claims** : il agit dans ceux de son propriétaire comme lui (casser, poser, ouvrir).
 - **Le rapport d'absence** : une section **TON COÉQUIPIER** (monstres vaincus, récoltes, prises,
   objets rangés, KO), reprise dans la phrase du chat ; à la connexion, il dit bonjour et résume.
-- **L'accueil** : une carte « Coéquipier » dans « À faire ».
+- **L'accueil** : une carte « Coéquipier » dans « À faire », et une entrée « Coequipier » dans la
+  barre latérale (Personnage).
 - Le didacticiel, le spawn d'arrivée, le kit de bienvenue, le calendrier de fidélité et le rapport
   d'absence l'ignorent.
 
@@ -3142,4 +3143,5 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
 - Mixins : `PlayerListBotMixin` (la connexion du coéquipier substituée dans `placeNewPlayer`),
   `ConnectionAccessor` (son canal en mémoire), `FishingHookAccessor` (le poisson qui mord).
 - `ClaimProtection` (le propriétaire), `AbsenceReport`, `AbsenceData` (champ `team`) et
-  `AbsenceMenu`, `HubController`, `FarmBot.kindOf` rendu public.
+  `AbsenceMenu`, `HubController` et `client/ui/shell/Nav` (la carte et l'entrée de la barre
+  latérale), `FarmBot.kindOf` rendu public.

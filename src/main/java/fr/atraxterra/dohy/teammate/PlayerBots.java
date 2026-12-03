@@ -364,7 +364,8 @@ public final class PlayerBots {
             update(server, mine.id(), record -> record.withOwnerName(name));
         }
         if (mine.active()) {
-            GREETINGS.put(mine.id(), 80);
+            // avant le rapport d'absence (trois secondes), qui consomme le releve
+            GREETINGS.put(mine.id(), 40);
         }
     }
 
