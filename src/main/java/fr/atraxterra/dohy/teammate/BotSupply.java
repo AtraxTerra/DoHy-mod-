@@ -155,6 +155,11 @@ final class BotSupply extends BotErrand {
     // -- La course ---------------------------------------------------------------------------------
 
     @Override
+    Component doing() {
+        return Component.literal("Je vais me servir au coffre.");
+    }
+
+    @Override
     protected boolean tick(BotBrain brain) {
         if (index >= stops.size()) {
             finish(brain);

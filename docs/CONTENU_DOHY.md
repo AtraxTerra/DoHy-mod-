@@ -3089,8 +3089,8 @@ prennent **là où se tient le propriétaire, tourné comme lui**.
 | Mineur | mine, creuse, minerai, galerie | Placé à l'entrée, face à la roche, à la hauteur voulue (−59 pour les diamants depuis 1.18) : une **galerie de 1 × 2** de 32 blocs droit devant, puis des **branches de 12 blocs de chaque côté, tous les trois blocs** (deux blocs pleins entre deux branches : aucun filon ne passe entre elles). Chaque bloc au meilleur outil et au temps du jeu (`BotDig`). Il prend les **minerais** qu'il voit dans les murs, le sol et le plafond (le filon à portée de main ; le tag des minerais, ceux des mods compris), pose une **torche** à ses pieds quand il fait sombre (sous 8 : une tous les sept blocs ; il garde ses torches), **comble un trou** sous ses pieds avec de la pierre de son sac. **Jamais un bloc qui touche un liquide** (la règle de Baritone) : la galerie s'arrête (« Il y a de la lave devant : j'arrête cette galerie »), comme devant un bloc incassable, un claim ou du gravier qui tombe sans fin. Le butin au coffre près de l'entrée quand son sac se remplit, et à la fin (« J'ai fini la mine »). La mine se relit dans le monde : après un redémarrage, il reprend où elle en est. Sans pioche, il en prend une au coffre ; des torches aussi. |
 
 Et : **range** (au coffre le plus proche), **mange**, **sac** (son inventaire, ouvert de loin par son
-propriétaire), **ravitaille-toi** (il prend au coffre ce qui lui manque), **ça va** (il répond),
-**merci**.
+propriétaire), **ravitaille-toi** (il prend au coffre ce qui lui manque). Les questions et la petite
+conversation : voir « La discussion » plus bas.
 
 ### Ce qu'il fait seul
 
@@ -3198,6 +3198,38 @@ combats). **« donne-moi ton expérience »** (ou *ton xp*) dans le chat, `/bot 
 carte « Son expérience » de son menu (son niveau et ses points) : il te la donne, en orbes à tes
 pieds — elles réparent au passage ce qui a Raccommodage, comme toutes les orbes. Il la garde
 sinon (elle répare son propre équipement à Raccommodage).
+
+### La discussion (2026-12-03)
+
+Demandé le 2026-12-03 (« peut-être une partie chat pour discuter »). Sans clé d'API ni réseau : il
+comprend le français du chat (accents, majuscules et ponctuation indifférents) et répond d'après
+son état réel.
+
+- **Les questions, avant les ordres** : *ça va ?* (sa vie, sa faim, et parfois « Et toi ? ») ;
+  *tu fais quoi ?* (son ordre et ses compteurs, la course en cours, le monstre qu'il combat, KO,
+  endormi) ; *t'es où ?* (la distance et la direction depuis toi, ses coordonnées, sa dimension ;
+  loin, « Tu veux que je te rejoigne ? ») ; *ton sac ?* (ce qu'il porte, le plus abondant
+  d'abord) ; *combien de fer ?*, *t'as des diamants ?* (son sac et les coffres près d'ici, avec le
+  même dictionnaire que « apporte-moi », puis *et des diamants ?*) ; *t'as besoin de quoi ?* (ce que
+  le ravitaillement chercherait) ; *quoi de neuf ?* (ce qu'il a fait depuis la dernière fois qu'on
+  le lui a demandé) ; *combien de monstres / d'arbres / de minerais ?* ; *ta vie ?*, *t'as faim ?*
+  (et s'il n'a rien : « Tu veux que j'aille en chercher ? ») ; *ton niveau ?* ; *ton arme ?* ;
+  *quelle heure ?* ; *il pleut ?* ; *on est où ?* (le biome, dans ta langue) ; *t'as quel âge ?* ;
+  *ton bloc préféré ?* ; *une blague*. Une question qu'il ne comprend pas reste une question (« je ne
+  sais pas ») : *t'as vu des arbres ?* ne lance pas le bûcheron. Une demande polie (*tu peux me
+  suivre ?*, *tu viens ?*) reste un ordre.
+- **La petite conversation**, après les ordres : salut (bonsoir la nuit), merci, bravo, je t'aime,
+  pardon, lol, à plus, bonne nuit, une insulte (il le prend bien). Ce que tu dis de toi : *j'ai
+  faim* (« Je peux t'apporter à manger. Tu veux ? »), *je suis fatigué*, *je m'ennuie*, *j'ai peur*,
+  *je suis triste*, *je reviens*, *je vais miner*. Jamais deux fois de suite la même phrase.
+- **Ses questions à lui** (« Et toi ? », « Tu veux que je te rejoigne ? ») attendent une réponse
+  trente secondes : *oui*, *non*, *bien*, *bof*.
+- **Sans son nom** : seul en ligne avec lui (les coéquipiers ne comptent pas), on lui parle
+  directement dans le chat, sans son nom : il répond à ce qu'il comprend (une question, la petite
+  conversation, sa question en attente) et se tait sinon ; **jamais un ordre sans son nom** (« le
+  coffre est plein » ne le fait pas ranger). Avec d'autres joueurs en ligne, son nom d'abord.
+- **En privé** : `/msg Gaston ...` (ou `/tell`, `/w`) : il comprend de même et répond en privé,
+  même s'il se tait dans le chat.
 
 ### La nuit (2026-12-03)
 

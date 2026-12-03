@@ -23,7 +23,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -166,8 +165,8 @@ public final class BotOrders {
             PlayerBots.forget(server, id);
             return fail(owner, "La connexion du coequipier a echoue (voir le journal du serveur).");
         }
-        bot.brain().say("Salut " + ownerName + " ! Je te suis. Parle-moi en commencant par mon nom : "
-                + "suis, reste, garde, recolte, peche, tape, range.", true);
+        bot.brain().say("Salut " + ownerName + " ! Je te suis. Parle-moi en commencant par mon nom : un ordre "
+                + "(suis, reste, coupe du bois, mine, range...) ou une question (ca va ?, tu fais quoi ?).", true);
         owner.sendSystemMessage(Component.literal("Ton coequipier " + name + " est arrive. ")
                 .withStyle(ChatFormatting.GREEN)
                 .append(Component.literal("[menu]").withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)
@@ -556,11 +555,18 @@ public final class BotOrders {
     // -- Le chat -----------------------------------------------------------------------------------------------
 
     /** « Gaston, recolte » : le reste du message (en minuscules, sans accents) apres son nom. */
-    static void chat(ServerPlayer owner, UUID id, String rest) {
+    static void chat(ServerPlayer owner, UUID id, String rest, String raw) {
         MinecraftServer server = owner.level().getServer();
         BotRecord record = PlayerBots.record(server, id);
         BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
         if (bot == null) {
+            return;
+        }
+        BotTalk talk = bot.brain().talk();
+        talk.heard(raw);
+        // une question sur lui (« t'as vu des arbres ? » ne lance pas le bucheron), sa reponse a ce qu'il
+        // vient de demander, ce que son proprietaire dit de lui-meme : avant les ordres
+        if (talk.answer(owner, record, raw)) {
             return;
         }
         // « donne-moi ton experience » avant « donne-moi 10 fer » (mais une fiole d'experience est un objet)
@@ -597,16 +603,31 @@ public final class BotOrders {
             eat(owner);
         } else if (has(rest, "sac", "inventaire")) {
             bag(owner);
-        } else if (has(rest, "suis", "suit", "viens", "ici", "avec moi")) {
+        } else if (has(rest, "suis", "suit", "suivre", "viens", "venir", "ici", "avec moi")) {
             order(owner, BotOrder.FOLLOW, AfkAction.NONE);
-        } else if (has(rest, "merci")) {
-            bot.brain().say("Avec plaisir !", true);
-        } else if (has(rest, "ca va", "salut", "bonjour", "coucou", "hello")) {
-            bot.brain().say("Ca va ! J'ai " + Mth.ceil(bot.getHealth() / 2.0f) + " coeurs sur 10 et "
-                    + bot.getFoodData().getFoodLevel() + " de nourriture sur 20.", true);
-        } else {
-            bot.brain().say("Je n'ai pas compris. Dis-moi : suis, reste, garde, recolte, peche, tape, coupe du bois, "
-                    + "mine, range, mange, ravitaille-toi, la boite a golem, ton xp, ou apporte-moi 10 fer.", true);
+        } else if (!talk.chat(owner, raw)) {
+            // ni un ordre, ni la petite conversation (salut, merci, bravo...)
+            talk.dunno();
+        }
+    }
+
+    /** Seul en ligne avec lui, un message sans son nom : la conversation seulement, jamais un ordre. */
+    static void overheard(ServerPlayer owner, UUID id, String raw) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord record = PlayerBots.record(server, id);
+        BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
+        if (bot != null) {
+            bot.brain().talk().overheard(owner, record, raw);
+        }
+    }
+
+    /** En prive (un message prive) : il comprend de meme, et repond en prive. */
+    static void whisper(ServerPlayer owner, UUID id, String raw) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord record = PlayerBots.record(server, id);
+        BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
+        if (bot != null) {
+            bot.brain().whisper(owner, () -> chat(owner, id, PlayerBots.plain(raw), raw));
         }
     }
 

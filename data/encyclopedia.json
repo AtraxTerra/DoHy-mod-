@@ -4543,6 +4543,19 @@
           ]
         },
         {
+          "title": "Lui parler",
+          "text": [
+            "Il comprend aussi les questions, et repond d'apres son etat reel :",
+            "- ca va ? tu fais quoi ? t'es ou ? (la distance et la direction depuis toi) ; quoi de neuf ? (ce qu'il a fait depuis la derniere fois)",
+            "- ton sac ? combien de fer ? t'as des diamants ? (son sac et les coffres pres d'ici) ; t'as besoin de quoi ?",
+            "- t'as faim ? ta vie ? ton niveau ? ton arme ? quelle heure ? il pleut ? on est ou ? une blague ?",
+            "- salut, merci, bravo, et ce que tu lui dis de toi (j'ai faim, je suis fatigue, je m'ennuie...).",
+            "Il pose parfois ses propres questions (Et toi ? Tu veux que je te rejoigne ?) : reponds oui ou non.",
+            "Seul en ligne avec lui, parle-lui directement dans le chat, sans son nom : il repond a ce qu'il comprend (jamais a un ordre : pour un ordre, dis son nom).",
+            "/msg Gaston ... : il repond en prive."
+          ]
+        },
+        {
           "title": "Le remplacant AFK",
           "text": [
             "Quand tu te deconnectes, il reste : les chunks autour de lui restent charges et les monstres y apparaissent comme autour d'un joueur. Il revient seul au demarrage du serveur.",

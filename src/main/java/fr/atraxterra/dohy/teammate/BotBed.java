@@ -2,6 +2,7 @@ package fr.atraxterra.dohy.teammate;
 
 import fr.atraxterra.dohy.faction.ClaimProtection;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.BedBlock;
@@ -52,6 +53,11 @@ final class BotBed extends BotErrand {
         BlockState state = level.getBlockState(pos);
         return state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.HEAD
                 && !state.getValue(BedBlock.OCCUPIED);
+    }
+
+    @Override
+    Component doing() {
+        return Component.literal("Je vais me coucher, comme toi.");
     }
 
     @Override

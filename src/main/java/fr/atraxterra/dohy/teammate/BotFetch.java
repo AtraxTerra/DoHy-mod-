@@ -183,6 +183,12 @@ final class BotFetch extends BotErrand {
     }
 
     @Override
+    Component doing() {
+        return Component.literal("Je vais te chercher ").append(BotSupply.label(ItemResource.of(item), target))
+                .append(".");
+    }
+
+    @Override
     protected boolean tick(BotBrain brain) {
         if (phase == Phase.COLLECT) {
             collect(brain);
