@@ -134,6 +134,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 36 | **Événements communautaires** (PalaCommunityEvent) : sept événements par an, un par thème du jar (galette, pirates, course au trixium, Summer Rush, forges d'août, Halloween, biscuits du Père Noël), leur PNJ au spawn le temps de leur mois, le dépôt (la case du thème, tout déposer), six paliers personnels donnés d'eux-mêmes et quatre paliers communs à réclamer ; la communauté, c'est le village (les dépôts du serveur et la part des habitants, 85 % au plus) ; écran, fonds, emblèmes et cases du jar — voir § 57 | fait (en validation) |
 | 37 | **Didacticiel d'Arty** (Ariane) : le moteur d'étapes du jar (une à la fois, son nom et sa consigne en haut de l'écran, terminée par ce que fait le joueur), le dialogue du jar (Arty et ses quatorze visages, le texte qui s'écrit, appuie sur une touche, oui / non, passer le didacticiel), neuf étapes de DoHy (spawn, kit, menu, métier, marchand, contrat, encyclopédie) et un cadeau à la fin ; pour les nouveaux joueurs, et `/didacticiel` — voir § 58 | fait (en validation) |
 | 38 | **Confort Helios** (Helios) : vingt-trois modules de confort du jar (coordonnées, FPS, CPS, latence, boussole, armure, potions, touches, recharges, champ de vision, balancement, caméra libre, perspective rapide, flou cinétique, viseur, boîtes de collision, feu, luminosité, heure, météo, sprint automatique, caméras de voyage, apparence globale) et le zoom de DoHy ; leur HUD de widgets, l'éditeur du HUD (Maj droite : glisser, magnétisme, grille, calques, menu du clic droit, annuler) et le menu des modules (`/helios menu`) ; `/camera` — voir § 59 | fait (en validation) |
+| 39 | **Profil et vitrine** (ProfileMod) : `/vitrine` ouvre la carte de joueur du jar, deux onglets ; profil (bannière, tête, grade, nation, où il est, temps de jeu, métiers, description) et vitrine (taux de complétion, six badges mis en avant — les succès validés —, six objets en vitrine) ; neuf bannières dessinées ouvertes par les succès ; `/vitrine <joueur>` pour un joueur en ligne — voir § 60 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -210,6 +211,32 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-02 (suite) — Le profil et la vitrine (ProfileMod)
+
+Choisi par le joueur dans la même demande (« 4 et 5 » ; 5 : le profil et la vitrine).
+
+**Fait** (`feat/profil-vitrine`, empilée sur `feat/helios`) :
+- **ProfileMod 7.5.0 au bytecode** (`PALAMOD.md` § 60) : le cadre et ses deux onglets, le profil
+  (bannière, tête et pastille, grade, nom, nation, en ligne, temps de jeu au format du jar,
+  description), la vitrine (taux de complétion, six badges mis en avant, six objets), les fenêtres
+  (bannières, badges, objets, liste des badges), les icônes du jar (crédit au README).
+- **Les badges sont les succès de DoHy** ; la complétion compte les succès validés et les étapes
+  remplies ; la liste montre tous les succès, validés en couleur.
+- **Neuf bannières dessinées** (dégradé et motif animé), ouvertes par les succès (0, 5, 10, 15, 25,
+  35, 50) ; la description sur cinq lignes et 200 lettres ; la vitrine montre une copie de l'objet.
+- `/vitrine` et `/vitrine <joueur>` (un joueur en ligne, en lecture seule) ; encyclopédie (Débuter :
+  « Profil, vitrine »), README, `CONTENU_DOHY.md`.
+
+**Pas repris** : l'annuaire des joueurs de Paladium, les profils hors ligne, les boutons de serveur
+(courrier, échange, HDV, téléportation, blocage), la visibilité par morceau, les versions de badges.
+
+**Vérifié en CI** (captures v34) : `/vitrine` ouvre le profil (bannière Crépuscule, tête, en ligne
+au spawn, métiers, description vide) ; le crayon ouvre les bannières (les ouvertes et celles à 15,
+25, 35 et 50 succès), Océan choisie puis validée ; la description écrite sur deux lignes, gardée
+(Ctrl+Entrée) ; l'onglet Vitrine (13 succès validés sur 127, 41 étapes sur 244) ; un badge choisi
+dans la fenêtre, deux autres par action, quatre objets en vitrine ; la liste des 127 badges et sa
+bulle ; Échap ferme. Le feu de Helios (sur la même pile) : les flammes du jeu, puis plus basses.
 
 ### 2026-12-02 (suite) — Le confort Helios
 

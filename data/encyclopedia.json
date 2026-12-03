@@ -156,7 +156,8 @@
         "/menu : le menu principal",
         "/profil : ton profil RPG",
         "/f ou /nation : ta nation",
-        "/spawn : aller au spawn, ou en revenir"
+        "/spawn : aller au spawn, ou en revenir",
+        "/vitrine : ton profil et ta vitrine"
       ],
       "see": [
         "bienvenue",
@@ -4445,6 +4446,50 @@
       "see": [
         "menus",
         "bienvenue"
+      ],
+      "discover": {
+        "always": true
+      }
+    },
+    {
+      "id": "vitrine",
+      "category": "debuter",
+      "order": 7,
+      "icon": "minecraft:name_tag",
+      "title": "Profil, vitrine",
+      "card": [
+        "Banniere, badges, objets",
+        "/vitrine pour la voir"
+      ],
+      "summary": [
+        "Ta carte de joueur : une banniere, ta tete, ton grade, ta nation, ton temps de jeu, tes metiers et une description ; et ta vitrine : six badges et six objets mis en avant."
+      ],
+      "sections": [
+        {
+          "title": "Le profil",
+          "text": [
+            "/vitrine ouvre ta carte ; /vitrine Pseudo celle d'un joueur en ligne.",
+            "Le crayon de la banniere en change le theme ; celui de la description l'ecrit (cinq lignes, 200 lettres au plus).",
+            "- Bannieres : Crepuscule, Ocean et Foret d'emblee ; Paladium a 5 succes valides, Ruee vers l'or a 10, Givre a 15, Nether a 25, Endium a 35, Arcanium a 50."
+          ]
+        },
+        {
+          "title": "La vitrine",
+          "text": [
+            "Le taux de completion : les succes valides et les etapes remplies.",
+            "Six badges mis en avant : chaque succes valide (/succes) est un badge ; clique une case pour en choisir un.",
+            "Six objets en vitrine, pris dans ton inventaire : tu les gardes, la vitrine en montre une copie.",
+            "VOIR TOUS LES BADGES : tous les succes, valides en couleur."
+          ]
+        }
+      ],
+      "commands": [
+        "/vitrine : ton profil et ta vitrine",
+        "/vitrine Pseudo : le profil d'un joueur en ligne"
+      ],
+      "see": [
+        "menus",
+        "succes"
       ],
       "discover": {
         "always": true
