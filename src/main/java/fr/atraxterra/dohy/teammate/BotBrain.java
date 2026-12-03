@@ -139,6 +139,8 @@ final class BotBrain {
     private int bedTimer;
     /** Le prochain coup d'oeil a la boite a golem de son proprietaire (toutes les trente secondes). */
     private int golemTimer = 300;
+    /** Le geste en cours : s'accroupir deux fois (bonjour, comme les joueurs), en ticks restants. */
+    private int gesture;
     /** Ce qui cuit au four : il reviendra le chercher. */
     private final List<BotSmelt.Job> ovens = new ArrayList<>();
     private int ovenTimer = 100;
@@ -196,6 +198,7 @@ final class BotBrain {
             return;
         }
         ServerPlayer owner = PlayerBots.ownerOnline(server, record);
+        crouch(owner);
         if (bot.isSleeping()) {
             // il dort a cote de son proprietaire : il se leve avec lui
             nav.stop();
@@ -1359,6 +1362,47 @@ final class BotBrain {
         }
         start(BotFetch.plan(this, bot, level, owner, item, new ItemStack(item).getMaxStackSize(), 0,
                 BotFetch.sources(bot, level, home(), owner)));
+    }
+
+    // -- Les gestes -------------------------------------------------------------------------------------
+
+    /** Bonjour : la main, puis accroupi deux fois, comme les joueurs entre eux. */
+    void greet() {
+        gesture = 16;
+        bot.swing(InteractionHand.MAIN_HAND, true);
+    }
+
+    /**
+     * Accroupi : pendant son bonjour, ou quand son proprietaire s'accroupit tout pres de lui (il lui
+     * repond de meme) ; jamais en combat.
+     */
+    private void crouch(ServerPlayer owner) {
+        boolean down;
+        if (gesture > 0) {
+            gesture--;
+            down = gesture % 8 >= 4;
+        } else {
+            down = target == null && owner != null && owner.level() == bot.level() && owner.isShiftKeyDown()
+                    && !owner.isPassenger() && bot.distanceToSqr(owner) < 4.0d * 4.0d;
+        }
+        if (bot.isShiftKeyDown() != down) {
+            bot.setShiftKeyDown(down);
+        }
+    }
+
+    /** « Eclaire le coin » : des torches la ou il fait sombre, autour de son proprietaire (ou de son poste). */
+    void light() {
+        ServerPlayer owner = ownerOnline();
+        if (!(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        BlockPos center = owner != null && owner.level() == level && bot.distanceToSqr(owner) < 48.0d * 48.0d
+                ? owner.blockPosition() : home();
+        start(BotLight.plan(this, bot, level, center));
     }
 
     /** « Cuis la viande », « fonds le fer » : au four (cela passe avant la course en cours). */

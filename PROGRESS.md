@@ -257,6 +257,15 @@ l'expérience de la cuisson : `awardUsedRecipesAndPopExperience`) et te l'apport
 « dis-moi : fabrique un four ». **Seul**, quand il n'a rien d'autre à manger : huit morceaux de
 viande crue. L'IA : `[cuis: viande]`.
 
+**La lumière et les gestes** (`feat/bot-lumiere`) : `BotLight`. « Éclaire le coin », `/bot eclaire` :
+autour de son propriétaire (douze blocs), les sols où une torche tient et où la lumière des blocs
+est sous 8 ; une torche éclaire assez à six pas (distance de Manhattan), il n'en pose qu'où aucune
+autre ne couvre déjà, du plus proche au suivant le plus proche (un tour, pas des allers-retours), 24
+au plus, avec les torches de son sac, jamais dans le claim d'un autre. Les gestes : « salut », « me
+revoilà » — la main, puis **accroupi deux fois**, comme les joueurs entre eux ; et quand son
+propriétaire s'accroupit tout près de lui, il lui répond de même (jamais en combat). L'IA :
+`[eclaire]`.
+
 ### 2026-12-03 (suite) — Le coéquipier : une vraie IA, en option
 
 Demandé le 2026-12-03 (« Oui », à la proposition d'une vraie IA avec sa propre clé d'API). PR

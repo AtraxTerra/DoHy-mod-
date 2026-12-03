@@ -88,7 +88,7 @@ public final class BotAi {
     private static final Set<String> KNOWN = Set.of("suis", "suivre", "reste", "rester", "poste", "garde", "garder",
             "recolte", "recolter", "bucheron", "bois", "mine", "miner", "peche", "pecher", "tape", "taper", "range",
             "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires",
-            "fabrique", "cuis");
+            "fabrique", "cuis", "eclaire");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
     /** Ce qui ressemble a une cle dans un message d'erreur : jamais dans le journal. */
@@ -261,6 +261,7 @@ public final class BotAi {
                 }
             }
             case "cuis" -> BotOrders.cook(owner, "cuis " + argument);
+            case "eclaire" -> BotOrders.light(owner);
             case "fabrique" -> {
                 if (!argument.isBlank()) {
                     BotOrders.craft(owner, "fabrique " + argument);
@@ -343,7 +344,7 @@ public final class BotAi {
             text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par UNE action ")
                     .append("entre crochets : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
                     .append("[range] [mange] [ravitaille] [golem] [xp] [affaires] [apporte: quantite objet] ")
-                    .append("[fabrique: quantite objet] [cuis: objet] ")
+                    .append("[fabrique: quantite objet] [cuis: objet] [eclaire] ")
                     .append("[va: lieu connu]. ")
                     .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
                     .append("claire, pas d'action.\n");
