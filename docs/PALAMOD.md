@@ -5809,3 +5809,72 @@ Games), au bytecode : `ArianeBuilder`, `ArianeStep` (`trigger`, `finish`, `skip`
 - **Pas de commandes, d'URL ni de suggestions envoyées au client**
   (`SCPacketArianeExecuteCommand`, `SCPacketArianeOpenUrl`, `SCPacketArianeSuggestCommand`) :
   les dialogues de DoHy donnent les commandes en clair.
+
+## 59. Le confort Helios (Helios 9.31.0, 2026-12-02)
+
+Choisi le 2026-12-02 (« 4 et 5 » ; 4 : le confort de Helios) : **Helios 9.31.0** (Paladium Games),
+au bytecode : `Helios`, `AModule` et `ModuleCategory`, les réglages (`BooleanSetting`,
+`ChoiceSetting`, `ColorSetting`, `NumberSetting`, `TextSetting`, `KeyBindSetting` et ses modes),
+le HUD (`Hud`, `AHudWidget`, `TextHudWidget`, `ListHudWidget`, `HudPainter`, `HudAppearance`,
+`HudAnchor`, `HudPlacement`, `HudRow`), l'éditeur (`UIHeliosHudEditor`, `ModuleHudEditor`, ses
+nœuds), le menu (`UIHeliosMenu`, `HeliosSettingsNode`, les nœuds du kit `client/ui/kit`) et le
+rangement (`ModuleStore`, `JsonFiles`), puis chaque module (`module/*/Module*` et ses écouteurs).
+
+### Ce qui vient du jar
+
+- **Les modules**, leurs identifiants, réglages (bornes, pas, valeurs par défaut), noms et
+  descriptions, dans leurs catégories (informations, combat, objets, visuel, mouvement) :
+  coordonnées, FPS, CPS, latence, boussole, armure, compteur de potions, touches, recharges,
+  champ de vision, balancement, caméra libre, perspective rapide, flou cinétique, viseur, boîtes de
+  collision, feu, luminosité, heure, météo, sprint automatique, caméras de voyage, et l'apparence
+  globale.
+- **Le HUD** : neuf ancres, la place (ancre et décalage) gardée quand la fenêtre change de taille,
+  l'apparence globale que chaque widget suit tant qu'il ne la change pas (échelle, police, alignement,
+  couleurs du texte et d'accent, ombre, icône, fond, bordure, coins crantés), un widget jamais posé
+  rangé de lui-même à son ancre, à 4 pixels du bord et 2 d'un autre (les cotes du jar, en maquette
+  1920 x 1080, divisées par deux), la largeur qui ne rétrécit qu'après une seconde.
+- **L'éditeur** : glisser (plusieurs widgets à la fois), le magnétisme (bords et centre de l'écran,
+  bords et centres des autres widgets ; Maj le coupe), la grille (16 unités du jar : 8 pixels), le
+  chevauchement (coupé, un widget lâché sur un autre revient à sa dernière place libre), la molette
+  pour l'échelle, le rectangle de sélection et Ctrl, le menu du clic droit (réglages, aperçu,
+  premier plan, avancer, reculer, arrière-plan, ancrage, centrer, aligner, répartir, échelle à
+  100 %, copier, coller et revenir à l'apparence globale, verrouiller, masquer, remettre par
+  défaut), le tiroir « Ajouter un widget », les calques (à l'écran, du premier plan à l'arrière, et
+  masqués pour l'instant, avec leur aperçu et leur verrou), annuler et rétablir, l'aide des
+  raccourcis, « TERMINER », et leurs textes.
+- **Le menu** : les catégories et le compte des modules actifs, la recherche, les cartes et leur
+  interrupteur, la page d'un module (description, état, réglages par section, valeur par défaut,
+  « Comme le réglage global », l'aperçu en direct du widget, « Réinitialiser le module »).
+- **Les couleurs** de `HeliosPaint` et les icônes de l'interface du jar (`textures/gui/helios`,
+  crédit au README).
+
+### Ce qui est adapté
+
+- **Les cartes de DoHy** : un widget qui se range évite la minicarte, la carte de l'argent, la
+  carte du Grand cristal et la hotbar.
+- **Le fichier** : `config/dohy-helios.json` (modules, réglages, places, caméras, grille et
+  magnétisme), écrit une seconde après le dernier changement.
+- **Pour la 26.2** : caméra libre par les angles de la caméra et sa distance (et la souris qui
+  tourne la caméra au lieu du joueur), balancement par le rendu de la main et de la vue, luminosité
+  par la vision nocturne de l'éclairage, heure par l'horloge du client, feu redessiné plus bas,
+  viseur à la place de celui du jeu, boîtes de collision en traits, flou cinétique en passe d'image
+  (l'interface reste nette), caméras de voyage par la caméra du jeu.
+- **Le zoom** : un ajout de DoHy (Helios n'en a pas), touche C, la molette zoome plus, la souris
+  ralentit d'autant ; le menu le marque « AJOUT DE DOHY ».
+
+### Écarts
+
+- **Pas de liste des joueurs, d'effets, de points de repère, de notifications, d'événement, de
+  killcam ni de tournoi** (`tab`, `potions`, `waypoint`, `notification`, `event`, `killcam`,
+  `tournament`) : ils vivaient avec les serveurs de Paladium, ou DoHy les a déjà (les effets, les
+  repères de l'atlas).
+- **Pas de profils** (une disposition par serveur de Paladium) : un joueur seul en garde une.
+- **La luminosité est éteinte par défaut** (le jar l'allumait).
+- **Les raccourcis de l'éditeur sont fixes** (le jar les rendait modifiables) ; les lettres
+  suivent la disposition du clavier ; la superposition passe par Page haut et Page bas, l'alignement
+  par Alt et les flèches (les crochets et Alt+W/A/S/D du jar ne tombent pas bien sur un clavier
+  français).
+- **La barre d'outils de l'éditeur est en bas** (la boussole occupe le haut) ; « Réglages » ouvre
+  la page du module dans le menu, qui revient à l'éditeur en se fermant.
+- **Les caméras de voyage** sont celles du joueur, avec `/camera` côté client ; un travelling
+  avance de 10 blocs dans la direction de la caméra.

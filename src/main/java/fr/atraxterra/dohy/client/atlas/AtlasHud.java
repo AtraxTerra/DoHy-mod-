@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.client.atlas;
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.client.disaster.DisasterClient;
 import fr.atraxterra.dohy.client.season.ClientSeasons;
+import fr.atraxterra.dohy.client.hud.HudKit;
 import fr.atraxterra.dohy.client.ui.Paint;
 import fr.atraxterra.dohy.client.ui.Ui;
 import fr.atraxterra.dohy.client.ui.UiGraphics;
@@ -51,6 +52,8 @@ final class AtlasHud implements GuiLayer {
             if (map != null) {
                 map.upload();
             }
+            HudKit.minimapRight = 0;
+            HudKit.minimapBottom = 0;
             AtlasClient.Options options = AtlasClient.options();
             String dimension = minecraft.level.dimension().identifier().toString();
             float unit = Math.max(1, minecraft.getWindow().getGuiScale());
@@ -83,6 +86,8 @@ final class AtlasHud implements GuiLayer {
             info += line.height();
         }
         float cardHeight = PAD + size + info + 2.5f;
+        HudKit.minimapRight = cardX + cardWidth;
+        HudKit.minimapBottom = (int) Math.ceil(cardY + cardHeight);
         UiGraphics ui = new UiGraphics(graphics, minecraft.font, 0, 0);
         Paint paint = new Paint(graphics, unit);
         paint.shadow(cardX + 2, cardY + 3, cardWidth - 4, cardHeight - 3, 6.0f, Paint.alpha(Ui.Theme.SHADOW, 0.5f));

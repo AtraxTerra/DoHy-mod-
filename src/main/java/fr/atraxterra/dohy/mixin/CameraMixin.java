@@ -32,6 +32,18 @@ public abstract class CameraMixin {
     @Shadow
     public abstract Vec3 position();
 
+    /** Les cameras de voyage de Helios ({@code /camera}) : la vue part de la camera, le joueur se voit. */
+    @Inject(method = "alignWithEntity(F)V", at = @At("RETURN"), require = 0)
+    private void dohy$heliosCamera(float partialTicks, CallbackInfo callback) {
+        double[] shot = fr.atraxterra.dohy.client.helios.module.CameraModule.pose();
+        if (shot == null) {
+            return;
+        }
+        detached = true;
+        setPosition(shot[0], shot[1], shot[2]);
+        setRotation((float) shot[3], (float) shot[4]);
+    }
+
     @Inject(method = "alignWithEntity(F)V", at = @At("RETURN"), require = 0)
     private void dohy$deathCamera(float partialTicks, CallbackInfo callback) {
         double[] pose = DeathOverlay.camera(position());

@@ -2956,3 +2956,59 @@ serveurs de Paladium : ici, ce sont celles de DoHy. Détail du portage : `PALAMO
 - `client/guide/ArianeDialogScreen` (le dialogue) et `ArianeClient` (les messages, l'attente des
   dialogues, la couche du haut de l'écran).
 - Les images : `tools/ariane_assets.py --import Ariane-3.7.0.pala` (crédit au README).
+
+## Le confort Helios (Helios, 2026-12-02)
+
+Demandé le 2026-12-02 (« 4 et 5 » ; 4 : le confort de Helios). Le jar Helios 9.31.0 donne les
+modules de confort de Paladium, leur HUD de widgets, l'éditeur du HUD et le menu des modules ;
+DoHy y ajoute le zoom. Tout se passe chez le joueur : rien ne change pour le serveur. Détail du
+portage : `PALAMOD.md` § 59.
+
+### Ce qu'on voit
+
+- **Maj droite** (modifiable dans les commandes du jeu) ou `/helios` : l'**éditeur du HUD**. Les
+  widgets des modules actifs à leur place ; ceux masqués pour l'instant (pas d'armure, aucune
+  recharge...) en aperçu pointillé. On les glisse (Maj : sans magnétisme), la molette change leur
+  taille, le clic droit ouvre leur menu ; en bas, la barre d'outils (ajouter un widget, calques,
+  tous les modules, annuler, rétablir, grille, magnétisme, chevauchement, réinitialiser,
+  TERMINER) et les gestes de la souris ; F1 : tous les raccourcis. Échap ferme ce qui est ouvert,
+  puis l'éditeur.
+- `/helios menu`, ou le bouton des modules : le **menu**. Les catégories à gauche (« 3 / 6 »
+  actifs), la recherche, une carte par module avec son interrupteur ; la page d'un module : sa
+  description, sa touche, ses réglages par section (interrupteurs, choix, curseurs, couleurs,
+  touches et leur mode), l'aperçu en direct de son widget, « MODIFIER LE HUD » et « RÉINITIALISER
+  LE MODULE ». « APPARENCE GLOBALE » règle tous les widgets d'un coup.
+- Un mot dans le chat à la première connexion, une seule fois.
+
+### Les modules
+
+| Catégorie | Modules |
+|---|---|
+| Informations | Coordonnées (chunk, biome), FPS, Latence, Boussole (et les repères de l'atlas) |
+| Combat | CPS, Touches, Recharges |
+| Objets | Armure (usure, flèches, objet en main), Compteur de potions |
+| Visuel | Champ de vision, Balancement, Viseur, Boîtes de collision, Feu (plus bas, masqué sous Résistance au feu), Luminosité, Heure et Météo (vues du joueur seul), Flou cinétique, Perspective rapide |
+| Mouvement | Caméra libre, Sprint automatique, **Zoom** (ajout de DoHy : touche C, molette) |
+| — | Caméras de voyage (`/camera`), toujours prêtes |
+
+Tous sont éteints au départ, sauf les caméras de voyage ; un clic les allume dans le menu.
+
+### Les caméras de voyage
+
+`/camera fixe <nom>` (là où l'on se tient, qui regarde où l'on regarde), `/camera travelling <nom>
+<secondes>` (10 blocs vers l'avant pendant ce temps), `/camera voir <nom>`, `/camera sequence
+<nom:secondes> ...`, `/camera liste`, `/camera supprimer <nom>`, `/camera stop`. L'interface se cache
+pendant la prise de vue (réglable).
+
+### Code
+
+- `client/helios/Helios` (la liste des modules, le fichier `config/dohy-helios.json`),
+  `HeliosModule`, `HeliosClient` (la touche, la couche du HUD, le viseur, `/helios`),
+  `HeliosInput` (les touches des modules).
+- `client/helios/setting/*` (les réglages du jar), `client/helios/hud/*` (le HUD : ancres, places,
+  apparence, pinceau, widgets texte et liste), `client/helios/module/*` (un fichier par module),
+  `client/helios/screen/*` (l'éditeur et le menu).
+- Mixins : `CameraMixin` (caméras de voyage), `EntityTurnMixin` (zoom, caméra libre),
+  `GameRendererMixin` (balancement), `LightmapRenderStateExtractorMixin` (luminosité),
+  `ClientClockManagerMixin` (heure) ; le flou cinétique : `shaders/post/helios_motion_blur.fsh`.
+- Les icônes de l'éditeur : `textures/gui/helios` (crédit au README).

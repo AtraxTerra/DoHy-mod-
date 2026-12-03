@@ -23,6 +23,14 @@ public final class HudKit {
      * cristal, sous les barres de boss), 0 si rien : le didacticiel d'Arty se place dessous.
      */
     public static volatile int topCenterBottom;
+    /** Le bord droit et le bas de la minicarte, a eviter par les widgets de Helios (0 : cachee). */
+    public static volatile int minimapRight;
+    public static volatile int minimapBottom;
+    /** La carte de l'argent en haut a droite : sa largeur depuis le bord droit et son bas (0 : cachee). */
+    public static volatile int statusLeftFromRight;
+    public static volatile int statusBottom;
+    /** Le bas des widgets de Helios poses en haut au centre (la boussole), 0 si aucun : Arty passe dessous. */
+    public static volatile int heliosTopBottom;
 
     /** La largeur de la hotbar, celle du jeu. */
     static final int WIDTH = 182;
