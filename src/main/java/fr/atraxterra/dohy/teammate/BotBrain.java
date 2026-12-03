@@ -529,15 +529,27 @@ final class BotBrain {
      * proprietaire combat) ; sinon un monstre qui les vise, ou qui entre dans la zone qu'il garde.
      */
     private LivingEntity pickTarget(ServerPlayer owner) {
-        if (target != null && fightable(target) && bot.distanceToSqr(target) < 24.0d * 24.0d) {
+        BotOrder order = record.order();
+        double radius = switch (order) {
+            case FOLLOW -> owner == null ? 6.0d : 10.0d;
+            case GUARD -> 12.0d;
+            case HARVEST -> 8.0d;
+            case POST -> 0.0d;
+        };
+        // une place a tenir (un poste, ou l'endroit ou le proprietaire l'a laisse) : il ne s'en eloigne
+        // pas pour poursuivre ; en suivant son proprietaire connecte, pas de laisse
+        Spot spot = order.usesPost() ? spot() : order == BotOrder.FOLLOW && owner == null ? holdPoint : null;
+        Vec3 anchor = spot != null && spot.level() == bot.level() ? spot.pos() : null;
+        double leash = Math.max(radius, 6.0d) + 8.0d;
+        if (target != null && fightable(target) && bot.distanceToSqr(target) < 24.0d * 24.0d
+                && leashed(target, anchor, leash)) {
             return target;
         }
         LivingEntity hitter = bot.getLastHurtByMob();
         if (fightable(hitter) && bot.tickCount - bot.getLastHurtByMobTimestamp() < HURT_MEMORY
-                && hitter.distanceToSqr(bot) < 16.0d * 16.0d) {
+                && hitter.distanceToSqr(bot) < 16.0d * 16.0d && leashed(hitter, anchor, leash)) {
             return hitter;
         }
-        BotOrder order = record.order();
         if (owner != null && owner.level() == bot.level() && order == BotOrder.FOLLOW) {
             LivingEntity attacker = owner.getLastHurtByMob();
             if (fightable(attacker) && owner.tickCount - owner.getLastHurtByMobTimestamp() < HURT_MEMORY
@@ -551,21 +563,13 @@ final class BotBrain {
                 return victim;
             }
         }
-        double radius = switch (order) {
-            case FOLLOW -> owner == null ? 6.0d : 10.0d;
-            case GUARD -> 12.0d;
-            case HARVEST -> 8.0d;
-            case POST -> 0.0d;
-        };
-        Spot spot = order == BotOrder.GUARD || order == BotOrder.HARVEST ? spot()
-                : order == BotOrder.FOLLOW && owner == null ? holdPoint : null;
-        Vec3 center = spot != null && spot.level() == bot.level() ? spot.pos() : bot.position();
+        Vec3 center = anchor != null ? anchor : bot.position();
         double reach = Math.max(radius, 6.0d);
         AABB box = new AABB(center, center).inflate(reach, 4.0d, reach).minmax(bot.getBoundingBox().inflate(6.0d));
         Mob best = null;
         double nearest = Double.MAX_VALUE;
         for (Mob mob : bot.level().getEntitiesOfClass(Mob.class, box, mob -> mob instanceof Enemy)) {
-            if (!fightable(mob)) {
+            if (!fightable(mob) || !leashed(mob, anchor, leash)) {
                 continue;
             }
             boolean threat = mob.getTarget() == bot || (owner != null && mob.getTarget() == owner);
@@ -580,6 +584,10 @@ final class BotBrain {
             }
         }
         return best;
+    }
+
+    private static boolean leashed(LivingEntity entity, Vec3 anchor, double leash) {
+        return anchor == null || entity.position().distanceToSqr(anchor) <= leash * leash;
     }
 
     private boolean fightable(LivingEntity entity) {
