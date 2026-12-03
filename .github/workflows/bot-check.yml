@@ -1,0 +1,37 @@
+name: bot-check
+# Temporaire : le coequipier et les coffres sur un serveur dedie (ravitaillement, boite a golem).
+on:
+  push:
+    branches: [tmp/bot-check]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.1.0"
+      - name: Les coffres
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nenable-rcon=true\nrcon.password=bot\nrcon.port=25575\nlevel-seed=dohy\nlevel-type=minecraft\\:flat\nspawn-protection=0\npause-when-empty-seconds=600\nview-distance=6\nsimulation-distance=4\n' > run/server.properties
+          ( timeout 900 gradle runServer --no-daemon > /tmp/server1.log 2>&1; echo "fin du serveur : $?" >> /tmp/server1.log ) &
+          for i in $(seq 1 900); do grep -qE 'Done \(|fin du serveur' /tmp/server1.log && break; sleep 1; done
+          grep -q 'Done (' /tmp/server1.log || { grep -vE '^\s+at ' /tmp/server1.log | tail -80; exit 1; }
+          sleep 3
+          python3 .github/coffres.py || true
+          for i in $(seq 1 120); do grep -q 'fin du serveur' /tmp/server1.log && break; sleep 1; done
+          echo "================ serveur ================"
+          grep -nE 'ERROR|Exception|Caused by|Coequipier|Gaston|joined|left the game|fin du serveur|Done \(' /tmp/server1.log | grep -v DEBUG | head -150
+          mkdir -p out && cp /tmp/server1.log out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bot-check-logs
+          path: out/
+          retention-days: 3
