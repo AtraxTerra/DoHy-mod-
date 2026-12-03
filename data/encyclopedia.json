@@ -4596,6 +4596,14 @@
           ]
         },
         {
+          "title": "Il fabrique",
+          "text": [
+            "Fabrique 16 torches, fais-moi une pioche en fer : il prend ce qu'il faut dans son sac et les coffres pres d'ici, fabrique d'abord les planches et les batons, va a une table de craft (il en pose une s'il le faut) et te l'apporte.",
+            "Sans materiau precise, il ne touche pas a tes diamants : la plus solide des autres.",
+            "Seul, quand il lui manque des torches, une pioche, une hache ou une epee : il les fabrique (en pierre ou en bois)."
+          ]
+        },
+        {
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
@@ -4629,6 +4637,7 @@
         "/bot remarques : combien il parle de lui-meme",
         "/bot ia : son IA est-elle branchee ?",
         "/bot apporte 10 fer : il te l'apporte",
+        "/bot fabrique 16 torches : il le fabrique",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",
         "/bot renvoyer : le deconnecter",

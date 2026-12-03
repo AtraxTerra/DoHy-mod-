@@ -1247,6 +1247,17 @@ final class BotBrain {
         }
         List<BotSupply.Need> missing = new ArrayList<>();
         BotErrand trip = BotSupply.plan(bot, level, home(), needs, missingSeed, missing);
+        if (trip == null) {
+            // rien aux coffres : ce qui se fabrique simplement (des torches, une pioche en pierre), il le fait
+            for (BotSupply.Need need : List.copyOf(missing)) {
+                BotErrand craft = BotCraft.forSelf(this, bot, level, need);
+                if (craft != null) {
+                    missing.remove(need);
+                    trip = craft;
+                    break;
+                }
+            }
+        }
         for (BotSupply.Need need : missing) {
             nextTry.put(need, now + 1200L);
             lacking(need, now, asked);
@@ -1338,6 +1349,19 @@ final class BotBrain {
         }
         start(BotFetch.plan(this, bot, level, owner, item, new ItemStack(item).getMaxStackSize(), 0,
                 BotFetch.sources(bot, level, home(), owner)));
+    }
+
+    /** « Fabrique 16 torches » : il le fabrique et le lui apporte (cela passe avant la course en cours). */
+    void craft(BotWords.Wish wish, List<Item> candidates) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotCraft.ask(this, bot, level, owner, wish, candidates));
     }
 
     private void start(BotErrand trip) {

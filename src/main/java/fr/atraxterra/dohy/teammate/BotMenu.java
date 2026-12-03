@@ -174,6 +174,8 @@ public final class BotMenu extends MenuController {
                                 + "enchante, renomme ou rare)",
                         "- golem : il vide ta boite a golem au coffre et y remet des croquettes (seul aussi)",
                         "- xp : il te donne l'experience de sa ferme AFK ou de sa mine",
+                        "- fabrique 16 torches, fais-moi une pioche en fer : il le fabrique (son sac, les coffres, "
+                                + "une table de craft) et te l'apporte ; seul, ses torches et ses outils en pierre",
                         "- quand tu meurs, il va ramasser tes affaires et te les rend ; rends-moi mes affaires, "
                                 + "va chercher mes affaires",
                         "- apporte-moi 10 fer (du pain, une pile de pierre, tout le charbon...) : il va le "

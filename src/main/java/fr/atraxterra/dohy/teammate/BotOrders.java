@@ -52,6 +52,9 @@ import java.util.regex.Pattern;
 public final class BotOrders {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    /** « Fabrique », « craft » : sans doute ; « fais-moi » : seulement si un objet qui se fabrique suit. */
+    private static final Pattern CRAFT = Pattern.compile("(?:^| )(fabrique\\w*|craft\\w*|me fabriquer|nous fabriquer"
+            + "|fais moi|fais nous|me faire|nous faire)(?= |$)");
     /** Le nombre devant l'objet, dans « /bot apporte 10 iron_ingot ». */
     private static final Pattern COUNT = Pattern.compile("^\\d+\\s+");
     /** Les noms proposes a la premiere invocation (on le renomme quand on veut). */
@@ -96,6 +99,9 @@ public final class BotOrders {
                 .then(Commands.literal("golem")
                         .executes(context -> golem(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("xp").executes(context -> xp(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("fabrique").then(Commands.argument("objet", StringArgumentType.greedyString())
+                        .executes(context -> craft(context.getSource().getPlayerOrException(), "fabrique "
+                                + StringArgumentType.getString(context, "objet")) ? 1 : 0)))
                 .then(Commands.literal("affaires").executes(context -> belongings(
                         context.getSource().getPlayerOrException())))
                 .then(Commands.literal("apporte")
@@ -310,6 +316,36 @@ public final class BotOrders {
         }
         bot.brain().supplyNow();
         return 1;
+    }
+
+    /**
+     * « Fabrique 16 torches » : il le fabrique (son sac, les coffres, une table de craft) et te
+     * l'apporte. Faux si ce n'est pas une demande de fabrication (on laisse parler le reste).
+     */
+    static boolean craft(ServerPlayer owner, String text) {
+        String plain = PlayerBots.plain(text).replace('-', ' ').replaceAll("\\s+", " ").trim();
+        Matcher verb = CRAFT.matcher(plain);
+        if (!verb.find()) {
+            return false;
+        }
+        boolean sure = verb.group(1).startsWith("fabriqu") || verb.group(1).startsWith("craft");
+        BotWords.Wish wish = BotWords.parse(plain.substring(0, verb.start()) + " " + plain.substring(verb.end()));
+        List<Item> candidates = BotCraft.candidates(owner.level().getServer(), wish);
+        if (candidates.isEmpty()) {
+            if (sure && !wish.words().isEmpty()) {
+                BotPlayer bot = mine(owner);
+                if (bot != null) {
+                    bot.brain().say("Je ne sais pas fabriquer \"" + wish.text() + "\".", true);
+                }
+                return true;
+            }
+            return false;
+        }
+        BotPlayer bot = mine(owner);
+        if (bot != null) {
+            bot.brain().craft(wish, candidates);
+        }
+        return true;
     }
 
     /** Tes affaires, ramassees la ou tu es tombe : il te les rend (ou va les chercher). */
@@ -675,6 +711,10 @@ public final class BotOrders {
         }
         if (has(rest, "tu peux parler", "reparle", "parle a nouveau")) {
             talk(owner, true);
+            return;
+        }
+        // « fabrique 16 torches », « fais-moi une pioche en fer » : avant « donne-moi », « mine »...
+        if (craft(owner, rest)) {
             return;
         }
         // ses affaires, la ou il est tombe : avant « va chercher » (un objet des coffres)
