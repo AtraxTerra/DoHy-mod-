@@ -3143,6 +3143,11 @@ couvercle se lève (le son du coffre) le temps qu'il s'y serve, et retombe quand
   le fait tout de suite, et il répond toujours.
 - **Une hache** quand il est bûcheron sans hache (la plus rapide sur le bois, jamais enchantée).
 - **Une pioche** (la plus rapide sur la pierre) et **32 torches** quand il est mineur sans elles.
+- **Ranger au bon coffre** (2026-12-03) : à chaque tour au coffre, chaque objet va d'abord dans un
+  coffre **à portée de main qui en contient déjà** (le rangement d'un joueur : un coffre pour le
+  fer, un pour le bois), puis dans le coffre où il est allé, puis dans les autres coffres à portée
+  si celui-ci est plein (avant, ce qui ne rentrait pas restait dans son sac). Les coffres où il
+  range s'ouvrent le temps d'un geste.
 - **Ranger à son poste** : au poste AFK (ou dans le coin qu'il garde), le sac presque plein (30
   cases), il va ranger au coffre le plus proche et revient. L'ordre **range** marche aussi au poste
   (il ne faisait rien au poste AFK avant le 2026-12-03).
