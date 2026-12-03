@@ -212,6 +212,36 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-03 (suite) — Le coéquipier se sert dans les coffres
+
+Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? ») ;
+trois ajouts proposés, le joueur a choisi « Tout » : une PR chacun, empilées sur `feat/coequipier`.
+
+**Le ravitaillement** (`feat/bot-ravitaillement`) :
+- Ce qui lui manque, il va le prendre au coffre (ou baril) le plus proche de sa place (12 blocs), ou
+  de lui s'il suit : à manger (il n'a plus rien sur lui), une épée (il n'a plus d'arme), une canne
+  (il pêche sans canne), des graines (la récolte n'a pas pu replanter). Jamais d'objet enchanté,
+  renommé ou rare. Rien au coffre : il le dit, et regarde de nouveau une minute plus tard.
+- Les coffres permis sont ceux que son propriétaire ouvrirait (`ClaimProtection.allows`, coffre
+  non verrouillé) ; un coffre double compte une fois ; le coffre de l'Ender n'en est pas un (avant,
+  « range » pouvait le choisir et ne rien ranger). Le couvercle se lève comme pour un joueur : le
+  coéquipier se déclare « coffre ouvert » (`hasContainerOpen`) tant qu'il s'y sert, et la
+  revérification du jeu le referme quand il s'en va.
+- **Corrigé** : au poste AFK, l'ordre « range » ne faisait rien (le tour au coffre n'était fait que
+  par les autres ordres). Au poste et en garde, le sac presque plein, il range de lui-même.
+- **Corrigé** (trouvé en vérifiant sur serveur dédié) : **en paisible, le coéquipier ne marchait
+  plus du tout**. Son chemin est calculé par un zombie « pilote » jamais posé, et en 26.2
+  `EntityType.create` refuse un monstre en paisible (`canSpawn`, relevé au bytecode) : plus de
+  pilote, plus de chemin (il ne suivait plus qu'en se téléportant). Le pilote est maintenant créé
+  sans ces vérifications (`EntitySpawnRequest(…, true)`).
+- **Vérifié** sur **serveur dédié**, propriétaire déconnecté : devant un coffre avec du pain, une épée
+  en fer, une épée en diamant enchantée et des pommes dorées, il prend « Bread x16, Iron Sword » et
+  laisse l'épée enchantée et les pommes ; en paisible, il marche de nouveau. **En jeu** (captures
+  v37 et v38) : « Je me suis servi au coffre : Pain x16, Épée en fer » (le nom traduit chez le
+  joueur) ; au poste AFK, « range » met ses 12 chairs putréfiées au coffre.
+- `ravitaille-toi` (chat), `/bot ravitaille`, carte « Se ravitailler » du menu. Encyclopédie et
+  `CONTENU_DOHY.md` (« Au coffre »).
+
 ### 2026-12-03 — Le coéquipier, un bot joueur
 
 Demandé le 2026-12-03 (« J'aimerais un bot joueur »). Choix du joueur : coéquipier et remplaçant

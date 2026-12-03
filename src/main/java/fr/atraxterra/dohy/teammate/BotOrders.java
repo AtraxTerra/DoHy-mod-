@@ -77,6 +77,8 @@ public final class BotOrders {
                 .then(Commands.literal("recolte").executes(context -> order(
                         context.getSource().getPlayerOrException(), BotOrder.HARVEST, AfkAction.NONE)))
                 .then(Commands.literal("range").executes(context -> store(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("ravitaille")
+                        .executes(context -> supply(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("mange").executes(context -> eat(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("sac").executes(context -> bag(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("parle").executes(context -> talk(context.getSource().getPlayerOrException())))
@@ -234,6 +236,16 @@ public final class BotOrders {
         }
         bot.brain().say("Je range mes affaires.", false);
         bot.brain().storeNow();
+        return 1;
+    }
+
+    /** Il prend tout de suite au coffre ce qui lui manque (il le fait aussi seul). */
+    static int supply(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().supplyNow();
         return 1;
     }
 
@@ -450,6 +462,8 @@ public final class BotOrders {
             order(owner, BotOrder.GUARD, AfkAction.NONE);
         } else if (has(rest, "recolte", "champ", "culture")) {
             order(owner, BotOrder.HARVEST, AfkAction.NONE);
+        } else if (has(rest, "ravitaille", "sers-toi", "sers toi", "va te servir", "chercher a manger")) {
+            supply(owner);
         } else if (has(rest, "range", "coffre", "depose")) {
             store(owner);
         } else if (has(rest, "mange")) {
@@ -464,8 +478,8 @@ public final class BotOrders {
             bot.brain().say("Ca va ! J'ai " + Mth.ceil(bot.getHealth() / 2.0f) + " coeurs sur 10 et "
                     + bot.getFoodData().getFoodLevel() + " de nourriture sur 20.", true);
         } else {
-            bot.brain().say("Je n'ai pas compris. Dis-moi : suis, reste, garde, recolte, peche, tape, range ou mange.",
-                    true);
+            bot.brain().say("Je n'ai pas compris. Dis-moi : suis, reste, garde, recolte, peche, tape, range, mange "
+                    + "ou ravitaille-toi.", true);
         }
     }
 

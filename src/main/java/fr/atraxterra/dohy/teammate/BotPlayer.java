@@ -2,12 +2,14 @@ package fr.atraxterra.dohy.teammate;
 
 import com.mojang.authlib.GameProfile;
 import fr.atraxterra.dohy.DoHy;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 
 import java.util.UUID;
 
@@ -26,6 +28,11 @@ public final class BotPlayer extends ServerPlayer {
     private final BotBrain brain;
     /** Une erreur du cerveau ne doit jamais faire tomber le serveur : on la journalise une fois. */
     private boolean failed;
+    /**
+     * Le coffre devant lequel il se sert : son couvercle reste leve tant qu'il y est (le jeu
+     * demande regulierement a chacun s'il a encore le coffre ouvert), et retombe quand il s'en va.
+     */
+    private BlockPos using;
 
     public BotPlayer(MinecraftServer server, ServerLevel level, GameProfile profile, ClientInformation information,
                      UUID owner) {
@@ -40,6 +47,17 @@ public final class BotPlayer extends ServerPlayer {
 
     BotBrain brain() {
         return brain;
+    }
+
+    /** Il se sert dans ce coffre (null : il a fini). */
+    void use(BlockPos pos) {
+        using = pos == null ? null : pos.immutable();
+    }
+
+    /** Un joueur a un coffre ouvert tant qu'il le regarde dans son ecran ; lui, tant qu'il s'y sert. */
+    @Override
+    public boolean hasContainerOpen(ContainerOpenersCounter counter, BlockPos pos) {
+        return pos.equals(using) || super.hasContainerOpen(counter, pos);
     }
 
     /**

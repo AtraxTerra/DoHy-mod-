@@ -116,7 +116,12 @@ final class BotWork {
             return;
         }
         BlockState fresh = block instanceof CocoaBlock ? old.setValue(CocoaBlock.AGE, 0) : block.defaultBlockState();
-        if (!fresh.canSurvive(level, pos) || !BotGear.take(bot, seed)) {
+        if (!fresh.canSurvive(level, pos)) {
+            return;
+        }
+        if (!BotGear.take(bot, seed)) {
+            // plus de cette graine : il ira en chercher au coffre
+            bot.brain().lacks(seed);
             return;
         }
         level.setBlock(pos, fresh, Block.UPDATE_ALL);
@@ -149,22 +154,13 @@ final class BotWork {
                 || state.is(Tags.Blocks.CHESTS) || state.is(Tags.Blocks.BARRELS);
     }
 
-    /** Le coffre le plus proche d'un point. */
-    static BlockPos nearestStorage(ServerLevel level, BlockPos center, int radius) {
-        BlockPos best = null;
-        double nearest = Double.MAX_VALUE;
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -3, -radius),
-                center.offset(radius, 3, radius))) {
-            if (!level.isLoaded(pos) || !storage(level, pos)) {
-                continue;
-            }
-            double distance = pos.distSqr(center);
-            if (distance < nearest) {
-                nearest = distance;
-                best = pos.immutable();
-            }
-        }
-        return best;
+    /**
+     * Le coffre le plus proche d'un point, parmi ceux que son proprietaire pourrait ouvrir (pas
+     * dans le claim d'un autre joueur).
+     */
+    static BlockPos nearestStorage(BotPlayer bot, ServerLevel level, BlockPos center, int radius) {
+        List<BlockPos> found = BotChests.around(bot, level, center, radius, 3);
+        return found.isEmpty() ? null : found.get(0);
     }
 
     /** Vide le sac dans ce coffre, sauf ce qu'il garde sur lui ; rend le nombre d'objets ranges. */
