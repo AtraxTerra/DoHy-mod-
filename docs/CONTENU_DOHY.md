@@ -3305,6 +3305,21 @@ intégrée ne comprend pas part chez un modèle de langage :
   n'est jamais écrite dans le journal (seulement le genre d'erreur). `/bot ia` : branchée ou non,
   le fournisseur, le modèle, le compte du jour, la dernière erreur.
 
+### Tes affaires (2026-12-03)
+
+Quand tu meurs, il dit « Je vais chercher tes affaires ! » et **va ramasser ce que tu as perdu**,
+là où tu es tombé (de loin ou d'une autre dimension, d'un coup), avant les cinq minutes où les
+objets disparaissent. Il les **garde à part**, pas dans son sac : il ne les confond pas avec les
+siens, n'en laisse aucun faute de place, et n'en perd aucun (même KO, même après un redémarrage
+du serveur). Puis il **te les rend** dès que tu es là : ton armure remise si tu n'en portes pas, le
+reste dans ton inventaire, et ce qui n'y tient pas à tes pieds. Ce qui est tombé dans la lave ou
+au fond d'un trou inaccessible, il le laisse ; l'expérience, il la ramasse en passant (*donne-moi
+ton xp* te la rend).
+
+Dans le chat : *rends-moi mes affaires*, *va chercher mes affaires* (ta dernière mort, cinq minutes
+au plus) ; `/bot affaires` ; la carte « Tes affaires » de son menu, quand il en garde. Rien avec la
+règle `keepInventory` (rien ne tombe), ni avec un mod de tombe qui les range déjà.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent

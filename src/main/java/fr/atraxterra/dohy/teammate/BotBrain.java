@@ -26,6 +26,7 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -42,9 +43,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Ce que pense le coequipier, a chaque tick, avant que le jeu ne le fasse bouger : d'abord se
@@ -136,6 +139,13 @@ final class BotBrain {
     private int bedTimer;
     /** Le prochain coup d'oeil a la boite a golem de son proprietaire (toutes les trente secondes). */
     private int golemTimer = 300;
+    /** Le prochain coup d'oeil aux affaires qu'il garde pour son proprietaire (toutes les cinq secondes). */
+    private int keepTimer = 100;
+    /** La ou son proprietaire est tombe la derniere fois, et ses affaires : « va chercher mes affaires ». */
+    private Death lastDeath;
+
+    private record Death(ServerLevel level, BlockPos spot, Set<UUID> items, long at) {
+    }
     /** Le dernier « plus de croquettes nulle part » (toutes les trente minutes au plus). */
     private long noCroquettes = -100_000L;
 
@@ -235,6 +245,11 @@ final class BotBrain {
         if (errand == null && --supplyTimer <= 0) {
             supplyTimer = 200;
             errand = supply(false);
+        }
+        if (errand == null && --keepTimer <= 0) {
+            // ses affaires, ramassees la ou il est tombe : il les rend des que son proprietaire est la
+            keepTimer = 100;
+            errand = giveBack();
         }
         if (errand == null && --golemTimer <= 0) {
             golemTimer = 600;
@@ -1331,6 +1346,71 @@ final class BotBrain {
             storing = false;
             errand = trip;
         }
+    }
+
+    // -- Ses affaires ------------------------------------------------------------------------------------
+
+    /** Son proprietaire vient de mourir : il va ramasser ses affaires (cela passe avant la course en cours). */
+    void recover(ServerPlayer owner, List<ItemEntity> drops) {
+        if (!(owner.level() instanceof ServerLevel level) || drops.isEmpty()) {
+            return;
+        }
+        Set<UUID> items = new HashSet<>();
+        for (ItemEntity drop : drops) {
+            items.add(drop.getUUID());
+        }
+        lastDeath = new Death(level, owner.blockPosition(), items, level.getGameTime());
+        say("Je vais chercher tes affaires !", true);
+        start(BotRecover.collect(bot, level, owner.getUUID(), owner.blockPosition(), items));
+    }
+
+    /** « Va chercher mes affaires » : la ou il est tombe la derniere fois (cinq minutes au plus). */
+    void recoverNow() {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, j'y vais apres.", true);
+            return;
+        }
+        if (lastDeath == null || lastDeath.level().getGameTime() - lastDeath.at() > 6000L) {
+            if (record != null && !record.mind().keep().isEmpty()) {
+                giveBackNow();
+            } else {
+                say("Je ne sais pas ou sont tes affaires. Quand tu tombes, j'y vais tout seul.", true);
+            }
+            return;
+        }
+        say("J'y retourne.", true);
+        start(BotRecover.collect(bot, lastDeath.level(), owner.getUUID(), lastDeath.spot(), lastDeath.items()));
+    }
+
+    /** « Rends-moi mes affaires » : ce qu'il garde pour son proprietaire, tout de suite. */
+    void giveBackNow() {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null) {
+            return;
+        }
+        if (record == null || record.mind().keep().isEmpty()) {
+            say("Je n'ai rien a toi sur moi.", true);
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je te les rends apres.", true);
+            return;
+        }
+        start(BotRecover.deliver(bot, owner));
+    }
+
+    /** Ce qu'il garde, a rendre : la course, si son proprietaire est la (en vie depuis quelques secondes). */
+    private BotErrand giveBack() {
+        ServerPlayer owner = ownerOnline();
+        if (record == null || record.mind().keep().isEmpty() || owner == null || !owner.isAlive()
+                || owner.tickCount < 100) {
+            return null;
+        }
+        return BotRecover.deliver(bot, owner);
     }
 
     /** Son proprietaire, s'il est connecte. */

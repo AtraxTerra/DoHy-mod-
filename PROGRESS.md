@@ -212,6 +212,24 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-03 (suite) — Le coéquipier : tes affaires, l'artisan, le four, la lumière
+
+Demandé le 2026-12-03 (« Continue »). Une PR par partie, empilées sur `feat/bot-ia`.
+
+**Tes affaires** (`feat/bot-affaires`) : `BotRecover`. À la mort de son propriétaire,
+`LivingDropsEvent` donne les objets tombés (rien avec `keepInventory`, rien si un mod de tombe
+annule l'événement) : il dit « Je vais chercher tes affaires ! » et y va (de loin ou d'une autre
+dimension, d'un coup), avant les cinq minutes où ils disparaissent. Il les **prend à part** (le
+geste de ramasser, `take`) : ils ne vont pas dans son sac (`ItemEntityPickupEvent.Pre` l'empêche de
+les ramasser comme le reste), mais dans `BotMind.keep`, gardé avec lui (un KO, un redémarrage :
+rien de perdu ; sa propre affaire, il ne la confond pas). Inaccessible (lave, fond d'un trou), il
+le laisse après quelques essais. Puis il les **rend** : l'armure remise si son propriétaire n'en
+porte pas, le reste dans son inventaire, le trop-plein à ses pieds ; s'il est mort, il attend qu'il
+revienne ; déconnecté, il les rendra à son retour (coup d'œil toutes les cinq secondes). Le chat :
+« rends-moi mes affaires », « va chercher mes affaires » (la dernière mort, cinq minutes) ;
+`/bot affaires` ; la carte « Tes affaires » du menu quand il en garde ; l'IA : `[affaires]`.
+L'expérience tombée, il la ramasse en passant, comme un joueur (« donne-moi ton xp » la rend).
+
 ### 2026-12-03 (suite) — Le coéquipier : une vraie IA, en option
 
 Demandé le 2026-12-03 (« Oui », à la proposition d'une vraie IA avec sa propre clé d'API). PR
