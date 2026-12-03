@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -251,6 +252,10 @@ final class BotTalk {
             return false;
         }
         if (pending(owner, text)) {
+            return true;
+        }
+        // sa memoire : des lieux, des notes, des rappels (« ici c'est la mine », « rappelle-moi dans... »)
+        if (bot.brain().memory().handle(owner, record, raw, named)) {
             return true;
         }
         if (raw.trim().endsWith("?") && text.matches("(ton|ta|tes) (sac|inventaire|affaires)")) {
@@ -572,7 +577,11 @@ final class BotTalk {
     }
 
     static String dimension(Level level) {
-        String path = level.dimension().identifier().getPath();
+        return dimension(level.dimension());
+    }
+
+    static String dimension(ResourceKey<Level> key) {
+        String path = key.identifier().getPath();
         return switch (path) {
             case "overworld" -> "dans le monde normal";
             case "the_nether" -> "dans le Nether";

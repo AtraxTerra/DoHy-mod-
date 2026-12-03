@@ -252,6 +252,28 @@ Réglage `BotMind.Chatter` (jamais, parfois, souvent) gardé avec le coéquipier
 « Bavard » du menu, `/bot remarques`, ou « parle moins », « parle plus » ; « tais-toi » le fait
 taire dans le chat (« tu peux parler »).
 
+**Sa mémoire** (`feat/bot-memoire`) : `BotMemory`, ce que le joueur lui apprend dans le chat,
+gardé dans `BotMind` avec le coéquipier (le monde le sauvegarde, il survit aux redémarrages) :
+- **des lieux** (20 au plus) : « ici c'est la mine » (là où se tient le joueur ; un nom déjà connu :
+  le lieu a bougé), puis « va à la mine » (il y prend son poste et t'y attend ; seulement avec son
+  nom), « où est la mine ? » (distance, direction, coordonnées, dimension), « c'est quoi ici ? »,
+  « tes lieux », « oublie la mine » ; « ici c'est beau » n'est pas un lieu (il faut un article), et
+  « va chercher du bois » n'envoie pas au lieu « le bois ». Bonus : « où est le nord ? » (devant
+  toi, à ta gauche...), « où est le spawn ? ». Ses lieux sont aussi une section du menu (un clic : il
+  y va) ;
+- **des notes** (20 au plus) : « retiens que le portail est derrière la ferme », « tes notes ? »,
+  « tu te souviens du portail ? », « oublie tes notes » ;
+- **des rappels** (10 au plus, 24 heures au plus) : « rappelle-moi dans 10 minutes de sortir le
+  pain », dans le désordre (« dans 5 min, rappelle-moi d'aller voir la ferme »), les délais en
+  chiffres ou en lettres (« dans 1h30 », « dans une heure et demie », « dans un quart d'heure »,
+  « dans vingt-cinq minutes ») ; à l'heure réelle (un redémarrage n'en perd aucun : en retard, il le
+  dit), dans le chat avec une cloche, en privé s'il se tait ; « mes rappels », « annule les
+  rappels ».
+Ce qu'il retient est repris tel que le joueur l'a écrit (accents et majuscules : `BotSaid` garde la
+place de chaque lettre du message nettoyé) ; « ma maison » devient « ta maison » dans sa bouche.
+« Oublie ça » défait ce qu'il vient de retenir. Seul en ligne avec lui, il retient aussi sans son
+nom (« retiens que... », « rappelle-moi... »), mais ne va nulle part sans son nom.
+
 ### 2026-12-03 (suite) — Le coéquipier : la nuit, le combat, le bois, la mine
 
 Demandé le 2026-12-03 (« Continue à l'améliorer », puis « Comme tu veux, aide-toi d'internet pour

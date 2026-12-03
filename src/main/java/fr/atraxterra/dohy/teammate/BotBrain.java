@@ -118,6 +118,8 @@ final class BotBrain {
     /** Ce qu'il dit de lui-meme. */
     private final BotRemarks remarks;
     private int remarkTimer;
+    /** Sa memoire : des lieux, des notes, des rappels. */
+    private final BotMemory memory;
     /** Il repond en prive a ce joueur (un message prive, son menu) plutot que dans le chat. */
     private ServerPlayer whisperTo;
     /** Le prochain coup d'oeil a ce qui lui manque. */
@@ -150,6 +152,7 @@ final class BotBrain {
         this.bot = bot;
         this.talk = new BotTalk(bot);
         this.remarks = new BotRemarks(bot);
+        this.memory = new BotMemory(bot);
         this.nav = new BotNavigator(bot);
         this.lumber = new BotLumber(bot);
         this.miner = new BotMiner(bot);
@@ -258,7 +261,9 @@ final class BotBrain {
     void afterTick() {
         if (++remarkTimer >= 20 && record != null) {
             remarkTimer = 0;
-            remarks.tick(this, record, PlayerBots.ownerOnline(bot.level().getServer(), record));
+            ServerPlayer owner = PlayerBots.ownerOnline(bot.level().getServer(), record);
+            remarks.tick(this, record, owner);
+            memory.tick(this, record, owner);
         }
         if (++minuteTimer >= 1200) {
             minuteTimer = 0;
@@ -1162,6 +1167,10 @@ final class BotBrain {
 
     BotRemarks remarks() {
         return remarks;
+    }
+
+    BotMemory memory() {
+        return memory;
     }
 
     /** Ce que le serveur sait de lui (son ordre, ses compteurs, ses reglages), au dernier tick. */

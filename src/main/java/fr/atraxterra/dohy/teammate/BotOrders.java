@@ -257,6 +257,38 @@ public final class BotOrders {
         };
     }
 
+    /** « Va a la mine » : il va a ce lieu qu'il connait, et y reste (son poste, tourne comme il arrive). */
+    static int go(ServerPlayer owner, BotMind.Place place) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        BotPlayer bot = mine == null ? null : PlayerBots.online(server, mine);
+        if (bot == null) {
+            return fail(owner, mine == null ? "Tu n'as pas de coequipier : /bot invoquer."
+                    : mine.name() + " n'est pas connecte : /bot rappeler.");
+        }
+        if (server.getLevel(place.pos().dimension()) == null) {
+            bot.brain().say("Je ne peux plus aller " + BotSaid.to(BotSaid.swap(place.name())) + " : sa dimension "
+                    + "n'existe plus.", true);
+            return 0;
+        }
+        float yaw = bot.getYRot();
+        PlayerBots.update(server, mine.id(), record -> record.withOrder(BotOrder.POST, Optional.of(place.pos()), yaw,
+                AfkAction.NONE));
+        bot.brain().reset();
+        bot.brain().say(bot.brain().talk().pick("go", "J'y vais !", "En route !", "D'accord, j'y vais.") + " Je "
+                + "t'attends " + BotSaid.to(BotSaid.swap(place.name())) + ".", true);
+        return 1;
+    }
+
+    /** Le lieu de ce rang dans sa memoire (le menu). */
+    static int go(ServerPlayer owner, int index) {
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null || index < 0 || index >= mine.mind().places().size()) {
+            return 0;
+        }
+        return go(owner, mine.mind().places().get(index));
+    }
+
     static int store(ServerPlayer owner) {
         BotPlayer bot = mine(owner);
         if (bot == null) {
@@ -663,8 +695,8 @@ public final class BotOrders {
             bag(owner);
         } else if (has(rest, "suis", "suit", "suivre", "viens", "venir", "ici", "avec moi")) {
             order(owner, BotOrder.FOLLOW, AfkAction.NONE);
-        } else if (!talk.chat(owner, raw)) {
-            // ni un ordre, ni la petite conversation (salut, merci, bravo...)
+        } else if (!talk.chat(owner, raw) && !bot.brain().memory().unknown(raw)) {
+            // ni un ordre, ni la petite conversation (salut, merci, bravo...), ni un lieu
             talk.dunno();
         }
     }

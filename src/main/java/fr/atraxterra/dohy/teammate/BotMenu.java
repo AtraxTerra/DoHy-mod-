@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -140,6 +141,20 @@ public final class BotMenu extends MenuController {
             }
         }
 
+        List<BotMind.Place> places = record.mind().places();
+        if (!places.isEmpty()) {
+            List<Card> spots = new ArrayList<>();
+            for (int index = 0; index < places.size(); index++) {
+                BotMind.Place place = places.get(index);
+                ItemStack icon = new ItemStack(place.pos().dimension().equals(Level.NETHER) ? Items.NETHERRACK
+                        : place.pos().dimension().equals(Level.END) ? Items.END_STONE : Items.COMPASS);
+                Card card = Card.of(icon, BotSaid.capital(place.name()), List.of(BotMemory.near(player, place),
+                        bot != null ? "Clic : il y va" : "")).accent(BLUE);
+                spots.add(bot != null ? card.action("go:" + index) : card.state(MenuView.DISABLED));
+            }
+            sections.add(new MenuView.Section("SES LIEUX (CLIC : IL Y VA)", "resources", MenuView.GRID, spots));
+        }
+
         sections.add(new MenuView.Section("LUI PARLER", "resources", MenuView.TEXT, List.of(Card.of(ItemStack.EMPTY, "",
                 List.of("Dans le chat, commence par son nom : " + record.name() + ", suis-moi.",
                         "- suis, viens : il te suit et se bat avec toi",
@@ -161,6 +176,9 @@ public final class BotMenu extends MenuController {
                                 + "il repond a ce qu'il comprend ; /msg " + record.name() + " : en prive)",
                         "- parle moins, parle plus : ses remarques (un diamant, la nuit, tes blessures) ; "
                                 + "tais-toi, tu peux parler",
+                        "- sa memoire : ici c'est la mine (un lieu), va a la mine, ou est la mine ? ; retiens que "
+                                + "le portail est derriere la ferme ; rappelle-moi dans 10 min de sortir le pain ; "
+                                + "tes lieux, tes notes, mes rappels, oublie la mine, annule les rappels",
                         "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
                         "! Il reste connecte quand tu pars et revient au demarrage du serveur : "
                                 + "tes chunks restent charges autour de lui.")))));
@@ -249,6 +267,14 @@ public final class BotMenu extends MenuController {
             Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
             if (item != null && item != Items.AIR) {
                 BotOrders.fetch(player, item);
+            }
+            return;
+        }
+        if (key.startsWith("go:")) {
+            try {
+                BotOrders.go(player, Integer.parseInt(key.substring("go:".length())));
+            } catch (NumberFormatException ignored) {
+                // une carte d'un autre temps : rien
             }
             return;
         }

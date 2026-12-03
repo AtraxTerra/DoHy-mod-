@@ -3081,6 +3081,7 @@ prennent **là où se tient le propriétaire, tourné comme lui**.
 |---|---|---|
 | Suivre | suis, viens, ici | Il suit à 3 blocs, court s'il est loin ; au-delà de 32 blocs, sans chemin, ou dans une autre dimension, il rejoint son propriétaire d'un coup (derrière lui). Propriétaire déconnecté : il garde l'endroit où il l'a laissé, ne poursuit les monstres qu'à 6 blocs, et y revient après un combat. |
 | Poste AFK | reste, attends, stop, afk | Il tient sa place, tourné comme demandé. |
+| Aller à un lieu | va à la mine, retourne à la base, rentre chez moi | Un lieu qu'il connaît (« ici c'est la mine », voir « Sa mémoire ») : il y va (de loin ou d'une autre dimension, d'un coup) et y tient son poste. |
 | Taper devant | tape, frappe, attaque | À sa place, il frappe les monstres qui passent devant lui (portée d'un joueur), à pleine recharge : une ferme à monstres. |
 | Pêcher | pêche | À sa place, il pêche devant lui (une canne dans son sac) : il lance, ferre quand ça mord, relance. |
 | Garder | garde, protège, surveille | Il défend le coin (12 blocs autour de sa place) et y revient. |
@@ -3090,7 +3091,7 @@ prennent **là où se tient le propriétaire, tourné comme lui**.
 
 Et : **range** (au coffre le plus proche), **mange**, **sac** (son inventaire, ouvert de loin par son
 propriétaire), **ravitaille-toi** (il prend au coffre ce qui lui manque). Les questions et la petite
-conversation : voir « La discussion » plus bas.
+conversation : voir « La discussion » plus bas ; les lieux, les notes et les rappels : « Sa mémoire ».
 
 ### Ce qu'il fait seul
 
@@ -3250,6 +3251,31 @@ passe ; par défaut), *souvent* (et ce qui lui passe par la tête) — la carte 
 menu, `/bot remarques`, ou dans le chat *parle moins*, *parle plus*. *Tais-toi* (*chut*, *silence*) :
 il se tait dans le chat (il obéit toujours, et répond en privé) ; *tu peux parler* pour l'entendre
 de nouveau.
+
+### Sa mémoire (2026-12-03)
+
+Il **retient** ce que tu lui apprends dans le chat, et s'en souvient d'une connexion à l'autre
+(même après un redémarrage du serveur) :
+
+- **Des lieux** (20 au plus) : *ici c'est la mine* (là où tu te tiens ; *retiens, ici c'est la
+  base*, *cet endroit s'appelle Paris*). Ensuite : *va à la mine* (il y va — de loin, d'un coup — et
+  t'y attend, à son poste), *où est la mine ?* (à 120 blocs au nord de toi, en x y z), *c'est quoi
+  ici ?*, *tes lieux*, *oublie la mine*. Un nom déjà connu : le lieu a bougé. Il faut un article
+  (*ici c'est beau* n'est pas un lieu). Ses lieux sont aussi une section de son menu : un clic, il y
+  va. Et il sait où sont *le nord* (devant toi, à ta gauche...) et *le spawn*.
+- **Des notes** (20 au plus) : *retiens que le portail est derrière la ferme*, *note : le code du
+  coffre est 12-34* ; *tes notes ?*, *tu te souviens du code ?*, *oublie tes notes*.
+- **Des rappels** (10 au plus, 24 heures au plus), à l'heure réelle : *rappelle-moi dans 10 minutes
+  de sortir le pain du four* (aussi *rappelle-moi de sortir le pain dans 10 min*, *dans 1h30*, *dans
+  une heure et demie*, *dans un quart d'heure*, *dans vingt-cinq minutes*, *dans 30 secondes*). À
+  l'heure, il te le dit dans le chat avec un son de cloche (en privé s'il se tait) ; un redémarrage
+  n'en perd aucun (en retard, il le dit). *Mes rappels*, *annule les rappels*, *annule le rappel du
+  pain*.
+
+Il reprend tes mots tels que tu les as écrits (accents et majuscules) ; *ma maison* devient *ta
+maison* dans sa bouche. *Oublie ça* : il oublie ce qu'il vient de retenir. Seul en ligne avec lui,
+il retient aussi sans son nom (*retiens que...*, *rappelle-moi...*), mais ne va nulle part sans son
+nom.
 
 ### La nuit (2026-12-03)
 
