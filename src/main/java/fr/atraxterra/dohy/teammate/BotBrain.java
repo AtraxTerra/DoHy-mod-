@@ -67,6 +67,8 @@ final class BotBrain {
     private final BotNavigator nav;
 
     private BotRecord record;
+    /** Le bucheron (son ordre « bucheron ») : l'arbre en cours, les pousses a replanter. */
+    private BotLumber lumber;
     private LivingEntity target;
     /** En l'air pour un coup critique : les ticks qu'il reste pour frapper en retombant. */
     private int critTimer;
@@ -136,6 +138,7 @@ final class BotBrain {
     BotBrain(BotPlayer bot) {
         this.bot = bot;
         this.nav = new BotNavigator(bot);
+        this.lumber = new BotLumber(bot);
     }
 
     // -- Le tick ---------------------------------------------------------------------------------------
@@ -232,6 +235,7 @@ final class BotBrain {
             case POST -> post();
             case GUARD -> guard(owner);
             case HARVEST -> harvest(owner);
+            case LUMBER -> lumber(owner);
         }
         nav.tick();
     }
@@ -373,6 +377,40 @@ final class BotBrain {
         if (done > 0) {
             sinceStore += done;
             PlayerBots.count(bot, stats -> stats.harvest(done));
+        }
+    }
+
+    /**
+     * Le bucheron : les arbres autour de sa place, puis le bois au coffre le plus proche quand il n'y
+     * a plus rien a abattre (ou que son sac se remplit).
+     */
+    private void lumber(ServerPlayer owner) {
+        Spot spot = spot();
+        if (spot == null) {
+            hold(owner);
+            return;
+        }
+        if (spot.level() != bot.level()) {
+            reach(spot, POST_SLACK);
+            return;
+        }
+        ServerLevel level = spot.level();
+        BlockPos center = BlockPos.containing(spot.pos());
+        if (storing || BotGear.used(bot) >= 30 && BotGear.hasLoot(bot)) {
+            if (!store(level, center)) {
+                return;
+            }
+            lumber.stored();
+        }
+        if (lumber.tick(this, level, center)) {
+            return;
+        }
+        if (lumber.cut() > 0 && BotGear.hasLoot(bot)) {
+            storing = true;
+            return;
+        }
+        if (reach(spot, 3.0d)) {
+            hold(owner);
         }
     }
 
@@ -630,7 +668,7 @@ final class BotBrain {
         double radius = switch (order) {
             case FOLLOW -> owner == null ? 6.0d : 10.0d;
             case GUARD -> 12.0d;
-            case HARVEST -> 8.0d;
+            case HARVEST, LUMBER -> 8.0d;
             case POST -> 0.0d;
         };
         // une place a tenir (un poste, ou l'endroit ou le proprietaire l'a laisse) : il ne s'en eloigne
@@ -1217,6 +1255,7 @@ final class BotBrain {
             case WEAPON -> "Je n'ai plus d'arme, et pas d'epee dans les coffres pres d'ici.";
             case ROD -> "Il me faut une canne a peche : il n'y en a pas dans les coffres pres d'ici.";
             case SEEDS -> "Il me manque des graines pour replanter, et il n'y en a pas dans les coffres pres d'ici.";
+            case AXE -> "Je n'ai pas de hache : je coupe a la main, c'est long. Il n'y en a pas dans les coffres.";
         }, true);
     }
 
@@ -1244,6 +1283,7 @@ final class BotBrain {
         scanTimer = 0;
         cancelErrand();
         missingSeed = null;
+        lumber = new BotLumber(bot);
         nav.stop();
         nav.forgetFailures();
         teleportCooldown = 0;

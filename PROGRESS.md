@@ -259,6 +259,23 @@ empilées sur `feat/bot-apporte`.
   dix secondes (deux flèches reçues sur les deux combats, les autres parées) ; zombies tués en
   deux secondes, des critiques à 8,9 (contre 5,9).
 
+**Le bûcheron** (`feat/bot-bucheron`) :
+- Nouvel ordre « bûcheron » (`/bot bucheron`, « Gaston, coupe du bois ») : il abat les arbres à
+  10 blocs de sa place, le tronc entier du bas vers le haut, ramasse ce qui tombe, replante une
+  pousse de la même essence et range le bois. Un arbre doit porter au moins six feuilles naturelles
+  (les cabanes en bûches sont épargnées, comme dans les mods de bûcheron).
+- `BotDig` : casser un bloc comme un joueur, le meilleur outil du sac en main (la plus grande
+  vitesse, un outil qui récolte le bloc s'il en faut un, jamais un outil enchanté presque cassé ;
+  la main nue plutôt qu'une épée), au temps du jeu avec les fissures. Il servira au mineur.
+- Une hache au ravitaillement ; « arbres abattus » au menu et au rapport d'absence ; il garde une
+  pile de chaque pousse.
+- Il coupe et replante à portée de main (quatre blocs, de ses yeux) : sous un petit chêne, le bas
+  du feuillage l'empêche d'aller jusqu'au tronc.
+- Vérifié en jeu : deux chênes et un bouleau autour de sa place, un pilier de bûches sans feuilles
+  et un faux arbre aux feuilles posées. La hache prise au coffre, les trois arbres abattus en
+  vingt secondes, treize bûches rangées au coffre, une pousse de chêne replantée sur chaque souche
+  de chêne ; le pilier et le faux arbre épargnés.
+
 ### 2026-12-03 (suite) — Le coéquipier se sert dans les coffres
 
 Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? ») ;

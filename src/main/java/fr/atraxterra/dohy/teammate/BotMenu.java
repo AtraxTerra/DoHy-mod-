@@ -78,6 +78,7 @@ public final class BotMenu extends MenuController {
                 "VIE|" + health + " / " + max, List.of(
                 new MenuView.Stat("MONSTRES", Long.toString(done.kills()), RED),
                 new MenuView.Stat("RECOLTES", Long.toString(done.harvested()), GREEN),
+                new MenuView.Stat("ARBRES", Long.toString(done.trees()), GREEN),
                 new MenuView.Stat("PECHE", Long.toString(done.fish()), BLUE),
                 new MenuView.Stat("RANGES", Long.toString(done.stored()), GOLD),
                 new MenuView.Stat("EN LIGNE", hours(done.minutes()), 0xFFFFFFFF)), lines);
@@ -90,6 +91,7 @@ public final class BotMenu extends MenuController {
         orders.add(order(record, BotOrder.POST, AfkAction.FISH, bot != null));
         orders.add(order(record, BotOrder.GUARD, AfkAction.NONE, bot != null));
         orders.add(order(record, BotOrder.HARVEST, AfkAction.NONE, bot != null));
+        orders.add(order(record, BotOrder.LUMBER, AfkAction.NONE, bot != null));
         sections.add(new MenuView.Section("ORDRES (POSTE : LA OU TU ES)", "upgrade", MenuView.GRID, orders));
 
         List<Card> actions = new ArrayList<>();
@@ -135,6 +137,7 @@ public final class BotMenu extends MenuController {
                         "- tape : il frappe ce qui passe devant lui (une ferme a monstres)",
                         "- peche : il peche devant lui (une canne dans son sac)",
                         "- garde : il defend le coin ; recolte : il recolte, replante et range",
+                        "- bucheron (coupe du bois) : il abat les arbres autour, replante et range le bois",
                         "- range, mange, sac",
                         "- ravitaille-toi : il prend au coffre ce qui lui manque (seul aussi, sans objet "
                                 + "enchante, renomme ou rare)",
