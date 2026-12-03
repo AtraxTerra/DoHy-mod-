@@ -331,11 +331,12 @@ final class BotGear {
 
     /**
      * Ce qu'il garde sur lui : ses outils, armes et armures (tout ce qui s'use), sa nourriture, les
-     * croquettes de la boite a golem, et la premiere pile de chaque graine et de chaque pousse
-     * d'arbre (pour replanter). {@code seeds} note celles deja gardees.
+     * croquettes de la boite a golem, ses torches, et la premiere pile de chaque graine et de chaque
+     * pousse d'arbre (pour replanter). {@code seeds} note celles deja gardees.
      */
     static boolean keep(ItemStack stack, Set<Item> seeds) {
-        if (stack.isDamageableItem() || goodFood(stack) || stack.is(PalaGolem.CROQUETTE.get())) {
+        if (stack.isDamageableItem() || goodFood(stack) || stack.is(PalaGolem.CROQUETTE.get())
+                || stack.is(Items.TORCH)) {
             return true;
         }
         return (plantable(stack) || stack.is(ItemTags.SAPLINGS)) && seeds.add(stack.getItem());

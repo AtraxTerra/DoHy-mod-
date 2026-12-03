@@ -364,7 +364,8 @@ public final class PlayerBots {
             return "Je suis la.";
         }
         BotStats done = record.stats().since(record.away().get().stats());
-        if (done.kills() == 0L && done.harvested() == 0L && done.fish() == 0L && done.trees() == 0L) {
+        if (done.kills() == 0L && done.harvested() == 0L && done.fish() == 0L && done.trees() == 0L
+                && done.ores() == 0L) {
             return "Rien a signaler.";
         }
         return "Pendant ton absence : " + String.join(", ", summary(done)) + ".";
@@ -504,6 +505,9 @@ public final class PlayerBots {
         }
         if (done.trees() > 0L) {
             lines.add(Plural.of(done.trees(), "arbre abattu", "arbres abattus"));
+        }
+        if (done.ores() > 0L) {
+            lines.add(Plural.of(done.ores(), "minerai", "minerais"));
         }
         if (done.fish() > 0L) {
             lines.add(Plural.of(done.fish(), "prise", "prises") + " a la peche");

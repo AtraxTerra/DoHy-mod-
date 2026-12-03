@@ -20,8 +20,8 @@ import java.util.Map;
 
 /**
  * Se ravitailler : ce qui lui manque (a manger, une arme, une canne pour pecher a son poste, des
- * graines pour replanter, une hache pour le bois), pris dans les coffres pres de son poste, ou
- * pres de lui s'il n'en a pas.
+ * graines pour replanter, une hache pour le bois, une pioche et des torches pour la mine), pris
+ * dans les coffres pres de son poste, ou pres de lui s'il n'en a pas.
  * Jamais un objet enchante, renomme ou rare : ceux-la, son proprietaire les lui donne.
  */
 final class BotSupply extends BotErrand {
@@ -31,7 +31,7 @@ final class BotSupply extends BotErrand {
     static final int HEIGHT = 4;
 
     enum Need {
-        FOOD(16), WEAPON(1), ROD(1), SEEDS(16), AXE(1);
+        FOOD(16), WEAPON(1), ROD(1), SEEDS(16), AXE(1), PICKAXE(1), TORCH(32);
 
         /** Combien il en prend. */
         final int count;
@@ -78,6 +78,13 @@ final class BotSupply extends BotErrand {
         if (record.order() == BotOrder.LUMBER && BotGear.find(bot, stack -> stack.is(ItemTags.AXES)) < 0) {
             needs.add(Need.AXE);
         }
+        if (record.order() == BotOrder.MINE
+                && BotGear.find(bot, stack -> stack.is(ItemTags.PICKAXES) && !BotGear.worn(stack)) < 0) {
+            needs.add(Need.PICKAXE);
+        }
+        if (record.order() == BotOrder.MINE && BotGear.find(bot, stack -> stack.is(Items.TORCH)) < 0) {
+            needs.add(Need.TORCH);
+        }
         return needs;
     }
 
@@ -96,6 +103,9 @@ final class BotSupply extends BotErrand {
                 case ROD -> stack.is(Items.FISHING_ROD) ? 1.0d + stack.getMaxDamage() - stack.getDamageValue() : 0.0d;
                 case SEEDS -> seed != null && stack.is(seed) ? entry.getValue() : 0.0d;
                 case AXE -> stack.is(ItemTags.AXES) ? stack.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) : 0.0d;
+                case PICKAXE -> stack.is(ItemTags.PICKAXES) ? stack.getDestroySpeed(Blocks.STONE.defaultBlockState())
+                        : 0.0d;
+                case TORCH -> stack.is(Items.TORCH) ? entry.getValue() : 0.0d;
             };
             if (value > most) {
                 most = value;
