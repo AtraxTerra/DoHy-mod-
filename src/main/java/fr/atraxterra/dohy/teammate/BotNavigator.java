@@ -6,6 +6,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -113,7 +114,10 @@ final class BotNavigator {
         if (pilot != null && pilot.level() == bot.level()) {
             return pilot;
         }
-        Zombie fresh = EntityTypes.ZOMBIE.create(bot.level(), EntitySpawnReason.TRIGGERED);
+        // sans les verifications d'apparition : en paisible, un zombie « ne peut pas apparaitre », et
+        // le pilote (jamais pose dans le monde) manquait ; le coequipier ne marchait plus du tout
+        Zombie fresh = EntityTypes.ZOMBIE.create(bot.level(),
+                new EntitySpawnRequest(EntitySpawnReason.TRIGGERED, true));
         if (fresh == null) {
             return null;
         }

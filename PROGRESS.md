@@ -229,6 +229,11 @@ trois ajouts proposés, le joueur a choisi « Tout » : une PR chacun, empilées
   revérification du jeu le referme quand il s'en va.
 - **Corrigé** : au poste AFK, l'ordre « range » ne faisait rien (le tour au coffre n'était fait que
   par les autres ordres). Au poste et en garde, le sac presque plein, il range de lui-même.
+- **Corrigé** (trouvé en vérifiant sur serveur dédié) : **en paisible, le coéquipier ne marchait
+  plus du tout**. Son chemin est calculé par un zombie « pilote » jamais posé, et en 26.2
+  `EntityType.create` refuse un monstre en paisible (`canSpawn`, relevé au bytecode) : plus de
+  pilote, plus de chemin (il ne suivait plus qu'en se téléportant). Le pilote est maintenant créé
+  sans ces vérifications (`EntitySpawnRequest(…, true)`).
 - `ravitaille-toi` (chat), `/bot ravitaille`, carte « Se ravitailler » du menu. Encyclopédie et
   `CONTENU_DOHY.md` (« Au coffre »).
 
