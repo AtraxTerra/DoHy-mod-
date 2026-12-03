@@ -42,7 +42,8 @@ import java.util.Set;
 /**
  * Ce que pense le coequipier, a chaque tick, avant que le jeu ne le fasse bouger : d'abord se
  * defendre (et defendre son proprietaire), puis manger s'il a faim, puis une course s'il en a une
- * (se servir au coffre de ce qui lui manque, la boite a golem), puis son ordre. Il ne fait
+ * (se servir au coffre de ce qui lui manque, la boite a golem, apporter un objet a son proprietaire),
+ * puis son ordre. Il ne fait
  * qu'appuyer sur les touches d'un joueur (avancer, sauter, frapper, clic droit) : le reste est le
  * jeu, comme pour n'importe qui.
  */
@@ -178,7 +179,7 @@ final class BotBrain {
             errand = golemBox(false);
         }
         if (errand != null) {
-            if (errand.level() == bot.level() && errand.step(this)) {
+            if (errand.valid() && errand.step(this)) {
                 nav.tick();
                 return;
             }
@@ -917,6 +918,59 @@ final class BotBrain {
         if (errand != null) {
             say("J'y vais.", true);
         }
+    }
+
+    /**
+     * « Apporte-moi 10 fer » : il va le chercher et le lui apporte. Une demande de son proprietaire
+     * passe avant la course en cours (se ravitailler, la boite a golem).
+     */
+    void fetch(String text) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotFetch.ask(this, bot, level, owner, text));
+    }
+
+    /** Une carte du menu : une pile de cet objet (ou ce qu'il en trouve). */
+    void fetch(Item item) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotFetch.plan(this, bot, level, owner, item, new ItemStack(item).getMaxStackSize(), 0,
+                BotFetch.sources(bot, level, home(), owner)));
+    }
+
+    private void start(BotErrand trip) {
+        if (trip != null) {
+            cancelErrand();
+            storing = false;
+            errand = trip;
+        }
+    }
+
+    /** Son proprietaire, s'il est connecte. */
+    ServerPlayer ownerOnline() {
+        return record == null ? null : PlayerBots.ownerOnline(bot.level().getServer(), record);
+    }
+
+    /** Rejoindre son proprietaire d'un coup (trop loin, une autre dimension) : pour lui apporter un objet. */
+    void joinOwner(ServerPlayer owner) {
+        join(owner);
+    }
+
+    /** Revenir d'un coup pres d'un coffre lointain (la course reprend la ou sont les coffres). */
+    void teleportNear(ServerLevel level, BlockPos pos) {
+        relocateTo(level, pos);
     }
 
     /** La recolte n'a pas pu replanter : il lui faut de cette graine. */
