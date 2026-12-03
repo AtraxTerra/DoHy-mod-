@@ -6,15 +6,20 @@ import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Le menu du coequipier ({@code /bot}) : qui il est et dans quel etat, ses ordres (un clic : il
@@ -29,6 +34,8 @@ public final class BotMenu extends MenuController {
     private static final int GOLD = 0xFFFFAA00;
     private static final int BLUE = 0xFF55AAFF;
     private static final int GRAY = 0xFFAAAAAA;
+    /** Les objets montres des coffres : les douze plus abondants. */
+    private static final int STOCK = 12;
 
     private BotMenu() {
         super("teammate");
@@ -113,6 +120,13 @@ public final class BotMenu extends MenuController {
                                 "Clic : changer"))
                 .accent(GRAY).action("talk").state(record.talk() ? MenuView.DONE : MenuView.NORMAL));
         sections.add(new MenuView.Section("ACTIONS", "craft", MenuView.GRID, actions));
+        if (bot != null && bot.level() instanceof ServerLevel level) {
+            List<Card> stock = stock(player, bot, level);
+            if (!stock.isEmpty()) {
+                sections.add(new MenuView.Section("DANS LES COFFRES (CLIC : IL TE L'APPORTE)", "resources",
+                        MenuView.GRID, stock));
+            }
+        }
 
         sections.add(new MenuView.Section("LUI PARLER", "resources", MenuView.TEXT, List.of(Card.of(ItemStack.EMPTY, "",
                 List.of("Dans le chat, commence par son nom : " + record.name() + ", suis-moi.",
@@ -125,6 +139,8 @@ public final class BotMenu extends MenuController {
                         "- ravitaille-toi : il prend au coffre ce qui lui manque (seul aussi, sans objet "
                                 + "enchante, renomme ou rare)",
                         "- golem : il vide ta boite a golem au coffre et y remet des croquettes (seul aussi)",
+                        "- apporte-moi 10 fer (du pain, une pile de pierre, tout le charbon...) : il va le "
+                                + "chercher dans les coffres et te l'apporte ; /bot apporte <objet>",
                         "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
                         "! Il reste connecte quand tu pars et revient au demarrage du serveur : "
                                 + "tes chunks restent charges autour de lui.")))));
@@ -144,11 +160,28 @@ public final class BotMenu extends MenuController {
                 "- il recolte, replante, peche, et range dans le coffre le plus proche",
                 "- il se ravitaille seul au coffre : a manger, une arme, une canne, des graines",
                 "- il s'occupe de ta boite a golem : le metal au coffre, des croquettes dedans",
+                "- il t'apporte ce que tu lui demandes, pris dans les coffres (apporte-moi 10 fer)",
                 "- a zero point de vie, il est KO : il se releve plus loin et garde tout son sac",
                 "/bot invoquer <nom> pour choisir son nom.")));
         return new MenuView(INSTANCE.id(), "Coequipier", "Un bot joueur", List.of(), List.of(
                 new MenuView.Section("TON COEQUIPIER", "upgrade", MenuView.GRID, cards),
                 new MenuView.Section("CE QU'IL FAIT", "resources", MenuView.TEXT, about)), true);
+    }
+
+    /** Ce qu'il y a dans les coffres autour de lui (le plus abondant d'abord) : un clic, il l'apporte. */
+    private static List<Card> stock(ServerPlayer player, BotPlayer bot, ServerLevel level) {
+        List<Card> cards = new ArrayList<>();
+        Map<Item, Integer> stock = BotFetch.stock(level, BotFetch.sources(bot, level, bot.brain().home(), player));
+        for (Map.Entry<Item, Integer> entry : stock.entrySet()) {
+            if (cards.size() >= STOCK) {
+                break;
+            }
+            ItemStack icon = new ItemStack(entry.getKey());
+            cards.add(Card.of(icon, MenuView.text(icon.getHoverName()), List.of("x" + entry.getValue(),
+                            icon.getMaxStackSize() > 1 ? "Clic : une pile" : "Clic : il te l'apporte"))
+                    .accent(BLUE).action("fetch:" + BuiltInRegistries.ITEM.getKey(entry.getKey())));
+        }
+        return cards;
     }
 
     private static Card order(BotRecord record, BotOrder order, AfkAction afk, boolean online) {
@@ -191,6 +224,14 @@ public final class BotMenu extends MenuController {
 
     @Override
     protected void card(ServerPlayer player, String key, int button) {
+        if (key.startsWith("fetch:")) {
+            Identifier id = Identifier.tryParse(key.substring("fetch:".length()));
+            Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+            if (item != null && item != Items.AIR) {
+                BotOrders.fetch(player, item);
+            }
+            return;
+        }
         if (key.startsWith("order:")) {
             String[] parts = key.split(":");
             if (parts.length == 3) {
