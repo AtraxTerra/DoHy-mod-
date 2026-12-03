@@ -3087,7 +3087,8 @@ prennent **là où se tient le propriétaire, tourné comme lui**.
 | Récolter | récolte, champ, culture | Les cultures mûres à 8 blocs (celles du bot de farming : blé, carottes, pommes de terre, betteraves, PalaMod, céréales, verrues, cacao, pastèques, citrouilles, canne à sucre, baies), replantées avec la récolte ; il range au coffre (ou baril) le plus proche quand son sac se remplit. |
 
 Et : **range** (au coffre le plus proche), **mange**, **sac** (son inventaire, ouvert de loin par son
-propriétaire), **ça va** (il répond), **merci**.
+propriétaire), **ravitaille-toi** (il prend au coffre ce qui lui manque), **ça va** (il répond),
+**merci**.
 
 ### Ce qu'il fait seul
 
@@ -3098,10 +3099,38 @@ propriétaire), **ça va** (il répond), **merci**.
   propriétaire.
 - **S'équiper** : la meilleure arme du sac en main, la meilleure armure sur lui (toutes les cinq
   secondes).
-- **Manger** sous 14 de nourriture (ou blessé sous 18), et à 3 cœurs en combat ; rien à manger : il
-  le dit (toutes les dix minutes au plus).
+- **Manger** sous 14 de nourriture (ou blessé sous 18), et à 3 cœurs en combat ; rien sur lui : il
+  va en chercher au coffre (ci-dessous), et s'il n'y a rien non plus, il le dit (toutes les dix
+  minutes au plus).
 - **Garder** sur lui ce qui s'use (armes, outils, armures), sa nourriture et une pile de chaque
   graine ; le reste part au coffre.
+
+### Au coffre (2026-12-03)
+
+Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? »,
+puis « Tout »). Les coffres où il se sert sont ceux que son propriétaire pourrait ouvrir : **pas
+dans le claim d'un autre** (ni dans une base ennemie), **pas un coffre verrouillé** ; les coffres
+de l'Ender (rangés parmi les coffres) n'en sont pas. Il **ouvre le coffre comme un joueur** : le
+couvercle se lève (le son du coffre) le temps qu'il s'y serve, et retombe quand il s'en va.
+
+- **Le ravitaillement** : toutes les dix secondes, il regarde ce qui lui manque, et va le prendre au
+  coffre (ou baril) le plus proche **de sa place** (à 12 blocs), ou **de lui** s'il n'a pas de
+  place (il suit) :
+  - **à manger** quand il n'a plus rien sur lui (16 de la nourriture la plus nourrissante) ;
+  - **une arme** quand il n'en a plus (la meilleure épée, mods compris) ;
+  - **une canne à pêche** quand il pêche à son poste sans canne ;
+  - **des graines** quand la récolte n'a pas pu replanter faute de graine (16 de celle-là).
+
+  Jamais un objet **enchanté, renommé ou rare** (pomme dorée, trident…) : ceux-là, c'est au
+  propriétaire de les lui donner (son sac). Rien dans les coffres : il le dit (« J'ai faim et il
+  n'y a rien à manger dans les coffres près d'ici », une fois toutes les dix minutes au plus ;
+  l'arme, une fois jusqu'à ce qu'il en ait une) et regarde de nouveau une minute plus tard. Il dit
+  ce qu'il a pris (« Je me suis servi au coffre : Pain x16 », le nom dans la langue de chacun).
+  **ravitaille-toi** dans le chat (ou `/bot ravitaille`, ou la carte « Se ravitailler » de son menu)
+  le fait tout de suite, et il répond toujours.
+- **Ranger à son poste** : au poste AFK (ou dans le coin qu'il garde), le sac presque plein (30
+  cases), il va ranger au coffre le plus proche et revient. L'ordre **range** marche aussi au poste
+  (il ne faisait rien au poste AFK avant le 2026-12-03).
 
 ### Le KO
 
@@ -3124,7 +3153,7 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+`/bot range|mange|sac|ravitaille`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
 `/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
@@ -3136,12 +3165,15 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   `BotConnection` et `BotListener` (une connexion qui se dit ouverte et jette tout, avant la
   vérification des canaux de NeoForge), `BotBrain` (défense, faim, ordres, AFK, KO, parole),
   `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
-  ranger, où poser les pieds), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
+  ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
+  prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
+  `BotSupply` (le ravitaillement), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
   les événements), `BotOrders` (`/bot` et le chat), `BotMenu` et `BotBag` (le menu et le sac),
   `BotRecord`, `BotBook`, `BotStats`, `BotOrder`, `AfkAction`, `DoHyTeammates` (le carnet,
   attachement `teammates` de l'Overworld).
 - Mixins : `PlayerListBotMixin` (la connexion du coéquipier substituée dans `placeNewPlayer`),
   `ConnectionAccessor` (son canal en mémoire), `FishingHookAccessor` (le poisson qui mord).
-- `ClaimProtection` (le propriétaire), `AbsenceReport`, `AbsenceData` (champ `team`) et
+- `ClaimProtection` (le propriétaire ; `allows`, la règle d'un clic droit pour un coffre ouvert sans
+  clic), `AbsenceReport`, `AbsenceData` (champ `team`) et
   `AbsenceMenu`, `HubController` et `client/ui/shell/Nav` (la carte et l'entrée de la barre
   latérale), `FarmBot.kindOf` rendu public.

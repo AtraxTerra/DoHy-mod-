@@ -158,8 +158,13 @@ public final class PlayerBots {
 
     /** Il parle dans le chat, comme un joueur : « <Gaston> ... ». */
     static void say(BotPlayer bot, String text) {
+        say(bot, Component.literal(text));
+    }
+
+    /** Une phrase avec des noms d'objets traduits : chacun la lit dans sa langue. */
+    static void say(BotPlayer bot, Component text) {
         bot.level().getServer().getPlayerList().broadcastSystemMessage(Component.translatable("chat.type.text",
-                bot.getDisplayName(), Component.literal(text)), false);
+                bot.getDisplayName(), text), false);
     }
 
     /** Apres trois KO : il attend a l'abri, a son poste. */

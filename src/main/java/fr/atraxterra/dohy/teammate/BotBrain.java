@@ -25,6 +25,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -32,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +41,8 @@ import java.util.Set;
 
 /**
  * Ce que pense le coequipier, a chaque tick, avant que le jeu ne le fasse bouger : d'abord se
- * defendre (et defendre son proprietaire), puis manger s'il a faim, puis son ordre. Il ne fait
+ * defendre (et defendre son proprietaire), puis manger s'il a faim, puis une course s'il en a une
+ * (se servir au coffre de ce qui lui manque), puis son ordre. Il ne fait
  * qu'appuyer sur les touches d'un joueur (avancer, sauter, frapper, clic droit) : le reste est le
  * jeu, comme pour n'importe qui.
  */
@@ -81,11 +84,21 @@ final class BotBrain {
     private int teleportCooldown;
     private int lookTimer;
     private int talkCooldown;
-    private long lastHungry = -100_000L;
     private long lastFull = -100_000L;
-    private long lastRod = -100_000L;
     private long lastWeak = -100_000L;
     private int minuteTimer;
+    /** Une course en cours (se ravitailler au coffre) : elle passe avant son ordre. */
+    private BotErrand errand;
+    /** Le prochain coup d'oeil a ce qui lui manque. */
+    private int supplyTimer = 100;
+    /** La graine qui lui a manque pour replanter (sa recolte). */
+    private Item missingSeed;
+    /** Ce que les coffres n'avaient pas : il n'y regarde de nouveau qu'apres ce tick. */
+    private final Map<BotSupply.Need, Long> nextTry = new EnumMap<>(BotSupply.Need.class);
+    /** Le dernier « il n'y en a pas dans les coffres », par besoin (toutes les dix minutes au plus). */
+    private final Map<BotSupply.Need, Long> told = new EnumMap<>(BotSupply.Need.class);
+    /** « Je n'ai plus d'arme » est dit : pas de nouveau avant qu'il en ait une. */
+    private boolean unarmedTold;
 
     private record Relocation(ServerLevel level, BlockPos pos) {
     }
@@ -129,6 +142,9 @@ final class BotBrain {
         if (++equipTimer >= 100) {
             equipTimer = 0;
             BotGear.equip(bot);
+            if (unarmedTold && BotGear.armed(bot)) {
+                unarmedTold = false;
+            }
         }
         if (eating > 0) {
             eating--;
@@ -148,6 +164,17 @@ final class BotBrain {
         target = null;
         if (hungry() && eat()) {
             return;
+        }
+        if (errand == null && --supplyTimer <= 0) {
+            supplyTimer = 200;
+            errand = supply(false);
+        }
+        if (errand != null) {
+            if (errand.level() == bot.level() && errand.step(this)) {
+                nav.tick();
+                return;
+            }
+            endErrand();
         }
         switch (record.order()) {
             case FOLLOW -> follow(owner);
@@ -201,6 +228,9 @@ final class BotBrain {
             hold(null);
             return;
         }
+        if (spot.level() == bot.level() && autoStore()) {
+            return;
+        }
         if (!reach(spot, POST_SLACK)) {
             return;
         }
@@ -217,6 +247,9 @@ final class BotBrain {
         Spot spot = spot();
         if (spot == null) {
             hold(owner);
+            return;
+        }
+        if (spot.level() == bot.level() && autoStore()) {
             return;
         }
         if (reach(spot, 3.0d)) {
@@ -310,7 +343,7 @@ final class BotBrain {
     /** Un tour au coffre ; vrai quand c'est fini (range, ou rien ou ranger). */
     private boolean store(ServerLevel level, BlockPos around) {
         if (chest == null || --chestTimer <= 0 || !BotWork.storage(level, chest)) {
-            chest = BotWork.nearestStorage(level, around, FIELD);
+            chest = BotWork.nearestStorage(bot, level, around, FIELD);
             chestTimer = 200;
         }
         if (chest == null) {
@@ -338,7 +371,10 @@ final class BotBrain {
         }
         nav.stop();
         bot.lookAt(EntityAnchorArgument.Anchor.EYES, middle);
+        // le couvercle se leve le temps de ranger, puis retombe
+        BotChests.open(bot, level, chest);
         int moved = BotWork.store(bot, level, chest);
+        BotChests.close(bot);
         if (moved > 0) {
             PlayerBots.count(bot, stats -> stats.store(moved));
         }
@@ -347,12 +383,23 @@ final class BotBrain {
         return true;
     }
 
+    /**
+     * A son poste (ou dans le coin qu'il garde), le sac presque plein (la peche, le butin) : un tour
+     * au coffre le plus proche. Vrai pendant le tour.
+     */
+    private boolean autoStore() {
+        if (!storing && BotGear.used(bot) >= 30 && BotGear.hasLoot(bot) && --storeTimer <= 0) {
+            storing = true;
+        }
+        return storingTrip();
+    }
+
     /** Ranger tout de suite (l'ordre « range ») : le coffre le plus proche de lui. */
     void storeNow() {
         storing = true;
         storeTimer = 0;
-        chest = bot.level() instanceof ServerLevel level ? BotWork.nearestStorage(level, bot.blockPosition(), FIELD)
-                : null;
+        chest = bot.level() instanceof ServerLevel level
+                ? BotWork.nearestStorage(bot, level, bot.blockPosition(), FIELD) : null;
         chestTimer = 200;
         if (chest == null) {
             storing = false;
@@ -485,12 +532,9 @@ final class BotBrain {
     private void afkFish() {
         bot.setXRot(Mth.approach(bot.getXRot(), 25.0f, 5.0f));
         int rod = BotGear.find(bot, stack -> stack.is(Items.FISHING_ROD));
-        long now = bot.level().getGameTime();
         if (rod < 0) {
-            if (now - lastRod > 12_000L) {
-                lastRod = now;
-                say("Il me faut une canne a peche dans mon sac.", true);
-            }
+            // il va en chercher une au coffre (et dit s'il n'y en a pas)
+            supplyTimer = Math.min(supplyTimer, 20);
             return;
         }
         int hand = BotGear.toHotbar(bot, rod, 7);
@@ -649,10 +693,12 @@ final class BotBrain {
         }
         int slot = BotGear.food(bot);
         if (slot < 0) {
+            // rien sur lui : il va voir au coffre ; s'il n'y a rien non plus, il le dit
             long now = bot.level().getGameTime();
-            if (now - lastHungry > 12_000L) {
-                lastHungry = now;
-                say("J'ai faim. Tu peux me donner a manger ?", true);
+            if (nextTry.getOrDefault(BotSupply.Need.FOOD, 0L) <= now) {
+                supplyTimer = Math.min(supplyTimer, 1);
+            } else {
+                lacking(BotSupply.Need.FOOD, now, false);
             }
             return false;
         }
@@ -699,6 +745,7 @@ final class BotBrain {
         target = null;
         storing = false;
         eating = 0;
+        cancelErrand();
         nav.stop();
         bot.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REST_TICKS, 1));
         bot.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, REST_TICKS + 100, 3));
@@ -752,6 +799,11 @@ final class BotBrain {
     // -- La parole -------------------------------------------------------------------------------------------
 
     void say(String text, boolean important) {
+        say(Component.literal(text), important);
+    }
+
+    /** Une phrase avec des noms d'objets : chacun les lit dans sa langue. */
+    void say(Component text, boolean important) {
         if (record != null && !record.talk()) {
             return;
         }
@@ -762,13 +814,121 @@ final class BotBrain {
         PlayerBots.say(bot, text);
     }
 
-    /** Un nouvel ordre : on oublie la cible, le chemin et le tour au coffre en cours. */
+    // -- Les courses (le ravitaillement) ---------------------------------------------------------------
+
+    BotNavigator nav() {
+        return nav;
+    }
+
+    /** Le point autour duquel il cherche un coffre : son poste, sinon la ou il est. */
+    BlockPos home() {
+        Spot spot = record != null && record.order().usesPost() ? spot() : null;
+        return spot != null && spot.level() == bot.level() ? BlockPos.containing(spot.pos()) : bot.blockPosition();
+    }
+
+    /**
+     * Ce qui lui manque, pris au coffre : la course, ou null (rien ne manque, ou rien dans les
+     * coffres). Demande par son proprietaire ({@code asked}), il regarde meme ce qu'il vient de
+     * chercher en vain, et repond toujours.
+     */
+    private BotErrand supply(boolean asked) {
+        if (record == null || !(bot.level() instanceof ServerLevel level)) {
+            return null;
+        }
+        long now = level.getGameTime();
+        List<BotSupply.Need> needs = BotSupply.needs(bot, record, missingSeed);
+        if (!asked) {
+            needs.removeIf(need -> nextTry.getOrDefault(need, 0L) > now);
+        }
+        if (needs.isEmpty()) {
+            if (asked) {
+                say("J'ai tout ce qu'il me faut.", true);
+            }
+            return null;
+        }
+        List<BotSupply.Need> missing = new ArrayList<>();
+        BotErrand trip = BotSupply.plan(bot, level, home(), needs, missingSeed, missing);
+        for (BotSupply.Need need : missing) {
+            nextTry.put(need, now + 1200L);
+            lacking(need, now, asked);
+        }
+        return trip;
+    }
+
+    /** « Ravitaille-toi » : il regarde tout de suite ce qui lui manque. */
+    void supplyNow() {
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        if (errand != null) {
+            say("Je suis deja en route.", true);
+            return;
+        }
+        errand = supply(true);
+        if (errand != null) {
+            say("Je vais me servir au coffre.", true);
+        }
+    }
+
+    /** La recolte n'a pas pu replanter : il lui faut de cette graine. */
+    void lacks(Item seed) {
+        if (seed != missingSeed) {
+            missingSeed = seed;
+            nextTry.remove(BotSupply.Need.SEEDS);
+        }
+        supplyTimer = Math.min(supplyTimer, 20);
+    }
+
+    /** Il n'y en a pas dans les coffres : il le dit (une fois toutes les dix minutes, sauf si on demande). */
+    private void lacking(BotSupply.Need need, long now, boolean asked) {
+        if (!asked) {
+            if (need == BotSupply.Need.FOOD && !hungry()) {
+                return;
+            }
+            if (need == BotSupply.Need.WEAPON) {
+                // une seule fois, jusqu'a ce qu'il ait de nouveau une arme
+                if (unarmedTold) {
+                    return;
+                }
+                unarmedTold = true;
+            } else if (now - told.getOrDefault(need, -100_000L) < 12_000L) {
+                return;
+            }
+        }
+        told.put(need, now);
+        say(switch (need) {
+            case FOOD -> "J'ai faim et il n'y a rien a manger dans les coffres pres d'ici. Tu peux m'en donner ?";
+            case WEAPON -> "Je n'ai plus d'arme, et pas d'epee dans les coffres pres d'ici.";
+            case ROD -> "Il me faut une canne a peche : il n'y en a pas dans les coffres pres d'ici.";
+            case SEEDS -> "Il me manque des graines pour replanter, et il n'y en a pas dans les coffres pres d'ici.";
+        }, true);
+    }
+
+    /** La course finie : le couvercle retombe, il reprend son ordre. */
+    private void endErrand() {
+        BotChests.close(bot);
+        errand = null;
+        nav.stop();
+        nav.forgetFailures();
+    }
+
+    private void cancelErrand() {
+        if (errand != null) {
+            errand.cancel(this);
+            endErrand();
+        }
+    }
+
+    /** Un nouvel ordre : on oublie la cible, le chemin, le tour au coffre et la course en cours. */
     void reset() {
         target = null;
         holdPoint = null;
         storing = false;
         crops = new ArrayList<>();
         scanTimer = 0;
+        cancelErrand();
+        missingSeed = null;
         nav.stop();
         nav.forgetFailures();
         teleportCooldown = 0;

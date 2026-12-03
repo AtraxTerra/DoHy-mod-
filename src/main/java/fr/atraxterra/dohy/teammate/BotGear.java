@@ -1,6 +1,8 @@
 package fr.atraxterra.dohy.teammate;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -10,6 +12,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CocoaBlock;
@@ -78,6 +81,48 @@ final class BotGear {
 
     static boolean goodFood(ItemStack stack) {
         return !stack.isEmpty() && stack.has(DataComponents.FOOD) && !BAD_FOOD.contains(stack.getItem());
+    }
+
+    /** Ce que rapporte un aliment (0 pour ce qui ne se mange pas). */
+    static int nutrition(ItemStack stack) {
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        return food == null ? 0 : food.nutrition();
+    }
+
+    /** Une epee (celles des mods comprises) : ce qu'il prend comme arme dans un coffre. */
+    static boolean sword(ItemStack stack) {
+        if (stack.isEmpty() || damage(stack) <= 0.0d) {
+            return false;
+        }
+        return stack.is(ItemTags.SWORDS) || BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("_sword");
+    }
+
+    /**
+     * Ce qu'il ne prend jamais de lui-meme dans un coffre : un objet enchante, renomme ou rare (une
+     * pomme doree, un trident). Pour ceux-la, c'est a son proprietaire de les lui donner.
+     */
+    static boolean precious(ItemStack stack) {
+        return stack.isEnchanted() || stack.has(DataComponents.CUSTOM_NAME) || stack.getRarity() != Rarity.COMMON;
+    }
+
+    /** A-t-il une arme (un objet qui frappe plus fort que le poing) ? */
+    static boolean armed(BotPlayer bot) {
+        return find(bot, stack -> damage(stack) > 0.0d) >= 0;
+    }
+
+    /** La place pour cet objet dans le sac : les cases vides et ce qui manque aux piles du meme objet. */
+    static int room(BotPlayer bot, ItemStack like) {
+        int max = like.getMaxStackSize();
+        int room = 0;
+        for (int index = 0; index < BAG; index++) {
+            ItemStack here = bot.getInventory().getItem(index);
+            if (here.isEmpty()) {
+                room += max;
+            } else if (ItemStack.isSameItemSameComponents(here, like)) {
+                room += Math.max(0, max - here.getCount());
+            }
+        }
+        return room;
     }
 
     /** Une graine (ou une plante) qui se replante : la recolte en a besoin. */

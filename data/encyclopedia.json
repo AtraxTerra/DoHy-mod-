@@ -4530,7 +4530,7 @@
             "- tape : a sa place, il frappe les monstres qui passent devant lui (ferme a monstres).",
             "- peche : a sa place, il peche devant lui (une canne dans son sac).",
             "- garde : il defend le coin (12 blocs) ; recolte : il recolte et replante a 8 blocs, et range au coffre le plus proche.",
-            "- range, mange, sac : ranger, manger, ouvrir son sac.",
+            "- range, mange, sac, ravitaille-toi : ranger, manger, ouvrir son sac, se servir au coffre.",
             "! Les ordres a une place la prennent la ou tu es : place-toi d'abord."
           ]
         },
@@ -4546,6 +4546,8 @@
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
+            "Il se ravitaille seul au coffre (ou baril) le plus proche de sa place, ou de lui : a manger, une epee, une canne a peche pour pecher a son poste, des graines pour replanter. Jamais un objet enchante, renomme ou rare : ceux-la, donne-les-lui. S'il n'y a rien, il le dit.",
+            "A son poste, le sac presque plein (la peche, le butin), il va ranger au coffre le plus proche.",
             "A zero point de vie, il est KO : dix secondes de repos et il se releve pres de toi (ou a sa place), avec tout son sac. Trois KO en cinq minutes : il s'abrite au point de depart du monde.",
             "Il agit dans tes claims comme toi ; il ne te blesse jamais, ni tes animaux, ni tes soldats."
           ]
@@ -4561,6 +4563,7 @@
         "/bot garde : il defend le coin",
         "/bot recolte : il recolte et range",
         "/bot sac : ouvrir son sac",
+        "/bot ravitaille : se servir au coffre",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",
         "/bot renvoyer : le deconnecter",

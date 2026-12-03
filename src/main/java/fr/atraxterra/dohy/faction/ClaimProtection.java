@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -64,6 +65,14 @@ public final class ClaimProtection {
         // un coequipier (bot joueur) agit pour son proprietaire : il est chez lui dans ses claims
         UUID actor = fr.atraxterra.dohy.teammate.PlayerBots.actor(player);
         return owner.claimed() && !owner.ownedBy(actor) && (owner.enemy() || !exempt(player));
+    }
+
+    /**
+     * Vrai si ce joueur peut se servir de ce bloc (un coffre) : hors de tout claim, ou dans le sien.
+     * Pour le coequipier qui va au coffre sans clic droit : la meme regle que s'il l'ouvrait.
+     */
+    public static boolean allows(Player player, LevelAccessor level, BlockPos pos) {
+        return !foreign(player, FactionApi.claimAt(level, pos));
     }
 
     private static void warn(ServerPlayer player, ClaimOwner owner) {
