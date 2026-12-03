@@ -4551,6 +4551,7 @@
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
+            "Au combat, il frappe a pleine recharge et en coup critique quand il peut (il saute et frappe en retombant : une fois et demie les degats). Un creeper : il le frappe des qu'il gonfle (le coup le repousse), s'eloigne en courant au-dela de sept blocs et attend que la meche retombe : il ne le laisse pas exploser. Un bouclier dans son sac passe dans sa seconde main : il le leve juste avant le tir d'un squelette, et devant un creeper s'il est trop tard pour fuir.",
             "Il se ravitaille seul au coffre (ou baril) le plus proche de sa place, ou de lui : a manger, une epee, une canne a peche pour pecher a son poste, des graines pour replanter. Jamais un objet enchante, renomme ou rare : ceux-la, donne-les-lui. S'il n'y a rien, il le dit.",
             "A son poste, le sac presque plein (la peche, le butin), il va ranger au coffre le plus proche.",
             "Il s'occupe de ta boite a golem, pres de sa place (ou de lui) : il sort le metal produit et le range au coffre le plus proche, et remet des croquettes (les siennes, ou prises au coffre). Les mini golems ne s'arretent plus, meme quand tu es deconnecte. Seulement une boite complete ou travaille un de tes mini golems.",

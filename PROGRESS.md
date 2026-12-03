@@ -236,6 +236,29 @@ empilées sur `feat/bot-apporte`.
   ticks de sommeil ; un lit libre à trois blocs, Gaston s'y couche six ticks après le joueur
   (« Bonne nuit ! », le lit marqué occupé) et se lève avec lui au matin.
 
+**Le combat** (`feat/bot-combat`) :
+- Coups critiques comme un joueur : il saute et frappe en retombant, à pleine recharge, sans
+  sprint (le saut seulement hors de l'eau, sans échelle, sous un plafond libre, et pas devant un
+  tireur qui recule).
+- **Corrigé** : sa chute n'était jamais comptée. Le serveur ne simule pas celle d'un joueur, il la
+  lit dans les mouvements que lui envoie son client ; le coéquipier n'en a pas : aucun critique
+  possible, aucun dégât de chute. Elle est comptée de ses mouvements, comme pour un joueur.
+- La portée d'un joueur : trois blocs de ses yeux à la boîte du monstre (pas à son centre) ;
+  avant, il restait à un pas d'un squelette qui reculait, sans jamais le toucher.
+- Le creeper : le frapper en courant dès qu'il commence à gonfler (le coup le repousse), puis
+  s'éloigner en courant au-delà de sept blocs (dos tourné, bouclier baissé : levé, on marche au
+  pas) et attendre que la mèche retombe (elle ne redescend que d'un tick par tick) ; trop tard
+  pour fuir, face à lui, bouclier levé : il arrête le souffle. Avant, il restait au corps à corps
+  et le creeper explosait contre lui.
+- Le bouclier (composant `blocks_attacks` de 26.2) en seconde main, levé juste avant le tir d'un
+  squelette (l'arc bandé depuis douze ticks, il tire à vingt), face à lui, et un peu après ; entre
+  deux flèches, il court vers lui. La tête tournée vers le monstre : c'est elle que le jeu regarde
+  pour parer.
+- Vérifié en jeu (facile, deux fois chaque monstre, Gaston à l'épée de fer et au bouclier) :
+  creepers tués en quatre coups sans jamais exploser, Gaston intact ; squelettes tués en moins de
+  dix secondes (deux flèches reçues sur les deux combats, les autres parées) ; zombies tués en
+  deux secondes, des critiques à 8,9 (contre 5,9).
+
 ### 2026-12-03 (suite) — Le coéquipier se sert dans les coffres
 
 Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? ») ;

@@ -6,6 +6,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -16,13 +17,16 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -64,6 +68,18 @@ final class BotBrain {
 
     private BotRecord record;
     private LivingEntity target;
+    /** En l'air pour un coup critique : les ticks qu'il reste pour frapper en retombant. */
+    private int critTimer;
+    /** Il vient de frapper un creeper : il recule pendant ces ticks. */
+    private int retreat;
+    /** La meche du creeper combattu, comme le jeu la compte (trente ticks : il explose). */
+    private int swellTicks;
+    /** Le creeper dont on compte la meche. */
+    private int swellId = -1;
+    /** Un tireur vient de bander son arc : bouclier leve encore ces ticks (la fleche vole). */
+    private int shieldHold;
+    /** Son bouclier est leve. */
+    private boolean shieldUp;
     private int knockout;
     private final ArrayDeque<Long> knockouts = new ArrayDeque<>();
     /** Ou se relever apres un KO : on y va au tick suivant, pas au milieu du coup qui l'a fait tomber. */
@@ -178,6 +194,11 @@ final class BotBrain {
             return;
         }
         target = null;
+        critTimer = 0;
+        retreat = 0;
+        swellTicks = 0;
+        shieldHold = 0;
+        guard(false);
         if (hungry() && eat()) {
             return;
         }
@@ -698,16 +719,185 @@ final class BotBrain {
             }
         }
         BotGear.holdWeapon(bot);
-        double reach = Math.max(2.5d, bot.entityInteractionRange() - 0.2d);
-        bot.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getEyePosition());
-        if (bot.distanceToSqr(foe) > reach * reach) {
-            nav.moveTo(foe.position(), reach - 0.7d, true);
+        if (foe instanceof Creeper creeper) {
+            // il ne le regarde pas toujours : pour s'enfuir, il lui tourne le dos
+            fightCreeper(creeper);
             return;
         }
+        face(foe);
+        double distance = bot.distanceToSqr(foe);
+        if (!inReach(foe, 0.0d)) {
+            critTimer = 0;
+            // un tireur qui bande son arc depuis un moment (il tire a vingt ticks) : bouclier leve
+            // juste avant le tir, face a lui, et un peu apres (la fleche vole) ; le reste du temps
+            // il court vers lui (bouclier leve, on marche au pas)
+            if (foe instanceof RangedAttackMob && foe.isUsingItem() && foe.getTicksUsingItem() >= 12
+                    && distance > 16.0d) {
+                shieldHold = 12;
+            }
+            if (shieldHold > 0) {
+                shieldHold--;
+                guard(true);
+                if (shieldUp) {
+                    nav.stop();
+                    return;
+                }
+            } else {
+                guard(false);
+            }
+            nav.moveTo(foe.position(), 1.8d, true);
+            return;
+        }
+        shieldHold = 0;
+        guard(false);
         nav.stop();
-        if (bot.getAttackStrengthScale(0.5f) >= 0.95f && bot.hasLineOfSight(foe)) {
+        strike(foe);
+    }
+
+    /** Le regarder, la tete aussi : le bouclier pare du cote ou regarde la tete (c'est elle que le jeu lit). */
+    private void face(Entity foe) {
+        bot.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getEyePosition());
+        bot.setYHeadRot(bot.getYRot());
+    }
+
+    /**
+     * A portee de coup, comme un joueur : de ses yeux au plus pres du monstre (sa boite, pas son
+     * centre : trois blocs pour un joueur), moins {@code margin}.
+     */
+    private boolean inReach(Entity foe, double margin) {
+        double reach = bot.entityInteractionRange() - 0.1d - margin;
+        return foe.getBoundingBox().distanceToSqr(bot.getEyePosition()) <= reach * reach;
+    }
+
+    /**
+     * Frapper a pleine recharge, en coup critique quand il le peut : comme un joueur, il saute et
+     * frappe en retombant (la regle du jeu : en chute, recharge pleine, sans sprint, hors de l'eau,
+     * ni echelle ni monture) ; une fois et demie les degats de l'arme.
+     */
+    private void strike(LivingEntity foe) {
+        boolean ready = bot.getAttackStrengthScale(0.5f) >= 0.95f && bot.hasLineOfSight(foe);
+        if (critTimer > 0) {
+            critTimer--;
+            bot.setJumping(false);
+            // le jeu ne compte un coup critique qu'une fois la chute commencee (hauteur de chute > 0)
+            boolean falling = !bot.onGround() && bot.fallDistance > 0.0d;
+            if (ready && (falling || critTimer == 0 || bot.onGround() && critTimer < 8)) {
+                // en retombant ; ou la fenetre est passee (un plafond, un bloc) : un coup normal
+                hit(foe);
+                critTimer = 0;
+            }
+            return;
+        }
+        if (!ready) {
+            return;
+        }
+        // le saut : pas devant un tireur (il recule pendant qu'on est en l'air) ; un monstre qui vient
+        // au contact, lui, reste a portee
+        if (canJump() && !(foe instanceof RangedAttackMob)) {
+            bot.setSprinting(false);
+            bot.setJumping(true);
+            critTimer = 12;
+            return;
+        }
+        hit(foe);
+    }
+
+    /** Sauter pour un coup critique : au sol, hors de l'eau et de la lave, sans echelle ni plafond bas. */
+    private boolean canJump() {
+        if (!bot.onGround() || bot.isInWater() || bot.isInLava() || bot.onClimbable() || bot.isPassenger()
+                || bot.hasEffect(MobEffects.SLOW_FALLING) || bot.hasEffect(MobEffects.LEVITATION)) {
+            return false;
+        }
+        BlockPos head = bot.blockPosition().above(2);
+        return bot.level().getBlockState(head).getCollisionShape(bot.level(), head).isEmpty();
+    }
+
+    private void hit(LivingEntity foe) {
+        bot.setSprinting(false);
+        if (bot.isUsingItem()) {
+            bot.releaseUsingItem();
+        }
+        bot.swing(InteractionHand.MAIN_HAND, true);
+        bot.attack(foe);
+    }
+
+    /**
+     * Le creeper, comme un joueur prudent : il gonfle a trois blocs de sa cible, ne se calme
+     * qu'au-dela de sept, et sa meche (trente ticks) ne redescend que d'un tick par tick. Frapper
+     * en courant des qu'il commence a gonfler (le coup le repousse loin), puis s'eloigner en
+     * courant au-dela de sept blocs, bouclier baisse (leve, on marche au pas), et attendre que la
+     * meche soit retombee avant d'y retourner ; trop tard pour fuir, face a lui, bouclier leve :
+     * il arrete le souffle.
+     */
+    private void fightCreeper(Creeper creeper) {
+        critTimer = 0;
+        double distance = Math.sqrt(bot.distanceToSqr(creeper));
+        boolean swelling = creeper.getSwellDir() > 0 || creeper.isIgnited();
+        if (creeper.getId() != swellId) {
+            swellId = creeper.getId();
+            swellTicks = 0;
+        }
+        swellTicks = Math.max(0, Math.min(30, swellTicks + (swelling ? 1 : -1)));
+        boolean ready = bot.getAttackStrengthScale(0.5f) >= 0.95f && bot.hasLineOfSight(creeper);
+        if (retreat == 0 && inReach(creeper, 0.0d) && ready && swellTicks < 6) {
+            face(creeper);
+            guard(false);
+            nav.stop();
+            if (bot.isUsingItem()) {
+                bot.releaseUsingItem();
+            }
+            // le coup en courant repousse plus loin (la regle du jeu) : le pas d'elan d'un joueur
+            bot.setSprinting(bot.getFoodData().getFoodLevel() > 6);
             bot.swing(InteractionHand.MAIN_HAND, true);
-            bot.attack(foe);
+            bot.attack(creeper);
+            retreat = 30;
+            return;
+        }
+        if (swelling || retreat > 0 || swellTicks > 0) {
+            if (retreat > 0) {
+                retreat--;
+            }
+            if (distance < 7.5d) {
+                if (swelling && swellTicks >= 22 && distance < 5.0d) {
+                    nav.stop();
+                    face(creeper);
+                    guard(true);
+                    return;
+                }
+                guard(false);
+                Vec3 away = bot.position().subtract(creeper.position()).multiply(1.0d, 0.0d, 1.0d);
+                if (away.lengthSqr() < 1.0e-4d) {
+                    away = bot.getLookAngle().reverse().multiply(1.0d, 0.0d, 1.0d);
+                }
+                nav.moveTo(bot.position().add(away.normalize().scale(9.0d)), 1.0d, true);
+                return;
+            }
+            retreat = 0;
+            guard(false);
+            nav.stop();
+            face(creeper);
+            return;
+        }
+        guard(false);
+        face(creeper);
+        nav.moveTo(creeper.position(), 1.8d, true);
+    }
+
+    /** Le bouclier (dans la seconde main) leve ou baisse, comme un clic droit tenu. */
+    private void guard(boolean up) {
+        // leve ou non, on le lit dans ses mains (manger, un coup, ont pu le baisser entre-temps)
+        boolean raised = bot.isUsingItem() && bot.getUsedItemHand() == InteractionHand.OFF_HAND;
+        if (up) {
+            ItemStack shield = bot.getOffhandItem();
+            if (!raised && !bot.isUsingItem() && shield.has(DataComponents.BLOCKS_ATTACKS)) {
+                bot.gameMode.useItem(bot, bot.level(), shield, InteractionHand.OFF_HAND);
+            }
+            shieldUp = bot.isUsingItem() && bot.getUsedItemHand() == InteractionHand.OFF_HAND;
+            return;
+        }
+        shieldUp = false;
+        if (raised) {
+            bot.releaseUsingItem();
         }
     }
 
