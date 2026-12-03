@@ -3085,6 +3085,7 @@ prennent **là où se tient le propriétaire, tourné comme lui**.
 | Pêcher | pêche | À sa place, il pêche devant lui (une canne dans son sac) : il lance, ferre quand ça mord, relance. |
 | Garder | garde, protège, surveille | Il défend le coin (12 blocs autour de sa place) et y revient. |
 | Récolter | récolte, champ, culture | Les cultures mûres à 8 blocs (celles du bot de farming : blé, carottes, pommes de terre, betteraves, PalaMod, céréales, verrues, cacao, pastèques, citrouilles, canne à sucre, baies), replantées avec la récolte ; il range au coffre (ou baril) le plus proche quand son sac se remplit. |
+| Bûcheron | coupe, bûcheron, abats, arbre | Les arbres à 10 blocs de sa place, le plus proche d'abord : le tronc entier, du bas vers le haut, au meilleur outil du sac (la hache) et au temps qu'il faut (les fissures se voient), à portée de main (sous un petit chêne, le bas du feuillage l'empêche d'aller jusqu'au tronc). Un arbre n'est un arbre que s'il porte au moins six feuilles naturelles (non persistantes : un joueur ne peut pas en poser) — une cabane en bûches n'est jamais touchée, et une souche refusée n'est pas revue avant cinq minutes. Il ramasse ce qui tombe (bois, pousses, pommes, bâtons), replante une pousse de la même essence sur chaque souche (dès qu'il en a une), et range le bois au coffre le plus proche quand il n'y a plus rien à abattre ou que son sac se remplit. Sans hache, il en prend une au coffre (le ravitaillement), sinon il coupe à la main (c'est long). |
 
 Et : **range** (au coffre le plus proche), **mange**, **sac** (son inventaire, ouvert de loin par son
 propriétaire), **ravitaille-toi** (il prend au coffre ce qui lui manque), **ça va** (il répond),
@@ -3139,6 +3140,7 @@ couvercle se lève (le son du coffre) le temps qu'il s'y serve, et retombe quand
   ce qu'il a pris (« Je me suis servi au coffre : Pain x16 », le nom dans la langue de chacun).
   **ravitaille-toi** dans le chat (ou `/bot ravitaille`, ou la carte « Se ravitailler » de son menu)
   le fait tout de suite, et il répond toujours.
+- **Une hache** quand il est bûcheron sans hache (la plus rapide sur le bois, jamais enchantée).
 - **Ranger à son poste** : au poste AFK (ou dans le coin qu'il garde), le sac presque plein (30
   cases), il va ranger au coffre le plus proche et revient. L'ordre **range** marche aussi au poste
   (il ne faisait rien au poste AFK avant le 2026-12-03).
@@ -3230,7 +3232,8 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
-  `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotGolemBox` (la boîte à golem), `BotFetch` (« apporte-moi »)
+  `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et
+  au bon temps), `BotLumber` (le bûcheron), `BotGolemBox` (la boîte à golem), `BotFetch` (« apporte-moi »)
   et `BotWords` (la demande en français : le nombre, l'objet), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
   les événements), `BotOrders` (`/bot` et le chat), `BotMenu` et `BotBag` (le menu et le sac),
   `BotRecord`, `BotBook`, `BotStats`, `BotOrder`, `AfkAction`, `DoHyTeammates` (le carnet,

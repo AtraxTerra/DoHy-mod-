@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -247,6 +248,47 @@ final class BotGear {
         return -1;
     }
 
+    /**
+     * Le meilleur outil du sac pour ce bloc, pris en main (la deuxieme case de la barre) : la plus
+     * grande vitesse de casse, parmi les outils qui le recoltent s'il en faut un (une pioche pour la
+     * pierre). Jamais un outil enchante presque casse : il le garde pour le reparer. Faux s'il
+     * faudrait un outil qu'il n'a pas.
+     */
+    static boolean toolFor(BotPlayer bot, BlockState state) {
+        Inventory inventory = bot.getInventory();
+        boolean needed = state.requiresCorrectToolForDrops();
+        int best = -1;
+        float fastest = 1.0f;
+        for (int index = 0; index < BAG; index++) {
+            ItemStack stack = inventory.getItem(index);
+            if (stack.isEmpty() || worn(stack) || needed && !stack.isCorrectToolForDrops(state)) {
+                continue;
+            }
+            float speed = stack.getDestroySpeed(state);
+            if (speed > fastest || best < 0 && needed) {
+                fastest = Math.max(fastest, speed);
+                best = index;
+            }
+        }
+        if (best < 0) {
+            // rien de mieux que la main : la main nue (une epee s'userait deux fois plus a casser)
+            for (int index = 0; index < HOTBAR; index++) {
+                if (inventory.getItem(index).isEmpty()) {
+                    select(bot, index);
+                    break;
+                }
+            }
+            return !needed;
+        }
+        select(bot, toHotbar(bot, best, 1));
+        return true;
+    }
+
+    /** Un outil enchante a qui il reste moins de huit coups : on le garde pour le reparer. */
+    static boolean worn(ItemStack stack) {
+        return stack.isDamageableItem() && stack.isEnchanted() && stack.getMaxDamage() - stack.getDamageValue() <= 8;
+    }
+
     /** Combien il en a dans son sac. */
     static int count(BotPlayer bot, Item item) {
         int count = 0;
@@ -289,14 +331,14 @@ final class BotGear {
 
     /**
      * Ce qu'il garde sur lui : ses outils, armes et armures (tout ce qui s'use), sa nourriture, les
-     * croquettes de la boite a golem, et la premiere pile de chaque graine. {@code seeds} note les
-     * graines deja gardees.
+     * croquettes de la boite a golem, et la premiere pile de chaque graine et de chaque pousse
+     * d'arbre (pour replanter). {@code seeds} note celles deja gardees.
      */
     static boolean keep(ItemStack stack, Set<Item> seeds) {
         if (stack.isDamageableItem() || goodFood(stack) || stack.is(PalaGolem.CROQUETTE.get())) {
             return true;
         }
-        return plantable(stack) && seeds.add(stack.getItem());
+        return (plantable(stack) || stack.is(ItemTags.SAPLINGS)) && seeds.add(stack.getItem());
     }
 
     /** Le nombre de cases occupees du sac. */

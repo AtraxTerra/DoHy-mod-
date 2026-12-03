@@ -85,6 +85,8 @@ public final class BotOrders {
                         BotOrder.GUARD, AfkAction.NONE)))
                 .then(Commands.literal("recolte").executes(context -> order(
                         context.getSource().getPlayerOrException(), BotOrder.HARVEST, AfkAction.NONE)))
+                .then(Commands.literal("bucheron").executes(context -> order(
+                        context.getSource().getPlayerOrException(), BotOrder.LUMBER, AfkAction.NONE)))
                 .then(Commands.literal("range").executes(context -> store(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("ravitaille")
                         .executes(context -> supply(context.getSource().getPlayerOrException())))
@@ -238,6 +240,7 @@ public final class BotOrders {
             case FOLLOW -> "D'accord, je te suis.";
             case GUARD -> "Je garde le coin.";
             case HARVEST -> "Je m'occupe des cultures autour d'ici, et je range dans le coffre le plus proche.";
+            case LUMBER -> "J'abats les arbres autour d'ici, je replante et je range le bois au coffre.";
             case POST -> switch (afk) {
                 case ATTACK -> "Je reste ici et je tape ce qui passe devant moi.";
                 case FISH -> "Je m'installe pour pecher.";
@@ -535,6 +538,8 @@ public final class BotOrders {
             order(owner, BotOrder.GUARD, AfkAction.NONE);
         } else if (has(rest, "recolte", "champ", "culture")) {
             order(owner, BotOrder.HARVEST, AfkAction.NONE);
+        } else if (has(rest, "bucheron", "coupe", "abats", "arbre")) {
+            order(owner, BotOrder.LUMBER, AfkAction.NONE);
         } else if (has(rest, "golem", "boite", "croquette")) {
             golem(owner);
         } else if (has(rest, "range", "coffre", "depose")) {

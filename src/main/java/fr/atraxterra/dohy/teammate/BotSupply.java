@@ -4,9 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -18,7 +20,8 @@ import java.util.Map;
 
 /**
  * Se ravitailler : ce qui lui manque (a manger, une arme, une canne pour pecher a son poste, des
- * graines pour replanter), pris dans les coffres pres de son poste, ou pres de lui s'il n'en a pas.
+ * graines pour replanter, une hache pour le bois), pris dans les coffres pres de son poste, ou
+ * pres de lui s'il n'en a pas.
  * Jamais un objet enchante, renomme ou rare : ceux-la, son proprietaire les lui donne.
  */
 final class BotSupply extends BotErrand {
@@ -28,7 +31,7 @@ final class BotSupply extends BotErrand {
     static final int HEIGHT = 4;
 
     enum Need {
-        FOOD(16), WEAPON(1), ROD(1), SEEDS(16);
+        FOOD(16), WEAPON(1), ROD(1), SEEDS(16), AXE(1);
 
         /** Combien il en prend. */
         final int count;
@@ -72,6 +75,9 @@ final class BotSupply extends BotErrand {
         if (record.order() == BotOrder.HARVEST && seed != null && BotGear.find(bot, stack -> stack.is(seed)) < 0) {
             needs.add(Need.SEEDS);
         }
+        if (record.order() == BotOrder.LUMBER && BotGear.find(bot, stack -> stack.is(ItemTags.AXES)) < 0) {
+            needs.add(Need.AXE);
+        }
         return needs;
     }
 
@@ -89,6 +95,7 @@ final class BotSupply extends BotErrand {
                 case WEAPON -> BotGear.sword(stack) ? BotGear.damage(stack) : 0.0d;
                 case ROD -> stack.is(Items.FISHING_ROD) ? 1.0d + stack.getMaxDamage() - stack.getDamageValue() : 0.0d;
                 case SEEDS -> seed != null && stack.is(seed) ? entry.getValue() : 0.0d;
+                case AXE -> stack.is(ItemTags.AXES) ? stack.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) : 0.0d;
             };
             if (value > most) {
                 most = value;
