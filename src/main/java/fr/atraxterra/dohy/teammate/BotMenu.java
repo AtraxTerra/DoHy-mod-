@@ -179,6 +179,10 @@ public final class BotMenu extends MenuController {
                         "- sa memoire : ici c'est la mine (un lieu), va a la mine, ou est la mine ? ; retiens que "
                                 + "le portail est derriere la ferme ; rappelle-moi dans 10 min de sortir le pain ; "
                                 + "tes lieux, tes notes, mes rappels, oublie la mine, annule les rappels",
+                        BotAi.enabled() ? "- une vraie IA est branchee (" + BotAi.model() + ") : elle repond a ce "
+                                + "qu'il ne comprend pas, et peut lancer ses ordres"
+                                : "- une vraie IA (facultative) : une cle d'API dans config/berskar-ia.toml, sur le "
+                                + "serveur",
                         "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
                         "! Il reste connecte quand tu pars et revient au demarrage du serveur : "
                                 + "tes chunks restent charges autour de lui.")))));

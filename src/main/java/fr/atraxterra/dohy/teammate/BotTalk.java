@@ -209,6 +209,18 @@ final class BotTalk {
         }
     }
 
+    /** Ce message de son proprietaire n'etait pas pour lui (l'IA s'est tue) : le fil l'oublie. */
+    void forget(String raw) {
+        java.util.Iterator<Line> back = lines.descendingIterator();
+        while (back.hasNext()) {
+            Line line = back.next();
+            if (line.owner() && line.text().getString().equals(raw)) {
+                back.remove();
+                return;
+            }
+        }
+    }
+
     /** Les derniers echanges, du plus ancien au plus recent. */
     List<Line> recent(int count) {
         List<Line> all = new ArrayList<>(lines);
@@ -239,8 +251,9 @@ final class BotTalk {
     void overheard(ServerPlayer owner, BotRecord record, String raw) {
         long before = heardAt;
         heard(raw);
-        if (!answer(owner, record, raw, false) && !chat(owner, raw, false)) {
-            // ce n'etait pas pour lui : le fil l'oublie
+        if (!answer(owner, record, raw, false) && !chat(owner, raw, false)
+                && !BotAi.ask(bot, owner, record, raw, false)) {
+            // ce n'etait pas pour lui (ou pas d'IA pour en juger) : le fil l'oublie
             lines.removeLast();
             heardAt = before;
         }
@@ -288,6 +301,10 @@ final class BotTalk {
         }
         boolean question = raw.trim().endsWith("?") || ASKING.matcher(text).find();
         if (named && question && !REQUEST.matcher(text).find()) {
+            // une vraie IA, si elle est branchee ; sinon, il avoue ne pas savoir
+            if (BotAi.ask(bot, owner, record, raw, true)) {
+                return true;
+            }
             say(pick("dunno", "Bonne question... je ne sais pas.", "Aucune idee, desole.",
                     "Hmm, ca je ne sais pas.") + " Demande-moi plutot : ca va ?, tu fais quoi ?, t'es ou ?, "
                     + "ton sac ?, quoi de neuf ?");
@@ -514,7 +531,7 @@ final class BotTalk {
     }
 
     /** Ce qu'il fait en ce moment, d'apres son etat. */
-    private Component doing(BotBrain brain, BotRecord record, ServerPlayer owner) {
+    Component doing(BotBrain brain, BotRecord record, ServerPlayer owner) {
         if (brain.knockedOut()) {
             return Component.literal("Je me repose, je suis KO. Encore quelques secondes.");
         }
@@ -701,7 +718,7 @@ final class BotTalk {
         return counts;
     }
 
-    private Component bag() {
+    Component bag() {
         Map<Item, Integer> counts = carried();
         if (counts.isEmpty()) {
             return Component.literal("Mon sac est vide. Donne-moi une arme et a manger, ca aide !");
@@ -769,7 +786,7 @@ final class BotTalk {
         }
     }
 
-    private String time() {
+    String time() {
         long ticks = Math.floorMod(bot.level().getOverworldClockTime(), 24000L);
         int hour = (int) ((ticks / 1000L + 6L) % 24L);
         int minute = (int) (ticks % 1000L * 60L / 1000L);

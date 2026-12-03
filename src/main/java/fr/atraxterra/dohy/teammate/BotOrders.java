@@ -113,6 +113,7 @@ public final class BotOrders {
                 .then(Commands.literal("skin").then(Commands.argument("pseudo", StringArgumentType.word())
                         .executes(context -> skin(context.getSource().getPlayerOrException(),
                                 StringArgumentType.getString(context, "pseudo")))))
+                .then(Commands.literal("ia").executes(context -> BotAi.status(context.getSource())))
                 .then(Commands.literal("liste").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> list(context.getSource())))
                 .then(Commands.literal("retirer").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -695,8 +696,9 @@ public final class BotOrders {
             bag(owner);
         } else if (has(rest, "suis", "suit", "suivre", "viens", "venir", "ici", "avec moi")) {
             order(owner, BotOrder.FOLLOW, AfkAction.NONE);
-        } else if (!talk.chat(owner, raw) && !bot.brain().memory().unknown(raw)) {
-            // ni un ordre, ni la petite conversation (salut, merci, bravo...), ni un lieu
+        } else if (!talk.chat(owner, raw) && !bot.brain().memory().unknown(raw)
+                && !BotAi.ask(bot, owner, record, raw, true)) {
+            // ni un ordre, ni la petite conversation (salut, merci, bravo...), ni un lieu, ni l'IA
             talk.dunno();
         }
     }

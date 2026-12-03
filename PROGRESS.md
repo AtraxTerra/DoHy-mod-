@@ -212,12 +212,35 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-03 (suite) — Le coéquipier : une vraie IA, en option
+
+Demandé le 2026-12-03 (« Oui », à la proposition d'une vraie IA avec sa propre clé d'API). PR
+`feat/bot-ia`, empilée sur `feat/bot-memoire`.
+
+**`BotAi`** : la première config du mod, `config/berskar-ia.toml` (une config **commune** : celles
+du serveur sont envoyées aux joueurs, pas celle-ci ; NeoForge la relit quand elle change). Clé vide :
+rien ne change. Sinon, ce que la discussion intégrée ne comprend pas (la question nommée inconnue,
+le message nommé qui n'est ni un ordre ni de la conversation, et — `sans_nom` — le message sans
+son nom, seul en ligne avec lui) part en `HttpClient.sendAsync` hors du fil du serveur ; la réponse
+revient par `server.execute` (en privé si la question l'était). Formats : Messages d'Anthropic
+(`x-api-key`, `anthropic-version: 2023-06-01`, `thinking: disabled` pour la vitesse — renvoyé sans
+si un modèle le refuse) et Chat Completions d'OpenAI (`Authorization: Bearer`), qui couvre Mistral,
+OpenRouter, Groq. Défauts vérifiés dans leurs docs : `claude-haiku-5-5`, `mistral-small-latest`.
+Le prompt système : qui il est, comment parler (une ou deux phrases, sans accents), son état réel,
+ses lieux, ses notes, les actions ; le fil (`BotTalk.recent`) en messages alternés. Les actions
+entre crochets en fin de réponse (`[bucheron]`, `[apporte: 10 fer]`, `[va: la mine]`, comme les
+commandes de Mindcraft) appellent les ordres existants ; `[silence]` : rien. La réponse est
+nettoyée (accents, mise en forme, emoji, 280 caractères). Une question à la fois par coéquipier,
+`par_jour` (300) pour le serveur ; en panne, la réponse intégrée. La clé n'est jamais journalisée
+(seulement le statut et le genre d'erreur, masqué). `/bot ia` : l'état (pour tous : rien de secret). Testé en jeu
+avec un faux serveur d'IA local (les deux formats), sans vraie clé.
+
 ### 2026-12-03 (suite) — Le coéquipier discute
 
 Demandé le 2026-12-03 (« Continue, peut-être une partie chat pour discuter »). Recherches : les
 compagnons IA de Minecraft de 2026 (Mindcraft, AI Companion, Shabao, Blockpal, Gemini Companion)
 passent presque tous par un modèle de langage et la clé d'API du joueur ; ici, une discussion
-intégrée, sans clé ni réseau, qui répond d'après l'état réel du coéquipier (comme les commandes
+intégrée, sans clé ni réseau (une vraie IA viendra en option, plus haut), qui répond d'après l'état réel du coéquipier (comme les commandes
 `!stats` et `!inventory` que Mindcraft donne à ses bots), avec un mode « discussion directe » (sans
 son nom, comme Shabao) et une réponse en privé (comme Blockpal) ; côté écriture de jeu, les
 « barks » qui se répètent lassent (les gardes de Skyrim) : jamais deux fois de suite la même phrase.
