@@ -2902,3 +2902,57 @@ Chiffres et calibrage : `BALANCE.md` § 6 octoquadragesies.
 - `spawn/SpawnCommunity` (le PNJ et ses enseignes, attachement `spawn_community`) et les rôles
   `SpawnNpc.Role.EVENT_*` ; les peaux dans `tools/spawn_npc_assets.py` (`--only` pour ne refaire
   qu'elles).
+
+## Le didacticiel d'Arty (Ariane, 2026-12-02)
+
+Demandé le 2026-12-02 (« 2 3 4 5 » ; 5 : Ariane, le didacticiel guidé de Paladium). Le jar Ariane
+3.7.0 donne le moteur (des étapes qui s'enchaînent, chacune terminée par ce que fait le joueur),
+l'écran des dialogues, la mascotte et ses quatorze visages ; ses étapes à lui vivaient sur les
+serveurs de Paladium : ici, ce sont celles de DoHy. Détail du portage : `PALAMOD.md` § 58.
+
+### Ce qu'on voit
+
+- **Arty**, la mascotte orange à capuche du jar, parle dans la boîte de dialogue du jar (son
+  étiquette « ARTY ») : son visage change avec ce qu'elle dit (contente, qui montre, qui se
+  demande...), son texte s'écrit lettre à lettre, « APPUIE SUR UNE TOUCHE » et la flèche en bas à
+  droite. Une touche ou un clic achève le texte, puis passe à la page suivante. En haut à droite,
+  « PASSER LE DIDACTICIEL >> ». Échap ferme le dialogue sans répondre (`/didacticiel` le rouvre).
+- **L'étape en cours en haut de l'écran**, comme dans le jar : « 3 / 9 », son nom en grand, sa
+  consigne en jaune orangé.
+- **Une étape terminée** : une notification « ÉTAPE TERMINÉE » et le son du jar, puis Arty présente
+  la suivante. Un dialogue qui arrive pendant qu'un écran est ouvert (un coffre, le menu) attend
+  qu'il se ferme.
+
+### Les étapes
+
+| # | Étape | Ce qui la termine |
+|---|---|---|
+| 1 | Bienvenue | répondre « Oui » à « On fait le tour ensemble ? » (« Non » passe le didacticiel) |
+| 2 | Le spawn | être au spawn (déjà fait pour un nouveau joueur : l'étape passe sans dialogue) |
+| 3 | Ton kit de départ | prendre un kit auprès de l'intendant (kit de départ déjà pris : l'étape passe) |
+| 4 | Le menu | ouvrir le menu (`/menu`, ou depuis l'inventaire) |
+| 5 | Un métier | gagner de l'XP de métier |
+| 6 | Le marchand | vendre quelque chose au marchand |
+| 7 | Un contrat | terminer un contrat (son XP globale) |
+| 8 | L'encyclopédie | l'ouvrir (touche J) |
+| 9 | C'est parti ! | lire le dernier dialogue : **10 000 $ et une clé de box Améthyste** |
+
+### Quand
+
+- **Un nouveau joueur** (moins d'une minute de jeu à sa première connexion) : le didacticiel
+  s'ouvre sept secondes après son arrivée, une fois au spawn.
+- **Un joueur qui était déjà là** : un mot, une seule fois, à la connexion (« Arty peut te faire
+  visiter le mod, pas à pas : /didacticiel »).
+- `/didacticiel` : l'étape en cours et son dialogue ; fini ou passé, il recommence (le cadeau ne
+  se donne qu'une fois). `/didacticiel passer` le passe.
+
+### Code
+
+- `guide/ariane/Ariane` (commencer, reprendre, passer ; les étapes lues deux fois par seconde ; la
+  connexion ; `/didacticiel`), `ArianeStep` (les neuf étapes, leurs dialogues et ce qui les
+  termine), `ArianeData` (attachement `ariane`), `ArianeNet` (le dialogue, l'étape du haut de
+  l'écran, la réponse), `ArianeExpression` (les quatorze visages). `UiNet.show` prévient le
+  didacticiel des écrans ouverts.
+- `client/guide/ArianeDialogScreen` (le dialogue) et `ArianeClient` (les messages, l'attente des
+  dialogues, la couche du haut de l'écran).
+- Les images : `tools/ariane_assets.py --import Ariane-3.7.0.pala` (crédit au README).

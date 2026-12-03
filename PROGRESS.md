@@ -132,6 +132,7 @@ Sources : dépôt `AtraxTerra/PalaV26` (7 mods + le pack de textures officiel) e
 | 34 | **Fonderie ancestrale** (PalaFoundry) : la forge du jar au spawn (cinq blocs de large, parvis ouest), son écran (carrousel des recettes en losanges, maîtrise demandée, six ingrédients, FORGER), son rituel de 5,4 s (lave, ingrédients qui volent, anneau, foudre, éclat, objet dans l'or), sa cinématique d'ouverture, sa musique et ses sons ; douze recettes dessinées pour DoHy (outils enchantés au-delà des limites, bottes, pommes d'or, élixirs), chacune ouverte par une maîtrise d'Yggdrasil ; l'objet forgé annoncé à tout le serveur — voir § 55 | fait (en validation) |
 | 35 | **Quêtes du jour et jetons de métier** (PalaJobs) : trois quêtes par jour tirées parmi les 53 de PalaMod (miner, cuire, fabriquer, nourrir, pêcher, donner, actions), l'assiduité (+1 % d'XP de métier par jour complet, 3 % au plus, divisée par deux un jour manqué), un jeton aux niveaux 10, 20, 30, 40, 50 puis tous les cinq (rareté tirée, trois récompenses au choix : argent, XP, objet), dans la page Métiers — voir § 56 | fait (en validation) |
 | 36 | **Événements communautaires** (PalaCommunityEvent) : sept événements par an, un par thème du jar (galette, pirates, course au trixium, Summer Rush, forges d'août, Halloween, biscuits du Père Noël), leur PNJ au spawn le temps de leur mois, le dépôt (la case du thème, tout déposer), six paliers personnels donnés d'eux-mêmes et quatre paliers communs à réclamer ; la communauté, c'est le village (les dépôts du serveur et la part des habitants, 85 % au plus) ; écran, fonds, emblèmes et cases du jar — voir § 57 | fait (en validation) |
+| 37 | **Didacticiel d'Arty** (Ariane) : le moteur d'étapes du jar (une à la fois, son nom et sa consigne en haut de l'écran, terminée par ce que fait le joueur), le dialogue du jar (Arty et ses quatorze visages, le texte qui s'écrit, appuie sur une touche, oui / non, passer le didacticiel), neuf étapes de DoHy (spawn, kit, menu, métier, marchand, contrat, encyclopédie) et un cadeau à la fin ; pour les nouveaux joueurs, et `/didacticiel` — voir § 58 | fait (en validation) |
 | 8 | **Mineur** : excavatrices, outils de construction, aimant, Dollars Stone, Voidstone minage, compresseur à cobblestone, entonnoir, coffres, Palafurnace, Palaforge, cave blocks, God Villager, pioche et minerai d'endium — sans `/nether` ni trône | fait |
 
 **Décisions prises avec le joueur** (2026-11-07) :
@@ -208,6 +209,36 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-02 (suite) — Le didacticiel d'Arty (Ariane)
+
+Choisi par le joueur dans la même liste (« 2 3 4 5 » ; 5 : Ariane, le didacticiel guidé de
+Paladium).
+
+**Fait** (`feat/ariane`, empilée sur `feat/evenements-communautaires`) :
+- **Ariane 3.7.0 au bytecode** (`PALAMOD.md` § 58) : le moteur (une étape à la fois, terminée par
+  ce que fait le joueur), l'étape en cours en haut de l'écran (« 3 / 9 », son nom en grand, sa
+  consigne en jaune orangé), le dialogue et ses places (la boîte, l'étiquette « ARTY », le texte
+  lettre à lettre, « APPUIE SUR UNE TOUCHE », Oui / Non, « PASSER LE DIDACTICIEL >> »), les
+  quatorze visages d'Arty (`tools/ariane_assets.py`, crédit au README).
+- **Neuf étapes à DoHy** (le jar n'en a aucune : elles vivaient sur les serveurs de Paladium) :
+  bienvenue, le spawn, le kit de départ, le menu, un métier, le marchand, un contrat,
+  l'encyclopédie, et la fin avec son cadeau (10 000 $ et une clé de box Améthyste, une seule fois,
+  même en recommençant).
+- Une étape déjà faite en s'ouvrant passe d'elle-même (déjà au spawn ; kit de départ déjà pris, il
+  ne se prend qu'une fois) ; un dialogue qui arrive pendant qu'un écran est ouvert attend qu'il se
+  ferme ; l'étape en cours se place sous la carte du Grand cristal.
+- Un nouveau joueur le commence en arrivant, un ancien en est prévenu une fois ; `/didacticiel`
+  (reprendre, recommencer) et `/didacticiel passer`.
+- Encyclopédie (Bienvenue : « La visite d'Arty »), README, `CONTENU_DOHY.md`.
+
+**Vérifié en CI** (captures `tmp/shots-fallendor`) : le didacticiel ouvert de lui-même pour le
+joueur neuf du monde d'essai ; l'accueil sur trois pages, « Oui », le spawn et le kit (déjà pris)
+passés, le menu ; le dialogue du métier qui attend la fermeture du menu ; métier, vente, contrat
+et encyclopédie terminés chacun par l'action du joueur, avec la notification « ÉTAPE TERMINÉE » ;
+la fin lue : 20 000 → 30 000 $ et une clé Améthyste de plus ; recommencé, le cadeau reste donné ;
+passé, toutes les étapes marquées passées. L'étape en cours s'affiche sous la carte « ÉVEIL DU
+CRISTAL » (elle la chevauchait à la première capture).
 
 ### 2026-12-02 (suite) — Les événements communautaires (PalaCommunityEvent), remixés pour un joueur
 

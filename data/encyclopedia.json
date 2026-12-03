@@ -78,6 +78,14 @@
       ],
       "sections": [
         {
+          "title": "La visite d'Arty",
+          "text": [
+            "- Arty, la mascotte du didacticiel, te fait faire le tour en neuf etapes : le spawn, ton kit, le menu, un metier, le marchand, un contrat, l'encyclopedie. L'etape en cours s'affiche en haut de l'ecran.",
+            "- Un nouveau joueur la commence en arrivant ; un cadeau l'attend a la fin (10 000 $ et une cle de box Amethyste, une fois).",
+            "! /didacticiel la reprend ou la recommence ; /didacticiel passer la passe."
+          ]
+        },
+        {
           "title": "Tes premieres heures",
           "text": [
             "- Vends au shop ou dans le coffre de vente. Varie : un objet vendu en masse perd de sa valeur.",
@@ -97,6 +105,7 @@
         }
       ],
       "commands": [
+        "/didacticiel : la visite guidee d'Arty",
         "J : ouvrir l'encyclopedie",
         "/menu : le menu principal",
         "/encyclopedie : le sommaire"

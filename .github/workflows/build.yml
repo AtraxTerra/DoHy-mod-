@@ -283,6 +283,7 @@ jobs:
           python3 -I tools/botanist_lab_assets.py --check
           python3 -I tools/palaloyalty_assets.py --check
           python3 -I tools/community_assets.py --check
+          python3 -I tools/ariane_assets.py --check
           python3 -I tools/yggdrasil_assets.py --check
           python3 -I tools/palafoundry_assets.py --check
           python3 -I tools/palajobs_quests.py --check
