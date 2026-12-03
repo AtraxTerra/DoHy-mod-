@@ -234,6 +234,11 @@ trois ajouts proposés, le joueur a choisi « Tout » : une PR chacun, empilées
   `EntityType.create` refuse un monstre en paisible (`canSpawn`, relevé au bytecode) : plus de
   pilote, plus de chemin (il ne suivait plus qu'en se téléportant). Le pilote est maintenant créé
   sans ces vérifications (`EntitySpawnRequest(…, true)`).
+- **Vérifié** sur **serveur dédié**, propriétaire déconnecté : devant un coffre avec du pain, une épée
+  en fer, une épée en diamant enchantée et des pommes dorées, il prend « Bread x16, Iron Sword » et
+  laisse l'épée enchantée et les pommes ; en paisible, il marche de nouveau. **En jeu** (captures
+  v37 et v38) : « Je me suis servi au coffre : Pain x16, Épée en fer » (le nom traduit chez le
+  joueur) ; au poste AFK, « range » met ses 12 chairs putréfiées au coffre.
 - `ravitaille-toi` (chat), `/bot ravitaille`, carte « Se ravitailler » du menu. Encyclopédie et
   `CONTENU_DOHY.md` (« Au coffre »).
 
