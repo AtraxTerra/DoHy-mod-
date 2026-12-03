@@ -250,6 +250,11 @@ trois ajouts proposés, le joueur a choisi « Tout » : une PR chacun, empilées
   compris (la boîte produit dans les chunks qu'il charge).
 - Il garde ses croquettes (elles ne partent plus au coffre avec le butin). `golem` (chat),
   `/bot golem`, carte « Boîte à golem » ; l'encyclopédie du golem gardien renvoie au coéquipier.
+- **Vérifié** sur **serveur dédié**, propriétaire déconnecté : une boîte complète avec un mini golem
+  de fer et une seule croquette produit seule (10 lingots), puis il range 74 lingots au coffre et
+  remet 64 croquettes prises au coffre voisin (« Boite a golem : Iron Ingot x74 range au coffre, et
+  64 croquettes remises »). **En jeu** : `/bot golem`, « J'y vais. », et trois secondes plus tard
+  64 lingots rangés, 64 croquettes remises.
 
 ### 2026-12-03 — Le coéquipier, un bot joueur
 
