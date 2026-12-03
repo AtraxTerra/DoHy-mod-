@@ -233,6 +233,16 @@ l'entonnoir en paladium dans les deux sens avec un coffre en pierre céleste d'A
 de l'encyclopédie (quartz certus, météorites des Landes, énergie, machines) et section « Applied
 Energistics 2 sur le serveur » de `docs/CONTENU_DOHY.md` ; `docs/PALAMOD.md`, section 61.
 
+**Le shop et le Mineur** (`feat/ae2-shop`) : le cristal de quartz certus au shop (« Fermes auto »,
+FARM, 1 200/h : 15 $, 60 $ à l'achat) et la pierre céleste (« Trouvables », FOUND, 2 400/h : 17 $,
+68 $) ; ni fluix (il rejouerait les prix de ses ingrédients) ni presses (les Landes en donnent).
+Mineur : grappe de quartz certus 5 XP (comme l'améthyste), pierre céleste 6 (comme l'obsidienne).
+`tools/bedrock_jobs.py` garde désormais aussi les huit plants minéraux du Botaniste, ajoutés à la
+main dans `job_progression.json` : sa régénération les effaçait (elle redonne maintenant le fichier
+à l'identique, plus les deux lignes d'AE2). Le palafurnace cuit le silicium d'AE2 (recette du four).
+Vérifié en jeu (captures v53, v55) : prix chargés et devis de vente, XP de Mineur (+5, +6, +0 pour
+un bloc posé), deux silicium au palafurnace.
+
 ### 2026-12-03 (suite) — Le coéquipier : tes affaires, l'artisan, le four, la lumière
 
 Demandé le 2026-12-03 (« Continue »). Une PR par partie, empilées sur `feat/bot-ia`.

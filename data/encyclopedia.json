@@ -6100,9 +6100,18 @@
           ]
         },
         {
+          "title": "Shop et Mineur",
+          "text": [
+            "- Au shop, onglet Fermes auto : le cristal de quartz certus (prix de base 15 $, 60 $ a l'achat).",
+            "- Onglet Trouvables : la pierre celeste des meteorites (prix de base 17 $, 68 $ a l'achat).",
+            "- Mineur : une grappe de quartz certus rapporte 5 XP, un bloc de pierre celeste 6 XP (jamais ceux que tu as poses)."
+          ]
+        },
+        {
           "title": "Machines du PalaMod",
           "text": [
             "Bus d'import, d'export et de stockage, interface et fournisseur de motifs se branchent sur le palafurnace, le cobblebreaker, le crusher, la centrifugeuse, la presse, la boite a golem, les coffres du PalaMod...",
+            "Le palafurnace cuit le silicium d'AE2 (poudre de quartz certus), plus vite avec ses ameliorations.",
             "Par les memes faces que les entonnoirs : un bus ne prend que les sorties (les particules du cobblebreaker, pas sa cobblestone).",
             "Le broyeur, la palaforge et la palamachine se travaillent a la main : rien ne s'y branche.",
             "L'entonnoir en paladium remplit et vide aussi les blocs d'AE2 (coffre en pierre celeste, interface, inscripteur, chargeur) et des autres mods."
@@ -6114,7 +6123,9 @@
         "landes",
         "machines",
         "create",
-        "tiroirs"
+        "tiroirs",
+        "shop",
+        "mineur"
       ],
       "discover": {
         "items": [

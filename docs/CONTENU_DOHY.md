@@ -1844,6 +1844,29 @@ GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de s
   prend le FE, du **biogénérateur** de DoHy posé contre lui (il pousse son énergie à tous ses
   voisins qui en prennent) ou d'un câble de NTM NEXT (5 HE = 1 FE).
 
+### Au shop et au métier de Mineur
+
+- **Au shop** (`data/rates.csv`, prix régénérés par `tools/gen_prices.py`) : le **cristal de quartz
+  certus** dans « Fermes auto » (tier FARM, 1 200 par heure : deux fois le débit de l'éclat
+  d'améthyste, qui pousse de la même façon, parce que les accélérateurs de croissance d'AE2 le
+  pressent ; prix de base 15 $, 60 $ à l'achat) et la **pierre céleste** dans « Trouvables » (tier
+  FOUND, 2 400 par heure : une météorite en donne des centaines ; 17 $, 68 $ à l'achat). Le
+  cristal de fluix n'y est pas : il se fait de quartz certus, de redstone et de quartz du Nether,
+  et son prix ne ferait que rejouer le leur. Ni les presses : les météorites des Landes en donnent.
+- **Mineur** (`tools/bedrock_jobs.py`, liste `EXTRA`, puis `data/job_progression.json`) : la
+  **grappe de quartz certus** rapporte 5 XP, comme la grappe d'améthyste ; le **bloc de pierre
+  céleste** 6, comme l'obsidienne, de même dureté. Dès le niveau 0 ; un bloc posé par un joueur ne
+  rapporte rien, comme partout. Au passage, les huit plants minéraux du Botaniste, ajoutés à la main
+  dans `job_progression.json`, entrent dans `EXTRA` : une régénération les effaçait.
+- **Le silicium au palafurnace** : le palafurnace cuit avec les recettes du four, celles d'AE2
+  comprises : la poudre de quartz certus y devient du silicium, plus vite avec ses améliorations,
+  et un bus d'import d'AE2 en prend la sortie par le dessous.
+- Vérifié en jeu (captures v53 et v55, AE2 chargé) : les objets d'AE2 nommés ici existent ; prix
+  chargés (quartz certus 15 $ / 60 $, pierre céleste 17 $ / 68 $ ; 64 cristaux se vendraient
+  1 427 $, 64 pierres 1 304 $) ; Mineur : une grappe de quartz certus +5 XP, une pierre céleste +6,
+  une pierre céleste posée par le joueur puis cassée +0 ; quatre poudres de quartz certus et du
+  charbon au palafurnace (par la capacité) : deux silicium en 450 ticks.
+
 ### Les machines du PalaMod et l'entonnoir en paladium
 
 - Les machines et les coffres du PalaMod n'étaient que des inventaires du jeu : un entonnoir les
