@@ -265,6 +265,14 @@ trois ajouts proposés, le joueur a choisi « Tout » : une PR chacun, empilées
 - `BotWords` : le nombre (chiffres, lettres, piles, tout) et l'objet, choisi parmi ce qu'il a sous la
   main par ses noms (traductions françaises du mod lues dans le jar, dictionnaire des objets de
   Minecraft, langue du serveur, identifiant) ; la forme courante d'un matériau d'abord.
+- **Vérifié en jeu** (captures v37 et v38) : il garde la base, le joueur part à 60 blocs et écrit
+  « Gaston, apporte-moi 10 fer » : « Je vais chercher ça : Lingot de fer x10 », il le rejoint d'un
+  coup, « Tiens : Lingot de fer x10 » (10 lingots dans l'inventaire du joueur) ; « ramène-moi une
+  pile de pierre » : 64 pierres ; « apporte-moi un diamant » (aucun diamant, seulement une épée en
+  diamant) : il dit qu'il n'en trouve pas ; Tab après `/bot apporte 10 ` propose ce qu'il y a dans
+  les coffres ; la section DANS LES COFFRES du menu montre les objets traduits (Lingot de fer x94,
+  Bûche de chêne x32…). **Corrigé en chemin** : un propriétaire mort (écran de mort) recevait les
+  objets, perdus à sa réapparition ; il attend maintenant qu'il revienne à la vie.
 
 ### 2026-12-03 — Le coéquipier, un bot joueur
 
