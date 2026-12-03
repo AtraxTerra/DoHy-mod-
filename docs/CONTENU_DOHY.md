@@ -3171,6 +3171,19 @@ couvercle se lève (le son du coffre) le temps qu'il s'y serve, et retombe quand
     course en cours ; un nouvel ordre ou un KO l'annulent ; propriétaire déconnecté, il garde ce
     qu'il a pris (cela repartira au coffre), puis reprend son ordre (sa place, sa récolte).
 
+### La nuit (2026-12-03)
+
+- **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
+  dormir pour passer la nuit (`SleepStatusMixin` le retire du compte, comme les mods qui ignorent
+  les faux joueurs de Carpet). Avant, un joueur seul avec son coéquipier n'était qu'un sur deux à
+  dormir, et la nuit ne passait plus.
+- **Il se couche avec toi** : tu te couches à moins de 48 blocs de lui, il va aussitôt au lit libre le plus
+  proche de lui (16 blocs, pas dans le claim d'un autre) et s'y couche comme un joueur (« Bonne
+  nuit ! ») ; il se lève avec toi. Pas de lit libre : il reste debout, la nuit passe quand même.
+- **Jamais d'insomnie** : son « temps depuis le dernier repos » est remis à zéro chaque minute (la
+  statistique que lit l'apparition des phantoms) ; un remplaçant AFK n'attire pas les phantoms à
+  son poste.
+
 ### Le KO
 
 À zéro point de vie, pas de mort : la ligne de mort habituelle suivie de « (KO) », **dix secondes de
@@ -3206,12 +3219,13 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
-  `BotSupply` (le ravitaillement), `BotGolemBox` (la boîte à golem), `BotFetch` (« apporte-moi »)
+  `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotGolemBox` (la boîte à golem), `BotFetch` (« apporte-moi »)
   et `BotWords` (la demande en français : le nombre, l'objet), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
   les événements), `BotOrders` (`/bot` et le chat), `BotMenu` et `BotBag` (le menu et le sac),
   `BotRecord`, `BotBook`, `BotStats`, `BotOrder`, `AfkAction`, `DoHyTeammates` (le carnet,
   attachement `teammates` de l'Overworld).
 - Mixins : `PlayerListBotMixin` (la connexion du coéquipier substituée dans `placeNewPlayer`),
+  `SleepStatusMixin` (il ne compte pas pour passer la nuit),
   `ConnectionAccessor` (son canal en mémoire), `FishingHookAccessor` (le poisson qui mord).
 - `ClaimProtection` (le propriétaire ; `allows`, la règle d'un clic droit pour un coffre ouvert sans
   clic), `AbsenceReport`, `AbsenceData` (champ `team`) et

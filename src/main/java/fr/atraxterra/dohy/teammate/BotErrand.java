@@ -65,13 +65,18 @@ abstract class BotErrand {
      * comme a son poste.
      */
     protected Reach approach(BotBrain brain, BlockPos pos) {
+        return approach(brain, pos, REACH);
+    }
+
+    /** Vers un bloc, jusqu'a cette distance (un lit se prend de plus pres). */
+    protected Reach approach(BotBrain brain, BlockPos pos, double reach) {
         Vec3 middle = Vec3.atCenterOf(pos);
         BotNavigator nav = brain.nav();
         if (bot.level() != level || bot.distanceToSqr(middle) > 48.0d * 48.0d) {
             brain.teleportNear(level, pos);
             return Reach.WALKING;
         }
-        if (bot.distanceToSqr(middle) > REACH * REACH) {
+        if (bot.distanceToSqr(middle) > reach * reach) {
             nav.moveTo(middle, 2.0d, false);
             if (nav.failures() >= 3) {
                 nav.forgetFailures();

@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -100,6 +101,8 @@ final class BotBrain {
     private final Map<BotSupply.Need, Long> told = new EnumMap<>(BotSupply.Need.class);
     /** « Je n'ai plus d'arme » est dit : pas de nouveau avant qu'il en ait une. */
     private boolean unarmedTold;
+    /** Le prochain coup d'oeil a un lit, son proprietaire couche. */
+    private int bedTimer;
     /** Le prochain coup d'oeil a la boite a golem de son proprietaire (toutes les trente secondes). */
     private int golemTimer = 300;
     /** Le dernier « plus de croquettes nulle part » (toutes les trente minutes au plus). */
@@ -144,6 +147,14 @@ final class BotBrain {
             return;
         }
         ServerPlayer owner = PlayerBots.ownerOnline(server, record);
+        if (bot.isSleeping()) {
+            // il dort a cote de son proprietaire : il se leve avec lui
+            nav.stop();
+            if (owner == null || !owner.isSleeping() || owner.level() != bot.level()) {
+                bot.stopSleepInBed(false, true);
+            }
+            return;
+        }
         if (++equipTimer >= 100) {
             equipTimer = 0;
             BotGear.equip(bot);
@@ -169,6 +180,16 @@ final class BotBrain {
         target = null;
         if (hungry() && eat()) {
             return;
+        }
+        if (owner == null || !owner.isSleeping()) {
+            // debout : il regardera tout de suite quand son proprietaire se couchera (seul joueur, la
+            // nuit passe en cinq secondes)
+            bedTimer = 0;
+        } else if (errand == null && owner.level() == bot.level() && bot.distanceToSqr(owner) < 48.0d * 48.0d
+                && --bedTimer <= 0) {
+            // son proprietaire s'est couche : un lit libre pres de lui, s'il y en a un
+            bedTimer = 200;
+            errand = bot.level() instanceof ServerLevel level ? BotBed.plan(bot, level) : null;
         }
         if (errand == null && --supplyTimer <= 0) {
             supplyTimer = 200;
@@ -198,6 +219,8 @@ final class BotBrain {
         if (++minuteTimer >= 1200) {
             minuteTimer = 0;
             PlayerBots.count(bot, BotStats::minute);
+            // jamais d'insomnie : un remplacant AFK qui attirerait les phantoms a son poste serait mis KO
+            bot.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         }
     }
 

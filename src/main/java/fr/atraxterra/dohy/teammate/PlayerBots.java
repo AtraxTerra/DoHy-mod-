@@ -146,6 +146,22 @@ public final class PlayerBots {
         return player instanceof BotPlayer ? null : player;
     }
 
+    /** Les joueurs, sans les coequipiers (la meme liste s'il n'y en a pas). */
+    public static List<ServerPlayer> withoutBots(List<ServerPlayer> players) {
+        for (ServerPlayer player : players) {
+            if (player instanceof BotPlayer) {
+                List<ServerPlayer> real = new ArrayList<>(players.size());
+                for (ServerPlayer other : players) {
+                    if (!(other instanceof BotPlayer)) {
+                        real.add(other);
+                    }
+                }
+                return real;
+            }
+        }
+        return players;
+    }
+
     public static BotPlayer online(MinecraftServer server, BotRecord record) {
         return server.getPlayerList().getPlayer(record.id()) instanceof BotPlayer bot ? bot : null;
     }

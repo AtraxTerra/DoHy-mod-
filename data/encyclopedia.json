@@ -4555,6 +4555,7 @@
             "A son poste, le sac presque plein (la peche, le butin), il va ranger au coffre le plus proche.",
             "Il s'occupe de ta boite a golem, pres de sa place (ou de lui) : il sort le metal produit et le range au coffre le plus proche, et remet des croquettes (les siennes, ou prises au coffre). Les mini golems ne s'arretent plus, meme quand tu es deconnecte. Seulement une boite complete ou travaille un de tes mini golems.",
             "A zero point de vie, il est KO : dix secondes de repos et il se releve pres de toi (ou a sa place), avec tout son sac. Trois KO en cinq minutes : il s'abrite au point de depart du monde.",
+            "La nuit : il ne compte pas parmi ceux qui doivent dormir, tu passes la nuit seul. Quand tu te couches, il va dans un lit libre pres de toi (16 blocs) et se leve avec toi. Il n'attire jamais les phantoms.",
             "Il agit dans tes claims comme toi ; il ne te blesse jamais, ni tes animaux, ni tes soldats."
           ]
         }

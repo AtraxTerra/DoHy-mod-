@@ -212,6 +212,30 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-03 (suite) — Le coéquipier : la nuit, le combat, le bois, la mine
+
+Demandé le 2026-12-03 (« Continue à l'améliorer », puis « Comme tu veux, aide-toi d'internet pour
+son IA »). Recherches : les fonctions de Baritone (ne jamais casser un bloc qui touche un liquide,
+les blocs qui tombent), les plugins Mineflayer (meilleur outil par vitesse de minage, coups
+critiques, bouclier), les mods de bûcheron (un arbre n'est un arbre que s'il porte des feuilles
+naturelles, non persistantes : les cabanes en bûches sont épargnées), le minage en galerie
+(1 × 2, branches tous les trois blocs, torches derrière soi), les règles du coup critique en Java
+(en chute, recharge pleine, sans sprint, hors de l'eau) et du creeper (il gonfle à trois blocs, se
+calme au-delà de sept), et les mods de sommeil pour faux joueurs (Carpet). Une PR par ajout,
+empilées sur `feat/bot-apporte`.
+
+**La nuit** (`feat/bot-sommeil`) :
+- **Corrigé** : un joueur seul avec son coéquipier ne pouvait plus passer la nuit (le coéquipier
+  comptait comme un joueur éveillé, et la règle de sommeil demande tous les joueurs). Un mixin de
+  `SleepStatus` retire les coéquipiers du compte.
+- Il se couche dans un lit libre près de lui dès que son propriétaire se couche (seul joueur, la
+  nuit passe en cinq secondes), et se lève avec lui.
+- Jamais d'insomnie : la statistique du temps sans repos est remise à zéro chaque minute (sinon,
+  au bout de trois jours de remplacement AFK, les phantoms le mettaient KO à son poste).
+- Vérifié en jeu : un seul lit (le sien), Gaston debout à côté, la nuit passe au bout des cent
+  ticks de sommeil ; un lit libre à trois blocs, Gaston s'y couche six ticks après le joueur
+  (« Bonne nuit ! », le lit marqué occupé) et se lève avec lui au matin.
+
 ### 2026-12-03 (suite) — Le coéquipier se sert dans les coffres
 
 Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? ») ;
