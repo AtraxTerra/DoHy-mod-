@@ -71,12 +71,30 @@ public final class BotPlayer extends ServerPlayer {
         }
         think(true);
         super.tick();
+        double x = getX();
+        double y = getY();
+        double z = getZ();
         doTick();
+        fall(getX() - x, getY() - y, getZ() - z);
         think(false);
         if (tickCount % 5 == 0) {
             connection.resetPosition();
             level().getChunkSource().move(this);
         }
+    }
+
+    /**
+     * Sa chute. Le serveur ne simule pas celle d'un joueur : il la compte d'apres les mouvements que
+     * son client lui envoie. Lui n'a pas de client : on la compte de ses mouvements du tick, de la
+     * meme facon. Sans elle, pas de coup critique (il faut tomber) ni de degats de chute.
+     */
+    private void fall(double dx, double dy, double dz) {
+        if (Math.abs(dy) > 8.0d || dx * dx + dz * dz > 64.0d) {
+            // un saut d'un coup (une teleportation) n'est pas une chute
+            resetFallDistance();
+            return;
+        }
+        doCheckFallDamage(dx, dy, dz, onGround());
     }
 
     private void think(boolean before) {

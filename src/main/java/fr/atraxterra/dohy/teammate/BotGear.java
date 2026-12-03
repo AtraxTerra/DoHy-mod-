@@ -139,7 +139,7 @@ final class BotGear {
 
     // -- Ce qu'il porte ----------------------------------------------------------------------------
 
-    /** La meilleure armure du sac passe sur lui, l'ancienne retourne dans le sac. */
+    /** La meilleure armure du sac passe sur lui (l'ancienne retourne dans le sac), un bouclier en seconde main. */
     static void equip(BotPlayer bot) {
         Inventory inventory = bot.getInventory();
         for (EquipmentSlot slot : ARMOR) {
@@ -162,6 +162,14 @@ final class BotGear {
                 ItemStack piece = inventory.getItem(chosen).copy();
                 inventory.setItem(chosen, worn.copy());
                 bot.setItemSlot(slot, piece);
+            }
+        }
+        // un bouclier dans la seconde main, si elle est libre
+        if (bot.getOffhandItem().isEmpty()) {
+            int shield = find(bot, stack -> stack.has(DataComponents.BLOCKS_ATTACKS));
+            if (shield >= 0) {
+                bot.setItemSlot(EquipmentSlot.OFFHAND, inventory.getItem(shield).copy());
+                inventory.setItem(shield, ItemStack.EMPTY);
             }
         }
     }

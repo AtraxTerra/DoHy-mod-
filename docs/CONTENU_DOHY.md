@@ -3098,7 +3098,18 @@ propriétaire), **ravitaille-toi** (il prend au coffre ce qui lui manque), **ça
   s'ils sont en colère. Jamais un joueur, un villageois, un golem, les animaux ou les soldats de son
   propriétaire.
 - **S'équiper** : la meilleure arme du sac en main, la meilleure armure sur lui (toutes les cinq
-  secondes).
+  secondes), et un bouclier en seconde main si elle est libre.
+- **Combattre comme un joueur** (2026-12-03) : à pleine recharge, à la portée d'un joueur (trois
+  blocs de ses yeux au monstre), et **en coup critique** quand il le peut — il saute et frappe en
+  retombant (la règle du jeu : en chute, recharge pleine, sans sprint, hors de l'eau, ni échelle ni
+  monture ; pas de saut sous un plafond bas, ni devant un tireur qui recule) : une fois et demie
+  les dégâts. Sa chute compte comme celle d'un joueur (les dégâts de chute aussi). **Le creeper** :
+  il le frappe en courant dès qu'il commence à gonfler (le coup le repousse), s'éloigne en courant
+  au-delà de sept blocs (un creeper gonfle à trois blocs de sa cible et ne se calme qu'au-delà de
+  sept) et attend que la mèche retombe avant d'y retourner ; il ne le laisse plus exploser contre
+  lui (ni contre ta base). **Le bouclier** : levé juste avant le tir d'un squelette (ou d'un
+  pillard), face à lui, puis il court vers lui entre deux flèches ; devant un creeper, seulement
+  s'il est trop tard pour fuir (le bouclier arrête le souffle).
 - **Manger** sous 14 de nourriture (ou blessé sous 18), et à 3 cœurs en combat ; rien sur lui : il
   va en chercher au coffre (ci-dessous), et s'il n'y a rien non plus, il le dit (toutes les dix
   minutes au plus).
