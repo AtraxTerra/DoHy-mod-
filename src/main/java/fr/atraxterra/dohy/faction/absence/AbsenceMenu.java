@@ -70,6 +70,9 @@ public final class AbsenceMenu extends MenuController {
         if (!report.nations().isEmpty()) {
             sections.add(new MenuView.Section("LES NATIONS", "craft", MenuView.GRID, cards(report.nations())));
         }
+        if (!report.team().isEmpty()) {
+            sections.add(new MenuView.Section("TON COEQUIPIER", "upgrade", MenuView.GRID, cards(report.team())));
+        }
         if (!report.world().isEmpty()) {
             sections.add(new MenuView.Section("LE MONDE", "resources", MenuView.ROWS, cards(report.world())));
         }
@@ -106,6 +109,7 @@ public final class AbsenceMenu extends MenuController {
             case "market" -> WorldMarketMenu.INSTANCE.open(player);
             case "bank" -> FactionMenus.Bank.INSTANCE.open(player);
             case "enterprises" -> fr.atraxterra.dohy.faction.enterprise.EnterpriseMenus.Hub.INSTANCE.open(player);
+            case "teammate" -> fr.atraxterra.dohy.teammate.BotMenu.INSTANCE.open(player);
             default -> {
             }
         }

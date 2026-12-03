@@ -61,7 +61,9 @@ public final class ClaimProtection {
      * partout, sauf dans une base ennemie : celle-la se pille, meme en creatif.
      */
     private static boolean foreign(Player player, ClaimOwner owner) {
-        return owner.claimed() && !owner.ownedBy(player.getUUID()) && (owner.enemy() || !exempt(player));
+        // un coequipier (bot joueur) agit pour son proprietaire : il est chez lui dans ses claims
+        UUID actor = fr.atraxterra.dohy.teammate.PlayerBots.actor(player);
+        return owner.claimed() && !owner.ownedBy(actor) && (owner.enemy() || !exempt(player));
     }
 
     private static void warn(ServerPlayer player, ClaimOwner owner) {
@@ -111,7 +113,8 @@ public final class ClaimProtection {
     @SubscribeEvent
     public static void onTrample(BlockEvent.FarmlandTrampleEvent event) {
         ClaimOwner owner = FactionApi.claimAt(event.getLevel(), event.getPos());
-        if (owner.claimed() && !(event.getEntity() instanceof Player player && owner.ownedBy(player.getUUID()))) {
+        if (owner.claimed() && !(event.getEntity() instanceof Player player
+                && owner.ownedBy(fr.atraxterra.dohy.teammate.PlayerBots.actor(player)))) {
             event.setCanceled(true);
         }
     }
@@ -138,7 +141,7 @@ public final class ClaimProtection {
             return;
         }
         Entity source = event.getExplosion().getIndirectSourceEntity();
-        UUID cause = source instanceof Player player ? player.getUUID() : null;
+        UUID cause = source instanceof Player player ? fr.atraxterra.dohy.teammate.PlayerBots.actor(player) : null;
         event.getAffectedBlocks().removeIf(pos -> {
             ClaimOwner owner = FactionApi.claimAt(level, pos);
             return owner.claimed() && !owner.raidable() && (cause == null || !owner.ownedBy(cause));

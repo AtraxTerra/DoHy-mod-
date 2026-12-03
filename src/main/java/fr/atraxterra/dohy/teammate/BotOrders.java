@@ -1,0 +1,538 @@
+package fr.atraxterra.dohy.teammate;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.ui.view.UiNet;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
+
+/**
+ * Ce que le proprietaire dit a son coequipier : par {@code /bot} (et son menu), ou dans le chat
+ * en commencant par son nom (« Gaston, recolte »). Les operateurs ont {@code /bot liste},
+ * {@code /bot retirer} et {@code /bot creer} (ce dernier marche depuis la console).
+ */
+@EventBusSubscriber
+public final class BotOrders {
+
+    private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    /** Les noms proposes a la premiere invocation (on le renomme quand on veut). */
+    private static final List<String> NAMES = List.of("Gaston", "Margot", "Lucien", "Rosalie", "Leon", "Suzanne",
+            "Marius", "Josette", "Firmin", "Odette", "Barnabe", "Colette");
+
+    private BotOrders() {
+    }
+
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent event) {
+        LiteralCommandNode<CommandSourceStack> root = event.getDispatcher().register(Commands.literal("bot")
+                .executes(context -> menu(context.getSource().getPlayerOrException()))
+                .then(Commands.literal("invoquer")
+                        .executes(context -> summon(context.getSource().getPlayerOrException(), null))
+                        .then(Commands.argument("nom", StringArgumentType.word())
+                                .executes(context -> summon(context.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(context, "nom")))))
+                .then(Commands.literal("renvoyer")
+                        .executes(context -> dismiss(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("rappeler")
+                        .executes(context -> recall(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("suis").executes(context -> order(context.getSource().getPlayerOrException(),
+                        BotOrder.FOLLOW, AfkAction.NONE)))
+                .then(Commands.literal("reste").executes(context -> order(context.getSource().getPlayerOrException(),
+                        BotOrder.POST, AfkAction.NONE)))
+                .then(Commands.literal("tape").executes(context -> order(context.getSource().getPlayerOrException(),
+                        BotOrder.POST, AfkAction.ATTACK)))
+                .then(Commands.literal("peche").executes(context -> order(context.getSource().getPlayerOrException(),
+                        BotOrder.POST, AfkAction.FISH)))
+                .then(Commands.literal("garde").executes(context -> order(context.getSource().getPlayerOrException(),
+                        BotOrder.GUARD, AfkAction.NONE)))
+                .then(Commands.literal("recolte").executes(context -> order(
+                        context.getSource().getPlayerOrException(), BotOrder.HARVEST, AfkAction.NONE)))
+                .then(Commands.literal("range").executes(context -> store(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("mange").executes(context -> eat(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("sac").executes(context -> bag(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("parle").executes(context -> talk(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("nom").then(Commands.argument("nom", StringArgumentType.word())
+                        .executes(context -> rename(context.getSource().getPlayerOrException(),
+                                StringArgumentType.getString(context, "nom")))))
+                .then(Commands.literal("skin").then(Commands.argument("pseudo", StringArgumentType.word())
+                        .executes(context -> skin(context.getSource().getPlayerOrException(),
+                                StringArgumentType.getString(context, "pseudo")))))
+                .then(Commands.literal("liste").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .executes(context -> list(context.getSource())))
+                .then(Commands.literal("retirer").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("nom", StringArgumentType.word())
+                                .executes(context -> remove(context.getSource(),
+                                        StringArgumentType.getString(context, "nom")))))
+                .then(Commands.literal("creer").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("nom", StringArgumentType.word())
+                                .then(Commands.argument("proprietaire", StringArgumentType.word())
+                                        .executes(context -> create(context.getSource(),
+                                                StringArgumentType.getString(context, "nom"),
+                                                StringArgumentType.getString(context, "proprietaire")))))));
+        event.getDispatcher().register(Commands.literal("coequipier")
+                .executes(context -> menu(context.getSource().getPlayerOrException()))
+                .redirect(root));
+    }
+
+    // -- Le menu et l'invocation ---------------------------------------------------------------------
+
+    static int menu(ServerPlayer player) {
+        if (player instanceof BotPlayer) {
+            return 0;
+        }
+        BotMenu.INSTANCE.open(player);
+        return 1;
+    }
+
+    /** Invoque son coequipier (le premier, ou celui qu'on avait renvoye), ou le fait venir s'il est la. */
+    static int summon(ServerPlayer owner, String wanted) {
+        if (owner instanceof BotPlayer) {
+            return 0;
+        }
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine != null) {
+            return recall(owner);
+        }
+        String name = wanted == null ? freeName(server) : wanted;
+        String refusal = refuse(server, name, null, owner);
+        if (refusal != null) {
+            return fail(owner, refusal);
+        }
+        UUID id = UUIDUtil.createOfflinePlayerUUID(name);
+        if (server.getPlayerList().getPlayer(id) != null || PlayerBots.book(server).find(id) != null) {
+            id = UUID.randomUUID();
+        }
+        String ownerName = owner.getGameProfile().name();
+        BotRecord record = BotRecord.fresh(id, name, owner.getUUID(), ownerName, System.currentTimeMillis());
+        PlayerBots.save(server, record);
+        BotPlayer bot = PlayerBots.spawn(server, record, owner.level(), beside(owner), owner.getYRot());
+        if (bot == null) {
+            PlayerBots.forget(server, id);
+            return fail(owner, "La connexion du coequipier a echoue (voir le journal du serveur).");
+        }
+        bot.brain().say("Salut " + ownerName + " ! Je te suis. Parle-moi en commencant par mon nom : "
+                + "suis, reste, garde, recolte, peche, tape, range.", true);
+        owner.sendSystemMessage(Component.literal("Ton coequipier " + name + " est arrive. ")
+                .withStyle(ChatFormatting.GREEN)
+                .append(Component.literal("[menu]").withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)
+                        .withClickEvent(new ClickEvent.RunCommand("/bot")))));
+        return 1;
+    }
+
+    /** Le fait revenir : connecte s'il etait renvoye, a cote de soi, et il suit. */
+    static int recall(ServerPlayer owner) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas encore de coequipier : /bot invoquer.");
+        }
+        PlayerBots.update(server, mine.id(), record -> record.withActive(true).withOrder(BotOrder.FOLLOW,
+                Optional.empty(), record.postYaw(), AfkAction.NONE));
+        BotPlayer bot = PlayerBots.online(server, mine);
+        if (bot == null) {
+            BotRecord fresh = PlayerBots.record(server, mine.id());
+            bot = fresh == null ? null : PlayerBots.spawn(server, fresh, owner.level(), beside(owner),
+                    owner.getYRot());
+            if (bot == null) {
+                return fail(owner, "La connexion du coequipier a echoue (voir le journal du serveur).");
+            }
+        } else {
+            Vec3 spot = beside(owner);
+            bot.teleportTo(owner.level(), spot.x, spot.y, spot.z, java.util.Set.of(), owner.getYRot(), 0.0f, false);
+        }
+        bot.brain().reset();
+        bot.brain().say("Me voila !", true);
+        return 1;
+    }
+
+    /** Le renvoie : il se deconnecte (et ne revient pas au demarrage) jusqu'a ce qu'on le rappelle. */
+    static int dismiss(ServerPlayer owner) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas de coequipier.");
+        }
+        PlayerBots.update(server, mine.id(), record -> record.withActive(false));
+        BotPlayer bot = PlayerBots.online(server, mine);
+        if (bot != null) {
+            bot.brain().say("A plus tard ! Rappelle-moi avec /bot rappeler.", true);
+            PlayerBots.disconnect(bot, "Renvoye");
+        }
+        return 1;
+    }
+
+    // -- Les ordres --------------------------------------------------------------------------------------
+
+    /**
+     * Un ordre. Ceux qui tiennent un poste le prennent la ou se tient le proprietaire, tourne
+     * comme lui : on se place a l'endroit voulu (devant l'eau, devant la ferme), puis on donne l'ordre.
+     */
+    static int order(ServerPlayer owner, BotOrder order, AfkAction afk) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        BotPlayer bot = mine == null ? null : PlayerBots.online(server, mine);
+        if (bot == null) {
+            return fail(owner, mine == null ? "Tu n'as pas de coequipier : /bot invoquer."
+                    : mine.name() + " n'est pas connecte : /bot rappeler.");
+        }
+        Optional<GlobalPos> post = order.usesPost()
+                ? Optional.of(GlobalPos.of(owner.level().dimension(), owner.blockPosition())) : Optional.empty();
+        float yaw = owner.getYRot();
+        PlayerBots.update(server, mine.id(), record -> record.withOrder(order, post, yaw, afk));
+        bot.brain().reset();
+        bot.brain().say(ack(order, afk), true);
+        return 1;
+    }
+
+    private static String ack(BotOrder order, AfkAction afk) {
+        return switch (order) {
+            case FOLLOW -> "D'accord, je te suis.";
+            case GUARD -> "Je garde le coin.";
+            case HARVEST -> "Je m'occupe des cultures autour d'ici, et je range dans le coffre le plus proche.";
+            case POST -> switch (afk) {
+                case ATTACK -> "Je reste ici et je tape ce qui passe devant moi.";
+                case FISH -> "Je m'installe pour pecher.";
+                case NONE -> "Je reste ici, connecte pour toi.";
+            };
+        };
+    }
+
+    static int store(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().say("Je range mes affaires.", false);
+        bot.brain().storeNow();
+        return 1;
+    }
+
+    static int eat(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        if (!bot.getFoodData().needsFood()) {
+            bot.brain().say("Merci, je n'ai pas faim.", true);
+            return 1;
+        }
+        bot.brain().eat();
+        return 1;
+    }
+
+    static int bag(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        UiNet.forget(owner);
+        BotBag bag = new BotBag(bot, owner.getUUID());
+        owner.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new ChestMenu(MenuType.GENERIC_9x4, id,
+                inventory, bag, 4), Component.literal("Sac de " + bot.getGameProfile().name())));
+        return 1;
+    }
+
+    static int talk(ServerPlayer owner) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas de coequipier.");
+        }
+        boolean talk = !mine.talk();
+        PlayerBots.update(server, mine.id(), record -> record.withTalk(talk));
+        owner.sendSystemMessage(Component.literal(mine.name() + (talk ? " parle dans le chat." : " se tait."))
+                .withStyle(ChatFormatting.GRAY));
+        return 1;
+    }
+
+    static int rename(ServerPlayer owner, String name) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas de coequipier.");
+        }
+        String refusal = refuse(server, name, mine.id(), owner);
+        if (refusal != null) {
+            return fail(owner, refusal);
+        }
+        PlayerBots.update(server, mine.id(), record -> record.withName(name));
+        BotPlayer bot = PlayerBots.online(server, mine);
+        if (bot != null) {
+            PlayerBots.reconnect(bot);
+        }
+        owner.sendSystemMessage(Component.literal("Ton coequipier s'appelle maintenant " + name + ".")
+                .withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+
+    /**
+     * Copie le skin d'un compte Minecraft (sa propriete signee, comme une tete de joueur) : la
+     * recherche se fait hors du fil du serveur, puis il se reconnecte avec.
+     */
+    static int skin(ServerPlayer owner, String pseudo) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas de coequipier.");
+        }
+        if (!NAME.matcher(pseudo).matches()) {
+            return fail(owner, "Ce pseudo n'est pas valide.");
+        }
+        owner.sendSystemMessage(Component.literal("Recherche du skin de " + pseudo + "...")
+                .withStyle(ChatFormatting.GRAY));
+        UUID ownerId = owner.getUUID();
+        CompletableFuture.supplyAsync(() -> lookup(server, pseudo), Util.ioPool())
+                .thenAcceptAsync(found -> {
+                    ServerPlayer asker = server.getPlayerList().getPlayer(ownerId);
+                    if (found.isEmpty()) {
+                        if (asker != null) {
+                            fail(asker, "Aucun skin trouve pour " + pseudo
+                                    + " (compte inconnu ou serveur hors ligne).");
+                        }
+                        return;
+                    }
+                    PlayerBots.update(server, mine.id(), record -> record.withSkin(found));
+                    BotRecord fresh = PlayerBots.record(server, mine.id());
+                    BotPlayer bot = fresh == null ? null : PlayerBots.online(server, fresh);
+                    if (bot != null) {
+                        PlayerBots.reconnect(bot);
+                    }
+                    if (asker != null) {
+                        asker.sendSystemMessage(Component.literal(mine.name() + " porte maintenant le skin de "
+                                + pseudo + ".").withStyle(ChatFormatting.GREEN));
+                    }
+                }, server);
+        return 1;
+    }
+
+    private static Optional<BotRecord.Skin> lookup(MinecraftServer server, String pseudo) {
+        try {
+            Optional<GameProfile> found = server.services().profileResolver().fetchByName(pseudo);
+            if (found.isEmpty()) {
+                return Optional.empty();
+            }
+            GameProfile profile = found.get();
+            if (!profile.properties().containsKey("textures")) {
+                var result = server.services().sessionService().fetchProfile(profile.id(), true);
+                if (result != null) {
+                    profile = result.profile();
+                }
+            }
+            for (Property property : profile.properties().get("textures")) {
+                return Optional.of(new BotRecord.Skin(pseudo, property.value(),
+                        property.signature() == null ? "" : property.signature()));
+            }
+        } catch (RuntimeException error) {
+            DoHy.LOGGER.warn("Coequipier : skin de {} introuvable ({})", pseudo, error.toString());
+        }
+        return Optional.empty();
+    }
+
+    // -- Les operateurs -----------------------------------------------------------------------------------
+
+    static int list(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        List<BotRecord> bots = PlayerBots.book(server).bots();
+        if (bots.isEmpty()) {
+            source.sendSuccess(() -> Component.literal("Aucun coequipier."), false);
+            return 0;
+        }
+        for (BotRecord record : bots) {
+            BotPlayer bot = PlayerBots.online(server, record);
+            String where = bot == null ? (record.active() ? "attendu" : "renvoye")
+                    : bot.level().dimension().identifier() + " " + bot.blockPosition().toShortString();
+            source.sendSuccess(() -> Component.literal(record.name() + " (a " + record.ownerName() + ") : "
+                    + record.order().label() + ", " + where), false);
+        }
+        return bots.size();
+    }
+
+    static int remove(CommandSourceStack source, String name) {
+        MinecraftServer server = source.getServer();
+        BotRecord record = PlayerBots.book(server).named(name);
+        if (record == null) {
+            source.sendFailure(Component.literal("Aucun coequipier nomme " + name + "."));
+            return 0;
+        }
+        BotPlayer bot = PlayerBots.online(server, record);
+        PlayerBots.forget(server, record.id());
+        if (bot != null) {
+            PlayerBots.disconnect(bot, "Retire");
+        }
+        source.sendSuccess(() -> Component.literal("Coequipier " + name + " retire."), true);
+        return 1;
+    }
+
+    /** Un coequipier pour un joueur donne, la ou est la source (au point de depart depuis la console). */
+    static int create(CommandSourceStack source, String name, String ownerName) {
+        MinecraftServer server = source.getServer();
+        ServerPlayer onlineOwner = server.getPlayerList().getPlayerByName(ownerName);
+        UUID owner = onlineOwner != null ? onlineOwner.getUUID()
+                : server.services().nameToIdCache().get(ownerName).map(NameAndId::id)
+                .orElseGet(() -> NameAndId.createOffline(ownerName).id());
+        if (PlayerBots.book(server).ofOwner(owner) != null) {
+            source.sendFailure(Component.literal(ownerName + " a deja un coequipier."));
+            return 0;
+        }
+        String refusal = refuse(server, name, null, null);
+        if (refusal != null) {
+            source.sendFailure(Component.literal(refusal));
+            return 0;
+        }
+        BotRecord record = BotRecord.fresh(UUIDUtil.createOfflinePlayerUUID(name), name, owner, ownerName,
+                System.currentTimeMillis());
+        PlayerBots.save(server, record);
+        ServerLevel level = source.getLevel();
+        Vec3 at = source.getEntity() != null ? source.getPosition()
+                : Vec3.atBottomCenterOf(BotWork.worldSpawn(server));
+        if (source.getEntity() == null) {
+            level = server.overworld();
+        }
+        BotPlayer bot = PlayerBots.spawn(server, record, level, at, 0.0f);
+        if (bot == null) {
+            PlayerBots.forget(server, record.id());
+            source.sendFailure(Component.literal("La connexion a echoue (voir le journal)."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Coequipier " + name + " cree pour " + ownerName + "."), true);
+        return 1;
+    }
+
+    // -- Le chat -----------------------------------------------------------------------------------------------
+
+    /** « Gaston, recolte » : le reste du message (en minuscules, sans accents) apres son nom. */
+    static void chat(ServerPlayer owner, UUID id, String rest) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord record = PlayerBots.record(server, id);
+        BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
+        if (bot == null) {
+            return;
+        }
+        if (has(rest, "reste", "attends", "stop", "afk", "bouge pas")) {
+            order(owner, BotOrder.POST, AfkAction.NONE);
+        } else if (has(rest, "peche")) {
+            order(owner, BotOrder.POST, AfkAction.FISH);
+        } else if (has(rest, "tape", "frappe", "attaque")) {
+            order(owner, BotOrder.POST, AfkAction.ATTACK);
+        } else if (has(rest, "garde", "protege", "surveille")) {
+            order(owner, BotOrder.GUARD, AfkAction.NONE);
+        } else if (has(rest, "recolte", "champ", "culture")) {
+            order(owner, BotOrder.HARVEST, AfkAction.NONE);
+        } else if (has(rest, "range", "coffre", "depose")) {
+            store(owner);
+        } else if (has(rest, "mange")) {
+            eat(owner);
+        } else if (has(rest, "sac", "inventaire")) {
+            bag(owner);
+        } else if (has(rest, "suis", "suit", "viens", "ici", "avec moi")) {
+            order(owner, BotOrder.FOLLOW, AfkAction.NONE);
+        } else if (has(rest, "merci")) {
+            bot.brain().say("Avec plaisir !", true);
+        } else if (has(rest, "ca va", "salut", "bonjour", "coucou", "hello")) {
+            bot.brain().say("Ca va ! J'ai " + Mth.ceil(bot.getHealth() / 2.0f) + " coeurs sur 10 et "
+                    + bot.getFoodData().getFoodLevel() + " de nourriture sur 20.", true);
+        } else {
+            bot.brain().say("Je n'ai pas compris. Dis-moi : suis, reste, garde, recolte, peche, tape, range ou mange.",
+                    true);
+        }
+    }
+
+    private static boolean has(String text, String... words) {
+        for (String word : words) {
+            if (text.contains(word)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // -- Les noms ------------------------------------------------------------------------------------------------
+
+    /** Pourquoi ce nom ne va pas (null s'il va) : la forme d'un pseudo, et personne ne le porte deja. */
+    static String refuse(MinecraftServer server, String name, UUID self, ServerPlayer owner) {
+        if (!NAME.matcher(name).matches()) {
+            return "Un nom de 3 a 16 lettres, chiffres ou _ .";
+        }
+        if (owner != null && owner.getGameProfile().name().equalsIgnoreCase(name)) {
+            return "C'est ton propre nom.";
+        }
+        BotRecord taken = PlayerBots.book(server).named(name);
+        if (taken != null && !taken.id().equals(self)) {
+            return "Un autre coequipier s'appelle deja " + name + ".";
+        }
+        ServerPlayer player = server.getPlayerList().getPlayerByName(name);
+        if (player != null && !player.getUUID().equals(self)) {
+            return "Un joueur connecte s'appelle deja " + name + ".";
+        }
+        Optional<NameAndId> known = server.services().nameToIdCache().get(name);
+        if (known.isPresent() && !known.get().id().equals(self)
+                && PlayerBots.book(server).find(known.get().id()) == null) {
+            return "C'est le nom d'un joueur de ce serveur.";
+        }
+        return null;
+    }
+
+    private static String freeName(MinecraftServer server) {
+        for (String name : NAMES) {
+            if (refuse(server, name, null, null) == null) {
+                return name;
+            }
+        }
+        return "Coequipier" + (1 + server.overworld().getRandom().nextInt(999));
+    }
+
+    // -- Petits outils -----------------------------------------------------------------------------------------
+
+    private static BotPlayer mine(ServerPlayer owner) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord record = PlayerBots.of(owner);
+        BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
+        if (bot == null) {
+            fail(owner, record == null ? "Tu n'as pas de coequipier : /bot invoquer."
+                    : record.name() + " n'est pas connecte : /bot rappeler.");
+        }
+        return bot;
+    }
+
+    /** A cote du proprietaire, sur un sol sur. */
+    static Vec3 beside(ServerPlayer owner) {
+        BlockPos side = owner.blockPosition().relative(owner.getDirection().getClockWise());
+        BlockPos safe = BotWork.safeNear(owner.level(), side, 2);
+        return safe != null ? Vec3.atBottomCenterOf(safe) : owner.position();
+    }
+
+    private static int fail(ServerPlayer player, String text) {
+        player.sendSystemMessage(Component.literal(text).withStyle(ChatFormatting.RED));
+        return 0;
+    }
+}

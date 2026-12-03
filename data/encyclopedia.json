@@ -157,13 +157,15 @@
         "/profil : ton profil RPG",
         "/f ou /nation : ta nation",
         "/spawn : aller au spawn, ou en revenir",
-        "/vitrine : ton profil et ta vitrine"
+        "/vitrine : ton profil et ta vitrine",
+        "/bot : ton coequipier (bot joueur)"
       ],
       "see": [
         "bienvenue",
         "plans",
         "spawn",
-        "helios"
+        "helios",
+        "coequipier"
       ],
       "discover": {
         "always": true
@@ -4490,6 +4492,84 @@
       "see": [
         "menus",
         "succes"
+      ],
+      "discover": {
+        "always": true
+      }
+    },
+    {
+      "id": "coequipier",
+      "category": "debuter",
+      "order": 8,
+      "icon": "minecraft:player_head",
+      "title": "Coequipier",
+      "card": [
+        "Un bot joueur",
+        "/bot pour son menu"
+      ],
+      "summary": [
+        "Un joueur de plus sur le serveur, qui joue avec toi : il te suit et se bat, mange et s'equipe seul, recolte, peche, et reste connecte quand tu pars pour garder tes chunks charges (le remplacant AFK)."
+      ],
+      "sections": [
+        {
+          "title": "L'invoquer",
+          "text": [
+            "/bot invoquer (ou /bot invoquer Nom) : il arrive a cote de toi. Un coequipier par joueur.",
+            "Il est la comme un vrai joueur : dans la liste TAB, dans le chat, avec sa vitrine (/vitrine Nom).",
+            "- /bot : son menu (etat, ordres, sac, ce qu'il a fait).",
+            "- /bot nom Nom : le renommer ; /bot skin Pseudo : lui donner le skin d'un compte Minecraft.",
+            "- /bot renvoyer : il se deconnecte ; /bot rappeler : il revient a cote de toi."
+          ]
+        },
+        {
+          "title": "Ses ordres",
+          "text": [
+            "Dans le chat, commence par son nom : Gaston, suis-moi. Ou /bot et l'ordre, ou un clic dans son menu.",
+            "- suis : il te suit et se bat avec toi (te rejoint s'il est loin ou dans une autre dimension).",
+            "- reste : il tient sa place, la ou tu te tiens, tourne comme toi.",
+            "- tape : a sa place, il frappe les monstres qui passent devant lui (ferme a monstres).",
+            "- peche : a sa place, il peche devant lui (une canne dans son sac).",
+            "- garde : il defend le coin (12 blocs) ; recolte : il recolte et replante a 8 blocs, et range au coffre le plus proche.",
+            "- range, mange, sac : ranger, manger, ouvrir son sac.",
+            "! Les ordres a une place la prennent la ou tu es : place-toi d'abord."
+          ]
+        },
+        {
+          "title": "Le remplacant AFK",
+          "text": [
+            "Quand tu te deconnectes, il reste : les chunks autour de lui restent charges et les monstres y apparaissent comme autour d'un joueur. Il revient seul au demarrage du serveur.",
+            "Le rapport d'absence dit ce qu'il a fait (TON COEQUIPIER).",
+            "! Il charge les chunks a la distance de vue du serveur, comme toi : une distance raisonnable allege le serveur."
+          ]
+        },
+        {
+          "title": "Sa vie",
+          "text": [
+            "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
+            "A zero point de vie, il est KO : dix secondes de repos et il se releve pres de toi (ou a sa place), avec tout son sac. Trois KO en cinq minutes : il s'abrite au point de depart du monde.",
+            "Il agit dans tes claims comme toi ; il ne te blesse jamais, ni tes animaux, ni tes soldats."
+          ]
+        }
+      ],
+      "commands": [
+        "/bot : son menu",
+        "/bot invoquer Nom : l'invoquer",
+        "/bot suis : il te suit",
+        "/bot reste : il tient ta place (AFK)",
+        "/bot tape : il frappe devant lui",
+        "/bot peche : il peche devant lui",
+        "/bot garde : il defend le coin",
+        "/bot recolte : il recolte et range",
+        "/bot sac : ouvrir son sac",
+        "/bot nom Nom : le renommer",
+        "/bot skin Pseudo : changer son skin",
+        "/bot renvoyer : le deconnecter",
+        "/bot rappeler : le faire revenir"
+      ],
+      "see": [
+        "menus",
+        "vitrine",
+        "bots_farming"
       ],
       "discover": {
         "always": true

@@ -104,7 +104,7 @@ public class FarmBot extends PathfinderMob {
     static FarmBot harvesting;
 
     /** Ce que le bot sait recolter. */
-    enum Kind { NONE, CROP, FRUIT, CANE, BERRIES }
+    public enum Kind { NONE, CROP, FRUIT, CANE, BERRIES }
 
     /** Ce que fait le bot, pour son menu. */
     public enum Status {
@@ -591,7 +591,7 @@ public class FarmBot extends PathfinderMob {
         return null;
     }
 
-    static Kind kindOf(ServerLevel level, BlockPos pos, BlockState state) {
+    public static Kind kindOf(ServerLevel level, BlockPos pos, BlockState state) {
         Block block = state.getBlock();
         if (block instanceof CropBlock crop) {
             return crop.isMaxAge(state) ? Kind.CROP : Kind.NONE;

@@ -214,7 +214,8 @@ public final class Ariane {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || fr.atraxterra.dohy.teammate.PlayerBots.isBot(player)) {
             return;
         }
         ArianeData data = data(player);

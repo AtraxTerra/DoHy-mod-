@@ -86,6 +86,7 @@ public final class Menus {
                 fr.atraxterra.dohy.nuclear.path.NtmPathMenu.INSTANCE,
                 fr.atraxterra.dohy.grade.GradesController.INSTANCE,
                 fr.atraxterra.dohy.farmbot.FarmBotMenu.INSTANCE,
+                fr.atraxterra.dohy.teammate.BotMenu.INSTANCE,
                 fr.atraxterra.dohy.earth.mine.MineMenu.INSTANCE);
     }
 }

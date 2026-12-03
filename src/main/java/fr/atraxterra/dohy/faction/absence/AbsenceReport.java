@@ -102,14 +102,14 @@ public final class AbsenceReport {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
+        if (event.getEntity() instanceof ServerPlayer player && !fr.atraxterra.dohy.teammate.PlayerBots.isBot(player)) {
             WAITING.put(player.getUUID(), DELAY);
         }
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
+        if (event.getEntity() instanceof ServerPlayer player && !fr.atraxterra.dohy.teammate.PlayerBots.isBot(player)) {
             WAITING.remove(player.getUUID());
             CAUGHT_UP.remove(player.getUUID());
             SIGNATURES.remove(player.getUUID());
@@ -137,7 +137,7 @@ public final class AbsenceReport {
         // un claim pose ou rendu : la base suit dans les cinq secondes
         if (tick % 100 == 0) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (WAITING.containsKey(player.getUUID())) {
+                if (WAITING.containsKey(player.getUUID()) || fr.atraxterra.dohy.teammate.PlayerBots.isBot(player)) {
                     continue;
                 }
                 int signature = KeptBases.signature(FactionApi.data(player));
@@ -153,7 +153,7 @@ public final class AbsenceReport {
         // toutes les cinq minutes : les machines recomptees, et un releve si le serveur s'arretait net
         if (tick % 6000 == 3000) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (!WAITING.containsKey(player.getUUID())) {
+                if (!WAITING.containsKey(player.getUUID()) && !fr.atraxterra.dohy.teammate.PlayerBots.isBot(player)) {
                     KeptBases.refresh(player);
                     snapshot(player);
                 }
@@ -277,11 +277,13 @@ public final class AbsenceReport {
 
     private static String summary(AbsenceData.Report report) {
         long gained = total(report.gained());
+        String team = report.team().isEmpty() ? "" : " " + report.team().get(0).title() + " : "
+                + String.join(", ", report.team().get(0).lines()) + ".";
         if (report.kept() <= 0) {
-            return "ta base ne tournait pas.";
+            return "ta base ne tournait pas." + team;
         }
-        return gained > 0 ? "ta base a produit " + MoneyFormat.exact(gained) + " " + Plural.word(gained, "objet", "objets") + "."
-                : "ta base a tourne, sans rien ranger de plus.";
+        return (gained > 0 ? "ta base a produit " + MoneyFormat.exact(gained) + " "
+                + Plural.word(gained, "objet", "objets") + "." : "ta base a tourne, sans rien ranger de plus.") + team;
     }
 
     static long total(List<AbsenceData.Count> counts) {
@@ -432,9 +434,11 @@ public final class AbsenceReport {
         int boxes = base == null ? 0 : base.boxes();
         // un serveur arrete (ou une partie solo fermee) pendant l'absence : la base n'a tourne que depuis le demarrage
         long ran = Math.max(0L, Math.min(away, now - KeptBases.started()));
+        // le coequipier (bot joueur) : ce qu'il a fait pendant l'absence
+        List<AbsenceData.Line> team = fr.atraxterra.dohy.teammate.PlayerBots.absence(player, data.leftAt());
         return new AbsenceData.Report(now, away, ran, kept, claims, boxes, List.copyOf(gained.subList(0,
                 Math.min(gained.size(), TILES * 3))), List.copyOf(spent.subList(0, Math.min(spent.size(), TILES))),
-                List.copyOf(money), List.copyOf(nations), List.copyOf(world));
+                List.copyOf(money), List.copyOf(nations), List.copyOf(world), List.copyOf(team));
     }
 
     /** Les events de faction passes sans le joueur, et le prochain. */

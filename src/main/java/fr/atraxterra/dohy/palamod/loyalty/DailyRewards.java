@@ -195,7 +195,8 @@ public final class DailyRewards {
     /** A la connexion ({@code DailyRewardLoginListener}) : le jour avance, l'ecran s'ouvre s'il y a a prendre. */
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || fr.atraxterra.dohy.teammate.PlayerBots.isBot(player)) {
             return;
         }
         if (refresh(player).claimableCount() > 0) {
