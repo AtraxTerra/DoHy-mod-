@@ -42,7 +42,7 @@ import java.util.Set;
 /**
  * Ce que pense le coequipier, a chaque tick, avant que le jeu ne le fasse bouger : d'abord se
  * defendre (et defendre son proprietaire), puis manger s'il a faim, puis une course s'il en a une
- * (se servir au coffre de ce qui lui manque), puis son ordre. Il ne fait
+ * (se servir au coffre de ce qui lui manque, la boite a golem), puis son ordre. Il ne fait
  * qu'appuyer sur les touches d'un joueur (avancer, sauter, frapper, clic droit) : le reste est le
  * jeu, comme pour n'importe qui.
  */
@@ -87,7 +87,7 @@ final class BotBrain {
     private long lastFull = -100_000L;
     private long lastWeak = -100_000L;
     private int minuteTimer;
-    /** Une course en cours (se ravitailler au coffre) : elle passe avant son ordre. */
+    /** Une course en cours (se ravitailler au coffre, la boite a golem) : elle passe avant son ordre. */
     private BotErrand errand;
     /** Le prochain coup d'oeil a ce qui lui manque. */
     private int supplyTimer = 100;
@@ -99,6 +99,10 @@ final class BotBrain {
     private final Map<BotSupply.Need, Long> told = new EnumMap<>(BotSupply.Need.class);
     /** « Je n'ai plus d'arme » est dit : pas de nouveau avant qu'il en ait une. */
     private boolean unarmedTold;
+    /** Le prochain coup d'oeil a la boite a golem de son proprietaire (toutes les trente secondes). */
+    private int golemTimer = 300;
+    /** Le dernier « plus de croquettes nulle part » (toutes les trente minutes au plus). */
+    private long noCroquettes = -100_000L;
 
     private record Relocation(ServerLevel level, BlockPos pos) {
     }
@@ -168,6 +172,10 @@ final class BotBrain {
         if (errand == null && --supplyTimer <= 0) {
             supplyTimer = 200;
             errand = supply(false);
+        }
+        if (errand == null && --golemTimer <= 0) {
+            golemTimer = 600;
+            errand = golemBox(false);
         }
         if (errand != null) {
             if (errand.level() == bot.level() && errand.step(this)) {
@@ -868,6 +876,46 @@ final class BotBrain {
         errand = supply(true);
         if (errand != null) {
             say("Je vais me servir au coffre.", true);
+        }
+    }
+
+    /**
+     * La boite a golem de son proprietaire, pres de sa place (ou de lui) : la course s'il y a du
+     * metal a sortir ou des croquettes a remettre, sinon null. Demande ({@code asked}), il repond
+     * toujours.
+     */
+    private BotErrand golemBox(boolean asked) {
+        if (!(bot.level() instanceof ServerLevel level)) {
+            return null;
+        }
+        boolean[] hungry = {false};
+        BotErrand trip = BotGolemBox.plan(bot, level, home(), hungry);
+        long now = level.getGameTime();
+        if (hungry[0] && (asked || now - noCroquettes > 36_000L)) {
+            noCroquettes = now;
+            say("La boite a golem n'a presque plus de croquettes, et il n'y en a pas dans les coffres pres d'ici.",
+                    true);
+        } else if (trip == null && asked) {
+            say(BotGolemBox.boxes(bot, level, home()).isEmpty()
+                    ? "Je ne vois pas de boite a golem a toi par ici (complete, avec un de tes mini golems)."
+                    : "La boite a golem n'a besoin de rien pour l'instant.", true);
+        }
+        return trip;
+    }
+
+    /** « Occupe-toi de la boite » : il y va tout de suite si elle a besoin de lui. */
+    void golemNow() {
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        if (errand != null) {
+            say("Je suis deja en route.", true);
+            return;
+        }
+        errand = golemBox(true);
+        if (errand != null) {
+            say("J'y vais.", true);
         }
     }
 

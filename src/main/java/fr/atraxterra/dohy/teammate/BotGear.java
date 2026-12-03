@@ -1,5 +1,6 @@
 package fr.atraxterra.dohy.teammate;
 
+import fr.atraxterra.dohy.palamod.golem.PalaGolem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.ItemTags;
@@ -238,6 +239,33 @@ final class BotGear {
         return -1;
     }
 
+    /** Combien il en a dans son sac. */
+    static int count(BotPlayer bot, Item item) {
+        int count = 0;
+        for (int index = 0; index < BAG; index++) {
+            ItemStack stack = bot.getInventory().getItem(index);
+            if (stack.is(item)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    /** Retire jusqu'a {@code count} objets du sac ; rend combien il en a retire. */
+    static int remove(BotPlayer bot, Item item, int count) {
+        int removed = 0;
+        for (int index = BAG - 1; index >= 0 && removed < count; index--) {
+            ItemStack stack = bot.getInventory().getItem(index);
+            if (stack.is(item)) {
+                int part = Math.min(count - removed, stack.getCount());
+                stack.shrink(part);
+                removed += part;
+            }
+        }
+        bot.getInventory().setChanged();
+        return removed;
+    }
+
     /** Prend un objet du sac (une graine pour replanter) ; faux s'il n'en a pas. */
     static boolean take(BotPlayer bot, Item item) {
         int index = find(bot, stack -> stack.is(item));
@@ -252,11 +280,12 @@ final class BotGear {
     // -- Ce qui part au coffre ---------------------------------------------------------------------
 
     /**
-     * Ce qu'il garde sur lui : ses outils, armes et armures (tout ce qui s'use), sa nourriture, et
-     * la premiere pile de chaque graine. {@code seeds} note les graines deja gardees.
+     * Ce qu'il garde sur lui : ses outils, armes et armures (tout ce qui s'use), sa nourriture, les
+     * croquettes de la boite a golem, et la premiere pile de chaque graine. {@code seeds} note les
+     * graines deja gardees.
      */
     static boolean keep(ItemStack stack, Set<Item> seeds) {
-        if (stack.isDamageableItem() || goodFood(stack)) {
+        if (stack.isDamageableItem() || goodFood(stack) || stack.is(PalaGolem.CROQUETTE.get())) {
             return true;
         }
         return plantable(stack) && seeds.add(stack.getItem());

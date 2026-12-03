@@ -237,6 +237,15 @@ trois ajouts proposés, le joueur a choisi « Tout » : une PR chacun, empilées
 - `ravitaille-toi` (chat), `/bot ravitaille`, carte « Se ravitailler » du menu. Encyclopédie et
   `CONTENU_DOHY.md` (« Au coffre »).
 
+**La boîte à golem** (`feat/bot-boite-golem`, empilée sur le ravitaillement) :
+- Toutes les trente secondes, la boîte complète la plus proche (12 blocs) où travaille un mini golem
+  de son propriétaire : une pile de métal (ou une seule case de sortie libre), il la sort et la
+  range au coffre le plus proche ; moins de 48 croquettes, il remet jusqu'au plein (192), les
+  siennes puis celles du coffre. Les mini golems ne s'arrêtent plus, propriétaire déconnecté
+  compris (la boîte produit dans les chunks qu'il charge).
+- Il garde ses croquettes (elles ne partent plus au coffre avec le butin). `golem` (chat),
+  `/bot golem`, carte « Boîte à golem » ; l'encyclopédie du golem gardien renvoie au coéquipier.
+
 ### 2026-12-03 — Le coéquipier, un bot joueur
 
 Demandé le 2026-12-03 (« J'aimerais un bot joueur »). Choix du joueur : coéquipier et remplaçant

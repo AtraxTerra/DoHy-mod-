@@ -3131,6 +3131,22 @@ couvercle se lève (le son du coffre) le temps qu'il s'y serve, et retombe quand
 - **Ranger à son poste** : au poste AFK (ou dans le coin qu'il garde), le sac presque plein (30
   cases), il va ranger au coffre le plus proche et revient. L'ordre **range** marche aussi au poste
   (il ne faisait rien au poste AFK avant le 2026-12-03).
+- **La boîte à golem** : toutes les trente secondes, il regarde la boîte à golem de son propriétaire
+  la plus proche de sa place (à 12 blocs), ou de lui. Seulement une boîte **complète** (le cube de
+  cadres et l'eau angélique) où travaille **au moins un mini golem de son propriétaire**, et hors
+  du claim d'un autre. Il y va quand :
+  - le métal s'y accumule (une pile, ou une seule case de sortie encore libre) : il le sort et le
+    **range au coffre le plus proche** de la boîte ; les mini golems ne s'arrêtent plus faute de
+    place ;
+  - il reste moins de 48 croquettes (16 tours de trois golems) : il en **remet jusqu'au plein**
+    (trois piles), les siennes d'abord (il garde ses croquettes, elles ne partent pas au coffre),
+    puis prises au coffre le plus proche. Il n'y en a nulle part : il le dit (toutes les trente
+    minutes au plus).
+
+  Il dit ce qu'il a fait (« Boîte à golem : Lingot de fer x64 rangé au coffre, et 96 croquettes
+  remises »). Le métal rangé compte dans les **objets rangés** du rapport d'absence. **golem** (ou
+  **boîte**, **croquettes**) dans le chat, `/bot golem` ou la carte « Boîte à golem » du menu l'y
+  envoient tout de suite, et il répond toujours (rien à faire, pas de boîte à lui).
 
 ### Le KO
 
@@ -3153,7 +3169,7 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac|ravitaille`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+`/bot range|mange|sac|ravitaille|golem`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
 `/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
@@ -3167,7 +3183,7 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
-  `BotSupply` (le ravitaillement), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
+  `BotSupply` (le ravitaillement), `BotGolemBox` (la boîte à golem), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
   les événements), `BotOrders` (`/bot` et le chat), `BotMenu` et `BotBag` (le menu et le sac),
   `BotRecord`, `BotBook`, `BotStats`, `BotOrder`, `AfkAction`, `DoHyTeammates` (le carnet,
   attachement `teammates` de l'Overworld).
