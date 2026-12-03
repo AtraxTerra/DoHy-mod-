@@ -163,7 +163,9 @@ public final class SpawnEvents {
      */
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.getData(DoHySpawn.WELCOMED.get())) {
+        // un coequipier (bot joueur) arrive a cote de son proprietaire, pas au spawn
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.getData(DoHySpawn.WELCOMED.get())
+                || fr.atraxterra.dohy.teammate.PlayerBots.isBot(player)) {
             return;
         }
         player.setData(DoHySpawn.WELCOMED.get(), true);

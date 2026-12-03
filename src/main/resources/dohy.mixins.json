@@ -11,7 +11,10 @@
     "CelestialGravityMixin",
     "ArrakisTerraceMixin",
     "LiquidBlockMixin",
-    "LavaFluidMixin"
+    "LavaFluidMixin",
+    "ConnectionAccessor",
+    "FishingHookAccessor",
+    "PlayerListBotMixin"
   ],
   "client": [
     "AdvancementToastMixin",

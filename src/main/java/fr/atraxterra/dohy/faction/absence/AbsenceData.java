@@ -59,12 +59,14 @@ public record AbsenceData(long leftAt, long wallet, long banked, long factionBan
      * @param kept   les chunks tenus a l'ecriture
      * @param claims les claims de la faction
      * @param boxes  les machines et coffres des chunks tenus
+     * @param team   ce qu'a fait le coequipier (le bot joueur) pendant l'absence
      */
     public record Report(long built, long away, long ran, int kept, int claims, int boxes, List<Count> gained,
-                         List<Count> spent, List<Line> money, List<Line> nations, List<Line> world) {
+                         List<Count> spent, List<Line> money, List<Line> nations, List<Line> world,
+                         List<Line> team) {
 
         public static final Report NONE = new Report(0L, 0L, 0L, 0, 0, 0, List.of(), List.of(), List.of(), List.of(),
-                List.of());
+                List.of(), List.of());
 
         static final Codec<Report> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.LONG.fieldOf("built").forGetter(Report::built),
@@ -77,7 +79,8 @@ public record AbsenceData(long leftAt, long wallet, long banked, long factionBan
                 Count.CODEC.listOf().optionalFieldOf("spent", List.of()).forGetter(Report::spent),
                 Line.CODEC.listOf().optionalFieldOf("money", List.of()).forGetter(Report::money),
                 Line.CODEC.listOf().optionalFieldOf("nations", List.of()).forGetter(Report::nations),
-                Line.CODEC.listOf().optionalFieldOf("world", List.of()).forGetter(Report::world)
+                Line.CODEC.listOf().optionalFieldOf("world", List.of()).forGetter(Report::world),
+                Line.CODEC.listOf().optionalFieldOf("team", List.of()).forGetter(Report::team)
         ).apply(instance, Report::new));
 
         public boolean exists() {

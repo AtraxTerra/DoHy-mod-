@@ -1,0 +1,203 @@
+package fr.atraxterra.dohy.teammate;
+
+import fr.atraxterra.dohy.ui.menu.MenuController;
+import fr.atraxterra.dohy.ui.view.MenuView;
+import fr.atraxterra.dohy.ui.view.MenuView.Card;
+import fr.atraxterra.dohy.util.Plural;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Le menu du coequipier ({@code /bot}) : qui il est et dans quel etat, ses ordres (un clic : il
+ * prend son poste la ou tu te tiens), son sac, et ce qu'il a fait depuis son arrivee.
+ */
+public final class BotMenu extends MenuController {
+
+    public static final BotMenu INSTANCE = new BotMenu();
+
+    private static final int GREEN = 0xFF55FF55;
+    private static final int RED = 0xFFFF5555;
+    private static final int GOLD = 0xFFFFAA00;
+    private static final int BLUE = 0xFF55AAFF;
+    private static final int GRAY = 0xFFAAAAAA;
+
+    private BotMenu() {
+        super("teammate");
+    }
+
+    @Override
+    public MenuView view(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        BotRecord record = PlayerBots.of(player);
+        if (record == null) {
+            return empty();
+        }
+        BotPlayer bot = PlayerBots.online(server, record);
+        boolean ko = bot != null && bot.brain().knockedOut();
+        String state = bot == null ? "RENVOYE" : ko ? "KO" : "EN LIGNE";
+        int accent = bot == null ? GRAY : ko ? RED : GREEN;
+        int health = bot == null ? 0 : Mth.ceil(bot.getHealth());
+        int max = bot == null ? 20 : Mth.ceil(bot.getMaxHealth());
+        int food = bot == null ? 0 : bot.getFoodData().getFoodLevel();
+        String task = record.order() == BotOrder.POST && record.afk() != AfkAction.NONE ? record.afk().label()
+                : record.order().label();
+
+        List<MenuView.Stat> stats = List.of(
+                new MenuView.Stat("VIE", bot == null ? "-" : health + " / " + max, health <= 6 ? RED : GREEN),
+                new MenuView.Stat("FAIM", bot == null ? "-" : food + " / 20", food < 8 ? GOLD : 0xFFFFFFFF),
+                new MenuView.Stat("ORDRE", task.toUpperCase(java.util.Locale.ROOT), BLUE));
+
+        List<String> lines = new ArrayList<>();
+        if (bot != null) {
+            lines.add("A " + bot.blockPosition().getX() + " " + bot.blockPosition().getY() + " "
+                    + bot.blockPosition().getZ());
+            lines.add("Dimension : " + bot.level().dimension().identifier().getPath());
+        } else {
+            lines.add("Deconnecte : /bot rappeler");
+        }
+        lines.add(record.skin().map(skin -> "Skin de " + skin.from()).orElse("Skin par defaut (/bot skin)"));
+        BotStats done = record.stats();
+        MenuView.Hero hero = new MenuView.Hero(head(record), "", record.name().toUpperCase(java.util.Locale.ROOT),
+                state, accent, bot == null ? -1 : (int) (1000L * health / Math.max(1, max)),
+                "VIE|" + health + " / " + max, List.of(
+                new MenuView.Stat("MONSTRES", Long.toString(done.kills()), RED),
+                new MenuView.Stat("RECOLTES", Long.toString(done.harvested()), GREEN),
+                new MenuView.Stat("PECHE", Long.toString(done.fish()), BLUE),
+                new MenuView.Stat("RANGES", Long.toString(done.stored()), GOLD),
+                new MenuView.Stat("EN LIGNE", hours(done.minutes()), 0xFFFFFFFF)), lines);
+
+        List<MenuView.Section> sections = new ArrayList<>();
+        List<Card> orders = new ArrayList<>();
+        orders.add(order(record, BotOrder.FOLLOW, AfkAction.NONE, bot != null));
+        orders.add(order(record, BotOrder.POST, AfkAction.NONE, bot != null));
+        orders.add(order(record, BotOrder.POST, AfkAction.ATTACK, bot != null));
+        orders.add(order(record, BotOrder.POST, AfkAction.FISH, bot != null));
+        orders.add(order(record, BotOrder.GUARD, AfkAction.NONE, bot != null));
+        orders.add(order(record, BotOrder.HARVEST, AfkAction.NONE, bot != null));
+        sections.add(new MenuView.Section("ORDRES (POSTE : LA OU TU ES)", "upgrade", MenuView.GRID, orders));
+
+        List<Card> actions = new ArrayList<>();
+        if (bot != null) {
+            actions.add(Card.of(new ItemStack(Items.CHEST), "Son sac", List.of(BotGear.used(bot) + " / "
+                    + BotGear.BAG + " cases", "Donne-lui armes et nourriture")).accent(GOLD).action("bag"));
+            actions.add(Card.of(new ItemStack(Items.BARREL), "Ranger maintenant", List.of("Au coffre le plus",
+                    "proche de lui")).accent(GOLD).action("store"));
+            actions.add(Card.of(new ItemStack(Items.COOKED_BEEF), "Manger", List.of("Nourriture " + food + " / 20",
+                    "Il mange seul s'il a faim")).accent(GOLD).action("eat"));
+            actions.add(Card.of(new ItemStack(Items.ENDER_PEARL), "Rappeler", List.of("Il vient a cote de toi",
+                    "et te suit")).accent(BLUE).action("recall"));
+            actions.add(Card.of(new ItemStack(Items.OAK_DOOR), "Renvoyer", List.of("Il se deconnecte",
+                            "jusqu'a /bot rappeler"))
+                    .accent(RED).action("dismiss").confirm("Renvoyer " + record.name() + " ?|Il quitte le serveur "
+                            + "jusqu'a ce que tu le rappelles ; il garde son sac."));
+        } else {
+            actions.add(Card.of(new ItemStack(Items.ENDER_PEARL), "Rappeler", List.of("Il se reconnecte",
+                    "a cote de toi")).accent(GREEN).action("recall"));
+        }
+        actions.add(Card.of(new ItemStack(record.talk() ? Items.WRITABLE_BOOK : Items.BOOK),
+                        record.talk() ? "Il parle" : "Il se tait",
+                        List.of(record.talk() ? "Il te repond dans le chat" : "Plus un mot dans le chat",
+                                "Clic : changer"))
+                .accent(GRAY).action("talk").state(record.talk() ? MenuView.DONE : MenuView.NORMAL));
+        sections.add(new MenuView.Section("ACTIONS", "craft", MenuView.GRID, actions));
+
+        sections.add(new MenuView.Section("LUI PARLER", "resources", MenuView.TEXT, List.of(Card.of(ItemStack.EMPTY, "",
+                List.of("Dans le chat, commence par son nom : " + record.name() + ", suis-moi.",
+                        "- suis, viens : il te suit et se bat avec toi",
+                        "- reste : il garde ta place, connecte pour toi (le remplacant AFK)",
+                        "- tape : il frappe ce qui passe devant lui (une ferme a monstres)",
+                        "- peche : il peche devant lui (une canne dans son sac)",
+                        "- garde : il defend le coin ; recolte : il recolte, replante et range",
+                        "- range, mange, sac",
+                        "/bot nom <nom>, /bot skin <pseudo Minecraft>, /bot renvoyer",
+                        "! Il reste connecte quand tu pars et revient au demarrage du serveur : "
+                                + "tes chunks restent charges autour de lui.")))));
+        return new MenuView(id(), "Coequipier", record.name() + " \u00B7 " + Plural.of(done.knockouts(), "KO", "KO"),
+                stats, sections, true).withHero(hero);
+    }
+
+    private static MenuView empty() {
+        List<Card> cards = List.of(Card.of(new ItemStack(Items.PLAYER_HEAD), "Invoquer un coequipier", List.of(
+                        "Un joueur qui joue avec toi", "Il suit, se bat, recolte, reste AFK"))
+                .accent(GREEN).action("summon"));
+        List<Card> about = List.of(Card.of(ItemStack.EMPTY, "", List.of(
+                "Un vrai joueur de plus sur le serveur : dans la liste TAB, dans le chat, avec sa vitrine.",
+                "- il te suit et se bat avec toi, mange quand il a faim, s'equipe de ce que tu lui donnes",
+                "- il tient un poste quand tu pars : les chunks restent charges et les monstres apparaissent "
+                        + "autour de lui comme autour d'un joueur",
+                "- il recolte, replante, peche, et range dans le coffre le plus proche",
+                "- a zero point de vie, il est KO : il se releve plus loin et garde tout son sac",
+                "/bot invoquer <nom> pour choisir son nom.")));
+        return new MenuView(INSTANCE.id(), "Coequipier", "Un bot joueur", List.of(), List.of(
+                new MenuView.Section("TON COEQUIPIER", "upgrade", MenuView.GRID, cards),
+                new MenuView.Section("CE QU'IL FAIT", "resources", MenuView.TEXT, about)), true);
+    }
+
+    private static Card order(BotRecord record, BotOrder order, AfkAction afk, boolean online) {
+        boolean current = record.order() == order && (order != BotOrder.POST || record.afk() == afk);
+        String title = order == BotOrder.POST && afk != AfkAction.NONE ? afk.label() : order.label();
+        String hint = order == BotOrder.POST && afk != AfkAction.NONE ? afk.hint() : order.hint();
+        ItemStack icon = new ItemStack(order == BotOrder.POST && afk != AfkAction.NONE ? afk.icon() : order.icon());
+        Card card = Card.of(icon, title, List.of(hint, order.usesPost() ? "Poste : la ou tu es" : ""))
+                .accent(current ? GREEN : BLUE)
+                .badge(current ? "ACTUEL" : "")
+                .state(!online ? MenuView.DISABLED : current ? MenuView.DONE : MenuView.NORMAL);
+        return online ? card.action("order:" + order.name() + ":" + afk.name()) : card;
+    }
+
+    /** La carte de l'accueil : son coequipier (et son etat), ou l'invitation a en invoquer un. */
+    public static Card hubCard(ServerPlayer player) {
+        BotRecord record = PlayerBots.of(player);
+        if (record == null) {
+            return Card.of(new ItemStack(Items.PLAYER_HEAD), "Coequipier", List.of("Un bot joueur", "",
+                    "Invoque-le")).accent(GREEN).action("teammate");
+        }
+        BotPlayer bot = PlayerBots.online(player.level().getServer(), record);
+        String task = record.order() == BotOrder.POST && record.afk() != AfkAction.NONE ? record.afk().label()
+                : record.order().label();
+        return Card.of(head(record), record.name(), List.of(bot == null ? "Renvoye" : task, "",
+                        bot == null ? "/bot rappeler" : Mth.ceil(bot.getHealth()) + " PV"))
+                .accent(bot == null ? GRAY : GREEN).action("teammate")
+                .badge(bot != null && bot.brain().knockedOut() ? "KO" : "");
+    }
+
+    private static ItemStack head(BotRecord record) {
+        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+        head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(PlayerBots.profile(record)));
+        return head;
+    }
+
+    private static String hours(long minutes) {
+        return minutes >= 60L ? minutes / 60L + " H " + minutes % 60L : minutes + " MIN";
+    }
+
+    @Override
+    protected void card(ServerPlayer player, String key, int button) {
+        if (key.startsWith("order:")) {
+            String[] parts = key.split(":");
+            if (parts.length == 3) {
+                BotOrders.order(player, BotOrder.byName(parts[1]), AfkAction.byName(parts[2]));
+            }
+            return;
+        }
+        switch (key) {
+            case "summon" -> BotOrders.summon(player, null);
+            case "bag" -> BotOrders.bag(player);
+            case "store" -> BotOrders.store(player);
+            case "eat" -> BotOrders.eat(player);
+            case "recall" -> BotOrders.recall(player);
+            case "dismiss" -> BotOrders.dismiss(player);
+            case "talk" -> BotOrders.talk(player);
+            default -> {
+            }
+        }
+    }
+}

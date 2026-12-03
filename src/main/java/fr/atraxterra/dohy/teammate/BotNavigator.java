@@ -1,0 +1,208 @@
+package fr.atraxterra.dohy.teammate;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * La marche du coequipier. Un joueur n'a pas de navigation : le chemin est calcule par celle d'un
+ * zombie « pilote » (jamais pose dans le monde, de la meme taille qu'un joueur), puis suivi en
+ * tenant les touches d'un joueur : avancer, tourner, sauter, courir. Il ouvre les portes en bois
+ * qui sont sur sa route.
+ */
+final class BotNavigator {
+
+    /** La distance de recherche d'un chemin. */
+    private static final double RANGE = 64.0d;
+
+    private final BotPlayer bot;
+    private Zombie pilot;
+    private Path path;
+    private BlockPos goal;
+    private boolean run;
+    /** Ticks depuis le calcul du chemin : il se refait toutes les deux secondes. */
+    private int age;
+    private Vec3 checkFrom = Vec3.ZERO;
+    private int checkTicks;
+    private int stuck;
+    /** Demandes de chemin de suite sans chemin complet. */
+    private int failures;
+    private int doorCooldown;
+
+    BotNavigator(BotPlayer bot) {
+        this.bot = bot;
+    }
+
+    /** Va vers ce point et s'arrete a cette distance ; vrai s'il y est deja. */
+    boolean moveTo(Vec3 target, double stop, boolean sprint) {
+        if (bot.position().distanceToSqr(target) <= stop * stop) {
+            stop();
+            return true;
+        }
+        run = sprint;
+        BlockPos block = BlockPos.containing(target);
+        boolean renew = path == null || goal == null || goal.distSqr(block) > 2.25d || age > 40 || stuck >= 2
+                || path.isDone();
+        if (renew) {
+            compute(block);
+        }
+        return false;
+    }
+
+    boolean moving() {
+        return path != null && !path.isDone();
+    }
+
+    int failures() {
+        return failures;
+    }
+
+    void forgetFailures() {
+        failures = 0;
+        stuck = 0;
+    }
+
+    void stop() {
+        path = null;
+        goal = null;
+        bot.zza = 0.0f;
+        bot.xxa = 0.0f;
+        bot.setSprinting(false);
+        bot.setJumping(bot.isInWater() || bot.isInLava());
+    }
+
+    private void compute(BlockPos target) {
+        // en l'air (un saut), on attend de retomber : le chemin partirait du vide
+        if (!bot.onGround() && !bot.isInWater() && !bot.isInLava()) {
+            return;
+        }
+        Zombie zombie = pilot();
+        age = 0;
+        stuck = 0;
+        goal = target;
+        if (zombie == null) {
+            path = null;
+            failures++;
+            return;
+        }
+        zombie.snapTo(bot.getX(), bot.getY(), bot.getZ(), bot.getYRot(), 0.0f);
+        zombie.setOnGround(true);
+        Path found = zombie.getNavigation().createPath(target, 1);
+        if (found == null || found.getNodeCount() == 0) {
+            path = null;
+            failures++;
+            return;
+        }
+        failures = found.canReach() ? 0 : failures + 1;
+        path = found;
+    }
+
+    private Zombie pilot() {
+        if (pilot != null && pilot.level() == bot.level()) {
+            return pilot;
+        }
+        Zombie fresh = EntityTypes.ZOMBIE.create(bot.level(), EntitySpawnReason.TRIGGERED);
+        if (fresh == null) {
+            return null;
+        }
+        AttributeInstance range = fresh.getAttribute(Attributes.FOLLOW_RANGE);
+        if (range != null) {
+            range.setBaseValue(RANGE);
+        }
+        fresh.getNavigation().setCanOpenDoors(true);
+        pilot = fresh;
+        return fresh;
+    }
+
+    /** Un tick de marche : les touches du coequipier vers le prochain point du chemin. */
+    void tick() {
+        age++;
+        if (doorCooldown > 0) {
+            doorCooldown--;
+        }
+        if (path == null || path.isDone()) {
+            if (path != null) {
+                stop();
+            }
+            return;
+        }
+        Vec3 next = path.getNextEntityPos(bot);
+        double dx = next.x - bot.getX();
+        double dz = next.z - bot.getZ();
+        double dy = next.y - bot.getY();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        if (flat < 0.45d && Math.abs(dy) < 1.0d) {
+            path.advance();
+            if (path.isDone()) {
+                stop();
+                return;
+            }
+            next = path.getNextEntityPos(bot);
+            dx = next.x - bot.getX();
+            dz = next.z - bot.getZ();
+            dy = next.y - bot.getY();
+            flat = Math.sqrt(dx * dx + dz * dz);
+        }
+        steer(dx, dz, dy, flat);
+        openDoor();
+        watch();
+    }
+
+    private void steer(double dx, double dz, double dy, double flat) {
+        float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f;
+        float turned = Mth.approachDegrees(bot.getYRot(), yaw, 45.0f);
+        bot.setYRot(turned);
+        bot.setYHeadRot(turned);
+        bot.setXRot(Mth.approach(bot.getXRot(), 8.0f, 6.0f));
+        // un virage serre se prend au pas
+        bot.zza = Math.abs(Mth.wrapDegrees(yaw - turned)) > 60.0f ? 0.25f : 1.0f;
+        bot.xxa = 0.0f;
+        bot.setSprinting(run && flat > 2.5d && bot.getFoodData().getFoodLevel() > 6 && !bot.isInWater());
+        boolean climb = dy > 0.5d && flat < 1.6d;
+        boolean swim = bot.isInWater() || bot.isInLava();
+        bot.setJumping(climb || swim || (bot.horizontalCollision && bot.onGround()));
+    }
+
+    /** Une porte en bois fermee sur le chemin : il l'ouvre, comme un joueur, d'un clic droit. */
+    private void openDoor() {
+        if (doorCooldown > 0 || path == null || path.isDone()) {
+            return;
+        }
+        BlockPos at = path.getNextNodePos();
+        for (BlockPos pos : new BlockPos[]{at, at.above()}) {
+            BlockState state = bot.level().getBlockState(pos);
+            if (state.is(BlockTags.WOODEN_DOORS) && state.hasProperty(BlockStateProperties.OPEN)
+                    && !state.getValue(BlockStateProperties.OPEN)
+                    && bot.distanceToSqr(Vec3.atCenterOf(pos)) < 6.25d) {
+                BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+                bot.gameMode.useItemOn(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+                bot.swing(InteractionHand.MAIN_HAND, true);
+                doorCooldown = 20;
+                return;
+            }
+        }
+    }
+
+    /** Bloque sur place une seconde entiere : le chemin sera recalcule. */
+    private void watch() {
+        if (++checkTicks < 20) {
+            return;
+        }
+        checkTicks = 0;
+        Vec3 here = bot.position();
+        stuck = here.distanceToSqr(checkFrom) < 0.16d ? stuck + 1 : 0;
+        checkFrom = here;
+    }
+}

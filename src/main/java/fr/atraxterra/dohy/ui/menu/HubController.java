@@ -77,7 +77,7 @@ public final class HubController extends MenuController {
                 .accent(0xFFF3445D).action("rpg").progress(rpgInto, Math.max(1, rpgNeed))
                 .badge(points > 0 ? "+" + points : "");
         List<Card> todo = List.of(contractCard, passCard(player), luckyCard(player), altarCard(player),
-                loyaltyCard(player), rpgCard);
+                loyaltyCard(player), rpgCard, fr.atraxterra.dohy.teammate.BotMenu.hubCard(player));
         int actionable = (left > 0 ? 1 : 0) + (points > 0 ? 1 : 0);
         for (Card card : todo) {
             if (card != contractCard && card != rpgCard && !card.badge().isEmpty()) {
@@ -399,7 +399,7 @@ public final class HubController extends MenuController {
     private static final java.util.Set<String> INVENTORY_TARGETS =
             java.util.Set.of("shop", "contracts", "bank", "faction", "jobs", "trixium", "clicker", "encyclopedia",
                     "pass", "sell", "boutique", "market", "collections", "museum", "altar", "achievements", "upgrades",
-                    "rpg", "plans", "lucky", "grades", "kits", "pet");
+                    "rpg", "plans", "lucky", "grades", "kits", "pet", "teammate");
 
     /**
      * Ouvre le menu demande par un bouton de l'inventaire ({@code InventoryNav}).
@@ -428,6 +428,7 @@ public final class HubController extends MenuController {
         }
         switch (key) {
             case "encyclopedia" -> fr.atraxterra.dohy.guide.EncyclopediaMenu.openIndex(player);
+            case "teammate" -> fr.atraxterra.dohy.teammate.BotMenu.INSTANCE.open(player);
             case "pass" -> fr.atraxterra.dohy.pass.PassMenu.INSTANCE.open(player);
             case "lucky" -> fr.atraxterra.dohy.palamod.lucky.LuckyPass.open(player);
             case "altar" -> fr.atraxterra.dohy.jobboss.JobBossMenu.INSTANCE.openFromAfar(player);

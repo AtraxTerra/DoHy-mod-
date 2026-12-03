@@ -212,6 +212,49 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-03 — Le coéquipier, un bot joueur
+
+Demandé le 2026-12-03 (« J'aimerais un bot joueur »). Choix du joueur : coéquipier et remplaçant
+AFK, autonome avec des ordres, qui continue quand il est déconnecté, et qui apparaît comme un vrai
+joueur.
+
+**Fait** (`feat/coequipier`, empilée sur `feat/profil-vitrine`) :
+- **Un faux joueur connecté** : un `ServerPlayer` placé par `placeNewPlayer` comme un vrai, avec une
+  connexion qui se dit ouverte et jette tout (`BotConnection`, `BotListener`, substituée par
+  `PlayerListBotMixin` avant la vérification des canaux de NeoForge, qui refuserait chaque paquet de
+  mod). Son fichier de joueur est lu comme à la connexion de 26.2 (`PrepareSpawnTask` relevée au
+  bytecode) ; son tick complet (`tick` puis `doTick`) fait bouger, manger, ramasser.
+- **Il marche comme un joueur** : un zombie « pilote » jamais posé calcule le chemin, le coéquipier
+  le suit en tenant ses touches (avancer, sauter, courir, nager), ouvre les portes en bois.
+- **Les ordres** (`/bot`, son menu, le chat en commençant par son nom) : suivre, poste AFK, taper
+  devant (ferme à monstres), pêcher (il ferre quand ça mord), garder, récolter (replante et range au
+  coffre le plus proche), ranger, manger, sac.
+- **Seul** : se défendre et défendre son propriétaire, s'équiper du meilleur, manger, garder ses
+  outils et ses graines ; **KO au lieu de la mort** (repos, relevé près du propriétaire, sac
+  gardé ; trois KO : à l'abri au point de départ).
+- **Avec le reste** : il revient seul au démarrage, `/kick` le renvoie, la liste blanche ne le
+  sort pas ; les claims de son propriétaire sont les siens ; section **TON COÉQUIPIER** du rapport
+  d'absence ; carte de l'accueil ; ignoré par le didacticiel, le spawn d'arrivée, les kits, la
+  fidélité. Encyclopédie (Débuter : « Coequipier »), `CONTENU_DOHY.md`.
+
+**Relevé au bytecode** (sondes de l'API) : en 26.2, `placeNewPlayer` ne lit plus le fichier du
+joueur (c'est `PrepareSpawnTask`), crée lui-même sa connexion de jeu, et `checkPacket` de NeoForge
+lève une exception pour tout paquet de mod sans canal négocié ; côté serveur, un joueur simule
+bien sa propre marche (`canSimulateMovement` vrai), ce qui fait marcher le coéquipier.
+
+**Vérifié en CI** — sur **serveur dédié**, deux démarrages (`/bot creer` depuis la console) : il
+rejoint la partie et la liste, s'équipe (épée en main, plastron porté : progrès « Suit Up »), se
+bat la nuit (progrès « Monster Hunter », monstres vaincus comptés), parle dans le chat, est mis KO
+(ligne de mort « (KO) », relevé, sac gardé) ; propriétaire absent, il reste à moins de 15 blocs de
+l'endroit à garder malgré une douzaine de zombies ; au **second démarrage il revient seul**, à sa
+place, avec son sac ; `/kick` le renvoie (« renvoyé » au carnet). En **jeu** (captures v35 et v36) :
+il arrive à côté du joueur avec son skin par défaut et son nom, figure dans la liste TAB
+(« 2 joueurs »), son menu (barre latérale « Coequipier », ordres, actions, compteurs) et son sac
+s'ouvrent ; il suit à 3 blocs, rejoint son propriétaire passé dans une autre dimension, tue trois
+husks sans perdre de vie, récolte et replante un champ de 24 blés puis range 25 blés au coffre,
+pêche deux prises à son poste, répond dans le chat (« Gaston, ça va ? ») après le message, prend
+son poste sur « Gaston reste ici » ; `/vitrine Gaston` montre son profil, l'accueil sa carte.
+
 ### 2026-12-02 (suite) — Le profil et la vitrine (ProfileMod)
 
 Choisi par le joueur dans la même demande (« 4 et 5 » ; 5 : le profil et la vitrine).
