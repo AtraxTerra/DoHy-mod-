@@ -300,6 +300,14 @@ restait dans son sac). Vérifié en jeu : trois coffres autour de lui (un vide, 
 un avec du bois) : la pierre au coffre de pierre, le bois au coffre de bois, le reste (minerais,
 chair putréfiée) au plus proche ; outils, torches, pousses et pain gardés.
 
+**Son expérience** (`feat/bot-xp`) : `/bot xp`, « donne-moi ton expérience », carte du menu (niveau
+et points) : l'expérience qu'il a ramassée (ferme AFK, mine) arrive en orbes aux pieds de son
+propriétaire. Ses points se comptent d'après son niveau et sa barre (le total du jeu ignore les
+niveaux donnés par `/xp`) ; « donne-moi ton expérience » passe avant « donne-moi 10 fer », et une
+fiole d'expérience reste un objet à apporter. Vérifié en jeu : niveau 7 (cinq niveaux par `/xp`,
+trente points, ses combats) : 108 points donnés, le joueur passe niveau 7 ; ensuite « Je n'ai pas
+d'expérience à te donner. » ; « apporte-moi une fiole d'expérience » la cherche dans les coffres.
+
 ### 2026-12-03 (suite) — Le coéquipier se sert dans les coffres
 
 Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? ») ;

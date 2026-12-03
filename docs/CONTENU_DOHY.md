@@ -3191,6 +3191,14 @@ couvercle se lève (le son du coffre) le temps qu'il s'y serve, et retombe quand
     course en cours ; un nouvel ordre ou un KO l'annulent ; propriétaire déconnecté, il garde ce
     qu'il a pris (cela repartira au coffre), puis reprend son ordre (sa place, sa récolte).
 
+### Son expérience (2026-12-03)
+
+Comme tout joueur, il ramasse les orbes d'expérience (sa ferme AFK, les minerais de sa mine, ses
+combats). **« donne-moi ton expérience »** (ou *ton xp*) dans le chat, `/bot xp` ou la
+carte « Son expérience » de son menu (son niveau et ses points) : il te la donne, en orbes à tes
+pieds — elles réparent au passage ce qui a Raccommodage, comme toutes les orbes. Il la garde
+sinon (elle répare son propre équipement à Raccommodage).
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3225,7 +3233,7 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac|ravitaille|golem`, `/bot apporte <objet>`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
 `/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
