@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,15 +24,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -163,30 +166,46 @@ final class BotWork {
         return found.isEmpty() ? null : found.get(0);
     }
 
-    /** Vide le sac dans ce coffre, sauf ce qu'il garde sur lui ; rend le nombre d'objets ranges. */
+    /**
+     * Vide le sac, sauf ce qu'il garde sur lui, comme un joueur qui range : chaque objet d'abord dans
+     * un coffre a portee de main qui en contient deja (un coffre par sorte d'objet), puis dans ce
+     * coffre-ci, puis dans les autres coffres a portee s'il deborde. Rend le nombre d'objets ranges.
+     */
     static int store(BotPlayer bot, ServerLevel level, BlockPos pos) {
-        ResourceHandler<ItemResource> handler;
-        try {
-            handler = level.getCapability(Capabilities.Item.BLOCK, pos, null);
-        } catch (RuntimeException error) {
-            handler = null;
-        }
-        if (handler == null) {
+        if (BotChests.handler(level, pos) == null) {
             return 0;
         }
+        List<BlockPos> near = new ArrayList<>();
+        for (BlockPos chest : BotChests.around(bot, level, pos, 5, 3)) {
+            if (!chest.equals(pos) && bot.getEyePosition().distanceToSqr(Vec3.atCenterOf(chest)) <= 4.5d * 4.5d) {
+                near.add(chest);
+            }
+        }
+        Map<Item, List<BlockPos>> holders = new HashMap<>();
+        for (BlockPos chest : near) {
+            for (ItemResource resource : BotChests.contents(level, chest).keySet()) {
+                holders.computeIfAbsent(resource.getItem(), item -> new ArrayList<>()).add(chest);
+            }
+        }
         Set<Item> seeds = new HashSet<>();
+        Set<BlockPos> used = new HashSet<>();
         int moved = 0;
         for (int index = 0; index < BotGear.BAG; index++) {
             ItemStack stack = bot.getInventory().getItem(index);
             if (stack.isEmpty() || BotGear.keep(stack, seeds)) {
                 continue;
             }
-            try (Transaction transaction = Transaction.openRoot()) {
-                int inserted = handler.insert(ItemResource.of(stack), stack.getCount(), transaction);
+            List<BlockPos> order = new ArrayList<>(holders.getOrDefault(stack.getItem(), List.of()));
+            order.add(pos);
+            order.addAll(near);
+            for (BlockPos chest : order) {
+                if (stack.isEmpty()) {
+                    break;
+                }
+                int inserted = insert(level, chest, stack);
                 if (inserted > 0) {
-                    transaction.commit();
-                    stack.shrink(inserted);
                     moved += inserted;
+                    used.add(chest);
                 }
             }
         }
@@ -194,8 +213,29 @@ final class BotWork {
         if (moved > 0) {
             bot.swing(InteractionHand.MAIN_HAND, true);
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5f, 0.7f);
+            for (BlockPos chest : used) {
+                // les autres coffres ou il a range s'ouvrent aussi, le temps d'un geste
+                if (!chest.equals(pos) && level.getBlockEntity(chest) instanceof Container container) {
+                    container.startOpen(bot);
+                }
+            }
         }
         return moved;
+    }
+
+    private static int insert(ServerLevel level, BlockPos chest, ItemStack stack) {
+        ResourceHandler<ItemResource> handler = BotChests.handler(level, chest);
+        if (handler == null) {
+            return 0;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            int inserted = handler.insert(ItemResource.of(stack), stack.getCount(), transaction);
+            if (inserted > 0) {
+                transaction.commit();
+                stack.shrink(inserted);
+            }
+            return inserted;
+        }
     }
 
     // -- Ou poser les pieds ----------------------------------------------------------------------------

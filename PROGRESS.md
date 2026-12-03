@@ -294,6 +294,12 @@ empilées sur `feat/bot-apporte`.
   pris (le trou du diamant comblé de pierre), « Il y a de la lave devant : j'arrête cette
   galerie » à un bloc de la lave, puis les branches suivantes.
 
+**Ranger au bon coffre** (`feat/bot-range-trie`) : chaque objet d'abord dans un coffre à portée qui
+en contient déjà, puis le coffre visé, puis les coffres voisins s'il déborde (avant, le surplus
+restait dans son sac). Vérifié en jeu : trois coffres autour de lui (un vide, un avec de la pierre,
+un avec du bois) : la pierre au coffre de pierre, le bois au coffre de bois, le reste (minerais,
+chair putréfiée) au plus proche ; outils, torches, pousses et pain gardés.
+
 ### 2026-12-03 (suite) — Le coéquipier se sert dans les coffres
 
 Demandé le 2026-12-03 (« Peut-il récupérer les items dans des coffres ou dans la boîte à golem ? ») ;
