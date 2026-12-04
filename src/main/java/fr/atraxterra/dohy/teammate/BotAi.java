@@ -87,7 +87,8 @@ public final class BotAi {
     /** Les actions qu'il connait (la premiere trouvee compte). */
     private static final Set<String> KNOWN = Set.of("suis", "suivre", "reste", "rester", "poste", "garde", "garder",
             "recolte", "recolter", "bucheron", "bois", "mine", "miner", "peche", "pecher", "tape", "taper", "range",
-            "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires");
+            "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires",
+            "fabrique");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
     /** Ce qui ressemble a une cle dans un message d'erreur : jamais dans le journal. */
@@ -259,6 +260,11 @@ public final class BotAi {
                     BotOrders.fetch(owner, "apporte-moi " + argument);
                 }
             }
+            case "fabrique" -> {
+                if (!argument.isBlank()) {
+                    BotOrders.craft(owner, "fabrique " + argument);
+                }
+            }
             case "affaires" -> {
                 BotPlayer bot = PlayerBots.online(owner.level().getServer(), record);
                 if (bot != null && !record.mind().keep().isEmpty()) {
@@ -336,6 +342,7 @@ public final class BotAi {
             text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par UNE action ")
                     .append("entre crochets : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
                     .append("[range] [mange] [ravitaille] [golem] [xp] [affaires] [apporte: quantite objet] ")
+                    .append("[fabrique: quantite objet] ")
                     .append("[va: lieu connu]. ")
                     .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
                     .append("claire, pas d'action.\n");

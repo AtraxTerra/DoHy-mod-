@@ -230,6 +230,20 @@ revienne ; déconnecté, il les rendra à son retour (coup d'œil toutes les cin
 `/bot affaires` ; la carte « Tes affaires » du menu quand il en garde ; l'IA : `[affaires]`.
 L'expérience tombée, il la ramasse en passant, comme un joueur (« donne-moi ton xp » la rend).
 
+**L'artisan** (`feat/bot-artisan`) : `BotCraft`. « Fabrique 16 torches », « fais-moi une pioche en
+fer », `/bot fabrique <objet>` : les recettes de la table de craft (`RecipeManager.recipeMap()`, à
+forme et sans forme, celles des mods comprises), indexées par ce qu'elles donnent. Le plan prend dans
+son sac et les coffres près d'ici, et fabrique d'abord ce qui manque et se fabrique (deux niveaux :
+des planches pour des bâtons pour une pioche), en prenant le plus abondant de ce qui convient (des
+planches de chêne plutôt que la seule de bouleau). Puis la course : les coffres, une table de craft
+(16 blocs) pour ce qui ne tient pas en deux cases sur deux — **il en pose une** s'il n'y en a pas
+et qu'il peut la faire —, une étape toutes les demi-secondes (le geste, le bruit du bois), et il
+l'apporte. Sans matériau précisé (« une pioche »), jamais les diamants, l'or ou le paladium de son
+propriétaire : la plus solide des autres. Impossible : il dit ce qui manque (« il me manque Charbon »).
+**Seul**, quand les coffres n'ont pas ce qui lui manque : des torches, une pioche, une hache ou une
+épée en pierre (sinon en bois), une canne à pêche — rien de précieux (ni fer, ni diamants, ni blé).
+L'IA : `[fabrique: 16 torches]`.
+
 ### 2026-12-03 (suite) — Le coéquipier : une vraie IA, en option
 
 Demandé le 2026-12-03 (« Oui », à la proposition d'une vraie IA avec sa propre clé d'API). PR

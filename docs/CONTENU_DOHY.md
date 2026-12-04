@@ -3320,6 +3320,20 @@ Dans le chat : *rends-moi mes affaires*, *va chercher mes affaires* (ta dernièr
 au plus) ; `/bot affaires` ; la carte « Tes affaires » de son menu, quand il en garde. Rien avec la
 règle `keepInventory` (rien ne tombe), ni avec un mod de tombe qui les range déjà.
 
+### L'artisan (2026-12-03)
+
+*Fabrique 16 torches*, *fais-moi une pioche en fer*, *fabrique des planches* (ou `/bot fabrique
+<objet>`) : il cherche la recette (celles de la table de craft, de Minecraft et des mods), prend ce
+qu'il faut **dans son sac et les coffres près d'ici**, fabrique d'abord ce qui manque et se fabrique
+(des planches, des bâtons), va à une **table de craft** pour ce qui ne tient pas en deux cases sur
+deux — **il en pose une** s'il n'y en a pas et qu'il a de quoi la faire —, fabrique, et **te
+l'apporte**. Sans matériau précisé (*une pioche*), il ne touche ni à tes diamants, ni à l'or, ni au
+paladium : la plus solide des autres. S'il ne peut pas, il dit ce qui manque.
+
+**Seul**, quand les coffres n'ont pas ce qui lui manque : des **torches** (charbon et bâtons), une
+**pioche**, une **hache** ou une **épée** en pierre (sinon en bois), une **canne à pêche** — rien de
+précieux.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
