@@ -5,6 +5,7 @@ import fr.atraxterra.dohy.client.ui.UiGraphics;
 import fr.atraxterra.dohy.palamod.machine.CrusherBlockEntity;
 import fr.atraxterra.dohy.palamod.machine.FlowerTotemBlockEntity;
 import fr.atraxterra.dohy.palamod.machine.MachineMenu;
+import fr.atraxterra.dohy.palamod.golem.FoodMachineBlockEntity;
 import fr.atraxterra.dohy.client.ui.screen.MachineKitScreen.Button;
 import fr.atraxterra.dohy.client.ui.screen.MachineKitScreen.Design;
 import fr.atraxterra.dohy.palamod.hunter.SpawnerControllerBlockEntity;
@@ -187,6 +188,34 @@ public final class MachineDesigns {
 
     // -- Machine a croquettes --------------------------------------------------
 
+    private static final Map<Integer, String> MEALS = Map.of(5, "En-cas", 8, "Gouter", 16, "Gros repas");
+    private static final List<String> MEAL_RULES = List.of("Recettes", "En-cas (5) : un ingredient par case",
+            "Gouter (8) : deux de gouter ou de gros repas", "Gros repas (16) : un de gros repas",
+            "  et un autre de gouter ou de gros repas");
+
+    /** Ce que donneront les trois ingredients, et ce qui l'empeche (le livre de recettes de l'original). */
+    private static void meal(UiGraphics g, MachineMenu menu, int mouseX, int mouseY) {
+        int batch = FoodMachineBlockEntity.batch(menu.slots.get(FoodMachineBlockEntity.SLOT_FIBERS).getItem(),
+                menu.slots.get(FoodMachineBlockEntity.SLOT_MINERALS).getItem(),
+                menu.slots.get(FoodMachineBlockEntity.SLOT_PROTEIN).getItem());
+        if (batch == 0) {
+            small(g, "Un ingredient", 192, 112, Ui.MUTED);
+            small(g, "par case", 192, 120, Ui.MUTED);
+        } else {
+            small(g, MEALS.get(batch) + " : " + batch, 192, 112, Ui.TEXT);
+            boolean room = false;
+            for (int slot = FoodMachineBlockEntity.FIRST_OUTPUT; slot < FoodMachineBlockEntity.SLOT_COUNT; slot++) {
+                room |= FoodMachineBlockEntity.fits(menu.slots.get(slot).getItem(), batch);
+            }
+            if (menu.tank() < FoodMachineBlockEntity.PER_BATCH) {
+                small(g, "Il faut de la lave", 192, 120, Ui.RED);
+            } else if (!room) {
+                small(g, "Sortie pleine", 192, 120, Ui.RED);
+            }
+        }
+        tip(g, mouseX, mouseY, 190, 108, 56, 18, MEAL_RULES);
+    }
+
     public static final Design FOOD_MACHINE = new Design(Set.of(), (g, menu, mouseX, mouseY) -> {
         g.section(16, 38, "section_fuel", "LAVE", 48);
         g.gauge(27, 52, 10, 46, ratio(menu.tank(), menu.tankGoal()), 0xFFFF7A1A);
@@ -196,16 +225,17 @@ public final class MachineDesigns {
         small(g, "Proteines", 106, 109, Ui.TEXT);
         g.arrow(156, 83, 32, menu.progress());
         g.section(190, 38, "section_craft", "SORTIE", 56);
-        tip(g, mouseX, mouseY, 27, 52, 10, 46, List.of("Lave", menu.tank() + " / " + menu.tankGoal()
-                + " mB"));
+        meal(g, menu, mouseX, mouseY);
+        tip(g, mouseX, mouseY, 27, 52, 10, 46, List.of("Lave", menu.tank() / FoodMachineBlockEntity.PER_BATCH
+                + " fournees", "Un seau de lave : 40 fournees, 50 seaux au plus"));
     }, Map.of(
             0, List.of("Lave", "Un seau de lave"),
-            1, List.of("Fibres", "Snack : pasteque, citrouille, canne a sucre",
-                    "The : verrue du Nether, pomme de terre, carotte", "Repas : pomme, ble"),
-            2, List.of("Mineraux", "Snack : pierre ou cobblestone", "The : gravier",
-                    "Repas : cobblestone moussue"),
-            3, List.of("Proteines", "Snack : chair putrefiee", "The : boeuf, poulet, porc ou oeuf",
-                    "Repas : morue ou saumon")));
+            1, List.of("Fibres", "En-cas : pasteque, citrouille, canne a sucre",
+                    "Gouter : verrue du Nether, pomme de terre, carotte", "Gros repas : pomme, ble"),
+            2, List.of("Mineraux", "En-cas : pierre ou cobblestone", "Gouter : gravier",
+                    "Gros repas : cobblestone moussue"),
+            3, List.of("Proteines", "En-cas : chair putrefiee", "Gouter : boeuf, poulet, porc ou oeuf",
+                    "Gros repas : morue ou saumon")));
 
     // -- Totem fleuri ----------------------------------------------------------
 

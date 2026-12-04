@@ -90,6 +90,8 @@
             "xp": 9
           },
           "dohy:spice_sand": 2,
+          "ae2:quartz_cluster": 5,
+          "ae2:sky_stone_block": 6,
           "minecraft:ancient_debris": {
             "level": 50,
             "xp": 130
