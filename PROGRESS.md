@@ -212,6 +212,20 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-04 (suite) — Les écrans officiels de Paladium
+
+Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;
+choix du joueur : « Fonds officiels où ils existent » (les jars de Paladium qu'il a fournis), le
+reste au style Paladium-UI du kit. Par lots, chacun en captures, une PR par lot.
+
+**Lot 1, la machine à croquettes et son livre** (`feat/ui-golem`, GuardianGolem 6.1.0) : l'écran
+officiel (`GolemFoodScreen`, fond illustré, jauge de lave, feu, bouton du livre) aux places exactes
+du jar (une unité du plan de Zephyr-UI = 17/61 pixel d'interface ; `MachineLayout.PlayerGrid` pour
+l'inventaire au pas de 17) ; le livre de recettes (`GolemRecipeBookScreen`, sept pages, flèches,
+molette) qui rend la machine ouverte. Les bulles disent ce que donneront les ingrédients et ce qui
+manque. Images : `tools/guardiangolem_assets.py` (2 Mo, 256 couleurs pour les grands fonds), crédit
+au README. Vérifié en captures v57. Détails : `docs/INTERFACES.md`, « Les écrans officiels ».
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la

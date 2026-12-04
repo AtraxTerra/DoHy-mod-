@@ -729,6 +729,43 @@ Demande : « épure et facilite la lecture des menus, que ce soit compréhensibl
     le détail » (l'infobulle dit déjà le clic) ; Autel : « +20 000 XP », « CHOISI » sur le gardien
     affiché ; Nation : « Globale 5 (Gouvernement) » ne se coupe plus.
 
+## Les écrans officiels (2026-12-04)
+
+Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ; à
+la question, le joueur a choisi « Fonds officiels où ils existent » : là où un jar de Paladium
+fourni par le joueur a l'écran, DoHy le reprend à l'identique ; le reste garde le style
+Paladium-UI du kit, revu écran par écran. Par lots, chacun vérifié en captures.
+
+### Lot 1 : la machine à croquettes et son livre (GuardianGolem 6.1.0)
+
+- **La machine** (`GolemFoodScreen`, `UIFoodMachine` du jar) : le fond illustré de 1257 × 926
+  (le titre « Machine à Croquette » est dans l'image), la jauge de lave qui monte du bas sous son
+  cadre doré, le feu qui se voile pendant la fournée (`fireTick / 7`), le bouton du livre (et son
+  survol). Zephyr-UI dessine dans un plan de 1920 × 1080 où les cases sont à 61 unités, quand le
+  conteneur du jar les range à 17 pixels d'interface : une unité vaut 17/61 pixel, le fond fait
+  350 × 258 et chaque case du menu tombe sur son cadre dessiné. `MachineLayout` gagne la place de
+  l'inventaire du joueur (`PlayerGrid`, pas de 17 ici, 18 pour le kit) ; `FOOD_MACHINE` prend les
+  places de `ContainerFoodMachine`. Comme chez Zephyr, l'objet d'une case prend la taille de son
+  cadre (50 unités, 14 pixels).
+- **Ce que l'original n'a pas** : la bulle du feu dit ce que donneront les ingrédients (« Gouter :
+  8 croquettes »), ce qui manque (« Il faut de la lave », « Sortie pleine ») et les recettes ; la
+  jauge compte les fournées ; une case vide dit ce qu'on y pose. Le panneau du kit de la machine
+  (`MachineDesigns.FOOD_MACHINE`) disparaît, remplacé.
+- **Le livre** (`GolemRecipeBookScreen`, `GuiRecipeBook` du jar) : les sept pages illustrées
+  (texte compris), recadrées sur leur dessin et mises à l'échelle comme les écrans du kit ; les
+  flèches à 37 % et 60 % de la largeur, 78 % de la hauteur, comme l'original ; la molette tourne
+  aussi les pages. Échap ou la touche d'inventaire ramène à la machine, dont le menu est resté
+  ouvert.
+- **Images** : `tools/guardiangolem_assets.py --import GuardianGolem-6.1.0.pala` (la CI fait
+  `--check`). Les grands fonds passent en 256 couleurs (median cut, tramage de Floyd-Steinberg,
+  transparence franche) : 2 Mo pour les dix-neuf images, au lieu de 9.
+- Vérifié en captures (v57) : l'écran officiel s'ouvre avec ses cases aux places du jar (0 :
+  126,88 ; 1 à 3 : 177, 211, 244 ; sorties 126/143 × 119/136 ; inventaire 126,163 au pas de 17,
+  barre 218), les objets dans leurs cadres, le feu et le livre ; le livre s'ouvre, tourne ses
+  pages à la molette (page 3 : « 1er ingrédient est le fibre »), ses flèches aux coins du
+  parchemin ; refermé, il rend la machine, menu ouvert, qui a continué sa fournée (88 puis 96
+  croquettes).
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde
