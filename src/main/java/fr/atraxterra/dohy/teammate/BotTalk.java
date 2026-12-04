@@ -341,6 +341,7 @@ final class BotTalk {
             return true;
         }
         if (GREET.matcher(text).find()) {
+            bot.brain().greet();
             if (bot.level().isDarkOutside()) {
                 say("Bonsoir " + name + " !");
             } else if (bot.getRandom().nextInt(3) == 0) {
@@ -902,7 +903,10 @@ final class BotTalk {
             case SAD -> say(pick("sad", "Je suis la, moi. On fait une bonne equipe.", "Courage " + name
                     + ". Tu veux une blague ?", "Ca va aller. Je reste avec toi."));
             case BRB -> say(pick("brb", "D'accord, je t'attends ici.", "A tout de suite !", "Je ne bouge pas."));
-            case BACK -> say(pick("back", "Te revoila !", "Bon retour " + name + " !", "Ah, te voila !"));
+            case BACK -> {
+                bot.brain().greet();
+                say(pick("back", "Te revoila !", "Bon retour " + name + " !", "Ah, te voila !"));
+            }
             case MINING -> say("Bonne chance ! Ramene des diamants.");
             case HAPPY -> say(pick("happy", "Moi aussi !", "Tant mieux, ca fait plaisir.", "Genial !"));
         }

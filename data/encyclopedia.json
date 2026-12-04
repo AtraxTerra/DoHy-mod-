@@ -2113,6 +2113,16 @@
             "Ton coequipier (/bot) peut s'en occuper : il range le metal au coffre le plus proche et remet des croquettes, meme quand tu es deconnecte.",
             "! Le plan de construction montre la boite."
           ]
+        },
+        {
+          "title": "Les croquettes",
+          "text": [
+            "La machine a croquettes : un seau de lave (40 fournees), puis un ingredient par case, fibres, mineraux et proteines.",
+            "- En-cas, 5 croquettes : pasteque, citrouille ou canne a sucre ; pierre ou cobblestone ; chair putrefiee.",
+            "- Gouter, 8 : deux ingredients de gouter (verrue du Nether, pomme de terre ou carotte ; gravier ; boeuf, poulet, porc ou oeuf crus).",
+            "- Gros repas, 16 : un ingredient de repas (pomme ou ble ; cobblestone moussue ; morue ou saumon) et un autre de gouter ou de repas.",
+            "Le troisieme ingredient est libre. L'ecran dit ce que tu vas obtenir, et ce qui manque."
+          ]
         }
       ],
       "commands": [
@@ -4587,6 +4597,37 @@
           ]
         },
         {
+          "title": "Tes affaires",
+          "text": [
+            "Quand tu meurs, il va ramasser ce que tu as perdu, la ou tu es tombe, avant que ca disparaisse (cinq minutes).",
+            "Il les garde a part (pas dans son sac), meme KO ou apres un redemarrage, et te les rend des que tu es la : ton armure remise, le reste dans ton inventaire.",
+            "- rends-moi mes affaires, va chercher mes affaires ; /bot affaires ; la carte Tes affaires de son menu.",
+            "L'experience tombee, il la ramasse en passant : donne-moi ton xp te la rend."
+          ]
+        },
+        {
+          "title": "Il fabrique",
+          "text": [
+            "Fabrique 16 torches, fais-moi une pioche en fer : il prend ce qu'il faut dans son sac et les coffres pres d'ici, fabrique d'abord les planches et les batons, va a une table de craft (il en pose une s'il le faut) et te l'apporte.",
+            "Sans materiau precise, il ne touche pas a tes diamants : la plus solide des autres.",
+            "Seul, quand il lui manque des torches, une pioche, une hache ou une epee : il les fabrique (en pierre ou en bois)."
+          ]
+        },
+        {
+          "title": "Le four",
+          "text": [
+            "Cuis la viande, fonds le fer : il prend ce qu'il faut cuire et de quoi chauffer (charbon, sinon bois), le met au four le plus proche (un fumoir ou un haut fourneau cuisent deux fois plus vite), retourne a ce qu'il faisait, et revient te l'apporter quand c'est cuit.",
+            "Pas de four : fabrique un four. Seul, quand il n'a rien d'autre a manger, il fait cuire un peu de viande crue."
+          ]
+        },
+        {
+          "title": "Lumiere, gestes",
+          "text": [
+            "Eclaire le coin : il pose des torches la ou il fait sombre autour de toi, juste assez pour que les monstres n'y apparaissent plus (24 au plus, avec ses torches).",
+            "Salue-le : il leve la main et s'accroupit deux fois, comme les joueurs ; accroupis-toi pres de lui, il te repond de meme."
+          ]
+        },
+        {
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
@@ -4616,9 +4657,13 @@
         "/bot ravitaille : se servir au coffre",
         "/bot golem : la boite a golem",
         "/bot xp : il te donne son experience",
+        "/bot affaires : il te rend tes affaires",
         "/bot remarques : combien il parle de lui-meme",
         "/bot ia : son IA est-elle branchee ?",
         "/bot apporte 10 fer : il te l'apporte",
+        "/bot fabrique 16 torches : il le fabrique",
+        "/bot four viande : il la fait cuire",
+        "/bot eclaire : des torches autour de toi",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",
         "/bot renvoyer : le deconnecter",
@@ -6024,6 +6069,79 @@
           "create:crushing_wheel",
           "create:millstone",
           "create:encased_fan"
+        ]
+      }
+    },
+    {
+      "id": "ae2",
+      "category": "technique",
+      "order": 14,
+      "icon": "ae2:certus_quartz_crystal",
+      "title": "AE2",
+      "card": [
+        "Stockage et autocraft",
+        "Avec PalaMod et DoHy"
+      ],
+      "summary": [
+        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, et comment le brancher aux machines du PalaMod."
+      ],
+      "sections": [
+        {
+          "title": "Le quartz certus",
+          "text": [
+            "/gisements quartz : les quatre mines de quartz de la Terre (Spruce Pine, Diamantina, Hot Springs, Madagascar) ont des geodes de quartz certus, semees de quartz bourgeonnant.",
+            "Aux Landes, chaque meteorite en a aussi.",
+            "Un bloc de quartz certus et un cristal charge jetes dans l'eau donnent un quartz bourgeonnant abime : la ferme se recree chez toi."
+          ]
+        },
+        {
+          "title": "Les meteorites",
+          "text": [
+            "Pierre celeste, quartz bourgeonnant, et au coeur le cube mysterieux : les quatre presses de l'inscripteur.",
+            "La carte de la Terre, faite d'avance, n'en a pas. Les Landes (/landes, ou le contremaitre du spawn) en ont six a huit par zone, et la zone est neuve toutes les cinq heures.",
+            "La boussole a meteorites d'AE2 montre la plus proche. Les presses se copient ensuite a l'inscripteur."
+          ]
+        },
+        {
+          "title": "L'energie",
+          "text": [
+            "- La chambre a vibrations d'AE2 brule du combustible.",
+            "- L'accepteur d'energie prend le FE : le biogenerateur de DoHy pose contre lui, ou un cable de NTM NEXT (5 HE = 1 FE)."
+          ]
+        },
+        {
+          "title": "Shop et Mineur",
+          "text": [
+            "- Au shop, onglet Fermes auto : le cristal de quartz certus (prix de base 15 $, 60 $ a l'achat).",
+            "- Onglet Trouvables : la pierre celeste des meteorites (prix de base 17 $, 68 $ a l'achat).",
+            "- Mineur : une grappe de quartz certus rapporte 5 XP, un bloc de pierre celeste 6 XP (jamais ceux que tu as poses)."
+          ]
+        },
+        {
+          "title": "Machines du PalaMod",
+          "text": [
+            "Bus d'import, d'export et de stockage, interface et fournisseur de motifs se branchent sur le palafurnace, le cobblebreaker, le crusher, la centrifugeuse, la presse, la boite a golem, les coffres du PalaMod...",
+            "Le palafurnace cuit le silicium d'AE2 (poudre de quartz certus), plus vite avec ses ameliorations.",
+            "Par les memes faces que les entonnoirs : un bus ne prend que les sorties (les particules du cobblebreaker, pas sa cobblestone).",
+            "Le broyeur, la palaforge et la palamachine se travaillent a la main : rien ne s'y branche.",
+            "L'entonnoir en paladium remplit et vide aussi les blocs d'AE2 (coffre en pierre celeste, interface, inscripteur, chargeur) et des autres mods."
+          ]
+        }
+      ],
+      "see": [
+        "gisements",
+        "landes",
+        "machines",
+        "create",
+        "tiroirs",
+        "shop",
+        "mineur"
+      ],
+      "discover": {
+        "items": [
+          "ae2:certus_quartz_crystal",
+          "ae2:inscriber",
+          "ae2:meteorite_compass"
         ]
       }
     },

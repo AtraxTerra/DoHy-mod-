@@ -26,6 +26,7 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -42,9 +43,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Ce que pense le coequipier, a chaque tick, avant que le jeu ne le fasse bouger : d'abord se
@@ -136,6 +139,18 @@ final class BotBrain {
     private int bedTimer;
     /** Le prochain coup d'oeil a la boite a golem de son proprietaire (toutes les trente secondes). */
     private int golemTimer = 300;
+    /** Le geste en cours : s'accroupir deux fois (bonjour, comme les joueurs), en ticks restants. */
+    private int gesture;
+    /** Ce qui cuit au four : il reviendra le chercher. */
+    private final List<BotSmelt.Job> ovens = new ArrayList<>();
+    private int ovenTimer = 100;
+    /** Le prochain coup d'oeil aux affaires qu'il garde pour son proprietaire (toutes les cinq secondes). */
+    private int keepTimer = 100;
+    /** La ou son proprietaire est tombe la derniere fois, et ses affaires : « va chercher mes affaires ». */
+    private Death lastDeath;
+
+    private record Death(ServerLevel level, BlockPos spot, Set<UUID> items, long at) {
+    }
     /** Le dernier « plus de croquettes nulle part » (toutes les trente minutes au plus). */
     private long noCroquettes = -100_000L;
 
@@ -183,6 +198,7 @@ final class BotBrain {
             return;
         }
         ServerPlayer owner = PlayerBots.ownerOnline(server, record);
+        crouch(owner);
         if (bot.isSleeping()) {
             // il dort a cote de son proprietaire : il se leve avec lui
             nav.stop();
@@ -235,6 +251,16 @@ final class BotBrain {
         if (errand == null && --supplyTimer <= 0) {
             supplyTimer = 200;
             errand = supply(false);
+        }
+        if (errand == null && --ovenTimer <= 0) {
+            // ce qui a cuit : il va le chercher
+            ovenTimer = 100;
+            errand = ovenReady();
+        }
+        if (errand == null && --keepTimer <= 0) {
+            // ses affaires, ramassees la ou il est tombe : il les rend des que son proprietaire est la
+            keepTimer = 100;
+            errand = giveBack();
         }
         if (errand == null && --golemTimer <= 0) {
             golemTimer = 600;
@@ -1232,6 +1258,19 @@ final class BotBrain {
         }
         List<BotSupply.Need> missing = new ArrayList<>();
         BotErrand trip = BotSupply.plan(bot, level, home(), needs, missingSeed, missing);
+        if (trip == null) {
+            // rien aux coffres : ce qui se fabrique simplement (des torches, une pioche en pierre), il le fait
+            for (BotSupply.Need need : List.copyOf(missing)) {
+                // a manger : de la viande crue a cuire (s'il n'a pas deja quelque chose au four)
+                BotErrand craft = need == BotSupply.Need.FOOD ? ovens.isEmpty() ? BotSmelt.forSelf(this, bot, level)
+                        : null : BotCraft.forSelf(this, bot, level, need);
+                if (craft != null) {
+                    missing.remove(need);
+                    trip = craft;
+                    break;
+                }
+            }
+        }
         for (BotSupply.Need need : missing) {
             nextTry.put(need, now + 1200L);
             lacking(need, now, asked);
@@ -1325,12 +1364,161 @@ final class BotBrain {
                 BotFetch.sources(bot, level, home(), owner)));
     }
 
+    // -- Les gestes -------------------------------------------------------------------------------------
+
+    /** Bonjour : la main, puis accroupi deux fois, comme les joueurs entre eux. */
+    void greet() {
+        gesture = 16;
+        bot.swing(InteractionHand.MAIN_HAND, true);
+    }
+
+    /**
+     * Accroupi : pendant son bonjour, ou quand son proprietaire s'accroupit tout pres de lui (il lui
+     * repond de meme) ; jamais en combat.
+     */
+    private void crouch(ServerPlayer owner) {
+        boolean down;
+        if (gesture > 0) {
+            gesture--;
+            down = gesture % 8 >= 4;
+        } else {
+            down = target == null && owner != null && owner.level() == bot.level() && owner.isShiftKeyDown()
+                    && !owner.isPassenger() && bot.distanceToSqr(owner) < 4.0d * 4.0d;
+        }
+        if (bot.isShiftKeyDown() != down) {
+            bot.setShiftKeyDown(down);
+        }
+    }
+
+    /** « Eclaire le coin » : des torches la ou il fait sombre, autour de son proprietaire (ou de son poste). */
+    void light() {
+        ServerPlayer owner = ownerOnline();
+        if (!(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        BlockPos center = owner != null && owner.level() == level && bot.distanceToSqr(owner) < 48.0d * 48.0d
+                ? owner.blockPosition() : home();
+        start(BotLight.plan(this, bot, level, center));
+    }
+
+    /** « Cuis la viande », « fonds le fer » : au four (cela passe avant la course en cours). */
+    void smelt(BotWords.Wish wish, boolean food) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotSmelt.ask(this, bot, level, owner, wish, food));
+    }
+
+    /** C'est au four : il reviendra le chercher quand ce sera cuit. */
+    void cooking(BotSmelt.Job job) {
+        ovens.add(job);
+    }
+
+    /** Ce qui a fini de cuire : la course pour aller le chercher, ou null. */
+    private BotErrand ovenReady() {
+        for (int index = 0; index < ovens.size(); index++) {
+            BotSmelt.Job job = ovens.get(index);
+            if (job.level().getGameTime() >= job.ready()) {
+                ovens.remove(index);
+                return BotSmelt.pickup(bot, job);
+            }
+        }
+        return null;
+    }
+
+    /** « Fabrique 16 torches » : il le fabrique et le lui apporte (cela passe avant la course en cours). */
+    void craft(BotWords.Wish wish, List<Item> candidates) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotCraft.ask(this, bot, level, owner, wish, candidates));
+    }
+
     private void start(BotErrand trip) {
         if (trip != null) {
             cancelErrand();
             storing = false;
             errand = trip;
         }
+    }
+
+    // -- Ses affaires ------------------------------------------------------------------------------------
+
+    /** Son proprietaire vient de mourir : il va ramasser ses affaires (cela passe avant la course en cours). */
+    void recover(ServerPlayer owner, List<ItemEntity> drops) {
+        if (!(owner.level() instanceof ServerLevel level) || drops.isEmpty()) {
+            return;
+        }
+        Set<UUID> items = new HashSet<>();
+        for (ItemEntity drop : drops) {
+            items.add(drop.getUUID());
+        }
+        lastDeath = new Death(level, owner.blockPosition(), items, level.getGameTime());
+        say("Je vais chercher tes affaires !", true);
+        start(BotRecover.collect(bot, level, owner.getUUID(), owner.blockPosition(), items));
+    }
+
+    /** « Va chercher mes affaires » : la ou il est tombe la derniere fois (cinq minutes au plus). */
+    void recoverNow() {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, j'y vais apres.", true);
+            return;
+        }
+        if (lastDeath == null || lastDeath.level().getGameTime() - lastDeath.at() > 6000L) {
+            if (record != null && !record.mind().keep().isEmpty()) {
+                giveBackNow();
+            } else {
+                say("Je ne sais pas ou sont tes affaires. Quand tu tombes, j'y vais tout seul.", true);
+            }
+            return;
+        }
+        say("J'y retourne.", true);
+        start(BotRecover.collect(bot, lastDeath.level(), owner.getUUID(), lastDeath.spot(), lastDeath.items()));
+    }
+
+    /** « Rends-moi mes affaires » : ce qu'il garde pour son proprietaire, tout de suite. */
+    void giveBackNow() {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null) {
+            return;
+        }
+        if (record == null || record.mind().keep().isEmpty()) {
+            say("Je n'ai rien a toi sur moi.", true);
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je te les rends apres.", true);
+            return;
+        }
+        start(BotRecover.deliver(bot, owner));
+    }
+
+    /** Ce qu'il garde, a rendre : la course, si son proprietaire est la (en vie depuis quelques secondes). */
+    private BotErrand giveBack() {
+        ServerPlayer owner = ownerOnline();
+        if (record == null || record.mind().keep().isEmpty() || owner == null || !owner.isAlive()
+                || owner.tickCount < 100) {
+            return null;
+        }
+        return BotRecover.deliver(bot, owner);
     }
 
     /** Son proprietaire, s'il est connecte. */

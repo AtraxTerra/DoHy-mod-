@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-02
+Dernière mise à jour : 2026-12-04
 
 ---
 
@@ -211,6 +211,135 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-04 (suite) — Les écrans officiels de Paladium
+
+Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;
+choix du joueur : « Fonds officiels où ils existent » (les jars de Paladium qu'il a fournis), le
+reste au style Paladium-UI du kit. Par lots, chacun en captures, une PR par lot.
+
+**Lot 1, la machine à croquettes et son livre** (`feat/ui-golem`, GuardianGolem 6.1.0) : l'écran
+officiel (`GolemFoodScreen`, fond illustré, jauge de lave, feu, bouton du livre) aux places exactes
+du jar (une unité du plan de Zephyr-UI = 17/61 pixel d'interface ; `MachineLayout.PlayerGrid` pour
+l'inventaire au pas de 17) ; le livre de recettes (`GolemRecipeBookScreen`, sept pages, flèches,
+molette) qui rend la machine ouverte. Les bulles disent ce que donneront les ingrédients et ce qui
+manque. Images : `tools/guardiangolem_assets.py` (2 Mo, 256 couleurs pour les grands fonds), crédit
+au README. Vérifié en captures v57. Détails : `docs/INTERFACES.md`, « Les écrans officiels ».
+
+**Lot 2, la boîte à golem** (`feat/ui-golem-box`) : l'écran officiel (`GolemBoxScreen`, 452 × 254,
+cases de `ContainerBox`, inventaire au pas de 19) et ses boutons, rendus fonctionnels : la croix
+rend le mini golem dans le sac de celui qui clique, les quatre métaux choisissent la production
+(`GolemBoxBlockEntity` devient `MachineMenu.Buttons`, et donne le métal choisi et le meilleur
+connu à l'écran). Vérifié en captures v58.
+
+**Lot 3, les écrans du jeu** (`feat/ui-vanilla`, PalaMod 10.3.0) : coffres, boîte de shulker,
+établi, fours, entonnoir, distributeur et balise reprennent l'écran du jeu sur le parchemin rouge
+de PalaMod (`tools/paladium_containers.py`, namespace `minecraft`, flamme et flèche du four en
+images séparées) ; `KitChests` et `KitWorkstations` sont retirés. L'inventaire prend le fond
+officiel de PalaMod (bois, lianes, P ; ce n'est pas le parchemin rouge), remis à la disposition de
+la 26.2, avec les boutons de DoHy. Enchantement, enclume et alambic gardent PalaVanillaGui.
+Vérifié en captures v59.
+
+### 2026-12-04 — La machine à croquettes
+
+Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
+veille que la boîte à golem manque de croquettes). Les bulles des cases montrent trois lignes
+(en-cas, goûter, repas), mais l'original veut des mélanges : une ligne entière de goûter ou de
+gros repas ne donnait rien, et le livre de recettes de PalaMod n'est pas porté. **Écart** : un
+ingrédient vaut aussi pour les paliers du dessous (`FoodMachineBlockEntity.batch`) ; les lignes
+entières donnent leur palier, les mélanges de l'original ce qu'ils donnaient, trois ingrédients
+acceptés au moins un en-cas. L'écran dit ce que donneront les ingrédients et ce qui manque (lave,
+place), la bulle de la sortie rappelle les recettes, celle du réservoir compte en fournées. Fiche
+« Le golem gardien » : section « Les croquettes ». Branche `fix/croquettes`, empilée sur
+`feat/ae2-shop`. Vérifié en jeu (captures v56) : ligne entière de goûter 8 croquettes (0 avant),
+de gros repas 16 (0 avant), en-cas 5, goûter et gros repas de l'original 8 et 16, deux d'en-cas et
+un de repas 5 ; sans lave rien, l'écran affiche « Gouter : 8 » et « Il faut de la lave » ; trois
+gros repas de suite 48 ; un seau de lave = 200, une fournée −5.
+
+### 2026-12-03 (suite) — AE2 dans le reste du serveur : les machines du PalaMod
+
+Demandé le 2026-12-03 (« Peux-tu aborder la partie Applied Energistic ? ») ; à la question, le
+joueur a choisi « AE2 dans le reste du serveur » (recettes, quartz, boutique, machines du PalaMod)
+et « Rien » pour le coéquipier et les réseaux ME. Une PR par partie, empilées sur
+`feat/bot-lumiere`.
+
+**Les machines du PalaMod** (`feat/ae2-machines`) : `PalaCapabilities` donne la capacité d'objets
+de NeoForge (`Capabilities.Item.BLOCK`) aux machines et aux coffres du PalaMod, par leurs faces
+(`WorldlyContainerWrapper`) : AE2 (bus, interface, fournisseur de motifs), Create et NTM NEXT les
+voient enfin. `MachineBlockEntity` devient un `WorldlyContainer` aux règles des entonnoirs
+(`canPlaceItem`, `hopperMayTake`) ; les machines à faces propres gardent les leurs, celles qu'on
+travaille à la main (broyeur, palaforge, palamachine, créateur d'alchimie) restent fermées, comme le
+coffre-fort. L'entonnoir en paladium, à défaut d'un inventaire du jeu, passe par la capacité du
+bloc visé et de celui du dessus : il remplit et vide les blocs d'AE2. Vérifié en jeu avec AE2
+26.2.1-alpha et GuideME chargés (ajoutés aux mods des captures) : faces du palafurnace et du
+cobblebreaker, coffre en améthyste, palaforge fermée, entonnoir vanilla sous le palafurnace, et
+l'entonnoir en paladium dans les deux sens avec un coffre en pierre céleste d'AE2. Fiche « AE2 »
+de l'encyclopédie (quartz certus, météorites des Landes, énergie, machines) et section « Applied
+Energistics 2 sur le serveur » de `docs/CONTENU_DOHY.md` ; `docs/PALAMOD.md`, section 61.
+
+**Le shop et le Mineur** (`feat/ae2-shop`) : le cristal de quartz certus au shop (« Fermes auto »,
+FARM, 1 200/h : 15 $, 60 $ à l'achat) et la pierre céleste (« Trouvables », FOUND, 2 400/h : 17 $,
+68 $) ; ni fluix (il rejouerait les prix de ses ingrédients) ni presses (les Landes en donnent).
+Mineur : grappe de quartz certus 5 XP (comme l'améthyste), pierre céleste 6 (comme l'obsidienne).
+`tools/bedrock_jobs.py` garde désormais aussi les huit plants minéraux du Botaniste, ajoutés à la
+main dans `job_progression.json` : sa régénération les effaçait (elle redonne maintenant le fichier
+à l'identique, plus les deux lignes d'AE2). Le palafurnace cuit le silicium d'AE2 (recette du four).
+Vérifié en jeu (captures v53, v55) : prix chargés et devis de vente, XP de Mineur (+5, +6, +0 pour
+un bloc posé), deux silicium au palafurnace.
+
+### 2026-12-03 (suite) — Le coéquipier : tes affaires, l'artisan, le four, la lumière
+
+Demandé le 2026-12-03 (« Continue »). Une PR par partie, empilées sur `feat/bot-ia`.
+
+**Tes affaires** (`feat/bot-affaires`) : `BotRecover`. À la mort de son propriétaire,
+`LivingDropsEvent` donne les objets tombés (rien avec `keepInventory`, rien si un mod de tombe
+annule l'événement) : il dit « Je vais chercher tes affaires ! » et y va (de loin ou d'une autre
+dimension, d'un coup), avant les cinq minutes où ils disparaissent. Il les **prend à part** (le
+geste de ramasser, `take`) : ils ne vont pas dans son sac (`ItemEntityPickupEvent.Pre` l'empêche de
+les ramasser comme le reste), mais dans `BotMind.keep`, gardé avec lui (un KO, un redémarrage :
+rien de perdu ; sa propre affaire, il ne la confond pas). Inaccessible (lave, fond d'un trou), il
+le laisse après quelques essais. Puis il les **rend** : l'armure remise si son propriétaire n'en
+porte pas, le reste dans son inventaire, le trop-plein à ses pieds ; s'il est mort, il attend qu'il
+revienne ; déconnecté, il les rendra à son retour (coup d'œil toutes les cinq secondes). Le chat :
+« rends-moi mes affaires », « va chercher mes affaires » (la dernière mort, cinq minutes) ;
+`/bot affaires` ; la carte « Tes affaires » du menu quand il en garde ; l'IA : `[affaires]`.
+L'expérience tombée, il la ramasse en passant, comme un joueur (« donne-moi ton xp » la rend).
+
+**L'artisan** (`feat/bot-artisan`) : `BotCraft`. « Fabrique 16 torches », « fais-moi une pioche en
+fer », `/bot fabrique <objet>` : les recettes de la table de craft (`RecipeManager.recipeMap()`, à
+forme et sans forme, celles des mods comprises), indexées par ce qu'elles donnent. Le plan prend dans
+son sac et les coffres près d'ici, et fabrique d'abord ce qui manque et se fabrique (deux niveaux :
+des planches pour des bâtons pour une pioche), en prenant le plus abondant de ce qui convient (des
+planches de chêne plutôt que la seule de bouleau). Puis la course : les coffres, une table de craft
+(16 blocs) pour ce qui ne tient pas en deux cases sur deux — **il en pose une** s'il n'y en a pas
+et qu'il peut la faire —, une étape toutes les demi-secondes (le geste, le bruit du bois), et il
+l'apporte. Sans matériau précisé (« une pioche »), jamais les diamants, l'or ou le paladium de son
+propriétaire : la plus solide des autres. Impossible : il dit ce qui manque (« il me manque Charbon »).
+**Seul**, quand les coffres n'ont pas ce qui lui manque : des torches, une pioche, une hache ou une
+épée en pierre (sinon en bois), une canne à pêche — rien de précieux (ni fer, ni diamants, ni blé).
+L'IA : `[fabrique: 16 torches]`.
+
+**Le four** (`feat/bot-four`) : `BotSmelt`. « Cuis la viande », « fonds le fer », « fais cuire 10
+poulets », `/bot four <objet>` : ce qui se cuit (une recette du four qui change l'objet) dans son sac
+et les coffres près d'ici — « la viande », « à manger », « tout » : la nourriture crue la plus
+abondante. Le four libre le plus proche qui le cuit (16 blocs, pas dans le claim d'un autre ; un
+fumoir pour la nourriture, un haut fourneau pour les minerais, deux fois plus vite, comptent pour
+plus proches), de quoi chauffer (ce qui est déjà dans le four, puis le charbon, sinon le bois ;
+jamais ce qu'il faut cuire), le tout au four (`AbstractFurnaceBlockEntity`, cases 0 et 1) ; puis il
+**retourne à son ordre** (« C'est au four. Je reviens le chercher dans 3 minutes. ») et revient
+quand c'est cuit (`BotSmelt.Job`, un coup d'œil toutes les cinq secondes), prend la sortie (et
+l'expérience de la cuisson : `awardUsedRecipesAndPopExperience`) et te l'apporte. Pas de four :
+« dis-moi : fabrique un four ». **Seul**, quand il n'a rien d'autre à manger : huit morceaux de
+viande crue. L'IA : `[cuis: viande]`.
+
+**La lumière et les gestes** (`feat/bot-lumiere`) : `BotLight`. « Éclaire le coin », `/bot eclaire` :
+autour de son propriétaire (douze blocs), les sols où une torche tient et où la lumière des blocs
+est sous 8 ; une torche éclaire assez à six pas (distance de Manhattan), il n'en pose qu'où aucune
+autre ne couvre déjà, du plus proche au suivant le plus proche (un tour, pas des allers-retours), 24
+au plus, avec les torches de son sac, jamais dans le claim d'un autre. Les gestes : « salut », « me
+revoilà » — la main, puis **accroupi deux fois**, comme les joueurs entre eux ; et quand son
+propriétaire s'accroupit tout près de lui, il lui répond de même (jamais en combat). L'IA :
+`[eclaire]`.
 
 ### 2026-12-03 (suite) — Le coéquipier : une vraie IA, en option
 

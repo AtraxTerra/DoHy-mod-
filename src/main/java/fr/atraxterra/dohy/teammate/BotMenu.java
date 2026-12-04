@@ -113,6 +113,11 @@ public final class BotMenu extends MenuController {
                     "Niveau " + bot.experienceLevel + " (" + BotOrders.experience(bot) + " points)",
                     "Clic : il te la donne")).accent(GREEN).action("xp")
                     .state(BotOrders.experience(bot) > 0 ? MenuView.NORMAL : MenuView.DISABLED));
+            if (!record.mind().keep().isEmpty()) {
+                actions.add(Card.of(new ItemStack(Items.BUNDLE), "Tes affaires", List.of(BotRecover.count(
+                        record.mind().keep()) + ", ramasses", "Clic : il te les rend")).accent(GOLD).badge("A TOI")
+                        .action("keep"));
+            }
             actions.add(Card.of(new ItemStack(Items.ENDER_PEARL), "Rappeler", List.of("Il vient a cote de toi",
                     "et te suit")).accent(BLUE).action("recall"));
             actions.add(Card.of(new ItemStack(Items.OAK_DOOR), "Renvoyer", List.of("Il se deconnecte",
@@ -169,6 +174,14 @@ public final class BotMenu extends MenuController {
                                 + "enchante, renomme ou rare)",
                         "- golem : il vide ta boite a golem au coffre et y remet des croquettes (seul aussi)",
                         "- xp : il te donne l'experience de sa ferme AFK ou de sa mine",
+                        "- fabrique 16 torches, fais-moi une pioche en fer : il le fabrique (son sac, les coffres, "
+                                + "une table de craft) et te l'apporte ; seul, ses torches et ses outils en pierre",
+                        "- cuis la viande, fonds le fer : au four le plus proche, et il te l'apporte quand c'est "
+                                + "cuit ; seul, sa viande crue quand il n'a rien d'autre a manger",
+                        "- eclaire le coin : des torches la ou il fait sombre autour de toi (plus de monstres) ; "
+                                + "accroupis-toi pres de lui : il te salue de meme",
+                        "- quand tu meurs, il va ramasser tes affaires et te les rend ; rends-moi mes affaires, "
+                                + "va chercher mes affaires",
                         "- apporte-moi 10 fer (du pain, une pile de pierre, tout le charbon...) : il va le "
                                 + "chercher dans les coffres et te l'apporte ; /bot apporte <objet>",
                         "- et des questions : ca va ?, tu fais quoi ?, t'es ou ?, ton sac ?, combien de fer ?, "
@@ -297,6 +310,7 @@ public final class BotMenu extends MenuController {
             case "supply" -> BotOrders.supply(player);
             case "golem" -> BotOrders.golem(player);
             case "xp" -> BotOrders.xp(player);
+            case "keep" -> BotOrders.belongings(player);
             case "recall" -> BotOrders.recall(player);
             case "dismiss" -> BotOrders.dismiss(player);
             case "talk" -> BotOrders.talk(player);

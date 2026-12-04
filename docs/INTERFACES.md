@@ -115,7 +115,8 @@ menus, sans rien perdre (mêmes bulles, mêmes clics, mêmes messages).
   (capture du joueur, PalaClicker, machine à sous de PalaMod) : ils restent tels quels.
 - **Table d'enchantement, enclume, alambic** (`KitStations`) : les trois écrans du jeu que
   PalaVanillaGui redessinait passent au kit, comme l'établi, les fours et les coffres avant eux
-  (remplacés à l'ouverture par `InventoryClient`). Table : le livre animé du jeu sur les runes de
+  (remplacés à l'ouverture par `InventoryClient` ; l'établi, les fours et les coffres ont repris
+  l'écran du jeu sur les fonds de PalaMod le 2026-12-04, voir « Les écrans officiels », lot 3). Table : le livre animé du jeu sur les runes de
   PalaVanillaGui, les deux cases, le niveau du joueur au losange XP ; les trois offres en cartes
   (le lapis demandé dans sa tuile, le nom en runes tiré de la même graine que le jeu, le coût en
   niveaux ; grisées si le lapis ou les niveaux manquent, curseur main au survol). Enclume : le
@@ -312,7 +313,8 @@ l'inventaire au lieu des commandes. `KitInventoryScreen` remplace l'écran du je
 (`InventoryClient`, `ScreenEvent.Opening`), en survie et en aventure ; le mode créatif garde son
 inventaire.
 
-- **Disposition** : le titre « INVENTAIRE », les intertitres « ARMURE » et « CRAFT » à losange, les
+- **Disposition** (jusqu'au 2026-12-04 ; depuis, le fond officiel de PalaMod, voir « Les écrans
+  officiels », lot 3) : le titre « INVENTAIRE », les intertitres « ARMURE » et « CRAFT » à losange, les
   quatre cases d'armure et le personnage qui suit la souris, la grille 2 x 2 et son résultat, la
   main secondaire, l'inventaire et la barre d'action. Les cases sont celles du menu d'inventaire du
   jeu (`Slot.x` et `Slot.y` sont finals en 26.2) : le panneau se dessine autour, déborde au-dessus et
@@ -728,6 +730,102 @@ Demande : « épure et facilite la lecture des menus, que ce soit compréhensibl
   - Pass : « 4 récompenses en attente », « Fais les quêtes pour monter » ; Succès : plus de « Voir
     le détail » (l'infobulle dit déjà le clic) ; Autel : « +20 000 XP », « CHOISI » sur le gardien
     affiché ; Nation : « Globale 5 (Gouvernement) » ne se coupe plus.
+
+## Les écrans officiels (2026-12-04)
+
+Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ; à
+la question, le joueur a choisi « Fonds officiels où ils existent » : là où un jar de Paladium
+fourni par le joueur a l'écran, DoHy le reprend à l'identique ; le reste garde le style
+Paladium-UI du kit, revu écran par écran. Par lots, chacun vérifié en captures.
+
+### Lot 1 : la machine à croquettes et son livre (GuardianGolem 6.1.0)
+
+- **La machine** (`GolemFoodScreen`, `UIFoodMachine` du jar) : le fond illustré de 1257 × 926
+  (le titre « Machine à Croquette » est dans l'image), la jauge de lave qui monte du bas sous son
+  cadre doré, le feu qui se voile pendant la fournée (`fireTick / 7`), le bouton du livre (et son
+  survol). Zephyr-UI dessine dans un plan de 1920 × 1080 où les cases sont à 61 unités, quand le
+  conteneur du jar les range à 17 pixels d'interface : une unité vaut 17/61 pixel, le fond fait
+  350 × 258 et chaque case du menu tombe sur son cadre dessiné. `MachineLayout` gagne la place de
+  l'inventaire du joueur (`PlayerGrid`, pas de 17 ici, 18 pour le kit) ; `FOOD_MACHINE` prend les
+  places de `ContainerFoodMachine`. Comme chez Zephyr, l'objet d'une case prend la taille de son
+  cadre (50 unités, 14 pixels).
+- **Ce que l'original n'a pas** : la bulle du feu dit ce que donneront les ingrédients (« Gouter :
+  8 croquettes »), ce qui manque (« Il faut de la lave », « Sortie pleine ») et les recettes ; la
+  jauge compte les fournées ; une case vide dit ce qu'on y pose. Le panneau du kit de la machine
+  (`MachineDesigns.FOOD_MACHINE`) disparaît, remplacé.
+- **Le livre** (`GolemRecipeBookScreen`, `GuiRecipeBook` du jar) : les sept pages illustrées
+  (texte compris), recadrées sur leur dessin et mises à l'échelle comme les écrans du kit ; les
+  flèches à 37 % et 60 % de la largeur, 78 % de la hauteur, comme l'original ; la molette tourne
+  aussi les pages. Échap ou la touche d'inventaire ramène à la machine, dont le menu est resté
+  ouvert.
+- **Images** : `tools/guardiangolem_assets.py --import GuardianGolem-6.1.0.pala` (la CI fait
+  `--check`). Les grands fonds passent en 256 couleurs (median cut, tramage de Floyd-Steinberg,
+  transparence franche) : 2 Mo pour les dix-neuf images, au lieu de 9.
+- Vérifié en captures (v57) : l'écran officiel s'ouvre avec ses cases aux places du jar (0 :
+  126,88 ; 1 à 3 : 177, 211, 244 ; sorties 126/143 × 119/136 ; inventaire 126,163 au pas de 17,
+  barre 218), les objets dans leurs cadres, le feu et le livre ; le livre s'ouvre, tourne ses
+  pages à la molette (page 3 : « 1er ingrédient est le fibre »), ses flèches aux coins du
+  parchemin ; refermé, il rend la machine, menu ouvert, qui a continué sa fournée (88 puis 96
+  croquettes).
+
+### Lot 2 : la boîte à golem (GuardianGolem 6.1.0)
+
+- **L'écran** (`GolemBoxScreen`, `GuiBoxContainer` du jar) : 452 × 254 pixels d'interface, le
+  fond illustré étiré dessus (titre « Boite à Golem » compris), les cases de `ContainerBox`
+  (`MachineLayout.GOLEM_BOX`) : les trois mini golems dans leurs cadres, trois croquettes et une
+  sortie, puis quatre sorties, chacune dessinée à 2 pixels de son objet (la case à croquette tant
+  qu'elle est vide), l'inventaire à droite au pas de 19.
+- **Les boutons du jar** : la croix au-dessus de chaque mini golem le rend dans l'inventaire de
+  celui qui clique (`GolemBoxBlockEntity.BUTTON_TAKE`, comme une prise à la main ; l'original
+  le changeait en pierre, sans vérifier qui) ; les quatre métaux (`BUTTON_METAL`) choisissent la
+  production parmi ceux que les golems savent faire : sombre s'ils ne savent pas, en survol pour
+  le métal choisi, comme `GuiTexturedButton`. Le clic accroupi sur la boîte reste.
+- **Ce que l'original n'a pas** : les bulles (ce que rend chaque métal, le temps avant la
+  prochaine production, ce qu'on pose dans une case vide). Le panneau du kit de la boîte
+  (`MachineDesigns.GOLEM_BOX`) disparaît, remplacé.
+- Vérifié en captures (v58) : cases aux places du jar (golems 107/173/235,95 ; croquettes
+  82/107/132,144 ; sorties 157,144 et 82 à 157,182 ; inventaire 198,144 au pas de 19, barre 206) ;
+  deux golems qui savent faire jusqu'au titane : le bouton titane le choisit, le paladium est
+  refusé (sombre à l'écran) ; la croix du deuxième golem le rend dans le sac, celle d'une case
+  vide ne fait rien.
+
+### Lot 3 : les écrans du jeu (PalaMod 10.3.0)
+
+À la question, le joueur a choisi « Oui, parchemin rouge » pour les écrans du jeu : PalaMod
+remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la disposition de la
+1.7.10), et laisse les écrans eux-mêmes au jeu. DoHy fait pareil, dans son namespace `minecraft`.
+
+- **Les fonds** (`tools/paladium_containers.py --import PalaMod-10.3.0.jar`, la CI fait `--check`) :
+  coffres (coffre, grand coffre, tonneau, coffre de l'Ender, chariot), établi, four, entonnoir,
+  distributeur (et dropper), balise : leur disposition n'a pas bougé depuis la 1.7.10, les fonds
+  passent tels quels. Le haut-fourneau et le fumoir prennent celui du four ; la boîte de shulker,
+  le haut d'un coffre de trois rangées puis son inventaire. La flamme et la flèche du four,
+  dessinées à droite du fond comme en 1.7.10, deviennent les images séparées du jeu
+  (`container/<four>/lit_progress` et `burn_progress`). Les grands fonds sont lissés (`.mcmeta`) :
+  l'écran les réduit.
+- **Les écrans** : ceux du jeu, avec leur livre de recettes, leurs cases, leur flamme et leur
+  progression. `KitChests` et `KitWorkstations`, qui les redessinaient au kit (en-tête et icône du
+  bloc visé, croix, cases arrondies, intertitres), sont retirés : chez Paladium, seuls les fonds
+  changent. La croix fermait l'écran comme Échap ou la touche d'inventaire, qui restent.
+- **L'inventaire** : le fond de PalaMod n'est pas le parchemin rouge (`inventory2.png` ne sert qu'à
+  sa super table de craft) mais `inventory.png` : le bois, les lianes et le P de Paladium (677 ×
+  677, passé à 1024). Sa disposition date de la 1.7.10 : la grille de craft, sa flèche et le
+  résultat sont reposés aux places de la 26.2 avec leurs ombres (+10, −8 ; le fond est reconstruit
+  le long de sa bande claire, en diagonale), le cadre du personnage perd 3 pixels de large et la
+  seconde main a sa case (celle du résultat). `KitInventoryScreen` dessine ce fond au lieu de son
+  panneau, « Fabrication » à la place du jeu ; les boutons de DoHy restent : MENU et « ? » au-dessus
+  à droite, PASS et LUCKY sous le craft, les cinq raccourcis à droite.
+- **Restent au kit** : la table d'enchantement, l'enclume et l'alambic (`KitStations`, sur les
+  dessins de PalaVanillaGui, comme convenu) ; la meule, la table de forgeron, le tailleur de pierre,
+  le métier à tisser et la table de cartographie (PalaMod n'a pas leurs fonds). Pas repris : le
+  cheval (ses cases sont des images à part en 26.2, celles de la 1.7.10 sont dans le fond) et le
+  villageois (l'écran a changé de forme).
+- Vérifié en captures (v59) : coffre, grand coffre, four et haut-fourneau allumés (flamme et flèche
+  de PalaMod, livre de recettes du jeu), établi, entonnoir, distributeur, boîte de shulker et balise
+  (pyramide de quatre niveaux : boutons, paiement avec le lingot de netherite de la 26.2 à gauche
+  des quatre de PalaMod) s'ouvrent sur l'écran du jeu et le fond de PalaMod ; l'inventaire sur le
+  bois et les lianes, l'armure, le bouclier dans la case de la seconde main, le personnage dans
+  son cadre et les boutons de DoHy autour.
 
 ## Vérification
 

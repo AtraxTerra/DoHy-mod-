@@ -111,6 +111,8 @@ public final class PalaMod {
         PalaXpPotions.register(modBus);
         fr.atraxterra.dohy.palamod.lucky.PalaLucky.register(modBus);
         PalaAchievements.register(modBus);
+        // Les machines et les coffres ouverts aux tuyaux des mods (AE2, Create, NTM NEXT).
+        PalaCapabilities.register(modBus);
         PalaItems.register(modBus);
         PalaTab.register(modBus);
     }
