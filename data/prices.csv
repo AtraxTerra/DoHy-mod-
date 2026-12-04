@@ -64,6 +64,7 @@ minecraft:pointed_dripstone,FARM,FARM,300.0,60,2000,0.15,240,
 minecraft:dripstone_block,FARM,FARM,300.0,1,2000,0.15,4,
 minecraft:clay_ball,FARM,FARM,600.0,1,2000,0.15,4,boue + dripstone
 minecraft:amethyst_shard,FARM,FARM,600.0,30,2000,0.15,120,budding amethyst
+ae2:certus_quartz_crystal,FARM,FARM,1200.0,15,2000,0.15,60,"quartz bourgeonnant d'AE2 (geodes des mines de quartz de la Terre, meteorites des Landes) ; deux fois l'amethyste, les accelerateurs de croissance le pressent"
 minecraft:sculk,FARM,FARM,1200.0,15,2000,0.15,60,catalyseur + xp
 minecraft:iron_ingot,FARM,FARM,1200.0,15,2000,0.15,60,ferme a golems - metal renouvelable
 minecraft:copper_ingot,FARM,FARM,600.0,30,2000,0.15,120,noyés
@@ -132,6 +133,7 @@ minecraft:nether_gold_ore,FOUND,FOUND,600.0,67,64,0.35,270,
 create:raw_zinc,FOUND,FOUND,400.0,100,64,0.35,400,"zinc de Create : gisements de la Terre et Mine ; le lingot ne se vend pas, le broyage de Create le multiplie"
 create:zinc_ore,FOUND,FOUND,400.0,100,64,0.35,400,pioche soie
 create:deepslate_zinc_ore,FOUND,FOUND,400.0,100,64,0.35,400,
+ae2:sky_stone_block,FOUND,FOUND,2400.0,17,64,0.35,68,"pierre celeste d'AE2 : les meteorites des Landes, des centaines de blocs chacune"
 minecraft:sand,FOUND,FOUND,1500.0,27,64,0.05,110,non renouvelable
 minecraft:red_sand,FOUND,FOUND,1200.0,33,64,0.05,130,
 minecraft:deepslate,FOUND,FOUND,3000.0,13,64,0.05,52,

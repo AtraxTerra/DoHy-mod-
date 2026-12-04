@@ -25,6 +25,7 @@ import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.TriState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,8 +46,10 @@ import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -511,6 +514,26 @@ public final class PlayerBots {
             if (bot != null) {
                 bot.brain().remarks().ownerDied(bot.brain().record(), player);
             }
+        }
+    }
+
+    /** Ce qui tombe a la mort de son proprietaire (rien s'il garde son inventaire) : il va le chercher. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onLivingDrops(LivingDropsEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !(player instanceof BotPlayer)
+                && !event.getDrops().isEmpty()) {
+            BotPlayer bot = mineOnline(player);
+            if (bot != null) {
+                bot.brain().recover(player, List.copyOf(event.getDrops()));
+            }
+        }
+    }
+
+    /** Les affaires de son proprietaire, il ne les ramasse pas comme le reste : il les prend a part. */
+    @SubscribeEvent
+    public static void onPickup(ItemEntityPickupEvent.Pre event) {
+        if (event.getPlayer() instanceof BotPlayer && BotRecover.tracked(event.getItemEntity())) {
+            event.setCanPickup(TriState.FALSE);
         }
     }
 

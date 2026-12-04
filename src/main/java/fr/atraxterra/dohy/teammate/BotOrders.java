@@ -52,6 +52,14 @@ import java.util.regex.Pattern;
 public final class BotOrders {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    /** « Cuis », « fonds » : le four. */
+    private static final Pattern COOK = Pattern.compile("(?:^| )(cuis|cuire|cuisine|cuisiner|grille|griller|fonds"
+            + "|fondre|rotis|rotir)(?= |$)");
+    /** La nourriture en general : « la viande », « a manger », « tout ». */
+    private static final Pattern FOOD = Pattern.compile("(?:^| )(viandes?|nourriture|manger|bouffe|repas|tout)(?= |$)");
+    /** « Fabrique », « craft » : sans doute ; « fais-moi » : seulement si un objet qui se fabrique suit. */
+    private static final Pattern CRAFT = Pattern.compile("(?:^| )(fabrique\\w*|craft\\w*|me fabriquer|nous fabriquer"
+            + "|fais moi|fais nous|me faire|nous faire)(?= |$)");
     /** Le nombre devant l'objet, dans « /bot apporte 10 iron_ingot ». */
     private static final Pattern COUNT = Pattern.compile("^\\d+\\s+");
     /** Les noms proposes a la premiere invocation (on le renomme quand on veut). */
@@ -96,6 +104,16 @@ public final class BotOrders {
                 .then(Commands.literal("golem")
                         .executes(context -> golem(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("xp").executes(context -> xp(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("eclaire")
+                        .executes(context -> light(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("four").then(Commands.argument("objet", StringArgumentType.greedyString())
+                        .executes(context -> cook(context.getSource().getPlayerOrException(), "cuis "
+                                + StringArgumentType.getString(context, "objet")) ? 1 : 0)))
+                .then(Commands.literal("fabrique").then(Commands.argument("objet", StringArgumentType.greedyString())
+                        .executes(context -> craft(context.getSource().getPlayerOrException(), "fabrique "
+                                + StringArgumentType.getString(context, "objet")) ? 1 : 0)))
+                .then(Commands.literal("affaires").executes(context -> belongings(
+                        context.getSource().getPlayerOrException())))
                 .then(Commands.literal("apporte")
                         .executes(context -> fetch(context.getSource().getPlayerOrException(), ""))
                         .then(Commands.argument("objet", StringArgumentType.greedyString())
@@ -307,6 +325,81 @@ public final class BotOrders {
             return 0;
         }
         bot.brain().supplyNow();
+        return 1;
+    }
+
+    /**
+     * « Cuis la viande », « fonds le fer » : au four, et il te l'apporte quand c'est cuit. Faux si ce n'est
+     * pas une demande de cuisson.
+     */
+    static boolean cook(ServerPlayer owner, String text) {
+        String plain = PlayerBots.plain(text).replace('-', ' ').replaceAll("\\s+", " ").trim();
+        Matcher verb = COOK.matcher(plain);
+        if (!verb.find()) {
+            return false;
+        }
+        String rest = (plain.substring(0, verb.start()) + " " + plain.substring(verb.end()))
+                .replaceAll("(?:^| )(fais|faire|fait|peux|tu)(?= |$)", " ").trim();
+        boolean food = FOOD.matcher(rest).find() || rest.isEmpty() && !verb.group(1).startsWith("fond");
+        BotPlayer bot = mine(owner);
+        if (bot != null) {
+            bot.brain().smelt(BotWords.parse(rest), food);
+        }
+        return true;
+    }
+
+    /**
+     * « Fabrique 16 torches » : il le fabrique (son sac, les coffres, une table de craft) et te
+     * l'apporte. Faux si ce n'est pas une demande de fabrication (on laisse parler le reste).
+     */
+    static boolean craft(ServerPlayer owner, String text) {
+        String plain = PlayerBots.plain(text).replace('-', ' ').replaceAll("\\s+", " ").trim();
+        Matcher verb = CRAFT.matcher(plain);
+        if (!verb.find()) {
+            return false;
+        }
+        boolean sure = verb.group(1).startsWith("fabriqu") || verb.group(1).startsWith("craft");
+        BotWords.Wish wish = BotWords.parse(plain.substring(0, verb.start()) + " " + plain.substring(verb.end()));
+        List<Item> candidates = BotCraft.candidates(owner.level().getServer(), wish);
+        if (candidates.isEmpty()) {
+            if (sure && !wish.words().isEmpty()) {
+                BotPlayer bot = mine(owner);
+                if (bot != null) {
+                    bot.brain().say("Je ne sais pas fabriquer \"" + wish.text() + "\".", true);
+                }
+                return true;
+            }
+            return false;
+        }
+        BotPlayer bot = mine(owner);
+        if (bot != null) {
+            bot.brain().craft(wish, candidates);
+        }
+        return true;
+    }
+
+    /** Des torches la ou il fait sombre, autour de toi. */
+    static int light(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().light();
+        return 1;
+    }
+
+    /** Tes affaires, ramassees la ou tu es tombe : il te les rend (ou va les chercher). */
+    static int belongings(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        BotRecord record = PlayerBots.of(owner);
+        if (record != null && !record.mind().keep().isEmpty()) {
+            bot.brain().giveBackNow();
+        } else {
+            bot.brain().recoverNow();
+        }
         return 1;
     }
 
@@ -658,6 +751,24 @@ public final class BotOrders {
         }
         if (has(rest, "tu peux parler", "reparle", "parle a nouveau")) {
             talk(owner, true);
+            return;
+        }
+        // « eclaire le coin » : des torches la ou il fait sombre (avant « coin » de « garde le coin »)
+        if (has(rest, "eclaire", "pose des torches", "mets des torches", "torches partout", "allume le coin")) {
+            bot.brain().light();
+            return;
+        }
+        // « cuis la viande », « fonds le fer », « fabrique 16 torches » : avant « donne-moi », « mine »...
+        if (cook(owner, rest) || craft(owner, rest)) {
+            return;
+        }
+        // ses affaires, la ou il est tombe : avant « va chercher » (un objet des coffres)
+        if (has(rest, "mes affaires", "mon stuff", "mes trucs", "mon inventaire")) {
+            if (has(rest, "rend", "redonne", "donne", "rapporte", "ramene", "file")) {
+                bot.brain().giveBackNow();
+            } else {
+                bot.brain().recoverNow();
+            }
             return;
         }
         // « donne-moi ton experience » avant « donne-moi 10 fer » (mais une fiole d'experience est un objet)

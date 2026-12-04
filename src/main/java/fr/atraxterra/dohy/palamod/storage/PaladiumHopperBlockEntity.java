@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.palamod.storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +11,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -34,6 +39,13 @@ import java.util.Set;
  * pas. Ici on essaie les piles suivantes de la source. Les faces et les
  * restrictions d'insertion de la destination sont celles du jeu
  * ({@code HopperBlockEntity.addItem}).
+ *
+ * <p><b>Ecart</b> : les blocs des mods. Un inventaire du jeu ({@link Container})
+ * passe toujours en premier, comme avant ; a defaut, l'entonnoir passe par la
+ * capacite d'objets de NeoForge, la seule que montrent les blocs d'AE2 (coffre
+ * en pierre celeste, interface, inscripteur, chargeur...), les tiroirs ou les
+ * machines de Create et de NTM NEXT. Il les remplit et il les vide, par la
+ * face qu'il touche : sans ca, il ne voyait rien d'eux.
  */
 public class PaladiumHopperBlockEntity extends BlockEntity {
 
@@ -59,28 +71,95 @@ public class PaladiumHopperBlockEntity extends BlockEntity {
         }
         Container source = HopperBlockEntity.getContainerAt(level, worldPosition.above());
         if (source == null) {
-            collect(target);
+            ResourceHandler<ItemResource> handler = capability(worldPosition.above(), Direction.DOWN);
+            if (handler != null) {
+                pull(handler, target);
+            } else {
+                collect(target);
+            }
             return;
         }
 
-        for (int slot : extractable(source, target.container())) {
+        Container destination = target.container() != null ? target.container() : new SimpleContainer(1);
+        for (int slot : extractable(source, destination)) {
             ItemStack stack = source.getItem(slot);
             if (stack.isEmpty()) {
                 continue;
             }
-            ItemStack remainder = HopperBlockEntity.addItem(source, target.container(), stack.copy(),
-                    target.face());
-            int moved = stack.getCount() - remainder.getCount();
+            int moved = target.offer(source, stack);
             if (moved > 0) {
                 source.removeItem(slot, moved);
                 source.setChanged();
-                target.container().setChanged();
                 return;
             }
         }
     }
 
-    private record Target(Container container, Direction face) {
+    /**
+     * Ou vont les objets, et par quelle face : un inventaire du jeu ({@code container}), ou a
+     * defaut la capacite d'objets d'un bloc de mod ({@code handler}). L'un des deux est nul.
+     */
+    private record Target(Container container, ResourceHandler<ItemResource> handler, Direction face) {
+
+        /** Fait entrer ce qu'il peut de la pile, sans la toucher ; rend combien en sont entres. */
+        int offer(Container source, ItemStack stack) {
+            if (container != null) {
+                ItemStack remainder = HopperBlockEntity.addItem(source, container, stack.copy(), face);
+                int moved = stack.getCount() - remainder.getCount();
+                if (moved > 0) {
+                    container.setChanged();
+                }
+                return moved;
+            }
+            try (Transaction transaction = Transaction.openRoot()) {
+                int moved = handler.insert(ItemResource.of(stack), stack.getCount(), transaction);
+                if (moved > 0) {
+                    transaction.commit();
+                }
+                return moved;
+            }
+        }
+    }
+
+    /** La capacite d'objets d'un bloc qui n'est pas un inventaire du jeu, par cette face. */
+    private ResourceHandler<ItemResource> capability(BlockPos pos, Direction face) {
+        try {
+            return level.getCapability(Capabilities.Item.BLOCK, pos, face);
+        } catch (RuntimeException error) {
+            return null;
+        }
+    }
+
+    /**
+     * Une pile prise a un bloc de mod pose au-dessus, par sa face du bas : ce que sa capacite
+     * laisse sortir, et seulement ce que la destination prend.
+     */
+    private void pull(ResourceHandler<ItemResource> source, Target target) {
+        for (int index = 0; index < source.size(); index++) {
+            ItemResource resource = source.getResource(index);
+            int amount = source.getAmountAsInt(index);
+            if (resource.isEmpty() || amount <= 0) {
+                continue;
+            }
+            int available;
+            try (Transaction probe = Transaction.openRoot()) {
+                // une mesure : sans commit, rien ne sort
+                available = source.extract(index, resource, Math.min(amount, resource.toStack(1).getMaxStackSize()),
+                        probe);
+            }
+            if (available <= 0) {
+                continue;
+            }
+            int moved = target.offer(null, resource.toStack(available));
+            if (moved <= 0) {
+                continue;
+            }
+            try (Transaction transaction = Transaction.openRoot()) {
+                source.extract(index, resource, moved, transaction);
+                transaction.commit();
+            }
+            return;
+        }
     }
 
     /** L'inventaire au bout de la chaine, et la face par laquelle on y entre. */
@@ -101,7 +180,11 @@ public class PaladiumHopperBlockEntity extends BlockEntity {
                 continue;
             }
             Container container = HopperBlockEntity.getContainerAt(level, next);
-            return container == null ? null : new Target(container, facing.getOpposite());
+            if (container != null) {
+                return new Target(container, null, facing.getOpposite());
+            }
+            ResourceHandler<ItemResource> handler = capability(next, facing.getOpposite());
+            return handler == null ? null : new Target(null, handler, facing.getOpposite());
         }
         return null;
     }
@@ -119,14 +202,13 @@ public class PaladiumHopperBlockEntity extends BlockEntity {
                 worldPosition.getX() + 1, worldPosition.getY() + 2, worldPosition.getZ() + 1);
         for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, above, ItemEntity::isAlive)) {
             ItemStack stack = entity.getItem();
-            ItemStack remainder = HopperBlockEntity.addItem(null, target.container(), stack.copy(), target.face());
-            if (remainder.getCount() != stack.getCount()) {
-                if (remainder.isEmpty()) {
+            int moved = target.offer(null, stack);
+            if (moved > 0) {
+                if (moved >= stack.getCount()) {
                     entity.discard();
                 } else {
-                    entity.setItem(remainder);
+                    entity.setItem(stack.copyWithCount(stack.getCount() - moved));
                 }
-                target.container().setChanged();
                 return;
             }
         }
@@ -135,7 +217,8 @@ public class PaladiumHopperBlockEntity extends BlockEntity {
     /**
      * Les cases que la source laisse prendre par sa face du bas — et que la
      * source accepte de lacher ({@code canTakeItem}) : un cobblebreaker ne
-     * donne que ses particules.
+     * donne que ses particules. Vers un bloc de mod, la destination demandee a
+     * {@code canTakeItem} est un inventaire vide d'une case.
      */
     private static int[] extractable(Container source, Container destination) {
         java.util.stream.IntStream slots = source instanceof WorldlyContainer worldly
