@@ -85,6 +85,16 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.profile.ProfileView.ID,
                 view -> new fr.atraxterra.dohy.client.profile.ProfileScreen(
                         (fr.atraxterra.dohy.profile.ProfileView) view));
+        // L'arbre du golem : la page du kit, dessinee comme l'arbre de GuardianGolem.
+        SCREENS.put(fr.atraxterra.dohy.ui.view.UiNet.id("golem_tree"),
+                view -> new fr.atraxterra.dohy.client.ui.screen.GolemTreeScreen((MenuView) view));
+        // Le menu des choix du golem : la page du kit, dessinee comme le « Menu Choix » de GuardianGolem.
+        SCREENS.put(fr.atraxterra.dohy.ui.view.UiNet.id("golem_choices"),
+                view -> new fr.atraxterra.dohy.client.ui.screen.GolemChoiceScreen((MenuView) view));
+        // La monture : l'accueil de Mount 6.1.0.
+        SCREENS.put(fr.atraxterra.dohy.palamod.mount.MountHomeView.ID,
+                view -> new fr.atraxterra.dohy.client.ui.screen.MountHomeScreen(
+                        (fr.atraxterra.dohy.palamod.mount.MountHomeView) view));
         SCREENS.put(fr.atraxterra.dohy.palamod.lucky.OneMillionView.ID,
                 view -> new fr.atraxterra.dohy.client.lucky.OneMillionScreen(
                         (fr.atraxterra.dohy.palamod.lucky.OneMillionView) view));
@@ -117,11 +127,11 @@ public final class UiClient {
             screen.accept(view);
             return;
         }
-        if (view instanceof MenuView menu) {
+        Function<UiView, Screen> factory = SCREENS.get(view.viewId());
+        if (view instanceof MenuView menu && factory == null) {
             minecraft.gui.setScreen(new MenuScreen(menu));
             return;
         }
-        Function<UiView, Screen> factory = SCREENS.get(view.viewId());
         if (factory != null) {
             minecraft.gui.setScreen(factory.apply(view));
         }

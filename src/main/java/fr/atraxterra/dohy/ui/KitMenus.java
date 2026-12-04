@@ -30,7 +30,6 @@ public final class KitMenus {
         SELL_CHEST("sell_chest", 6, "Vendu a la fermeture"),
         MUSEUM_DEPOSIT("museum_deposit", 3, "Expose a la fermeture"),
         MOUNT_INVENTORY("mount_inventory", 5, "Le sac de ta monture"),
-        GOLEM_STORAGE("golem_storage", 2, "Le coffre du golem"),
         GOLEM_KEEPER("golem_keeper", 1, "Les croquettes du gardien"),
         PALADIUM_ENDER_CHEST("paladium_ender_chest", 4, "Partage entre tes coffres"),
         // Le coffre de l'Ender agrandi par les grades : une rangee par grade, une pour Premium.

@@ -94,11 +94,88 @@ public final class MountMenus {
 
     // -- Accueil -------------------------------------------------------------------
 
+    /**
+     * L'accueil de Paladium ({@code UIMountHome}) : ce que montrait la page du kit, pour
+     * {@code MountHomeScreen}. La page du kit reste pour les onglets et les retours, qui ouvrent
+     * celle-ci ({@link Home#open}).
+     */
+    static MountHomeView homeView(ServerPlayer player) {
+        MountData data = MountManager.data(player);
+        float max = data.maxHealth();
+        double next = MountLevels.nextThreshold(data.level());
+        double floor = MountLevels.minXp(data.level());
+        int xpPercent = data.level() >= MountLevels.MAX_LEVEL || next <= floor ? 100
+                : (int) Math.clamp(Math.round((data.xp() - floor) * 100.0d / (next - floor)), 0, 100);
+        int hpPercent = max <= 0 ? 0 : Math.clamp(Math.round(Math.max(0.0f, max - data.damage()) * 100.0f / max), 0,
+                100);
+        List<MountHomeView.Skill> skills = new ArrayList<>();
+        for (Card card : skills(data)) {
+            skills.add(new MountHomeView.Skill(card.title(), String.join(" · ", card.lines())));
+        }
+        return new MountHomeView(data.name(), data.species().id(), data.level(), xpPercent, hpPercent, data.food(),
+                MountData.MAX_FOOD, data.sharedXp(), MountManager.summoned(player) != null,
+                data.level() >= MountLevels.SUMMON_LEVEL,
+                MountManager.count(player.getInventory(), PalaGolem.CROQUETTE.get().getDefaultInstance()),
+                sheet(data.species(), data.name(), data.level(), data.xp(), data.damage(), data.food(),
+                        data.sharedXp()), skills);
+    }
+
+    /** Les actions de l'accueil de Paladium : les memes que la page du kit, plus le nom et la part d'XP. */
+    public static void handleHome(ServerPlayer player, UiNet.Action action) {
+        MountData data = MountManager.data(player);
+        if (!data.isEquipped()) {
+            UiNet.close(player);
+            return;
+        }
+        switch (action.verb()) {
+            case "summon" -> {
+                UiNet.close(player);
+                MountManager.requestSummon(player);
+                return;
+            }
+            case "feed" -> MountManager.feed(player, action.amount() == 1);
+            case "inventory" -> {
+                openInventory(player);
+                return;
+            }
+            case "xp" -> data.setSharedXp(action.amount());
+            case "name" -> {
+                // {@code CSMountName} : 4 a 16 caracteres, comme /mount nom.
+                String name = action.argument().strip();
+                if (name.length() < 4 || name.length() > 16) {
+                    MountTexts.error(player, "name_length");
+                } else {
+                    data.setName(name);
+                    MountTexts.success(player, "renamed", name);
+                }
+            }
+            default -> {
+                return;
+            }
+        }
+        if (UiNet.isOpen(player, MountHomeView.ID)) {
+            UiNet.show(player, homeView(player));
+        }
+    }
+
     public static final class Home extends MenuController {
         public static final Home INSTANCE = new Home();
 
         private Home() {
             super("mount_home");
+        }
+
+        /** L'ecran de Paladium, avec sa monture ; sans monture, la page du kit le dit. */
+        @Override
+        public void open(ServerPlayer player) {
+            if (!MountManager.data(player).isEquipped()) {
+                super.open(player);
+                return;
+            }
+            if (player.containerMenu != player.inventoryMenu) {
+                player.closeContainer();
+            }
+            UiNet.show(player, homeView(player));
         }
 
         @Override

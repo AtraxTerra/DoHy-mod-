@@ -3,20 +3,23 @@ package fr.atraxterra.dohy.teammate;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
 /**
- * Ce que le coequipier garde en tete d'une connexion a l'autre : combien il parle de lui-meme, et ce
- * que son proprietaire lui a appris (des lieux, des notes, des rappels).
+ * Ce que le coequipier garde d'une connexion a l'autre : combien il parle de lui-meme, ce que son
+ * proprietaire lui a appris (des lieux, des notes, des rappels), et ses affaires qu'il garde pour lui.
  *
  * @param chatter   ses remarques spontanees : jamais, parfois (ce qui se passe), souvent (et ce qui
  *                  lui passe par la tete)
  * @param places    les lieux nommes (« ici c'est la mine ») : le nom tel qu'il a ete dit, et l'endroit
  * @param notes     ce qu'on lui a demande de retenir (« retiens que le portail est derriere la ferme »)
  * @param reminders les rappels (« rappelle-moi dans 10 minutes de sortir le pain du four »)
+ * @param keep      les affaires de son proprietaire, ramassees la ou il est tombe, a lui rendre
  */
-public record BotMind(Chatter chatter, List<Place> places, List<Note> notes, List<Reminder> reminders) {
+public record BotMind(Chatter chatter, List<Place> places, List<Note> notes, List<Reminder> reminders,
+                      List<ItemStack> keep) {
 
     /** Combien il parle de lui-meme. */
     public enum Chatter {
@@ -81,28 +84,33 @@ public record BotMind(Chatter chatter, List<Place> places, List<Note> notes, Lis
         ).apply(instance, Reminder::new));
     }
 
-    public static final BotMind NONE = new BotMind(Chatter.SOME, List.of(), List.of(), List.of());
+    public static final BotMind NONE = new BotMind(Chatter.SOME, List.of(), List.of(), List.of(), List.of());
 
     public static final Codec<BotMind> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Chatter.CODEC.optionalFieldOf("chatter", Chatter.SOME).forGetter(BotMind::chatter),
             Place.CODEC.listOf().optionalFieldOf("places", List.of()).forGetter(BotMind::places),
             Note.CODEC.listOf().optionalFieldOf("notes", List.of()).forGetter(BotMind::notes),
-            Reminder.CODEC.listOf().optionalFieldOf("reminders", List.of()).forGetter(BotMind::reminders)
+            Reminder.CODEC.listOf().optionalFieldOf("reminders", List.of()).forGetter(BotMind::reminders),
+            ItemStack.CODEC.listOf().optionalFieldOf("keep", List.of()).forGetter(BotMind::keep)
     ).apply(instance, BotMind::new));
 
     public BotMind withChatter(Chatter value) {
-        return new BotMind(value, places, notes, reminders);
+        return new BotMind(value, places, notes, reminders, keep);
     }
 
     public BotMind withPlaces(List<Place> value) {
-        return new BotMind(chatter, List.copyOf(value), notes, reminders);
+        return new BotMind(chatter, List.copyOf(value), notes, reminders, keep);
     }
 
     public BotMind withNotes(List<Note> value) {
-        return new BotMind(chatter, places, List.copyOf(value), reminders);
+        return new BotMind(chatter, places, List.copyOf(value), reminders, keep);
     }
 
     public BotMind withReminders(List<Reminder> value) {
-        return new BotMind(chatter, places, notes, List.copyOf(value));
+        return new BotMind(chatter, places, notes, List.copyOf(value), keep);
+    }
+
+    public BotMind withKeep(List<ItemStack> value) {
+        return new BotMind(chatter, places, notes, reminders, List.copyOf(value));
     }
 }
