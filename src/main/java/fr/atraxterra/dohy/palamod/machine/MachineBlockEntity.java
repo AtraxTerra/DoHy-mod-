@@ -1,12 +1,14 @@
 package fr.atraxterra.dohy.palamod.machine;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import java.util.stream.IntStream;
 
 /**
  * Socle des machines : un inventaire, une sauvegarde, et une interface.
@@ -46,9 +49,10 @@ import net.minecraft.world.level.storage.ValueOutput;
  * remplace {@code CompoundTag} en 26.2.
  */
 public abstract class MachineBlockEntity extends BlockEntity
-        implements Container, MenuProvider, ServerTicking {
+        implements WorldlyContainer, MenuProvider, ServerTicking {
 
     protected final NonNullList<ItemStack> items;
+    private final int[] allSlots;
     private final Component title;
 
     private final ContainerData data = new ContainerData() {
@@ -82,6 +86,7 @@ public abstract class MachineBlockEntity extends BlockEntity
                                  int size, Component title) {
         super(type, pos, state);
         this.items = NonNullList.withSize(size, ItemStack.EMPTY);
+        this.allSlots = IntStream.range(0, size).toArray();
         this.title = title;
     }
 
@@ -177,6 +182,36 @@ public abstract class MachineBlockEntity extends BlockEntity
     /** Toutes les cases par defaut ; une machine qui produit ne nomme que ses sorties. */
     protected boolean hopperMayTake(int slot) {
         return true;
+    }
+
+    // -- Faces (tuyaux des mods) ---------------------------------------------
+
+    /**
+     * Les faces, pour les tuyaux des mods comme pour les entonnoirs.
+     *
+     * <p>AE2, Create et NTM NEXT ne voient une machine que par la capacite
+     * d'objets de NeoForge ({@code PalaCapabilities}), qui suit ces trois
+     * methodes. Par defaut : toutes les cases par toutes les faces, avec les
+     * regles des entonnoirs, {@link #canPlaceItem} pour entrer et
+     * {@link #hopperMayTake} pour sortir. Un entonnoir fait donc ce qu'il
+     * faisait quand la machine n'etait qu'un {@link Container}. Les machines qui
+     * ont leurs propres faces (le palafurnace, la boite a golem...) les
+     * redefinissent ; celles qui se travaillent a la main (broyeur, palaforge)
+     * n'en ouvrent aucune.
+     */
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return allSlots;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return hopperMayTake(slot);
     }
 
     /** Tout l'inventaire, pour le laisser tomber quand la machine est cassee. */
