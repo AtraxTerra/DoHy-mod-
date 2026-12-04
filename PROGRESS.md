@@ -240,6 +240,18 @@ d'API (`WalkNodeEvaluator.getPathType(PathfindingContext, int, int, int)`, `Path
 sous `vehicle.boat` et `vehicle.minecart`). Le chat testé hors du jeu (70 phrases : *ferme-la*,
 *casse-toi*, *ouvre ton sac*, *monte la garde* ne déclenchent rien).
 
+**Il voit et réfléchit** (`feat/bot-perception`) : `BotSenses` — *qu'est-ce que tu vois ?*,
+*y a du danger ?*, *c'est quoi ça ?* (trois nouvelles questions de `BotTalk.Ask`, avant le biome :
+« c'est quoi ce biome » reste au biome) ; les monstres groupés et placés **vus de son propriétaire**
+(devant, derrière, à gauche, à droite, d'après son lacet), les minerais seulement à l'air libre, le
+contenu d'un coffre seulement hors du claim d'un autre. `BotRemarks.urgent` : le creeper dans son
+dos (six blocs) passe outre la demi-minute entre deux remarques. Les ordres enchaînés : `BotOrders
+.steps` coupe sur *puis*, *ensuite*, *après ça*, *une fois fini* (pas sur « et ») ; `BotBrain.later`
+garde la suite (une demi-seconde entre deux, au plus une demi-minute d'attente qu'il ait fini) ;
+`BotPoint.Gaze` garde ce que son propriétaire regardait en le disant (`BotPoint.with` le rend le
+temps de l'ordre suivant) ; un ordre à part vide la suite (`reset`). L'IA : ce qu'il voit dans son
+message système, et jusqu'à trois actions (`Reply.then`).
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;

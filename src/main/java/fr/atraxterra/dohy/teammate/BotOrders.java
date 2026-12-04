@@ -76,6 +76,9 @@ public final class BotOrders {
     /** « Descends », « sors du bateau », « debarque ». */
     private static final Pattern OFF = Pattern.compile("^(?:descends|descend|descendre|sors|sort|sortir|debarque"
             + "|debarquer|quitte|quitter|saute)(?: (.*))?$");
+    /** Ce qui enchaine deux ordres : « puis », « ensuite », « et apres ca » (pas un simple « et »). */
+    private static final Pattern THEN = Pattern.compile("(?iu)\\s*[,;.]?\\s*(?:et\\s+)?(?:puis|ensuite"
+            + "|apr[e\u00e8]s\\s+(?:[c\u00e7]a|cela)|une\\s+fois\\s+(?:que\\s+)?(?:c'?est\\s+)?fini)\\s*[,:]?\\s+");
     /** Le nombre devant l'objet, dans « /bot apporte 10 iron_ingot ». */
     private static final Pattern COUNT = Pattern.compile("^\\d+\\s+");
     /** Les noms proposes a la premiere invocation (on le renomme quand on veut). */
@@ -903,7 +906,10 @@ public final class BotOrders {
 
     // -- Le chat -----------------------------------------------------------------------------------------------
 
-    /** « Gaston, recolte » : le reste du message (en minuscules, sans accents) apres son nom. */
+    /**
+     * « Gaston, recolte » : le reste du message (en minuscules, sans accents) apres son nom.
+     * « Va la, puis ouvre la porte, et apres ca suis-moi » : plusieurs ordres, un apres l'autre.
+     */
     static void chat(ServerPlayer owner, UUID id, String rest, String raw) {
         MinecraftServer server = owner.level().getServer();
         BotRecord record = PlayerBots.record(server, id);
@@ -911,8 +917,71 @@ public final class BotOrders {
         if (bot == null) {
             return;
         }
+        bot.brain().talk().heard(raw);
+        List<String> steps = steps(raw);
+        if (steps.size() > 1) {
+            sequence(owner, id, bot, steps);
+            return;
+        }
+        obey(owner, id, rest, raw);
+    }
+
+    /** Les ordres d'un message, dans l'ordre (« puis », « ensuite », « et apres ca ») ; cinq au plus. */
+    static List<String> steps(String raw) {
+        List<String> steps = new ArrayList<>();
+        for (String part : THEN.split(raw)) {
+            String step = part.replaceFirst("^[\\s,;.!]+", "").replaceFirst("[\\s,;]+$", "").trim();
+            if (!step.isEmpty() && steps.size() < 5) {
+                steps.add(step);
+            }
+        }
+        return steps;
+    }
+
+    /**
+     * Une suite d'ordres : le premier tout de suite, les autres quand il aura fini le precedent, avec
+     * ce que son proprietaire regardait en le disant (« va la, puis casse ca » : ce qu'il montrait).
+     */
+    private static void sequence(ServerPlayer owner, UUID id, BotPlayer bot, List<String> steps) {
+        MinecraftServer server = owner.level().getServer();
+        BotBrain brain = bot.brain();
+        BotPoint.Gaze gaze = BotPoint.gaze(owner);
+        boolean privately = brain.whispering() != null;
+        UUID ownerId = owner.getUUID();
+        String first = steps.getFirst();
+        brain.forgetLater();
+        BotPoint.with(gaze, () -> obey(owner, id, PlayerBots.plain(first), first));
+        List<String> next = steps.subList(1, steps.size());
+        List<String> said = new ArrayList<>();
+        for (String step : next) {
+            said.add(PlayerBots.plain(step));
+            brain.later(() -> {
+                ServerPlayer now = server.getPlayerList().getPlayer(ownerId);
+                BotRecord record = PlayerBots.record(server, id);
+                BotPlayer self = record == null ? null : PlayerBots.online(server, record);
+                if (now == null || self == null) {
+                    return;
+                }
+                Runnable run = () -> obey(now, id, PlayerBots.plain(step), step);
+                if (privately) {
+                    self.brain().whisper(now, run);
+                } else {
+                    run.run();
+                }
+            }, gaze, PlayerBots.plain(step));
+        }
+        brain.say("Ensuite : " + String.join(", puis ", said) + ".", true);
+    }
+
+    /** Un ordre, une question ou un mot : ce qu'il en comprend. */
+    private static void obey(ServerPlayer owner, UUID id, String rest, String raw) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord record = PlayerBots.record(server, id);
+        BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
+        if (bot == null) {
+            return;
+        }
         BotTalk talk = bot.brain().talk();
-        talk.heard(raw);
         // une question sur lui (« t'as vu des arbres ? » ne lance pas le bucheron), sa reponse a ce qu'il
         // vient de demander, ce que son proprietaire dit de lui-meme : avant les ordres
         if (talk.answer(owner, record, raw)) {

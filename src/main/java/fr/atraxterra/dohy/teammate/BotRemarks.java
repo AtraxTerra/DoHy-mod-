@@ -68,6 +68,11 @@ final class BotRemarks {
         dark = nowDark;
         raining = nowRain;
         thundering = nowThunder;
+        if (near && awake && !owner.isCreative() && !owner.isSpectator() && BotSenses.creeperBehind(owner) != null) {
+            // un creeper dans son dos : ca ne peut pas attendre la demi-minute entre deux remarques
+            urgent(record, "creeper", 300L, "Attention, un creeper derriere toi !", "Creeper derriere toi !",
+                    "Retourne-toi : un creeper !");
+        }
         if (near && awake && !owner.isCreative() && !owner.isSpectator() && owner.getHealth() <= 6.0f) {
             int hearts = Mth.ceil(owner.getHealth() / 2.0f);
             remark(record, "hurt", 2400L, "Attention, il ne te reste que " + Plural.of(hearts, "coeur") + " !",
@@ -177,11 +182,22 @@ final class BotRemarks {
     }
 
     private boolean allowed(BotRecord record, String key, long cooldown) {
+        return allowed(record, key, cooldown, false);
+    }
+
+    /** Un danger tout proche : il le dit meme juste apres une autre remarque (pas s'il doit se taire). */
+    private void urgent(BotRecord record, String key, long cooldown, String... options) {
+        if (allowed(record, key, cooldown, true)) {
+            bot.brain().say(bot.brain().talk().pick("remark." + key, options), true);
+        }
+    }
+
+    private boolean allowed(BotRecord record, String key, long cooldown, boolean urgent) {
         if (record == null || !record.talk() || record.mind().chatter() == BotMind.Chatter.QUIET) {
             return false;
         }
         long now = bot.level().getGameTime();
-        if (now < quietUntil || now < next.getOrDefault(key, 0L)) {
+        if (!urgent && now < quietUntil || now < next.getOrDefault(key, 0L)) {
             return false;
         }
         quietUntil = now + GAP;

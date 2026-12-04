@@ -3480,6 +3480,40 @@ Les commandes : `/bot ouvre`, `/bot ferme`, `/bot actionne` (le bouton ou le lev
 `/bot monte`, `/bot descends`. L'IA : `[ouvre: porte]`, `[ferme: toutes les portes]`, `[appuie]`,
 `[actionne]`, `[sonne]`, `[casse]`, `[va: là]`, `[monte]`, `[descends]`.
 
+### Il voit et réfléchit (2026-12-04)
+
+La suite de « plus intelligent » : il **regarde autour de lui** et en parle sans rien inventer, il
+**enchaîne les ordres**, et l'IA (en option) voit ce qu'il voit.
+
+- **« Qu'est-ce que tu vois ? »** (*tu vois quoi*, *il y a quoi autour*, *décris le coin*) : d'abord
+  les monstres à 24 blocs, groupés, avec d'où ils viennent **vus de toi** (« Zombie x2 (à 8 blocs
+  devant toi) », « juste derrière toi », « à ta gauche, plus haut ») ; puis les joueurs, les animaux
+  et les villageois ; puis, à 8 blocs : un générateur de monstres, les **minerais à l'air libre**
+  (jamais ceux cachés dans la roche : il ne voit pas à travers), les cultures à récolter, les
+  coffres, les fours, les lits, l'établi, les portes, les objets par terre ; enfin la lave toute
+  proche, ou le noir où les monstres apparaissent (« je peux éclairer le coin »).
+- **« Y a du danger ? »** (*il y a des monstres*, *on est en sécurité*, *tu entends quelque chose*) :
+  les trois monstres les plus proches et d'où ils viennent, un mot pour un creeper, la lave, le noir ;
+  sinon « Rien à signaler ».
+- **« C'est quoi ça ? »** (*c'est quoi ce bloc*, *qu'est-ce que c'est*, *c'est qui lui*) : la chose
+  que tu regardes, et ce qui est utile d'en savoir — mûr ou pas, ouvert ou fermé, levier abaissé ou
+  levé, ce qu'il y a dans un coffre (le nombre d'objets, jamais dans le claim d'un autre), un minerai
+  qu'il peut casser avec ce qu'il a ou non, un générateur de monstres, la vie d'une bête, une place
+  libre dans un bateau, un objet par terre — et où elle est.
+- **Le creeper dans ton dos** : à moins de six blocs derrière toi, il te prévient tout de suite
+  (« Attention, un creeper derrière toi ! »), même juste après une autre remarque ; pas s'il doit se
+  taire.
+- **Plusieurs ordres à la suite** : *va là, puis ouvre la porte*, *fabrique des torches puis
+  éclaire le coin*, *ouvre la porte puis ferme la trappe et après ça suis-moi* (*puis*, *ensuite*,
+  *après ça*, *une fois fini* ; cinq au plus). Le premier tout de suite, les suivants quand il a
+  fini le précédent (sa course finie, arrivé où il allait, revenu près de toi s'il te suit ; au plus
+  une demi-minute d'attente). Ce que tu regardais **en le disant** reste ce que tu montrais (« va
+  là, puis casse ça »). Il dit la suite (« Ensuite : ouvre la porte. »), et *tu fais quoi ?* la
+  rappelle. Un autre ordre donné à part remplace la suite. Un simple « et » ne coupe pas
+  (« apporte-moi du pain et du fer » reste une seule demande).
+- **L'IA** reçoit ce qu'il voit (autour de lui, et ce que tu regardes) et peut lancer **jusqu'à trois
+  actions dans l'ordre** (« [va: là] [casse] ») : la première tout de suite, les autres à la suite.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3531,7 +3565,8 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   passant, il le referme), `BotPoint` (ce que son propriétaire regarde : le bloc, le véhicule,
   l'endroit où se tenir), `BotUse` (ouvrir, fermer, appuyer, actionner, sonner, casser : la demande
   comprise, la chose choisie, la course), `BotRide` (monter dans un bateau ou un wagonnet),
-  `BotGear` (le sac), `BotWork` (récolter,
+  `BotSenses` (ce qu'il voit : autour de lui, le danger, la chose regardée ; pour le chat et pour
+  l'IA), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

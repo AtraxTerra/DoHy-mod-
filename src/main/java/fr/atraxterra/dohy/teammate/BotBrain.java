@@ -165,6 +165,17 @@ final class BotBrain {
     private Spot holdPoint;
     /** Il voyage avec son proprietaire (le meme bateau) : il descendra quand il descendra. */
     private boolean rideTogether;
+    /** La suite de ce qu'on lui a demande (« ... puis ... ») : une chose apres l'autre. */
+    private final ArrayDeque<Later> later = new ArrayDeque<>();
+    /** Les ticks ou la suite attend qu'il ait fini (au plus une demi-minute). */
+    private int laterAge;
+    private int laterWait;
+    /** Une chose de la suite se lance : l'ordre qu'elle donne ne vide pas le reste de la suite. */
+    private boolean doingLater;
+
+    /** Une chose a faire ensuite : quoi, ce que son proprietaire regardait en le disant, ses mots. */
+    private record Later(Runnable action, BotPoint.Gaze gaze, String label) {
+    }
     /** Le prochain essai pour monter dans le bateau de son proprietaire (il le suit). */
     private int boardTimer;
 
@@ -282,6 +293,10 @@ final class BotBrain {
                 return;
             }
             endErrand();
+        }
+        if (nextLater(owner)) {
+            nav.tick();
+            return;
         }
         switch (record.order()) {
             case FOLLOW -> follow(owner);
@@ -1487,6 +1502,67 @@ final class BotBrain {
         }
     }
 
+    // -- La suite : « ... puis ... » ----------------------------------------------------------------------
+
+    /** A faire ensuite, quand il aura fini ce qu'il fait (la course finie, arrive ou il va). */
+    void later(Runnable action, BotPoint.Gaze gaze, String label) {
+        later.addLast(new Later(action, gaze, label));
+        laterAge = 0;
+    }
+
+    /** Une nouvelle suite remplace l'ancienne. */
+    void forgetLater() {
+        later.clear();
+    }
+
+    /** Ce qu'il fera ensuite, dans l'ordre (pour « tu fais quoi ? »). */
+    List<String> laterLabels() {
+        List<String> labels = new ArrayList<>();
+        for (Later step : later) {
+            labels.add(step.label());
+        }
+        return labels;
+    }
+
+    /**
+     * La chose suivante de la suite, quand il a fini la precedente (pas de course, arrive ou il
+     * allait, pres de son proprietaire s'il le suit ; une demi-seconde de pause entre deux) ; au bout
+     * d'une demi-minute d'attente, il passe quand meme a la suite. Vrai si elle lance une course.
+     */
+    private boolean nextLater(ServerPlayer owner) {
+        if (later.isEmpty()) {
+            laterAge = 0;
+            laterWait = 0;
+            return false;
+        }
+        if (!settled(owner) && ++laterAge < 600) {
+            laterWait = 0;
+            return false;
+        }
+        if (++laterWait < 10) {
+            return false;
+        }
+        laterWait = 0;
+        laterAge = 0;
+        Later step = later.pollFirst();
+        doingLater = true;
+        try {
+            BotPoint.with(step.gaze(), step.action());
+        } finally {
+            doingLater = false;
+        }
+        return errand != null;
+    }
+
+    /** Il a fini ce qu'il faisait : pres de son proprietaire s'il le suit, sinon a son poste. */
+    private boolean settled(ServerPlayer owner) {
+        if (record.order() == BotOrder.FOLLOW) {
+            return owner == null || owner.level() != bot.level() || bot.distanceToSqr(owner) < 5.0d * 5.0d;
+        }
+        Spot spot = spot();
+        return spot == null || spot.level() == bot.level() && spot.pos().distanceToSqr(bot.position()) < 2.5d * 2.5d;
+    }
+
     // -- Ce qui l'entoure : portes, leviers, blocs, vehicules ---------------------------------------------
 
     /** « Ouvre la porte », « appuie sur le bouton », « casse ca » : la course (avant la course en cours). */
@@ -1750,6 +1826,10 @@ final class BotBrain {
 
     /** Un nouvel ordre : on oublie la cible, le chemin, le tour au coffre et la course en cours. */
     void reset() {
+        if (!doingLater) {
+            // un ordre donne a part remplace la suite qu'on lui avait demandee
+            later.clear();
+        }
         target = null;
         holdPoint = null;
         storing = false;

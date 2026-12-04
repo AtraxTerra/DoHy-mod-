@@ -228,6 +228,17 @@ public final class BotAi {
             }
             if (reply.action() != null && ACTIONS.get()) {
                 act(owner, record, reply.action(), reply.argument());
+                // les suivantes, l'une apres l'autre, avec ce qu'il regarde maintenant
+                BotPoint.Gaze gaze = BotPoint.gaze(owner);
+                for (String[] next : reply.then()) {
+                    brain.later(() -> {
+                        ServerPlayer now = server.getPlayerList().getPlayer(ownerId);
+                        BotRecord fresh = PlayerBots.record(server, botId);
+                        if (now != null && fresh != null) {
+                            act(now, fresh, next[0], next[1]);
+                        }
+                    }, gaze, next[1].isBlank() ? next[0] : next[0] + " " + next[1]);
+                }
             }
         });
     }
@@ -356,9 +367,14 @@ public final class BotAi {
             text.append("- ce que ").append(chief).append(" t'a demande de retenir : ")
                     .append(String.join(" ; ", notes)).append('\n');
         }
+        if (owner.level() == bot.level() && bot.distanceToSqr(owner) < 48.0d * 48.0d) {
+            // ce qu'il voit vraiment : il en parle sans rien inventer
+            text.append(BotSenses.forAi(bot, owner));
+        }
         if (ACTIONS.get()) {
-            text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par UNE action ")
-                    .append("entre crochets : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
+            text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par une action ")
+                    .append("entre crochets, ou par plusieurs dans l'ordre (trois au plus) s'il en demande plusieurs ")
+                    .append("a la suite : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
                     .append("[range] [mange] [ravitaille] [golem] [xp] [affaires] [apporte: quantite objet] ")
                     .append("[fabrique: quantite objet] [cuis: objet] [eclaire] ")
                     .append("[va: lieu connu] [va: la] (l'endroit que ").append(chief).append(" regarde) ")
@@ -535,8 +551,15 @@ public final class BotAi {
 
     // -- La reponse ------------------------------------------------------------------------------------------
 
-    /** Ce qu'il dira, l'action demandee (null sans action), et s'il se tait. */
-    record Reply(String text, String action, String argument, boolean silent) {
+    /**
+     * Ce qu'il dira, l'action demandee (null sans action), les suivantes (« [va: la] [casse] » :
+     * l'une apres l'autre, trois en tout au plus), et s'il se tait.
+     */
+    record Reply(String text, String action, String argument, boolean silent, List<String[]> then) {
+
+        Reply(String text, String action, String argument, boolean silent) {
+            this(text, action, argument, silent, List.of());
+        }
     }
 
     static Reply parse(String answer) {
@@ -544,18 +567,22 @@ public final class BotAi {
         String action = null;
         String argument = "";
         boolean silent = false;
+        List<String[]> then = new ArrayList<>();
         Matcher matcher = ACTION.matcher(text);
         while (matcher.find()) {
             String word = PlayerBots.plain(matcher.group(1));
+            String said = matcher.group(2) == null ? "" : matcher.group(2).trim();
             if (word.equals("silence")) {
                 silent = true;
             } else if (action == null && KNOWN.contains(word)) {
                 action = word;
-                argument = matcher.group(2) == null ? "" : matcher.group(2).trim();
+                argument = said;
+            } else if (KNOWN.contains(word) && then.size() < 2) {
+                then.add(new String[]{word, said});
             }
         }
         text = clean(ACTION.matcher(text).replaceAll(" "));
-        return new Reply(text, action, argument, silent && action == null);
+        return new Reply(text, action, argument, silent && action == null, List.copyOf(then));
     }
 
     /** Comme ses autres phrases : sans accents ni mise en forme, sur une ligne, pas trop long. */
