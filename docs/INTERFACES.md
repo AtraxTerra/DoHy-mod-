@@ -886,8 +886,8 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   son écran). Un clic sur une compétence disponible l'achète (un clic par quart de seconde, comme
   le jar) ; Golem fou ferme l'écran. Effacement arrière : l'écran du golem.
 - **Les onglets des pages du golem** : « Comportement » n'est offert qu'une fois une compétence à
-  choix acquise, et un nouvel onglet « Stockage » avec Stockeur (`GolemMenus.StorageTab`), comme
-  les boutons de l'écran du golem.
+  choix acquise (jusqu'au lot 6, qui l'offre toujours), et un nouvel onglet « Stockage » avec
+  Stockeur (`GolemMenus.StorageTab`), comme les boutons de l'écran du golem.
 - **Ce que l'original n'a pas** : la molette fait défiler ; la bulle d'une compétence dit ce
   qu'elle fait, son coût, et si elle est acquise, à acheter ou ce qu'il faut d'abord.
 - Vérifié en captures (v61) : l'arbre s'ouvre depuis l'écran du golem, Golémancie en haut de la
@@ -895,6 +895,35 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   la molette fait monter jusqu'à la voie utilitaire (bulle « Utilitaire, 0 point, Acquise ») et
   descendre jusqu'au bas des voies ; l'onglet du stockage l'ouvre, son bouton d'arbre y ramène,
   l'effacement arrière rend l'écran du golem.
+
+### Lot 6 : le menu des choix du golem (GuardianGolem 6.1.0)
+
+- **L'écran** (`GolemChoiceScreen` ; `GuiChoice` et `GuiChoiceButton` du jar), sur le plan de
+  1920 × 1080 comme l'arbre : le fond « Menu Choix » à deux, trois ou quatre cartes selon la
+  catégorie (`choice/2`, `3`, `4`), les cartes aux pourcentages du jar (deux : 24,5 et 51,66 % ;
+  trois : 20,3, 40,41 et 56,25 % ; quatre en carré : 26 et 51,66 % sur 31 et 53 %), le texte de
+  l'option en blanc dans sa carte (à 15 pixels du jar du coin, coupé à 80 % de la largeur), la
+  carte choisie (ou survolée) claire ; les cinq catégories en plaques à droite (81,5 %, une tous les
+  8,4 % de la hauteur), la choisie claire ; les trois boutons du bas (`width / 2 ± 40`, 95 % de la
+  hauteur).
+- **Les catégories fermées** : comme dans le jar, toutes les catégories sont là ; celles dont la
+  compétence manque ont leurs cartes assombries et sans action. La page du kit
+  (`GolemMenus.Choices`) donne donc toutes les catégories, fermées en cartes grisées, et le menu des
+  choix s'ouvre toujours : les boutons de l'écran du golem, du stockage et de l'arbre, et l'onglet
+  « Comportement », ne sont plus grisés sans compétence à choix.
+- **Ce qui ne change pas** : les données et le choix passent par la page du kit, dont cet écran
+  remplace le dessin ; l'écran s'ouvre sur la première catégorie ouverte (la première sinon, comme
+  le jar). Effacement arrière : l'écran du golem.
+- **Ce que l'original n'a pas** : les bulles (l'option, choisie ou non, la compétence qui manque ;
+  le nombre d'options d'une catégorie).
+- Le texte des cartes et des plaques est à la police du jeu, à la taille du jar (un pixel du jar,
+  deux unités), blanc et ombré comme dans le jar.
+- Vérifié en captures (v62) : depuis l'écran du golem, « Withers » (deux cartes, l'option 2 choisie
+  s'allume) ; « Résistance avancée » (trois cartes, celle du milieu plus étroite, « Aucune
+  préférence » par défaut) ; « Magicien » (quatre cartes en carré) ; sans compétence à choix, les
+  cartes assombries ; l'onglet de l'arbre et le retour à l'écran du golem.
+- **Le gardien du golem** (`GuiGuardianKeeper`) garde l'écran du kit : son fond dans le jar est un
+  simple fond gris du jeu, sans dessin de Paladium.
 
 ## Vérification
 
