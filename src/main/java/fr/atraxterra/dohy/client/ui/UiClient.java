@@ -95,6 +95,10 @@ public final class UiClient {
         SCREENS.put(fr.atraxterra.dohy.palamod.mount.MountHomeView.ID,
                 view -> new fr.atraxterra.dohy.client.ui.screen.MountHomeScreen(
                         (fr.atraxterra.dohy.palamod.mount.MountHomeView) view));
+        // Et l'enclos (l'ETABLE du jar).
+        SCREENS.put(fr.atraxterra.dohy.palamod.mount.MountBarnView.ID,
+                view -> new fr.atraxterra.dohy.client.ui.screen.MountBarnScreen(
+                        (fr.atraxterra.dohy.palamod.mount.MountBarnView) view));
         SCREENS.put(fr.atraxterra.dohy.palamod.lucky.OneMillionView.ID,
                 view -> new fr.atraxterra.dohy.client.lucky.OneMillionScreen(
                         (fr.atraxterra.dohy.palamod.lucky.OneMillionView) view));

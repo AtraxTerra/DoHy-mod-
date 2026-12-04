@@ -186,12 +186,12 @@ public final class MountHomeScreen extends UiScreen implements ViewScreen<MountH
                 45, 45, 45, 45, 0xFFFFFFFF);
     }
 
-    /** Un bouton rouge de Paladium-UI ({@code MountCallToActionNode}) : gris s'il ne sert pas. */
+    /**
+     * Un bouton rouge du jar ({@code MountCallToActionNode}), bords de 1 % de la hauteur : gris s'il ne
+     * sert pas.
+     */
     private static void button(UiGraphics g, float x, String label, boolean enabled, boolean hovered) {
-        int top = !enabled ? 0xFFB4B4B4 : hovered ? 0xFFFF847B : 0xFFEF3926;
-        int bottom = !enabled ? 0xFF5B5B5B : hovered ? 0xFFDD2B1D : 0xFF92130C;
-        g.paint().rect(x, BUTTON_Y, BUTTON_W, BUTTON_H, enabled ? 0xFFEF3926 : 0xFFA7A7A7);
-        g.paint().gradient(x + 2.0f, BUTTON_Y + 2.0f, BUTTON_W - 4.0f, BUTTON_H - 4.0f, top, bottom);
+        MountButton.draw(g.paint(), x, BUTTON_Y, BUTTON_W, BUTTON_H, HEIGHT * 0.01f, enabled, hovered);
         float size = 24.0f;
         g.textShaded(Ui.PIXEL, label, x + (BUTTON_W - g.width(Ui.PIXEL, label, size)) / 2.0f,
                 BUTTON_Y + (BUTTON_H - size) / 2.0f, size, enabled ? 0xFFFFFFFF : 0xFFEFEFEF, 0xFF000000, 2.0f);

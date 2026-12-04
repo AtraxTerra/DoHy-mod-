@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les ecrans officiels de la monture (Mount 6.1.0, Paladium Games) : l'accueil et l'inventaire.
+"""Les ecrans officiels de la monture (Mount 6.1.0, Paladium Games) : l'accueil, l'inventaire et l'enclos.
 
     python3 -I tools/mount_assets.py --import <Mount-6.1.0 : le jar ou son dossier extrait>
     python3 -I tools/mount_assets.py --check
@@ -8,7 +8,8 @@ Le jar n'est pas dans le depot : --import ne sert qu'a le reprendre, la CI ne fa
 Credit dans le README (« Credits des textures »). Les fonds (1920 x 1080, le plan de Zephyr-UI)
 passent en 256 couleurs, comme ceux du golem ; les petites pieces restent telles quelles. Les icones en
 pixel art (vie, competences, croix) ne sont pas lissees ; les fonds, les cases et les hexagones le
-sont (un .mcmeta). Les ecrans sont client/ui/screen/MountHomeScreen.java et MountInventoryScreen.java.
+sont (un .mcmeta). Les ecrans sont client/ui/screen/MountHomeScreen.java, MountInventoryScreen.java et
+MountBarnScreen.java.
 
 L'inventaire est un ecran de conteneur, au pixel de l'interface : son fond est decoupe au panneau
 (171, 95 du plan, deux colonnes vides a droite pour tomber sur 1580 = 395 x 4), et le fondu du bas
@@ -42,7 +43,18 @@ PIECES = {
     "inventory_fade": ("inventory/foreground.png", (838, 84), False, True, (805, 813, 1643, 897)),
     "slot": ("barn/container/slot.png", (112, 112), False, True, None),
     "slot_locked": ("inventory/slot_locked.png", (88, 88), False, True, None),
+    # L'enclos (UIBarn, « ETABLE ») : le fond, la ligne choisie, les icones et le bandage.
+    "barn": ("barn/background.png", PLANE, True, True, None),
+    "barn_row": ("barn/slot.png", (600, 94), False, True, None),
+    "bandage": ("barn/bandage.png", (71, 71), False, False, None),
+    "stats": ("icons/stats.png", (40, 40), False, False, None),
+    "health": ("icons/health.png", (40, 40), False, False, None),
+    "gem": ("buttons/gem.png", (15, 14), False, False, None),
+    "heal": ("buttons/heal.png", (15, 16), False, False, None),
+    "mount": ("buttons/mount.png", (15, 13), False, False, None),
 }
+for _species in ("dancarok", "ravirok", "tedarok"):
+    PIECES["species_" + _species] = ("icons/%s.png" % _species, (42, 42), False, False, None)
 for _bar in ("lvl", "xp", "hp"):
     PIECES["hexa_%s_empty" % _bar] = ("icons/progress/%s/empty.png" % _bar, (157, 193), False, True, None)
     PIECES["hexa_%s_fill" % _bar] = ("icons/progress/%s/fill.png" % _bar, (157, 193), False, True, None)

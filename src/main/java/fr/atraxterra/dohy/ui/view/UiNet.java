@@ -261,6 +261,9 @@ public final class UiNet {
         register(fr.atraxterra.dohy.palamod.mount.MountHomeView.ID,
                 fr.atraxterra.dohy.palamod.mount.MountHomeView.STREAM_CODEC,
                 fr.atraxterra.dohy.palamod.mount.MountMenus::handleHome);
+        register(fr.atraxterra.dohy.palamod.mount.MountBarnView.ID,
+                fr.atraxterra.dohy.palamod.mount.MountBarnView.STREAM_CODEC,
+                fr.atraxterra.dohy.palamod.mount.MountMenus::handleBarn);
         register(fr.atraxterra.dohy.communaute.CommunityView.ID,
                 fr.atraxterra.dohy.communaute.CommunityView.STREAM_CODEC,
                 fr.atraxterra.dohy.communaute.CommunityScreens::handle);

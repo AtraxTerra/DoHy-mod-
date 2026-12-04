@@ -105,7 +105,8 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   GuardianGolem 6.1.0, de Paladium Games (welsymc).
 - **Écrans de la monture** (le fond de l'accueil, ses champs, ses hexagones de niveau, d'XP et de
   vie, ses têtes d'état, son losange et sa croix ; le fond de l'inventaire, son fondu, ses cases et
-  son cadenas) : le jar Mount 6.1.0, de Paladium Games.
+  son cadenas ; le fond de l'étable, sa ligne choisie, les icônes des espèces, des capacités et de
+  la santé, celles des boutons et le bandage) : le jar Mount 6.1.0, de Paladium Games.
 - **Fonds des écrans du jeu** (le parchemin rouge des coffres, de la boîte de shulker, de l'établi,
   des fours, de l'entonnoir, du distributeur et de la balise, la flamme et la flèche du four ;
   l'inventaire du joueur, son bois, ses lianes et son P) : le jar PalaMod 10.3.0, de Paladium Games,

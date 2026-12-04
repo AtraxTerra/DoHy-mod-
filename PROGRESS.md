@@ -277,6 +277,13 @@ défilement ; l'écran active la fenêtre courante. Cases fermées : cadenas du 
 d'ouverture en bulle. La croix ramène à l'accueil. Portrait partagé avec l'accueil
 (`MountPortrait`), les pieds à 74 % comme le jar. Vérifié en captures v64.
 
+**Lot 9, l'enclos de la monture** (`feat/ui-mount-barn`, Mount 6.1.0) : la page de l'enclos devient
+l'« ÉTABLE » du jar (`MountBarnScreen`, vue `MountBarnView`) : la liste des montures qui défile
+(espèce, nom, état, niveau, boutons récupérer/soigner/équiper), la fiche de la monture choisie et
+celle de l'équipée (nom, espèce, portrait, hexagones, capacités), le mode soin du jar (bandages,
+barre de vie, durée, SOIGNER puis le temps restant), DÉPOSER UNE MONTURE et le compte. Les
+boutons du jar (`MountButton`) servent aussi à l'accueil. Vérifié en captures v65.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la

@@ -997,6 +997,46 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   sous cadenas, les objets d'au-delà sous cadenas, la liste jusqu'à l'émeraude) ; un Tedarok de
   niveau 100 (18 cases) ; la croix ramène à l'accueil.
 
+### Lot 9 : l'enclos de la monture (Mount 6.1.0)
+
+- **L'écran** (`MountBarnScreen` ; `UIBarn` du jar, l'« ÉTABLE »), sur le plan de 1920 × 1080 de
+  Zephyr-UI, aux places du jar en pour cent de l'écran : le fond et ses intitulés (TYPE, NOM, ÉTAT,
+  LVL ; MONTURE SÉLECTIONNÉE ; VOTRE MONTURE) ; la liste des montures (3,28 à 34,53 % de large,
+  24,72 à 87,04 % de haut, une ligne tous les 7,592 %), chaque ligne avec l'icône de son espèce, son
+  nom, sa tête selon la vie, son niveau et trois boutons (récupérer la gemme, soigner, équiper), la
+  ligne choisie sur l'image du jar, les autres en voile sombre ; la barre qui fait défiler la liste
+  (molette, ou on la tire) ; la fiche de la monture choisie (40,42 %, encadrée de blanc) et celle de
+  la monture équipée (68,8 %), ou « AUCUNE » ; « DÉPOSER UNE MONTURE » et le compte de l'enclos
+  (8,28 %, 89 %) ; la croix.
+- **Une fiche** (`UIBarnMountInfoNode`), en pour cent de sa taille : le nom (police de Minecraft
+  Dungeons, comme le jar), l'icône et la description de l'espèce, la tête selon la vie, la monture
+  elle-même, les hexagones niveau, XP et vie ; puis CAPACITÉS et trois boutons (pour la monture
+  équipée : seul « Déséquiper »). Le bouton de soin passe la fiche en mode soin, comme dans le jar :
+  BANDAGES (moins, plus, le nombre sur l'icône du bandage), SANTÉ et sa barre (la part que rendront
+  les bandages en clair), la durée (« 3h POUR SOIGNER »), et SOIGNER ; en soin, « SOIN EN COURS » et
+  le temps qui reste sur le bouton.
+- **Les boutons du jar** (`MountCallToActionNode`) : fond rouge et quatre bords hors du rectangle,
+  coins vides, plus clairs sous la souris, gris s'ils ne servent pas (`MountButton`). L'accueil du
+  lot 7 les prend aussi (bords de 1 % de la hauteur, comme le jar).
+- **Les données** : une vue à elle (`MountBarnView`, par `MountMenus.barnView`) et ses actions
+  (`MountMenus.handleBarn` : équiper, récupérer, soigner avec n bandages, déséquiper, déposer),
+  vérifiées par l'enclos comme avant (propriétaire, couveuse, deux en soin au plus, bandages
+  portés). La page du kit (`MountMenus.Barn`) reste pour les retours, qui ouvrent cet écran.
+- **Ce qui diffère du jar** : DÉPOSER prend la gemme tenue en main, sinon la première de
+  l'inventaire, comme la page du kit, au lieu du petit coffre du jar (`UIBarnAddContainer`). Les
+  boutons qui ne peuvent rien sont gris (gemme d'un autre, monture en soin, une monture déjà
+  équipée), et « plus » s'arrête aux bandages portés et à ce qui remet la monture à 100 %, au lieu
+  des messages du jar. Ce que l'original n'a pas : les bulles (fiche de la monture, raison d'un
+  bouton gris, couveuse et montures en soin).
+- **Images** : `tools/mount_assets.py` (le fond en 256 couleurs, la ligne choisie lissée ; les icônes
+  en pixel art).
+- Vérifié en captures (v65) : un enclos de 5 × 5 avec couveuse (14 places) ; dix montures déposées,
+  la liste qui défile à la molette ; « AUCUNE MONTURE SÉLECTIONNÉE », puis une monture choisie ; le
+  mode soin avec trois bandages (« 4h30 POUR SOIGNER », la barre de 30 à 60 %), SOIGNER : la
+  monture passe en soin, les bandages sont pris, « SOIN EN COURS » et le temps qui reste ;
+  déséquiper (la monture revient dans la liste), équiper une autre, récupérer une gemme ; les
+  boutons gris (monture en soin, une déjà équipée) ; l'accueil avec les nouveaux boutons.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde
