@@ -104,6 +104,8 @@ public final class BotOrders {
                 .then(Commands.literal("golem")
                         .executes(context -> golem(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("xp").executes(context -> xp(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("eclaire")
+                        .executes(context -> light(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("four").then(Commands.argument("objet", StringArgumentType.greedyString())
                         .executes(context -> cook(context.getSource().getPlayerOrException(), "cuis "
                                 + StringArgumentType.getString(context, "objet")) ? 1 : 0)))
@@ -374,6 +376,16 @@ public final class BotOrders {
             bot.brain().craft(wish, candidates);
         }
         return true;
+    }
+
+    /** Des torches la ou il fait sombre, autour de toi. */
+    static int light(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().light();
+        return 1;
     }
 
     /** Tes affaires, ramassees la ou tu es tombe : il te les rend (ou va les chercher). */
@@ -739,6 +751,11 @@ public final class BotOrders {
         }
         if (has(rest, "tu peux parler", "reparle", "parle a nouveau")) {
             talk(owner, true);
+            return;
+        }
+        // « eclaire le coin » : des torches la ou il fait sombre (avant « coin » de « garde le coin »)
+        if (has(rest, "eclaire", "pose des torches", "mets des torches", "torches partout", "allume le coin")) {
+            bot.brain().light();
             return;
         }
         // « cuis la viande », « fonds le fer », « fabrique 16 torches » : avant « donne-moi », « mine »...

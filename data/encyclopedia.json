@@ -4611,6 +4611,13 @@
           ]
         },
         {
+          "title": "Lumiere, gestes",
+          "text": [
+            "Eclaire le coin : il pose des torches la ou il fait sombre autour de toi, juste assez pour que les monstres n'y apparaissent plus (24 au plus, avec ses torches).",
+            "Salue-le : il leve la main et s'accroupit deux fois, comme les joueurs ; accroupis-toi pres de lui, il te repond de meme."
+          ]
+        },
+        {
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
@@ -4646,6 +4653,7 @@
         "/bot apporte 10 fer : il te l'apporte",
         "/bot fabrique 16 torches : il le fabrique",
         "/bot four viande : il la fait cuire",
+        "/bot eclaire : des torches autour de toi",
         "/bot nom Nom : le renommer",
         "/bot skin Pseudo : changer son skin",
         "/bot renvoyer : le deconnecter",

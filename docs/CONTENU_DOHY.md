@@ -3346,6 +3346,16 @@ pour **te l'apporter**. *La viande*, *à manger* : la nourriture crue la plus ab
 
 **Seul**, quand il n'a rien d'autre à manger, il fait cuire un peu de viande crue (huit morceaux).
 
+### La lumière et les gestes (2026-12-03)
+
+*Éclaire le coin* (ou `/bot eclaire`) : il pose des **torches là où il fait sombre** autour de toi
+(douze blocs), juste assez pour que tout soit éclairé (une torche tous les six pas environ), du plus
+proche au plus loin, avec les torches de son sac (24 au plus) — les monstres n'y apparaissent plus.
+Jamais dans le claim d'un autre. Pas de torches : *fabrique des torches*.
+
+**Les gestes** : quand tu le salues, il lève la main et **s'accroupit deux fois**, comme les joueurs
+entre eux ; accroupis-toi tout près de lui, il te répond de même.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent

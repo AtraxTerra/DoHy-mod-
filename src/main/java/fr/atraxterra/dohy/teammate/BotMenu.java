@@ -178,6 +178,8 @@ public final class BotMenu extends MenuController {
                                 + "une table de craft) et te l'apporte ; seul, ses torches et ses outils en pierre",
                         "- cuis la viande, fonds le fer : au four le plus proche, et il te l'apporte quand c'est "
                                 + "cuit ; seul, sa viande crue quand il n'a rien d'autre a manger",
+                        "- eclaire le coin : des torches la ou il fait sombre autour de toi (plus de monstres) ; "
+                                + "accroupis-toi pres de lui : il te salue de meme",
                         "- quand tu meurs, il va ramasser tes affaires et te les rend ; rends-moi mes affaires, "
                                 + "va chercher mes affaires",
                         "- apporte-moi 10 fer (du pain, une pile de pierre, tout le charbon...) : il va le "
