@@ -231,25 +231,6 @@ public final class MachineDesigns {
             4, List.of("Ingredient"),
             5, List.of("Resultat")));
 
-    // -- Boite a golem ---------------------------------------------------------
-
-    public static final Design GOLEM_BOX = new Design(Set.of(), (g, menu, mouseX, mouseY) -> {
-        g.section(16, 38, "section_resources", "GOLEMS", 80);
-        g.section(16, 86, "section_fuel", "CROQUETTES", 80);
-        g.arrow(98, 80, 44, menu.progress());
-        if (menu.duration() > 0) {
-            int left = Math.max(0, menu.duration() - menu.work()) / 20;
-            note(g, String.format(Locale.ROOT, "%d:%02d", left / 60, left % 60), 120, 94);
-        }
-        g.section(152, 38, "section_craft", "RECOLTE", 94);
-    }, Map.of(
-            0, List.of("Mini golem", "Le tien, avec la competence Golem en boite"),
-            1, List.of("Mini golem", "Le tien, avec la competence Golem en boite"),
-            2, List.of("Mini golem", "Le tien, avec la competence Golem en boite"),
-            3, List.of("Croquettes"),
-            4, List.of("Croquettes"),
-            5, List.of("Croquettes")));
-
     // -- Controleur de spawners -------------------------------------------------
 
     private static final int MODE_X = 128;

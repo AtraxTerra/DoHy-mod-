@@ -226,6 +226,12 @@ molette) qui rend la machine ouverte. Les bulles disent ce que donneront les ing
 manque. Images : `tools/guardiangolem_assets.py` (2 Mo, 256 couleurs pour les grands fonds), crédit
 au README. Vérifié en captures v57. Détails : `docs/INTERFACES.md`, « Les écrans officiels ».
 
+**Lot 2, la boîte à golem** (`feat/ui-golem-box`) : l'écran officiel (`GolemBoxScreen`, 452 × 254,
+cases de `ContainerBox`, inventaire au pas de 19) et ses boutons, rendus fonctionnels : la croix
+rend le mini golem dans le sac de celui qui clique, les quatre métaux choisissent la production
+(`GolemBoxBlockEntity` devient `MachineMenu.Buttons`, et donne le métal choisi et le meilleur
+connu à l'écran). Vérifié en captures v58.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la

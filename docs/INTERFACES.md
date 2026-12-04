@@ -766,6 +766,27 @@ Paladium-UI du kit, revu écran par écran. Par lots, chacun vérifié en captur
   parchemin ; refermé, il rend la machine, menu ouvert, qui a continué sa fournée (88 puis 96
   croquettes).
 
+### Lot 2 : la boîte à golem (GuardianGolem 6.1.0)
+
+- **L'écran** (`GolemBoxScreen`, `GuiBoxContainer` du jar) : 452 × 254 pixels d'interface, le
+  fond illustré étiré dessus (titre « Boite à Golem » compris), les cases de `ContainerBox`
+  (`MachineLayout.GOLEM_BOX`) : les trois mini golems dans leurs cadres, trois croquettes et une
+  sortie, puis quatre sorties, chacune dessinée à 2 pixels de son objet (la case à croquette tant
+  qu'elle est vide), l'inventaire à droite au pas de 19.
+- **Les boutons du jar** : la croix au-dessus de chaque mini golem le rend dans l'inventaire de
+  celui qui clique (`GolemBoxBlockEntity.BUTTON_TAKE`, comme une prise à la main ; l'original
+  le changeait en pierre, sans vérifier qui) ; les quatre métaux (`BUTTON_METAL`) choisissent la
+  production parmi ceux que les golems savent faire : sombre s'ils ne savent pas, en survol pour
+  le métal choisi, comme `GuiTexturedButton`. Le clic accroupi sur la boîte reste.
+- **Ce que l'original n'a pas** : les bulles (ce que rend chaque métal, le temps avant la
+  prochaine production, ce qu'on pose dans une case vide). Le panneau du kit de la boîte
+  (`MachineDesigns.GOLEM_BOX`) disparaît, remplacé.
+- Vérifié en captures (v58) : cases aux places du jar (golems 107/173/235,95 ; croquettes
+  82/107/132,144 ; sorties 157,144 et 82 à 157,182 ; inventaire 198,144 au pas de 19, barre 206) ;
+  deux golems qui savent faire jusqu'au titane : le bouton titane le choisit, le paladium est
+  refusé (sombre à l'écran) ; la croix du deuxième golem le rend dans le sac, celle d'une case
+  vide ne fait rien.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde
