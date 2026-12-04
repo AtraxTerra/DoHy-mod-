@@ -731,6 +731,17 @@
       "sellable": true,
       "rate_per_hour": 600.0
     },
+    "ae2:certus_quartz_crystal": {
+      "category": "FARM",
+      "tier": "FARM",
+      "base_price": 15,
+      "s0": 2000,
+      "floor_pct": 0.15,
+      "ceiling_pct": 1.8,
+      "buy_price": 60,
+      "sellable": true,
+      "rate_per_hour": 1200.0
+    },
     "minecraft:sculk": {
       "category": "FARM",
       "tier": "FARM",
@@ -1478,6 +1489,17 @@
       "buy_price": 400,
       "sellable": true,
       "rate_per_hour": 400.0
+    },
+    "ae2:sky_stone_block": {
+      "category": "FOUND",
+      "tier": "FOUND",
+      "base_price": 17,
+      "s0": 64,
+      "floor_pct": 0.35,
+      "ceiling_pct": 1.8,
+      "buy_price": 68,
+      "sellable": true,
+      "rate_per_hour": 2400.0
     },
     "minecraft:sand": {
       "category": "FOUND",
