@@ -48,6 +48,8 @@ OPTIONAL_ITEMS = {
                        "compacting_drawer", "storage_interface"},
     # Create Fly 6.0.9-1 (create-fly-26.2-neoforge-6.0.9-1.jar) : la fiche « create ».
     "create": {"crushing_wheel", "millstone", "encased_fan"},
+    # AE2 26.2.1-alpha (appliedenergistics2-26.2.1-alpha.jar, ids d'AEItemIds et AEBlockIds) : la fiche « ae2 ».
+    "ae2": {"certus_quartz_crystal", "inscriber", "meteorite_compass"},
 }
 
 

@@ -94,8 +94,19 @@ BEDROCK = {
 INFERRED = {"miner": {"blocks": [("minecraft:deepslate_gold_ore", 9, 10)]}}
 
 # Ajoutees depuis le bareme, avec leur contenu : gardees telles quelles a chaque regeneration. Le
-# sable d'epice d'Arrakis (2026-11-17) : 2 XP de Mineur des le niveau 0.
-EXTRA = {"miner": {"blocks": [("dohy:spice_sand", 2, 0)]}}
+# sable d'epice d'Arrakis (2026-11-17) : 2 XP de Mineur des le niveau 0. AE2 (2026-12-03) : la
+# grappe de quartz certus comme la grappe d'amethyste (5), la pierre celeste des meteorites comme
+# l'obsidienne, de meme durete (6).
+EXTRA = {
+    "miner": {"blocks": [("dohy:spice_sand", 2, 0), ("ae2:quartz_cluster", 5, 0), ("ae2:sky_stone_block", 6, 0)]},
+    # Les huit plants mineraux du Botaniste (lot 1, 10d4a86b), ajoutes a la main dans
+    # data/job_progression.json (niveaux de DoHy 20 a 100) : une regeneration les effacait.
+    "farmer": {"blocks": [
+        ("palamod:amethyst_crop", 60, 4), ("palamod:titane_crop", 90, 7), ("palamod:paladium_crop", 120, 10),
+        ("palamod:green_paladium_crop", 200, 12), ("palamod:findium_crop", 200, 14),
+        ("palamod:trixium_crop", 400, 16), ("palamod:invoker_crop", 400, 18), ("palamod:endium_crop", 800, 20),
+    ]},
+}
 
 # -- L'ancienne table de DoHy (avant le 2026-11-15), pour les rapports et les sources propres --------
 
