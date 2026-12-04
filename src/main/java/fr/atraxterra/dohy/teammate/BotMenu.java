@@ -176,6 +176,8 @@ public final class BotMenu extends MenuController {
                         "- xp : il te donne l'experience de sa ferme AFK ou de sa mine",
                         "- fabrique 16 torches, fais-moi une pioche en fer : il le fabrique (son sac, les coffres, "
                                 + "une table de craft) et te l'apporte ; seul, ses torches et ses outils en pierre",
+                        "- cuis la viande, fonds le fer : au four le plus proche, et il te l'apporte quand c'est "
+                                + "cuit ; seul, sa viande crue quand il n'a rien d'autre a manger",
                         "- quand tu meurs, il va ramasser tes affaires et te les rend ; rends-moi mes affaires, "
                                 + "va chercher mes affaires",
                         "- apporte-moi 10 fer (du pain, une pile de pierre, tout le charbon...) : il va le "

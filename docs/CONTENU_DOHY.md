@@ -3334,6 +3334,18 @@ paladium : la plus solide des autres. S'il ne peut pas, il dit ce qui manque.
 **pioche**, une **hache** ou une **épée** en pierre (sinon en bois), une **canne à pêche** — rien de
 précieux.
 
+### Le four (2026-12-03)
+
+*Cuis la viande*, *fonds le fer*, *fais cuire 10 poulets* (ou `/bot four <objet>`) : il prend ce qu'il
+faut cuire et **de quoi chauffer** (du charbon, sinon du bois) dans son sac et les coffres près d'ici,
+le met au **four le plus proche** (un fumoir pour la nourriture, un haut fourneau pour les minerais :
+deux fois plus vite), puis **retourne à ce qu'il faisait** — « C'est au four. Je reviens le chercher
+dans 3 minutes. » — et revient quand c'est cuit, avec l'expérience de la cuisson (*donne-moi ton xp*),
+pour **te l'apporter**. *La viande*, *à manger* : la nourriture crue la plus abondante. Pas de four :
+*fabrique un four* (huit pierres).
+
+**Seul**, quand il n'a rien d'autre à manger, il fait cuire un peu de viande crue (huit morceaux).
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
