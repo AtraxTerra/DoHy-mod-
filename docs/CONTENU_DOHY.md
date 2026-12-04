@@ -1817,6 +1817,87 @@ au spawn, et ses fichiers sont effacés au démarrage.
 - `tools/fallendor_assets.py` écrit la dimension, les copies de minerais, les tags et les
   modificateurs de biome ; `tools/mine_ntm_ores.py` récrit les copies de NTM NEXT depuis son jar.
 
+## Applied Energistics 2 sur le serveur (2026-12-03)
+
+Demande du joueur : « Peux-tu aborder la partie Applied Energistic ? », puis « AE2 dans le reste
+du serveur » (et rien de plus pour le coéquipier). AE2 26.2.1-alpha tourne sur le serveur avec
+GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de son code. Fiche
+« AE2 » de l'encyclopédie (Technique).
+
+### Ses matières
+
+- **Le quartz certus** : sur la Terre, les quatre mines de quartz (Spruce Pine, Diamantina, Hot
+  Springs, Madagascar ; `/gisements quartz`) ont des **géodes de quartz certus** semées de quartz
+  bourgeonnant (voir « Ce que ça change en jeu »). Aux Landes, chaque météorite en a aussi. Un bloc
+  de quartz certus et un cristal chargé jetés dans l'eau donnent un quartz bourgeonnant abîmé
+  (recette de transformation d'AE2) : une ferme se recrée ailleurs.
+- **Les météorites** : pierre céleste, quartz bourgeonnant (jusqu'au parfait) et, au cœur, le
+  **cube mystérieux** qui donne les quatre presses de l'inscripteur, les seules qu'on ne fabrique
+  pas (elles se copient ensuite à l'inscripteur, avec un bloc de fer). C'est une structure d'AE2
+  (`ae2:meteorite`, biomes `#minecraft:is_overworld`), posée à la génération des chunks : une chance
+  sur deux par carré de 32 chunks (`random_spread`, espacement 32, séparation 8). **La carte de la
+  Terre**, faite d'avance, n'en a pas : ses chunks ne se génèrent plus. **Les Landes** (générateur de
+  l'overworld, une zone neuve de 2 000 × 2 000 blocs toutes les cinq heures) en ont six à huit par
+  zone ; la boussole à météorites d'AE2 montre la plus proche. Les fichiers `compass_*.dat` d'AE2
+  dans les données des Landes, sur le serveur, montrent qu'il s'en est déjà formé.
+- **L'énergie** : la chambre à vibrations d'AE2 brûle du combustible ; l'**accepteur d'énergie**
+  prend le FE, du **biogénérateur** de DoHy posé contre lui (il pousse son énergie à tous ses
+  voisins qui en prennent) ou d'un câble de NTM NEXT (5 HE = 1 FE).
+
+### Au shop et au métier de Mineur
+
+- **Au shop** (`data/rates.csv`, prix régénérés par `tools/gen_prices.py`) : le **cristal de quartz
+  certus** dans « Fermes auto » (tier FARM, 1 200 par heure : deux fois le débit de l'éclat
+  d'améthyste, qui pousse de la même façon, parce que les accélérateurs de croissance d'AE2 le
+  pressent ; prix de base 15 $, 60 $ à l'achat) et la **pierre céleste** dans « Trouvables » (tier
+  FOUND, 2 400 par heure : une météorite en donne des centaines ; 17 $, 68 $ à l'achat). Le
+  cristal de fluix n'y est pas : il se fait de quartz certus, de redstone et de quartz du Nether,
+  et son prix ne ferait que rejouer le leur. Ni les presses : les météorites des Landes en donnent.
+- **Mineur** (`tools/bedrock_jobs.py`, liste `EXTRA`, puis `data/job_progression.json`) : la
+  **grappe de quartz certus** rapporte 5 XP, comme la grappe d'améthyste ; le **bloc de pierre
+  céleste** 6, comme l'obsidienne, de même dureté. Dès le niveau 0 ; un bloc posé par un joueur ne
+  rapporte rien, comme partout. Au passage, les huit plants minéraux du Botaniste, ajoutés à la main
+  dans `job_progression.json`, entrent dans `EXTRA` : une régénération les effaçait.
+- **Le silicium au palafurnace** : le palafurnace cuit avec les recettes du four, celles d'AE2
+  comprises : la poudre de quartz certus y devient du silicium, plus vite avec ses améliorations,
+  et un bus d'import d'AE2 en prend la sortie par le dessous.
+- Vérifié en jeu (captures v53 et v55, AE2 chargé) : les objets d'AE2 nommés ici existent ; prix
+  chargés (quartz certus 15 $ / 60 $, pierre céleste 17 $ / 68 $ ; 64 cristaux se vendraient
+  1 427 $, 64 pierres 1 304 $) ; Mineur : une grappe de quartz certus +5 XP, une pierre céleste +6,
+  une pierre céleste posée par le joueur puis cassée +0 ; quatre poudres de quartz certus et du
+  charbon au palafurnace (par la capacité) : deux silicium en 450 ticks.
+
+### Les machines du PalaMod et l'entonnoir en paladium
+
+- Les machines et les coffres du PalaMod n'étaient que des inventaires du jeu : un entonnoir les
+  remplissait, mais un bus d'AE2, un entonnoir de Create ou un convoyeur de NTM NEXT, qui passent
+  par la **capacité d'objets de NeoForge**, ne les voyaient pas. `PalaCapabilities` l'ouvre sur le
+  palafurnace, le cobblebreaker, le crusher, le totem des fleurs, le contrôleur de spawners, la
+  presse et la machine à caractères, le scanner de gènes et la centrifugeuse, la machine à
+  croquettes, la boîte à golem et les coffres. **Les mêmes faces que les entonnoirs** : un bus
+  d'import ne prend que ce qu'un entonnoir prendrait (les particules du cobblebreaker, pas sa
+  cobblestone ; le combustible du palafurnace, jamais par le dessous). Restent fermés,
+  volontairement : le broyeur, la palaforge, la palamachine et le créateur d'alchimie (travaillés à
+  la main) et le coffre-fort des gadgets.
+- **L'entonnoir en paladium** passe d'abord par un inventaire du jeu, comme avant ; à défaut, par la
+  capacité du bloc : il remplit et vide les blocs d'AE2 (coffre en pierre céleste, interface,
+  inscripteur, chargeur), les tiroirs, les machines de Create.
+- Détails : `docs/PALAMOD.md`, section 61.
+
+| Vérifié en jeu (captures v52, avec AE2 26.2.1-alpha et GuideME chargés) | Résultat |
+|---|---|
+| Palafurnace : minerai par le haut, charbon par le côté | 8 et 8 entrés |
+| Palafurnace : minerai par le dessous, dans les deux sens | refusé (0 et 0) ; le dessous ne montre que la sortie et le combustible |
+| Entonnoir vanilla sous le palafurnace (il passe désormais par la capacité) | 3 lingots de fer sortis, le charbon reste |
+| Cobblebreaker (les faces du socle) : cobblestone, terre, reprendre la cobblestone, une sortie | 64 entrés ; 0 ; 0 ; 5 sortis |
+| Coffre en améthyste : 100 terre entrés, 40 repris | 100 et 40 |
+| Palaforge | pas de capacité |
+| Entonnoir en paladium : coffre → coffre en pierre céleste d'AE2 (qui n'est pas un inventaire du jeu) | 32 lingots de fer et 20 redstone passés |
+| Entonnoir en paladium : coffre en pierre céleste → coffre | 16 lingots d'or passés |
+
+Pas essayé : un vrai bus ou une interface d'AE2 branchés sur un réseau (ils demandent la même
+capacité, par les mêmes appels que l'essai), Create et NTM NEXT.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses
@@ -3304,6 +3385,57 @@ intégrée ne comprend pas part chez un modèle de langage :
 - **La clé reste sur le serveur** : la config commune n'est jamais envoyée aux joueurs, et la clé
   n'est jamais écrite dans le journal (seulement le genre d'erreur). `/bot ia` : branchée ou non,
   le fournisseur, le modèle, le compte du jour, la dernière erreur.
+
+### Tes affaires (2026-12-03)
+
+Quand tu meurs, il dit « Je vais chercher tes affaires ! » et **va ramasser ce que tu as perdu**,
+là où tu es tombé (de loin ou d'une autre dimension, d'un coup), avant les cinq minutes où les
+objets disparaissent. Il les **garde à part**, pas dans son sac : il ne les confond pas avec les
+siens, n'en laisse aucun faute de place, et n'en perd aucun (même KO, même après un redémarrage
+du serveur). Puis il **te les rend** dès que tu es là : ton armure remise si tu n'en portes pas, le
+reste dans ton inventaire, et ce qui n'y tient pas à tes pieds. Ce qui est tombé dans la lave ou
+au fond d'un trou inaccessible, il le laisse ; l'expérience, il la ramasse en passant (*donne-moi
+ton xp* te la rend).
+
+Dans le chat : *rends-moi mes affaires*, *va chercher mes affaires* (ta dernière mort, cinq minutes
+au plus) ; `/bot affaires` ; la carte « Tes affaires » de son menu, quand il en garde. Rien avec la
+règle `keepInventory` (rien ne tombe), ni avec un mod de tombe qui les range déjà.
+
+### L'artisan (2026-12-03)
+
+*Fabrique 16 torches*, *fais-moi une pioche en fer*, *fabrique des planches* (ou `/bot fabrique
+<objet>`) : il cherche la recette (celles de la table de craft, de Minecraft et des mods), prend ce
+qu'il faut **dans son sac et les coffres près d'ici**, fabrique d'abord ce qui manque et se fabrique
+(des planches, des bâtons), va à une **table de craft** pour ce qui ne tient pas en deux cases sur
+deux — **il en pose une** s'il n'y en a pas et qu'il a de quoi la faire —, fabrique, et **te
+l'apporte**. Sans matériau précisé (*une pioche*), il ne touche ni à tes diamants, ni à l'or, ni au
+paladium : la plus solide des autres. S'il ne peut pas, il dit ce qui manque.
+
+**Seul**, quand les coffres n'ont pas ce qui lui manque : des **torches** (charbon et bâtons), une
+**pioche**, une **hache** ou une **épée** en pierre (sinon en bois), une **canne à pêche** — rien de
+précieux.
+
+### Le four (2026-12-03)
+
+*Cuis la viande*, *fonds le fer*, *fais cuire 10 poulets* (ou `/bot four <objet>`) : il prend ce qu'il
+faut cuire et **de quoi chauffer** (du charbon, sinon du bois) dans son sac et les coffres près d'ici,
+le met au **four le plus proche** (un fumoir pour la nourriture, un haut fourneau pour les minerais :
+deux fois plus vite), puis **retourne à ce qu'il faisait** — « C'est au four. Je reviens le chercher
+dans 3 minutes. » — et revient quand c'est cuit, avec l'expérience de la cuisson (*donne-moi ton xp*),
+pour **te l'apporter**. *La viande*, *à manger* : la nourriture crue la plus abondante. Pas de four :
+*fabrique un four* (huit pierres).
+
+**Seul**, quand il n'a rien d'autre à manger, il fait cuire un peu de viande crue (huit morceaux).
+
+### La lumière et les gestes (2026-12-03)
+
+*Éclaire le coin* (ou `/bot eclaire`) : il pose des **torches là où il fait sombre** autour de toi
+(douze blocs), juste assez pour que tout soit éclairé (une torche tous les six pas environ), du plus
+proche au plus loin, avec les torches de son sac (24 au plus) — les monstres n'y apparaissent plus.
+Jamais dans le claim d'un autre. Pas de torches : *fabrique des torches*.
+
+**Les gestes** : quand tu le salues, il lève la main et **s'accroupit deux fois**, comme les joueurs
+entre eux ; accroupis-toi tout près de lui, il te répond de même.
 
 ### La nuit (2026-12-03)
 
