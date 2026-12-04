@@ -232,6 +232,14 @@ rend le mini golem dans le sac de celui qui clique, les quatre métaux choisisse
 (`GolemBoxBlockEntity` devient `MachineMenu.Buttons`, et donne le métal choisi et le meilleur
 connu à l'écran). Vérifié en captures v58.
 
+**Lot 3, les écrans du jeu** (`feat/ui-vanilla`, PalaMod 10.3.0) : coffres, boîte de shulker,
+établi, fours, entonnoir, distributeur et balise reprennent l'écran du jeu sur le parchemin rouge
+de PalaMod (`tools/paladium_containers.py`, namespace `minecraft`, flamme et flèche du four en
+images séparées) ; `KitChests` et `KitWorkstations` sont retirés. L'inventaire prend le fond
+officiel de PalaMod (bois, lianes, P ; ce n'est pas le parchemin rouge), remis à la disposition de
+la 26.2, avec les boutons de DoHy. Enchantement, enclume et alambic gardent PalaVanillaGui.
+Vérifié en captures v59.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
