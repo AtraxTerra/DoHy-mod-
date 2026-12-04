@@ -86,11 +86,22 @@ public final class GolemMenus {
         return lines;
     }
 
-    /** Les trois pages du golem, en onglets : chacune reverifie que le golem est a portee. */
-    private static List<MenuView.Tab> tabs(String active) {
-        return List.of(new MenuView.Tab("Golem", "tab:golem_main", "golem_main".equals(active), ""),
-                new MenuView.Tab("Arbre", "tab:golem_tree", "golem_tree".equals(active), ""),
-                new MenuView.Tab("Comportement", "tab:golem_choices", "golem_choices".equals(active), ""));
+    /**
+     * Les pages du golem, en onglets : chacune reverifie que le golem est a portee. Le comportement
+     * n'est la qu'une fois une competence a choix acquise, le stockage qu'avec Stockeur, comme les
+     * boutons de l'ecran du golem ; l'arbre de Paladium ({@code GolemTreeScreen}) lit ces onglets.
+     */
+    private static List<MenuView.Tab> tabs(String active, GuardianGolem golem) {
+        List<MenuView.Tab> tabs = new ArrayList<>();
+        tabs.add(new MenuView.Tab("Golem", "tab:golem_main", "golem_main".equals(active), ""));
+        tabs.add(new MenuView.Tab("Arbre", "tab:golem_tree", "golem_tree".equals(active), ""));
+        if (golem == null || choicesAvailable(golem) || "golem_choices".equals(active)) {
+            tabs.add(new MenuView.Tab("Comportement", "tab:golem_choices", "golem_choices".equals(active), ""));
+        }
+        if (golem != null && golem.has(GolemUpgrade.STOCKAGE)) {
+            tabs.add(new MenuView.Tab("Stockage", "tab:golem_storage", false, ""));
+        }
+        return tabs;
     }
 
     /** Les controleurs du golem verifient tous que le golem est la et a portee. */
@@ -136,7 +147,38 @@ public final class GolemMenus {
 
         @Override
         public MenuView view(ServerPlayer player) {
-            return new MenuView(id(), "Golem gardien", "", List.of(), List.of(), false).withTabs(tabs("golem_main"));
+            return new MenuView(id(), "Golem gardien", "", List.of(), List.of(), false)
+                    .withTabs(tabs("golem_main", golem(player)));
+        }
+
+        @Override
+        protected void card(ServerPlayer player, String key, int button) {
+        }
+    }
+
+    // -- Stockage ----------------------------------------------------------
+
+    /** L'onglet « Stockage » des pages du kit et le bouton de l'arbre : le stockage de Paladium. */
+    public static final class StorageTab extends GolemScreen {
+        public static final StorageTab INSTANCE = new StorageTab();
+
+        private StorageTab() {
+            super("golem_storage");
+        }
+
+        @Override
+        public void open(ServerPlayer player) {
+            GuardianGolem golem = golem(player);
+            if (golem == null || !golem.has(GolemUpgrade.STOCKAGE)) {
+                UiNet.close(player);
+                return;
+            }
+            openStorage(player, golem);
+        }
+
+        @Override
+        public MenuView view(ServerPlayer player) {
+            return new MenuView(id(), "Stockage du golem", "", List.of(), List.of(), true);
         }
 
         @Override
@@ -193,7 +235,7 @@ public final class GolemMenus {
             List<MenuView.Stat> stats = List.of(new MenuView.Stat("POINTS", String.valueOf(golem.points()),
                     0xFF22E558));
             return new MenuView(id(), "Arbre du golem", "Un point par niveau du golem", stats,
-                    sections, true).withTabs(tabs("golem_tree"));
+                    sections, true).withTabs(tabs("golem_tree", golem));
         }
 
         private static String branchName(GolemUpgrade.Branch branch) {
@@ -304,7 +346,7 @@ public final class GolemMenus {
                 }
             }
             return new MenuView(id(), "Choix du golem", "", List.of(), sections, true)
-                    .withTabs(tabs("golem_choices"));
+                    .withTabs(tabs("golem_choices", golem));
         }
 
         @Override

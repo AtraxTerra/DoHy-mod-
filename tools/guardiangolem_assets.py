@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Les ecrans officiels du golem (GuardianGolem 6.1.0) : la machine a croquettes, son livre, la boite,
-l'ecran du golem et son stockage.
+l'ecran du golem, son stockage et son arbre de competences.
 
     python3 -I tools/guardiangolem_assets.py --import GuardianGolem-6.1.0.pala
     python3 -I tools/guardiangolem_assets.py --check
@@ -19,7 +19,7 @@ taille de leur noeud, assez fines pour l'echelle d'interface 4. Elles gardent le
 
 Chaque image est lissee a l'affichage (un .mcmeta). Les ecrans eux-memes sont
 client/ui/screen/GolemFoodScreen.java, GolemRecipeBookScreen.java, GolemBoxScreen.java,
-GolemMainScreen.java et GolemStorageScreen.java.
+GolemMainScreen.java, GolemStorageScreen.java et GolemTreeScreen.java.
 """
 
 import io
@@ -73,7 +73,27 @@ for _name, _size in (("tree", (124, 93)), ("menu", (124, 95)), ("inventory", (12
     PIECES["nav_" + _name] = ("nav/" + _name + ".png", _size, None, False)
     PIECES["nav_" + _name + "_hover"] = ("nav/" + _name + "_hover.png", _size, None, False)
 
+# L'arbre de competences (GuiGuardianGolemTree) : le fond de lave, a moitie de sa taille (il s'affiche
+# a 1280 x 2016 unites au plus), son cadre « Arbre de Competences », les cases (acquise ou non, et leur
+# survol) et les icones des competences que Berskar a.
+PIECES["tree_background"] = ("tree/background.png", (1500, 2250), None, True)
+PIECES["tree_frame"] = ("tree/foreground.png", (1920, 1080), None, True)
+for _name in ("slot", "slot_hover", "slot_off", "slot_off_hover"):
+    PIECES["tree_" + _name] = ("tree/" + _name + ".png", (156, 156), None, False)
+TREE_ICONS = ("golemancie", "utils", "war", "farmer", "innovative", "greedy", "mecagolem", "discreet", "inbox",
+              "stockage", "housework", "witherhunter", "fighter", "berserker", "fighter2", "advanced_resistance",
+              "specialized_resistance", "carnage", "acceleration", "last_breath", "mad_golem", "magician",
+              "desynchronization", "pacification", "industrial_regime", "iron_maker", "amethyst_maker",
+              "titane_maker", "paladium_maker", "shield")
+for _name in TREE_ICONS:
+    PIECES["icon_" + _name] = ("icons/" + _name + ".png", (20, 20) if _name == "war" else (16, 16), None, False)
+
 MCMETA = json.dumps({"texture": {"blur": True, "clamp": True}}, indent=2) + "\n"
+
+
+def smooth(name):
+    """Les icones des competences sont du pixel art : pas de lissage, comme dans le jar."""
+    return not name.startswith("icon_")
 
 
 def png_size(path):
@@ -123,7 +143,10 @@ def problems():
         elif png_size(path) != size:
             found.append("%s.png fait %s au lieu de %s" % (name, png_size(path), size))
         meta = path + ".mcmeta"
-        if not os.path.exists(meta) or open(meta, encoding="utf-8").read() != MCMETA:
+        if not smooth(name):
+            if os.path.exists(meta):
+                found.append("%s.png.mcmeta en trop (pixel art)" % name)
+        elif not os.path.exists(meta) or open(meta, encoding="utf-8").read() != MCMETA:
             found.append("%s.png.mcmeta manque ou differe" % name)
     return found
 
@@ -135,7 +158,7 @@ def main():
         if jar:
             import_from(jar)
         for name in PIECES:
-            if os.path.exists(os.path.join(OUT, name + ".png")):
+            if os.path.exists(os.path.join(OUT, name + ".png")) and smooth(name):
                 with open(os.path.join(OUT, name + ".png.mcmeta"), "w", encoding="utf-8") as handle:
                     handle.write(MCMETA)
     stale = problems()

@@ -867,6 +867,35 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   l'arbre et les choix ; l'onglet « Golem » de l'arbre rouvre l'écran ; au niveau 40, la barre
   pleine rouge et orange, « Niveau 40 (Niveau max) ».
 
+### Lot 5 : l'arbre de compétences du golem (GuardianGolem 6.1.0)
+
+- **L'écran** (`GolemTreeScreen` ; `GuiGuardianGolemTree` et `GuiTreeItem` du jar) : le plan de
+  1920 × 1080 du kit vaut l'écran du jar à l'échelle 2 (deux unités par pixel d'interface). Le fond
+  de lave (640 × 1008 pixels du jar, l'image à moitié de sa taille) glisse à la souris derrière la
+  fenêtre du jar (de 20,57 à 82,57 % de la largeur, de 23,61 à 83,61 % de la hauteur), dans les
+  bornes du jar, ouvert au même endroit (`currentY` 150) ; le cadre « Arbre de Compétences » par-dessus.
+- **Les compétences** : chacune à sa place de `ModGuardianUpgrades` (Golémancie en 300, 300 ;
+  utilitaire vers le haut, guerre et fermier vers le bas), une case de 22 pixels agrandie de 1,2,
+  allumée si le golem l'a (`slot`, sinon `slot_off`, et leur survol), l'icône du jar dedans ; un
+  trait d'un pixel vers la compétence parente, blanc si elle est acquise, noir sinon. Les points de
+  capacité en bas à droite, comme dans le jar ; les trois boutons du bas (choix et stockage par les
+  onglets de la page). Les six compétences du jar que Berskar n'a pas (alerte, démembrement,
+  multiplication 1 à 3, autocrafteur) n'y sont pas.
+- **Ce qui ne change pas** : les données et l'achat restent ceux de la page du kit
+  (`GolemMenus.Tree`), dont cet écran remplace le dessin (`UiClient` : une page du kit peut avoir
+  son écran). Un clic sur une compétence disponible l'achète (un clic par quart de seconde, comme
+  le jar) ; Golem fou ferme l'écran. Effacement arrière : l'écran du golem.
+- **Les onglets des pages du golem** : « Comportement » n'est offert qu'une fois une compétence à
+  choix acquise, et un nouvel onglet « Stockage » avec Stockeur (`GolemMenus.StorageTab`), comme
+  les boutons de l'écran du golem.
+- **Ce que l'original n'a pas** : la molette fait défiler ; la bulle d'une compétence dit ce
+  qu'elle fait, son coût, et si elle est acquise, à acheter ou ce qu'il faut d'abord.
+- Vérifié en captures (v61) : l'arbre s'ouvre depuis l'écran du golem, Golémancie en haut de la
+  fenêtre et les voies guerre et fermier dessous ; l'achat d'Innovant l'allume (3 points, puis 2) ;
+  la molette fait monter jusqu'à la voie utilitaire (bulle « Utilitaire, 0 point, Acquise ») et
+  descendre jusqu'au bas des voies ; l'onglet du stockage l'ouvre, son bouton d'arbre y ramène,
+  l'effacement arrière rend l'écran du golem.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde
