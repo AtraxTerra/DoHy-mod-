@@ -8,7 +8,6 @@ import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -20,7 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Les ecrans de la monture, dans le kit d'interface : l'accueil, l'enclos et
- * les soins. L'inventaire de la monture reste un vrai conteneur.
+ * les soins. L'inventaire de la monture reste un vrai conteneur
+ * ({@link MountInventoryMenu}), avec l'ecran de Paladium.
  */
 public final class MountMenus {
 
@@ -47,8 +47,7 @@ public final class MountMenus {
             return;
         }
         UiNet.forget(player);
-        player.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new MountInventoryMenu(id, inventory, player),
-                Component.literal("Inventaire de " + MountManager.data(player).name())));
+        MountInventoryMenu.open(player);
     }
 
     public static void openBarn(ServerPlayer player, BarnControllerBlockEntity barn) {

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Les ecrans officiels de la monture (Mount 6.1.0, Paladium Games) : l'accueil.
+"""Les ecrans officiels de la monture (Mount 6.1.0, Paladium Games) : l'accueil et l'inventaire.
 
     python3 -I tools/mount_assets.py --import <Mount-6.1.0 : le jar ou son dossier extrait>
     python3 -I tools/mount_assets.py --check
 
 Le jar n'est pas dans le depot : --import ne sert qu'a le reprendre, la CI ne fait que --check.
-Credit dans le README (« Credits des textures »). Le fond (1920 x 1080, le plan de Zephyr-UI) passe
-en 256 couleurs, comme ceux du golem ; les petites pieces restent telles quelles. Les icones en pixel
-art (vie, competences, croix) ne sont pas lissees ; le fond et les hexagones le sont (un .mcmeta).
-L'ecran est client/ui/screen/MountHomeScreen.java.
+Credit dans le README (« Credits des textures »). Les fonds (1920 x 1080, le plan de Zephyr-UI)
+passent en 256 couleurs, comme ceux du golem ; les petites pieces restent telles quelles. Les icones en
+pixel art (vie, competences, croix) ne sont pas lissees ; les fonds, les cases et les hexagones le
+sont (un .mcmeta). Les ecrans sont client/ui/screen/MountHomeScreen.java et MountInventoryScreen.java.
+
+L'inventaire est un ecran de conteneur, au pixel de l'interface : son fond est decoupe au panneau
+(171, 95 du plan, deux colonnes vides a droite pour tomber sur 1580 = 395 x 4), et le fondu du bas
+au rectangle qu'il occupe. A l'echelle 4, un pixel du jar par pixel de l'ecran.
 """
 
 import io
@@ -22,20 +26,28 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "dohy", "textures", "gui", "kit", "mount")
 JAR = "assets/mount/textures/gui/"
 
-# L'image du mod -> (l'image du jar, la taille, en 256 couleurs ?, lissee ?).
+PLANE = (1920, 1080)
+
+# L'image du mod -> (l'image du jar, la taille, en 256 couleurs ?, lissee ?, la decoupe dans le plan ou
+# None pour l'image entiere).
 PIECES = {
-    "home": ("home/background.png", (1920, 1080), True, True),
-    "field": ("buttons/field.png", (307, 83), False, True),
-    "field_focused": ("buttons/field_focused.png", (312, 88), False, True),
-    "close": ("buttons/close.png", (45, 45), False, False),
-    "close_hover": ("buttons/close_hover.png", (45, 45), False, False),
-    "item": ("icons/item.png", (161, 161), False, True),
+    "home": ("home/background.png", PLANE, True, True, None),
+    "field": ("buttons/field.png", (307, 83), False, True, None),
+    "field_focused": ("buttons/field_focused.png", (312, 88), False, True, None),
+    "close": ("buttons/close.png", (45, 45), False, False, None),
+    "close_hover": ("buttons/close_hover.png", (45, 45), False, False, None),
+    "item": ("icons/item.png", (161, 161), False, True, None),
+    # L'inventaire (UIMountInventory) : le panneau, le fondu sur le bas des listes, les cases.
+    "inventory": ("inventory/background.png", (1580, 888), True, True, (171, 95, 1751, 983)),
+    "inventory_fade": ("inventory/foreground.png", (838, 84), False, True, (805, 813, 1643, 897)),
+    "slot": ("barn/container/slot.png", (112, 112), False, True, None),
+    "slot_locked": ("inventory/slot_locked.png", (88, 88), False, True, None),
 }
 for _bar in ("lvl", "xp", "hp"):
-    PIECES["hexa_%s_empty" % _bar] = ("icons/progress/%s/empty.png" % _bar, (157, 193), False, True)
-    PIECES["hexa_%s_fill" % _bar] = ("icons/progress/%s/fill.png" % _bar, (157, 193), False, True)
+    PIECES["hexa_%s_empty" % _bar] = ("icons/progress/%s/empty.png" % _bar, (157, 193), False, True, None)
+    PIECES["hexa_%s_fill" % _bar] = ("icons/progress/%s/fill.png" % _bar, (157, 193), False, True, None)
 for _health in ("25", "50", "75", "100"):
-    PIECES["health_" + _health] = ("icons/health/%s.png" % _health, (10, 10), False, False)
+    PIECES["health_" + _health] = ("icons/health/%s.png" % _health, (10, 10), False, False, None)
 
 MCMETA = json.dumps({"texture": {"blur": True, "clamp": True}}, indent=2) + "\n"
 
@@ -71,10 +83,13 @@ def paint(image, path):
 
 def import_from(source):
     os.makedirs(OUT, exist_ok=True)
-    for name, (jar_name, size, quantized, smooth) in PIECES.items():
+    for name, (jar_name, size, quantized, smooth, box) in PIECES.items():
         image = read(source, jar_name).convert("RGBA")
-        if image.size != size:
-            raise SystemExit("%s : %s au lieu de %s" % (jar_name, image.size, size))
+        expected = PLANE if box else size
+        if image.size != expected:
+            raise SystemExit("%s : %s au lieu de %s" % (jar_name, image.size, expected))
+        if box:
+            image = image.crop(box)
         path = os.path.join(OUT, name + ".png")
         if quantized:
             paint(image, path)
@@ -90,7 +105,7 @@ def import_from(source):
 
 def problems():
     found = []
-    for name, (_jar_name, size, _quantized, smooth) in PIECES.items():
+    for name, (_jar_name, size, _quantized, smooth, _box) in PIECES.items():
         path = os.path.join(OUT, name + ".png")
         if not os.path.exists(path):
             found.append("%s.png absent (--import Mount-6.1.0)" % name)

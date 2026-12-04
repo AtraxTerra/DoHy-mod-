@@ -303,10 +303,10 @@ pixel d'interface). Le fond passe avant les objets, les bulles après.
   POTS », les besoins en premier. Botaniste, `PALAMOD.md` § 50.
 - **Coffres en paladium** : la grille de 12 x 9, les anneaux teintés du métal, le titre au-dessus.
 - **Inventaires en coffre** : coffre de vente, guichet du musée, sac de la monture, coffre et
-  gardien du golem (le coffre du golem a pris l'écran de Paladium le 2026-12-04, lot 4 des écrans
-  officiels), coffre de l'End en paladium ont chacun leur type de menu (`KitMenus`) pour ouvrir
-  l'écran du kit au lieu du coffre vanilla. Le menu reste un `ChestMenu` ; l'écran affiche la
-  consigne de l'usage (« vendu à la fermeture »...).
+  gardien du golem (le coffre du golem et le sac de la monture ont pris les écrans de Paladium le
+  2026-12-04, lots 4 et 8 des écrans officiels), coffre de l'End en paladium ont chacun leur type
+  de menu (`KitMenus`) pour ouvrir l'écran du kit au lieu du coffre vanilla. Le menu reste un
+  `ChestMenu` ; l'écran affiche la consigne de l'usage (« vendu à la fermeture »...).
 
 ## L'inventaire du joueur (lot 5)
 
@@ -952,6 +952,50 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   « Tonnerre », la part d'XP à 75 % ; avec 64 croquettes, NOURRIR (clic droit) remplit l'énergie de
   120 à 3 320 et le bouton se grise faute de croquettes ; un Ravirok de niveau 60 (« Plume ») change
   le portrait et la compétence.
+
+### Lot 8 : l'inventaire de la monture (Mount 6.1.0)
+
+- **L'écran** (`MountInventoryScreen` ; `UIMountInventory` du jar), un écran de conteneur : le
+  panneau du jar découpé dans son plan de 1920 × 1080 et posé au quart, un pixel d'interface pour
+  quatre du fond (395 × 222), soit le dessin du jar au pixel près à l'échelle 4. Les places sont
+  celles du jar en pour cent de l'écran, ramenées au panneau : la case de corne sous « CORNES »
+  (15,5 %, 31 %) ; « INVENTAIRE MONTURE » et « VOTRE INVENTAIRE » en deux listes de quatre colonnes
+  (42,25 et 66,75 %, une case tous les 4,8 % de la largeur, depuis 27 % de la hauteur), les cadres
+  du jar (`barn/container/slot`, 4 % de large) ; leurs barres (62,4 et 86,8 %) et le curseur
+  (30 % de haut) ; le fondu du bas, sous lequel passe à demi la septième rangée, comme dans le jar ;
+  la croix ; la monture équipée à gauche (27 %, 74 %), avec la corne posée dans la case
+  (`setHornType`).
+- **Le défilement** : la molette fait défiler la liste sous la souris d'une rangée, la barre se
+  tire. Dans le jar, l'écran déplace les cases ; en 26.2 leur place est fixée à leur création.
+  Chaque case existe donc une fois par place où le défilement peut la montrer (neuf rangées, six
+  visibles : quatre fenêtres), tous les exemplaires visant la même case du conteneur ; l'écran
+  n'active que ceux de la fenêtre courante, et le serveur n'a pas à la connaître. Le shift-clic
+  passe par les premiers exemplaires : de la monture vers le joueur dans l'ordre du coffre du jeu
+  (la barre d'abord), du joueur vers la corne puis la monture.
+- **Ce qui ne change pas** : le contenu est celui du joueur (`MountData`), lu et écrit en direct ;
+  seules les `max(1, cases × niveau / 100)` premières cases s'ouvrent ; une case fermée garde ce
+  qu'elle contenait sans qu'on puisse y toucher ; la corne n'est qu'au Dancarok ; à plus de dix
+  blocs de la monture, l'écran se ferme.
+- **Ce qui diffère du jar** : le jar ne montre que les cases ouvertes. Ici les cases de l'espèce
+  qui restent fermées portent le cadenas du jar (`inventory/slot_locked`, celui de la corne hors
+  Dancarok), et la bulle dit à quel niveau elles s'ouvrent ; au-delà des cases de l'espèce, une
+  case n'apparaît que si elle garde un objet (assombri, un petit cadenas dans le coin). La croix
+  ramène à l'accueil de la monture, comme dans le jar ; Échap ferme. Ce que l'original n'a pas :
+  les bulles de la corne, des cases fermées et de la monture (nom, espèce, niveau, cases).
+- Le sac quitte les coffres du kit (`KitMenus`) pour son propre type de menu
+  (`palamod:mount_inventory`), qui envoie l'espèce, le niveau et le nom au client. Le portrait de
+  l'accueil et celui de l'inventaire passent par `MountPortrait`, qui pose les pieds de la monture
+  à 74 % de la hauteur comme le jar (l'accueil du lot 7 les posait un peu plus haut).
+- **Images** : `tools/mount_assets.py` (le fond découpé en 256 couleurs, le fondu et les cases
+  lissés).
+- Vérifié en captures (v64) : un Dancarok de niveau 50 (18 cases ouvertes, la corne en paladium
+  sur le portrait) ; les deux listes à la molette (la monture de deux puis trois rangées, le joueur
+  de trois), les curseurs qui suivent ; la bulle d'une case fermée (« S'ouvre au niveau 62 ») ;
+  une émeraude dans une case fermée, assombrie sous son cadenas ; au shift-clic, les pierres du
+  joueur vont à la première case libre de la monture, les diamants à la barre du joueur (la case
+  8 prise, la 7), l'émeraude ne bouge pas ; un Ravirok de niveau 30 (deux cases, la corne gardée
+  sous cadenas, les objets d'au-delà sous cadenas, la liste jusqu'à l'émeraude) ; un Tedarok de
+  niveau 100 (18 cases) ; la croix ramène à l'accueil.
 
 ## Vérification
 

@@ -13,11 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.LivingEntity;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -70,8 +67,7 @@ public final class MountHomeScreen extends UiScreen implements ViewScreen<MountH
     private MountHomeView view;
     private Field name;
     private Field shared;
-    private LivingEntity model;
-    private String modelSpecies = "";
+    private final MountPortrait portrait = new MountPortrait();
 
     public MountHomeScreen(MountHomeView view) {
         super(Component.literal("Monture"), WIDTH, HEIGHT);
@@ -204,37 +200,9 @@ public final class MountHomeScreen extends UiScreen implements ViewScreen<MountH
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        LivingEntity entity = model();
-        if (entity != null) {
-            // La boite de la monture en coordonnees de l'ecran, ses pieds en (72 %, 74 %).
-            float centerX = originX + MODEL_X * scale;
-            float feet = originY + MODEL_Y * scale;
-            float size = MODEL_SCALE * scale;
-            int half = Math.round(size * 2.0f);
-            int top = Math.round(feet - size * 3.5f);
-            int bottom = Math.round(feet);
-            float middleY = (top + bottom) / 2.0f;
-            InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, Math.round(centerX) - half, top,
-                    Math.round(centerX) + half, bottom, Math.round(size), 0.0625f, centerX - 40.0f, middleY, entity);
-        }
-    }
-
-    /** Un exemplaire de l'espece pour le portrait, cree une fois. */
-    private LivingEntity model() {
-        if (minecraft == null || minecraft.level == null) {
-            return null;
-        }
-        if (model == null || !modelSpecies.equals(view.species())) {
-            modelSpecies = view.species();
-            MountSpecies species = MountSpecies.byId(view.species());
-            model = species.entityType().create(minecraft.level, EntitySpawnReason.LOAD);
-            if (model != null) {
-                // Jamais ajoutee au monde : un numero a elle, que le rendu demande (aucune entite du jeu
-                // n'en a de negatif).
-                model.setId(-7000 - species.ordinal());
-            }
-        }
-        return model;
+        // La monture en coordonnees de l'ecran, ses pieds en (72 %, 74 %).
+        portrait.draw(graphics, MountSpecies.byId(view.species()), originX + MODEL_X * scale,
+                originY + MODEL_Y * scale, MODEL_SCALE * scale, 0);
     }
 
     @Override

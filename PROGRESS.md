@@ -268,6 +268,15 @@ niveau/XP/vie, énergie, compétences, boutons INVOQUER/NOURRIR/INVENTAIRE, port
 La page du kit reste pour les onglets et retours. Images : `tools/mount_assets.py`. Vérifié en
 captures v63.
 
+**Lot 8, l'inventaire de la monture** (`feat/ui-mount-inventory`, Mount 6.1.0) : le sac de la
+monture quitte les coffres du kit pour l'écran du jar (`MountInventoryMenu`/`MountInventoryScreen`,
+type de menu `palamod:mount_inventory`) : panneau du jar au pixel près à l'échelle 4, corne et
+portrait (corne posée comprise), deux listes de quatre colonnes qui défilent (molette, barre) sous
+le fondu du jar. Les cases ne bougeant pas en 26.2, chaque case a un exemplaire par fenêtre de
+défilement ; l'écran active la fenêtre courante. Cases fermées : cadenas du jar et niveau
+d'ouverture en bulle. La croix ramène à l'accueil. Portrait partagé avec l'accueil
+(`MountPortrait`), les pieds à 74 % comme le jar. Vérifié en captures v64.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
