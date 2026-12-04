@@ -497,7 +497,9 @@ final class BotTalk {
             case BIOME -> say(biome());
             case HELP -> say("Je sais suivre, tenir ton poste AFK, garder le coin, recolter, pecher, couper du "
                     + "bois, miner, ranger au bon coffre, m'occuper de ta boite a golem, t'apporter ce que tu "
-                    + "veux des coffres, et discuter. Ouvre mon menu : /bot.");
+                    + "veux des coffres, ouvrir et fermer les portes, actionner un bouton ou un levier, casser le "
+                    + "bloc que tu regardes, aller la ou tu regardes (va la), monter en bateau avec toi, et "
+                    + "discuter. Ouvre mon menu : /bot.");
             case AGE -> say(age(record));
             case FEEL -> say(feeling(record, text));
             case FAVORITE -> say(favorite(text));

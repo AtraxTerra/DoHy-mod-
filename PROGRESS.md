@@ -212,6 +212,34 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-04 (suite) — Le coéquipier : il agit sur ce qui l'entoure
+
+Demandé le 2026-12-04 (« Peux-tu améliorer le bot » ; à la question de ce qu'il fallait faire :
+« Plus intelligent et peux interagir avec son environnement »). Deux PR empilées sur
+`feat/ui-mount-barn` : celle-ci, puis « il voit et réfléchit ».
+
+**Il agit sur ce qui l'entoure** (`feat/bot-interagit`) : on lui montre les choses du regard
+(`BotPoint` : `ServerPlayer.pick` à 48 blocs pour le bloc, un rayon contre les boîtes des entités
+pour un véhicule). `BotUse`, une course : *ouvre/ferme la porte, le portillon, la trappe* (une porte
+double : les deux battants ; *ferme toutes les portes* : celles qui sont ouvertes à 12 blocs ; une
+porte en fer : son bouton ou son levier à deux blocs), *appuie sur le bouton*, *actionne le levier*,
+*sonne la cloche* (essayée par chaque face : elle ne sonne que frappée du bon côté), *casse ça* (le
+bloc montré, `BotDig` ; ni incassable, ni claim d'un autre, ni coffre plein, ni lave à côté). Le clic
+passe par `ServerPlayerGameMode.useItemOn` avec `ItemStack.EMPTY` : si le bloc ne répond pas, rien
+de ce qu'il tient n'est posé. *Va là* : son poste à l'endroit regardé. `BotRide` : *monte dans le
+bateau*, *monte avec moi* (il prend la place de derrière ; le premier assis tient la barre — s'il
+était assis le premier, il change de place), *descends* ; de lui-même, il monte dans le bateau de
+son propriétaire (une place libre, 10 blocs) et descend avec lui. `BotNavigator` : une navigation à
+lui pour le pilote (`PilotNavigation`, `GateEvaluator` : `PathType.FENCE` d'un portillon fermé
+devient `DOOR_WOOD_CLOSED`, que la navigation qui sait ouvrir les portes passe comme
+`WALKABLE_DOOR`), le clic sur les portillons, et ce qu'il a ouvert en passant se referme derrière
+lui. Chat (avant « coupe », « mine », « reste »...), `/bot ouvre|ferme|actionne|sonne|casse|va|monte|
+descends`, l'IA (`[ouvre: porte]`, `[casse]`, `[va: là]`...). Signatures 26.2 relevées par la sonde
+d'API (`WalkNodeEvaluator.getPathType(PathfindingContext, int, int, int)`, `PathfindingContext
+.getBlockState`, `GroundPathNavigation.createPathFinder`, `Entity.startRiding/stopRiding`, véhicules
+sous `vehicle.boat` et `vehicle.minecart`). Le chat testé hors du jeu (70 phrases : *ferme-la*,
+*casse-toi*, *ouvre ton sac*, *monte la garde* ne déclenchent rien).
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;

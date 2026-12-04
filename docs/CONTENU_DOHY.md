@@ -3147,8 +3147,8 @@ autour de lui** (à la distance de vue du serveur), les y fait tourner (distance
 fait **apparaître les monstres** : c'est ce qui en fait un remplaçant AFK. Il **reste connecté
 quand son propriétaire part**, et **revient seul au démarrage du serveur**, là où il était.
 
-Son corps suit les règles d'un joueur : il marche, saute, nage, court, ouvre les portes en bois,
-ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
+Son corps suit les règles d'un joueur : il marche, saute, nage, court, ouvre les portes en bois et
+les portillons (et les referme derrière lui), ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
 en main, clic droit maintenu). Le chemin est calculé par la navigation d'un zombie « pilote » jamais
 posé dans le monde, de la taille d'un joueur ; le coéquipier le suit en tenant ses touches.
 
@@ -3437,6 +3437,49 @@ Jamais dans le claim d'un autre. Pas de torches : *fabrique des torches*.
 **Les gestes** : quand tu le salues, il lève la main et **s'accroupit deux fois**, comme les joueurs
 entre eux ; accroupis-toi tout près de lui, il te répond de même.
 
+### Ce qui l'entoure (2026-12-04)
+
+Demandé le 2026-12-04 (« Peux-tu améliorer le bot » ; à la question de ce qu'il fallait faire :
+« Plus intelligent et peux interagir avec son environnement »). On lui **montre les choses du
+regard**, comme on pointe du doigt : on regarde la porte, le levier, le bloc ou l'endroit, et on lui
+parle (le regard porte à 48 blocs, un mur l'arrête). Sans rien montrer, il prend la chose la plus
+proche de son propriétaire. Comme un joueur : il y va, la regarde, fait un clic droit (la main vide
+pour le jeu : si la chose ne répond pas, rien de ce qu'il tient n'est posé).
+
+- **Les portes, les portillons, les trappes** : *ouvre la porte*, *ferme le portillon*, *ferme la
+  trappe*, *ouvre ça* ; *ferme toutes les portes* (ou *ferme tout*) : toutes celles qui sont
+  ouvertes à 12 blocs de toi. Une **porte double** : les deux battants. Une **porte en fer** : il
+  appuie sur son bouton ou actionne son levier (à deux blocs d'elle) ; sans bouton ni levier, il le
+  dit. *Ferme-la* reste une façon de le faire taire, pas une porte.
+- **Les boutons, les leviers, les cloches** : *appuie sur le bouton*, *actionne le levier* (*tire*,
+  *abaisse*, *bascule* ; *allume* ou *éteins le levier*), *sonne la cloche*. *Appuie* ou *allume ça*
+  sans nom : seulement la chose montrée (un levier pris au hasard pourrait tout déclencher).
+- **Casser** : *casse ça*, *casse ce bloc*, *détruis ça*, *enlève ce bloc* : le bloc montré, au
+  meilleur outil du sac et au temps qu'il faut (`BotDig` : les fissures se voient), ce qui tombe va
+  dans son sac. Jamais un bloc incassable, un bloc dans le claim d'un autre, un coffre qui contient
+  quelque chose (« vide-le d'abord »), ni un bloc qui touche la lave. *Casse-toi* ne casse rien.
+- **Aller là** : *va là*, *va là-bas*, *mets-toi là*, *va là où je regarde* : il va à l'endroit
+  regardé (sur le sol visé, ou devant le mur visé) et y tient son poste, tourné comme toi.
+  (*Viens ici* et *va ici* restent « suis-moi ».)
+- **Les bateaux et les wagonnets** : *monte dans le bateau*, *monte avec moi*, *embarque* : ton
+  bateau si tu y es (il prend la place de derrière : la barre reste à toi), sinon celui que tu
+  regardes, sinon le plus proche où il reste une place ; il y va (à la nage s'il le faut) et s'assied.
+  *Descends*, *sors du bateau*. **De lui-même**, en te suivant : tu montes dans un bateau à moins de
+  10 blocs de lui et il reste une place, il monte avec toi (« J'embarque avec toi ! ») et descend
+  quand tu descends. S'il était assis le premier, il change de place quand tu montes : la barre te
+  revient (le premier assis tient la barre). Seul à bord, il y reste tant que tu es près (12 blocs),
+  ou tant qu'il est à son poste ; assis, il ne s'accroupit plus (cela le ferait descendre).
+- **En marchant** : il ouvre les portes en bois **et les portillons** sur son chemin — le chemin du
+  pilote passe par un portillon fermé comme par une porte (le zombie, lui, ne sait pas ouvrir les
+  portillons : un enclos fermé était un mur, et il s'y téléportait) — et **les referme derrière
+  lui** une fois passé (à deux pas ; pas sur quelqu'un qui est dans le passage, ni au nez d'un
+  joueur qui arrive ; s'il est déjà loin, il la laisse).
+
+Les commandes : `/bot ouvre`, `/bot ferme`, `/bot actionne` (le bouton ou le levier regardé),
+`/bot sonne`, `/bot casse`, `/bot va` (l'endroit regardé ; `/bot va <lieu>` : un lieu qu'il connaît),
+`/bot monte`, `/bot descends`. L'IA : `[ouvre: porte]`, `[ferme: toutes les portes]`, `[appuie]`,
+`[actionne]`, `[sonne]`, `[casse]`, `[va: là]`, `[monte]`, `[descends]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3471,7 +3514,8 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`,
+`/bot ouvre|ferme|actionne|sonne|casse|monte|descends`, `/bot va [lieu]` (voir « Ce qui l'entoure »), `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
 `/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
@@ -3482,7 +3526,12 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
 - `teammate/BotPlayer` (le joueur : son tick complet, le KO au lieu de la mort, pas de portails),
   `BotConnection` et `BotListener` (une connexion qui se dit ouverte et jette tout, avant la
   vérification des canaux de NeoForge), `BotBrain` (défense, faim, ordres, AFK, KO, parole),
-  `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
+  `BotNavigator` (le zombie pilote et les touches ; sa navigation à lui, `PilotNavigation`, dont
+  le `GateEvaluator` fait d'un portillon fermé une porte en bois pour le chemin ; ce qu'il ouvre en
+  passant, il le referme), `BotPoint` (ce que son propriétaire regarde : le bloc, le véhicule,
+  l'endroit où se tenir), `BotUse` (ouvrir, fermer, appuyer, actionner, sonner, casser : la demande
+  comprise, la chose choisie, la course), `BotRide` (monter dans un bateau ou un wagonnet),
+  `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

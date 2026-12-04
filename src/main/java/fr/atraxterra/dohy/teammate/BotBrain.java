@@ -33,6 +33,7 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -162,6 +163,10 @@ final class BotBrain {
 
     /** Proprietaire deconnecte pendant qu'il le suivait : l'endroit ou il l'a laisse, a garder. */
     private Spot holdPoint;
+    /** Il voyage avec son proprietaire (le meme bateau) : il descendra quand il descendra. */
+    private boolean rideTogether;
+    /** Le prochain essai pour monter dans le bateau de son proprietaire (il le suit). */
+    private int boardTimer;
 
     BotBrain(BotPlayer bot) {
         this.bot = bot;
@@ -190,6 +195,7 @@ final class BotBrain {
         if (relocation != null) {
             Relocation to = relocation;
             relocation = null;
+            leaveSeat();
             bot.teleportTo(to.level(), to.pos().getX() + 0.5d, to.pos().getY(), to.pos().getZ() + 0.5d, Set.of(),
                     bot.getYRot(), 0.0f, false);
         }
@@ -236,6 +242,10 @@ final class BotBrain {
         shieldHold = 0;
         guard(false);
         if (hungry() && eat()) {
+            return;
+        }
+        // assis dans un bateau ou un wagonnet : il y reste (ou en descend), sans marcher
+        if (bot.isPassenger() && errand == null && seated(owner)) {
             return;
         }
         if (owner == null || !owner.isSleeping()) {
@@ -318,6 +328,19 @@ final class BotBrain {
             return;
         }
         double distance = bot.distanceToSqr(owner);
+        if (boardTimer > 0) {
+            boardTimer--;
+        }
+        // son proprietaire monte dans un bateau ou il reste une place : il monte avec lui (avant de le
+        // rejoindre d'un coup : sur l'eau, il n'y a pas ou poser les pieds)
+        if (owner.getVehicle() instanceof AbstractBoat boat && BotPoint.free(boat) && distance < 10.0d * 10.0d
+                && boardTimer <= 0 && bot.level() instanceof ServerLevel level) {
+            boardTimer = 200;
+            errand = new BotRide(bot, level, boat, true);
+            say(talk.pick("boardWith", "J'embarque avec toi !", "Attends-moi, je monte !",
+                    "Une place pour moi ? J'arrive !"), true);
+            return;
+        }
         if (distance > 32.0d * 32.0d || (nav.failures() >= 3 && distance > 36.0d)) {
             join(owner);
             return;
@@ -656,6 +679,7 @@ final class BotBrain {
         if (spot == null) {
             return;
         }
+        leaveSeat();
         bot.teleportTo(owner.level(), spot.getX() + 0.5d, spot.getY(), spot.getZ() + 0.5d, Set.of(), owner.getYRot(),
                 0.0f, false);
         nav.forgetFailures();
@@ -671,6 +695,7 @@ final class BotBrain {
         if (spot == null) {
             spot = pos;
         }
+        leaveSeat();
         bot.teleportTo(level, spot.getX() + 0.5d, spot.getY(), spot.getZ() + 0.5d, Set.of(), record.postYaw(), 0.0f,
                 false);
         nav.forgetFailures();
@@ -1385,6 +1410,10 @@ final class BotBrain {
             down = target == null && owner != null && owner.level() == bot.level() && owner.isShiftKeyDown()
                     && !owner.isPassenger() && bot.distanceToSqr(owner) < 4.0d * 4.0d;
         }
+        if (bot.isPassenger()) {
+            // assis dans un bateau, s'accroupir le ferait descendre (comme un joueur qui appuie sur Maj)
+            down = false;
+        }
         if (bot.isShiftKeyDown() != down) {
             bot.setShiftKeyDown(down);
         }
@@ -1452,8 +1481,139 @@ final class BotBrain {
         if (trip != null) {
             cancelErrand();
             storing = false;
+            // assis quelque part : il descend pour y aller
+            leaveSeat();
             errand = trip;
         }
+    }
+
+    // -- Ce qui l'entoure : portes, leviers, blocs, vehicules ---------------------------------------------
+
+    /** « Ouvre la porte », « appuie sur le bouton », « casse ca » : la course (avant la course en cours). */
+    void use(BotUse.Request request) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotUse.plan(this, bot, level, owner, request));
+    }
+
+    /**
+     * « Monte dans le bateau », « monte avec moi » : le vehicule de son proprietaire s'il y est, sinon
+     * celui qu'il regarde, sinon le plus proche ou il reste une place.
+     */
+    void ride() {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je monte apres.", true);
+            return;
+        }
+        Entity vehicle = owner.getVehicle() != null && BotPoint.vehicle(owner.getVehicle()) ? owner.getVehicle()
+                : null;
+        boolean together = vehicle != null;
+        if (vehicle == null && owner.level() == level) {
+            vehicle = BotPoint.entity(owner, BotPoint::vehicle);
+        }
+        if (vehicle == null && owner.level() == level) {
+            double nearest = 12.0d * 12.0d;
+            for (Entity found : level.getEntities((Entity) null, owner.getBoundingBox().inflate(12.0d),
+                    entity -> BotPoint.vehicle(entity) && BotPoint.free(entity))) {
+                double distance = found.distanceToSqr(owner);
+                if (distance < nearest) {
+                    nearest = distance;
+                    vehicle = found;
+                }
+            }
+        }
+        if (vehicle == null) {
+            say("Je ne vois pas de bateau ni de wagonnet libre par ici.", true);
+            return;
+        }
+        if (bot.getVehicle() == vehicle) {
+            say("Je suis deja a bord.", true);
+            return;
+        }
+        if (!BotPoint.free(vehicle)) {
+            say("Il n'y a plus de place pour moi dans " + BotPoint.name(vehicle) + ".", true);
+            return;
+        }
+        start(new BotRide(bot, level, vehicle, together));
+        say(together ? talk.pick("boardAsked", "J'arrive, je monte avec toi !", "Je te rejoins a bord !")
+                : "Je monte dans " + BotPoint.name(vehicle) + ".", true);
+    }
+
+    /** « Descends » : il descend de son vehicule (faux s'il n'est dans aucun). */
+    boolean dismount() {
+        if (!bot.isPassenger()) {
+            return false;
+        }
+        leaveSeat();
+        say(talk.pick("dismount", "Je descends.", "Pied a terre !", "Terminus, je descends."), true);
+        return true;
+    }
+
+    /** Il vient de s'asseoir : avec son proprietaire a bord, il descendra avec lui. */
+    void boarded(boolean together) {
+        rideTogether = together;
+        nav.stop();
+    }
+
+    /** Il descend de son vehicule, s'il est assis quelque part. */
+    private void leaveSeat() {
+        rideTogether = false;
+        if (bot.isPassenger()) {
+            bot.stopRiding();
+        }
+    }
+
+    /**
+     * Assis dans un vehicule : vrai s'il y reste (il ne marche pas). Avec son proprietaire a bord, il
+     * lui laisse la barre (le premier assis tient la barre) ; son proprietaire descendu, il descend
+     * aussi. Seul a bord (on le lui a demande), il y reste, sauf s'il le suit et qu'il s'en va.
+     */
+    private boolean seated(ServerPlayer owner) {
+        Entity vehicle = bot.getVehicle();
+        if (vehicle == null) {
+            return false;
+        }
+        nav.stop();
+        if (owner != null && owner.getVehicle() == vehicle) {
+            rideTogether = true;
+            if (vehicle.getFirstPassenger() == bot) {
+                // il etait monte le premier : il change de place, la barre revient a son proprietaire
+                // (sans le delai d'un joueur qui vient de descendre : il ne fait que changer de place)
+                bot.stopRiding();
+                bot.startRiding(vehicle, true, true);
+            }
+            bot.setYHeadRot(owner.getYHeadRot());
+            return true;
+        }
+        // seul a bord : il y reste en suivant son proprietaire tant qu'il est pres, ou a son poste s'il
+        // est la ; on l'envoie ailleurs (« va la »), ou son proprietaire s'en va : il descend
+        boolean stay;
+        if (rideTogether) {
+            stay = false;
+        } else if (record.order() == BotOrder.FOLLOW) {
+            stay = owner == null || owner.level() == bot.level() && bot.distanceToSqr(owner) <= 12.0d * 12.0d;
+        } else {
+            Spot spot = spot();
+            stay = spot == null || spot.level() == bot.level() && spot.pos().distanceToSqr(bot.position()) <= 36.0d;
+        }
+        if (!stay) {
+            leaveSeat();
+            return false;
+        }
+        if (owner != null && owner.level() == bot.level() && bot.distanceToSqr(owner) < 100.0d) {
+            bot.lookAt(EntityAnchorArgument.Anchor.EYES, owner.getEyePosition());
+        }
+        return true;
     }
 
     // -- Ses affaires ------------------------------------------------------------------------------------

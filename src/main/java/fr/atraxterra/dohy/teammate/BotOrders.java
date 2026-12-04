@@ -30,6 +30,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -60,6 +62,20 @@ public final class BotOrders {
     /** « Fabrique », « craft » : sans doute ; « fais-moi » : seulement si un objet qui se fabrique suit. */
     private static final Pattern CRAFT = Pattern.compile("(?:^| )(fabrique\\w*|craft\\w*|me fabriquer|nous fabriquer"
             + "|fais moi|fais nous|me faire|nous faire)(?= |$)");
+    /** « Va la », « mets-toi la-bas », « va la ou je regarde » : l'endroit qu'il montre du regard. */
+    private static final Pattern THERE = Pattern.compile("^(?:(?:va|vas|aller|file|cours|rends toi|deplace toi"
+            + "|avance)(?: vite)? (?:la|la bas|labas|par la|la dessus|la haut|la dedans|juste la|(?:la )?ou je"
+            + " (?:regarde|vise|montre|pointe))|(?:mets toi|met toi|place toi|poste toi|installe toi|positionne toi"
+            + "|tiens toi) (?:la|ici|la bas|labas|juste la|la dessus|(?:la )?ou je (?:regarde|vise|montre|pointe)))$");
+    /** Un bateau, un radeau, un wagonnet. */
+    private static final Pattern VEHICLE = Pattern.compile("(?<![a-z])(?:bateaux?|barques?|canots?|radeaux?"
+            + "|wagonnets?|wagons?|minecarts?|chariots?|vehicules?)(?![a-z])");
+    /** « Monte dans le bateau », « monte avec moi », « embarque » (avec un vehicule, ou « a bord »). */
+    private static final Pattern BOARD = Pattern.compile("^(monte|montes|monter|grimpe|grimper|embarque|embarquer"
+            + "|assieds toi|assied toi|asseois toi|installe toi|saute|viens|rejoins moi)(?: (.*))?$");
+    /** « Descends », « sors du bateau », « debarque ». */
+    private static final Pattern OFF = Pattern.compile("^(?:descends|descend|descendre|sors|sort|sortir|debarque"
+            + "|debarquer|quitte|quitter|saute)(?: (.*))?$");
     /** Le nombre devant l'objet, dans « /bot apporte 10 iron_ingot ». */
     private static final Pattern COUNT = Pattern.compile("^\\d+\\s+");
     /** Les noms proposes a la premiere invocation (on le renomme quand on veut). */
@@ -106,6 +122,23 @@ public final class BotOrders {
                 .then(Commands.literal("xp").executes(context -> xp(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("eclaire")
                         .executes(context -> light(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("ouvre").executes(context -> use(context.getSource().getPlayerOrException(),
+                        new BotUse.Request(BotUse.Act.OPEN, BotUse.Thing.ANY, false))))
+                .then(Commands.literal("ferme").executes(context -> use(context.getSource().getPlayerOrException(),
+                        new BotUse.Request(BotUse.Act.CLOSE, BotUse.Thing.ANY, false))))
+                .then(Commands.literal("actionne").executes(context -> flip(
+                        context.getSource().getPlayerOrException())))
+                .then(Commands.literal("sonne").executes(context -> use(context.getSource().getPlayerOrException(),
+                        new BotUse.Request(BotUse.Act.RING, BotUse.Thing.BELL, false))))
+                .then(Commands.literal("casse").executes(context -> use(context.getSource().getPlayerOrException(),
+                        new BotUse.Request(BotUse.Act.BREAK, BotUse.Thing.ANY, false, true))))
+                .then(Commands.literal("va").executes(context -> there(context.getSource().getPlayerOrException()))
+                        .then(Commands.argument("lieu", StringArgumentType.greedyString())
+                                .executes(context -> place(context.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(context, "lieu")))))
+                .then(Commands.literal("monte").executes(context -> ride(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("descends")
+                        .executes(context -> dismount(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("four").then(Commands.argument("objet", StringArgumentType.greedyString())
                         .executes(context -> cook(context.getSource().getPlayerOrException(), "cuis "
                                 + StringArgumentType.getString(context, "objet")) ? 1 : 0)))
@@ -306,6 +339,157 @@ public final class BotOrders {
             return 0;
         }
         return go(owner, mine.mind().places().get(index));
+    }
+
+    /**
+     * « Va la » : il va a l'endroit que son proprietaire regarde (le sol vise, ou devant le mur vise),
+     * et y reste (son poste, tourne comme son proprietaire).
+     */
+    static int there(ServerPlayer owner) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        BotPlayer bot = mine == null ? null : PlayerBots.online(server, mine);
+        if (bot == null) {
+            return fail(owner, mine == null ? "Tu n'as pas de coequipier : /bot invoquer."
+                    : mine.name() + " n'est pas connecte : /bot rappeler.");
+        }
+        BlockHitResult hit = BotPoint.block(owner);
+        if (hit == null) {
+            bot.brain().say("Montre-moi l'endroit : regarde-le, et redis-le-moi.", true);
+            return 0;
+        }
+        BlockPos spot = BotPoint.spot(owner.level(), hit);
+        if (spot == null) {
+            bot.brain().say("Je ne peux pas me tenir la : montre-moi un sol.", true);
+            return 0;
+        }
+        float yaw = owner.getYRot();
+        GlobalPos post = GlobalPos.of(owner.level().dimension(), spot);
+        PlayerBots.update(server, mine.id(), record -> record.withOrder(BotOrder.POST, Optional.of(post), yaw,
+                AfkAction.NONE));
+        bot.brain().reset();
+        bot.brain().say(bot.brain().talk().pick("there", "J'y vais !", "En route !", "D'accord, j'y vais.")
+                + " Je t'attends la-bas.", true);
+        return 1;
+    }
+
+    /** « /bot va la mine » : un lieu qu'il connait ; « la », « ici » : l'endroit regarde. */
+    static int place(ServerPlayer owner, String name) {
+        BotRecord mine = PlayerBots.of(owner);
+        if (mine == null) {
+            return fail(owner, "Tu n'as pas de coequipier : /bot invoquer.");
+        }
+        String plain = BotTalk.clean(name);
+        if (plain.matches("(?:la|ici|la bas|labas|par la)")) {
+            return there(owner);
+        }
+        List<BotMind.Place> found = BotMemory.find(mine.mind().places(), name);
+        if (found.size() == 1) {
+            return go(owner, found.getFirst());
+        }
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        if (found.isEmpty()) {
+            bot.brain().say("Je ne connais pas \"" + name + "\". Quand tu y seras, dis-moi : ici c'est " + name
+                    + ".", true);
+            return 0;
+        }
+        List<String> names = new ArrayList<>();
+        for (BotMind.Place place : found) {
+            names.add(BotSaid.swap(place.name()));
+        }
+        bot.brain().say("Lequel ? " + String.join(", ", names) + ".", true);
+        return 0;
+    }
+
+    /** Une porte, un levier, un bloc a casser : la demande, s'il est la. */
+    static int use(ServerPlayer owner, BotUse.Request request) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().use(request);
+        return 1;
+    }
+
+    /** « /bot actionne » : le bouton ou le levier regarde. */
+    static int flip(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        BlockHitResult hit = BotPoint.block(owner);
+        boolean lever = hit != null && owner.level().getBlockState(hit.getBlockPos()).is(Blocks.LEVER);
+        bot.brain().use(lever ? new BotUse.Request(BotUse.Act.LEVER_FLIP, BotUse.Thing.LEVER, false, true)
+                : new BotUse.Request(BotUse.Act.PRESS, BotUse.Thing.BUTTON, false, true));
+        return 1;
+    }
+
+    /** « Monte dans le bateau », « monte avec moi ». */
+    static int ride(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        bot.brain().ride();
+        return 1;
+    }
+
+    /** « Descends » : il descend de son vehicule. */
+    static int dismount(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        if (!bot.brain().dismount()) {
+            bot.brain().say("Je ne suis dans aucun vehicule.", true);
+        }
+        return 1;
+    }
+
+    /**
+     * Ses mains sur ce qui l'entoure, dans le chat : « ouvre la porte », « ferme les portes »,
+     * « appuie sur le bouton », « casse ca », « va la », « monte dans le bateau », « descends ».
+     * Vrai si c'en etait une (sinon, on laisse parler le reste).
+     */
+    static boolean act(ServerPlayer owner, BotPlayer bot, String rest) {
+        String text = BotTalk.clean(rest);
+        Matcher polite = BotUse.POLITE.matcher(text);
+        if (polite.lookingAt()) {
+            text = text.substring(polite.end());
+        }
+        text = text.replaceAll("(?: (?:stp|svp|s'?il te plait|merci|please|vite))+$", "").trim();
+        if (text.isEmpty()) {
+            return false;
+        }
+        if (THERE.matcher(text).matches()) {
+            there(owner);
+            return true;
+        }
+        Matcher board = BOARD.matcher(text);
+        if (board.matches()) {
+            String after = board.group(2) == null ? "" : board.group(2);
+            String verb = board.group(1);
+            boolean onboard = VEHICLE.matcher(after).find() || after.contains("a bord") || verb.startsWith("embarqu")
+                    || after.equals("avec moi") && (verb.startsWith("mont") || verb.startsWith("grimp"));
+            if (onboard) {
+                bot.brain().ride();
+                return true;
+            }
+        }
+        Matcher off = OFF.matcher(text);
+        if (off.matches() && (bot.isPassenger() || off.group(1) != null && VEHICLE.matcher(off.group(1)).find())) {
+            dismount(owner);
+            return true;
+        }
+        BotUse.Request request = BotUse.understand(text);
+        if (request != null) {
+            bot.brain().use(request);
+            return true;
+        }
+        return false;
     }
 
     static int store(ServerPlayer owner) {
@@ -756,6 +940,11 @@ public final class BotOrders {
         // « eclaire le coin » : des torches la ou il fait sombre (avant « coin » de « garde le coin »)
         if (has(rest, "eclaire", "pose des torches", "mets des torches", "torches partout", "allume le coin")) {
             bot.brain().light();
+            return;
+        }
+        // ses mains sur ce qui l'entoure : « ouvre la porte », « casse ca », « va la », « monte dans le
+        // bateau » (avant « coupe », « mine », « reste »...)
+        if (act(owner, bot, rest)) {
             return;
         }
         // « cuis la viande », « fonds le fer », « fabrique 16 torches » : avant « donne-moi », « mine »...
