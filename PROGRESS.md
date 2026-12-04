@@ -262,6 +262,12 @@ catégories y sont, les fermées assombries ; le menu s'ouvre donc toujours (bou
 grisés). Le gardien du golem garde l'écran du kit (fond gris du jeu dans le jar). Vérifié en
 captures v62.
 
+**Lot 7, l'accueil de la monture** (`feat/ui-mount-home`, Mount 6.1.0) : l'accueil devient l'écran
+du jar (`MountHomeScreen`, vue `MountHomeView`) : nom et part d'XP éditables, état, hexagones
+niveau/XP/vie, énergie, compétences, boutons INVOQUER/NOURRIR/INVENTAIRE, portrait de la monture.
+La page du kit reste pour les onglets et retours. Images : `tools/mount_assets.py`. Vérifié en
+captures v63.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la

@@ -91,6 +91,10 @@ public final class UiClient {
         // Le menu des choix du golem : la page du kit, dessinee comme le « Menu Choix » de GuardianGolem.
         SCREENS.put(fr.atraxterra.dohy.ui.view.UiNet.id("golem_choices"),
                 view -> new fr.atraxterra.dohy.client.ui.screen.GolemChoiceScreen((MenuView) view));
+        // La monture : l'accueil de Mount 6.1.0.
+        SCREENS.put(fr.atraxterra.dohy.palamod.mount.MountHomeView.ID,
+                view -> new fr.atraxterra.dohy.client.ui.screen.MountHomeScreen(
+                        (fr.atraxterra.dohy.palamod.mount.MountHomeView) view));
         SCREENS.put(fr.atraxterra.dohy.palamod.lucky.OneMillionView.ID,
                 view -> new fr.atraxterra.dohy.client.lucky.OneMillionScreen(
                         (fr.atraxterra.dohy.palamod.lucky.OneMillionView) view));

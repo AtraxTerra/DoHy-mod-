@@ -925,6 +925,34 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
 - **Le gardien du golem** (`GuiGuardianKeeper`) garde l'écran du kit : son fond dans le jar est un
   simple fond gris du jeu, sans dessin de Paladium.
 
+### Lot 7 : l'accueil de la monture (Mount 6.1.0)
+
+- **L'écran** (`MountHomeScreen` ; `UIMountHome` du jar), sur le plan de 1920 × 1080 de Zephyr-UI,
+  aux places du jar en pour cent de l'écran : le fond « MONTURE » et ses colonnes (NOM, ÉTAT, XP
+  PARTAGÉ, LA MONTURE, NOURRITURE, STATS) ; le nom et la part d'XP dans leurs champs (`field`,
+  `field_focused` à l'édition), qu'on change au clavier, Entrée pour valider (4 à 16 caractères
+  pour le nom, comme `/mount nom` ; 0 à 100 % pour l'XP) ; l'état, la tête selon la vie ; les trois
+  hexagones niveau, XP et vie, remplis par le bas, la valeur au centre ; la barre d'énergie ; les
+  compétences de l'espèce, une par ligne avec leur losange ; les boutons rouges de Paladium-UI
+  INVOQUER (ou DÉSINVOQUER), NOURRIR et INVENTAIRE, gris quand ils ne servent pas ; la croix ; la
+  monture elle-même à droite, de l'espèce équipée.
+- **Les données** : une vue à elle (`MountHomeView`, calculée par `MountMenus.homeView`), et ses
+  actions (`MountMenus.handleHome` : invoquer, nourrir, inventaire, nom, part d'XP). La page du kit
+  (`MountMenus.Home`) reste pour les onglets et les retours de l'enclos et des soins, qui ouvrent
+  cet écran ; sans monture équipée, elle le dit comme avant.
+- **Ce qui diffère du jar** : NOURRIR donne une croquette (un clic droit remplit), comme la page du
+  kit, au lieu d'ouvrir l'écran de nourriture du jar : sur Berskar, les croquettes viennent du sac.
+  Ce que l'original n'a pas : les bulles (fiche de la monture, valeurs exactes, ce que fait chaque
+  bouton).
+- **Images** : `tools/mount_assets.py --import Mount-6.1.0` (la CI fait `--check`), le fond en 256
+  couleurs ; les icônes en pixel art ne sont pas lissées.
+- Le portrait est un exemplaire de l'espèce créé pour l'écran, jamais ajouté au monde : il reçoit un
+  numéro négatif, que le rendu du jeu demande.
+- Vérifié en captures (v63) : un Tedarok de niveau 25 (« Eclair », 30 %) ; le nom passe à
+  « Tonnerre », la part d'XP à 75 % ; avec 64 croquettes, NOURRIR (clic droit) remplit l'énergie de
+  120 à 3 320 et le bouton se grise faute de croquettes ; un Ravirok de niveau 60 (« Plume ») change
+  le portrait et la compétence.
+
 ## Vérification
 
 Une branche de travail (`ci/shots`) lance un vrai client sous Xvfb sur GitHub, dans un monde
