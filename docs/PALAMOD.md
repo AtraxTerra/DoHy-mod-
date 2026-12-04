@@ -961,6 +961,8 @@ bloquait sur la première pile qui ne rentrait pas ; ici on essaie les suivantes
 inventaire au-dessus, il aspire les objets au sol, dans la zone de l'entonnoir vanilla —
 l'original n'aspirait rien, et paraissait en panne sous un tas d'objets (retour en jeu du
 2026-11-09). Il respecte ce qu'une machine accepte de lâcher (les particules d'un cobblebreaker).
+Depuis le 2026-12-03, il parle aussi aux **blocs des mods** qui ne sont pas des inventaires du jeu
+(AE2, tiroirs, machines de Create ou de NTM NEXT) : voir la section 61.
 
 ### Coffres — `ModdedChestContainer`, `BlockPaladiumEnderChest`, Iron Chests
 
@@ -1708,6 +1710,15 @@ s'excluent. Coûts et effets du code (les descriptions de l'original se trompaie
   goûter). Quarante fournées par seau.
 - **Écarts** : l'original consommait sans lave, pouvait consommer trois fois pour une fournée,
   versait dans une case qui ne contenait pas de croquettes et oubliait la fournée au redémarrage.
+- **Écart du 2026-12-04** (« La machine a croquettes ne fonctionne pas ») : un ingrédient vaut
+  aussi pour les paliers du dessous. Sans le livre de recettes de l'original, les bulles des cases
+  montrent trois lignes (en-cas, goûter, gros repas) ; une ligne entière de goûter (pomme de terre,
+  gravier, bœuf) ou de gros repas (pomme, pierre moussue, morue) ne donnait rien. Désormais : gros
+  repas (16) avec un ingrédient de repas et un autre de goûter ou de repas, goûter (8) avec deux
+  de goûter ou de repas, en-cas (5) avec trois ingrédients acceptés. Les mélanges de l'original
+  donnent ce qu'ils donnaient. L'écran dit ce que donneront les trois ingrédients et ce qui manque
+  (« Il faut de la lave », « Sortie pleine »), la bulle de la sortie rappelle les recettes, celle
+  du réservoir compte en fournées (le « 200 / 10000 mB » d'un seau prêtait à confusion).
 - Recette : deux **pommes en paladium** (portées ici : huit lingots et une pomme), findium,
   deux seaux d'eau, paladium compressé, deux obsidiennes, une étoile du Nether.
 - Une croquette donnée à un golem créateur rend 10 fer, 5 améthyste, 3 titane ou 1 paladium (le
@@ -5926,3 +5937,35 @@ Games, aureliancnx), au bytecode : `UIProfile` (le cadre et ses onglets), `UIPro
 - **Pas de boutons de serveur** (courrier, échange, hôtel des ventes, téléportation, blocage) ni de
   réglages de visibilité par morceau (`ProfileVisibilityToggleNode`) : un mod pour jouer seul.
 - **Pas de versions de badges** (`minVersion`, les saisons de Paladium).
+
+## 61. Les tuyaux des mods : AE2, Create, NTM NEXT (2026-12-03)
+
+Demandé le 2026-12-03 (« Peux-tu aborder la partie Applied Energistic ? », puis « AE2 dans le
+reste du serveur »). Les machines du PalaMod étaient des inventaires du jeu (`Container`) : un
+entonnoir vanilla ou en paladium les remplissait et les vidait. Les mods, eux, ne passent que par
+la **capacité d'objets de NeoForge** (`Capabilities.Item.BLOCK`) : AE2 (bus d'import, d'export et
+de stockage, interface, fournisseur de motifs), les entonnoirs et tapis de Create, les convoyeurs
+de NTM NEXT ne voyaient rien.
+
+- **`PalaCapabilities`** l'ouvre sur le palafurnace, le cobblebreaker, le crusher, le totem des
+  fleurs, le contrôleur de spawners, la presse et la machine à caractères, le scanner de gènes et la
+  centrifugeuse, la machine à croquettes, la boîte à golem et les coffres (améthyste, titane,
+  paladium, paladium vert, endium, or).
+- **Les mêmes faces que les entonnoirs** : la capacité suit les faces de chaque bloc
+  (`WorldlyContainerWrapper`). Le socle des machines (`MachineBlockEntity`) devient un
+  `WorldlyContainer` qui donne toutes les cases par toutes les faces avec les règles des entonnoirs
+  (`canPlaceItem` pour entrer, `hopperMayTake` pour sortir) : ce qu'un entonnoir ne prend pas, un
+  bus d'import ne le prend pas non plus (la cobblestone d'un cobblebreaker, le combustible d'un
+  palafurnace par le dessous). Un entonnoir vanilla fait exactement ce qu'il faisait.
+- **Restent fermés, volontairement** : le broyeur, la palaforge, la palamachine et le créateur
+  d'alchimie, qui se travaillent à la main (aucune face pour les entonnoirs non plus), et le
+  coffre-fort des gadgets.
+- **Sans face** (ce que demandent le robot de ferme ou un affichage) : l'inventaire entier, comme
+  les machines de l'agriculture. Au passage, le robot de ferme peut se lier à un coffre du PalaMod
+  (il demande la même capacité).
+- **L'entonnoir en paladium** passe toujours d'abord par un inventaire du jeu, comme avant ; à
+  défaut, par la capacité du bloc qu'il vise (il le remplit) et de celui du dessus (il le vide, une
+  pile par passage, ce que la capacité laisse sortir par la face du bas et que la destination prend).
+  Il alimente ainsi un coffre en pierre céleste, une interface, un inscripteur ou un chargeur d'AE2,
+  des tiroirs, une machine de Create.
+

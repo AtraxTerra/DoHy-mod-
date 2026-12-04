@@ -97,6 +97,9 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
   récompenses sont relevées dans PalaJobs et PalaMod 10.3.0.
 - **Écrans du jeu** (les runes et le losange XP de la table d'enchantement ; le tracé, les bulles et
   la flèche de l'alambic) : le jar PalaVanillaGui 6.6.1, de Paladium Games.
+- **Écrans du golem** (la machine à croquettes, sa jauge de lave, son feu et son livre de recettes
+  aux sept pages ; la boîte à golem, ses cases, ses croix et ses quatre métaux) : le jar
+  GuardianGolem 6.1.0, de Paladium Games (welsymc).
 - **Interfaces** (polices, hexagones des métiers, boutons, bannière) : les jars Paladium-UI et
   PalaJobs, de Paladium Games. Montserrat est sous licence SIL OFL (`assets/dohy/font/montserrat_ofl.txt`) ;
   les polices Minecraft Dungeons, Minecraft et Pixel NES sont reprises telles que Paladium les livre.
