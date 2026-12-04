@@ -96,6 +96,8 @@ public final class BotOrders {
                 .then(Commands.literal("golem")
                         .executes(context -> golem(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("xp").executes(context -> xp(context.getSource().getPlayerOrException())))
+                .then(Commands.literal("affaires").executes(context -> belongings(
+                        context.getSource().getPlayerOrException())))
                 .then(Commands.literal("apporte")
                         .executes(context -> fetch(context.getSource().getPlayerOrException(), ""))
                         .then(Commands.argument("objet", StringArgumentType.greedyString())
@@ -307,6 +309,21 @@ public final class BotOrders {
             return 0;
         }
         bot.brain().supplyNow();
+        return 1;
+    }
+
+    /** Tes affaires, ramassees la ou tu es tombe : il te les rend (ou va les chercher). */
+    static int belongings(ServerPlayer owner) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return 0;
+        }
+        BotRecord record = PlayerBots.of(owner);
+        if (record != null && !record.mind().keep().isEmpty()) {
+            bot.brain().giveBackNow();
+        } else {
+            bot.brain().recoverNow();
+        }
         return 1;
     }
 
@@ -658,6 +675,15 @@ public final class BotOrders {
         }
         if (has(rest, "tu peux parler", "reparle", "parle a nouveau")) {
             talk(owner, true);
+            return;
+        }
+        // ses affaires, la ou il est tombe : avant « va chercher » (un objet des coffres)
+        if (has(rest, "mes affaires", "mon stuff", "mes trucs", "mon inventaire")) {
+            if (has(rest, "rend", "redonne", "donne", "rapporte", "ramene", "file")) {
+                bot.brain().giveBackNow();
+            } else {
+                bot.brain().recoverNow();
+            }
             return;
         }
         // « donne-moi ton experience » avant « donne-moi 10 fer » (mais une fiole d'experience est un objet)

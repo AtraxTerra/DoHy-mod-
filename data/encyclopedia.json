@@ -4587,6 +4587,15 @@
           ]
         },
         {
+          "title": "Tes affaires",
+          "text": [
+            "Quand tu meurs, il va ramasser ce que tu as perdu, la ou tu es tombe, avant que ca disparaisse (cinq minutes).",
+            "Il les garde a part (pas dans son sac), meme KO ou apres un redemarrage, et te les rend des que tu es la : ton armure remise, le reste dans ton inventaire.",
+            "- rends-moi mes affaires, va chercher mes affaires ; /bot affaires ; la carte Tes affaires de son menu.",
+            "L'experience tombee, il la ramasse en passant : donne-moi ton xp te la rend."
+          ]
+        },
+        {
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
@@ -4616,6 +4625,7 @@
         "/bot ravitaille : se servir au coffre",
         "/bot golem : la boite a golem",
         "/bot xp : il te donne son experience",
+        "/bot affaires : il te rend tes affaires",
         "/bot remarques : combien il parle de lui-meme",
         "/bot ia : son IA est-elle branchee ?",
         "/bot apporte 10 fer : il te l'apporte",

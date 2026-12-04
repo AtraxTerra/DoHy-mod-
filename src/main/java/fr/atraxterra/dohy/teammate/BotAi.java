@@ -87,7 +87,7 @@ public final class BotAi {
     /** Les actions qu'il connait (la premiere trouvee compte). */
     private static final Set<String> KNOWN = Set.of("suis", "suivre", "reste", "rester", "poste", "garde", "garder",
             "recolte", "recolter", "bucheron", "bois", "mine", "miner", "peche", "pecher", "tape", "taper", "range",
-            "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va");
+            "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
     /** Ce qui ressemble a une cle dans un message d'erreur : jamais dans le journal. */
@@ -259,6 +259,14 @@ public final class BotAi {
                     BotOrders.fetch(owner, "apporte-moi " + argument);
                 }
             }
+            case "affaires" -> {
+                BotPlayer bot = PlayerBots.online(owner.level().getServer(), record);
+                if (bot != null && !record.mind().keep().isEmpty()) {
+                    bot.brain().giveBackNow();
+                } else if (bot != null) {
+                    bot.brain().recoverNow();
+                }
+            }
             case "va" -> {
                 List<BotMind.Place> found = BotMemory.find(record.mind().places(), argument);
                 if (!found.isEmpty()) {
@@ -312,6 +320,10 @@ public final class BotAi {
             }
             text.append("- les lieux que tu connais : ").append(String.join(", ", places)).append('\n');
         }
+        if (!mind.keep().isEmpty()) {
+            text.append("- tu gardes ses affaires, ramassees la ou il est tombe : ")
+                    .append(BotRecover.count(mind.keep())).append(" (tu les lui rends des qu'il est la).\n");
+        }
         if (!mind.notes().isEmpty()) {
             List<String> notes = new ArrayList<>();
             for (BotMind.Note note : mind.notes().subList(Math.max(0, mind.notes().size() - 8), mind.notes().size())) {
@@ -323,7 +335,8 @@ public final class BotAi {
         if (ACTIONS.get()) {
             text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par UNE action ")
                     .append("entre crochets : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
-                    .append("[range] [mange] [ravitaille] [golem] [xp] [apporte: quantite objet] [va: lieu connu]. ")
+                    .append("[range] [mange] [ravitaille] [golem] [xp] [affaires] [apporte: quantite objet] ")
+                    .append("[va: lieu connu]. ")
                     .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
                     .append("claire, pas d'action.\n");
         } else {
