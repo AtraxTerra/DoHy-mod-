@@ -252,6 +252,16 @@ garde la suite (une demi-seconde entre deux, au plus une demi-minute d'attente q
 temps de l'ordre suivant) ; un ordre à part vide la suite (`reset`). L'IA : ce qu'il voit dans son
 message système, et jusqu'à trois actions (`Reply.then`).
 
+**Il retient ce qu'il voit** (`feat/bot-souvenirs`, demandé : « Continue ») : `BotSights`. Toutes les
+cinq secondes (`afterTick`), les blocs précieux à dix blocs (`c:ores` du PalaMod, diamant, émeraude,
+or hors Nether, débris antiques ; les générateurs), à l'air libre et vus (`Level.clip` avec un
+`ClipContext` COLLIDER des yeux au bloc) ; regroupés en filons (cinq blocs), retenus dans
+`BotMind.sights` (`Sight` : genre sans « deepslate_ », bloc, endroit, nombre, heure réelle ; champ
+facultatif du codec, vingt-quatre au plus), annoncés par `BotRemarks.sighted`. Questions (avant
+`Ask`), *où sont…* et *oublie…* accrochés à `BotMemory.where`/`forgetPlace` après les lieux ; ordres
+dans `BotOrders.act` ; `BotSights.Mine`, la course qui mine les blocs du filon à l'air libre un à un
+(`BotDig`, `BotGear.toolFor`). L'IA : la ligne de ce qu'il a vu, `[extrais]`, `[montre]`.
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;

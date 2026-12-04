@@ -132,6 +132,20 @@ final class BotRemarks {
         }
     }
 
+    /** Il vient de voir quelque chose de precieux (des filons) : il le dit tout de suite. */
+    void sighted(BotRecord record, Component text) {
+        if (allowed(record, "sight", 200L, true)) {
+            bot.brain().say(text, true);
+        }
+    }
+
+    /** Un generateur de monstres en vue : un danger, dit a part. */
+    void spawner(BotRecord record, Component text) {
+        if (allowed(record, "spawner", 1200L, true)) {
+            bot.brain().say(text, true);
+        }
+    }
+
     /** Il vient de vaincre ce monstre : les gros (quarante points de vie et plus) valent une remarque. */
     void slain(BotRecord record, LivingEntity victim) {
         if (victim instanceof Enemy && victim.getMaxHealth() >= 40.0f) {

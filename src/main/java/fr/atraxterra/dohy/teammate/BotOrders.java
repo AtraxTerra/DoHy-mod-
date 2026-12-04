@@ -487,6 +487,10 @@ public final class BotOrders {
             dismount(owner);
             return true;
         }
+        // « mine les diamants », « montre-moi le paladium » : ce qu'il a vu en passant
+        if (BotSights.order(owner, bot, text)) {
+            return true;
+        }
         BotUse.Request request = BotUse.understand(text);
         if (request != null) {
             bot.brain().use(request);

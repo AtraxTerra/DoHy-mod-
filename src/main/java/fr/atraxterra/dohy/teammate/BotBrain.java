@@ -178,6 +178,10 @@ final class BotBrain {
     }
     /** Le prochain essai pour monter dans le bateau de son proprietaire (il le suit). */
     private int boardTimer;
+    /** Le prochain coup d'oeil a ce qu'il y a de precieux autour de lui (toutes les cinq secondes). */
+    private int sightTimer = 60;
+    /** Les filons qu'on lui a dit d'oublier : il ne les reprend pas en les revoyant (jusqu'a sa reconnexion). */
+    private final List<BotMind.Sight> ignoredSights = new ArrayList<>();
 
     BotBrain(BotPlayer bot) {
         this.bot = bot;
@@ -310,6 +314,10 @@ final class BotBrain {
     }
 
     void afterTick() {
+        if (++sightTimer >= 100 && record != null && knockout == 0 && !bot.isSleeping()) {
+            sightTimer = 0;
+            BotSights.look(this, bot, record, PlayerBots.ownerOnline(bot.level().getServer(), record));
+        }
         if (++remarkTimer >= 20 && record != null) {
             remarkTimer = 0;
             ServerPlayer owner = PlayerBots.ownerOnline(bot.level().getServer(), record);
@@ -1623,6 +1631,24 @@ final class BotBrain {
         start(new BotRide(bot, level, vehicle, together));
         say(together ? talk.pick("boardAsked", "J'arrive, je monte avec toi !", "Je te rejoins a bord !")
                 : "Je monte dans " + BotPoint.name(vehicle) + ".", true);
+    }
+
+    /** Les filons oublies a la demande (il ne les reprend pas). */
+    List<BotMind.Sight> ignoredSights() {
+        return ignoredSights;
+    }
+
+    /** « Mine les diamants » : il va au filon qu'il a vu et le mine (avant la course en cours). */
+    void mineSight(BotMind.Sight sight) {
+        if (!(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, j'y vais apres.", true);
+            return;
+        }
+        say(Component.literal("J'y vais : ").append(BotSights.name(sight)).append("."), true);
+        start(new BotSights.Mine(bot, level, sight));
     }
 
     /** « Descends » : il descend de son vehicule (faux s'il n'est dans aucun). */

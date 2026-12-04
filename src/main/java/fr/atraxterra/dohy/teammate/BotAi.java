@@ -89,7 +89,7 @@ public final class BotAi {
             "recolte", "recolter", "bucheron", "bois", "mine", "miner", "peche", "pecher", "tape", "taper", "range",
             "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires",
             "fabrique", "cuis", "eclaire", "ouvre", "ferme", "appuie", "actionne", "sonne", "casse", "monte",
-            "descends");
+            "descends", "extrais", "montre");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
     /** Ce qui ressemble a une cle dans un message d'erreur : jamais dans le journal. */
@@ -308,6 +308,19 @@ public final class BotAi {
             case "casse" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.BREAK, BotUse.Thing.ANY, false, true));
             case "monte" -> BotOrders.ride(owner);
             case "descends" -> BotOrders.dismount(owner);
+            case "extrais", "montre" -> {
+                BotPlayer bot = PlayerBots.online(owner.level().getServer(), record);
+                String family = BotSights.family(BotTalk.clean(argument));
+                if (bot == null) {
+                    return;
+                }
+                if (action.equals("extrais")) {
+                    BotSights.mine(owner, bot, record, family == null ? "*" : family);
+                } else {
+                    BotSights.order(owner, bot, "montre moi " + (family == null ? "ce que tu as vu"
+                            : BotTalk.clean(argument)));
+                }
+            }
             default -> DoHy.LOGGER.debug("Coequipier : action inconnue de l'IA ({})", action);
         }
     }
@@ -371,6 +384,7 @@ public final class BotAi {
             // ce qu'il voit vraiment : il en parle sans rien inventer
             text.append(BotSenses.forAi(bot, owner));
         }
+        text.append(BotSights.forAi(record, owner));
         if (ACTIONS.get()) {
             text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par une action ")
                     .append("entre crochets, ou par plusieurs dans l'ordre (trois au plus) s'il en demande plusieurs ")
@@ -381,7 +395,8 @@ public final class BotAi {
                     .append("[ouvre: porte, portillon ou trappe] [ferme: ...] (celle qu'il regarde, sinon la plus ")
                     .append("proche ; [ferme: toutes les portes]) [appuie] (un bouton) [actionne] (un levier) ")
                     .append("[sonne] (une cloche) [casse] (le bloc qu'il regarde) [monte] (dans son bateau, ou le ")
-                    .append("bateau ou le wagonnet qu'il regarde) [descends]. ")
+                    .append("bateau ou le wagonnet qu'il regarde) [descends] [extrais: diamants] (tu mines un ")
+                    .append("filon que tu as vu) [montre: diamants] (tu l'y emmenes). ")
                     .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
                     .append("claire, pas d'action.\n");
         } else {

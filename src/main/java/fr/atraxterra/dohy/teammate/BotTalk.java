@@ -281,6 +281,10 @@ final class BotTalk {
         if (bot.brain().memory().handle(owner, record, raw, named)) {
             return true;
         }
+        // ce qu'il a vu de precieux en passant (« t'as vu des diamants ? »)
+        if (BotSights.answer(bot.brain(), owner, record, text)) {
+            return true;
+        }
         if (raw.trim().endsWith("?") && text.matches("(ton|ta|tes) (sac|inventaire|affaires)")) {
             say(bag());
             last = Ask.INVENTORY;

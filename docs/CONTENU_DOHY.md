@@ -3514,6 +3514,28 @@ La suite de « plus intelligent » : il **regarde autour de lui** et en parle sa
 - **L'IA** reçoit ce qu'il voit (autour de lui, et ce que tu regardes) et peut lancer **jusqu'à trois
   actions dans l'ordre** (« [va: là] [casse] ») : la première tout de suite, les autres à la suite.
 
+### Il retient ce qu'il voit (2026-12-04)
+
+- **En passant**, toutes les cinq secondes, il regarde à dix blocs ce qu'il y a de **précieux** :
+  les minerais de diamant, d'émeraude, d'or (pas celui du Nether), les débris antiques, **tous les
+  minerais du PalaMod** (paladium, paladium vert, titane, améthyste, trixium, findium, endium…) et les
+  générateurs de monstres. Seulement ce qu'il voit vraiment : à l'air libre, et rien entre ses yeux
+  et le bloc (il ne voit pas à travers la roche). Un nouveau filon, il le dit (« Regarde : Minerai
+  de diamant x2, à 5 blocs devant toi ! » ; « Attention : un générateur de monstres… ») — pas quand
+  il creuse sa mine (il le dit déjà en cassant) — et **il s'en souvient** : vingt-quatre filons au
+  plus, avec l'endroit, combien de blocs et quand, **même après un redémarrage** (`BotMind.sights`).
+  Un filon miné depuis (par toi ou par lui), il l'oublie en repassant.
+- **Les questions** : *t'as vu des diamants ?*, *qu'est-ce que tu as trouvé ?*, *tes trouvailles*,
+  *où sont les diamants ?* — d'où ils sont vus de toi, les coordonnées, il y a combien de temps.
+- **Les ordres** : *mine les diamants* (*récupère le paladium*, *extrais l'or*, *va chercher les
+  diamants que tu as vus*) : il va au filon le plus proche de sa dimension et le mine bloc par bloc,
+  au bon outil (« Il me faut une meilleure pioche » sinon), jamais un bloc qui touche la lave ni dans
+  le claim d'un autre ; tout va dans son sac (*apporte-moi les diamants* pour les avoir). *Montre-moi
+  les diamants*, *va au paladium* : il y va et t'y attend (« Suis-moi ! »). *Oublie les diamants*.
+  *Va chercher des diamants* sans « que tu as vus » reste une demande aux coffres, et *mine* seul
+  reste la galerie.
+- **L'IA** sait ce qu'il a vu, et peut lancer `[extrais: diamants]` ou `[montre: diamants]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3566,7 +3588,8 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   l'endroit où se tenir), `BotUse` (ouvrir, fermer, appuyer, actionner, sonner, casser : la demande
   comprise, la chose choisie, la course), `BotRide` (monter dans un bateau ou un wagonnet),
   `BotSenses` (ce qu'il voit : autour de lui, le danger, la chose regardée ; pour le chat et pour
-  l'IA), `BotGear` (le sac), `BotWork` (récolter,
+  l'IA), `BotSights` (ce qu'il retient de précieux en passant, les questions et les ordres, la course
+  qui mine un filon), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et
