@@ -262,6 +262,25 @@ facultatif du codec, vingt-quatre au plus), annoncés par `BotRemarks.sighted`. 
 dans `BotOrders.act` ; `BotSights.Mine`, la course qui mine les blocs du filon à l'air libre un à un
 (`BotDig`, `BotGear.toolFor`). L'IA : la ligne de ce qu'il a vu, `[extrais]`, `[montre]`.
 
+**Il grimpe** (`feat/bot-grimpe`) : `BotNavigator.GateEvaluator.getNeighbors` ajoute aux voisins du
+zombie pilote, les pieds dans un bloc `BlockTags.CLIMBABLE`, la case du dessus si l'échelle continue
+(ou en haut d'un échafaudage, où l'on tient debout), sinon la sortie d'un pas de côté un cran plus
+haut (jamais la case vide au-dessus de l'échelle : un chemin qui s'y arrêtait le faisait retomber) ;
+celle du dessous quand c'en est un ; et, à côté, le haut d'un puits (un malus de 8 : traverser une
+pièce n'y fait pas tomber). `getNode` (protégé), `Node.type`/`costMalus` publics, `isNeighborValid`,
+relevés par la sonde. `steer` : droit dessus ou dessous sur une échelle, il se place d'abord au
+milieu d'un pas de côté (`slide`, sans se tourner : à moitié sous le plafond du couloir d'entrée, sa
+tête s'y cognait), puis ne fait que sauter (monter) ou lâcher (glisser), freiné de côté ; au bord du
+puits, encore sur ses pieds, il avance jusqu'à y entrer ; un échafaudage se descend accroupi
+(`crouching()`, lu par `BotBrain.crouch`). `level` : pendu, il ne passe à une sortie de côté qu'à sa
+hauteur (poussant vers le couloir d'en bas encore en l'air, sa tête heurtait le haut de l'ouverture,
+et contre un mur, sur une échelle, on grimpe : il remontait tout le puits). `climbing()` (pendu, ou
+tout juste sorti en haut, encore en l'air) : `moveTo` (sauf un point sur l'échelle même), `follow` et
+`reach` ne le croient pas arrivé — les captures v69 le montraient lâcher l'échelle à 3,4 blocs de son
+propriétaire et retomber, en boucle. `follow` : plus haut ou plus bas que lui avec un chemin complet
+(`failures() == 0`), il continue. Un chemin se calcule aussi pendu à l'échelle ; à l'arrêt sur une
+échelle, il s'y tient accroupi (`grip`).
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;

@@ -3147,8 +3147,8 @@ autour de lui** (à la distance de vue du serveur), les y fait tourner (distance
 fait **apparaître les monstres** : c'est ce qui en fait un remplaçant AFK. Il **reste connecté
 quand son propriétaire part**, et **revient seul au démarrage du serveur**, là où il était.
 
-Son corps suit les règles d'un joueur : il marche, saute, nage, court, ouvre les portes en bois et
-les portillons (et les referme derrière lui), ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
+Son corps suit les règles d'un joueur : il marche, saute, nage, court, grimpe aux échelles, ouvre
+les portes en bois et les portillons (et les referme derrière lui), ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
 en main, clic droit maintenu). Le chemin est calculé par la navigation d'un zombie « pilote » jamais
 posé dans le monde, de la taille d'un joueur ; le coéquipier le suit en tenant ses touches.
 
@@ -3535,6 +3535,22 @@ La suite de « plus intelligent » : il **regarde autour de lui** et en parle sa
   *Va chercher des diamants* sans « que tu as vus » reste une demande aux coffres, et *mine* seul
   reste la galerie.
 - **L'IA** sait ce qu'il a vu, et peut lancer `[extrais: diamants]` ou `[montre: diamants]`.
+
+### Il grimpe (2026-12-04)
+
+Les **échelles**, les **lianes** et les **échafaudages** se montent et se descendent : le chemin
+passe par eux case par case (le zombie pilote, lui, ne sait pas grimper : un puits à échelle était
+un mur, et le coéquipier se téléportait près de toi). En bas, il se place au milieu de l'échelle et
+monte en sautant, sans avancer (il en tomberait) ; en haut, il sort d'un pas de côté. Pour descendre,
+il entre dans le puits par le haut et se laisse glisser jusqu'au sol avant d'en sortir ; un
+**échafaudage** se descend **accroupi** (debout dessus, on y tient comme sur un plancher). Traverser
+une pièce ne le fait pas tomber dans un puits : y entrer coûte plus cher que d'en faire le tour, sauf
+pour descendre.
+
+Il ne s'arrête jamais pendu : tant qu'il n'a pas reposé le pied, il n'est pas « arrivé » (près de
+toi, il lâchait l'échelle et retombait). Tu es plus haut ou plus bas que lui et un chemin y mène : il
+te rejoint, même tout près. S'il doit s'arrêter sur une échelle (pour manger, par exemple), il s'y
+**tient accroupi**, comme un joueur, au lieu de glisser.
 
 ### La nuit (2026-12-03)
 

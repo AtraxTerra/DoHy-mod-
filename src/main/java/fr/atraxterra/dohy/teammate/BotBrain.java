@@ -368,9 +368,13 @@ final class BotBrain {
             join(owner);
             return;
         }
-        if (distance > 3.5d * 3.5d) {
-            nav.moveTo(owner.position(), 2.5d, distance > 64.0d);
-            return;
+        // pres de lui : il s'arrete, sauf s'il n'est pas a sa hauteur alors qu'un chemin y mene (en haut
+        // de l'echelle), ou s'il y est encore pendu (s'arreter la, il la lacherait)
+        boolean apart = Math.abs(bot.getY() - owner.getY()) > 1.5d && nav.failures() == 0;
+        if (distance > 3.5d * 3.5d || apart || nav.climbing()) {
+            if (!nav.moveTo(owner.position(), 2.5d, distance > 64.0d)) {
+                return;
+            }
         }
         hold(owner);
     }
@@ -669,7 +673,8 @@ final class BotBrain {
             return false;
         }
         double distance = bot.position().distanceToSqr(spot.pos());
-        if (distance <= slack * slack) {
+        // encore pendu a l'echelle : pas arrive (il la lacherait)
+        if (distance <= slack * slack && !nav.climbing()) {
             nav.stop();
             return true;
         }
@@ -1426,7 +1431,10 @@ final class BotBrain {
      */
     private void crouch(ServerPlayer owner) {
         boolean down;
-        if (gesture > 0) {
+        if (nav.crouching()) {
+            // un echafaudage se descend accroupi, et a l'arret sur une echelle, il s'y tient
+            down = true;
+        } else if (gesture > 0) {
             gesture--;
             down = gesture % 8 >= 4;
         } else {
