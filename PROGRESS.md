@@ -240,6 +240,15 @@ officiel de PalaMod (bois, lianes, P ; ce n'est pas le parchemin rouge), remis �
 la 26.2, avec les boutons de DoHy. Enchantement, enclume et alambic gardent PalaVanillaGui.
 Vérifié en captures v59.
 
+**Lot 4, l'écran du golem et son stockage** (`feat/ui-golem-main`, GuardianGolem 6.1.0) : l'accueil
+du golem devient l'écran du jar (`GolemMainMenu`/`GolemMainScreen` : portrait, barre de niveau,
+dégâts, vie, cases de la liste blanche et du nom, inventaire aux places du jar, boutons arbre, choix
+et stockage) ; le stockage passe en 4 × 4 (`GolemStorageMenu`/`GolemStorageScreen`). La liste
+blanche se copie et le nom se donne d'un clic avec l'objet tenu (étiquette renommée, usée) ; le nom
+passe par la pierre (`GolemData.name`). Cosmétiques absents de Berskar : cases assombries.
+Vérifié en captures v60. **Relevé** : la vie max du golem plafonne à 1 024 (plafond de l'attribut
+dans le jeu moderne), alors que la formule du jar monte à 200 + 125 par niveau.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la

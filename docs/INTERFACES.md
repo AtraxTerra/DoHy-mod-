@@ -247,7 +247,8 @@ Les menus en coffre de la partie Palamod passent sur la même `MenuView` :
 - **monture** : la fiche de la monture équipée (invoquer, nourrir, XP partagée), l'enclos
   (clic : équiper, clic droit : récupérer, Maj + clic : soigner) et le soin aux bandages ;
 - **golem** : l'accueil, l'arbre des compétences par branche (racine, utilitaire, guerre,
-  fermier) et les choix des compétences à option ;
+  fermier) et les choix des compétences à option (l'accueil a pris l'écran de Paladium le
+  2026-12-04 : « Les écrans officiels », lot 4) ;
 - **dimension du Mineur** : l'entrée (règles, session, rejoindre) et le bilan de fin de session ;
 - **table de l'alchimiste** : l'objet tenu et les deux enchantements mystiques, avec la raison
   d'un refus dans la bulle.
@@ -302,7 +303,8 @@ pixel d'interface). Le fond passe avant les objets, les bulles après.
   POTS », les besoins en premier. Botaniste, `PALAMOD.md` § 50.
 - **Coffres en paladium** : la grille de 12 x 9, les anneaux teintés du métal, le titre au-dessus.
 - **Inventaires en coffre** : coffre de vente, guichet du musée, sac de la monture, coffre et
-  gardien du golem, coffre de l'End en paladium ont chacun leur type de menu (`KitMenus`) pour ouvrir
+  gardien du golem (le coffre du golem a pris l'écran de Paladium le 2026-12-04, lot 4 des écrans
+  officiels), coffre de l'End en paladium ont chacun leur type de menu (`KitMenus`) pour ouvrir
   l'écran du kit au lieu du coffre vanilla. Le menu reste un `ChestMenu` ; l'écran affiche la
   consigne de l'usage (« vendu à la fermeture »...).
 
@@ -826,6 +828,44 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   des quatre de PalaMod) s'ouvrent sur l'écran du jeu et le fond de PalaMod ; l'inventaire sur le
   bois et les lianes, l'armure, le bouclier dans la case de la seconde main, le personnage dans
   son cadre et les boutons de DoHy autour.
+
+### Lot 4 : l'écran du golem et son stockage (GuardianGolem 6.1.0)
+
+- **L'écran du golem** (`GolemMainMenu`, `GolemMainScreen` ; `ContainerGolem` et
+  `GuiContainerGolem` du jar) : 422 × 227 pixels d'interface, le fond illustré étiré dessus (titre
+  « Golem » compris). Le golem dans son cadre, pieds en 113, 173 à l'échelle 27, le regard tourné
+  comme dans le jar ; la barre de niveau (`progress`, coupée à 157 + 1,9 pixel par pour cent ;
+  `progress_full`, rouge et orange, au niveau 40) sous son cadre à chaînes, « Niveau n (xp/suivant) »
+  ou « (Niveau max) » au-dessus ; les dégâts (entiers) et la vie à côté de l'épée et du cœur ;
+  l'inventaire du joueur aux places du jar (171, 127 au pas de 18, barre en 185).
+- **Les cases du golem** : dans le jar, la liste blanche, le renommeur et trois cosmétiques
+  restaient posés dans le golem. Ici, la liste blanche et le nom se posent comme on les présente
+  au golem : un clic sur la case avec une liste blanche tenue à la souris en copie les noms (la
+  liste reste à la souris, comme d'un clic sur le golem) ; un clic avec une étiquette renommée
+  donne son nom au golem et l'use, comme sur un animal (le renommeur du jar n'est pas porté).
+  L'écran se rouvre à jour ; la case montre la liste ou l'étiquette tant que le golem en a une, et
+  la bulle les noms ou le nom. Le nom passe par la pierre (`GolemData.name`). Les trois cases des
+  cosmétiques (chapeau, apparence, particules) sont assombries : Berskar n'a pas ces cosmétiques.
+- **Les boutons du bas** (`GolemNav`, `GuiTexturedButton` du jar) : l'arbre, les choix (l'icône
+  « menu ») et le stockage, 32 × 27, à 40 pixels l'un de l'autre, à cheval sur le bas du fond ; le
+  stockage seulement avec la compétence Stockeur, comme dans le jar. Les choix sont grisés tant
+  qu'aucune compétence à choix n'est acquise ; les points à dépenser sont en pastille sur l'arbre.
+  L'arbre et les choix restent des pages du kit ; leur onglet « Golem » rouvre cet écran.
+- **Le stockage** (`GolemStorageMenu`, `GolemStorageScreen` ; `StorageContainer` et
+  `GuiStorageContainer`) : 356 × 257, les 16 cases en carré de 4 × 4 (142, 68 au pas de 19), au lieu
+  du coffre de deux rangées aux deux cases fermées ; l'inventaire au pas de 19 (98, 158 ; barre en
+  218) ; les mêmes boutons, centrés sur 150. Un écran trop court pour eux (1080 pixels à l'échelle
+  4) les remonte sur le bas du fond.
+- **Ce que l'original n'a pas** : les bulles du portrait (nom, propriétaire, points, chargement,
+  nourriture), des dégâts exacts, de la vie en cours, des cases et des boutons. L'ancienne page
+  d'accueil du kit (`GolemMenus.Main`) n'est plus qu'un renvoi vers cet écran.
+- Vérifié en captures (v60) : un golem de niveau 12 (700/1789 XP, 3 points, Stockeur) ; l'écran
+  s'ouvre avec le golem dans son cadre, la barre, les dégâts et la vie, l'inventaire dans les cases
+  du fond, la pastille 3 sur l'arbre ; une étiquette « Titan » le renomme (l'étiquette s'use, la
+  barre de boss suit, le nom passe dans `GolemData`) ; une liste blanche « Alice, Bob » est copiée
+  et retourne au sac ; les boutons ouvrent le stockage (fer et diamants dans le carré de 4 × 4),
+  l'arbre et les choix ; l'onglet « Golem » de l'arbre rouvre l'écran ; au niveau 40, la barre
+  pleine rouge et orange, « Niveau 40 (Niveau max) ».
 
 ## Vérification
 
