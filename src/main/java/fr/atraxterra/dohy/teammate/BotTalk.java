@@ -65,7 +65,8 @@ final class BotTalk {
                 + "|la bas)|qu'?est ce que c'?est"
                 + "|qu est ce que c est|c'?est qui (ca|lui|celui la|celle la)|tu sais ce que c'?est"),
         SEE("qu'?est ce que tu vois|qu est ce que tu vois|tu vois quoi|que vois tu|tu vois quelque chose"
-                + "|(il )?y a quoi (autour|par ici|ici|dans le coin)|qu'?est ce qu'?il y a (autour|par ici|dans le coin)"
+                + "|(il )?y a quoi (autour|par ici|ici|dans le coin)"
+                + "|qu'?est ce qu'?il y a (autour|par ici|dans le coin)"
                 + "|qu'?y a t il autour|regarde autour( de toi)?|decris (moi )?(le coin|ce que tu vois|les alentours"
                 + "|ce qu'?il y a)|tu remarques quelque chose"),
         NEEDS("besoin de quoi|de quoi (as tu|tu as|t'?as) besoin|besoin de quelque chose|il te manque"
@@ -521,7 +522,8 @@ final class BotTalk {
                     + "veux des coffres, mettre et prendre dans un coffre, un tiroir ou une machine (mets 10 "
                     + "charbon dans le four, vide ce coffre), ouvrir et fermer les portes, actionner un bouton ou "
                     + "un levier, m'arreter a un nombre ou a une heure (coupe 32 buches, peche 10 minutes), surveiller "
-                    + "une machine (previens-moi quand le four a fini, rapporte-moi ce qui en sort), casser le "
+                    + "une machine (previens-moi quand le four a fini, rapporte-moi ce qui en sort), m'occuper des "
+                    + "betes (nourris les vaches, tonds les moutons, trais les vaches, ramasse les oeufs), casser le "
                     + "bloc que tu regardes, aller la ou tu regardes (va la), monter en bateau avec toi, et "
                     + "discuter. Ouvre mon menu : /bot.");
             case AGE -> say(age(record));

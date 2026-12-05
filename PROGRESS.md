@@ -380,6 +380,49 @@ précédentes : « remplis le four de charbon », « recharge le four de gauche 
 fausse, sans clé ni réseau, sur la branche d'essai) dont les trois actions se font, et son repli sur
 les mots-clés quand elle est en panne.
 
+**L'élevage** (`feat/bot-elevage`, demandé : « Continue ») :
+
+- `BotHerd` (une course) : `understand` (nourrir, tondre, traire, ramasser ; « occupe-toi des … »,
+  « ramasse la laine » et « va chercher du lait » ne sont pour lui que s'il y a de quoi : `sure`),
+  `plan` (les bêtes à seize blocs du propriétaire, hors du claim d'un autre) : `breed` par espèce,
+  deux par deux, avec ce que la bête mange (`Animal.isFood` sur le sac, puis les coffres) ; `shear`
+  (`Shearable.readyForShearing`, les moutons seulement si on ne dit pas quoi) ; `milk`
+  (`AbstractCow` et `Goat` adultes, un seau par traite) ; `gather` (les `ItemEntity` du nom, ou
+  tous). Les haltes aux coffres, puis une bête après l'autre : `sight` (un point de la bête à trois
+  blocs de ses yeux, sans contour de bloc entre les deux — `BlockGetter.traverseBlocks` sur le
+  contour des blocs qui ont une collision : une barrière fait un bloc de haut pour la main, l'herbe
+  ne compte pas), puis `Player.interactOn`, l'objet en main, et le résultat lu sur la bête
+  (`isInLove`, plus de laine, un seau de lait de plus). À six blocs d'elle, il tient ce qu'elle mange
+  (elle vient) ; pas de chemin : il le lui montre huit secondes par-dessus la barrière (`lure`),
+  sinon elle est comptée (`unreached`, « Je n'arrive pas jusqu'aux bêtes… »). La tonte finie,
+  `drops` : ce qui est tombé depuis (pas ce qui traînait déjà). `finish` : le compte rendu, et
+  `brain.recent` pour « mets-les dans le coffre ».
+- `BotNavigator.closeBehind` : ce qu'il a ouvert se referme dès que le battant ne le touche plus
+  (`panel` : la collision du bloc une fois fermé) et que son chemin n'y passe plus (`ahead`) — donc
+  aussi quand il l'a ouvert sans passer, ce qui laissait un portillon ouvert ; un portillon se
+  referme même avec des bêtes contre lui et un joueur à quelques pas (1,5 bloc au lieu de 4) ;
+  arrêté en travers, il fait un pas de côté (`stepAside`, quelques ticks par ouverture).
+- `BotWords.FIRST` : « laine » de toutes les couleurs, « oeuf » des trois sortes ; `alike` (la même
+  chose sous une autre sorte, pas une autre forme du matériau) ; `BotStock.sorts` : sans nombre, dans
+  un rangement, mettre et prendre toutes les sortes (« la laine », « les bûches »).
+- `BotOrders.act` (avant `BotStock`), `BotAi` (`[nourris: …]`, `[tonds: …]`, `[trais: …]`,
+  `[ramasse: …]`), l'aide.
+
+Vérifié en jeu (captures v77 à v81 : un enclos à portillon avec quatre vaches et quatre moutons, un
+enclos sans portillon avec deux cochons, deux poules entre quatre murs, un coffre avec le blé, les
+carottes, les graines, les cisailles et les seaux) : « nourris les vaches » (le blé au coffre, les
+quatre nourries, deux veaux ; redemandé : « Aucune bête n'est prête… ») ; « tonds les moutons » (les
+cisailles au coffre, il entre par le portillon, les quatre tondus, la laine ramassée : « J'ai : Laine
+blanche x5, Laine noire x3 ») ; « trais 2 vaches » (deux seaux de lait) ; « ramasse les oeufs » ;
+« mets la laine dans le coffre » puis « prends la laine dans le coffre » (les deux couleurs) ; une
+réponse d'IA simulée `[trais: 1]` ; « nourris les cochons » (par-dessus la barrière, un porcelet) ;
+« nourris les poules » (« Je n'arrive pas jusqu'aux bêtes : pas de chemin… ») ; « occupe-toi du
+champ » reste la récolte. À chaque étape le portillon est refermé et aucune bête n'est sortie (avant
+la correction, il restait ouvert après une traite par-dessus la barrière, et le troupeau sortait).
+Une porte en bois, aller et retour (« va en 481 -60 491 », « suis-moi ») : ouverte, passée,
+refermée. Pas essayé en jeu : les chèvres, les champimeuhs et les bêtes des mods, un grand troupeau,
+les bêtes du claim d'un autre.
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;

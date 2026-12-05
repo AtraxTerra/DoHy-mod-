@@ -1748,6 +1748,26 @@ final class BotBrain {
         return true;
     }
 
+    // -- L'elevage : « nourris les vaches », « tonds les moutons », « trais », « ramasse les oeufs » ----
+
+    /** Vrai si c'en etait une pour lui (« occupe-toi du champ » n'en est pas une : pas de bete de ce nom). */
+    boolean herd(BotHerd.Request request) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return true;
+        }
+        boolean[] handled = {true};
+        BotErrand trip = BotHerd.plan(this, bot, level, owner, request, handled);
+        if (trip != null) {
+            start(trip);
+        }
+        return handled[0];
+    }
+
     // -- Surveiller une machine : « previens-moi quand c'est pret » -------------------------------------------------
 
     /** La derniere machine ou il a mis ou pris quelque chose. */

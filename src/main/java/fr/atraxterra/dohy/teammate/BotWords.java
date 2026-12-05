@@ -140,11 +140,14 @@ final class BotWords {
             + "mangrove_planks,cherry_planks,pale_oak_planks,bamboo_planks;buche=oak_log,spruce_log,birch_log,"
             + "jungle_log,acacia_log,dark_oak_log,mangrove_log,cherry_log,pale_oak_log;pierre=cobblestone,stone,"
             + "cobbled_deepslate;roche=stone,cobblestone;terre=dirt;sable=sand;gravier=gravel;verre=glass;"
-            + "laine=white_wool;torche=torch;fleche=arrow;pain=bread;pomme=apple;carotte=carrot;"
+            + "laine=white_wool,light_gray_wool,gray_wool,black_wool,brown_wool,red_wool,orange_wool,yellow_wool,"
+            + "lime_wool,green_wool,cyan_wool,light_blue_wool,blue_wool,purple_wool,magenta_wool,pink_wool;"
+            + "torche=torch;fleche=arrow;pain=bread;pomme=apple;carotte=carrot;"
             + "patate=baked_potato,potato;steak=cooked_beef,beef;boeuf=cooked_beef,beef;"
             + "poulet=cooked_chicken,chicken;porc=cooked_porkchop,porkchop;mouton=cooked_mutton,mutton;"
             + "poisson=cooked_cod,cooked_salmon,cod,salmon;ble=wheat;graine=wheat_seeds;os=bone;ficelle=string;"
-            + "plume=feather;cuir=leather;oeuf=egg;sucre=sugar;papier=paper;livre=book;seau=bucket;silex=flint;"
+            + "plume=feather;cuir=leather;oeuf=egg,brown_egg,blue_egg;sucre=sugar;papier=paper;livre=book;"
+            + "seau=bucket;silex=flint;"
             + "argile=clay_ball,clay;brique=brick,bricks;obsidienne=obsidian;glowstone=glowstone_dust,glowstone;"
             + "slime=slime_ball;perle=ender_pearl;poudrecanon=gunpowder;echelle=ladder;coffre=chest;"
             + "four=furnace;etabli=crafting_table;lait=milk_bucket;eau=water_bucket;tnt=tnt;rail=rail;"
@@ -323,6 +326,24 @@ final class BotWords {
 
     private interface Value {
         double of(ItemStack stack);
+    }
+
+    /**
+     * La meme chose sous une autre sorte (la laine d'une autre couleur, la buche d'un autre bois), pas une
+     * autre forme du materiau (le lingot et le fer brut, le poisson cru et le cuit).
+     */
+    static boolean alike(Item one, Item other) {
+        return forms(one).equals(forms(other));
+    }
+
+    private static Set<String> forms(Item item) {
+        Set<String> forms = new HashSet<>();
+        for (String token : BuiltInRegistries.ITEM.getKey(item).getPath().split("[^a-z0-9]+")) {
+            if (FORM.containsKey(token)) {
+                forms.add(token);
+            }
+        }
+        return forms;
     }
 
     private static Item best(Collection<Item> candidates, Value value) {
