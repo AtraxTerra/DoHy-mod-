@@ -58,6 +58,16 @@ final class BotTalk {
                 + "|(t'?as|tu as|as tu) (combien d'?|de l'?|des )?(xp|experience)"),
         STAT("combien (de |d'?)(monstres?|mobs?|zombies?|creepers?|squelettes?|arbres?|minerais?"
                 + "|recoltes?|poissons?|prises?|ko|fois)"),
+        DANGER("(il )?y a (du|un) danger|c'?est dangereux|(il )?y a des (monstres|mobs|ennemis)|on est en securite"
+                + "|(tu entends|t'?entends|entends tu) (quelque chose|des|un bruit)|des (monstres|mobs) (autour|par ici"
+                + "|dans le coin)|c'?est sur ici|c'?est safe|on est tranquilles?|on risque quelque chose"),
+        WHAT("c'?est quoi (ca|cela|ce (?!biome|coin|lieu)[a-z]+|cet (?!endroit)[a-z]+|cette [a-z]+|la dessus"
+                + "|la bas)|qu'?est ce que c'?est"
+                + "|qu est ce que c est|c'?est qui (ca|lui|celui la|celle la)|tu sais ce que c'?est"),
+        SEE("qu'?est ce que tu vois|qu est ce que tu vois|tu vois quoi|que vois tu|tu vois quelque chose"
+                + "|(il )?y a quoi (autour|par ici|ici|dans le coin)|qu'?est ce qu'?il y a (autour|par ici|dans le coin)"
+                + "|qu'?y a t il autour|regarde autour( de toi)?|decris (moi )?(le coin|ce que tu vois|les alentours"
+                + "|ce qu'?il y a)|tu remarques quelque chose"),
         NEEDS("besoin de quoi|de quoi (as tu|tu as|t'?as) besoin|besoin de quelque chose|il te manque"
                 + "|te manque t il|tu manques de"),
         WHERE("t'?es ou|t es ou|tu es ou|ou es tu|ou t'?es|ou tu es|ou est ce que tu es|(t'?es|tu es) loin"
@@ -484,6 +494,9 @@ final class BotTalk {
                     + "niveau " + bot.experienceLevel + " (" + BotOrders.experience(bot) + " points). Dis-moi "
                     + "\"donne-moi ton xp\" quand tu les veux.");
             case STAT -> say(stat(record, text));
+            case DANGER -> say(BotSenses.danger(bot, owner));
+            case WHAT -> say(BotSenses.what(bot, owner));
+            case SEE -> say(BotSenses.around(bot, owner));
             case NEEDS -> needs(owner, record);
             case WHERE -> where(owner);
             case DOING -> say(doing(brain, record, owner));
@@ -497,7 +510,9 @@ final class BotTalk {
             case BIOME -> say(biome());
             case HELP -> say("Je sais suivre, tenir ton poste AFK, garder le coin, recolter, pecher, couper du "
                     + "bois, miner, ranger au bon coffre, m'occuper de ta boite a golem, t'apporter ce que tu "
-                    + "veux des coffres, et discuter. Ouvre mon menu : /bot.");
+                    + "veux des coffres, ouvrir et fermer les portes, actionner un bouton ou un levier, casser le "
+                    + "bloc que tu regardes, aller la ou tu regardes (va la), monter en bateau avec toi, et "
+                    + "discuter. Ouvre mon menu : /bot.");
             case AGE -> say(age(record));
             case FEEL -> say(feeling(record, text));
             case FAVORITE -> say(favorite(text));
@@ -533,6 +548,15 @@ final class BotTalk {
 
     /** Ce qu'il fait en ce moment, d'apres son etat. */
     Component doing(BotBrain brain, BotRecord record, ServerPlayer owner) {
+        Component now = doingNow(brain, record, owner);
+        List<String> next = brain.laterLabels();
+        if (next.isEmpty()) {
+            return now;
+        }
+        return Component.empty().append(now).append(" Ensuite : " + String.join(", puis ", next) + ".");
+    }
+
+    private Component doingNow(BotBrain brain, BotRecord record, ServerPlayer owner) {
         if (brain.knockedOut()) {
             return Component.literal("Je me repose, je suis KO. Encore quelques secondes.");
         }
