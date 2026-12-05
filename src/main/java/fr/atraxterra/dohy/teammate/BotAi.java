@@ -88,7 +88,8 @@ public final class BotAi {
     private static final Set<String> KNOWN = Set.of("suis", "suivre", "reste", "rester", "poste", "garde", "garder",
             "recolte", "recolter", "bucheron", "bois", "mine", "miner", "peche", "pecher", "tape", "taper", "range",
             "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires",
-            "fabrique", "cuis", "eclaire");
+            "fabrique", "cuis", "eclaire", "ouvre", "ferme", "appuie", "actionne", "sonne", "casse", "monte",
+            "descends");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
     /** Ce qui ressemble a une cle dans un message d'erreur : jamais dans le journal. */
@@ -279,8 +280,23 @@ public final class BotAi {
                 List<BotMind.Place> found = BotMemory.find(record.mind().places(), argument);
                 if (!found.isEmpty()) {
                     BotOrders.go(owner, found.getFirst());
+                } else if (BotTalk.clean(argument).matches("(?:|la|ici|la bas|labas|par la)")) {
+                    // l'endroit qu'il regarde
+                    BotOrders.there(owner);
                 }
             }
+            case "ouvre", "ferme" -> {
+                BotUse.Request request = BotUse.understand(BotTalk.clean(action + " " + argument));
+                BotOrders.use(owner, request != null ? request : new BotUse.Request(action.equals("ouvre")
+                        ? BotUse.Act.OPEN : BotUse.Act.CLOSE, BotUse.Thing.ANY, false));
+            }
+            case "appuie" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.PRESS, BotUse.Thing.BUTTON, false));
+            case "actionne" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.LEVER_FLIP, BotUse.Thing.LEVER,
+                    false));
+            case "sonne" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.RING, BotUse.Thing.BELL, false));
+            case "casse" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.BREAK, BotUse.Thing.ANY, false, true));
+            case "monte" -> BotOrders.ride(owner);
+            case "descends" -> BotOrders.dismount(owner);
             default -> DoHy.LOGGER.debug("Coequipier : action inconnue de l'IA ({})", action);
         }
     }
@@ -345,7 +361,11 @@ public final class BotAi {
                     .append("entre crochets : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
                     .append("[range] [mange] [ravitaille] [golem] [xp] [affaires] [apporte: quantite objet] ")
                     .append("[fabrique: quantite objet] [cuis: objet] [eclaire] ")
-                    .append("[va: lieu connu]. ")
+                    .append("[va: lieu connu] [va: la] (l'endroit que ").append(chief).append(" regarde) ")
+                    .append("[ouvre: porte, portillon ou trappe] [ferme: ...] (celle qu'il regarde, sinon la plus ")
+                    .append("proche ; [ferme: toutes les portes]) [appuie] (un bouton) [actionne] (un levier) ")
+                    .append("[sonne] (une cloche) [casse] (le bloc qu'il regarde) [monte] (dans son bateau, ou le ")
+                    .append("bateau ou le wagonnet qu'il regarde) [descends]. ")
                     .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
                     .append("claire, pas d'action.\n");
         } else {
