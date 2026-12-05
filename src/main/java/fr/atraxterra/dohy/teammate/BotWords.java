@@ -302,6 +302,25 @@ final class BotWords {
         return best;
     }
 
+    /**
+     * Cet objet compte-t-il pour ces mots (« coupe 32 buches », « mine 20 fer ») ? Le materiau lui-meme
+     * (ses formes connues, ou celles d'un mod), jamais un outil ni une armure.
+     */
+    static boolean counts(List<String> words, Item item) {
+        if (words.isEmpty() || new ItemStack(item).isDamageableItem()) {
+            return false;
+        }
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
+        if (words.size() == 1) {
+            List<String> first = FIRST.getOrDefault(words.get(0), FIRST.get(singular(words.get(0))));
+            if (first != null) {
+                return first.contains(id.getPath()) || first.contains(id.getPath().replace("deepslate_", ""))
+                        || !id.getNamespace().equals("minecraft") && !Double.isNaN(score(words, item));
+            }
+        }
+        return !Double.isNaN(score(words, item));
+    }
+
     private interface Value {
         double of(ItemStack stack);
     }

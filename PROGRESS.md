@@ -324,6 +324,34 @@ allées chercher au tonneau) ; le quartz certus dans l'inscripteur d'AE2 (la cap
 « mets 10 charbon là-dedans » sur le coffre en pierre du ciel regardé ; « le four de gauche » ;
 « vide le four de gauche dans le coffre » ; l'action `[mets: 5 charbon dans le tonneau]` de l'IA.
 
+**Les demandes précises** (`feat/bot-comprend`, empilée sur la précédente) :
+
+- `BotGoal` : le but d'un ordre, lu dans la phrase (`BotOrders.work` remplace `order` dans la chaîne
+  des mots-clés et dans les actions de l'IA) : un nombre (`BotWords.parse`, sans les mots de l'ordre ;
+  « arbres » : cinq bûches chacun), une durée (un nombre avec son unité, « une demi-heure »). Toutes
+  les dix ticks, il compte ce qui est entré dans le sac depuis la dernière fois (ce qui part au
+  coffre ne se décompte pas) ; `BotWords.counts` : le matériau lui-même (les formes connues du mot,
+  ou celles d'un mod), jamais un outil. Atteint, l'heure passée, ou plus rien à faire depuis 1800
+  ticks (`stalledGoal` dans les branches « rien à faire » de la récolte, du bûcheron et du mineur) :
+  `finishGoal` le dit, repasse à FOLLOW sans vider la suite (`doingLater`), et la relance (`soon`).
+  Tant qu'un but court, la suite attend (`nextLater`) et il ne range pas en chemin.
+- `BotOrders.THEN` : « et » devant un verbe d'ordre coupe aussi la phrase ; `fetch` : plusieurs
+  objets (« , », « et ») ; `BotStock.several` de même pour mettre et prendre ; `COORDS` (sur le
+  texte avec sa ponctuation : le signe moins) et `goTo` (64 blocs au plus du propriétaire).
+- `BotBrain.fetch` : « apporte-le-moi » donne ce qu'il vient de prendre (`recent`) ; ce qu'il a donné
+  n'est plus « le » (`BotFetch.give` vide `recent`).
+- `BotAi` : `plans` (phrase longue ou à conditions) et `ask(..., fallback)` : `obey` passe par l'IA
+  avant les mots-clés (`loose`), qui servent de repli si elle est en panne ; six actions ; les
+  actions à but, `[va: x y z]` ; 400 jetons ; la consigne des quantités exactes.
+
+Vérifié en jeu (captures v72) : « prends 5 charbon dans le coffre et mets-les dans le four » ;
+« apporte-moi 3 charbon et 2 diamants » ; « mets 4 fer brut et 2 quartz dans le tonneau » ; « va en
+505 -60 492 » (il y est, à son poste) et « va en 800 -60 800 » (refusé : 428 blocs) ; « reste ici 10
+secondes » (POST, puis FOLLOW) ; « coupe 6 buches et range-les dans le coffre » (six bûches, retour,
+rangement) ; une réponse d'IA simulée `[prends: 2 diamants dans le coffre] [mets: les dans le
+tonneau] [suis]` (les trois à la suite) et `[bucheron: 3 buches]` (l'ordre et son but, « J'en suis à
+0 sur 3 buches »). L'appel réel à un modèle n'est pas testé en CI (pas de clé).
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;

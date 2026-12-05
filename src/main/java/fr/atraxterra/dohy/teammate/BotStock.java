@@ -195,7 +195,7 @@ final class BotStock extends BotErrand {
         }
         if (match.matches() && !SIDE_ONLY.matcher(match.group(2)).matches()) {
             // (« recharge le four de gauche » : « de gauche » n'est pas ce qu'on y met)
-            return List.of(what(Mode.PUT, match.group(2), match.group(1), false, false));
+            return several(Mode.PUT, match.group(2), match.group(1), false, false);
         }
         match = PUT.matcher(text);
         if (match.matches() && match.group(3).matches(BAG)) {
@@ -210,7 +210,8 @@ final class BotStock extends BotErrand {
                 // « range tout dans les coffres » : son rangement habituel, coffre par coffre
                 return List.of();
             }
-            return List.of(request);
+            return request.scope() == Scope.NAMED ? several(Mode.PUT, match.group(1), match.group(3),
+                    request.sure(), false) : List.of(request);
         }
         match = PUT_HERE.matcher(text);
         if (match.matches() && !match.group(1).startsWith("toi") && !match.group(1).equals("te")) {
@@ -222,8 +223,8 @@ final class BotStock extends BotErrand {
         }
         match = TAKE.matcher(text);
         if (match.matches()) {
-            return List.of(what(Mode.TAKE, match.group(2), match.group(4), STRONG.matcher(match.group(3)).matches(),
-                    !match.group(1).isEmpty()));
+            return several(Mode.TAKE, match.group(2), match.group(4), STRONG.matcher(match.group(3)).matches(),
+                    !match.group(1).isEmpty());
         }
         match = GIVE.matcher(text);
         if (match.matches()) {
@@ -245,6 +246,29 @@ final class BotStock extends BotErrand {
                     false));
         }
         return List.of();
+    }
+
+    /**
+     * « 10 fer et 5 charbon », « le fer, l'or et le cuivre » : une demande par objet (quatre au plus),
+     * l'une apres l'autre ; un seul objet : une seule demande.
+     */
+    private static List<Request> several(Mode mode, String what, String target, boolean sure, boolean give) {
+        String[] parts = what.split(" ?, ?| et (?:aussi )?");
+        if (parts.length > 1 && parts.length <= 4) {
+            List<Request> requests = new ArrayList<>();
+            for (String part : parts) {
+                Request request = what(mode, part.trim(), target, sure, give);
+                if (request.scope() != Scope.NAMED) {
+                    requests.clear();
+                    break;
+                }
+                requests.add(request);
+            }
+            if (!requests.isEmpty()) {
+                return requests;
+            }
+        }
+        return List.of(what(mode, what, target, sure, give));
     }
 
     /** La demande pour ces objets-la : nommes, tout, ou « le / les / ca / en ». */

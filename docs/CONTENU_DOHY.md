@@ -3599,6 +3599,42 @@ contiennent. Avec l'IA branchée : elle reçoit la liste des contenants autour d
 ce qu'ils contiennent) et dispose de `[mets: 10 charbon dans le four]`, `[prends: …]`, `[vide: …]`,
 `[remplis: …]`, `[recharge: …]`, `[transfere: …]`.
 
+### Les demandes précises (2026-12-05)
+
+Demandé : « Améliore son ia, qu'il comprennes des demandes spécifiques ». Ce qu'il comprend de plus,
+sans IA branchée comme avec :
+
+- **Un nombre à atteindre** : *coupe 32 bûches*, *coupe 5 arbres*, *mine 20 fer*, *mine jusqu'à
+  avoir 10 diamants*, *récolte une pile de blé*, *pêche 5 poissons*. Il compte ce qui entre dans
+  son sac depuis l'ordre, garde tout sur lui jusqu'au compte (il ne passe au coffre que le sac
+  plein), puis le dit (« Voilà : Bûche de chêne x6 »), **revient te suivre** et passe à la suite.
+  Plus rien à couper ou à miner depuis une minute et demie : il s'arrête là et dit ce qu'il a.
+- **Une durée** : *pêche pendant 10 minutes*, *reste ici 2 minutes*, *attends 30 secondes*, *garde
+  le coin une demi-heure*, *coupe 20 bûches en 5 min* (le premier des deux atteint).
+- « **Tu fais quoi ?** » dit où il en est : « J'en suis à 12 sur 32 bûches (encore 3 min). »
+- **« Et » entre deux ordres** : *prends 5 charbon dans le coffre et mets-les dans le four*, *coupe 6
+  bûches et range-les dans le coffre* (comme « puis » : l'un après l'autre, cinq au plus). « Le /
+  les / ça » désigne ce qu'il vient de prendre ou de gagner : *mets-les dans le coffre*,
+  *apporte-les-moi*.
+- **Plusieurs objets à la fois** : *apporte-moi 10 fer et 5 charbon*, *mets 4 fer brut et 2 quartz
+  dans le tonneau* (quatre au plus, l'un après l'autre).
+- **Des coordonnées** : *va en 505 -60 492*, *va à 120 -300* (x et z). Seulement à moins de 64 blocs
+  de toi : plus loin, il s'y rendrait d'un coup et verrait pour toi ce que tu ne vois pas.
+
+**Avec l'IA branchée** (`config/berskar-ia.toml`) :
+
+- une phrase **longue ou à conditions** (sept mots, ou quatre avec « si », « quand », « sauf »,
+  « mais »…) part d'abord chez elle, au lieu de se fier au premier mot-clé reconnu ; elle rend des
+  ordres précis. Les ordres courts restent à la discussion intégrée (tout de suite, sans rien
+  coûter). Si l'IA ne répond pas, il fait ce qu'il en comprend tout seul ;
+- elle peut enchaîner **six actions** (trois avant), chacune attend la fin de la précédente ;
+- ses actions prennent un but : `[bucheron: 32 buches]`, `[mine: 20 fer]`, `[peche: 10 minutes]`,
+  `[reste: 2 minutes]` ; et `[va: x y z]`, `[apporte: 10 fer, 5 charbon]`, en plus de celles des
+  contenants (`[mets: …]`, `[prends: …]`, `[vide: …]`) ;
+- elle a pour consigne de reprendre les quantités, les objets et les lieux exacts de la demande, et
+  de dire franchement ce qu'elle ne peut pas tenir (attendre un événement, surveiller quelque
+  chose) plutôt que de faire semblant.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3654,7 +3690,8 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   l'IA), `BotSights` (ce qu'il retient de précieux en passant, les questions et les ordres, la course
   qui mine un filon), `BotHands` (ses mains dans un contenant : l'écran du bloc comme un joueur, sinon
   la capacité d'objets ; ce qui est un rangement), `BotStock` (« mets », « prends », « vide » : la
-  demande comprise, le contenant désigné, la course, les questions), `BotGear` (le sac), `BotWork` (récolter,
+  demande comprise, le contenant désigné, la course, les questions), `BotGoal` (le but d'un ordre :
+  un nombre, une durée ; ce qu'il a gagné depuis), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

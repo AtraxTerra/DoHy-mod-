@@ -78,7 +78,17 @@ public final class BotOrders {
             + "|debarquer|quitte|quitter|saute)(?: (.*))?$");
     /** Ce qui enchaine deux ordres : « puis », « ensuite », « et apres ca » (pas un simple « et »). */
     private static final Pattern THEN = Pattern.compile("(?iu)\\s*[,;.]?\\s*(?:et\\s+)?(?:puis|ensuite"
-            + "|apr[e\u00e8]s\\s+(?:[c\u00e7]a|cela)|une\\s+fois\\s+(?:que\\s+)?(?:c'?est\\s+)?fini)\\s*[,:]?\\s+");
+            + "|apr[e\u00e8]s\\s+(?:[c\u00e7]a|cela)|une\\s+fois\\s+(?:que\\s+)?(?:c'?est\\s+)?fini)\\s*[,:]?\\s+"
+            // « prends le fer dans le coffre et mets-le dans le four » : « et » devant un autre ordre
+            + "|\\s*,?\\s+et\\s+(?=(?:tu\\s+)?(?:mets|met|remets|place|d[e\u00e9]pose|pose|verse|range|apporte"
+            + "|ram[e\u00e8]ne|rapporte|donne|file|passe|va|viens|reviens|suis|ouvre|ferme|prends"
+            + "|r[e\u00e9]cup[e\u00e8]re|vide|coupe|mine|r[e\u00e9]colte|p[e\u00ea]che|garde|attends|reste"
+            + "|fabrique|cuis|fonds|[e\u00e9]claire|casse|monte|descends|appuie|actionne|sonne|remplis|recharge"
+            + "|mange|transf[e\u00e8]re|d[e\u00e9]place)(?:[\\s-]|$))");
+    /** « Va en 120 64 -300 », « va a 120 -300 » : des coordonnees (x y z, ou x z). */
+    private static final Pattern COORDS = Pattern.compile("^(?:va|vas|aller|rends[- ]toi|deplace[- ]toi|marche|cours"
+            + "|file)(?:\\s+(?:en|a|au|aux|vers|jusqu'?(?:a|en)|coordonnees|position|point|x|:))*\\s*(-?\\d{1,7})"
+            + "[\\s,;/]+(?:y\\s*)?(-?\\d{1,7})(?:[\\s,;/]+(?:z\\s*)?(-?\\d{1,7}))?\\s*[.!]?$");
     /** Le nombre devant l'objet, dans « /bot apporte 10 iron_ingot ». */
     private static final Pattern COUNT = Pattern.compile("^\\d+\\s+");
     /** « Apporte-le-moi », « donne-les-moi », « ramene-moi ca » : ce dont on vient de parler. */
@@ -379,6 +389,59 @@ public final class BotOrders {
         return 1;
     }
 
+    /**
+     * « Va en 120 64 -300 » : il y va et y reste, comme pour « va la ». Seulement pres de son proprietaire
+     * (64 blocs) : plus loin, il s'y rendrait d'un coup, et verrait pour lui ce qu'il n'a pas le droit de voir.
+     */
+    static int goTo(ServerPlayer owner, int x, Integer y, int z) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord mine = PlayerBots.of(owner);
+        BotPlayer bot = mine == null ? null : PlayerBots.online(server, mine);
+        if (bot == null) {
+            return fail(owner, mine == null ? "Tu n'as pas de coequipier : /bot invoquer."
+                    : mine.name() + " n'est pas connecte : /bot rappeler.");
+        }
+        ServerLevel level = owner.level();
+        double far = Math.sqrt((x + 0.5d - owner.getX()) * (x + 0.5d - owner.getX())
+                + (z + 0.5d - owner.getZ()) * (z + 0.5d - owner.getZ()));
+        if (far > 64.0d) {
+            bot.brain().say("C'est a " + Math.round(far) + " blocs de toi : trop loin pour que j'y aille seul. "
+                    + "Emmene-moi, ou donne un nom a l'endroit quand tu y es (ici c'est la mine).", true);
+            return 0;
+        }
+        BlockPos at = new BlockPos(x, y != null ? y : owner.blockPosition().getY(), z);
+        BlockPos spot = level.isLoaded(at) ? BotWork.safeNear(level, at, 3) : null;
+        if (spot == null) {
+            bot.brain().say("Je ne peux pas me tenir en " + x + " " + at.getY() + " " + z + ".", true);
+            return 0;
+        }
+        float yaw = owner.getYRot();
+        GlobalPos post = GlobalPos.of(level.dimension(), spot);
+        PlayerBots.update(server, mine.id(), record -> record.withOrder(BotOrder.POST, Optional.of(post), yaw,
+                AfkAction.NONE));
+        bot.brain().reset();
+        bot.brain().say("J'y vais : " + spot.getX() + " " + spot.getY() + " " + spot.getZ() + ". Je t'attends la-bas.",
+                true);
+        return 1;
+    }
+
+    /**
+     * Un ordre avec son but, s'il en dit un : « coupe 32 buches », « mine 20 fer », « peche pendant 10
+     * minutes », « reste ici 2 minutes ». Le but atteint, il revient suivre.
+     */
+    static int work(ServerPlayer owner, BotOrder order, AfkAction afk, String said) {
+        int done = order(owner, order, afk);
+        BotPlayer bot = done > 0 ? mine(owner) : null;
+        if (bot != null) {
+            BotGoal goal = BotGoal.parse(said, order, afk, owner.level().getGameTime());
+            if (goal != null) {
+                bot.brain().goal(goal);
+                bot.brain().say(goal.announce(), true);
+            }
+        }
+        return done;
+    }
+
     /** « /bot va la mine » : un lieu qu'il connait ; « la », « ici » : l'endroit regarde. */
     static int place(ServerPlayer owner, String name) {
         BotRecord mine = PlayerBots.of(owner);
@@ -461,6 +524,14 @@ public final class BotOrders {
      * Vrai si c'en etait une (sinon, on laisse parler le reste).
      */
     static boolean act(ServerPlayer owner, BotPlayer bot, String rest) {
+        Matcher coords = COORDS.matcher(rest.trim());
+        if (coords.matches()) {
+            // « va en 120 64 -300 » (avec deux nombres : x et z)
+            boolean flat = coords.group(3) == null;
+            goTo(owner, Integer.parseInt(coords.group(1)), flat ? null : Integer.valueOf(coords.group(2)),
+                    Integer.parseInt(coords.group(flat ? 2 : 3)));
+            return true;
+        }
         String text = BotTalk.clean(rest);
         Matcher polite = BotUse.POLITE.matcher(text);
         if (polite.lookingAt()) {
@@ -623,7 +694,29 @@ public final class BotOrders {
         if (bot == null) {
             return 0;
         }
-        bot.brain().fetch(text);
+        // « apporte-moi 10 fer et 5 charbon » : l'un apres l'autre (quatre au plus)
+        List<String> parts = new ArrayList<>();
+        for (String part : PlayerBots.plain(text).split("\\s*,\\s*|\\s+et\\s+(?:aussi\\s+)?")) {
+            if (!BotWords.parse(part).words().isEmpty()) {
+                parts.add(part);
+            }
+        }
+        if (parts.size() < 2 || parts.size() > 4) {
+            bot.brain().fetch(text);
+            return 1;
+        }
+        MinecraftServer server = owner.level().getServer();
+        UUID ownerId = owner.getUUID();
+        bot.brain().fetch(parts.getFirst());
+        for (String part : parts.subList(1, parts.size())) {
+            bot.brain().later(() -> {
+                ServerPlayer now = server.getPlayerList().getPlayer(ownerId);
+                BotPlayer self = now == null ? null : mine(now);
+                if (self != null) {
+                    self.brain().fetch("apporte " + part);
+                }
+            }, null, "t'apporter " + part.trim());
+        }
         return 1;
     }
 
@@ -1047,6 +1140,26 @@ public final class BotOrders {
         if (cook(owner, rest) || craft(owner, rest)) {
             return;
         }
+        // une phrase longue ou a conditions : la vraie IA d'abord, si elle est branchee (elle rend des
+        // ordres precis) ; sans elle, ou si elle ne repond pas, les mots-cles
+        if (BotAi.plans(rest) && BotAi.ask(bot, owner, record, raw, true, () -> loose(owner, id, rest, raw, true))) {
+            return;
+        }
+        loose(owner, id, rest, raw, false);
+    }
+
+    /**
+     * Les mots-cles : le sens le plus probable de ce qu'il n'a pas compris autrement. {@code asked} :
+     * l'IA vient d'etre interrogee sans succes, on ne la redemande pas.
+     */
+    private static void loose(ServerPlayer owner, UUID id, String rest, String raw, boolean asked) {
+        MinecraftServer server = owner.level().getServer();
+        BotRecord record = PlayerBots.record(server, id);
+        BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
+        if (bot == null) {
+            return;
+        }
+        BotTalk talk = bot.brain().talk();
         // ses affaires, la ou il est tombe : avant « va chercher » (un objet des coffres)
         if (has(rest, "mes affaires", "mon stuff", "mes trucs", "mon inventaire")) {
             if (has(rest, "rend", "redonne", "donne", "rapporte", "ramene", "file")) {
@@ -1069,19 +1182,19 @@ public final class BotOrders {
         } else if (has(rest, "va chercher")) {
             fetch(owner, rest);
         } else if (has(rest, "reste", "attends", "stop", "afk", "bouge pas")) {
-            order(owner, BotOrder.POST, AfkAction.NONE);
+            work(owner, BotOrder.POST, AfkAction.NONE, rest);
         } else if (has(rest, "peche")) {
-            order(owner, BotOrder.POST, AfkAction.FISH);
+            work(owner, BotOrder.POST, AfkAction.FISH, rest);
         } else if (has(rest, "tape", "frappe", "attaque")) {
-            order(owner, BotOrder.POST, AfkAction.ATTACK);
+            work(owner, BotOrder.POST, AfkAction.ATTACK, rest);
         } else if (has(rest, "garde", "protege", "surveille")) {
-            order(owner, BotOrder.GUARD, AfkAction.NONE);
+            work(owner, BotOrder.GUARD, AfkAction.NONE, rest);
         } else if (has(rest, "recolte", "champ", "culture")) {
-            order(owner, BotOrder.HARVEST, AfkAction.NONE);
+            work(owner, BotOrder.HARVEST, AfkAction.NONE, rest);
         } else if (has(rest, "bucheron", "coupe", "abats", "arbre")) {
-            order(owner, BotOrder.LUMBER, AfkAction.NONE);
+            work(owner, BotOrder.LUMBER, AfkAction.NONE, rest);
         } else if (has(rest, "mine", "creuse", "minerai", "galerie")) {
-            order(owner, BotOrder.MINE, AfkAction.NONE);
+            work(owner, BotOrder.MINE, AfkAction.NONE, rest);
         } else if (has(rest, "golem", "boite", "croquette")) {
             golem(owner);
         } else if (has(rest, "range", "coffre", "depose")) {
@@ -1093,7 +1206,7 @@ public final class BotOrders {
         } else if (has(rest, "suis", "suit", "suivre", "viens", "venir", "ici", "avec moi")) {
             order(owner, BotOrder.FOLLOW, AfkAction.NONE);
         } else if (!talk.chat(owner, raw) && !bot.brain().memory().unknown(raw)
-                && !BotAi.ask(bot, owner, record, raw, true)) {
+                && (asked || !BotAi.ask(bot, owner, record, raw, true))) {
             // ni un ordre, ni la petite conversation (salut, merci, bravo...), ni un lieu, ni l'IA
             talk.dunno();
         }

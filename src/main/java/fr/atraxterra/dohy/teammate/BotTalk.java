@@ -520,7 +520,7 @@ final class BotTalk {
                     + "bois, miner, ranger au bon coffre, m'occuper de ta boite a golem, t'apporter ce que tu "
                     + "veux des coffres, mettre et prendre dans un coffre, un tiroir ou une machine (mets 10 "
                     + "charbon dans le four, vide ce coffre), ouvrir et fermer les portes, actionner un bouton ou "
-                    + "un levier, casser le "
+                    + "un levier, m'arreter a un nombre ou a une heure (coupe 32 buches, peche 10 minutes), casser le "
                     + "bloc que tu regardes, aller la ou tu regardes (va la), monter en bateau avec toi, et "
                     + "discuter. Ouvre mon menu : /bot.");
             case AGE -> say(age(record));
@@ -559,6 +559,11 @@ final class BotTalk {
     /** Ce qu'il fait en ce moment, d'apres son etat. */
     Component doing(BotBrain brain, BotRecord record, ServerPlayer owner) {
         Component now = doingNow(brain, record, owner);
+        String goal = brain.goalProgress();
+        if (goal != null) {
+            // « coupe 32 buches » : ou il en est
+            now = Component.empty().append(now).append(" J'en suis a " + goal + ".");
+        }
         List<String> next = brain.laterLabels();
         if (next.isEmpty()) {
             return now;

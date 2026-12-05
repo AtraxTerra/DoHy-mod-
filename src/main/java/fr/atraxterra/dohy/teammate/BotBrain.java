@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,6 +49,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -185,6 +187,9 @@ final class BotBrain {
     private final List<BotMind.Sight> ignoredSights = new ArrayList<>();
     /** Ce dont on vient de parler : ce qu'il vient de prendre ou de mettre (« mets-le », « apporte-le-moi »). */
     private Map<Item, Integer> recent = Map.of();
+    /** Le but de son ordre (« coupe 32 buches », « peche 10 minutes ») ; null : il travaille sans fin. */
+    private BotGoal goal;
+    private int goalTimer;
 
     BotBrain(BotPlayer bot) {
         this.bot = bot;
@@ -327,6 +332,12 @@ final class BotBrain {
             remarks.tick(this, record, owner);
             memory.tick(this, record, owner);
         }
+        if (goal != null && ++goalTimer >= 10 && record != null && knockout == 0) {
+            goalTimer = 0;
+            if (goal.tick(bot, bot.level().getGameTime())) {
+                finishGoal(false);
+            }
+        }
         if (++minuteTimer >= 1200) {
             minuteTimer = 0;
             PlayerBots.count(bot, BotStats::minute);
@@ -442,7 +453,11 @@ final class BotBrain {
         }
         BlockPos crop = nearestCrop(level, now);
         if (crop == null) {
-            if (!storing && sinceStore > 0 && BotGear.hasLoot(bot)) {
+            if (stalledGoal()) {
+                return;
+            }
+            // avec un but (« recolte 64 ble »), il garde tout sur lui jusqu'au compte
+            if (!storing && sinceStore > 0 && BotGear.hasLoot(bot) && goal == null) {
                 storing = true;
             }
             if (storing) {
@@ -508,7 +523,11 @@ final class BotBrain {
         if (lumber.tick(this, level, center)) {
             return;
         }
-        if (lumber.cut() > 0 && BotGear.hasLoot(bot)) {
+        if (stalledGoal()) {
+            return;
+        }
+        // avec un but (« coupe 32 buches »), il garde tout sur lui jusqu'au compte
+        if (lumber.cut() > 0 && BotGear.hasLoot(bot) && goal == null) {
             storing = true;
             return;
         }
@@ -549,7 +568,10 @@ final class BotBrain {
         if (miner.tick(this, level, post, Direction.fromYRot(record.postYaw()))) {
             return;
         }
-        if (BotGear.hasLoot(bot)) {
+        if (stalledGoal()) {
+            return;
+        }
+        if (BotGear.hasLoot(bot) && goal == null) {
             storing = true;
             return;
         }
@@ -1414,6 +1436,10 @@ final class BotBrain {
                 return;
             }
         }
+        if (wish.words().isEmpty() && doingLater && BotOrders.IT.matcher(BotTalk.clean(text)).find()) {
+            // « va chercher du fer et donne-le-moi » : c'est deja donne
+            return;
+        }
         start(BotFetch.ask(this, bot, level, owner, text));
     }
 
@@ -1565,6 +1591,10 @@ final class BotBrain {
             laterWait = 0;
             return false;
         }
+        if (goal != null) {
+            // « coupe 32 buches, puis... » : la suite attend que le but soit atteint
+            return false;
+        }
         if (!settled(owner) && ++laterAge < 600) {
             laterWait = 0;
             return false;
@@ -1700,12 +1730,88 @@ final class BotBrain {
         }
         start(trip);
         BotPoint.Gaze gaze = BotPoint.gaze(owner);
-        for (BotStock.Request then : requests.subList(1, requests.size())) {
-            // en tete de la suite : avant ce qu'on lui a demande pour « ensuite »
+        for (int index = requests.size() - 1; index >= 1; index--) {
+            // en tete de la suite (la derniere d'abord, pour garder l'ordre) : avant ce qui est pour « ensuite »
+            BotStock.Request then = requests.get(index);
             later.addFirst(new Later(() -> stock(List.of(new BotStock.Request(then.mode(), then.scope(), then.wish(),
-                    then.target(), true, then.give(), then.outputs(), then.some()))), gaze, "le ranger"));
+                    then.target(), true, then.give(), then.outputs(), then.some()))), gaze, "finir ca"));
         }
         return true;
+    }
+
+    // -- Un but precis : « coupe 32 buches », « peche 10 minutes » ---------------------------------------------
+
+    /** Le but de l'ordre qu'on vient de lui donner. */
+    void goal(BotGoal goal) {
+        this.goal = goal;
+        goalTimer = 0;
+    }
+
+    /** Ou il en est de son but (« 12 sur 32 buches »), ou null. */
+    String goalProgress() {
+        return goal == null ? null : goal.progress(bot.level().getGameTime());
+    }
+
+    /**
+     * Plus rien a faire pour son but depuis un moment (plus d'arbre a couper, plus rien de mur, la mine
+     * finie) : il s'arrete la, avec ce qu'il a.
+     */
+    private boolean stalledGoal() {
+        if (goal != null && goal.stalled(bot.level().getGameTime())) {
+            finishGoal(true);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Le but est atteint (ou l'heure passee, ou plus rien a faire : {@code stalled}) : il le dit, revient
+     * suivre son proprietaire, et passe a la suite s'il y en a une.
+     */
+    private void finishGoal(boolean stalled) {
+        BotGoal done = goal;
+        goal = null;
+        Map<Item, Integer> gained = done.gained();
+        boolean reached = done.reached();
+        // ce qu'il en dit d'abord : le compte est bon, l'heure est passee, ou il n'y a plus rien
+        String start = reached ? done.hasCount() ? "Voila : " : "Ca fait " + done.said() + ". J'ai : "
+                : stalled ? "Je n'en trouve plus par ici. J'ai : " : "Le temps est ecoule. J'ai : ";
+        MutableComponent text;
+        if (gained.isEmpty()) {
+            text = Component.literal(reached ? "Ca fait " + done.said() + " : j'arrete, et je reviens."
+                    : stalled ? "Je n'en trouve pas par ici (" + done.said() + ") : je reviens."
+                    : "Le temps est ecoule, et je n'ai rien trouve (" + done.said() + ") : je reviens.");
+        } else {
+            Map<Item, Integer> kept = new LinkedHashMap<>();
+            int total = 0;
+            int inBag = 0;
+            for (Map.Entry<Item, Integer> entry : gained.entrySet()) {
+                int have = Math.min(entry.getValue(), BotGear.count(bot, entry.getKey()));
+                total += entry.getValue();
+                inBag += have;
+                if (have > 0) {
+                    kept.put(entry.getKey(), have);
+                }
+            }
+            text = Component.literal(start).append(done.recap()).append(reached ? "." : " (sur " + done.said() + ").");
+            text.append(inBag == 0 ? " Tout est deja range au coffre." : inBag < total
+                    ? " Une partie est deja rangee au coffre, le reste est dans mon sac." : " C'est dans mon sac.");
+            recent(kept);
+        }
+        say(text, true);
+        MinecraftServer server = bot.level().getServer();
+        float yaw = bot.getYRot();
+        doingLater = true;
+        try {
+            // la suite (« ... et range-les dans le coffre ») reste a faire
+            PlayerBots.update(server, record.id(), saved -> saved.withOrder(BotOrder.FOLLOW, Optional.empty(), yaw,
+                    AfkAction.NONE));
+            refresh();
+            reset();
+        } finally {
+            doingLater = false;
+        }
+        soon();
     }
 
     /** Tout de suite apres ce qu'il fait, avant le reste de la suite, sans revenir d'abord pres de lui. */
@@ -1948,6 +2054,7 @@ final class BotBrain {
             // un ordre donne a part remplace la suite qu'on lui avait demandee
             later.clear();
         }
+        goal = null;
         target = null;
         holdPoint = null;
         storing = false;
