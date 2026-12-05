@@ -574,6 +574,11 @@ public final class BotOrders {
             bot.brain().unwatch();
             return true;
         }
+        // « nourris les vaches », « tonds les moutons », « trais les vaches », « ramasse les oeufs »
+        BotHerd.Request herd = BotHerd.understand(text);
+        if (herd != null && bot.brain().herd(herd)) {
+            return true;
+        }
         // « mets 10 charbon dans le four », « vide ce coffre », « prends le fer dans le tiroir »
         if (bot.brain().stock(BotStock.understand(text))) {
             return true;
@@ -584,6 +589,12 @@ public final class BotOrders {
             return true;
         }
         return false;
+    }
+
+    /** Pour l'IA : l'elevage (nourrir, tondre, traire, ramasser), avec ses mots a elle. */
+    static boolean herd(ServerPlayer owner, BotHerd.Job job, String argument) {
+        BotPlayer bot = mine(owner);
+        return bot != null && bot.brain().herd(BotHerd.of(job, argument));
     }
 
     /** Pour l'IA : surveiller une machine (la nommer, ou rien : la derniere qu'il a touchee). */
@@ -766,7 +777,7 @@ public final class BotOrders {
     }
 
     /**
-     * Son experience (une ferme AFK, la mine) : il te la donne, en orbes a tes pieds — elles reparent
+     * Son experience (une ferme AFK, la mine) : il te la donne, en orbes a tes pieds ; elles reparent
      * au passage ce qui a Raccommodage, comme toutes les orbes.
      */
     static int xp(ServerPlayer owner) {

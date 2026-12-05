@@ -3472,8 +3472,9 @@ pour le jeu : si la chose ne répond pas, rien de ce qu'il tient n'est posé).
 - **En marchant** : il ouvre les portes en bois **et les portillons** sur son chemin — le chemin du
   pilote passe par un portillon fermé comme par une porte (le zombie, lui, ne sait pas ouvrir les
   portillons : un enclos fermé était un mur, et il s'y téléportait) — et **les referme derrière
-  lui** une fois passé (à deux pas ; pas sur quelqu'un qui est dans le passage, ni au nez d'un
-  joueur qui arrive ; s'il est déjà loin, il la laisse).
+  lui** dès qu'il en est sorti (pas sur quelqu'un qui est dans le passage, ni au nez d'un joueur
+  qui arrive — pour un portillon, seulement celui qui est juste devant ; s'il est déjà loin, il la
+  laisse). Ouverte sans y passer (on l'a arrêté devant) : il la referme aussi.
 
 Les commandes : `/bot ouvre`, `/bot ferme`, `/bot actionne` (le bouton ou le levier regardé),
 `/bot sonne`, `/bot casse`, `/bot va` (l'endroit regardé ; `/bot va <lieu>` : un lieu qu'il connaît),
@@ -3656,6 +3657,41 @@ Trois machines à la fois, une demi-heure chacune. Un coffre ou un tiroir ne se 
 a rien à attendre) ; « surveille la maison » reste l'ordre de garde. « Tu fais quoi ? » dit ce qu'il
 surveille. Avec l'IA branchée : `[previens: le four]`, `[releve: le four]`, `[rapporte: le four]`.
 
+### L'élevage (2026-12-05)
+
+Il s'occupe des bêtes comme un joueur : l'objet en main, un clic droit sur chacune, quand il l'a **à
+portée de main et qu'il la voit** (par-dessus une barrière, oui ; à travers un mur, non).
+
+| Tu dis | Il fait |
+|---|---|
+| *nourris les vaches*, *fais se reproduire les moutons*, *nourris 2 couples de cochons*, *occupe-toi des animaux* | **deux par deux** (une bête nourrie seule ne fait pas de petit), avec ce que l'espèce mange : « Je les nourris, deux par deux : Vache x4. », puis « C'est fait : 4 bêtes nourries, les petits arrivent. » |
+| *tonds les moutons*, *tonds 2 moutons* | il tond ceux qui ont leur laine, puis ramasse ce qui vient de tomber (pas ce qui traînait déjà) : « C'est fait : 4 tondus. J'ai : Laine blanche x7, Laine gris clair x3. » |
+| *trais les vaches*, *trais 2 vaches*, *remplis 2 seaux de lait* | un seau par traite (vaches, champimeuhs, chèvres) : « C'est fait. J'ai : Seau de lait x2. » |
+| *ramasse les œufs*, *ramasse ce qui traîne*, *ramasse la laine par terre* | il marche dessus, le plus proche d'abord : « C'est ramassé. J'ai : Œuf x3. » (« Mon sac est plein : il en reste par terre. », « Il en reste par terre, là où je n'arrive pas. ») |
+
+- **Ce qu'il lui faut** (le blé, les carottes, les graines ; des cisailles ; des seaux vides), il le
+  prend dans son sac, sinon d'abord dans les coffres autour (« Il me faut des cisailles : je n'en ai
+  pas, et il n'y en a pas dans les coffres. »).
+- **Les bêtes** sont celles à seize blocs de toi, jamais celles du claim d'un autre. Les règles sont
+  celles d'un joueur : une bête qui vient d'avoir un petit ne remange pas avant cinq minutes
+  (« Aucune bête n'est prête à faire des petits… »), un mouton tondu attend que sa laine repousse.
+  Sans dire lesquelles, « tonds » ne touche que les moutons (tondre un champimeuh en ferait une
+  vache).
+- **L'enclos** : il entre par le portillon, et **le referme derrière lui même si tu es à quelques
+  pas** (une porte, il ne te la ferme pas au nez ; un enclos, lui, ne reste pas ouvert). Une bête
+  près de la barrière, il la sert par-dessus, sans entrer. Un enclos **sans portillon** : il leur
+  montre à manger par-dessus la barrière et elles viennent à lui, comme on appelle une vache avec du
+  blé (des cisailles ou un seau n'attirent personne). Ni chemin ni portée : « Je n'arrive pas
+  jusqu'aux bêtes : pas de chemin (un enclos sans portillon ?). »
+- **La suite** se dit comme le reste : *mets-les dans le coffre*, *apporte-les-moi*, *mets la laine
+  dans le coffre*. Sans nombre, dans un rangement, un mot prend **toutes les sortes** de la chose :
+  « la laine » de toutes les couleurs, « les bûches » de tous les bois (mettre comme prendre) ; « le
+  fer » reste les lingots, pas le fer brut.
+- **Ce qui reste aux autres** : « occupe-toi du champ » est la récolte, « ramasse le fer dans le
+  coffre » le coffre ; « ramasse la laine » ou « va chercher du lait » ne sont pour les bêtes que
+  s'il y a de la laine par terre ou une vache par ici.
+- Avec l'IA branchée : `[nourris: vaches]`, `[tonds: moutons]`, `[trais: 2]`, `[ramasse: oeufs]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3713,7 +3749,8 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   la capacité d'objets ; ce qui est un rangement), `BotStock` (« mets », « prends », « vide » : la
   demande comprise, le contenant désigné, la course, les questions), `BotGoal` (le but d'un ordre :
   un nombre, une durée ; ce qu'il a gagné depuis), `BotWatch` (une machine surveillée : la demande, ce
-  qu'il fait quand c'est prêt), `BotGear` (le sac), `BotWork` (récolter,
+  qu'il fait quand c'est prêt), `BotHerd` (l'élevage : la demande, les bêtes, la course qui les
+  nourrit, les tond, les trait, ramasse ce qui traîne), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

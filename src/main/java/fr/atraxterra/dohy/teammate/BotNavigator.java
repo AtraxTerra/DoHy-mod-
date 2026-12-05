@@ -30,6 +30,7 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -63,6 +64,10 @@ final class BotNavigator {
     /** Demandes de chemin de suite sans chemin complet. */
     private int failures;
     private int doorCooldown;
+    /** Avant de refermer : un instant apres avoir ouvert (pas de battement), ou apres en avoir ferme un. */
+    private int shutCooldown;
+    /** Arrete en travers d'un passage qu'il a ouvert : les ticks qu'il lui reste pour s'en ecarter. */
+    private int aside;
     /** Le dernier pas (droit sur le point) : vers ou, le plus pres atteint, depuis quand sans approcher. */
     private Vec3 stepTarget;
     private double stepBest;
@@ -244,6 +249,9 @@ final class BotNavigator {
         if (doorCooldown > 0) {
             doorCooldown--;
         }
+        if (shutCooldown > 0) {
+            shutCooldown--;
+        }
         if (stepCooldown > 0) {
             stepCooldown--;
         }
@@ -256,6 +264,7 @@ final class BotNavigator {
                 bot.zza = 0.0f;
                 bot.xxa = 0.0f;
                 descend = false;
+                stepAside();
             }
             stepped = false;
             return;
@@ -359,10 +368,14 @@ final class BotNavigator {
             return;
         }
         BlockPos at = path.getNextNodePos();
-        for (BlockPos pos : new BlockPos[]{at, at.above()}) {
+        BlockPos feet = bot.blockPosition();
+        // le prochain point du chemin, ou la case ou il est deja (on l'a refermee devant lui, le battant
+        // d'une porte est au bord de son bloc) si son chemin la traverse encore
+        for (BlockPos pos : new BlockPos[]{at, at.above(), feet, feet.above()}) {
             BlockState state = bot.level().getBlockState(pos);
             if (passage(state) && !state.getValue(BlockStateProperties.OPEN)
-                    && bot.distanceToSqr(Vec3.atCenterOf(pos)) < 6.25d) {
+                    && bot.distanceToSqr(Vec3.atCenterOf(pos)) < 6.25d
+                    && (pos.getX() != feet.getX() || pos.getZ() != feet.getZ() || barred(state, pos))) {
                 click(pos);
                 BlockState after = bot.level().getBlockState(pos);
                 if (passage(after) && after.getValue(BlockStateProperties.OPEN)) {
@@ -374,9 +387,17 @@ final class BotNavigator {
                     }
                 }
                 doorCooldown = 20;
+                shutCooldown = 6;
+                aside = 15;
                 return;
             }
         }
+    }
+
+    /** Ferme, ce battant est-il encore en travers de son chemin ? */
+    private boolean barred(BlockState state, BlockPos pos) {
+        AABB panel = panel(state, pos);
+        return panel != null && ahead(panel);
     }
 
     /** Une porte en bois ou un portillon : ce qu'il ouvre et referme en passant. */
@@ -392,12 +413,15 @@ final class BotNavigator {
     }
 
     /**
-     * Ce qu'il a ouvert en passant, il le referme une fois passe (a deux pas) : pas sur quelqu'un qui
-     * est dans le passage, ni devant un joueur qui arrive (on ne ferme pas la porte au nez des gens).
-     * Trop loin deja (il courait), tant pis : il la laisse.
+     * Ce qu'il a ouvert en passant, il le referme derriere lui, des que le battant ne le touche plus et
+     * que son chemin n'y passe plus. Une porte : pas sur quelqu'un qui est dans le passage, ni au nez d'un
+     * joueur qui arrive. Un portillon : meme avec des betes qui s'y pressent et quelqu'un a quelques pas
+     * (un enclos ne reste pas ouvert) ; seulement pas sur un joueur qui est juste devant. Ouvert sans y
+     * passer (on l'a arrete devant, il a servi la bete par-dessus la barriere) : il le referme aussi.
+     * Trop loin deja (il courait), tant pis.
      */
     private void closeBehind() {
-        if (opened.isEmpty() || doorCooldown > 0) {
+        if (opened.isEmpty() || shutCooldown > 0) {
             return;
         }
         Iterator<BlockPos> each = opened.iterator();
@@ -413,13 +437,15 @@ final class BotNavigator {
                 each.remove();
                 continue;
             }
-            if (distance < 2.0d * 2.0d) {
+            AABB doorway = new AABB(pos).inflate(0.3d, 0.0d, 0.3d).expandTowards(0.0d, 1.0d, 0.0d);
+            AABB panel = panel(state, pos);
+            if (panel != null && (bot.getBoundingBox().intersects(panel) || ahead(panel))) {
                 continue;
             }
-            AABB doorway = new AABB(pos).inflate(0.3d, 0.0d, 0.3d).expandTowards(0.0d, 1.0d, 0.0d);
+            boolean gate = state.is(BlockTags.FENCE_GATES);
             boolean busy = !bot.level().getEntitiesOfClass(LivingEntity.class, doorway,
-                    entity -> entity != bot && entity.isAlive()).isEmpty();
-            boolean coming = !bot.level().getEntitiesOfClass(Player.class, new AABB(pos).inflate(4.0d),
+                    entity -> entity != bot && entity.isAlive() && (!gate || entity instanceof Player)).isEmpty();
+            boolean coming = !bot.level().getEntitiesOfClass(Player.class, new AABB(pos).inflate(gate ? 1.5d : 4.0d),
                     player -> player != bot && !(player instanceof BotPlayer) && !player.isSpectator()).isEmpty();
             if (busy || coming) {
                 continue;
@@ -430,6 +456,62 @@ final class BotNavigator {
             click(pos);
             each.remove();
             doorCooldown = 10;
+            shutCooldown = 10;
+            return;
+        }
+    }
+
+    /**
+     * La ou sera le battant une fois referme, un peu elargi, et sur toute la hauteur du passage (la moitie
+     * du haut d'une porte, un saut) ; null s'il ne barre rien.
+     */
+    private AABB panel(BlockState state, BlockPos pos) {
+        VoxelShape shape = state.setValue(BlockStateProperties.OPEN, false).getCollisionShape(bot.level(), pos);
+        return shape.isEmpty() ? null : shape.bounds().move(pos).inflate(0.1d, 1.0d, 0.1d);
+    }
+
+    /**
+     * Doit-il encore franchir ce battant : la suite de son chemin le traverse (le battant d'une porte est au
+     * bord de son bloc : au milieu du bloc, il ne l'a pas encore passe), ou son dernier pas, droit dessus.
+     */
+    private boolean ahead(AABB panel) {
+        Vec3 from = bot.position().add(0.0d, 0.5d, 0.0d);
+        if (path != null && !path.isDone()) {
+            for (int index = path.getNextNodeIndex(); index < path.getNodeCount(); index++) {
+                Node node = path.getNode(index);
+                Vec3 to = new Vec3(node.x + 0.5d, node.y + 0.5d, node.z + 0.5d);
+                if (panel.contains(to) || panel.clip(from, to).isPresent()) {
+                    return true;
+                }
+                from = to;
+            }
+            return false;
+        }
+        return stepped && stepTarget != null && panel.clip(from, stepTarget.add(0.0d, 0.5d, 0.0d)).isPresent();
+    }
+
+    /**
+     * Arrete en travers d'un passage qu'il vient d'ouvrir (il suivait quelqu'un qui s'est arrete juste
+     * derriere) : un pas de plus du cote ou il est deja, pour pouvoir le refermer. Quelques ticks par
+     * ouverture, pas plus : si on le veut la (son poste), il y reste.
+     */
+    private void stepAside() {
+        if (aside <= 0 || opened.isEmpty()) {
+            return;
+        }
+        for (BlockPos pos : opened) {
+            BlockState state = bot.level().getBlockState(pos);
+            AABB panel = passage(state) && state.getValue(BlockStateProperties.OPEN) ? panel(state, pos) : null;
+            if (panel == null || !bot.getBoundingBox().intersects(panel)) {
+                continue;
+            }
+            aside--;
+            // le battant est mince dans le sens ou l'on passe
+            if (panel.getXsize() < panel.getZsize()) {
+                slide(bot.getX() >= (panel.minX + panel.maxX) / 2.0d ? 0.3d : -0.3d, 0.0d, 0.3d);
+            } else {
+                slide(0.0d, bot.getZ() >= (panel.minZ + panel.maxZ) / 2.0d ? 0.3d : -0.3d, 0.3d);
+            }
             return;
         }
     }

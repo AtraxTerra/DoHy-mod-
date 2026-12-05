@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -604,6 +605,11 @@ final class BotStock extends BotErrand {
                     }
                 }
                 loads.put(item, amount);
+                if (inBag > 0 && !wish.precise() && BotWork.storage(level, target)) {
+                    for (Item sort : sorts(wish, item, bag.keySet())) {
+                        loads.put(sort, bag.get(sort));
+                    }
+                }
             }
             default -> {
                 return null;
@@ -631,6 +637,21 @@ final class BotStock extends BotErrand {
             }
         }
         return best;
+    }
+
+    /**
+     * Sans nombre, dans un rangement : les autres sortes de la meme chose parmi ceux-la (« la laine » : de
+     * toutes les couleurs, « les buches » : de tous les bois), jamais une autre forme du materiau (« le
+     * fer » reste les lingots, pas le fer brut) ni un outil.
+     */
+    private static List<Item> sorts(BotWords.Wish wish, Item item, Collection<Item> among) {
+        List<Item> sorts = new ArrayList<>();
+        for (Item other : among) {
+            if (other != item && BotWords.counts(wish.words(), other) && BotWords.alike(item, other)) {
+                sorts.add(other);
+            }
+        }
+        return sorts;
     }
 
     private static BotStock taking(BotBrain brain, BotPlayer bot, ServerLevel level, Request request,
@@ -666,14 +687,23 @@ final class BotStock extends BotErrand {
                     return null;
                 }
                 List<String> words = wish.words();
-                // un ecran qu'il ne voit pas d'ici : il verra bien en l'ouvrant
-                wanted = item != null ? stack -> stack.is(item)
-                        : stack -> !Double.isNaN(BotWords.score(words, stack.getItem()));
                 int max = item == null ? 64 : new ItemStack(item).getMaxStackSize();
                 count = wish.precise() && !wish.all() ? wish.amount(max) : request.some() ? max : Integer.MAX_VALUE;
-                what = item == null ? Component.literal(wish.text())
-                        : count == Integer.MAX_VALUE ? new ItemStack(item).getHoverName().copy()
-                        : BotSupply.label(ItemResource.of(item), Math.min(count, inside.getOrDefault(item, count)));
+                List<Item> sorts = item != null && count == Integer.MAX_VALUE && BotWork.storage(level, target)
+                        ? sorts(wish, item, inside.keySet()) : List.of();
+                // un ecran qu'il ne voit pas d'ici : il verra bien en l'ouvrant
+                wanted = item != null ? stack -> stack.is(item) || sorts.contains(stack.getItem())
+                        : stack -> !Double.isNaN(BotWords.score(words, stack.getItem()));
+                if (!sorts.isEmpty()) {
+                    Map<Item, Integer> all = new LinkedHashMap<>();
+                    all.put(item, inside.get(item));
+                    sorts.forEach(sort -> all.put(sort, inside.get(sort)));
+                    what = labels(all);
+                } else {
+                    what = item == null ? Component.literal(wish.text())
+                            : count == Integer.MAX_VALUE ? new ItemStack(item).getHoverName().copy()
+                            : BotSupply.label(ItemResource.of(item), Math.min(count, inside.getOrDefault(item, count)));
+                }
             }
             default -> {
                 wanted = stack -> true;
