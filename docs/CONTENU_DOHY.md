@@ -3552,6 +3552,53 @@ toi, il lâchait l'échelle et retombait). Tu es plus haut ou plus bas que lui e
 te rejoint, même tout près. S'il doit s'arrêter sur une échelle (pour manger, par exemple), il s'y
 **tient accroupi**, comme un joueur, au lieu de glisser.
 
+### Coffres, tiroirs et machines de tous les mods (2026-12-05)
+
+Demandé : « qu'il puisse interagir avec toutes les machines et coffres, drawer des mods présent sur
+le serveur ». Ses mains vont dans **tout ce qui contient des objets** : coffres, barils, fours,
+alambics, entonnoirs, les machines du PalaMod (crusher, palafurnace, broyeur, palamachine…), les
+tiroirs de Storage Drawers, les machines et coffres d'AE2, de Create, de NTM… Deux façons d'y
+accéder, celle d'un joueur d'abord :
+
+- **le bloc a un écran** (un four, un coffre, le crusher) : il l'ouvre d'un clic droit, la main
+  vide, comme un joueur. Les protections du bloc jouent (coffre verrouillé, claim, coffre-fort), et
+  il se sert par les cases de l'écran, avec leurs règles : le charbon va dans la case du
+  combustible, le minerai dans celle d'entrée, la case de sortie ne se remplit pas ;
+- **pas d'écran** (un tiroir, un dépôt de Create, l'inscripteur d'AE2) : par la capacité d'objets
+  de NeoForge, celle des tuyaux et des entonnoirs, face par face.
+
+Dans le chat, après son nom :
+
+| Tu dis | Il fait |
+|---|---|
+| *mets 10 charbon dans le four*, *mets le fer brut dans le four* | de son sac vers le contenant ; ce qu'il n'a pas sur lui, il va d'abord le chercher dans les coffres |
+| *mets-les dans le tonneau*, *mets ça là-dedans* | « le / les / ça » : ce qu'il vient de prendre ; « là-dedans », « ce coffre » : celui que tu regardes |
+| *vide ton sac dans ce coffre*, *range le fer dans le tiroir* | tout ce qu'il ne garde pas sur lui, ou un objet précis |
+| *prends 3 diamants dans le coffre*, *prends du fer dans le tiroir* | du contenant vers son sac (« du fer » : une pile ; « le fer » : tout) |
+| *récupère ce qui est prêt dans le four* | seulement ce que la machine a produit |
+| *vide le four*, *vide ce tiroir* | tout, vers son sac |
+| *remplis le four de charbon*, *recharge le four* | du combustible (du charbon d'abord) |
+| *vide le four de gauche dans le coffre*, *transfère le fer du coffre vers le tiroir* | il prend, puis il met |
+| *apporte-moi le fer du four*, *apporte-les-moi* | il le prend et te le donne |
+| *qu'est-ce qu'il y a dans ce coffre ?*, *combien de charbon dans le four ?* | il regarde et répond (avec l'énergie et les liquides d'une machine, si elle en a) |
+
+Le contenant est **celui que tu regardes** s'il porte ce nom, sinon **le plus proche de ce nom**
+autour de vous (12 blocs), de préférence devant toi : *le four*, *le tiroir*, *la machine*, *le
+coffre de gauche*, *le four du haut*. Il connaît le nom français des blocs de **chaque mod
+installé** (il lit leurs traductions au démarrage : un serveur dédié ne charge que l'anglais), leur
+identifiant, et un petit dictionnaire (tiroir, caisse, broyeur, presse, alambic, entonnoir…).
+
+**Ranger et apporter** passent aussi par les rangements des mods : tiroirs, caisses, casiers,
+coffres d'un mod (leur nom le dit : `chest`, `barrel`, `crate`, `drawer`, `vault`, `locker`,
+`cabinet`… ou l'étiquette de blocs `dohy:teammate_storage`, à compléter par datapack). Un
+**tiroir** ne reçoit que ce qu'il contient déjà (vide, il avalerait n'importe quoi). Jamais dans le
+claim d'un autre ; l'étiquette `dohy:teammate_hands_off` liste ce qu'il ne touche jamais.
+
+« Qu'est-ce que tu vois ? » et « c'est quoi ça ? » nomment aussi les machines et disent ce qu'elles
+contiennent. Avec l'IA branchée : elle reçoit la liste des contenants autour de toi (où ils sont,
+ce qu'ils contiennent) et dispose de `[mets: 10 charbon dans le four]`, `[prends: …]`, `[vide: …]`,
+`[remplis: …]`, `[recharge: …]`, `[transfere: …]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3605,7 +3652,9 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   comprise, la chose choisie, la course), `BotRide` (monter dans un bateau ou un wagonnet),
   `BotSenses` (ce qu'il voit : autour de lui, le danger, la chose regardée ; pour le chat et pour
   l'IA), `BotSights` (ce qu'il retient de précieux en passant, les questions et les ordres, la course
-  qui mine un filon), `BotGear` (le sac), `BotWork` (récolter,
+  qui mine un filon), `BotHands` (ses mains dans un contenant : l'écran du bloc comme un joueur, sinon
+  la capacité d'objets ; ce qui est un rangement), `BotStock` (« mets », « prends », « vide » : la
+  demande comprise, le contenant désigné, la course, les questions), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

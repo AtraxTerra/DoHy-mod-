@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -182,6 +183,8 @@ final class BotBrain {
     private int sightTimer = 60;
     /** Les filons qu'on lui a dit d'oublier : il ne les reprend pas en les revoyant (jusqu'a sa reconnexion). */
     private final List<BotMind.Sight> ignoredSights = new ArrayList<>();
+    /** Ce dont on vient de parler : ce qu'il vient de prendre ou de mettre (« mets-le », « apporte-le-moi »). */
+    private Map<Item, Integer> recent = Map.of();
 
     BotBrain(BotPlayer bot) {
         this.bot = bot;
@@ -1400,6 +1403,17 @@ final class BotBrain {
             say("Je me repose, je m'en occupe apres.", true);
             return;
         }
+        BotWords.Wish wish = BotWords.parse(text);
+        if (wish.words().isEmpty() && !recent.isEmpty() && BotOrders.IT.matcher(BotTalk.clean(text)).find()) {
+            // « apporte-le-moi », « donne-les-moi » : ce qu'il vient de prendre
+            Map.Entry<Item, Integer> first = recent.entrySet().iterator().next();
+            int have = BotGear.count(bot, first.getKey());
+            if (have > 0) {
+                start(BotFetch.plan(this, bot, level, owner, first.getKey(), wish.count() > 0 ? wish.count()
+                        : Math.min(have, first.getValue()), 0, List.of()));
+                return;
+            }
+        }
         start(BotFetch.ask(this, bot, level, owner, text));
     }
 
@@ -1644,6 +1658,76 @@ final class BotBrain {
     /** Les filons oublies a la demande (il ne les reprend pas). */
     List<BotMind.Sight> ignoredSights() {
         return ignoredSights;
+    }
+
+    // -- Coffres, tiroirs, machines : « mets », « prends », « vide » ------------------------------------------
+
+    /** Ce dont on vient de parler (« mets-le dans le four », « apporte-le-moi ») : ce qu'il vient de prendre. */
+    Map<Item, Integer> recent() {
+        return recent;
+    }
+
+    void recent(Map<Item, Integer> items) {
+        recent = new LinkedHashMap<>(items);
+    }
+
+    /**
+     * « Mets 10 charbon dans le four », « vide ce coffre », « transfere le fer du coffre au tiroir » (deux
+     * demandes : la seconde quand la premiere est finie). Faux si ce n'en etait pas une pour lui (pas de
+     * contenant de ce nom) : on laisse parler le reste.
+     */
+    boolean stock(List<BotStock.Request> requests) {
+        ServerPlayer owner = ownerOnline();
+        if (requests.isEmpty() || owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        BotStock.Request first = requests.getFirst();
+        BlockPos target = BotStock.find(bot, level, owner, first.target());
+        if (target == null) {
+            if (!first.sure()) {
+                return false;
+            }
+            say(BotStock.missing(first), true);
+            return true;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return true;
+        }
+        BotErrand trip = BotStock.plan(this, bot, level, owner, first, target);
+        if (trip == null) {
+            return true;
+        }
+        start(trip);
+        BotPoint.Gaze gaze = BotPoint.gaze(owner);
+        for (BotStock.Request then : requests.subList(1, requests.size())) {
+            // en tete de la suite : avant ce qu'on lui a demande pour « ensuite »
+            later.addFirst(new Later(() -> stock(List.of(new BotStock.Request(then.mode(), then.scope(), then.wish(),
+                    then.target(), true, then.give(), then.outputs(), then.some()))), gaze, "le ranger"));
+        }
+        return true;
+    }
+
+    /** Tout de suite apres ce qu'il fait, avant le reste de la suite, sans revenir d'abord pres de lui. */
+    void next(Runnable action, String label) {
+        later.addFirst(new Later(action, null, label));
+        laterAge = 600;
+    }
+
+    /** La suite sans attendre d'etre revenu pres de son proprietaire (il a deja les mains pleines). */
+    void soon() {
+        if (!later.isEmpty()) {
+            laterAge = 600;
+        }
+    }
+
+    /** Ce qu'il a dans son sac, il le lui apporte (« apporte-le-moi », ce qu'il vient de prendre pour lui). */
+    void deliver(Item item, int count) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level) || knockout > 0) {
+            return;
+        }
+        start(BotFetch.plan(this, bot, level, owner, item, count, 0, List.of()));
     }
 
     /** « Mine les diamants » : il va au filon qu'il a vu et le mine (avant la course en cours). */

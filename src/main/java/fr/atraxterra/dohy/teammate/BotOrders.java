@@ -81,6 +81,9 @@ public final class BotOrders {
             + "|apr[e\u00e8]s\\s+(?:[c\u00e7]a|cela)|une\\s+fois\\s+(?:que\\s+)?(?:c'?est\\s+)?fini)\\s*[,:]?\\s+");
     /** Le nombre devant l'objet, dans « /bot apporte 10 iron_ingot ». */
     private static final Pattern COUNT = Pattern.compile("^\\d+\\s+");
+    /** « Apporte-le-moi », « donne-les-moi », « ramene-moi ca » : ce dont on vient de parler. */
+    static final Pattern IT = Pattern.compile("(?:^| )(?:le|la|les|ca|cela)(?: (?:moi|nous))?(?: |$)"
+            + "|(?:^| )(?:moi|nous) (?:le|la|les|ca|cela)(?: |$)");
     /** Les noms proposes a la premiere invocation (on le renomme quand on veut). */
     private static final List<String> NAMES = List.of("Gaston", "Margot", "Lucien", "Rosalie", "Leon", "Suzanne",
             "Marius", "Josette", "Firmin", "Odette", "Barnabe", "Colette");
@@ -491,12 +494,32 @@ public final class BotOrders {
         if (BotSights.order(owner, bot, text)) {
             return true;
         }
+        // « mets 10 charbon dans le four », « vide ce coffre », « prends le fer dans le tiroir »
+        if (bot.brain().stock(BotStock.understand(text))) {
+            return true;
+        }
         BotUse.Request request = BotUse.understand(text);
         if (request != null) {
             bot.brain().use(request);
             return true;
         }
         return false;
+    }
+
+    /** Pour l'IA : « mets 10 charbon dans le four », « vide le coffre »... avec ses mots a elle. */
+    static boolean stock(ServerPlayer owner, String text) {
+        BotPlayer bot = mine(owner);
+        if (bot == null) {
+            return false;
+        }
+        List<BotStock.Request> requests = BotStock.understand(BotTalk.clean(text));
+        if (requests.isEmpty() || !bot.brain().stock(requests)) {
+            bot.brain().say(BotStock.missing(requests.isEmpty() ? new BotStock.Request(BotStock.Mode.PUT,
+                    BotStock.Scope.ALL, BotWords.parse(""), "", false, false, false, false) : requests.getFirst()),
+                    true);
+            return false;
+        }
+        return true;
     }
 
     static int store(ServerPlayer owner) {

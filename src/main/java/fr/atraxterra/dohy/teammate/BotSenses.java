@@ -309,7 +309,8 @@ final class BotSenses {
             }
             Spotted seen = found.get(kind);
             Component name = kind.startsWith("ripe:") ? Component.empty().append(state.getBlock().getName())
-                    .append(" a recolter") : state.getBlock().getName();
+                    .append(" a recolter") : kind.startsWith("container:") || kind.startsWith("machine:")
+                    ? BotStock.name(level, pos) : state.getBlock().getName();
             found.put(kind, seen == null ? new Spotted(kind, name, 1) : new Spotted(kind, seen.name(),
                     seen.count() + 1));
         }
@@ -335,6 +336,11 @@ final class BotSenses {
         if (level.getBlockEntity(pos) instanceof Container) {
             return "container:" + state.getBlock().getDescriptionId();
         }
+        if (level.getBlockEntity(pos) != null && BotHands.holds(level, pos)) {
+            // un tiroir, une caisse, une machine d'un mod
+            String kind = BotWork.storage(level, pos) ? "container:" : "machine:";
+            return kind + state.getBlock().getDescriptionId();
+        }
         if (state.getBlock() instanceof BedBlock && state.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD) {
             return "bed";
         }
@@ -350,8 +356,8 @@ final class BotSenses {
 
     private static int rank(String kind) {
         return kind.equals("spawner") ? 0 : kind.startsWith("ore:") ? 1 : kind.startsWith("ripe:") ? 2
-                : kind.startsWith("container:") ? 3 : kind.startsWith("furnace:") ? 4 : kind.equals("bed") ? 5
-                : kind.equals("crafting") ? 6 : 7;
+                : kind.startsWith("container:") ? 3 : kind.startsWith("furnace:") || kind.startsWith("machine:") ? 4
+                : kind.equals("bed") ? 5 : kind.equals("crafting") ? 6 : 7;
     }
 
     /** A l'air libre : un joueur le verrait (une face qui donne sur de l'air ou de l'eau). */
@@ -401,7 +407,8 @@ final class BotSenses {
     private static Component block(BotPlayer bot, ServerPlayer owner, BlockPos pos) {
         ServerLevel level = bot.level();
         BlockState state = level.getBlockState(pos);
-        MutableComponent text = Component.literal("C'est ").append(state.getBlock().getName());
+        MutableComponent text = Component.literal("C'est ").append(BotHands.holds(level, pos)
+                ? BotStock.name(level, pos) : state.getBlock().getName());
         if (BotWork.isRipe(level, pos)) {
             text.append(" : c'est mur, a recolter");
         } else if (state.getBlock() instanceof CropBlock) {
@@ -412,12 +419,13 @@ final class BotSenses {
             text.append(state.getValue(BlockStateProperties.OPEN) ? " (ouvert)" : " (ferme)");
         } else if (state.is(Blocks.LEVER)) {
             text.append(state.getValue(BlockStateProperties.POWERED) ? " (abaisse)" : " (leve)");
-        } else if (level.getBlockEntity(pos) instanceof Container container && ClaimProtection.allows(bot, level, pos)) {
-            int items = 0;
-            for (int slot = 0; slot < container.getContainerSize(); slot++) {
-                items += container.getItem(slot).getCount();
+        } else if (BotHands.holds(level, pos) && ClaimProtection.allows(bot, level, pos)) {
+            // un coffre, un tiroir, une machine : ce qu'il y a dedans, s'il se laisse voir
+            if (BotHands.readable(level, pos)) {
+                text.append(" : ").append(BotStock.summary(level, pos));
+            } else {
+                text.append(" : je ne vois pas dedans d'ici").append(BotHands.gauges(level, pos));
             }
-            text.append(items == 0 ? " : vide" : " : " + Plural.of(items, "objet") + " dedans");
         } else if (state.requiresCorrectToolForDrops()) {
             text.append(tool(bot, state) ? " : j'ai ce qu'il faut pour le casser"
                     : " : il me faudrait un meilleur outil pour le casser");

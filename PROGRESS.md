@@ -281,6 +281,49 @@ propriétaire et retomber, en boucle. `follow` : plus haut ou plus bas que lui a
 (`failures() == 0`), il continue. Un chemin se calcule aussi pendu à l'échelle ; à l'arrêt sur une
 échelle, il s'y tient accroupi (`grip`).
 
+### 2026-12-05 — Le coéquipier : coffres, tiroirs et machines de tous les mods
+
+Demandé le 2026-12-05 : « Améliore son ia, qu'il comprennes des demandes spécifiques et qu'il puisse
+interagir avec toutes les machines et coffres, drawer des mods présent sur le serveur ». Deux PR
+empilées sur `feat/bot-grimpe` : celle-ci (`feat/bot-machines`), puis les demandes précises.
+
+**L'accès** (`BotHands`) : deux chemins. (1) Le bloc a un écran (`BlockEntity` `MenuProvider`, ou
+`BlockState.getMenuProvider`) : un vrai clic droit, la main vide (`ServerPlayerGameMode.useItemOn`
+avec ce qu'il tient mis de côté le temps du clic, sinon un tiroir avalerait son épée), donc avec les
+protections du bloc ; puis les cases de l'écran qui ne sont pas celles d'un joueur : `quickMoveStack`
+(le clic avec Maj : la machine range elle-même, le charbon dans la case du combustible) après avoir
+mis de côté le surplus de la pile pour un nombre exact ; `Slot.safeTake` pour en prendre une partie ;
+une case de sortie se reconnaît à ce qu'elle refuse ce qu'elle contient (`!mayPlace`). (2) Pas
+d'écran : `Capabilities.Item.BLOCK`, sans face puis face par face (le dessus d'abord pour mettre,
+le dessous d'abord pour prendre), `ResourceHandler.insert/extract` sous `Transaction`. Les
+signatures de 26.2 relevées par la sonde (`Slot`, `AbstractContainerMenu` : `clicked` prend un
+`ContainerInput`, `JarContents`, `Capabilities.Item/Fluid/Energy`, `EnergyHandler`).
+
+**La demande** (`BotStock`) : le texte nettoyé, « l' » et « d' » dépliés ; des motifs pour mettre,
+prendre, vider, remplir, transvaser (deux demandes à la suite), ce qui est prêt ; le contenant
+(`aim` : ses mots, s'il le montre, le côté) cherché parmi les `BlockEntity` des chunks chargés à 12
+blocs (`BotWords.score` sur le bloc : identifiant, nom français, dictionnaire ; « machine » : ce qui
+n'est pas un rangement) ; « le / les / ça » : `BotBrain.recent`. Une demande sans contenant trouvé
+n'en est pas une, sauf avec « dans » (il le dit). Accrochée dans `BotOrders.act` avant `BotUse`
+(« retire le fer du four » ne casse plus rien), les questions dans `BotTalk.answer` avant `Ask`.
+
+**Les mots** (`BotWords`) : les traductions françaises de chaque mod installé, lues une fois par
+`ModList` → `IModFile.getContents().openFile("assets/<mod>/lang/fr_fr.json")` ; le nom d'un bloc ;
+le matériau d'un mod quand le mot seul ne désigne rien de Minecraft (« quartz » : le quartz certus).
+
+**Les rangements** : `BotWork.storage` s'ouvre aux blocs dont le nom le dit et à l'étiquette
+`dohy:teammate_storage` ; `BotChests.handler` prend la face la plus large d'un bloc sans accès
+« sans face » ; un tiroir (`BotHands.sorted`) ne reçoit, au rangement, que ce qu'il contient déjà.
+
+Vérifié en jeu (captures v71 et v72, avec Storage Drawers et AE2 chargés) : le contenu d'un coffre ;
+8 charbons dans la case du combustible du four et 4 fers bruts dans celle d'entrée ; « récupère ce
+qui est prêt » (4 lingots, le charbon reste) ; « mets-les dans le tonneau » ; « prends 3 diamants »
+puis « apporte-les-moi » ; 32 pierres dans un tiroir, son compte, « vide le tiroir » ; « range tes
+affaires » ne met rien dans le tiroir vide ; les aubergines dans le crusher du PalaMod (son écran,
+allées chercher au tonneau) ; le quartz certus dans l'inscripteur d'AE2 (la capacité) et retour ;
+« mets 10 charbon là-dedans » sur le coffre en pierre du ciel regardé ; « le four de gauche » ;
+« vide le four de gauche dans le coffre » ; l'action `[mets: 5 charbon dans le tonneau]` de l'IA.
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;
