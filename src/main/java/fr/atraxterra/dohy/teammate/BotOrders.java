@@ -565,6 +565,15 @@ public final class BotOrders {
         if (BotSights.order(owner, bot, text)) {
             return true;
         }
+        // « previens-moi quand le four a fini », « rapporte-moi les lingots quand c'est pret »
+        BotWatch.Request watch = BotWatch.understand(text);
+        if (watch != null && bot.brain().watch(watch)) {
+            return true;
+        }
+        if (BotWatch.stop(text)) {
+            bot.brain().unwatch();
+            return true;
+        }
         // « mets 10 charbon dans le four », « vide ce coffre », « prends le fer dans le tiroir »
         if (bot.brain().stock(BotStock.understand(text))) {
             return true;
@@ -575,6 +584,13 @@ public final class BotOrders {
             return true;
         }
         return false;
+    }
+
+    /** Pour l'IA : surveiller une machine (la nommer, ou rien : la derniere qu'il a touchee). */
+    static boolean watch(ServerPlayer owner, BotWatch.Then then, String target) {
+        BotPlayer bot = mine(owner);
+        return bot != null && bot.brain().watch(new BotWatch.Request(then, BotStock.spaced(BotTalk.clean(target)),
+                false, true));
     }
 
     /** Pour l'IA : « mets 10 charbon dans le four », « vide le coffre »... avec ses mots a elle. */

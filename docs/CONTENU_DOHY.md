@@ -3635,6 +3635,27 @@ sans IA branchée comme avec :
   de dire franchement ce qu'elle ne peut pas tenir (attendre un événement, surveiller quelque
   chose) plutôt que de faire semblant.
 
+### Il surveille les machines (2026-12-05)
+
+Une machine qui travaille, il ne l'attend pas devant : il continue ce qu'il fait (te suivre, couper
+du bois…), y jette un œil toutes les trois secondes **sans l'ouvrir** (ce qu'un entonnoir pourrait
+en tirer par le dessous et que la machine ne reprendrait pas), et quand elle a produit et que plus
+rien ne sort depuis quelques secondes (la fournée est finie) :
+
+| Tu dis | Il fait |
+|---|---|
+| *préviens-moi quand le four a fini*, *dis-moi quand c'est prêt* | il te le dit : « C'est prêt dans Fourneau : Lingot de fer x2. » |
+| *récupère les lingots quand c'est prêt*, *récupère ce qui sort du four quand c'est fini* | il va le prendre, dans son sac |
+| *rapporte-moi les lingots quand c'est prêt*, *rapporte-moi ce qui sort du crusher* | il va le prendre et te l'apporte |
+| *surveille le four*, *… à chaque fois* | à chaque fournée (deux heures au plus) |
+| *arrête de surveiller* | il oublie tout |
+
+La machine est celle que tu nommes ou que tu regardes, sinon **la dernière où il a mis les mains** :
+*mets le fer brut dans le four et rapporte-moi les lingots quand c'est prêt* fait tout d'une phrase.
+Trois machines à la fois, une demi-heure chacune. Un coffre ou un tiroir ne se surveille pas (il n'y
+a rien à attendre) ; « surveille la maison » reste l'ordre de garde. « Tu fais quoi ? » dit ce qu'il
+surveille. Avec l'IA branchée : `[previens: le four]`, `[releve: le four]`, `[rapporte: le four]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3691,7 +3712,8 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   qui mine un filon), `BotHands` (ses mains dans un contenant : l'écran du bloc comme un joueur, sinon
   la capacité d'objets ; ce qui est un rangement), `BotStock` (« mets », « prends », « vide » : la
   demande comprise, le contenant désigné, la course, les questions), `BotGoal` (le but d'un ordre :
-  un nombre, une durée ; ce qu'il a gagné depuis), `BotGear` (le sac), `BotWork` (récolter,
+  un nombre, une durée ; ce qu'il a gagné depuis), `BotWatch` (une machine surveillée : la demande, ce
+  qu'il fait quand c'est prêt), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

@@ -81,7 +81,8 @@ final class BotStock extends BotErrand {
     private static final String FROM = "(dans|dedans|" + INSIDE + "|depuis|hors (?:de|du|des)|du|de la|de le|des"
             + "|de(?= (?:ce|cet|cette|ces|celui|celle|mon|ma|mes|notre) )|sur|au|aux|a la|a le)";
     private static final String DONE = "(?:la production|le resultat|les resultats|la sortie|les sorties"
-            + "|les produits|ce qui est (?:pret|cuit|fini|sorti|fondu|termine)|ce qui a (?:cuit|fondu|fini))";
+            + "|les produits|ce qui est (?:pret|cuit|fini|sorti|fondu|termine)|ce qui a (?:cuit|fondu|fini)"
+            + "|ce qui (?:sort|en sort|en est sorti))";
     private static final String BAG = "(?:ton|le|mon|ta|tes) (?:sac|inventaire|poches?|besace|affaires)";
 
     private static final Pattern OUTPUTS = Pattern.compile("^(?:" + TAKE_VERB + "|releve|releves|relever)" + ME
@@ -503,6 +504,12 @@ final class BotStock extends BotErrand {
         this.phase = stops.isEmpty() ? Phase.GO : Phase.COLLECT;
     }
 
+    /** La course qui releve ce qu'une machine a produit (il la surveillait) ; {@code give} : pour le lui apporter. */
+    static BotStock outputs(BotPlayer bot, ServerLevel level, BlockPos target, boolean give) {
+        return new BotStock(bot, level, Mode.TAKE, target, Map.of(), stack -> true, Integer.MAX_VALUE, true, give,
+                List.of());
+    }
+
     /** La course pour cette demande, vers ce contenant ; null s'il n'y a rien a faire (il dit pourquoi). */
     static BotStock plan(BotBrain brain, BotPlayer bot, ServerLevel level, ServerPlayer owner, Request request,
                          BlockPos target) {
@@ -721,6 +728,8 @@ final class BotStock extends BotErrand {
                     true);
             return false;
         }
+        // la derniere machine ou il a mis les mains : « previens-moi quand c'est pret »
+        brain.lastHolder(level, target);
         if (mode == Mode.PUT) {
             put(brain, name);
         } else {

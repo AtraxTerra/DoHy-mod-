@@ -90,7 +90,7 @@ public final class BotAi {
             "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires",
             "fabrique", "cuis", "eclaire", "ouvre", "ferme", "appuie", "actionne", "sonne", "casse", "monte",
             "descends", "extrais", "montre", "mets", "prends", "vide", "remplis", "recharge", "transfere", "coupe",
-            "attends");
+            "attends", "previens", "releve", "rapporte");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
     /** Une phrase a conditions (« si », « quand », « sauf »...) : la vraie IA plutot que des mots-cles. */
@@ -371,6 +371,10 @@ public final class BotAi {
             // ses mains dans un coffre, un tiroir, une machine : « mets: 10 charbon dans le four »
             case "mets", "prends", "vide", "remplis", "recharge", "transfere" ->
                     BotOrders.stock(owner, action + " " + argument);
+            // une machine a surveiller : le dire, le prendre, ou le lui apporter quand c'est pret
+            case "previens" -> BotOrders.watch(owner, BotWatch.Then.TELL, argument);
+            case "releve" -> BotOrders.watch(owner, BotWatch.Then.KEEP, argument);
+            case "rapporte" -> BotOrders.watch(owner, BotWatch.Then.BRING, argument);
             default -> DoHy.LOGGER.debug("Coequipier : action inconnue de l'IA ({})", action);
         }
     }
@@ -458,10 +462,13 @@ public final class BotAi {
                     .append("liste ci-dessus, en francais, avec son cote s'il y en a plusieurs : le four de gauche) ")
                     .append("[prends: 3 fer dans le coffre] [vide: le four] (vers ton sac) [remplis: le four de ")
                     .append("charbon] [recharge: le four] (du combustible) [transfere: le fer du coffre vers le ")
-                    .append("tiroir]. ")
+                    .append("tiroir] ; une machine qui travaille, tu la surveilles de loin sans attendre devant : ")
+                    .append("[previens: le four] (tu le lui dis quand elle a fini) [releve: le four] (tu prends ce ")
+                    .append("qu'elle a produit des que c'est pret) [rapporte: le four] (tu le lui apportes des que ")
+                    .append("c'est pret). ")
                     .append("Reprends les quantites, les objets et les lieux exacts de sa demande. Une condition que ")
-                    .append("tu ne peux pas tenir avec ces actions (attendre un evenement, surveiller quelque ")
-                    .append("chose) : dis-le-lui franchement au lieu de faire semblant. ")
+                    .append("tu ne peux pas tenir avec ces actions (attendre autre chose qu'une machine, surveiller ")
+                    .append("un joueur) : dis-le-lui franchement au lieu de faire semblant. ")
                     .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
                     .append("claire, pas d'action.\n");
         } else {

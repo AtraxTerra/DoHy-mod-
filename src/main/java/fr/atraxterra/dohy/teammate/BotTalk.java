@@ -520,7 +520,8 @@ final class BotTalk {
                     + "bois, miner, ranger au bon coffre, m'occuper de ta boite a golem, t'apporter ce que tu "
                     + "veux des coffres, mettre et prendre dans un coffre, un tiroir ou une machine (mets 10 "
                     + "charbon dans le four, vide ce coffre), ouvrir et fermer les portes, actionner un bouton ou "
-                    + "un levier, m'arreter a un nombre ou a une heure (coupe 32 buches, peche 10 minutes), casser le "
+                    + "un levier, m'arreter a un nombre ou a une heure (coupe 32 buches, peche 10 minutes), surveiller "
+                    + "une machine (previens-moi quand le four a fini, rapporte-moi ce qui en sort), casser le "
                     + "bloc que tu regardes, aller la ou tu regardes (va la), monter en bateau avec toi, et "
                     + "discuter. Ouvre mon menu : /bot.");
             case AGE -> say(age(record));
@@ -563,6 +564,15 @@ final class BotTalk {
         if (goal != null) {
             // « coupe 32 buches » : ou il en est
             now = Component.empty().append(now).append(" J'en suis a " + goal + ".");
+        }
+        List<Component> watched = brain.watching();
+        if (!watched.isEmpty()) {
+            // « previens-moi quand c'est pret » : ce qu'il surveille en meme temps
+            MutableComponent more = Component.empty().append(now).append(" Je surveille aussi : ");
+            for (int index = 0; index < watched.size(); index++) {
+                more.append(index > 0 ? ", " : "").append(watched.get(index));
+            }
+            now = more.append(".");
         }
         List<String> next = brain.laterLabels();
         if (next.isEmpty()) {

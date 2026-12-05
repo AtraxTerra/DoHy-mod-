@@ -352,6 +352,34 @@ rangement) ; une réponse d'IA simulée `[prends: 2 diamants dans le coffre] [me
 tonneau] [suis]` (les trois à la suite) et `[bucheron: 3 buches]` (l'ordre et son but, « J'en suis à
 0 sur 3 buches »). L'appel réel à un modèle n'est pas testé en CI (pas de clé).
 
+**Il surveille les machines** (`feat/bot-surveille`, demandé : « Continue ») :
+
+- `BotWatch` : la demande (prévenir, prendre, apporter ; « à chaque fois ») et la machine surveillée.
+  `BotBrain.watch` : la machine nommée ou montrée, sinon la dernière touchée (`lastHolder`, posé par
+  `BotStock` en ouvrant un contenant) ; pas un rangement ; trois au plus, une demi-heure (deux heures
+  pour « surveille »). `watchReady`, toutes les 60 ticks quand il n'a pas de course : `BotHands.ready`
+  (ce qu'on tirerait par le dessous, par un essai `extract` sous une `Transaction` jamais validée, et
+  que la machine ne reprendrait pas : un essai `insert` de même) ; la fournée est finie quand ses
+  entrées sont vides (`BotHands.inputs` : les cases de la face du dessus d'un `WorldlyContainer`, ou
+  l'accès du dessus), sinon, quand on ne sait pas les voir, quand plus rien ne sort depuis vingt
+  secondes ; une machine en panne, au bout de deux minutes. Puis il le dit, ou `BotStock.outputs` (la
+  course « ce qui est prêt », qui l'apporte ou non).
+- « Recupere ce qui sort du four » (sans « quand ») prend tout de suite ce qui est prêt ; par la
+  capacité, « ce qui est prêt » laisse ce que la machine reprendrait (ses entrées).
+- L'IA : `[previens: …]`, `[releve: …]`, `[rapporte: …]`.
+
+Vérifié en jeu (captures v74 et v75, avec Create chargé depuis le dépôt `Mod-ported`) : « mets le fer
+brut dans le four et rapporte-moi les lingots quand c'est pret » (les trois lingots d'un coup, au bout
+de la fournée, puis donnés) ; « dis-moi quand c'est pret » et « surveille le four » (« C'est prêt dans
+Fourneau : Lingot de fer x2 ») ; « tu fais quoi ? » (« Je surveille aussi : Fourneau ») ; « arrete de
+surveiller » ; « surveille la maison » reste la garde. Et ce qui restait à essayer des deux PR
+précédentes : « remplis le four de charbon », « recharge le four de gauche » (corrigé : « de gauche »
+était pris pour l'objet) ; la meule, le dépôt et le bassin de Create (« mets 8 ble dans la meule »,
+« mets 3 charbon dans le depot », « vide le depot », « c'est quoi ça ? ») ; « peche 1 poisson »
+(« Voilà : Morue crue », retour) et « mine 6 pierres » ; une phrase longue passée par l'IA (une
+fausse, sans clé ni réseau, sur la branche d'essai) dont les trois actions se font, et son repli sur
+les mots-clés quand elle est en panne.
+
 ### 2026-12-04 (suite) — Les écrans officiels de Paladium
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;

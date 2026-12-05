@@ -12,6 +12,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -219,6 +220,98 @@ final class BotHands {
             // un mod qui se lit mal : ce qu'on a vu jusque-la
         }
         return found;
+    }
+
+    /**
+     * Ce qu'une machine a produit et qu'on peut y prendre, vu sans l'ouvrir : ce qu'un entonnoir en
+     * tirerait par le dessous (a defaut de dessous, par ses autres acces) et qu'elle ne reprendrait pas
+     * (ce qu'elle accepte en entree n'est pas une sortie) ; sans capacite, les cases de son inventaire qui
+     * refusent ce qu'elles contiennent.
+     */
+    static Map<Item, Integer> ready(ServerLevel level, BlockPos pos) {
+        Map<Item, Integer> found = new LinkedHashMap<>();
+        ResourceHandler<ItemResource> below = side(level, pos, Direction.DOWN);
+        List<ResourceHandler<ItemResource>> from = below != null ? List.of(below) : handlers(level, pos);
+        if (!from.isEmpty()) {
+            Map<ItemResource, Integer> most = new LinkedHashMap<>();
+            for (ResourceHandler<ItemResource> handler : from) {
+                for (Map.Entry<ItemResource, Integer> entry : read(handler).entrySet()) {
+                    if (output(handler, entry.getKey())) {
+                        most.merge(entry.getKey(), takeable(handler, entry.getKey(), entry.getValue()), Math::max);
+                    }
+                }
+            }
+            most.forEach((resource, amount) -> {
+                if (amount > 0) {
+                    found.merge(resource.getItem(), amount, Integer::sum);
+                }
+            });
+            return found;
+        }
+        if (level.getBlockEntity(pos) instanceof Container container) {
+            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                ItemStack stack = container.getItem(slot);
+                if (!stack.isEmpty() && !container.canPlaceItem(slot, stack)) {
+                    found.merge(stack.getItem(), stack.getCount(), Integer::sum);
+                }
+            }
+        }
+        return found;
+    }
+
+    /** Ce qu'il reste a traiter dans une machine : rien, quelque chose, ou on ne sait pas le voir. */
+    enum Inputs {
+        EMPTY, BUSY, UNKNOWN
+    }
+
+    /**
+     * Ses entrees, celles d'un entonnoir pose dessus (la face du dessus) : vides, la fournee est finie.
+     * Inconnu si la machine ne distingue pas ses faces.
+     */
+    static Inputs inputs(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof WorldlyContainer sided) {
+            int[] slots = sided.getSlotsForFace(Direction.UP);
+            if (slots.length == 0) {
+                return Inputs.UNKNOWN;
+            }
+            for (int slot : slots) {
+                if (!sided.getItem(slot).isEmpty()) {
+                    return Inputs.BUSY;
+                }
+            }
+            return Inputs.EMPTY;
+        }
+        ResourceHandler<ItemResource> above = side(level, pos, Direction.UP);
+        ResourceHandler<ItemResource> below = side(level, pos, Direction.DOWN);
+        if (above == null || below == null || above == below) {
+            return Inputs.UNKNOWN;
+        }
+        for (ItemResource resource : read(above).keySet()) {
+            if (!output(above, resource)) {
+                // ce que la machine reprendrait par le dessus : une entree qui attend encore
+                return Inputs.BUSY;
+            }
+        }
+        return Inputs.EMPTY;
+    }
+
+    /** Combien on pourrait en tirer par cet acces (un essai, sans rien deplacer). */
+    private static int takeable(ResourceHandler<ItemResource> handler, ItemResource resource, int amount) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            // sans valider : tout revient en place a la fermeture
+            return handler.extract(resource, amount, transaction);
+        } catch (RuntimeException error) {
+            return 0;
+        }
+    }
+
+    /** Une sortie : la machine ne reprendrait pas cet objet par cet acces (un essai, sans rien deplacer). */
+    private static boolean output(ResourceHandler<ItemResource> handler, ItemResource resource) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            return handler.insert(resource, 1, transaction) <= 0;
+        } catch (RuntimeException error) {
+            return true;
+        }
     }
 
     /** Son energie et ses liquides, s'il en a (« , energie 40 % », « , Eau 2000 mB ») ; vide sinon. */
@@ -567,7 +660,8 @@ final class BotHands {
                     }
                     ItemResource resource = entry.getKey();
                     ItemStack like = resource.toStack(1);
-                    if (!wanted.test(like)) {
+                    if (!wanted.test(like) || outputs && !output(handler, resource)) {
+                        // « ce qui est pret » : pas ce que la machine attend encore de traiter
                         continue;
                     }
                     int want = Math.min(left, Math.min(entry.getValue(), BotGear.room(bot, like)));

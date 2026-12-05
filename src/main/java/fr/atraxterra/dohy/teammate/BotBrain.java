@@ -148,6 +148,10 @@ final class BotBrain {
     /** Ce qui cuit au four : il reviendra le chercher. */
     private final List<BotSmelt.Job> ovens = new ArrayList<>();
     private int ovenTimer = 100;
+    /** Les machines qu'il surveille (« previens-moi quand c'est pret »), et la derniere qu'il a touchee. */
+    private final List<BotWatch.Job> watches = new ArrayList<>();
+    private int watchTimer = 60;
+    private GlobalPos lastHolder;
     /** Le prochain coup d'oeil aux affaires qu'il garde pour son proprietaire (toutes les cinq secondes). */
     private int keepTimer = 100;
     /** La ou son proprietaire est tombe la derniere fois, et ses affaires : « va chercher mes affaires ». */
@@ -284,6 +288,11 @@ final class BotBrain {
         if (errand == null && --supplyTimer <= 0) {
             supplyTimer = 200;
             errand = supply(false);
+        }
+        if (errand == null && !watches.isEmpty() && --watchTimer <= 0) {
+            // ce qu'une machine surveillee a produit : il le dit, ou va le chercher
+            watchTimer = 60;
+            errand = watchReady();
         }
         if (errand == null && --ovenTimer <= 0) {
             // ce qui a cuit : il va le chercher
@@ -1737,6 +1746,159 @@ final class BotBrain {
                     then.target(), true, then.give(), then.outputs(), then.some()))), gaze, "finir ca"));
         }
         return true;
+    }
+
+    // -- Surveiller une machine : « previens-moi quand c'est pret » -------------------------------------------------
+
+    /** La derniere machine ou il a mis ou pris quelque chose. */
+    void lastHolder(ServerLevel level, BlockPos pos) {
+        lastHolder = GlobalPos.of(level.dimension(), pos.immutable());
+    }
+
+    /**
+     * « Previens-moi quand le four a fini », « rapporte-moi ce qui sort du crusher » : il la surveille de
+     * loin. Faux si ce n'en etait pas une pour lui (« surveille la maison »).
+     */
+    boolean watch(BotWatch.Request request) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        BlockPos target;
+        if (request.target().isEmpty()) {
+            // sans la nommer : celle qu'il montre, sinon la derniere qu'il a touchee
+            target = BotStock.find(bot, level, owner, "ca");
+            if ((target == null || BotWork.storage(level, target)) && lastHolder != null
+                    && lastHolder.dimension() == level.dimension() && BotHands.holds(level, lastHolder.pos())) {
+                target = lastHolder.pos();
+            }
+        } else {
+            target = BotStock.find(bot, level, owner, request.target());
+        }
+        if (target == null) {
+            if (!request.sure()) {
+                return false;
+            }
+            say(request.target().isEmpty() ? "Quelle machine ? Montre-la-moi en la regardant, et redis-le-moi."
+                    : "Je ne vois pas de \"" + String.join(" ", BotStock.aim(request.target()).words())
+                    + "\" par ici. Montre-la-moi en la regardant.", true);
+            return true;
+        }
+        MutableComponent name = BotStock.name(level, target);
+        if (BotWork.storage(level, target)) {
+            if (!request.sure()) {
+                return false;
+            }
+            say(Component.empty().append(name).append(" : c'est un rangement, il n'y a rien a attendre. Dis-moi "
+                    + "plutot ce que j'y prends."), true);
+            return true;
+        }
+        if (!BotChests.usable(bot, level, target)) {
+            say(Component.empty().append(name).append(" : ce n'est pas a nous, je n'y touche pas."), true);
+            return true;
+        }
+        if (!BotHands.readable(level, target)) {
+            say(Component.literal("Je ne vois pas dans ").append(name).append(" d'ici : je ne peux pas la "
+                    + "surveiller. Dis-moi quand y passer."), true);
+            return true;
+        }
+        BlockPos pos = target.immutable();
+        watches.removeIf(job -> job.pos.equals(pos));
+        if (watches.size() >= BotWatch.MAX) {
+            watches.removeFirst();
+        }
+        watches.add(new BotWatch.Job(level, pos, request.then(), request.repeat(), level.getGameTime()
+                + (request.repeat() ? BotWatch.LONG : BotWatch.ONCE)));
+        watchTimer = 20;
+        String each = request.repeat() ? " a chaque fois" : "";
+        say(Component.literal(switch (request.then()) {
+            case TELL -> "D'accord : je te previens" + each + " quand c'est pret dans ";
+            case KEEP -> "D'accord : je recupere" + each + " ce qui sort quand c'est pret dans ";
+            case BRING -> "D'accord : je t'apporte" + each + " ce qui sort quand c'est pret dans ";
+        }).append(name).append("."), true);
+        return true;
+    }
+
+    /** « Arrete de surveiller ». */
+    void unwatch() {
+        say(watches.isEmpty() ? "Je ne surveillais rien." : "D'accord, je ne surveille plus rien.", true);
+        watches.clear();
+    }
+
+    /** Les machines qu'il surveille, par leur nom (pour « tu fais quoi ? »). */
+    List<Component> watching() {
+        List<Component> names = new ArrayList<>();
+        for (BotWatch.Job job : watches) {
+            names.add(BotStock.name(job.level, job.pos));
+        }
+        return names;
+    }
+
+    /**
+     * Un coup d'oeil aux machines surveillees : ce qui est pret, une fois la fournee finie, il le dit ; ou il
+     * rend la course qui va le chercher.
+     */
+    private BotErrand watchReady() {
+        long now = bot.level().getGameTime();
+        for (int index = 0; index < watches.size(); index++) {
+            BotWatch.Job job = watches.get(index);
+            if (now > job.until) {
+                watches.remove(index--);
+                continue;
+            }
+            if (job.level != bot.level() || !job.level.isLoaded(job.pos)) {
+                continue;
+            }
+            if (!BotHands.holds(job.level, job.pos)) {
+                watches.remove(index--);
+                say("La machine que je surveillais n'est plus la.", true);
+                continue;
+            }
+            Map<Item, Integer> ready = BotHands.ready(job.level, job.pos);
+            int total = 0;
+            for (int amount : ready.values()) {
+                total += amount;
+            }
+            if (total <= 0) {
+                job.last = 0;
+                job.stable = 0;
+                job.told = false;
+                continue;
+            }
+            if (total == job.last) {
+                job.stable++;
+            } else {
+                job.stable = 0;
+                job.last = total;
+            }
+            // la fournee est finie : plus rien a traiter (ses entrees sont vides), ou, quand on ne sait pas
+            // les voir, plus rien ne sort depuis vingt secondes ; une machine en panne (plus de combustible) :
+            // au bout de deux minutes, il prend ce qu'il y a
+            BotHands.Inputs inputs = BotHands.inputs(job.level, job.pos);
+            int needed = inputs == BotHands.Inputs.EMPTY ? 1 : inputs == BotHands.Inputs.UNKNOWN ? 7 : 40;
+            if (job.stable < needed && total < 64) {
+                continue;
+            }
+            if (job.then == BotWatch.Then.TELL) {
+                if (!job.told) {
+                    job.told = true;
+                    say(Component.literal("C'est pret dans ").append(BotStock.name(job.level, job.pos)).append(" : ")
+                            .append(BotStock.labels(ready)).append("."), true);
+                }
+                if (!job.repeat) {
+                    watches.remove(index--);
+                }
+                continue;
+            }
+            if (job.repeat) {
+                job.stable = 0;
+                job.last = -1;
+            } else {
+                watches.remove(index);
+            }
+            return BotStock.outputs(bot, job.level, job.pos, job.then == BotWatch.Then.BRING);
+        }
+        return null;
     }
 
     // -- Un but precis : « coupe 32 buches », « peche 10 minutes » ---------------------------------------------
