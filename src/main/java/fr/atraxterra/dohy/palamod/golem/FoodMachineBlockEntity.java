@@ -41,6 +41,14 @@ import java.util.Set;
  * ne contenait pas de croquettes, et la perdait au redemarrage. Ici, une
  * fournee ne part qu'avec de la lave et de la place, consomme une fois, au
  * meilleur palier, et se sauvegarde.
+ *
+ * <p><b>Ecart</b> (2026-12-04, « La machine a croquettes ne fonctionne pas ») :
+ * un ingredient vaut aussi pour les paliers du dessous. Sans le livre de
+ * recettes de l'original, les bulles de la machine montrent trois lignes
+ * (en-cas, the, repas) ; une ligne entiere de gouter ou de repas ne donnait
+ * rien, faute d'ingredient d'en-cas ou de gouter. Elle donne son palier, et
+ * trois ingredients acceptes font au moins un en-cas ; les melanges de
+ * l'original donnent ce qu'ils donnaient ({@link #batch}).
  */
 public class FoodMachineBlockEntity extends MachineBlockEntity implements WorldlyContainer {
 
@@ -54,7 +62,7 @@ public class FoodMachineBlockEntity extends MachineBlockEntity implements Worldl
     /** La lave en centiemes : 10 000 = 100 unites, un seau = 200, une fournee = 5. */
     public static final int MAX_LAVA = 10_000;
     private static final int BUCKET = 200;
-    private static final int PER_BATCH = 5;
+    public static final int PER_BATCH = 5;
     private static final int COOK_TICKS = 7;
 
     private static final int[] BOTTOM = {SLOT_FUEL, 4, 5, 6, 7};
@@ -118,7 +126,7 @@ public class FoodMachineBlockEntity extends MachineBlockEntity implements Worldl
             }
             return;
         }
-        int batch = recipe();
+        int batch = batch(items.get(SLOT_FIBERS), items.get(SLOT_MINERALS), items.get(SLOT_PROTEIN));
         if (batch > 0 && lava >= PER_BATCH && room(batch) >= 0) {
             items.get(SLOT_FIBERS).shrink(1);
             items.get(SLOT_MINERALS).shrink(1);
@@ -141,24 +149,30 @@ public class FoodMachineBlockEntity extends MachineBlockEntity implements Worldl
     private static final Set<Item> MEAL_MINERALS = Set.of(Items.MOSSY_COBBLESTONE);
     private static final Set<Item> MEAL_PROTEIN = Set.of(Items.COD, Items.SALMON);
 
-    /** {@code checkCrafts} : la taille de la fournee, 0 si les trois cases ne font rien. */
-    private int recipe() {
-        ItemStack fibers = items.get(SLOT_FIBERS);
-        ItemStack minerals = items.get(SLOT_MINERALS);
-        ItemStack protein = items.get(SLOT_PROTEIN);
-        if (fibers.isEmpty() || minerals.isEmpty() || protein.isEmpty()) {
+    /**
+     * {@code checkCrafts} : la taille de la fournee, 0 si une case est vide ou
+     * refuse son ingredient.
+     *
+     * <p>L'original : un en-cas (5) avec deux ingredients d'en-cas, un gouter
+     * (8) avec deux de gouter et un d'en-cas, un gros repas (16) avec un de
+     * repas et un de gouter. Ici un ingredient vaut aussi pour les paliers du
+     * dessous : un gros repas demande un ingredient de repas et un autre de
+     * gouter ou de repas, un gouter deux de gouter ou de repas, un en-cas trois
+     * ingredients acceptes. Les melanges de l'original donnent ce qu'ils
+     * donnaient ; les lignes entieres de gouter (8) et de repas (16), qui ne
+     * donnaient rien, donnent leur palier.
+     */
+    public static int batch(ItemStack fibers, ItemStack minerals, ItemStack protein) {
+        if (fibers.isEmpty() || minerals.isEmpty() || protein.isEmpty() || !accepts(SLOT_FIBERS, fibers)
+                || !accepts(SLOT_MINERALS, minerals) || !accepts(SLOT_PROTEIN, protein)) {
             return 0;
         }
-        int snack = matches(fibers, minerals, protein, SNACK_FIBERS, SNACK_MINERALS, SNACK_PROTEIN);
         int tea = matches(fibers, minerals, protein, TEA_FIBERS, TEA_MINERALS, TEA_PROTEIN);
         int meal = matches(fibers, minerals, protein, MEAL_FIBERS, MEAL_MINERALS, MEAL_PROTEIN);
-        if (meal >= 1 && tea >= 1) {
+        if (meal >= 1 && meal + tea >= 2) {
             return 16;
         }
-        if (tea >= 2 && snack >= 1) {
-            return 8;
-        }
-        return snack >= 2 ? 5 : 0;
+        return meal + tea >= 2 ? 8 : 5;
     }
 
     private static int matches(ItemStack fibers, ItemStack minerals, ItemStack protein,
@@ -184,12 +198,17 @@ public class FoodMachineBlockEntity extends MachineBlockEntity implements Worldl
     /** La premiere case de sortie qui prend toute la fournee, ou -1. */
     private int room(int batch) {
         for (int slot = FIRST_OUTPUT; slot < SLOT_COUNT; slot++) {
-            ItemStack here = items.get(slot);
-            if (here.isEmpty() || here.is(PalaGolem.CROQUETTE.get()) && here.getCount() + batch <= here.getMaxStackSize()) {
+            if (fits(items.get(slot), batch)) {
                 return slot;
             }
         }
         return -1;
+    }
+
+    /** Cette case de sortie prend-elle toute la fournee ? (l'ecran le demande aussi) */
+    public static boolean fits(ItemStack here, int batch) {
+        return here.isEmpty()
+                || here.is(PalaGolem.CROQUETTE.get()) && here.getCount() + batch <= here.getMaxStackSize();
     }
 
     private boolean deliver(int batch) {
