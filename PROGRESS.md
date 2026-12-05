@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-03
+Dernière mise à jour : 2026-12-04
 
 ---
 
@@ -211,6 +211,94 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-04 (suite) — Les écrans officiels de Paladium
+
+Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;
+choix du joueur : « Fonds officiels où ils existent » (les jars de Paladium qu'il a fournis), le
+reste au style Paladium-UI du kit. Par lots, chacun en captures, une PR par lot.
+
+**Lot 1, la machine à croquettes et son livre** (`feat/ui-golem`, GuardianGolem 6.1.0) : l'écran
+officiel (`GolemFoodScreen`, fond illustré, jauge de lave, feu, bouton du livre) aux places exactes
+du jar (une unité du plan de Zephyr-UI = 17/61 pixel d'interface ; `MachineLayout.PlayerGrid` pour
+l'inventaire au pas de 17) ; le livre de recettes (`GolemRecipeBookScreen`, sept pages, flèches,
+molette) qui rend la machine ouverte. Les bulles disent ce que donneront les ingrédients et ce qui
+manque. Images : `tools/guardiangolem_assets.py` (2 Mo, 256 couleurs pour les grands fonds), crédit
+au README. Vérifié en captures v57. Détails : `docs/INTERFACES.md`, « Les écrans officiels ».
+
+**Lot 2, la boîte à golem** (`feat/ui-golem-box`) : l'écran officiel (`GolemBoxScreen`, 452 × 254,
+cases de `ContainerBox`, inventaire au pas de 19) et ses boutons, rendus fonctionnels : la croix
+rend le mini golem dans le sac de celui qui clique, les quatre métaux choisissent la production
+(`GolemBoxBlockEntity` devient `MachineMenu.Buttons`, et donne le métal choisi et le meilleur
+connu à l'écran). Vérifié en captures v58.
+
+**Lot 3, les écrans du jeu** (`feat/ui-vanilla`, PalaMod 10.3.0) : coffres, boîte de shulker,
+établi, fours, entonnoir, distributeur et balise reprennent l'écran du jeu sur le parchemin rouge
+de PalaMod (`tools/paladium_containers.py`, namespace `minecraft`, flamme et flèche du four en
+images séparées) ; `KitChests` et `KitWorkstations` sont retirés. L'inventaire prend le fond
+officiel de PalaMod (bois, lianes, P ; ce n'est pas le parchemin rouge), remis à la disposition de
+la 26.2, avec les boutons de DoHy. Enchantement, enclume et alambic gardent PalaVanillaGui.
+Vérifié en captures v59.
+
+**Lot 4, l'écran du golem et son stockage** (`feat/ui-golem-main`, GuardianGolem 6.1.0) : l'accueil
+du golem devient l'écran du jar (`GolemMainMenu`/`GolemMainScreen` : portrait, barre de niveau,
+dégâts, vie, cases de la liste blanche et du nom, inventaire aux places du jar, boutons arbre, choix
+et stockage) ; le stockage passe en 4 × 4 (`GolemStorageMenu`/`GolemStorageScreen`). La liste
+blanche se copie et le nom se donne d'un clic avec l'objet tenu (étiquette renommée, usée) ; le nom
+passe par la pierre (`GolemData.name`). Cosmétiques absents de Berskar : cases assombries.
+Vérifié en captures v60. **Relevé** : la vie max du golem plafonne à 1 024 (plafond de l'attribut
+dans le jeu moderne), alors que la formule du jar monte à 200 + 125 par niveau.
+
+**Lot 5, l'arbre de compétences du golem** (`feat/ui-golem-tree`, GuardianGolem 6.1.0) : la page de
+l'arbre se dessine comme l'arbre du jar (`GolemTreeScreen` : fond de lave qu'on fait glisser,
+cadre, cases aux places du jar, traits, icônes, points de capacité, boutons). Les données et l'achat
+restent ceux de `GolemMenus.Tree` ; les onglets du golem n'offrent le comportement et le stockage
+(nouvel onglet) que s'ils sont ouverts. Vérifié en captures v61.
+
+**Lot 6, le menu des choix du golem** (`feat/ui-golem-choices`, GuardianGolem 6.1.0) : la page des
+choix se dessine comme le « Menu Choix » du jar (`GolemChoiceScreen` : trois fonds selon le nombre
+d'options, cartes aux places du jar, plaques des catégories à droite, boutons). Toutes les
+catégories y sont, les fermées assombries ; le menu s'ouvre donc toujours (boutons et onglet plus
+grisés). Le gardien du golem garde l'écran du kit (fond gris du jeu dans le jar). Vérifié en
+captures v62.
+
+**Lot 7, l'accueil de la monture** (`feat/ui-mount-home`, Mount 6.1.0) : l'accueil devient l'écran
+du jar (`MountHomeScreen`, vue `MountHomeView`) : nom et part d'XP éditables, état, hexagones
+niveau/XP/vie, énergie, compétences, boutons INVOQUER/NOURRIR/INVENTAIRE, portrait de la monture.
+La page du kit reste pour les onglets et retours. Images : `tools/mount_assets.py`. Vérifié en
+captures v63.
+
+**Lot 8, l'inventaire de la monture** (`feat/ui-mount-inventory`, Mount 6.1.0) : le sac de la
+monture quitte les coffres du kit pour l'écran du jar (`MountInventoryMenu`/`MountInventoryScreen`,
+type de menu `palamod:mount_inventory`) : panneau du jar au pixel près à l'échelle 4, corne et
+portrait (corne posée comprise), deux listes de quatre colonnes qui défilent (molette, barre) sous
+le fondu du jar. Les cases ne bougeant pas en 26.2, chaque case a un exemplaire par fenêtre de
+défilement ; l'écran active la fenêtre courante. Cases fermées : cadenas du jar et niveau
+d'ouverture en bulle. La croix ramène à l'accueil. Portrait partagé avec l'accueil
+(`MountPortrait`), les pieds à 74 % comme le jar. Vérifié en captures v64.
+
+**Lot 9, l'enclos de la monture** (`feat/ui-mount-barn`, Mount 6.1.0) : la page de l'enclos devient
+l'« ÉTABLE » du jar (`MountBarnScreen`, vue `MountBarnView`) : la liste des montures qui défile
+(espèce, nom, état, niveau, boutons récupérer/soigner/équiper), la fiche de la monture choisie et
+celle de l'équipée (nom, espèce, portrait, hexagones, capacités), le mode soin du jar (bandages,
+barre de vie, durée, SOIGNER puis le temps restant), DÉPOSER UNE MONTURE et le compte. Les
+boutons du jar (`MountButton`) servent aussi à l'accueil. Vérifié en captures v65.
+
+### 2026-12-04 — La machine à croquettes
+
+Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
+veille que la boîte à golem manque de croquettes). Les bulles des cases montrent trois lignes
+(en-cas, goûter, repas), mais l'original veut des mélanges : une ligne entière de goûter ou de
+gros repas ne donnait rien, et le livre de recettes de PalaMod n'est pas porté. **Écart** : un
+ingrédient vaut aussi pour les paliers du dessous (`FoodMachineBlockEntity.batch`) ; les lignes
+entières donnent leur palier, les mélanges de l'original ce qu'ils donnaient, trois ingrédients
+acceptés au moins un en-cas. L'écran dit ce que donneront les ingrédients et ce qui manque (lave,
+place), la bulle de la sortie rappelle les recettes, celle du réservoir compte en fournées. Fiche
+« Le golem gardien » : section « Les croquettes ». Branche `fix/croquettes`, empilée sur
+`feat/ae2-shop`. Vérifié en jeu (captures v56) : ligne entière de goûter 8 croquettes (0 avant),
+de gros repas 16 (0 avant), en-cas 5, goûter et gros repas de l'original 8 et 16, deux d'en-cas et
+un de repas 5 ; sans lave rien, l'écran affiche « Gouter : 8 » et « Il faut de la lave » ; trois
+gros repas de suite 48 ; un seau de lave = 200, une fournée −5.
 
 ### 2026-12-03 (suite) — AE2 dans le reste du serveur : les machines du PalaMod
 
