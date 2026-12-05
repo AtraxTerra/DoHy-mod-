@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,8 +46,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -144,6 +148,10 @@ final class BotBrain {
     /** Ce qui cuit au four : il reviendra le chercher. */
     private final List<BotSmelt.Job> ovens = new ArrayList<>();
     private int ovenTimer = 100;
+    /** Les machines qu'il surveille (« previens-moi quand c'est pret »), et la derniere qu'il a touchee. */
+    private final List<BotWatch.Job> watches = new ArrayList<>();
+    private int watchTimer = 60;
+    private GlobalPos lastHolder;
     /** Le prochain coup d'oeil aux affaires qu'il garde pour son proprietaire (toutes les cinq secondes). */
     private int keepTimer = 100;
     /** La ou son proprietaire est tombe la derniere fois, et ses affaires : « va chercher mes affaires ». */
@@ -162,6 +170,30 @@ final class BotBrain {
 
     /** Proprietaire deconnecte pendant qu'il le suivait : l'endroit ou il l'a laisse, a garder. */
     private Spot holdPoint;
+    /** Il voyage avec son proprietaire (le meme bateau) : il descendra quand il descendra. */
+    private boolean rideTogether;
+    /** La suite de ce qu'on lui a demande (« ... puis ... ») : une chose apres l'autre. */
+    private final ArrayDeque<Later> later = new ArrayDeque<>();
+    /** Les ticks ou la suite attend qu'il ait fini (au plus une demi-minute). */
+    private int laterAge;
+    private int laterWait;
+    /** Une chose de la suite se lance : l'ordre qu'elle donne ne vide pas le reste de la suite. */
+    private boolean doingLater;
+
+    /** Une chose a faire ensuite : quoi, ce que son proprietaire regardait en le disant, ses mots. */
+    private record Later(Runnable action, BotPoint.Gaze gaze, String label) {
+    }
+    /** Le prochain essai pour monter dans le bateau de son proprietaire (il le suit). */
+    private int boardTimer;
+    /** Le prochain coup d'oeil a ce qu'il y a de precieux autour de lui (toutes les cinq secondes). */
+    private int sightTimer = 60;
+    /** Les filons qu'on lui a dit d'oublier : il ne les reprend pas en les revoyant (jusqu'a sa reconnexion). */
+    private final List<BotMind.Sight> ignoredSights = new ArrayList<>();
+    /** Ce dont on vient de parler : ce qu'il vient de prendre ou de mettre (« mets-le », « apporte-le-moi »). */
+    private Map<Item, Integer> recent = Map.of();
+    /** Le but de son ordre (« coupe 32 buches », « peche 10 minutes ») ; null : il travaille sans fin. */
+    private BotGoal goal;
+    private int goalTimer;
 
     BotBrain(BotPlayer bot) {
         this.bot = bot;
@@ -190,6 +222,7 @@ final class BotBrain {
         if (relocation != null) {
             Relocation to = relocation;
             relocation = null;
+            leaveSeat();
             bot.teleportTo(to.level(), to.pos().getX() + 0.5d, to.pos().getY(), to.pos().getZ() + 0.5d, Set.of(),
                     bot.getYRot(), 0.0f, false);
         }
@@ -238,6 +271,10 @@ final class BotBrain {
         if (hungry() && eat()) {
             return;
         }
+        // assis dans un bateau ou un wagonnet : il y reste (ou en descend), sans marcher
+        if (bot.isPassenger() && errand == null && seated(owner)) {
+            return;
+        }
         if (owner == null || !owner.isSleeping()) {
             // debout : il regardera tout de suite quand son proprietaire se couchera (seul joueur, la
             // nuit passe en cinq secondes)
@@ -251,6 +288,11 @@ final class BotBrain {
         if (errand == null && --supplyTimer <= 0) {
             supplyTimer = 200;
             errand = supply(false);
+        }
+        if (errand == null && !watches.isEmpty() && --watchTimer <= 0) {
+            // ce qu'une machine surveillee a produit : il le dit, ou va le chercher
+            watchTimer = 60;
+            errand = watchReady();
         }
         if (errand == null && --ovenTimer <= 0) {
             // ce qui a cuit : il va le chercher
@@ -273,6 +315,10 @@ final class BotBrain {
             }
             endErrand();
         }
+        if (nextLater(owner)) {
+            nav.tick();
+            return;
+        }
         switch (record.order()) {
             case FOLLOW -> follow(owner);
             case POST -> post();
@@ -285,11 +331,21 @@ final class BotBrain {
     }
 
     void afterTick() {
+        if (++sightTimer >= 100 && record != null && knockout == 0 && !bot.isSleeping()) {
+            sightTimer = 0;
+            BotSights.look(this, bot, record, PlayerBots.ownerOnline(bot.level().getServer(), record));
+        }
         if (++remarkTimer >= 20 && record != null) {
             remarkTimer = 0;
             ServerPlayer owner = PlayerBots.ownerOnline(bot.level().getServer(), record);
             remarks.tick(this, record, owner);
             memory.tick(this, record, owner);
+        }
+        if (goal != null && ++goalTimer >= 10 && record != null && knockout == 0) {
+            goalTimer = 0;
+            if (goal.tick(bot, bot.level().getGameTime())) {
+                finishGoal(false);
+            }
         }
         if (++minuteTimer >= 1200) {
             minuteTimer = 0;
@@ -318,13 +374,30 @@ final class BotBrain {
             return;
         }
         double distance = bot.distanceToSqr(owner);
+        if (boardTimer > 0) {
+            boardTimer--;
+        }
+        // son proprietaire monte dans un bateau ou il reste une place : il monte avec lui (avant de le
+        // rejoindre d'un coup : sur l'eau, il n'y a pas ou poser les pieds)
+        if (owner.getVehicle() instanceof AbstractBoat boat && BotPoint.free(boat) && distance < 10.0d * 10.0d
+                && boardTimer <= 0 && bot.level() instanceof ServerLevel level) {
+            boardTimer = 200;
+            errand = new BotRide(bot, level, boat, true);
+            say(talk.pick("boardWith", "J'embarque avec toi !", "Attends-moi, je monte !",
+                    "Une place pour moi ? J'arrive !"), true);
+            return;
+        }
         if (distance > 32.0d * 32.0d || (nav.failures() >= 3 && distance > 36.0d)) {
             join(owner);
             return;
         }
-        if (distance > 3.5d * 3.5d) {
-            nav.moveTo(owner.position(), 2.5d, distance > 64.0d);
-            return;
+        // pres de lui : il s'arrete, sauf s'il n'est pas a sa hauteur alors qu'un chemin y mene (en haut
+        // de l'echelle), ou s'il y est encore pendu (s'arreter la, il la lacherait)
+        boolean apart = Math.abs(bot.getY() - owner.getY()) > 1.5d && nav.failures() == 0;
+        if (distance > 3.5d * 3.5d || apart || nav.climbing()) {
+            if (!nav.moveTo(owner.position(), 2.5d, distance > 64.0d)) {
+                return;
+            }
         }
         hold(owner);
     }
@@ -389,7 +462,11 @@ final class BotBrain {
         }
         BlockPos crop = nearestCrop(level, now);
         if (crop == null) {
-            if (!storing && sinceStore > 0 && BotGear.hasLoot(bot)) {
+            if (stalledGoal()) {
+                return;
+            }
+            // avec un but (« recolte 64 ble »), il garde tout sur lui jusqu'au compte
+            if (!storing && sinceStore > 0 && BotGear.hasLoot(bot) && goal == null) {
                 storing = true;
             }
             if (storing) {
@@ -455,7 +532,11 @@ final class BotBrain {
         if (lumber.tick(this, level, center)) {
             return;
         }
-        if (lumber.cut() > 0 && BotGear.hasLoot(bot)) {
+        if (stalledGoal()) {
+            return;
+        }
+        // avec un but (« coupe 32 buches »), il garde tout sur lui jusqu'au compte
+        if (lumber.cut() > 0 && BotGear.hasLoot(bot) && goal == null) {
             storing = true;
             return;
         }
@@ -496,7 +577,10 @@ final class BotBrain {
         if (miner.tick(this, level, post, Direction.fromYRot(record.postYaw()))) {
             return;
         }
-        if (BotGear.hasLoot(bot)) {
+        if (stalledGoal()) {
+            return;
+        }
+        if (BotGear.hasLoot(bot) && goal == null) {
             storing = true;
             return;
         }
@@ -623,7 +707,8 @@ final class BotBrain {
             return false;
         }
         double distance = bot.position().distanceToSqr(spot.pos());
-        if (distance <= slack * slack) {
+        // encore pendu a l'echelle : pas arrive (il la lacherait)
+        if (distance <= slack * slack && !nav.climbing()) {
             nav.stop();
             return true;
         }
@@ -656,6 +741,7 @@ final class BotBrain {
         if (spot == null) {
             return;
         }
+        leaveSeat();
         bot.teleportTo(owner.level(), spot.getX() + 0.5d, spot.getY(), spot.getZ() + 0.5d, Set.of(), owner.getYRot(),
                 0.0f, false);
         nav.forgetFailures();
@@ -671,6 +757,7 @@ final class BotBrain {
         if (spot == null) {
             spot = pos;
         }
+        leaveSeat();
         bot.teleportTo(level, spot.getX() + 0.5d, spot.getY(), spot.getZ() + 0.5d, Set.of(), record.postYaw(), 0.0f,
                 false);
         nav.forgetFailures();
@@ -1347,6 +1434,21 @@ final class BotBrain {
             say("Je me repose, je m'en occupe apres.", true);
             return;
         }
+        BotWords.Wish wish = BotWords.parse(text);
+        if (wish.words().isEmpty() && !recent.isEmpty() && BotOrders.IT.matcher(BotTalk.clean(text)).find()) {
+            // « apporte-le-moi », « donne-les-moi » : ce qu'il vient de prendre
+            Map.Entry<Item, Integer> first = recent.entrySet().iterator().next();
+            int have = BotGear.count(bot, first.getKey());
+            if (have > 0) {
+                start(BotFetch.plan(this, bot, level, owner, first.getKey(), wish.count() > 0 ? wish.count()
+                        : Math.min(have, first.getValue()), 0, List.of()));
+                return;
+            }
+        }
+        if (wish.words().isEmpty() && doingLater && BotOrders.IT.matcher(BotTalk.clean(text)).find()) {
+            // « va chercher du fer et donne-le-moi » : c'est deja donne
+            return;
+        }
         start(BotFetch.ask(this, bot, level, owner, text));
     }
 
@@ -1378,12 +1480,19 @@ final class BotBrain {
      */
     private void crouch(ServerPlayer owner) {
         boolean down;
-        if (gesture > 0) {
+        if (nav.crouching()) {
+            // un echafaudage se descend accroupi, et a l'arret sur une echelle, il s'y tient
+            down = true;
+        } else if (gesture > 0) {
             gesture--;
             down = gesture % 8 >= 4;
         } else {
             down = target == null && owner != null && owner.level() == bot.level() && owner.isShiftKeyDown()
                     && !owner.isPassenger() && bot.distanceToSqr(owner) < 4.0d * 4.0d;
+        }
+        if (bot.isPassenger()) {
+            // assis dans un bateau, s'accroupir le ferait descendre (comme un joueur qui appuie sur Maj)
+            down = false;
         }
         if (bot.isShiftKeyDown() != down) {
             bot.setShiftKeyDown(down);
@@ -1452,8 +1561,521 @@ final class BotBrain {
         if (trip != null) {
             cancelErrand();
             storing = false;
+            // assis quelque part : il descend pour y aller
+            leaveSeat();
             errand = trip;
         }
+    }
+
+    // -- La suite : « ... puis ... » ----------------------------------------------------------------------
+
+    /** A faire ensuite, quand il aura fini ce qu'il fait (la course finie, arrive ou il va). */
+    void later(Runnable action, BotPoint.Gaze gaze, String label) {
+        later.addLast(new Later(action, gaze, label));
+        laterAge = 0;
+    }
+
+    /** Une nouvelle suite remplace l'ancienne. */
+    void forgetLater() {
+        later.clear();
+    }
+
+    /** Ce qu'il fera ensuite, dans l'ordre (pour « tu fais quoi ? »). */
+    List<String> laterLabels() {
+        List<String> labels = new ArrayList<>();
+        for (Later step : later) {
+            labels.add(step.label());
+        }
+        return labels;
+    }
+
+    /**
+     * La chose suivante de la suite, quand il a fini la precedente (pas de course, arrive ou il
+     * allait, pres de son proprietaire s'il le suit ; une demi-seconde de pause entre deux) ; au bout
+     * d'une demi-minute d'attente, il passe quand meme a la suite. Vrai si elle lance une course.
+     */
+    private boolean nextLater(ServerPlayer owner) {
+        if (later.isEmpty()) {
+            laterAge = 0;
+            laterWait = 0;
+            return false;
+        }
+        if (goal != null) {
+            // « coupe 32 buches, puis... » : la suite attend que le but soit atteint
+            return false;
+        }
+        if (!settled(owner) && ++laterAge < 600) {
+            laterWait = 0;
+            return false;
+        }
+        if (++laterWait < 10) {
+            return false;
+        }
+        laterWait = 0;
+        laterAge = 0;
+        Later step = later.pollFirst();
+        doingLater = true;
+        try {
+            BotPoint.with(step.gaze(), step.action());
+        } finally {
+            doingLater = false;
+        }
+        return errand != null;
+    }
+
+    /** Il a fini ce qu'il faisait : pres de son proprietaire s'il le suit, sinon a son poste. */
+    private boolean settled(ServerPlayer owner) {
+        if (record.order() == BotOrder.FOLLOW) {
+            return owner == null || owner.level() != bot.level() || bot.distanceToSqr(owner) < 5.0d * 5.0d;
+        }
+        Spot spot = spot();
+        return spot == null || spot.level() == bot.level() && spot.pos().distanceToSqr(bot.position()) < 2.5d * 2.5d;
+    }
+
+    // -- Ce qui l'entoure : portes, leviers, blocs, vehicules ---------------------------------------------
+
+    /** « Ouvre la porte », « appuie sur le bouton », « casse ca » : la course (avant la course en cours). */
+    void use(BotUse.Request request) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return;
+        }
+        start(BotUse.plan(this, bot, level, owner, request));
+    }
+
+    /**
+     * « Monte dans le bateau », « monte avec moi » : le vehicule de son proprietaire s'il y est, sinon
+     * celui qu'il regarde, sinon le plus proche ou il reste une place.
+     */
+    void ride() {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je monte apres.", true);
+            return;
+        }
+        Entity vehicle = owner.getVehicle() != null && BotPoint.vehicle(owner.getVehicle()) ? owner.getVehicle()
+                : null;
+        boolean together = vehicle != null;
+        if (vehicle == null && owner.level() == level) {
+            vehicle = BotPoint.entity(owner, BotPoint::vehicle);
+        }
+        if (vehicle == null && owner.level() == level) {
+            double nearest = 12.0d * 12.0d;
+            for (Entity found : level.getEntities((Entity) null, owner.getBoundingBox().inflate(12.0d),
+                    entity -> BotPoint.vehicle(entity) && BotPoint.free(entity))) {
+                double distance = found.distanceToSqr(owner);
+                if (distance < nearest) {
+                    nearest = distance;
+                    vehicle = found;
+                }
+            }
+        }
+        if (vehicle == null) {
+            say("Je ne vois pas de bateau ni de wagonnet libre par ici.", true);
+            return;
+        }
+        if (bot.getVehicle() == vehicle) {
+            say("Je suis deja a bord.", true);
+            return;
+        }
+        if (!BotPoint.free(vehicle)) {
+            say("Il n'y a plus de place pour moi dans " + BotPoint.name(vehicle) + ".", true);
+            return;
+        }
+        start(new BotRide(bot, level, vehicle, together));
+        say(together ? talk.pick("boardAsked", "J'arrive, je monte avec toi !", "Je te rejoins a bord !")
+                : "Je monte dans " + BotPoint.name(vehicle) + ".", true);
+    }
+
+    /** Les filons oublies a la demande (il ne les reprend pas). */
+    List<BotMind.Sight> ignoredSights() {
+        return ignoredSights;
+    }
+
+    // -- Coffres, tiroirs, machines : « mets », « prends », « vide » ------------------------------------------
+
+    /** Ce dont on vient de parler (« mets-le dans le four », « apporte-le-moi ») : ce qu'il vient de prendre. */
+    Map<Item, Integer> recent() {
+        return recent;
+    }
+
+    void recent(Map<Item, Integer> items) {
+        recent = new LinkedHashMap<>(items);
+    }
+
+    /**
+     * « Mets 10 charbon dans le four », « vide ce coffre », « transfere le fer du coffre au tiroir » (deux
+     * demandes : la seconde quand la premiere est finie). Faux si ce n'en etait pas une pour lui (pas de
+     * contenant de ce nom) : on laisse parler le reste.
+     */
+    boolean stock(List<BotStock.Request> requests) {
+        ServerPlayer owner = ownerOnline();
+        if (requests.isEmpty() || owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        BotStock.Request first = requests.getFirst();
+        BlockPos target = BotStock.find(bot, level, owner, first.target());
+        if (target == null) {
+            if (!first.sure()) {
+                return false;
+            }
+            say(BotStock.missing(first), true);
+            return true;
+        }
+        if (knockout > 0) {
+            say("Je me repose, je m'en occupe apres.", true);
+            return true;
+        }
+        BotErrand trip = BotStock.plan(this, bot, level, owner, first, target);
+        if (trip == null) {
+            return true;
+        }
+        start(trip);
+        BotPoint.Gaze gaze = BotPoint.gaze(owner);
+        for (int index = requests.size() - 1; index >= 1; index--) {
+            // en tete de la suite (la derniere d'abord, pour garder l'ordre) : avant ce qui est pour « ensuite »
+            BotStock.Request then = requests.get(index);
+            later.addFirst(new Later(() -> stock(List.of(new BotStock.Request(then.mode(), then.scope(), then.wish(),
+                    then.target(), true, then.give(), then.outputs(), then.some()))), gaze, "finir ca"));
+        }
+        return true;
+    }
+
+    // -- Surveiller une machine : « previens-moi quand c'est pret » -------------------------------------------------
+
+    /** La derniere machine ou il a mis ou pris quelque chose. */
+    void lastHolder(ServerLevel level, BlockPos pos) {
+        lastHolder = GlobalPos.of(level.dimension(), pos.immutable());
+    }
+
+    /**
+     * « Previens-moi quand le four a fini », « rapporte-moi ce qui sort du crusher » : il la surveille de
+     * loin. Faux si ce n'en etait pas une pour lui (« surveille la maison »).
+     */
+    boolean watch(BotWatch.Request request) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        BlockPos target;
+        if (request.target().isEmpty()) {
+            // sans la nommer : celle qu'il montre, sinon la derniere qu'il a touchee
+            target = BotStock.find(bot, level, owner, "ca");
+            if ((target == null || BotWork.storage(level, target)) && lastHolder != null
+                    && lastHolder.dimension() == level.dimension() && BotHands.holds(level, lastHolder.pos())) {
+                target = lastHolder.pos();
+            }
+        } else {
+            target = BotStock.find(bot, level, owner, request.target());
+        }
+        if (target == null) {
+            if (!request.sure()) {
+                return false;
+            }
+            say(request.target().isEmpty() ? "Quelle machine ? Montre-la-moi en la regardant, et redis-le-moi."
+                    : "Je ne vois pas de \"" + String.join(" ", BotStock.aim(request.target()).words())
+                    + "\" par ici. Montre-la-moi en la regardant.", true);
+            return true;
+        }
+        MutableComponent name = BotStock.name(level, target);
+        if (BotWork.storage(level, target)) {
+            if (!request.sure()) {
+                return false;
+            }
+            say(Component.empty().append(name).append(" : c'est un rangement, il n'y a rien a attendre. Dis-moi "
+                    + "plutot ce que j'y prends."), true);
+            return true;
+        }
+        if (!BotChests.usable(bot, level, target)) {
+            say(Component.empty().append(name).append(" : ce n'est pas a nous, je n'y touche pas."), true);
+            return true;
+        }
+        if (!BotHands.readable(level, target)) {
+            say(Component.literal("Je ne vois pas dans ").append(name).append(" d'ici : je ne peux pas la "
+                    + "surveiller. Dis-moi quand y passer."), true);
+            return true;
+        }
+        BlockPos pos = target.immutable();
+        watches.removeIf(job -> job.pos.equals(pos));
+        if (watches.size() >= BotWatch.MAX) {
+            watches.removeFirst();
+        }
+        watches.add(new BotWatch.Job(level, pos, request.then(), request.repeat(), level.getGameTime()
+                + (request.repeat() ? BotWatch.LONG : BotWatch.ONCE)));
+        watchTimer = 20;
+        String each = request.repeat() ? " a chaque fois" : "";
+        say(Component.literal(switch (request.then()) {
+            case TELL -> "D'accord : je te previens" + each + " quand c'est pret dans ";
+            case KEEP -> "D'accord : je recupere" + each + " ce qui sort quand c'est pret dans ";
+            case BRING -> "D'accord : je t'apporte" + each + " ce qui sort quand c'est pret dans ";
+        }).append(name).append("."), true);
+        return true;
+    }
+
+    /** « Arrete de surveiller ». */
+    void unwatch() {
+        say(watches.isEmpty() ? "Je ne surveillais rien." : "D'accord, je ne surveille plus rien.", true);
+        watches.clear();
+    }
+
+    /** Les machines qu'il surveille, par leur nom (pour « tu fais quoi ? »). */
+    List<Component> watching() {
+        List<Component> names = new ArrayList<>();
+        for (BotWatch.Job job : watches) {
+            names.add(BotStock.name(job.level, job.pos));
+        }
+        return names;
+    }
+
+    /**
+     * Un coup d'oeil aux machines surveillees : ce qui est pret, une fois la fournee finie, il le dit ; ou il
+     * rend la course qui va le chercher.
+     */
+    private BotErrand watchReady() {
+        long now = bot.level().getGameTime();
+        for (int index = 0; index < watches.size(); index++) {
+            BotWatch.Job job = watches.get(index);
+            if (now > job.until) {
+                watches.remove(index--);
+                continue;
+            }
+            if (job.level != bot.level() || !job.level.isLoaded(job.pos)) {
+                continue;
+            }
+            if (!BotHands.holds(job.level, job.pos)) {
+                watches.remove(index--);
+                say("La machine que je surveillais n'est plus la.", true);
+                continue;
+            }
+            Map<Item, Integer> ready = BotHands.ready(job.level, job.pos);
+            int total = 0;
+            for (int amount : ready.values()) {
+                total += amount;
+            }
+            if (total <= 0) {
+                job.last = 0;
+                job.stable = 0;
+                job.told = false;
+                continue;
+            }
+            if (total == job.last) {
+                job.stable++;
+            } else {
+                job.stable = 0;
+                job.last = total;
+            }
+            // la fournee est finie : plus rien a traiter (ses entrees sont vides), ou, quand on ne sait pas
+            // les voir, plus rien ne sort depuis vingt secondes ; une machine en panne (plus de combustible) :
+            // au bout de deux minutes, il prend ce qu'il y a
+            BotHands.Inputs inputs = BotHands.inputs(job.level, job.pos);
+            int needed = inputs == BotHands.Inputs.EMPTY ? 1 : inputs == BotHands.Inputs.UNKNOWN ? 7 : 40;
+            if (job.stable < needed && total < 64) {
+                continue;
+            }
+            if (job.then == BotWatch.Then.TELL) {
+                if (!job.told) {
+                    job.told = true;
+                    say(Component.literal("C'est pret dans ").append(BotStock.name(job.level, job.pos)).append(" : ")
+                            .append(BotStock.labels(ready)).append("."), true);
+                }
+                if (!job.repeat) {
+                    watches.remove(index--);
+                }
+                continue;
+            }
+            if (job.repeat) {
+                job.stable = 0;
+                job.last = -1;
+            } else {
+                watches.remove(index);
+            }
+            return BotStock.outputs(bot, job.level, job.pos, job.then == BotWatch.Then.BRING);
+        }
+        return null;
+    }
+
+    // -- Un but precis : « coupe 32 buches », « peche 10 minutes » ---------------------------------------------
+
+    /** Le but de l'ordre qu'on vient de lui donner. */
+    void goal(BotGoal goal) {
+        this.goal = goal;
+        goalTimer = 0;
+    }
+
+    /** Ou il en est de son but (« 12 sur 32 buches »), ou null. */
+    String goalProgress() {
+        return goal == null ? null : goal.progress(bot.level().getGameTime());
+    }
+
+    /**
+     * Plus rien a faire pour son but depuis un moment (plus d'arbre a couper, plus rien de mur, la mine
+     * finie) : il s'arrete la, avec ce qu'il a.
+     */
+    private boolean stalledGoal() {
+        if (goal != null && goal.stalled(bot.level().getGameTime())) {
+            finishGoal(true);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Le but est atteint (ou l'heure passee, ou plus rien a faire : {@code stalled}) : il le dit, revient
+     * suivre son proprietaire, et passe a la suite s'il y en a une.
+     */
+    private void finishGoal(boolean stalled) {
+        BotGoal done = goal;
+        goal = null;
+        Map<Item, Integer> gained = done.gained();
+        boolean reached = done.reached();
+        // ce qu'il en dit d'abord : le compte est bon, l'heure est passee, ou il n'y a plus rien
+        String start = reached ? done.hasCount() ? "Voila : " : "Ca fait " + done.said() + ". J'ai : "
+                : stalled ? "Je n'en trouve plus par ici. J'ai : " : "Le temps est ecoule. J'ai : ";
+        MutableComponent text;
+        if (gained.isEmpty()) {
+            text = Component.literal(reached ? "Ca fait " + done.said() + " : j'arrete, et je reviens."
+                    : stalled ? "Je n'en trouve pas par ici (" + done.said() + ") : je reviens."
+                    : "Le temps est ecoule, et je n'ai rien trouve (" + done.said() + ") : je reviens.");
+        } else {
+            Map<Item, Integer> kept = new LinkedHashMap<>();
+            int total = 0;
+            int inBag = 0;
+            for (Map.Entry<Item, Integer> entry : gained.entrySet()) {
+                int have = Math.min(entry.getValue(), BotGear.count(bot, entry.getKey()));
+                total += entry.getValue();
+                inBag += have;
+                if (have > 0) {
+                    kept.put(entry.getKey(), have);
+                }
+            }
+            text = Component.literal(start).append(done.recap()).append(reached ? "." : " (sur " + done.said() + ").");
+            text.append(inBag == 0 ? " Tout est deja range au coffre." : inBag < total
+                    ? " Une partie est deja rangee au coffre, le reste est dans mon sac." : " C'est dans mon sac.");
+            recent(kept);
+        }
+        say(text, true);
+        MinecraftServer server = bot.level().getServer();
+        float yaw = bot.getYRot();
+        doingLater = true;
+        try {
+            // la suite (« ... et range-les dans le coffre ») reste a faire
+            PlayerBots.update(server, record.id(), saved -> saved.withOrder(BotOrder.FOLLOW, Optional.empty(), yaw,
+                    AfkAction.NONE));
+            refresh();
+            reset();
+        } finally {
+            doingLater = false;
+        }
+        soon();
+    }
+
+    /** Tout de suite apres ce qu'il fait, avant le reste de la suite, sans revenir d'abord pres de lui. */
+    void next(Runnable action, String label) {
+        later.addFirst(new Later(action, null, label));
+        laterAge = 600;
+    }
+
+    /** La suite sans attendre d'etre revenu pres de son proprietaire (il a deja les mains pleines). */
+    void soon() {
+        if (!later.isEmpty()) {
+            laterAge = 600;
+        }
+    }
+
+    /** Ce qu'il a dans son sac, il le lui apporte (« apporte-le-moi », ce qu'il vient de prendre pour lui). */
+    void deliver(Item item, int count) {
+        ServerPlayer owner = ownerOnline();
+        if (owner == null || !(bot.level() instanceof ServerLevel level) || knockout > 0) {
+            return;
+        }
+        start(BotFetch.plan(this, bot, level, owner, item, count, 0, List.of()));
+    }
+
+    /** « Mine les diamants » : il va au filon qu'il a vu et le mine (avant la course en cours). */
+    void mineSight(BotMind.Sight sight) {
+        if (!(bot.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (knockout > 0) {
+            say("Je me repose, j'y vais apres.", true);
+            return;
+        }
+        say(Component.literal("J'y vais : ").append(BotSights.name(sight)).append("."), true);
+        start(new BotSights.Mine(bot, level, sight));
+    }
+
+    /** « Descends » : il descend de son vehicule (faux s'il n'est dans aucun). */
+    boolean dismount() {
+        if (!bot.isPassenger()) {
+            return false;
+        }
+        leaveSeat();
+        say(talk.pick("dismount", "Je descends.", "Pied a terre !", "Terminus, je descends."), true);
+        return true;
+    }
+
+    /** Il vient de s'asseoir : avec son proprietaire a bord, il descendra avec lui. */
+    void boarded(boolean together) {
+        rideTogether = together;
+        nav.stop();
+    }
+
+    /** Il descend de son vehicule, s'il est assis quelque part. */
+    private void leaveSeat() {
+        rideTogether = false;
+        if (bot.isPassenger()) {
+            bot.stopRiding();
+        }
+    }
+
+    /**
+     * Assis dans un vehicule : vrai s'il y reste (il ne marche pas). Avec son proprietaire a bord, il
+     * lui laisse la barre (le premier assis tient la barre) ; son proprietaire descendu, il descend
+     * aussi. Seul a bord (on le lui a demande), il y reste, sauf s'il le suit et qu'il s'en va.
+     */
+    private boolean seated(ServerPlayer owner) {
+        Entity vehicle = bot.getVehicle();
+        if (vehicle == null) {
+            return false;
+        }
+        nav.stop();
+        if (owner != null && owner.getVehicle() == vehicle) {
+            rideTogether = true;
+            if (vehicle.getFirstPassenger() == bot) {
+                // il etait monte le premier : il change de place, la barre revient a son proprietaire
+                // (sans le delai d'un joueur qui vient de descendre : il ne fait que changer de place)
+                bot.stopRiding();
+                bot.startRiding(vehicle, true, true);
+            }
+            bot.setYHeadRot(owner.getYHeadRot());
+            return true;
+        }
+        // seul a bord : il y reste en suivant son proprietaire tant qu'il est pres, ou a son poste s'il
+        // est la ; on l'envoie ailleurs (« va la »), ou son proprietaire s'en va : il descend
+        boolean stay;
+        if (rideTogether) {
+            stay = false;
+        } else if (record.order() == BotOrder.FOLLOW) {
+            stay = owner == null || owner.level() == bot.level() && bot.distanceToSqr(owner) <= 12.0d * 12.0d;
+        } else {
+            Spot spot = spot();
+            stay = spot == null || spot.level() == bot.level() && spot.pos().distanceToSqr(bot.position()) <= 36.0d;
+        }
+        if (!stay) {
+            leaveSeat();
+            return false;
+        }
+        if (owner != null && owner.level() == bot.level() && bot.distanceToSqr(owner) < 100.0d) {
+            bot.lookAt(EntityAnchorArgument.Anchor.EYES, owner.getEyePosition());
+        }
+        return true;
     }
 
     // -- Ses affaires ------------------------------------------------------------------------------------
@@ -1590,6 +2212,11 @@ final class BotBrain {
 
     /** Un nouvel ordre : on oublie la cible, le chemin, le tour au coffre et la course en cours. */
     void reset() {
+        if (!doingLater) {
+            // un ordre donne a part remplace la suite qu'on lui avait demandee
+            later.clear();
+        }
+        goal = null;
         target = null;
         holdPoint = null;
         storing = false;

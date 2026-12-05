@@ -29,6 +29,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -129,6 +130,11 @@ public final class PalaGolem {
                     (containerId, inventory) -> new MachineMenu(PalaGolem.GOLEM_BOX_MENU.get(), containerId,
                             inventory, MachineLayout.GOLEM_BOX),
                     FeatureFlags.VANILLA_SET));
+    /** L'ecran du golem et son stockage, ceux de Paladium : le golem vient avec l'ouverture. */
+    public static final DeferredHolder<MenuType<?>, MenuType<GolemMainMenu>> GOLEM_MENU =
+            MENUS.register("guardian_golem", () -> IMenuTypeExtension.create(GolemMainMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<GolemStorageMenu>> GOLEM_STORAGE_MENU =
+            MENUS.register("guardian_golem_storage", () -> IMenuTypeExtension.create(GolemStorageMenu::new));
 
     // -- Objets ----------------------------------------------------------------
 

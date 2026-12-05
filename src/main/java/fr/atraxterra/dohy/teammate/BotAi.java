@@ -88,9 +88,18 @@ public final class BotAi {
     private static final Set<String> KNOWN = Set.of("suis", "suivre", "reste", "rester", "poste", "garde", "garder",
             "recolte", "recolter", "bucheron", "bois", "mine", "miner", "peche", "pecher", "tape", "taper", "range",
             "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires",
-            "fabrique", "cuis", "eclaire");
+            "fabrique", "cuis", "eclaire", "ouvre", "ferme", "appuie", "actionne", "sonne", "casse", "monte",
+            "descends", "extrais", "montre", "mets", "prends", "vide", "remplis", "recharge", "transfere", "coupe",
+            "attends", "previens", "releve", "rapporte");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
+    /** Une phrase a conditions (« si », « quand », « sauf »...) : la vraie IA plutot que des mots-cles. */
+    private static final Pattern COMPLEX = Pattern.compile("(?:^| )(?:si|quand|lorsque|jusqu'?a|jusqu|tant que"
+            + "|des que|sauf|sans|mais|sinon|au lieu|plutot|d'abord|avant|seulement|uniquement|chaque|toutes les"
+            + "|pendant que|a moins|parce que|car|pour que)(?: |$)");
+    /** « 120 64 -300 », « 120 -300 » : des coordonnees. */
+    private static final Pattern COORDS = Pattern.compile("^(-?\\d{1,7})[\\s,;/]+(-?\\d{1,7})"
+            + "(?:[\\s,;/]+(-?\\d{1,7}))?$");
     /** Ce qui ressemble a une cle dans un message d'erreur : jamais dans le journal. */
     private static final Pattern SECRET = Pattern.compile("(?i)(sk|key|token)[-_a-z0-9]{6,}");
 
@@ -154,6 +163,34 @@ public final class BotAi {
      * seul en ligne avec lui, un message sans son nom.
      */
     static boolean ask(BotPlayer bot, ServerPlayer owner, BotRecord record, String raw, boolean named) {
+        return ask(bot, owner, record, raw, named, null);
+    }
+
+    /**
+     * Une phrase longue ou a conditions (sept mots, ou quatre avec « si », « quand », « sauf »...), et l'IA
+     * branchee avec ses ordres : elle la comprendra mieux que des mots-cles. Les ordres courts restent a
+     * la discussion integree (tout de suite, et sans rien couter).
+     */
+    static boolean plans(String rest) {
+        if (!enabled() || !ACTIONS.get()) {
+            return false;
+        }
+        String text = BotTalk.clean(rest);
+        Matcher polite = BotUse.POLITE.matcher(text);
+        if (polite.lookingAt()) {
+            text = text.substring(polite.end());
+        }
+        text = text.replaceAll("(?: (?:stp|svp|s'?il te plait|merci|please|vite))+$", "").trim();
+        int words = text.isEmpty() ? 0 : text.split(" ").length;
+        return words >= 7 || words >= 4 && COMPLEX.matcher(text).find();
+    }
+
+    /**
+     * Comme {@link #ask(BotPlayer, ServerPlayer, BotRecord, String, boolean)} ; {@code fallback} : ce qu'il
+     * fait si l'IA ne repond pas (en panne), a la place de « je ne sais pas ».
+     */
+    static boolean ask(BotPlayer bot, ServerPlayer owner, BotRecord record, String raw, boolean named,
+                       Runnable fallback) {
         if (record == null || !enabled() || !named && !OVERHEARD.get()) {
             return false;
         }
@@ -189,14 +226,14 @@ public final class BotAi {
         UUID ownerId = owner.getUUID();
         send(system, thread).whenComplete((answer, error) -> server.execute(() -> {
             BUSY.remove(id);
-            deliver(server, id, ownerId, privately, named, raw, answer, error);
+            deliver(server, id, ownerId, privately, named, raw, answer, error, fallback);
         }));
         return true;
     }
 
     /** La reponse, de retour sur le fil du serveur : la dire, lancer l'action ; en panne, la discussion integree. */
     private static void deliver(MinecraftServer server, UUID botId, UUID ownerId, boolean privately, boolean named,
-                                String raw, String answer, Throwable error) {
+                                String raw, String answer, Throwable error, Runnable fallback) {
         BotRecord record = PlayerBots.record(server, botId);
         BotPlayer bot = record == null ? null : PlayerBots.online(server, record);
         ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
@@ -207,7 +244,10 @@ public final class BotAi {
         if (error != null || answer == null) {
             lastError = reason(error);
             DoHy.LOGGER.warn("Coequipier : l'IA n'a pas repondu ({})", lastError);
-            if (named) {
+            if (fallback != null) {
+                // en panne : ce qu'il en comprend tout seul
+                speak(brain, owner, privately, fallback);
+            } else if (named) {
                 speak(brain, owner, privately, () -> brain.talk().dunno());
             }
             return;
@@ -227,6 +267,17 @@ public final class BotAi {
             }
             if (reply.action() != null && ACTIONS.get()) {
                 act(owner, record, reply.action(), reply.argument());
+                // les suivantes, l'une apres l'autre, avec ce qu'il regarde maintenant
+                BotPoint.Gaze gaze = BotPoint.gaze(owner);
+                for (String[] next : reply.then()) {
+                    brain.later(() -> {
+                        ServerPlayer now = server.getPlayerList().getPlayer(ownerId);
+                        BotRecord fresh = PlayerBots.record(server, botId);
+                        if (now != null && fresh != null) {
+                            act(now, fresh, next[0], next[1]);
+                        }
+                    }, gaze, next[1].isBlank() ? next[0] : next[0] + " " + next[1]);
+                }
             }
         });
     }
@@ -243,13 +294,15 @@ public final class BotAi {
     private static void act(ServerPlayer owner, BotRecord record, String action, String argument) {
         switch (action) {
             case "suis", "suivre" -> BotOrders.order(owner, BotOrder.FOLLOW, AfkAction.NONE);
-            case "reste", "rester", "poste" -> BotOrders.order(owner, BotOrder.POST, AfkAction.NONE);
-            case "garde", "garder" -> BotOrders.order(owner, BotOrder.GUARD, AfkAction.NONE);
-            case "recolte", "recolter" -> BotOrders.order(owner, BotOrder.HARVEST, AfkAction.NONE);
-            case "bucheron", "bois" -> BotOrders.order(owner, BotOrder.LUMBER, AfkAction.NONE);
-            case "mine", "miner" -> BotOrders.order(owner, BotOrder.MINE, AfkAction.NONE);
-            case "peche", "pecher" -> BotOrders.order(owner, BotOrder.POST, AfkAction.FISH);
-            case "tape", "taper" -> BotOrders.order(owner, BotOrder.POST, AfkAction.ATTACK);
+            // avec un but s'il en dit un : « [bucheron: 32 buches] », « [peche: 10 minutes] »
+            case "reste", "rester", "poste", "attends" ->
+                    BotOrders.work(owner, BotOrder.POST, AfkAction.NONE, argument);
+            case "garde", "garder" -> BotOrders.work(owner, BotOrder.GUARD, AfkAction.NONE, argument);
+            case "recolte", "recolter" -> BotOrders.work(owner, BotOrder.HARVEST, AfkAction.NONE, argument);
+            case "bucheron", "bois", "coupe" -> BotOrders.work(owner, BotOrder.LUMBER, AfkAction.NONE, argument);
+            case "mine", "miner" -> BotOrders.work(owner, BotOrder.MINE, AfkAction.NONE, argument);
+            case "peche", "pecher" -> BotOrders.work(owner, BotOrder.POST, AfkAction.FISH, argument);
+            case "tape", "taper" -> BotOrders.work(owner, BotOrder.POST, AfkAction.ATTACK, argument);
             case "range", "ranger" -> BotOrders.store(owner);
             case "mange", "manger" -> BotOrders.eat(owner);
             case "ravitaille" -> BotOrders.supply(owner);
@@ -276,11 +329,52 @@ public final class BotAi {
                 }
             }
             case "va" -> {
+                Matcher coords = COORDS.matcher(argument.trim());
                 List<BotMind.Place> found = BotMemory.find(record.mind().places(), argument);
-                if (!found.isEmpty()) {
+                if (coords.matches()) {
+                    // des coordonnees : x y z, ou x z
+                    boolean flat = coords.group(3) == null;
+                    BotOrders.goTo(owner, Integer.parseInt(coords.group(1)), flat ? null
+                            : Integer.valueOf(coords.group(2)), Integer.parseInt(coords.group(flat ? 2 : 3)));
+                } else if (!found.isEmpty()) {
                     BotOrders.go(owner, found.getFirst());
+                } else if (BotTalk.clean(argument).matches("(?:|la|ici|la bas|labas|par la)")) {
+                    // l'endroit qu'il regarde
+                    BotOrders.there(owner);
                 }
             }
+            case "ouvre", "ferme" -> {
+                BotUse.Request request = BotUse.understand(BotTalk.clean(action + " " + argument));
+                BotOrders.use(owner, request != null ? request : new BotUse.Request(action.equals("ouvre")
+                        ? BotUse.Act.OPEN : BotUse.Act.CLOSE, BotUse.Thing.ANY, false));
+            }
+            case "appuie" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.PRESS, BotUse.Thing.BUTTON, false));
+            case "actionne" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.LEVER_FLIP, BotUse.Thing.LEVER,
+                    false));
+            case "sonne" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.RING, BotUse.Thing.BELL, false));
+            case "casse" -> BotOrders.use(owner, new BotUse.Request(BotUse.Act.BREAK, BotUse.Thing.ANY, false, true));
+            case "monte" -> BotOrders.ride(owner);
+            case "descends" -> BotOrders.dismount(owner);
+            case "extrais", "montre" -> {
+                BotPlayer bot = PlayerBots.online(owner.level().getServer(), record);
+                String family = BotSights.family(BotTalk.clean(argument));
+                if (bot == null) {
+                    return;
+                }
+                if (action.equals("extrais")) {
+                    BotSights.mine(owner, bot, record, family == null ? "*" : family);
+                } else {
+                    BotSights.order(owner, bot, "montre moi " + (family == null ? "ce que tu as vu"
+                            : BotTalk.clean(argument)));
+                }
+            }
+            // ses mains dans un coffre, un tiroir, une machine : « mets: 10 charbon dans le four »
+            case "mets", "prends", "vide", "remplis", "recharge", "transfere" ->
+                    BotOrders.stock(owner, action + " " + argument);
+            // une machine a surveiller : le dire, le prendre, ou le lui apporter quand c'est pret
+            case "previens" -> BotOrders.watch(owner, BotWatch.Then.TELL, argument);
+            case "releve" -> BotOrders.watch(owner, BotWatch.Then.KEEP, argument);
+            case "rapporte" -> BotOrders.watch(owner, BotWatch.Then.BRING, argument);
             default -> DoHy.LOGGER.debug("Coequipier : action inconnue de l'IA ({})", action);
         }
     }
@@ -296,7 +390,8 @@ public final class BotAi {
         StringBuilder text = new StringBuilder();
         text.append("Tu es ").append(name).append(", un joueur de Minecraft : le coequipier de ").append(chief)
                 .append(" sur le serveur Berskar (un serveur a la Paladium). Tu joues avec lui : tu le suis, tu te ")
-                .append("bats, tu recoltes, tu peches, tu coupes du bois, tu mines, tu ranges dans les coffres, ")
+                .append("bats, tu recoltes, tu peches, tu coupes du bois, tu mines, tu ranges dans les coffres, tu te ")
+                .append("sers des coffres, des tiroirs et des machines (y mettre, y prendre), ")
                 .append("tu tiens son poste quand il est absent.\n");
         text.append("Tu parles dans le chat du jeu : une ou deux phrases courtes, en francais familier et ")
                 .append("chaleureux, sans emoji, sans mise en forme, sans accents. Tu tutoies ").append(chief)
@@ -340,12 +435,40 @@ public final class BotAi {
             text.append("- ce que ").append(chief).append(" t'a demande de retenir : ")
                     .append(String.join(" ; ", notes)).append('\n');
         }
+        if (owner.level() == bot.level() && bot.distanceToSqr(owner) < 48.0d * 48.0d) {
+            // ce qu'il voit vraiment : il en parle sans rien inventer
+            text.append(BotSenses.forAi(bot, owner));
+        }
+        text.append(BotSights.forAi(record, owner));
+        text.append(BotStock.forAi(bot, owner));
         if (ACTIONS.get()) {
-            text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par UNE action ")
-                    .append("entre crochets : [suis] [reste] [garde] [recolte] [bucheron] [mine] [peche] [tape] ")
+            text.append("Si ").append(chief).append(" te demande clairement d'agir, termine ta reponse par une action ")
+                    .append("entre crochets, ou par plusieurs dans l'ordre (six au plus) s'il en demande plusieurs ")
+                    .append("a la suite ; chaque action attend la fin de la precedente : [suis] [reste] [garde] ")
+                    .append("[recolte] [bucheron] [mine] [peche] [tape] ; avec un but, tu t'arretes et tu reviens ")
+                    .append("quand il est atteint : [bucheron: 32 buches] [mine: 20 fer] [recolte: 64 ble] ")
+                    .append("[peche: 5 poissons] [peche: 10 minutes] [reste: 2 minutes] [garde: 5 minutes] ; ")
                     .append("[range] [mange] [ravitaille] [golem] [xp] [affaires] [apporte: quantite objet] ")
+                    .append("[apporte: 10 fer, 5 charbon] [va: x y z] (des coordonnees, a moins de 64 blocs de lui) ")
                     .append("[fabrique: quantite objet] [cuis: objet] [eclaire] ")
-                    .append("[va: lieu connu]. ")
+                    .append("[va: lieu connu] [va: la] (l'endroit que ").append(chief).append(" regarde) ")
+                    .append("[ouvre: porte, portillon ou trappe] [ferme: ...] (celle qu'il regarde, sinon la plus ")
+                    .append("proche ; [ferme: toutes les portes]) [appuie] (un bouton) [actionne] (un levier) ")
+                    .append("[sonne] (une cloche) [casse] (le bloc qu'il regarde) [monte] (dans son bateau, ou le ")
+                    .append("bateau ou le wagonnet qu'il regarde) [descends] [extrais: diamants] (tu mines un ")
+                    .append("filon que tu as vu) [montre: diamants] (tu l'y emmenes) ")
+                    .append("[mets: 10 charbon dans le four] [mets: tout dans ce coffre] (de ton sac vers un ")
+                    .append("coffre, un tiroir ou une machine : celui qu'il regarde, ou nomme-le avec les mots de la ")
+                    .append("liste ci-dessus, en francais, avec son cote s'il y en a plusieurs : le four de gauche) ")
+                    .append("[prends: 3 fer dans le coffre] [vide: le four] (vers ton sac) [remplis: le four de ")
+                    .append("charbon] [recharge: le four] (du combustible) [transfere: le fer du coffre vers le ")
+                    .append("tiroir] ; une machine qui travaille, tu la surveilles de loin sans attendre devant : ")
+                    .append("[previens: le four] (tu le lui dis quand elle a fini) [releve: le four] (tu prends ce ")
+                    .append("qu'elle a produit des que c'est pret) [rapporte: le four] (tu le lui apportes des que ")
+                    .append("c'est pret). ")
+                    .append("Reprends les quantites, les objets et les lieux exacts de sa demande. Une condition que ")
+                    .append("tu ne peux pas tenir avec ces actions (attendre autre chose qu'une machine, surveiller ")
+                    .append("un joueur) : dis-le-lui franchement au lieu de faire semblant. ")
                     .append("Ta phrase reste alors tres courte : l'action dit elle-meme ce que tu fais. Sans demande ")
                     .append("claire, pas d'action.\n");
         } else {
@@ -437,7 +560,7 @@ public final class BotAi {
         body.addProperty("model", model);
         JsonArray messages = new JsonArray();
         if (anthropic) {
-            body.addProperty("max_tokens", noThinking ? 300 : 1500);
+            body.addProperty("max_tokens", noThinking ? 400 : 1600);
             body.addProperty("system", system);
             if (noThinking) {
                 JsonObject thinking = new JsonObject();
@@ -515,8 +638,15 @@ public final class BotAi {
 
     // -- La reponse ------------------------------------------------------------------------------------------
 
-    /** Ce qu'il dira, l'action demandee (null sans action), et s'il se tait. */
-    record Reply(String text, String action, String argument, boolean silent) {
+    /**
+     * Ce qu'il dira, l'action demandee (null sans action), les suivantes (« [va: la] [casse] » :
+     * l'une apres l'autre, six en tout au plus), et s'il se tait.
+     */
+    record Reply(String text, String action, String argument, boolean silent, List<String[]> then) {
+
+        Reply(String text, String action, String argument, boolean silent) {
+            this(text, action, argument, silent, List.of());
+        }
     }
 
     static Reply parse(String answer) {
@@ -524,18 +654,22 @@ public final class BotAi {
         String action = null;
         String argument = "";
         boolean silent = false;
+        List<String[]> then = new ArrayList<>();
         Matcher matcher = ACTION.matcher(text);
         while (matcher.find()) {
             String word = PlayerBots.plain(matcher.group(1));
+            String said = matcher.group(2) == null ? "" : matcher.group(2).trim();
             if (word.equals("silence")) {
                 silent = true;
             } else if (action == null && KNOWN.contains(word)) {
                 action = word;
-                argument = matcher.group(2) == null ? "" : matcher.group(2).trim();
+                argument = said;
+            } else if (KNOWN.contains(word) && then.size() < 5) {
+                then.add(new String[]{word, said});
             }
         }
         text = clean(ACTION.matcher(text).replaceAll(" "));
-        return new Reply(text, action, argument, silent && action == null);
+        return new Reply(text, action, argument, silent && action == null, List.copyOf(then));
     }
 
     /** Comme ses autres phrases : sans accents ni mise en forme, sur une ligne, pas trop long. */
