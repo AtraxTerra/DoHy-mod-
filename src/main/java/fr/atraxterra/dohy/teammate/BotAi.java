@@ -115,8 +115,14 @@ public final class BotAi {
     private BotAi() {
     }
 
+    /** Essais seulement (branche temporaire) : la reponse du modele, sans cle ni reseau. */
+    static volatile java.util.function.Function<String, String> TEST;
+
     /** Une cle et un modele (la config lue) : l'IA est branchee. */
     static boolean enabled() {
+        if (TEST != null) {
+            return true;
+        }
         try {
             return !KEY.get().isBlank() && !model().isEmpty();
         } catch (IllegalStateException notLoaded) {
@@ -524,6 +530,12 @@ public final class BotAi {
     }
 
     private static CompletableFuture<String> send(String system, List<String[]> thread) {
+        if (TEST != null) {
+            DoHy.LOGGER.info("dohy-shots: a l'IA > {}", thread.getLast()[1]);
+            String canned = TEST.apply(thread.getLast()[1]);
+            return canned == null ? CompletableFuture.failedFuture(new IllegalStateException("panne d'essai"))
+                    : CompletableFuture.completedFuture(canned);
+        }
         String provider = provider();
         boolean anthropic = provider.equals("anthropic");
         String key = KEY.get().trim();

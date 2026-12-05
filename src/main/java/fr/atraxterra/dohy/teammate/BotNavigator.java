@@ -180,6 +180,7 @@ final class BotNavigator {
             stepTicks = 0;
         } else if (++stepTicks > 20) {
             failures++;
+            fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: nav dernier pas rate vers {} depuis {}, echecs {}", target, bot.position(), failures);
             stepCooldown = 60;
             stepTarget = null;
             return false;
@@ -214,9 +215,15 @@ final class BotNavigator {
         if (found == null || found.getNodeCount() == 0) {
             path = null;
             failures++;
+            fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: nav sans chemin vers {} depuis {} ({}), echecs {}", target, bot.position(),
+                    found == null ? "null" : "vide", failures);
             return;
         }
         failures = found.canReach() ? 0 : failures + 1;
+        if (!found.canReach()) {
+            fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: nav partiel vers {} depuis {} : {} noeuds, fin {}, echecs {}, sol {}", target,
+                    bot.position(), found.getNodeCount(), found.getNode(found.getNodeCount() - 1), failures, bot.onGround());
+        }
         path = found;
     }
 
@@ -377,6 +384,7 @@ final class BotNavigator {
                     && bot.distanceToSqr(Vec3.atCenterOf(pos)) < 6.25d
                     && (pos.getX() != feet.getX() || pos.getZ() != feet.getZ() || barred(state, pos))) {
                 click(pos);
+                fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: nav ouvre {} depuis {}", pos.toShortString(), bot.position());
                 BlockState after = bot.level().getBlockState(pos);
                 if (passage(after) && after.getValue(BlockStateProperties.OPEN)) {
                     BlockPos lower = after.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
@@ -454,6 +462,7 @@ final class BotNavigator {
             bot.setYHeadRot((float) (Mth.atan2(pos.getZ() + 0.5d - bot.getZ(), pos.getX() + 0.5d - bot.getX())
                     * Mth.RAD_TO_DEG) - 90.0f);
             click(pos);
+            fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: nav referme {} depuis {}", pos.toShortString(), bot.position());
             each.remove();
             doorCooldown = 10;
             shutCooldown = 10;
@@ -506,6 +515,7 @@ final class BotNavigator {
                 continue;
             }
             aside--;
+            fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: nav s'ecarte de {} depuis {} (reste {})", pos.toShortString(), bot.position(), aside);
             // le battant est mince dans le sens ou l'on passe
             if (panel.getXsize() < panel.getZsize()) {
                 slide(bot.getX() >= (panel.minX + panel.maxX) / 2.0d ? 0.3d : -0.3d, 0.0d, 0.3d);

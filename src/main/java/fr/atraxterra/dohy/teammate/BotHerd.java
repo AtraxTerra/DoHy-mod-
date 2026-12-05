@@ -585,6 +585,11 @@ final class BotHerd extends BotErrand {
      */
     private void join(BotBrain brain, Step step) {
         Animal animal = step.animal();
+        if (bot.tickCount % 20 == 0) {
+            fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: herd {} #{} bot {} bete {} dist {} echecs {} wait {} lure {} main {}", job, index,
+                    bot.position(), animal.position(), String.format("%.2f", Math.sqrt(bot.distanceToSqr(animal))),
+                    brain.nav().failures(), wait, lure, bot.getMainHandItem());
+        }
         if (lure > 0) {
             bot.lookAt(EntityAnchorArgument.Anchor.EYES, animal.getEyePosition());
             if (++lure > LURE) {
@@ -692,7 +697,11 @@ final class BotHerd extends BotErrand {
         }
         bot.lookAt(EntityAnchorArgument.Anchor.EYES, aim);
         int milk = BotGear.count(bot, Items.MILK_BUCKET);
+        ItemStack shown = bot.getMainHandItem().copy();
         InteractionResult result = bot.interactOn(animal, InteractionHand.MAIN_HAND, aim);
+        fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: herd {} #{} geste sur {} avec {} -> {} (bot {}, vise {}, a {})", job, index,
+                animal.getType().getDescriptionId(), shown, result, bot.position(), aim,
+                String.format("%.2f", Math.sqrt(bot.getEyePosition().distanceToSqr(aim))));
         bot.swing(InteractionHand.MAIN_HAND, true);
         bot.getInventory().setChanged();
         return switch (job) {
@@ -745,6 +754,10 @@ final class BotHerd extends BotErrand {
             brain.nav().forgetFailures();
             beside = 0;
         }
+        if (bot.tickCount % 20 == 0) {
+            fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: herd ramasse {} a {} bot {} echecs {}", pickup.getItem(), pickup.position(),
+                    bot.position(), brain.nav().failures());
+        }
         brain.nav().moveTo(pickup.position(), 0.3d, false);
         // contre une barriere, la laine est « dans » le bloc de la barriere : le chemin s'arrete a cote, et
         // d'a cote on la ramasse. Tout pres sans l'avoir (elle est de l'autre cote d'un mur) : trois secondes ;
@@ -768,6 +781,7 @@ final class BotHerd extends BotErrand {
     private void finish(BotBrain brain) {
         phase = Phase.DONE;
         brain.nav().stop();
+        fr.atraxterra.dohy.DoHy.LOGGER.info("dohy-shots: herd {} fini : faits {}, pas rejoints {}, etapes {}", job, done, unreached, steps.size());
         Map<Item, Integer> gained = new LinkedHashMap<>();
         for (int slot = 0; slot < BotGear.BAG; slot++) {
             ItemStack stack = bot.getInventory().getItem(slot);
