@@ -1,0 +1,914 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :prepareClientRun
+
+> Task :runClient
+2026-12-05T14:48:57.618455156Z main WARN Advanced terminal features are not available in this environment
+[14:48:57] [main/INFO] [ne.ne.fm.st.Entrypoint/]: JVM Uptime at startup: 121ms
+[14:48:57] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Starting FancyModLoader version 11.0.16 (CLIENT in DEV)
+[14:48:57] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Game directory: /home/runner/work/DoHy-mod-/DoHy-mod-/run
+[14:48:57] [main/INFO] [ne.ne.fm.lo.EarlyServiceDiscovery/]: Found 2 early service jars (out of 105) in 19ms
+[14:48:57] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Early Services:
+[14:48:57] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/11.0.16/2d357375a7ea94a1ca86042d48fa4f719a552894/earlydisplay-11.0.16.jar
+[14:48:57] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/11.0.16/42d3bfead0ba3aa89c7d45ac29115defc9967219/loader-11.0.16.jar
+[14:48:57] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[14:49:02] [fml-loadingscreen/INFO] [ne.ne.fm.ea.re.LoadingScreenRenderer/]: GL info: llvmpipe (LLVM 21.1.8, 256 bits) GL version 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3, Mesa
+[14:49:02] [ForkJoinPool.commonPool-worker-3/INFO] [ne.ne.fm.lo.mo.lo.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[14:49:02] [ForkJoinPool.commonPool-worker-3/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates dohy%%/home/runner/work/DoHy-mod-/DoHy-mod-/build/classes/java/main:dohy%%/home/runner/work/DoHy-mod-/DoHy-mod-/build/resources/main from env
+[14:49:02] [ForkJoinPool.commonPool-worker-3/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[14:49:02] [ForkJoinPool.commonPool-worker-3/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Applied Energistics 2 26.2.1-alpha (ae2)
+		Berskar 0.1.0 (dohy)
+		Biomes O' Plenty 26.2.0.0.24 (biomesoplenty)
+		GlitchCore 26.2.0.0.0 (glitchcore)
+		GuideME 26.2.1-alpha (guideme)
+		Minecraft 26.2 (minecraft)
+		NeoForge 26.2.0.93 (neoforge)
+		TerraBlender 26.2.0.0.2 (terrablender)
+[14:49:03] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=FML Env=CLIENT
+[14:49:03] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Plugins:
+[14:49:03] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.2.0.93/6c86cacae3e5cd52f4f2307d980f468ad8869126/neoforge-26.2.0.93-universal.jar > net.neoforged.neoforge-coremods-26.2.0.93.jar
+[14:49:03] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Building game content classloader:
+ - ae2 (jar(mods/appliedenergistics2-26.2.1-alpha.jar))
+ - biomesoplenty (jar(mods/BiomesOPlenty-neoforge-26.2-26.2.0.0.24.jar))
+ - dohy (composite(folder(/home/runner/work/DoHy-mod-/DoHy-mod-/build/classes/java/main), folder(/home/runner/work/DoHy-mod-/DoHy-mod-/build/resources/main)))
+ - glitchcore (jar(mods/GlitchCore-neoforge-26.2-26.2.0.0.0.jar))
+ - guideme (jar(mods/guideme-26.2.1-alpha.jar))
+ - minecraft (composite(filtered(jar(/home/runner/work/DoHy-mod-/DoHy-mod-/build/moddev/artifacts/minecraft-patched-26.2.0.93.jar)), filtered(jar(/home/runner/work/DoHy-mod-/DoHy-mod-/build/moddev/artifacts/minecraft-patched-26.2.0.93.jar))))
+ - mixinextras.neoforge (jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.2.0.93/6c86cacae3e5cd52f4f2307d980f468ad8869126/neoforge-26.2.0.93-universal.jar > mixinextras-neoforge-0.5.5.jar))
+ - neoforge (composite(filtered(jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.2.0.93/6c86cacae3e5cd52f4f2307d980f468ad8869126/neoforge-26.2.0.93-universal.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+ - terrablender (jar(mods/TerraBlender-neoforge-26.2-26.2.0.0.2.jar))
+[14:49:03] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Built game content classloader in 50ms
+[14:49:03] [main/WARN] [mixin/]: Reference map 'terrablender.refmap.json' for terrablender.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:49:03] [main/WARN] [mixin/]: Reference map 'glitchcore.refmap.json' for glitchcore.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:49:03] [main/WARN] [mixin/]: Reference map 'glitchcore.refmap.json' for glitchcore.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:49:03] [main/WARN] [mixin/]: Reference map 'biomesoplenty.refmap.json' for biomesoplenty.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:49:03] [main/WARN] [mixin/]: Reference map 'biomesoplenty.refmap.json' for biomesoplenty.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:49:03] [main/WARN] [mixin/]: Error loading class: com/hbmspace/dim/CelestialBody (java.lang.ClassNotFoundException: com.hbmspace.dim.CelestialBody)
+[14:49:03] [main/WARN] [mixin/]: Error loading class: com/hbmspace/world/gen/Terrace (java.lang.ClassNotFoundException: com.hbmspace.world.gen.Terrace)
+[14:49:06] [Datafixer Bootstrap #0/INFO] [mojang/DataFixerBuilder]: 298 Datafixer optimizations took 599 milliseconds
+[14:49:06] [pool-6-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[14:49:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
+[14:49:12] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.2.0.93, for MC 26.2
+[14:49:13] [modloading-worker-0/INFO] [dohy/]: DoHy charge
+[14:49:16] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[14:49:16] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Dev
+[14:49:16] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.4.1+2
+[14:49:16] [Render thread/INFO] [minecraft/Minecraft]: Using graphics backend OpenGL, using drivers: 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3
+[14:49:16] [Render thread/INFO] [minecraft/Minecraft]: Using graphics device: llvmpipe (LLVM 21.1.8, 256 bits) (Mesa)
+[14:49:16] [Render thread/INFO] [minecraft/Minecraft]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[14:49:17] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82) ~[text2speech-1.19.12.jar:?] {}
+	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19) ~[text2speech-1.19.12.jar:?] {}
+	at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.19.12.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:22) [minecraft-patched-26.2.0.93.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.Minecraft.<init>(Minecraft.java:713) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:glitchcore.mixins.json:client.MixinMinecraft from mod glitchcore,APP:ae2.mixins.json:client.PickColorMixin from mod ae2]}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.main.Main.main(Main.java:280) [minecraft-patched-26.2.0.93.jar:?] {}
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-11.0.16.jar:11.0] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/DoHy-mod-/DoHy-mod-/build/classes/java/main:/home/runner/work/DoHy-mod-/DoHy-mod-/build/resources/main:/home/runner/work/DoHy-mod-/DoHy-mod-/build/moddev/artifacts/minecraft-patched-26.2.0.93.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.2.0.93/6c86cacae3e5cd52f4f2307d980f468ad8869126/neoforge-26.2.0.93-universal.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/11.0.16/2d357375a7ea94a1ca86042d48fa4f719a552894/earlydisplay-11.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/11.0.16/42d3bfead0ba3aa89c7d45ac29115defc9967219/loader-11.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/11.0.2/25dcb69c78b16669935f0ab91dff830ce192379d/accesstransformers-11.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.7/793b18456e92c4a7f66d9b5d8bf7a9c1c7a20b20/mergetool-2.0.7-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.9.0/8548891033db17e8f219b453cac38fb865ee4224/toml-3.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.9.0/29bba7ced5c9768adda06384c61fff2c33dc5e05/core-3.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.5.1/fb620ee1e164b0d4e527759df69317237c51133d/JarJarSelector-0.5.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.5.1/9344da1c9bab76064f484a0d5921a1ca290a716/JarJarMetadata-0.5.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.9.16/1176c6579a8a68508c3479ef72d514e71c98ddca/maven-artifact-3.9.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/26.0.2-1/c7ce3cdeda3d18909368dfe5977332dfad326c6d/annotations-26.0.2-1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/ca.weblite/java-objc-bridge/1.1/1227f9e0666314f9de41477e3ec277e542ed7f7b/java-objc-bridge-1.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.4.1/562697d40dbd2ed0424bf24dcf65d51170f81adf/lwjgl-tinyfd-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.4.1/fc6a72690afc8defb60d82ad1de64dd8f537154c/lwjgl-tinyfd-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.7.12/351cea64a5233361327d8d54c44277041beed97f/logging-1.7.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.26.0/668c0f0e813d83f00a7182533aa658ec7e7a0a0d/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.26.0/d267ca60b27ddb075e0b4e75e7875859717bf85f/log4j-core-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.26.0/ad52af0ecf054a7e3f275a2e180ee06d9c490951/log4j-api-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.6.0-jre/c376b13067cc99a5774403530953f7b05a91e218/guava-33.6.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.14.0/efc0e34ede4e3204eaefb84a00e55e8c86634382/gson-2.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-parser/11.0.2/64aae57d6d26d69543c5275181fe6971707a4e16/at-parser-11.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/srgutils/1.0.10/abb471237b33b19f040ada00bfbad1ec45b949b6/srgutils-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.6.1/9dce1b9c69b197f453223e45a2cb9fa0cd48b424/plexus-utils-3.6.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.10.1/f541d7f910fe3d76f38f799c507c48cc81b12ecb/lz4-java-1.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/78.3/6a851a53bb1f25689fc418dcc8935b0d93580adf/icu4j-78.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.24.1/c233f2d047b9755f7041adf21a858c680e4c9242/msal4j-1.24.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/9.0.75/d61056a234d5e4b272e09d59b0713f80d6c0b6af/authlib-9.0.75.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/10.0.21/b6b2ae770c02e0c1eb90f9985b151e9085a38d0b/datafixerupper-10.0.21.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.19.12/2e517a75c79d34d32de2b5d68422150836c2133e/text2speech-1.19.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.22.0/6b3eb4beb7058c2a638f5f17bcb388649fd339dd/commons-codec-1.22.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.15.Final/2beb620803bf871cda2dd5d46b8f831e8015dd34/netty-buffer-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.15.Final/e97149fdd5fb04858efa90e314651c8d700dc68b/netty-codec-base-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.15.Final/89fc4a20b7ae6af974304b1695405e62c4f9b16d/netty-codec-compression-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.15.Final/e611826aa054371bb9a17f27bdb05755a4cac5f0/netty-codec-http-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.15.Final/7222492c1af9c2d4d78d521eea340a619e242fda/netty-common-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.15.Final/d5344afd1148e3b9927a74be019605ebb0937a93/netty-handler-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.15.Final/b961a16d379b508b473e064ba06842bba280f4e3/netty-resolver-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.15.Final/44bafba9c9993800e955b365bba4981326f3f3b1/netty-transport-classes-epoll-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.15.Final/f248656bb907607c5a41c7b61fd918a97db79250/netty-transport-classes-kqueue-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.15.Final/efb6943b4de9e0226a5ac35330f232605424af02/netty-transport-native-unix-common-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.15.Final/a000c3a6196ee40207b73ac619dcb339409dd62f/netty-transport-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.1/caa75a37e857efc9b0686e434d708d6420c5b6ea/lwjgl-freetype-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.1/40a29a29b1549c4cad073ccd682e3776ffb454fa/lwjgl-freetype-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.4.1/a782b1ddd175c9107bf300fd92920579ea65e2a4/lwjgl-glfw-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.4.1/23cdf7655ce9f3b27ad90f08e73345e0d5b46362/lwjgl-glfw-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.1/16b663092854fc6adfe0a941e61cae2bb2e437b6/lwjgl-jemalloc-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.1/b83c82d941f2e624d150d6d1e2efcf4ea49ff8ea/lwjgl-jemalloc-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.1/8508bd60589de0539aa465b78fcf838efd07ae9a/lwjgl-openal-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.1/dbff577119266cd4312e4eb9cc2b171407c56360/lwjgl-openal-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.1/830412cab823c029cda6b9729f9d2ed36cf79959/lwjgl-opengl-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.1/b750599f0e75ddb19f1d0fe993f3011334b710ae/lwjgl-opengl-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.1/5c02c88f0d879529014c78463b76f43fdecfd272/lwjgl-shaderc-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.1/4289bdfa998c4afcdfa7c6925baf50e938113188/lwjgl-shaderc-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.1/188553592e97b5ab2dba54a1b403ee80b48dad4c/lwjgl-spvc-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.1/6ea8d9edcfcc5664d14e11b9a37a1a900783584a/lwjgl-spvc-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.1/f077c3dafc31924fbe8acb0b913f08977ba27f8e/lwjgl-stb-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.1/7e1cfae909da6c68f3cb6073a9bfeb6c90e82a57/lwjgl-stb-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.1/2c54ce10154feb1ede4d23c5947438cdbfdcc003/lwjgl-vma-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.1/1d5d00e4abed992e0850aa970d338453ebbd3e0c/lwjgl-vma-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vulkan/3.4.1/d0601fdc38890755e5638048c14cc0f7b990964b/lwjgl-vulkan-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.1/129e06a04f93992cb2a45172435b21fc4b60dd7d/lwjgl-3.4.1-unsafe.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.1/2734e106bd95db49fe0da8cf8bf7fd96475c436c/lwjgl-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.15.Final/cccd31f2c8e966ab1e7a4d2293c8a3965628fe73/netty-transport-native-epoll-4.2.15.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.15.Final/ce256127f8ed3f076756f1f4dcb5877d65d1f1c2/netty-transport-native-epoll-4.2.15.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.48.0/bbe30942a31d1778c74cb272321267eca82dc708/error_prone_annotations-2.48.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/3.1/a892ca9507839bbdb900d64310ac98256cab992f/j2objc-annotations-3.1.jar)
+	at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80) ~[text2speech-1.19.12.jar:?] {}
+	... 9 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80) ~[text2speech-1.19.12.jar:?] {}
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19) ~[text2speech-1.19.12.jar:?] {}
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.19.12.jar:?] {}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:22) [minecraft-patched-26.2.0.93.jar:?] {}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.Minecraft.<init>(Minecraft.java:713) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:glitchcore.mixins.json:client.MixinMinecraft from mod glitchcore,APP:ae2.mixins.json:client.PickColorMixin from mod ae2]}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.main.Main.main(Main.java:280) [minecraft-patched-26.2.0.93.jar:?] {}
+		at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-11.0.16.jar:11.0] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80) ~[text2speech-1.19.12.jar:?] {}
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19) ~[text2speech-1.19.12.jar:?] {}
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.19.12.jar:?] {}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:22) [minecraft-patched-26.2.0.93.jar:?] {}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.Minecraft.<init>(Minecraft.java:713) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:glitchcore.mixins.json:client.MixinMinecraft from mod glitchcore,APP:ae2.mixins.json:client.PickColorMixin from mod ae2]}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.main.Main.main(Main.java:280) [minecraft-patched-26.2.0.93.jar:?] {}
+		at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-11.0.16.jar:11.0] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/DoHy-mod-/DoHy-mod-/build/classes/java/main:/home/runner/work/DoHy-mod-/DoHy-mod-/build/resources/main:/home/runner/work/DoHy-mod-/DoHy-mod-/build/moddev/artifacts/minecraft-patched-26.2.0.93.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.2.0.93/6c86cacae3e5cd52f4f2307d980f468ad8869126/neoforge-26.2.0.93-universal.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/11.0.16/2d357375a7ea94a1ca86042d48fa4f719a552894/earlydisplay-11.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/11.0.16/42d3bfead0ba3aa89c7d45ac29115defc9967219/loader-11.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/11.0.2/25dcb69c78b16669935f0ab91dff830ce192379d/accesstransformers-11.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.7/793b18456e92c4a7f66d9b5d8bf7a9c1c7a20b20/mergetool-2.0.7-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.9.0/8548891033db17e8f219b453cac38fb865ee4224/toml-3.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.9.0/29bba7ced5c9768adda06384c61fff2c33dc5e05/core-3.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.5.1/fb620ee1e164b0d4e527759df69317237c51133d/JarJarSelector-0.5.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.5.1/9344da1c9bab76064f484a0d5921a1ca290a716/JarJarMetadata-0.5.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.9.16/1176c6579a8a68508c3479ef72d514e71c98ddca/maven-artifact-3.9.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/26.0.2-1/c7ce3cdeda3d18909368dfe5977332dfad326c6d/annotations-26.0.2-1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/ca.weblite/java-objc-bridge/1.1/1227f9e0666314f9de41477e3ec277e542ed7f7b/java-objc-bridge-1.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.4.1/562697d40dbd2ed0424bf24dcf65d51170f81adf/lwjgl-tinyfd-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.4.1/fc6a72690afc8defb60d82ad1de64dd8f537154c/lwjgl-tinyfd-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.7.12/351cea64a5233361327d8d54c44277041beed97f/logging-1.7.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.26.0/668c0f0e813d83f00a7182533aa658ec7e7a0a0d/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.26.0/d267ca60b27ddb075e0b4e75e7875859717bf85f/log4j-core-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.26.0/ad52af0ecf054a7e3f275a2e180ee06d9c490951/log4j-api-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.6.0-jre/c376b13067cc99a5774403530953f7b05a91e218/guava-33.6.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.14.0/efc0e34ede4e3204eaefb84a00e55e8c86634382/gson-2.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-parser/11.0.2/64aae57d6d26d69543c5275181fe6971707a4e16/at-parser-11.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/srgutils/1.0.10/abb471237b33b19f040ada00bfbad1ec45b949b6/srgutils-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.6.1/9dce1b9c69b197f453223e45a2cb9fa0cd48b424/plexus-utils-3.6.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.10.1/f541d7f910fe3d76f38f799c507c48cc81b12ecb/lz4-java-1.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/78.3/6a851a53bb1f25689fc418dcc8935b0d93580adf/icu4j-78.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.24.1/c233f2d047b9755f7041adf21a858c680e4c9242/msal4j-1.24.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/9.0.75/d61056a234d5e4b272e09d59b0713f80d6c0b6af/authlib-9.0.75.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/10.0.21/b6b2ae770c02e0c1eb90f9985b151e9085a38d0b/datafixerupper-10.0.21.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.19.12/2e517a75c79d34d32de2b5d68422150836c2133e/text2speech-1.19.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.22.0/6b3eb4beb7058c2a638f5f17bcb388649fd339dd/commons-codec-1.22.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.15.Final/2beb620803bf871cda2dd5d46b8f831e8015dd34/netty-buffer-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.15.Final/e97149fdd5fb04858efa90e314651c8d700dc68b/netty-codec-base-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.15.Final/89fc4a20b7ae6af974304b1695405e62c4f9b16d/netty-codec-compression-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.15.Final/e611826aa054371bb9a17f27bdb05755a4cac5f0/netty-codec-http-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.15.Final/7222492c1af9c2d4d78d521eea340a619e242fda/netty-common-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.15.Final/d5344afd1148e3b9927a74be019605ebb0937a93/netty-handler-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.15.Final/b961a16d379b508b473e064ba06842bba280f4e3/netty-resolver-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.15.Final/44bafba9c9993800e955b365bba4981326f3f3b1/netty-transport-classes-epoll-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.15.Final/f248656bb907607c5a41c7b61fd918a97db79250/netty-transport-classes-kqueue-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.15.Final/efb6943b4de9e0226a5ac35330f232605424af02/netty-transport-native-unix-common-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.15.Final/a000c3a6196ee40207b73ac619dcb339409dd62f/netty-transport-4.2.15.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.1/caa75a37e857efc9b0686e434d708d6420c5b6ea/lwjgl-freetype-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.1/40a29a29b1549c4cad073ccd682e3776ffb454fa/lwjgl-freetype-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.4.1/a782b1ddd175c9107bf300fd92920579ea65e2a4/lwjgl-glfw-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.4.1/23cdf7655ce9f3b27ad90f08e73345e0d5b46362/lwjgl-glfw-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.1/16b663092854fc6adfe0a941e61cae2bb2e437b6/lwjgl-jemalloc-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.1/b83c82d941f2e624d150d6d1e2efcf4ea49ff8ea/lwjgl-jemalloc-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.1/8508bd60589de0539aa465b78fcf838efd07ae9a/lwjgl-openal-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.1/dbff577119266cd4312e4eb9cc2b171407c56360/lwjgl-openal-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.1/830412cab823c029cda6b9729f9d2ed36cf79959/lwjgl-opengl-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.1/b750599f0e75ddb19f1d0fe993f3011334b710ae/lwjgl-opengl-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.1/5c02c88f0d879529014c78463b76f43fdecfd272/lwjgl-shaderc-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.1/4289bdfa998c4afcdfa7c6925baf50e938113188/lwjgl-shaderc-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.1/188553592e97b5ab2dba54a1b403ee80b48dad4c/lwjgl-spvc-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.1/6ea8d9edcfcc5664d14e11b9a37a1a900783584a/lwjgl-spvc-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.1/f077c3dafc31924fbe8acb0b913f08977ba27f8e/lwjgl-stb-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.1/7e1cfae909da6c68f3cb6073a9bfeb6c90e82a57/lwjgl-stb-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.1/2c54ce10154feb1ede4d23c5947438cdbfdcc003/lwjgl-vma-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.1/1d5d00e4abed992e0850aa970d338453ebbd3e0c/lwjgl-vma-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vulkan/3.4.1/d0601fdc38890755e5638048c14cc0f7b990964b/lwjgl-vulkan-3.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.1/129e06a04f93992cb2a45172435b21fc4b60dd7d/lwjgl-3.4.1-unsafe.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.1/2734e106bd95db49fe0da8cf8bf7fd96475c436c/lwjgl-3.4.1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.15.Final/cccd31f2c8e966ab1e7a4d2293c8a3965628fe73/netty-transport-native-epoll-4.2.15.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.15.Final/ce256127f8ed3f076756f1f4dcb5877d65d1f1c2/netty-transport-native-epoll-4.2.15.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.48.0/bbe30942a31d1778c74cb272321267eca82dc708/error_prone_annotations-2.48.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/3.1/a892ca9507839bbdb900d64310ac98256cab992f/j2objc-annotations-3.1.jar)
+		at com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.17.0.jar:5.17.0 (b0)] {}
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80) ~[text2speech-1.19.12.jar:?] {}
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19) ~[text2speech-1.19.12.jar:?] {}
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.19.12.jar:?] {}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:22) [minecraft-patched-26.2.0.93.jar:?] {}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.Minecraft.<init>(Minecraft.java:713) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:glitchcore.mixins.json:client.MixinMinecraft from mod glitchcore,APP:ae2.mixins.json:client.PickColorMixin from mod ae2]}
+		at TRANSFORMER/minecraft@26.2/net.minecraft.client.main.Main.main(Main.java:280) [minecraft-patched-26.2.0.93.jar:?] {}
+		at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-11.0.16.jar:11.0] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[14:49:17] [modloading-sync-worker/INFO] [terrablender/]: Registered region minecraft:overworld to index 0 for type OVERWORLD
+[14:49:17] [modloading-sync-worker/INFO] [terrablender/]: Registered region minecraft:nether to index 0 for type NETHER
+[14:49:17] [modloading-sync-worker/INFO] [terrablender/]: Registered region biomesoplenty:overworld_primary to index 1 for type OVERWORLD
+[14:49:17] [modloading-sync-worker/INFO] [terrablender/]: Registered region biomesoplenty:overworld_secondary to index 2 for type OVERWORLD
+[14:49:17] [modloading-sync-worker/INFO] [terrablender/]: Registered region biomesoplenty:overworld_rare to index 3 for type OVERWORLD
+[14:49:17] [modloading-sync-worker/INFO] [terrablender/]: Registered region biomesoplenty:nether_common to index 1 for type NETHER
+[14:49:17] [modloading-sync-worker/INFO] [terrablender/]: Registered region biomesoplenty:nether_rare to index 2 for type NETHER
+[14:49:18] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/dohy, mod/terrablender, mod/glitchcore, mod/biomesoplenty, mod/guideme, mod/neoforge, mod/ae2
+[14:49:19] [resourceLoad/WARN] [minecraft/SpriteContents]: Unused frames in sprite palamod:item/xp_berry: [7]
+[14:49:19] [resourceLoad/WARN] [minecraft/SpriteLoader]: Texture palamod:block/alchemy_creator with size 82x64 limits mip level from 4 to 1
+[14:49:19] [resourceLoad/WARN] [minecraft/SpriteLoader]: minecraft:textures/atlas/blocks.png: dropping miplevel from 4 to 1, because of minimum power of two: 2
+[14:49:19] [resourceLoad/WARN] [minecraft/SpriteContents]: Unused frames in sprite palamod:item/compressed_xp_berry: [7]
+[14:49:19] [resourceLoad/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-17.0.01.hex, loading
+[14:49:19] [resourceLoad/INFO] [minecraft/UnihexProvider]: Found unifont_pua-17.0.01.hex, loading
+[14:49:20] [resourceLoad/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-17.0.01.hex, loading
+[14:49:24] [Render thread/WARN] [mojang/GlProgram]: neoforge:pipeline/item_cutout_unlit shader program does not use sampler Sampler2 defined in the pipeline. This might be a bug.
+[14:49:24] [Render thread/WARN] [mojang/GlProgram]: neoforge:pipeline/item_translucent_unlit shader program does not use sampler Sampler2 defined in the pipeline. This might be a bug.
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[14:49:24] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@26.2/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:185) ~[minecraft-patched-26.2.0.93.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/com.mojang.blaze3d.audio.Library.init(Library.java:66) ~[minecraft-patched-26.2.0.93.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:111) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:102) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:120) [minecraft-patched-26.2.0.93.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:43) [minecraft-patched-26.2.0.93.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) [minecraft-patched-26.2.0.93.jar:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739) [?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503) [?:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:75) [minecraft-patched-26.2.0.93.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:165) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) [minecraft-patched-26.2.0.93.jar:?] {}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:140) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:121) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.Minecraft.runTick(Minecraft.java:1193) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:glitchcore.mixins.json:client.MixinMinecraft from mod glitchcore,APP:ae2.mixins.json:client.PickColorMixin from mod ae2]}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.Minecraft.run(Minecraft.java:928) [minecraft-patched-26.2.0.93.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:glitchcore.mixins.json:client.MixinMinecraft from mod glitchcore,APP:ae2.mixins.json:client.PickColorMixin from mod ae2]}
+	at TRANSFORMER/minecraft@26.2/net.minecraft.client.main.Main.main(Main.java:294) [minecraft-patched-26.2.0.93.jar:?] {}
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-11.0.16.jar:11.0] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[14:49:24] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[14:49:24] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[14:49:24] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[14:49:24] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[14:49:24] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[14:49:24] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x1 minecraft:textures/atlas/blocks.png-atlas
+[14:49:25] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[14:49:25] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[14:49:25] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[14:49:25] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x0 minecraft:textures/atlas/items.png-atlas
+[14:49:25] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[14:49:25] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[14:49:25] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[14:49:25] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[14:49:25] [Render thread/INFO] [gu.in.GuideReloadListener/]: Data driven guides: []
+[14:49:26] [Render thread/WARN] [minecraft/DeprecatedTranslationsInfo]: Missing translation key for rename: debug.profiling.start.rebindable
+[14:49:26] [Render thread/WARN] [minecraft/ClientLanguage]: Skipped language file: biomesoplenty:lang/es_mx.json (com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Unterminated object at line 503 column 62 path $.block.biomesoplenty.umbran_trapdoor
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json)
+[14:49:26] [Render thread/WARN] [minecraft/DeprecatedTranslationsInfo]: Missing translation key for rename: gamerule.lavaSourceConversion
+[14:49:27] [Render thread/WARN] [ne.ne.ne.cl.lo.ClientModLoader/LOADING]: Mods loaded with 3 warning(s)
+[14:49:27] [Render thread/WARN] [ne.ne.ne.cl.lo.ClientModLoader/LOADING]: Mod terrablender uses the deprecated `logoFile` property; change to `bannerFile` and/or (for square icons) `iconFile`
+[14:49:27] [Render thread/WARN] [ne.ne.ne.cl.lo.ClientModLoader/LOADING]: Mod glitchcore uses the deprecated `logoFile` property; change to `bannerFile` and/or (for square icons) `iconFile`
+[14:49:27] [Render thread/WARN] [ne.ne.ne.cl.lo.ClientModLoader/LOADING]: Mod biomesoplenty uses the deprecated `logoFile` property; change to `bannerFile` and/or (for square icons) `iconFile`
+[14:49:29] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: avertissements de chargement passes
+[14:49:30] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: monde ouvert a la main
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.AnnihilationPlaneTests for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.AutoCraftingTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ChannelTests for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.CraftingTerminalTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.CrystalResonanceGeneratorTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ExternalEnergyTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.GuidebookPlot for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.IOPortTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InscriberTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InterfaceTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InternalInventoryTransactionTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InvalidPatternTestPlot for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ItemP2PTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.MemoryCardTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.P2PTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.PatternProviderLockModePlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.PatternProviderPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.QnbTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SpatialTestPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SpawnExtraGridTestTools for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SubnetPlots for plots
+[14:49:33] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.TestPlots for plots
+[14:49:34] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 2986 recipes
+[14:49:34] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2520 advancements
+[14:49:34] [Render thread/INFO] [ne.ne.ne.co.cr.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[14:49:34] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 26.2
+[14:49:34] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[14:49:34] [Server thread/WARN] [ne.ne.ne.se.ServerLifecycleHooks/]: Detected minecraft:ocelot that was registered with CREATURE mob category but was added under MONSTER mob category for biomesoplenty:rainforest biome! Mobs should be added to biomes under the same mob category that the mob was registered as to prevent mob cap spawning issues.
+[14:49:34] [Server thread/WARN] [ne.ne.ne.se.ServerLifecycleHooks/]: Detected minecraft:ocelot that was registered with CREATURE mob category but was added under MONSTER mob category for biomesoplenty:rocky_rainforest biome! Mobs should be added to biomes under the same mob category that the mob was registered as to prevent mob cap spawning issues.
+[14:49:35] [Server thread/ERROR] [ne.ne.ne.se.ServerLifecycleHooks/]: The following entities have not registered to the RegisterSpawnPlacementsEvent, but a spawn entry was found. This will mean that the entity doesn't have restrictions on its spawn location, please register a spawn placement for the entity, you can register with NO_RESTRICTIONS if you don't want any restrictions.
+	 - minecraft:allay
+[14:49:35] [Server thread/INFO] [dohy/]: Carte de la Terre : 256 pays, grille de 5040 x 2892 cases de 8 blocs, 111.952 blocs par degre
+[14:49:35] [Server thread/INFO] [dohy/]: Gisements geants de la Terre : 115 en service, 130 ignores ; 17 minerais nettoyes
+[14:49:35] [Server thread/INFO] [dohy/]: Gisements de la Terre : 9 en service, 25 ignores (minerai absent du jeu)
+[14:49:35] [Server thread/INFO] [dohy/]: Lieux de la Terre : 6 lieux, 0 pas de tir reconnus sur 4
+[14:49:35] [Server thread/INFO] [dohy/]: Catastrophes de la Terre : 27 volcans, 23 zones sismiques, 6 bassins cycloniques, 6 regions de mousson
+[14:49:35] [Server thread/INFO] [dohy/]: Saisons : Ete au nord, Hiver au sud (annee de 4 semaines, une saison par semaine)
+[14:49:35] [Server thread/INFO] [terrablender/]: Initialized TerraBlender biomes for level stem minecraft:the_nether
+[14:49:36] [Server thread/INFO] [terrablender/]: Initialized TerraBlender biomes for level stem dohy:landes
+[14:49:36] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Loading 0 persistent chunks...
+[14:49:36] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 16 %
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:spawn
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/palamod:dungeon
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:fallendor
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/palamod:warzone
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:farmland
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/palamod:miner
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:mine
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:landes
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ae2:spatial_storage
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spawn): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (dungeon): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (fallendor): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (warzone): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (farmland): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (miner): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mine): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (landes): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
+[14:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[14:49:36] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[14:49:36] [Server thread/INFO] [dohy/]: Horloge DoHy : Europe/Paris (05/12 15:49), machine en Etc/UTC
+[14:49:36] [Server thread/INFO] [dohy/]: Marche charge : 92 offres dans 4 rayons
+[14:49:36] [Server thread/INFO] [dohy/]: Progression des metiers chargee : 4 metiers, 138 sources d'XP
+[14:49:36] [Server thread/INFO] [dohy/]: Metiers charges : 130 deblocages (Mineur 24, Chasseur 25, Fermier 53, Alchimiste 28)
+[14:49:36] [Server thread/INFO] [dohy/]: Recompenses de niveau chargees : 222 objets
+[14:49:36] [Server thread/INFO] [dohy/]: Quetes de metier : 53 quetes, 3 par jour, 366 recompenses de jeton
+[14:49:36] [Server thread/INFO] [dohy/]: Serveur de trading : 9000 $ par heure, 50 FE par tick, 4 a la fois
+[14:49:36] [Server thread/INFO] [dohy/]: Spawn : arrivee des nouveaux joueurs true, reapparition true, recompense sur 7 jours
+[14:49:36] [Server thread/INFO] [dohy/]: Maitrises : 4 voies, 28 noeuds, 3 evenements du cristal
+[14:49:36] [Server thread/WARN] [dohy/]: Enchantements refuses (21 objets) : {alchemist_flask=[table, unbreaking], biome_painter=[table, unbreaking], blaze_and_steel=[table, unbreaking], calcium=[table, unbreaking], christmas_axe=[unbreaking, efficiency], chunk_analyser=[table, unbreaking], enchanted_plate=[table, unbreaking], endium_fishing_rod=[unbreaking], fish_bowl=[table, protection], grappin=[table, unbreaking], guitar=[table, unbreaking], halloween_stone=[table, unbreaking], magic_potion=[table, unbreaking], net=[table, unbreaking], portable_volley_court=[table, unbreaking], pumpkin_shear=[table, unbreaking], radio=[table, unbreaking], spider_gloves=[table, unbreaking], surviving_stone=[table, unbreaking], water_pistol=[table, unbreaking], watering_can=[table, unbreaking]}
+[14:49:36] [Server thread/INFO] [dohy/]: Fidelite : 7 jours, 12 gains au Gashapon
+[14:49:36] [Server thread/INFO] [dohy/]: Apparences des monstres de donjon : 65 modeles, 56 boss
+[14:49:36] [Server thread/INFO] [dohy/]: Clicker : 35 batiments, 195 ameliorations, 40 offres
+[14:49:36] [Server thread/WARN] [dohy/]: Encyclopedie : icone inconnue « create:crushing_wheel » pour « create »
+[14:49:36] [Server thread/INFO] [dohy/]: Encyclopedie : 128 fiches en 10 categories, problemes {icones=1}
+[14:49:37] [Server thread/INFO] [dohy/]: Pays a prendre : 256 pays, 12 nations rivales, calcule en 919 ms
+[14:49:38] [Server thread/INFO] [dohy/]: Exploration : 1192 lieux sur la carte (0 hors des terres), 3 destinations par jour
+[14:49:38] [Server thread/INFO] [dohy/]: Parcours NTM : chapitre « espace » retire, hbmspace absent
+[14:49:38] [Server thread/INFO] [dohy/]: Parcours NTM : 58 etapes en 11 chapitres (NTM NEXT absent : inerte)
+[14:49:38] [Server thread/INFO] [dohy/]: Marche noir charge : 20 offres volees, 6 de contrebande, 53 rachats possibles
+[14:49:38] [Server thread/INFO] [dohy/]: Evenements communautaires : 7 (galette, pirate, trixium_race, summer_rush, august, halloween, christmas), part du village 85 %
+[14:49:38] [Server thread/INFO] [dohy/]: Musee charge : 4 ailes ouvertes sur 5, 32 pieces, 1 au panneau mecene
+[14:49:38] [Server thread/INFO] [dohy/]: Musee : pieces absentes de ce jeu, ignorees : [hbm:nuke_gadget, hbm:nuke_boy, hbm:nuke_man, hbm:nuke_mike]
+[14:49:38] [Server thread/INFO] [dohy/]: Pass charge : 35 niveaux, 22 quetes du jour possibles, 12 themes
+[14:49:38] [Server thread/INFO] [dohy/]: Calendrier de l'Avent : 24 cases, grand cadeau oui, rattrapage 25000 $
+[14:49:38] [Server thread/INFO] [dohy/]: Ameliorations chargees : 8 branches, 24 paliers au total
+[14:49:38] [Server thread/INFO] [dohy/]: Paliers de collection charges : 2 courbes, 24 exceptions
+[14:49:38] [Server thread/INFO] [dohy/]: Kits : 6 (depart, joueur, heros, legende, divinite, premium)
+[14:49:38] [Server thread/INFO] [dohy/]: Contrats charges : 24 quotidiens, 12 hebdos, 52 commandes de trixium
+[14:49:38] [Server thread/INFO] [dohy/]: Agriculture chargee : 11 pains, 26 ingredients de recherche, tournee toutes les 2400 ticks
+[14:49:38] [Server thread/INFO] [dohy/]: Economie chargee : interets 0.25 %/jour plafonnes a 250000, mort 8.0 %
+[14:49:38] [Server thread/INFO] [dohy/]: Catalogue de prix charge : 225 items (225 explicites), multiplicateur 1.0
+[14:49:38] [Server thread/INFO] [dohy/]: Boxes chargees (lots disponibles) : [amethyst 15/21, saharia 18/22, paladium 14/19, halloween 15/19, trixium 15/16, endium 12/12]
+[14:49:38] [Server thread/INFO] [dohy/]: Technologies chargees : 9 domaines, 52 paliers, 570 machines, 18 motifs libres
+[14:49:38] [Server thread/INFO] [dohy/]: Laboratoire de recherche : 20 FE par tick, 3600 points par heure, reserve de 3600 points
+[14:49:38] [Server thread/INFO] [dohy/]: Notations chargees : note sur 100.0, 2500 $ le point
+[14:49:38] [Server thread/INFO] [dohy/]: Bases qui tournent sans leur joueur : 0 base(s), 0 chunk(s) tenus
+[14:49:38] [Server thread/INFO] [dohy/]: Fonderie : 12 recettes, rituel de 5.4 s
+[14:49:40] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=net.minecraft.client.gui.screens.LevelLoadingScreen overlay=null joueur=false monde=false
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Loading 48 chunks for player spawn...
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 16 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 16 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 16 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 16 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 18 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 18 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 29 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 30 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 30 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 30 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 58 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 58 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 72 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Préparation de la zone d'apparition : 100 %
+[14:49:45] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Time elapsed: 9399 ms
+[14:49:46] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=net.minecraft.client.gui.screens.LevelLoadingScreen overlay=null joueur=false monde=false
+[14:49:46] [Server thread/INFO] [minecraft/PlayerList]: Dev[local:E:1a3fc605] logged in with entity id 1 at (2.5, -60.0, -4.5)
+[14:49:46] [Server thread/INFO] [minecraft/MinecraftServer]: Dev a rejoint la partie
+[14:49:47] [Render thread/WARN] [minecraft/ClientPacketListener]: Ignoring chat session from Dev due to missing Services public key
+[14:49:47] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[14:49:48] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[14:49:48] [Server thread/INFO] [minecraft/MinecraftServer]: Dev a réalisé le progrès [Bonne pioche !]
+[14:49:48] [Server thread/INFO] [minecraft/MinecraftServer]: Dev a réalisé le progrès [Un corps d'acier]
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Evenement communautaire : Les biscuits du Pere Noel, du 1er au 31 decembre. La lutine t'attend au spawn (/evenement).
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [Pass] Le pass de decembre commence · Noel. Au niveau 35 : Etoile de Noel. [Ouvrir]
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Calendrier de l'Avent : la case du 5 decembre t'attend au spawn, aupres du Pere Noel du parvis (/calendrier).
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Kit de depart recu : 14 objet(s) et 10 000 $.
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Les autres kits : /kit, ou l'intendant du spawn.
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Contrats du jour
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Vendre pour un total au shop  [0 / 50 000]
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Abattre des creepers  [0 / 15]
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Miner du minerai d'amethyste  [0 / 48]
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Contrat de la semaine
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Gagner des niveaux de metier  [0 / 5]
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Demande du jour : Peau de lapin  x2.5 a la vente
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Commande de trixium : 384 Verrues du Nether  contre 16 Trixium
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Destinations du jour
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Porto-Novo  ·  Proche, 517 m au sud-est
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Nouadhibou  ·  Lointaine, 2,3 km au nord-ouest
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Le Cap  ·  Expedition, 5,5 km au sud
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Dev a réalisé le progrès [Bonne pioche !]
+[14:49:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Dev a réalisé le progrès [Un corps d'acier]
+[14:49:48] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 16 advancements
+[14:49:49] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[14:49:49] [Server thread/INFO] [dohy/]: Spawn : construction de la version 1014 (330814 blocs)
+[14:49:49] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Le spawn se construit, tu y seras envoye dans quelques secondes.
+[14:49:50] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 12, from 10
+[14:49:50] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 8, from 0
+[14:49:50] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 4079ms or 81 ticks behind
+[14:49:52] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[14:49:53] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:49:53] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[14:49:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Helios : tes modules de confort (coordonnees, boussole, zoom, camera libre...) se reglent avec Maj. droite ou /helios.
+[14:49:53] [Server thread/INFO] [dohy/]: A vos marques : manche 1 000 points (prevue)
+[14:49:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [A vos marques] Manche en cours, encore 11 min : 1 000 points. Toutes les actions comptent (bloc mine 1, buche 4, creature 20, prise 40). +7 ELO pour ta nation.
+[14:49:55] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[14:49:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tu entres en territoire : Ghana, aux mains des Corbeaux.
+[14:49:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Ressources : or ; gisements geants : Obuasi (or).
+[14:49:57] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[14:49:57] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Bienvenue sur Berskar ! Tout le mod est explique dans l'encyclopedie : touche J, ou [Ouvrir]
+[14:49:58] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:49:59] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: 31 captures
+[14:49:59] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert 00_world
+[14:50:01] [IO-Worker-8/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: 00_world -> Capture d'écran enregistrée sous le nom de 00_world.png
+[14:50:01] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert b00_spawn
+[14:50:01] [Server thread/INFO] [minecraft/MinecraftServer]: L'horloge minecraft:overworld a été réglée au repère de temps minecraft:noon
+[14:50:01] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /time set noon
+[14:50:01] [Server thread/INFO] [minecraft/MinecraftServer]: Le temps s'éclaircit
+[14:50:01] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /weather clear
+[14:50:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Le spawn se construit, tu y seras envoye dans quelques secondes.
+[14:50:01] [Server thread/INFO] [dohy/]: Spawn : construit
+[14:50:02] [Server thread/INFO] [dohy/]: Spawn : decor de Noel pose (899 blocs), la neige suit
+[14:50:02] [Server thread/INFO] [dohy/]: Spawn : Lutine (PNJ) pose en BlockPos{x=-14, y=201, z=27} pour l'evenement christmas:2026
+[14:50:02] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Bienvenue au spawn. /spawn pour repartir.
+[14:50:02] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [Succes] Succes valide : Le porte-monnaie en sueur (+10 000 $)
+[14:50:02] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 5 ticks
+[14:50:03] [Server thread/INFO] [dohy/]: Spawn : 2744 couche(s) de neige sur le parvis
+[14:50:04] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=fr.atraxterra.dohy.client.guide.ArianeDialogScreen overlay=null joueur=true monde=true
+[14:50:05] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[14:50:06] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[14:50:07] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[14:50:09] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=fr.atraxterra.dohy.client.guide.ArianeDialogScreen overlay=null joueur=true monde=true
+[14:50:09] [Render thread/INFO] [minecraft/DynamicUniformStorage]: Resizing Chunk Sections UBO, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[14:50:14] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=fr.atraxterra.dohy.client.guide.ArianeDialogScreen overlay=null joueur=true monde=true
+[14:50:19] [IO-Worker-6/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: b00_spawn -> Capture d'écran enregistrée sous le nom de b00_spawn.png
+[14:50:19] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=fr.atraxterra.dohy.client.guide.ArianeDialogScreen overlay=null joueur=true monde=true
+[14:50:19] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert b00_monde
+[14:50:19] [Server thread/INFO] [dohy/]: Didacticiel passe par Dev
+[14:50:19] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Arty : d'accord ! Si tu changes d'avis, tape /didacticiel.
+[14:50:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tu entres en territoire : Ghana, aux mains des Corbeaux.
+[14:50:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Ressources : or ; gisements geants : Obuasi (or).
+[14:50:24] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:50:27] [IO-Worker-8/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: b00_monde -> Capture d'écran enregistrée sous le nom de b00_monde.png
+[14:50:28] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t00_decor
+[14:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: L'horloge minecraft:overworld a été réglée au repère de temps minecraft:noon
+[14:50:28] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /time set noon
+[14:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: La règle de jeu advance_time est maintenant définie sur "false"
+[14:50:28] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /gamerule minecraft:advance_time false
+[14:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: Le temps s'éclaircit
+[14:50:28] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /weather clear
+[14:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: La difficulté a été définie sur Paisible
+[14:50:28] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /difficulty peaceful
+[14:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: La règle de jeu spawn_mobs est maintenant définie sur "false"
+[14:50:28] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /gamerule minecraft:spawn_mobs false
+[14:50:29] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tu entres en territoire : Nigeria, aux mains des Corbeaux. Tu quittes : Ghana.
+[14:50:30] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:50:34] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:50:39] [IO-Worker-4/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t00_decor -> Capture d'écran enregistrée sous le nom de t00_decor.png
+[14:50:39] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:50:40] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t00b_enclos
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 11 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 495 -60 499 505 -60 499 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 11 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 495 -60 507 505 -60 507 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 7 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 495 -60 500 495 -60 506 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 7 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 505 -60 500 505 -60 506 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Le bloc en 500, -60, 499 a été modifié
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /setblock 500 -60 499 minecraft:oak_fence_gate[facing=north]
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Vache" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:cow 497 -60 502
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Mouton" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:sheep 497 -60 505
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Vache" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:cow 499 -60 502
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Mouton" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:sheep 499 -60 505
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Vache" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:cow 501 -60 502
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Mouton" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:sheep 501 -60 505
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Vache" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:cow 503 -60 502
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Mouton" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:sheep 503 -60 505
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 5 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 509 -60 501 513 -60 501 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 5 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 509 -60 505 513 -60 505 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 3 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 509 -60 502 509 -60 504 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 3 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 513 -60 502 513 -60 504 minecraft:oak_fence
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Cochon" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:pig 511 -60 503
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Cochon" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:pig 511 -60 503
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 10 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 487 -60 501 491 -59 501 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 10 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 487 -60 505 491 -59 505 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 6 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 487 -60 502 487 -59 504 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 6 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 491 -60 502 491 -59 504 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Poule" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:chicken 489 -60 503
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Poule" a été invoquée
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:chicken 489 -60 503
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 10 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 479 -60 489 483 -59 489 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 10 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 479 -60 493 483 -59 493 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 6 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 479 -60 490 479 -59 492 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Remplissage de 6 bloc(s)
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /fill 483 -60 490 483 -59 492 minecraft:cobblestone
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Le bloc en 481, -59, 489 a été modifié
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /setblock 481 -59 489 minecraft:air
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Le bloc en 481, -60, 489 a été modifié
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /setblock 481 -60 489 minecraft:oak_door[half=lower,facing=north] strict
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Le bloc en 481, -59, 489 a été modifié
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /setblock 481 -59 489 minecraft:oak_door[half=upper,facing=north] strict
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Le bloc en 492, -60, 497 a été modifié
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /setblock 492 -60 497 minecraft:chest[facing=east]
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'emplacement en 492, -60, 497 a été remplacé par [Blé]
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /item replace block 492 -60 497 container.0 with minecraft:wheat 16
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'emplacement en 492, -60, 497 a été remplacé par [Cisailles]
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /item replace block 492 -60 497 container.1 with minecraft:shears 1
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'emplacement en 492, -60, 497 a été remplacé par [Seau]
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /item replace block 492 -60 497 container.2 with minecraft:bucket 3
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'emplacement en 492, -60, 497 a été remplacé par [Carotte]
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /item replace block 492 -60 497 container.3 with minecraft:carrot 8
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: L'emplacement en 492, -60, 497 a été remplacé par [Graines de blé]
+[14:50:40] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /item replace block 492 -60 497 container.4 with minecraft:wheat_seeds 8
+[14:50:40] [Server thread/INFO] [minecraft/PlayerList]: Gaston[local] logged in with entity id 298 at (499.5, -60.0, 495.5)
+[14:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: Gaston a rejoint la partie
+[14:50:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Gaston a rejoint la partie
+[14:50:40] [Render thread/WARN] [minecraft/ClientPacketListener]: Ignoring chat session from Gaston due to missing Services public key
+[14:50:41] [Server thread/INFO] [dohy/]: Coequipier Gaston connecte pour Dev (minecraft:overworld, 499 -60 495)
+[14:50:41] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Salut Dev ! Je te suis. Parle-moi en commencant par mon nom : un ordre (suis, reste, coupe du bois, mine, range...) ou une question (ca va ?, tu fais quoi ?).
+[14:50:41] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: joueur /bot invoquer Gaston
+[14:50:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Salut Dev ! Je te suis. Parle-moi en commencant par mon nom : un ordre (suis, reste, coupe du bois, mine, range...) ou une question (ca va ?, tu fais quoi ?).
+[14:50:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Ton coequipier Gaston est arrive. [menu]
+[14:50:44] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:50:45] [IO-Worker-4/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t00b_enclos -> Capture d'écran enregistrée sous le nom de t00b_enclos.png
+[14:50:45] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je n'ai plus d'arme, et pas d'epee dans les coffres pres d'ici.
+[14:50:45] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t01_depart
+[14:50:45] [Server thread/INFO] [minecraft/MinecraftServer]: Gaston s'est fait téléporter en 501.500000, -60.000000, 494.500000
+[14:50:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /tp Gaston 501.5 -60 494.5
+[14:50:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: depart : vaches 4, moutons tondus 0, laine 0, lait 0, oeufs 0, cochons 2, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:50:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: depart : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:50:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: depart : Gaston a 501.5 -60.0 494.5, ordre FOLLOW, poste Optional.empty, distance au joueur 1.4
+[14:50:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: depart : sac de Gaston 
+[14:50:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je n'ai plus d'arme, et pas d'epee dans les coffres pres d'ici.
+[14:50:49] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:50:51] [IO-Worker-4/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t01_depart -> Capture d'écran enregistrée sous le nom de t01_depart.png
+[14:50:52] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, nourris les vaches
+[14:50:52] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t02_nourris
+[14:50:52] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, nourris les vaches
+[14:50:52] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, nourris les vaches
+[14:50:52] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je les nourris, deux par deux : Vache x4.
+[14:50:52] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je les nourris, deux par deux : Vache x4.
+[14:50:54] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:50:55] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (495.3493720146551, -60.0, 496.528935551203) bete (502.50545747196406, -60.0, 500.4992380292995) dist 8.18 echecs 0 wait 1 lure 0 main 0 minecraft:air
+[14:50:56] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (498.6419953679874, -60.0, 498.5202419754003) bete (502.4195510979505, -60.0, 500.4992380292995) dist 4.26 echecs 0 wait 21 lure 0 main 4 minecraft:wheat
+[14:50:56] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 geste sur entity.minecraft.cow avec 4 minecraft:wheat -> Success[swingSource=SERVER, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (499.5039618672416, -60.0, 498.5130028499565), vise (502.01955110987143, -58.650000023841855, 500.0992380412204), a 2.99)
+[14:50:56] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 500, -60, 499 depuis (500.18983878723486, -60.0, 498.5040907909405)
+[14:50:57] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #1 bot (500.5714377571031, -60.0, 499.4772305196657) bete (496.4663617500707, -60.0, 500.6712153704628) dist 4.28 echecs 0 wait 9 lure 0 main 3 minecraft:wheat
+[14:50:57] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 500, -60, 499 depuis (500.5380925571577, -60.0, 500.0728350571653)
+[14:50:57] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #1 geste sur entity.minecraft.cow avec 3 minecraft:wheat -> Success[swingSource=SERVER, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (499.7382770382731, -60.0, 500.2697861224837), vise (496.86636173814975, -58.650000023841855, 500.27121538238373), a 2.88)
+[14:50:57] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #2 geste sur entity.minecraft.cow avec 2 minecraft:wheat -> Success[swingSource=SERVER, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (499.5264881389513, -60.0, 500.3689354943394), vise (500.4340329198506, -59.30000001192093, 501.36386977114677), a 1.63)
+[14:50:58] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #3 geste sur entity.minecraft.cow avec 1 minecraft:wheat -> Success[swingSource=SERVER, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (498.5634471638483, -60.0, 501.39415926003943), vise (496.9042383771703, -58.650000023841855, 503.66694058771515), a 2.83)
+[14:50:58] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED fini : faits 4, pas rejoints 0, etapes 4
+[14:50:59] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> C'est fait : 4 betes nourries, les petits arrivent.
+[14:50:59] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> C'est fait : 4 betes nourries, les petits arrivent.
+[14:50:59] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 500, -60, 499 depuis (500.119144560989, -60.0, 500.5240876699857)
+[14:51:00] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:00] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.6401061812195, -58.975575911786315, 499.1035193019707) (reste 14)
+[14:51:00] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 500, -60, 499 depuis (500.6561606710161, -59.2032643993313, 498.9704296516341)
+[14:51:00] [Server thread/INFO] [minecraft/MinecraftServer]: Gaston a réalisé le progrès [Il y a de l'amour dans l'air]
+[14:51:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Gaston a réalisé le progrès [Il y a de l'amour dans l'air]
+[14:51:03] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 223 ticks
+[14:51:04] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:07] [IO-Worker-2/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t02_nourris -> Capture d'écran enregistrée sous le nom de t02_nourris.png
+[14:51:07] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t03_nourris
+[14:51:07] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: nourries : vaches 6, moutons tondus 0, laine 0, lait 0, oeufs 0, cochons 2, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:51:07] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: nourries : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:51:07] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: nourries : Gaston a 500.7 -60.0 498.4, ordre FOLLOW, poste Optional.empty, distance au joueur 2.6
+[14:51:07] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: nourries : sac de Gaston 
+[14:51:07] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: coffre : Block{minecraft:chest} : 0=12 minecraft:wheat 1=1 minecraft:shears 2=3 minecraft:bucket 3=8 minecraft:carrot 4=8 minecraft:wheat_seeds 
+[14:51:09] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:10] [IO-Worker-2/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t03_nourris -> Capture d'écran enregistrée sous le nom de t03_nourris.png
+[14:51:11] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, nourris les vaches
+[14:51:11] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t04_encore
+[14:51:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, nourris les vaches
+[14:51:11] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, nourris les vaches
+[14:51:11] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Aucune bete n'est prete a faire des petits : il en faut deux adultes de la meme espece, qui n'en ont pas eu depuis cinq minutes.
+[14:51:11] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Aucune bete n'est prete a faire des petits : il en faut deux adultes de la meme espece, qui n'en ont pas eu depuis cinq minutes.
+[14:51:14] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:15] [IO-Worker-2/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t04_encore -> Capture d'écran enregistrée sous le nom de t04_encore.png
+[14:51:15] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, tonds les moutons
+[14:51:15] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t05_tonds
+[14:51:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, tonds les moutons
+[14:51:15] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, tonds les moutons
+[14:51:16] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je vais tondre : Mouton x4.
+[14:51:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je vais tondre : Mouton x4.
+[14:51:17] [Server thread/INFO] [dohy/]: dohy-shots: herd SHEAR #0 geste sur entity.minecraft.sheep avec 1 minecraft:shears -> Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (495.39210185030566, -60.0, 498.49993219583655), vise (496.86712259999996, -59.35000002384186, 500.2854374324737), a 2.51)
+[14:51:19] [Server thread/INFO] [dohy/]: dohy-shots: herd SHEAR #1 bot (498.80097060180685, -60.0, 498.4997725077515) bete (501.90414134008324, -60.0, 506.92500001192093) dist 8.98 echecs 0 wait 17 lure 0 main 1 minecraft:shears
+[14:51:19] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 500, -60, 499 depuis (500.0961162566335, -60.0, 498.4999564732786)
+[14:51:19] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 500, -60, 499 depuis (500.5107484818046, -60.0, 500.03491300935707)
+[14:51:19] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:20] [Server thread/INFO] [dohy/]: dohy-shots: herd SHEAR #1 bot (500.23746294223196, -60.0, 500.5009626616765) bete (501.3557632915558, -60.0, 506.80982379748565) dist 6.41 echecs 0 wait 37 lure 0 main 1 minecraft:shears
+[14:51:20] [Server thread/INFO] [dohy/]: dohy-shots: herd SHEAR #1 geste sur entity.minecraft.sheep avec 1 minecraft:shears -> Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (500.5381751974161, -60.0, 503.1944729499238), vise (500.2289223952944, -58.75000004768371, 506.1243064605258), a 2.97)
+[14:51:21] [Server thread/INFO] [dohy/]: dohy-shots: herd SHEAR #2 geste sur entity.minecraft.sheep avec 1 minecraft:shears -> Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (499.3083772495228, -60.0, 503.5358344316365), vise (496.47499997615813, -58.75000004768371, 503.5358344316365), a 2.86)
+[14:51:21] [Server thread/INFO] [dohy/]: dohy-shots: herd SHEAR #3 geste sur entity.minecraft.sheep avec 1 minecraft:shears -> Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (499.0572072096276, -60.0, 503.5263391237312), vise (501.3444045905007, -58.75000004768371, 501.7697943733774), a 2.91)
+[14:51:22] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=495, y=-60, z=501} depuis (497.72901741741265, -60.0, 503.4365468286588) : 3 noeuds, fin Node{x=496, y=-60, z=501}, echecs 1, sol true
+[14:51:23] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 149 ticks
+[14:51:23] [Server thread/INFO] [dohy/]: dohy-shots: herd ramasse 3 minecraft:white_wool a (499.5402403784574, -60.0, 506.3357729070328) bot (496.7275503456602, -60.0, 502.64486998632907) echecs 0
+[14:51:24] [Server thread/INFO] [dohy/]: dohy-shots: herd ramasse 1 minecraft:light_gray_wool a (500.73125006267713, -60.0, 500.342418544885) bot (499.0252082292176, -60.0, 505.0235791858725) echecs 0
+[14:51:24] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:25] [Server thread/INFO] [dohy/]: dohy-shots: herd ramasse 1 minecraft:light_gray_wool a (500.73125006267713, -60.0, 500.342418544885) bot (499.76639044199413, -60.0, 502.2853199170666) echecs 0
+[14:51:25] [Server thread/INFO] [dohy/]: dohy-shots: herd SHEAR fini : faits 4, pas rejoints 0, etapes 4
+[14:51:25] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> C'est fait : 4 tondus. J'ai : Laine blanche x9, Laine gris clair.
+[14:51:25] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> C'est fait : 4 tondus. J'ai : Laine blanche x9, Laine gris clair.
+[14:51:25] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 500, -60, 499 depuis (500.47754474779043, -60.0, 500.79552468321896)
+[14:51:25] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.50839767817587, -60.0, 499.29389359043006) (reste 14)
+[14:51:25] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.5076155676035, -60.0, 499.1173018372852) (reste 13)
+[14:51:26] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 500, -60, 499 depuis (500.50718602967913, -60.0, 498.962082732893)
+[14:51:27] [IO-Worker-2/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t05_tonds -> Capture d'écran enregistrée sous le nom de t05_tonds.png
+[14:51:27] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t06_tonds
+[14:51:27] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: tondus : vaches 6, moutons tondus 4, laine 10, lait 0, oeufs 0, cochons 2, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:51:27] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: tondus : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:51:27] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: tondus : Gaston a 500.5 -60.0 498.8, ordre FOLLOW, poste Optional.empty, distance au joueur 3.0
+[14:51:27] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: tondus : sac de Gaston 0=1 minecraft:shears 1=9 minecraft:white_wool 2=1 minecraft:light_gray_wool 
+[14:51:27] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: tondus : par terre : 
+[14:51:27] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: tondus : moutons : 496.37 -60.00 506.15 ; 502.69 -60.00 506.44 ; 503.70 -60.00 506.81 ; 501.74 -60.00 501.37 ; 
+[14:51:29] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:30] [IO-Worker-2/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t06_tonds -> Capture d'écran enregistrée sous le nom de t06_tonds.png
+[14:51:30] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, trais 2 vaches
+[14:51:30] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t07_trais
+[14:51:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, trais 2 vaches
+[14:51:30] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, trais 2 vaches
+[14:51:31] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je vais traire : 2 seaux.
+[14:51:31] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je vais traire : 2 seaux.
+[14:51:33] [Server thread/INFO] [dohy/]: dohy-shots: herd MILK #0 bot (495.6257998123978, -60.0, 498.35524524427035) bete (501.1150756596292, -60.0, 503.9421813624204) dist 7.83 echecs 0 wait 4 lure 0 main 2 minecraft:bucket
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: herd MILK #0 bot (499.84356973392033, -60.0, 498.50013408108134) bete (502.31728502286586, -60.0, 502.6969856660514) dist 4.87 echecs 0 wait 24 lure 0 main 2 minecraft:bucket
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 500, -60, 499 depuis (500.05942824062225, -60.0, 498.49996403605815)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: herd MILK #0 geste sur entity.minecraft.cow avec 2 minecraft:bucket -> Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (500.55238942416753, -60.0, 499.47057503376425), vise (502.2790776682611, -58.650000023841855, 501.79583597628766), a 2.91)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.55238942416753, -60.0, 499.47057503376425) (reste 14)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.5589840049626, -60.0, 499.5254158917628) (reste 13)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.5625852334802, -60.0, 499.6141563082562) (reste 12)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.56455209146446, -60.0, 499.7214058858377) (reste 11)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.56562658303386, -60.0, 499.83876146654717) (reste 10)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.56621384248416, -60.0, 499.9616349256054) (reste 9)
+[14:51:34] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 500, -60, 499 depuis (500.56653507316656, -60.0, 500.08752114659194)
+[14:51:34] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:35] [Server thread/INFO] [dohy/]: dohy-shots: herd MILK #1 geste sur entity.minecraft.cow avec 1 minecraft:bucket -> Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (501.05396080723415, -60.0, 500.9096808974009), vise (503.21931310141775, -58.650000023841855, 502.86020036942364), a 2.93)
+[14:51:35] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 89 ticks
+[14:51:35] [Server thread/INFO] [dohy/]: dohy-shots: herd MILK fini : faits 2, pas rejoints 0, etapes 2
+[14:51:35] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> C'est fait. J'ai : Seau de lait x2.
+[14:51:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> C'est fait. J'ai : Seau de lait x2.
+[14:51:35] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 500, -60, 499 depuis (500.7021681863054, -60.0, 500.8360086082836)
+[14:51:36] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.48294522560303, -60.0, 499.179887140667) (reste 14)
+[14:51:36] [Server thread/INFO] [dohy/]: dohy-shots: nav s'ecarte de 500, -60, 499 depuis (500.4831881525859, -60.0, 499.0035088548439) (reste 13)
+[14:51:36] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 500, -60, 499 depuis (500.4833187236848, -60.0, 498.84840629810225)
+[14:51:39] [IO-Worker-2/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t07_trais -> Capture d'écran enregistrée sous le nom de t07_trais.png
+[14:51:39] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: traites : vaches 6, moutons tondus 3, laine 10, lait 2, oeufs 0, cochons 2, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:51:39] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t08_trais
+[14:51:39] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: traites : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:51:39] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: traites : Gaston a 500.5 -60.0 498.7, ordre FOLLOW, poste Optional.empty, distance au joueur 2.8
+[14:51:39] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: traites : sac de Gaston 0=1 minecraft:shears 1=9 minecraft:white_wool 2=1 minecraft:light_gray_wool 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 
+[14:51:39] [Server thread/INFO] [minecraft/MinecraftServer]: L'entité "Oeuf" a été invoquée
+[14:51:39] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: console /summon minecraft:item 508.5 -60 488.5 {Item:{id:"minecraft:egg",count:3}}
+[14:51:39] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:44] [IO-Worker-2/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t08_trais -> Capture d'écran enregistrée sous le nom de t08_trais.png
+[14:51:44] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, ramasse les oeufs
+[14:51:44] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t09_oeufs
+[14:51:44] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, ramasse les oeufs
+[14:51:44] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, ramasse les oeufs
+[14:51:44] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:45] [Server thread/INFO] [dohy/]: Coequipier : 1245 noms francais du mod, et ceux des mods installes {biomesoplenty=456, ae2=364}
+[14:51:45] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je ramasse ce qui traine.
+[14:51:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je ramasse ce qui traine.
+[14:51:46] [Server thread/INFO] [dohy/]: dohy-shots: herd ramasse 3 minecraft:egg a (508.5, -60.0, 488.5) bot (503.12162172261674, -60.0, 495.87702888267) echecs 0
+[14:51:47] [Server thread/INFO] [dohy/]: dohy-shots: herd ramasse 3 minecraft:egg a (508.5, -60.0, 488.5) bot (506.1750005537368, -60.0, 492.82499657305016) echecs 0
+[14:51:47] [Server thread/INFO] [dohy/]: dohy-shots: herd GATHER fini : faits 0, pas rejoints 0, etapes 0
+[14:51:47] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> C'est ramasse. J'ai : Oeuf x3.
+[14:51:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> C'est ramasse. J'ai : Oeuf x3.
+[14:51:48] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 66 ticks
+[14:51:49] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:52] [IO-Worker-3/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t09_oeufs -> Capture d'écran enregistrée sous le nom de t09_oeufs.png
+[14:51:52] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t10_oeufs
+[14:51:52] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: oeufs : vaches 6, moutons tondus 3, laine 10, lait 2, oeufs 3, cochons 2, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:51:52] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: oeufs : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:51:52] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: oeufs : Gaston a 503.2 -60.0 494.5, ordre FOLLOW, poste Optional.empty, distance au joueur 3.1
+[14:51:52] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: oeufs : sac de Gaston 0=1 minecraft:shears 1=9 minecraft:white_wool 2=1 minecraft:light_gray_wool 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 
+[14:51:54] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:51:57] [IO-Worker-7/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t10_oeufs -> Capture d'écran enregistrée sous le nom de t10_oeufs.png
+[14:51:57] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, mets la laine dans le coffre
+[14:51:57] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t11_range
+[14:51:57] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, mets la laine dans le coffre
+[14:51:57] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, mets la laine dans le coffre
+[14:51:58] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je mets ca dans Coffre : Laine blanche x9, Laine gris clair.
+[14:51:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je mets ca dans Coffre : Laine blanche x9, Laine gris clair.
+[14:51:59] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:00] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> C'est mis dans Coffre : Laine blanche x9, Laine gris clair.
+[14:52:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> C'est mis dans Coffre : Laine blanche x9, Laine gris clair.
+[14:52:00] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 50 ticks
+[14:52:04] [IO-Worker-7/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t11_range -> Capture d'écran enregistrée sous le nom de t11_range.png
+[14:52:04] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t12_range
+[14:52:04] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: coffre : Block{minecraft:chest} : 0=12 minecraft:wheat 1=9 minecraft:white_wool 2=1 minecraft:bucket 3=8 minecraft:carrot 4=8 minecraft:wheat_seeds 5=1 minecraft:light_gray_wool 
+[14:52:04] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:07] [IO-Worker-4/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t12_range -> Capture d'écran enregistrée sous le nom de t12_range.png
+[14:52:07] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, prends la laine dans le coffre
+[14:52:07] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t12b_reprend
+[14:52:07] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, prends la laine dans le coffre
+[14:52:07] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, prends la laine dans le coffre
+[14:52:08] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je prends ca dans Coffre : Laine blanche x9, Laine gris clair.
+[14:52:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je prends ca dans Coffre : Laine blanche x9, Laine gris clair.
+[14:52:08] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> J'ai pris dans Coffre : Laine blanche x9, Laine gris clair. C'est dans mon sac.
+[14:52:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> J'ai pris dans Coffre : Laine blanche x9, Laine gris clair. C'est dans mon sac.
+[14:52:08] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 22 ticks
+[14:52:09] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:12] [IO-Worker-7/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t12b_reprend -> Capture d'écran enregistrée sous le nom de t12b_reprend.png
+[14:52:13] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t12c_reprend
+[14:52:13] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: coffre : Block{minecraft:chest} : 0=12 minecraft:wheat 2=1 minecraft:bucket 3=8 minecraft:carrot 4=8 minecraft:wheat_seeds 
+[14:52:13] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: laine reprise : vaches 6, moutons tondus 2, laine 10, lait 2, oeufs 3, cochons 2, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:52:13] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: laine reprise : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:52:13] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: laine reprise : Gaston a 497.3 -60.0 496.5, ordre FOLLOW, poste Optional.empty, distance au joueur 3.2
+[14:52:13] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: laine reprise : sac de Gaston 0=1 minecraft:shears 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 7=1 minecraft:light_gray_wool 8=9 minecraft:white_wool 
+[14:52:14] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:16] [IO-Worker-7/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t12c_reprend -> Capture d'écran enregistrée sous le nom de t12c_reprend.png
+[14:52:16] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t13_ia
+[14:52:16] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: l'IA repond > J'y vais. [trais: 1]
+[14:52:16] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> J'y vais.
+[14:52:16] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je vais traire : 1 seau.
+[14:52:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> J'y vais.
+[14:52:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je vais traire : 1 seau.
+[14:52:18] [Server thread/INFO] [dohy/]: dohy-shots: herd MILK #0 geste sur entity.minecraft.cow avec 1 minecraft:bucket -> Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (496.9185487800796, -60.0, 497.92299866473064), vise (498.7961265134096, -58.650000023841855, 500.08093126060203), a 2.87)
+[14:52:18] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 34 ticks
+[14:52:18] [Server thread/INFO] [dohy/]: dohy-shots: herd MILK fini : faits 1, pas rejoints 0, etapes 1
+[14:52:18] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> C'est fait. J'ai : Seau de lait.
+[14:52:18] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> C'est fait. J'ai : Seau de lait.
+[14:52:19] [IO-Worker-7/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t13_ia -> Capture d'écran enregistrée sous le nom de t13_ia.png
+[14:52:19] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:20] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t14_ia
+[14:52:20] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: ia : vaches 6, moutons tondus 1, laine 10, lait 3, oeufs 3, cochons 2, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:52:20] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: ia : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:52:20] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: ia : Gaston a 498.1 -60.0 498.0, ordre FOLLOW, poste Optional.empty, distance au joueur 3.1
+[14:52:20] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: ia : sac de Gaston 0=1 minecraft:shears 1=1 minecraft:milk_bucket 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 7=1 minecraft:light_gray_wool 8=9 minecraft:white_wool 
+[14:52:24] [IO-Worker-7/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t14_ia -> Capture d'écran enregistrée sous le nom de t14_ia.png
+[14:52:24] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:25] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, nourris les cochons
+[14:52:25] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t15_cochons
+[14:52:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, nourris les cochons
+[14:52:25] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, nourris les cochons
+[14:52:25] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je les nourris, deux par deux : Cochon x2.
+[14:52:25] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je les nourris, deux par deux : Cochon x2.
+[14:52:27] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=510, y=-60, z=502} depuis (495.62226260886865, -60.0, 497.5028378722239) : 16 noeuds, fin Node{x=510, y=-60, z=500}, echecs 1, sol true
+[14:52:27] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (495.6049401528076, -60.0, 497.52016365049894) bete (510.41777973716535, -60.0, 502.6798681573243) dist 15.69 echecs 1 wait 1 lure 0 main 0 minecraft:air
+[14:52:28] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (499.16333921569645, -60.0, 498.5027706470564) bete (510.41777973716535, -60.0, 502.6798681573243) dist 12.00 echecs 1 wait 21 lure 0 main 0 minecraft:air
+[14:52:29] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (503.48048915591943, -60.0, 498.49997586980413) bete (510.41777973716535, -60.0, 502.6798681573243) dist 8.10 echecs 1 wait 41 lure 0 main 0 minecraft:air
+[14:52:29] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=510, y=-60, z=502} depuis (503.48048915591943, -60.0, 498.49997586980413) : 8 noeuds, fin Node{x=510, y=-60, z=500}, echecs 2, sol true
+[14:52:29] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:30] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (507.45130798772715, -60.0, 499.44444173266004) bete (510.30250539492147, -60.0, 502.16722236936204) dist 3.94 echecs 2 wait 61 lure 0 main 2 minecraft:carrot
+[14:52:30] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 geste sur entity.minecraft.pig avec 2 minecraft:carrot -> Success[swingSource=SERVER, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (508.063550524256, -60.0, 500.05215928001275), vise (510.0946745423364, -59.150000023841855, 502.07499998807907), a 2.97)
+[14:52:30] [Server thread/INFO] [dohy/]: Ouragan Alice (categorie 4) dans le bassin Atlantique Nord
+[14:52:30] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [Terre] Ouragan Alice (categorie 4) nait dans le bassin Atlantique Nord, cap ouest-nord-ouest (4 997 blocs a l'ouest).
+[14:52:30] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=510, y=-60, z=503} depuis (508.24339532741004, -60.0, 500.23400342556045) : 4 noeuds, fin Node{x=508, y=-60, z=503}, echecs 1, sol true
+[14:52:30] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #1 geste sur entity.minecraft.pig avec 1 minecraft:carrot -> Success[swingSource=SERVER, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] (bot (508.36790247984385, -60.0, 500.8484095722671), vise (510.54374215587654, -59.150000023841855, 502.72751179626607), a 2.98)
+[14:52:31] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED fini : faits 2, pas rejoints 0, etapes 2
+[14:52:31] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> C'est fait : 2 betes nourries, les petits arrivent.
+[14:52:31] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> C'est fait : 2 betes nourries, les petits arrivent.
+[14:52:33] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 174 ticks
+[14:52:34] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:38] [IO-Worker-3/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t15_cochons -> Capture d'écran enregistrée sous le nom de t15_cochons.png
+[14:52:38] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t16_cochons
+[14:52:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: cochons : vaches 6, moutons tondus 0, laine 10, lait 3, oeufs 3, cochons 3, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:52:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: cochons : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:52:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: cochons : Gaston a 503.5 -60.0 496.5, ordre FOLLOW, poste Optional.empty, distance au joueur 3.1
+[14:52:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: cochons : sac de Gaston 0=1 minecraft:shears 1=1 minecraft:milk_bucket 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 7=1 minecraft:light_gray_wool 8=9 minecraft:white_wool 
+[14:52:39] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:43] [IO-Worker-3/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t16_cochons -> Capture d'écran enregistrée sous le nom de t16_cochons.png
+[14:52:43] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, nourris les poules
+[14:52:43] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t17_poules
+[14:52:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, nourris les poules
+[14:52:43] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, nourris les poules
+[14:52:43] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je les nourris, deux par deux : Poule x2.
+[14:52:43] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je les nourris, deux par deux : Poule x2.
+[14:52:44] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:46] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (495.37486411027567, -60.0, 496.50004775888897) : 6 noeuds, fin Node{x=490, y=-60, z=500}, echecs 1, sol true
+[14:52:47] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (493.6400458094536, -60.0, 498.36267642372013) bete (490.74768479394936, -60.0, 502.7836873639474) dist 5.28 echecs 1 wait 13 lure 0 main 2 minecraft:wheat_seeds
+[14:52:48] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.6957281997187, -60.0, 500.50948255652236) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 2, sol true
+[14:52:48] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.6326490997595, -60.0, 500.5177089528543) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 3, sol true
+[14:52:48] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5982079071813, -60.0, 500.5222005657733) bete (490.74768479394936, -60.0, 502.7836873639474) dist 2.27 echecs 3 wait 33 lure 1 main 2 minecraft:wheat_seeds
+[14:52:49] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 4, sol true
+[14:52:49] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5604686013371, -60.0, 500.527122298762) bete (490.74768479394936, -60.0, 502.7836873639474) dist 2.26 echecs 4 wait 33 lure 21 main 2 minecraft:wheat_seeds
+[14:52:49] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:50] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 5, sol true
+[14:52:50] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5604686013371, -60.0, 500.527122298762) bete (490.74768479394936, -60.0, 502.7836873639474) dist 2.26 echecs 5 wait 33 lure 41 main 2 minecraft:wheat_seeds
+[14:52:51] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 6, sol true
+[14:52:51] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5604686013371, -60.0, 500.527122298762) bete (490.74768479394936, -60.0, 502.7836873639474) dist 2.26 echecs 6 wait 33 lure 61 main 2 minecraft:wheat_seeds
+[14:52:52] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 7, sol true
+[14:52:52] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5604686013371, -60.0, 500.527122298762) bete (490.79999999701977, -60.0, 502.7639029707733) dist 2.25 echecs 7 wait 33 lure 81 main 2 minecraft:wheat_seeds
+[14:52:53] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 8, sol true
+[14:52:53] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5604686013371, -60.0, 500.527122298762) bete (490.79999999701977, -60.0, 502.7639029707733) dist 2.25 echecs 8 wait 33 lure 101 main 2 minecraft:wheat_seeds
+[14:52:54] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 9, sol true
+[14:52:54] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5604686013371, -60.0, 500.527122298762) bete (490.79999999701977, -60.0, 502.7639029707733) dist 2.25 echecs 9 wait 33 lure 121 main 2 minecraft:wheat_seeds
+[14:52:54] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:52:55] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 10, sol true
+[14:52:55] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED #0 bot (490.5604686013371, -60.0, 500.527122298762) bete (490.79999999701977, -60.0, 502.7639029707733) dist 2.25 echecs 10 wait 33 lure 141 main 2 minecraft:wheat_seeds
+[14:52:56] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 11, sol true
+[14:52:56] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 1, sol true
+[14:52:56] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 2, sol true
+[14:52:56] [Server thread/INFO] [dohy/]: dohy-shots: nav partiel vers BlockPos{x=490, y=-60, z=502} depuis (490.5604686013371, -60.0, 500.527122298762) : 1 noeuds, fin Node{x=490, y=-60, z=500}, echecs 3, sol true
+[14:52:56] [Server thread/INFO] [dohy/]: dohy-shots: herd BREED fini : faits 0, pas rejoints 2, etapes 2
+[14:52:56] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je n'arrive pas jusqu'aux betes : pas de chemin (un enclos sans portillon ?).
+[14:52:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je n'arrive pas jusqu'aux betes : pas de chemin (un enclos sans portillon ?).
+[14:52:59] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:04] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:09] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:14] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:19] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:24] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:29] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:33] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 1000 ticks
+[14:53:34] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:37] [IO-Worker-11/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t17_poules -> Capture d'écran enregistrée sous le nom de t17_poules.png
+[14:53:38] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t18_poules
+[14:53:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: poules : vaches 6, moutons tondus 0, laine 10, lait 3, oeufs 3, cochons 3, poules 2, sortis 0, portillon ferme, ordre FOLLOW -
+[14:53:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: poules : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:53:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: poules : Gaston a 497.3 -60.0 496.5, ordre FOLLOW, poste Optional.empty, distance au joueur 3.2
+[14:53:38] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: poules : sac de Gaston 0=1 minecraft:shears 1=1 minecraft:milk_bucket 2=2 minecraft:wheat_seeds 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 7=1 minecraft:light_gray_wool 8=9 minecraft:white_wool 
+[14:53:39] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:40] [IO-Worker-3/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t18_poules -> Capture d'écran enregistrée sous le nom de t18_poules.png
+[14:53:41] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, occupe-toi du champ
+[14:53:41] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t19_champ
+[14:53:41] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, occupe-toi du champ
+[14:53:41] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, occupe-toi du champ
+[14:53:41] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> Je m'occupe des cultures autour d'ici, et je range dans le coffre le plus proche.
+[14:53:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> Je m'occupe des cultures autour d'ici, et je range dans le coffre le plus proche.
+[14:53:44] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:45] [IO-Worker-3/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t19_champ -> Capture d'écran enregistrée sous le nom de t19_champ.png
+[14:53:45] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t20_champ
+[14:53:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: champ : vaches 6, moutons tondus 0, laine 10, lait 3, oeufs 3, cochons 3, poules 2, sortis 0, portillon ferme, ordre HARVEST 500, -60, 495
+[14:53:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: champ : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:53:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: champ : Gaston a 498.0 -60.0 496.5, ordre HARVEST, poste Optional[ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x=500, y=-60, z=495}], distance au joueur 2.5
+[14:53:45] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: champ : sac de Gaston 0=1 minecraft:shears 1=1 minecraft:milk_bucket 2=2 minecraft:wheat_seeds 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 7=1 minecraft:light_gray_wool 8=9 minecraft:white_wool 
+[14:53:47] [IO-Worker-3/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t20_champ -> Capture d'écran enregistrée sous le nom de t20_champ.png
+[14:53:48] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, va en 481 -60 491
+[14:53:48] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t21_cabane
+[14:53:48] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, va en 481 -60 491
+[14:53:48] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, va en 481 -60 491
+[14:53:48] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> J'y vais : 481 -60 491. Je t'attends la-bas.
+[14:53:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> J'y vais : 481 -60 491. Je t'attends la-bas.
+[14:53:49] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:53] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 481, -60, 489 depuis (481.8461802220049, -60.0, 488.4955956957847)
+[14:53:53] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 481, -60, 489 depuis (481.5006284346261, -59.504799122994086, 490.4135179762145)
+[14:53:53] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 116 ticks
+[14:53:54] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:53:58] [IO-Worker-12/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t21_cabane -> Capture d'écran enregistrée sous le nom de t21_cabane.png
+[14:53:58] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t22_cabane
+[14:53:58] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dans la cabane : vaches 6, moutons tondus 0, laine 10, lait 3, oeufs 3, cochons 3, poules 2, sortis 0, portillon ferme, ordre POST 481, -60, 491
+[14:53:58] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dans la cabane : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans true, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:53:58] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dans la cabane : Gaston a 481.5 -60.0 490.9, ordre POST, poste Optional[ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x=481, y=-60, z=491}], distance au joueur 19.6
+[14:53:58] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dans la cabane : sac de Gaston 0=1 minecraft:shears 1=1 minecraft:milk_bucket 2=2 minecraft:wheat_seeds 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 7=1 minecraft:light_gray_wool 8=9 minecraft:white_wool 
+[14:53:59] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:54:02] [IO-Worker-12/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t22_cabane -> Capture d'écran enregistrée sous le nom de t22_cabane.png
+[14:54:02] [Render thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: dit > Gaston, suis-moi
+[14:54:02] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t23_sorti
+[14:54:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] <Dev> Gaston, suis-moi
+[14:54:02] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Dev> Gaston, suis-moi
+[14:54:02] [Server thread/INFO] [minecraft/MinecraftServer]: <Gaston> D'accord, je te suis.
+[14:54:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] <Gaston> D'accord, je te suis.
+[14:54:03] [Server thread/INFO] [dohy/]: dohy-shots: nav ouvre 481, -60, 489 depuis (481.50441583313204, -60.0, 490.9339447217251)
+[14:54:04] [Server thread/INFO] [dohy/]: dohy-shots: nav referme 481, -60, 489 depuis (481.5360268117602, -60.0, 489.26479819265484)
+[14:54:04] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:54:08] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: attente finie apres 111 ticks
+[14:54:09] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:54:12] [IO-Worker-12/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t23_sorti -> Capture d'écran enregistrée sous le nom de t23_sorti.png
+[14:54:12] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: ouvert t24_sorti
+[14:54:12] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: fin : vaches 6, moutons tondus 0, laine 10, lait 3, oeufs 3, cochons 3, poules 2, sortis 0, portillon ferme, ordre FOLLOW 481, -60, 491
+[14:54:12] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: fin : porte de la cabane fermee (Block{minecraft:oak_door}[facing=north,half=lower,hinge=left,open=false,powered=false]), Gaston dedans false, portillon Block{minecraft:oak_fence_gate}[facing=north,in_wall=false,open=false,powered=false]
+[14:54:12] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: fin : Gaston a 497.6 -60.0 494.5, ordre FOLLOW, poste Optional[ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x=481, y=-60, z=491}], distance au joueur 3.1
+[14:54:12] [Server thread/INFO] [fr.at.do.cl.ShotSamples/]: dohy-shots: fin : sac de Gaston 0=1 minecraft:shears 1=1 minecraft:milk_bucket 2=2 minecraft:wheat_seeds 3=1 minecraft:milk_bucket 4=1 minecraft:milk_bucket 5=3 minecraft:egg 7=1 minecraft:light_gray_wool 8=9 minecraft:white_wool 
+[14:54:14] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: etat ecran=aucun overlay=null joueur=true monde=true
+[14:54:16] [IO-Worker-12/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: t24_sorti -> Capture d'écran enregistrée sous le nom de t24_sorti.png
+[14:54:16] [Render thread/INFO] [fr.at.do.cl.ShotHarness/]: dohy-shots: fin
+[14:54:16] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[14:54:16] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Déconnecté(e)
+[14:54:16] [Server thread/INFO] [minecraft/MinecraftServer]: Dev a quitté la partie
+[14:54:16] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[14:54:16] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[14:54:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[14:54:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:spawn
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/palamod:dungeon
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:fallendor
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/palamod:warzone
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:farmland
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/palamod:miner
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:mine
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/dohy:landes
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ae2:spatial_storage
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spawn): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (dungeon): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (fallendor): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (warzone): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (farmland): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (miner): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mine): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (landes): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
+[14:54:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[14:54:18] [Render thread/INFO] [ne.ne.fm.lo.FMLLoader/]: Closing FML Loader 8394219
+[14:54:18] [Render thread/INFO] [ne.ne.fm.ModLoader/]: Clearing ModLoader
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796482132054.json
+
+BUILD SUCCESSFUL in 5m 30s
+6 actionable tasks: 2 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.1.0/userguide/configuration_cache_enabling.html
+fin du client : 0
