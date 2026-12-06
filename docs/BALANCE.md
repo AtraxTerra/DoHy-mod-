@@ -2375,6 +2375,30 @@ cadeau du calendrier de l'Avent (une clé Saharia chacun). Sept événements par
 clés Saharia à l'année d'un joueur assidu ; un joueur qui ne fait que 25 % de son objectif touche
 deux paliers personnels et les deux premiers paliers communs (~106 000 $ et 4 lucky blocks).
 
+## 6 novoquadragesies. AE2 dans la progression — succès et contrats à livrer (2026-12-06)
+
+Description : `docs/CONTENU_DOHY.md`, AE2, « AE2 dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 26 (trois par jour) et seulement avec AE2.
+  - **64 silicium** : 64 cristaux de quartz certus broyés à l'inscripteur, puis cuits au four ou au
+    palafurnace ; une demi-heure avec une petite ferme de quartz, comme les autres contrats du
+    jour. Au pire, acheté au shop : 64 cristaux coûtent 3 840 $ (60 $ pièce), 5 160 $ de marge, une
+    fois par jour au plus — l'écart de « cuire 200 objets », qui s'achètent aussi.
+  - **16 processeurs** : 48 passages à l'inscripteur (16 silicium imprimés, 16 circuits, puis
+    l'assemblage avec 16 redstone), et les presses d'une météorite. Le moins cher, le processeur de
+    calcul : 32 cristaux de quartz certus (1 920 $ au shop) et 16 redstone.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les cinq succès** : 1 200 000 $ en tout. Quatre à 50 000 $ (R2, comme le grinder ou le marteau
+  de fortune : une étape d'AE2 franchie). Le dernier, 1 000 000 $ (R4), demande le disque en
+  endium : son composant prend 3 composants en paladium, 9 en titane, 27 en améthyste et 81
+  composants 256k d'AE2, avec 40 processeurs d'ingénierie et 160 lingots (4 d'endium, 12 de
+  paladium, 36 de titane, 108 d'améthyste). La prime est un trophée, très en dessous de ce que
+  vaut la matière.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ae2`.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

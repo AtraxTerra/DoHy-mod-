@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-03
+Dernière mise à jour : 2026-12-06
 
 ---
 
@@ -211,6 +211,391 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-06 (suite) — AE2 dans la progression : succès, contrats à livrer, plan du réseau
+
+Demandé le 2026-12-06 (« 2 et 3 » ; la proposition 3 : AE2 dans la progression). Rien n'existe
+sans AE2. **Cinq succès** (onglet Autres) : Venu du ciel, Silicium et circuits, Premier réseau ME
+(dont « ouvrir une borne sur un réseau en ligne », relevé par `compat/ae2/Ae2Progress`), Plus grand
+que 256k, Archiviste d'endium ; 4 × 50 000 $ et 1 000 000 $. **Un type de contrat neuf,
+`DELIVER`**, qui se livre d'un clic sur sa carte (ce que le joueur porte, en une ou plusieurs fois),
+et deux contrats du jour : 64 silicium, 16 processeurs ; un champ `requires` dans
+`data/contracts.json` pour ne les tirer qu'avec AE2. **Le plan « Réseau ME de départ »** (Aide ›
+Plans, `/plan reseau_me`) : chambre à vibrations, ou biogénérateur DoHy et accepteur d'énergie, avec
+une cellule d'énergie et un lecteur ME ; la borne se pose ensuite sur un câble. Vérifié en jeu
+(captures CI) : les deux variantes bâties donnent un réseau en ligne, les cinq succès se valident
+avec leurs primes exactes, les livraisons (partielle, complète, mélange de processeurs, trois refus)
+paient 9 000 $ chacune. Détails : `docs/CONTENU_DOHY.md` (AE2) et `docs/BALANCE.md` (§ 6
+novoquadragesies).
+
+### 2026-12-06 (suite) — AE2 : les disques de stockage Paladium
+
+Demandé le 2026-12-06 (« Pour la partie applied energistic que propose tu ? », puis « 2 et 3 » ;
+la proposition 2 : des disques plus grands que le 256k d'AE2, aux métaux de Paladium). Quatre
+disques et leurs composants : améthyste 1M, titane 4M, paladium 16M, endium 64M, ×4 par palier
+comme chez AE2, 63 types, de 3 à 4,5 AE/t à vide. Recettes à la forme de celles d'AE2 (trois
+composants du palier d'en dessous, un processeur d'ingénierie, du verre de quartz, quatre lingots
+du métal), disque monté dans un boîtier ou avec ses matériaux, démontable vide. Dans le lecteur ME,
+chaque disque montre sa couleur. DoHy compile contre AE2 26.2.1-alpha (`compileOnly`, Maven de
+Modrinth) et le déclare facultatif : sans AE2, rien n'est enregistré, les recettes ne se chargent
+pas. Textures dessinées pour DoHy (rien d'AE2, licence CC BY-NC-SA). Vérifié en jeu (captures CI :
+capacités exactes, 63 types, lecteur en ligne avec 149 553 152 pierres et 50 000 000 terres,
+démontage, 16 recettes, JEI). Détails : `docs/CONTENU_DOHY.md`, AE2, « Les disques de stockage
+Paladium ».
+
+### 2026-12-06 (suite) — Les mini golems ne s'usent plus
+
+Demandé le 2026-12-06 (« ajoute aussi que les mini golem n'ont plus de durabilité »). Dans la boîte
+à golem, un mini golem s'arrêtait après 144 productions et se réparait à la clé (clé, mini golem,
+bloc de paladium, puis trois blocs de paladium pour refaire le mini golem). La boîte ne compte plus
+l'usure : un golem arrêté à zéro se remet au travail, sans rien faire. L'objet perd sa barre et sa
+ligne « Productions : x / 144 ». L'usure reste dans les données du golem (lue, jamais décomptée),
+pour ne rien casser aux mondes joués ; la recette de la clé reste, elle rend un mini golem en
+pierre de gardien. L'encyclopédie le dit (« sans jamais s'user »).
+
+### 2026-12-06 (suite) — Le bleuet dans le chaudron
+
+Demandé le 2026-12-06 (« ajoute le bleuet au chaudron »). Le chaudron de l'alchimiste ne prenait
+que les fleurs de l'original (Minecraft 1.7.10) et répondait « Le chaudron ne transforme pas :
+Bleuet ». Le bleuet compte désormais comme les tulipes et la marguerite : 2 XP d'Alchimiste par
+fleur dès le niveau 15, les mêmes chances de fleur rare (minérale, paladium, harpagophytum, endium,
+clathrus). Le guide de l'XP le liste tout seul (il lit `CauldronCoreBlockEntity.FLOWER_XP`).
+Aucune fleur ne se vend ni ne s'achète au shop : pas de nouvelle source d'argent.
+
+### 2026-12-06 (suite) — La refonte des menus : sept rubriques
+
+Demandé le 2026-12-06 (« fais une refonte des menus, il y a trop d'onglet et je m'y perd »). La
+barre latérale alignait 21 entrées sous six intertitres, et la nation ajoutait neuf onglets en haut
+de ses pages. Elle passe à **sept rubriques** (Accueil, Commerce, Objectifs, Métiers, Personnage,
+Nation, Aide) : la rubrique ouverte déplie ses pages, les autres ne montrent que leur nom, un
+chevron et la pastille de ce qui attend le joueur. Les onglets qui mènent d'un menu à l'autre (les
+quatre du commerce, les neuf de la nation) deviennent des pages de la barre, avec leurs compteurs ;
+la rangée d'onglets en haut d'une page ne garde que les filtres (catégories des collections et des
+succès, ailes du musée, métiers). Aucune page retirée, aucun contrôleur touché : la barre envoie le
+même verbe `nav`, le serveur vérifie toujours le nom (les pages de la nation, comme un clic sur
+leur onglet : seulement si la nation les propose). Détail dans `docs/INTERFACES.md` (« La
+navigation en rubriques »).
+
+### 2026-12-06 — Tinkers' Construct : les tags communs des métaux de Paladium
+
+Demandé le 2026-12-06 (« Serait-il possible d'inclure et de porter le mod tinkers construct et de
+le rendre compatible avec paladium et ntm next ? », dépôt donné : SlimeKnights/TinkersConstruct).
+Tinkers' Construct et sa bibliothèque Mantle sont portés à part, dans le dépôt Mod-ported (comme
+Create) : deux jars, `tconstruct` et Mantle, partis de Tinker's Continuum 26.1.2 (MIT, dérivé du
+dépôt officiel, qui s'arrête à la 1.20.1). Ce port ajoute onze métaux de compatibilité, chacun
+allumé par son tag commun comme les métaux d'intégration de Tinkers : améthyste, titane, paladium,
+paladium vert et endium pour Paladium ; titane, desh, acier rapide, métal stellaire, acier combiné
+et schrabidium pour NTM NEXT (ses tags `c:` existent déjà).
+
+**Les tags communs de PalaMod** (`feat/tags-communs-metaux`) : DoHy n'en avait aucun pour ses
+métaux. `c:ingots/{amethyst,titane,paladium,green_paladium,endium}`, `c:nuggets/endium`,
+`c:storage_blocks/<les cinq>` (item et bloc), `c:ores/{amethyst,titane,paladium,green_paladium}`
+(item et bloc), et les tags parents. L'endium n'a pas de minerai dans ces tags : son minerai donne
+des pépites. Sans effet sur l'économie de DoHy : `TagPricing` ne prend que les matières de son
+catalogue (`data/tag_prices.json`, dix matières de NTM), et aucune de celles-ci n'y est ; les
+minerais étaient déjà dans `c:ores` côté bloc (le mineur du coéquipier, le familier).
+
+### 2026-12-04 (suite) — Le coéquipier : il agit sur ce qui l'entoure
+
+Demandé le 2026-12-04 (« Peux-tu améliorer le bot » ; à la question de ce qu'il fallait faire :
+« Plus intelligent et peux interagir avec son environnement »). Deux PR empilées sur
+`feat/ui-mount-barn` : celle-ci, puis « il voit et réfléchit ».
+
+**Il agit sur ce qui l'entoure** (`feat/bot-interagit`) : on lui montre les choses du regard
+(`BotPoint` : `ServerPlayer.pick` à 48 blocs pour le bloc, un rayon contre les boîtes des entités
+pour un véhicule). `BotUse`, une course : *ouvre/ferme la porte, le portillon, la trappe* (une porte
+double : les deux battants ; *ferme toutes les portes* : celles qui sont ouvertes à 12 blocs ; une
+porte en fer : son bouton ou son levier à deux blocs), *appuie sur le bouton*, *actionne le levier*,
+*sonne la cloche* (essayée par chaque face : elle ne sonne que frappée du bon côté), *casse ça* (le
+bloc montré, `BotDig` ; ni incassable, ni claim d'un autre, ni coffre plein, ni lave à côté). Le clic
+passe par `ServerPlayerGameMode.useItemOn` avec `ItemStack.EMPTY` : si le bloc ne répond pas, rien
+de ce qu'il tient n'est posé. *Va là* : son poste à l'endroit regardé. `BotRide` : *monte dans le
+bateau*, *monte avec moi* (il prend la place de derrière ; le premier assis tient la barre — s'il
+était assis le premier, il change de place), *descends* ; de lui-même, il monte dans le bateau de
+son propriétaire (une place libre, 10 blocs) et descend avec lui. `BotNavigator` : une navigation à
+lui pour le pilote (`PilotNavigation`, `GateEvaluator` : `PathType.FENCE` d'un portillon fermé
+devient `DOOR_WOOD_CLOSED`, que la navigation qui sait ouvrir les portes passe comme
+`WALKABLE_DOOR`), le clic sur les portillons, et ce qu'il a ouvert en passant se referme derrière
+lui. Chat (avant « coupe », « mine », « reste »...), `/bot ouvre|ferme|actionne|sonne|casse|va|monte|
+descends`, l'IA (`[ouvre: porte]`, `[casse]`, `[va: là]`...). Signatures 26.2 relevées par la sonde
+d'API (`WalkNodeEvaluator.getPathType(PathfindingContext, int, int, int)`, `PathfindingContext
+.getBlockState`, `GroundPathNavigation.createPathFinder`, `Entity.startRiding/stopRiding`, véhicules
+sous `vehicle.boat` et `vehicle.minecart`). Le chat testé hors du jeu (70 phrases : *ferme-la*,
+*casse-toi*, *ouvre ton sac*, *monte la garde* ne déclenchent rien).
+
+**Il voit et réfléchit** (`feat/bot-perception`) : `BotSenses` — *qu'est-ce que tu vois ?*,
+*y a du danger ?*, *c'est quoi ça ?* (trois nouvelles questions de `BotTalk.Ask`, avant le biome :
+« c'est quoi ce biome » reste au biome) ; les monstres groupés et placés **vus de son propriétaire**
+(devant, derrière, à gauche, à droite, d'après son lacet), les minerais seulement à l'air libre, le
+contenu d'un coffre seulement hors du claim d'un autre. `BotRemarks.urgent` : le creeper dans son
+dos (six blocs) passe outre la demi-minute entre deux remarques. Les ordres enchaînés : `BotOrders
+.steps` coupe sur *puis*, *ensuite*, *après ça*, *une fois fini* (pas sur « et ») ; `BotBrain.later`
+garde la suite (une demi-seconde entre deux, au plus une demi-minute d'attente qu'il ait fini) ;
+`BotPoint.Gaze` garde ce que son propriétaire regardait en le disant (`BotPoint.with` le rend le
+temps de l'ordre suivant) ; un ordre à part vide la suite (`reset`). L'IA : ce qu'il voit dans son
+message système, et jusqu'à trois actions (`Reply.then`).
+
+**Il retient ce qu'il voit** (`feat/bot-souvenirs`, demandé : « Continue ») : `BotSights`. Toutes les
+cinq secondes (`afterTick`), les blocs précieux à dix blocs (`c:ores` du PalaMod, diamant, émeraude,
+or hors Nether, débris antiques ; les générateurs), à l'air libre et vus (`Level.clip` avec un
+`ClipContext` COLLIDER des yeux au bloc) ; regroupés en filons (cinq blocs), retenus dans
+`BotMind.sights` (`Sight` : genre sans « deepslate_ », bloc, endroit, nombre, heure réelle ; champ
+facultatif du codec, vingt-quatre au plus), annoncés par `BotRemarks.sighted`. Questions (avant
+`Ask`), *où sont…* et *oublie…* accrochés à `BotMemory.where`/`forgetPlace` après les lieux ; ordres
+dans `BotOrders.act` ; `BotSights.Mine`, la course qui mine les blocs du filon à l'air libre un à un
+(`BotDig`, `BotGear.toolFor`). L'IA : la ligne de ce qu'il a vu, `[extrais]`, `[montre]`.
+
+**Il grimpe** (`feat/bot-grimpe`) : `BotNavigator.GateEvaluator.getNeighbors` ajoute aux voisins du
+zombie pilote, les pieds dans un bloc `BlockTags.CLIMBABLE`, la case du dessus si l'échelle continue
+(ou en haut d'un échafaudage, où l'on tient debout), sinon la sortie d'un pas de côté un cran plus
+haut (jamais la case vide au-dessus de l'échelle : un chemin qui s'y arrêtait le faisait retomber) ;
+celle du dessous quand c'en est un ; et, à côté, le haut d'un puits (un malus de 8 : traverser une
+pièce n'y fait pas tomber). `getNode` (protégé), `Node.type`/`costMalus` publics, `isNeighborValid`,
+relevés par la sonde. `steer` : droit dessus ou dessous sur une échelle, il se place d'abord au
+milieu d'un pas de côté (`slide`, sans se tourner : à moitié sous le plafond du couloir d'entrée, sa
+tête s'y cognait), puis ne fait que sauter (monter) ou lâcher (glisser), freiné de côté ; au bord du
+puits, encore sur ses pieds, il avance jusqu'à y entrer ; un échafaudage se descend accroupi
+(`crouching()`, lu par `BotBrain.crouch`). `level` : pendu, il ne passe à une sortie de côté qu'à sa
+hauteur (poussant vers le couloir d'en bas encore en l'air, sa tête heurtait le haut de l'ouverture,
+et contre un mur, sur une échelle, on grimpe : il remontait tout le puits). `climbing()` (pendu, ou
+tout juste sorti en haut, encore en l'air) : `moveTo` (sauf un point sur l'échelle même), `follow` et
+`reach` ne le croient pas arrivé — les captures v69 le montraient lâcher l'échelle à 3,4 blocs de son
+propriétaire et retomber, en boucle. `follow` : plus haut ou plus bas que lui avec un chemin complet
+(`failures() == 0`), il continue. Un chemin se calcule aussi pendu à l'échelle ; à l'arrêt sur une
+échelle, il s'y tient accroupi (`grip`).
+
+### 2026-12-05 — Le coéquipier : coffres, tiroirs et machines de tous les mods
+
+Demandé le 2026-12-05 : « Améliore son ia, qu'il comprennes des demandes spécifiques et qu'il puisse
+interagir avec toutes les machines et coffres, drawer des mods présent sur le serveur ». Deux PR
+empilées sur `feat/bot-grimpe` : celle-ci (`feat/bot-machines`), puis les demandes précises.
+
+**L'accès** (`BotHands`) : deux chemins. (1) Le bloc a un écran (`BlockEntity` `MenuProvider`, ou
+`BlockState.getMenuProvider`) : un vrai clic droit, la main vide (`ServerPlayerGameMode.useItemOn`
+avec ce qu'il tient mis de côté le temps du clic, sinon un tiroir avalerait son épée), donc avec les
+protections du bloc ; puis les cases de l'écran qui ne sont pas celles d'un joueur : `quickMoveStack`
+(le clic avec Maj : la machine range elle-même, le charbon dans la case du combustible) après avoir
+mis de côté le surplus de la pile pour un nombre exact ; `Slot.safeTake` pour en prendre une partie ;
+une case de sortie se reconnaît à ce qu'elle refuse ce qu'elle contient (`!mayPlace`). (2) Pas
+d'écran : `Capabilities.Item.BLOCK`, sans face puis face par face (le dessus d'abord pour mettre,
+le dessous d'abord pour prendre), `ResourceHandler.insert/extract` sous `Transaction`. Les
+signatures de 26.2 relevées par la sonde (`Slot`, `AbstractContainerMenu` : `clicked` prend un
+`ContainerInput`, `JarContents`, `Capabilities.Item/Fluid/Energy`, `EnergyHandler`).
+
+**La demande** (`BotStock`) : le texte nettoyé, « l' » et « d' » dépliés ; des motifs pour mettre,
+prendre, vider, remplir, transvaser (deux demandes à la suite), ce qui est prêt ; le contenant
+(`aim` : ses mots, s'il le montre, le côté) cherché parmi les `BlockEntity` des chunks chargés à 12
+blocs (`BotWords.score` sur le bloc : identifiant, nom français, dictionnaire ; « machine » : ce qui
+n'est pas un rangement) ; « le / les / ça » : `BotBrain.recent`. Une demande sans contenant trouvé
+n'en est pas une, sauf avec « dans » (il le dit). Accrochée dans `BotOrders.act` avant `BotUse`
+(« retire le fer du four » ne casse plus rien), les questions dans `BotTalk.answer` avant `Ask`.
+
+**Les mots** (`BotWords`) : les traductions françaises de chaque mod installé, lues une fois par
+`ModList` → `IModFile.getContents().openFile("assets/<mod>/lang/fr_fr.json")` ; le nom d'un bloc ;
+le matériau d'un mod quand le mot seul ne désigne rien de Minecraft (« quartz » : le quartz certus).
+
+**Les rangements** : `BotWork.storage` s'ouvre aux blocs dont le nom le dit et à l'étiquette
+`dohy:teammate_storage` ; `BotChests.handler` prend la face la plus large d'un bloc sans accès
+« sans face » ; un tiroir (`BotHands.sorted`) ne reçoit, au rangement, que ce qu'il contient déjà.
+
+Vérifié en jeu (captures v71 et v72, avec Storage Drawers et AE2 chargés) : le contenu d'un coffre ;
+8 charbons dans la case du combustible du four et 4 fers bruts dans celle d'entrée ; « récupère ce
+qui est prêt » (4 lingots, le charbon reste) ; « mets-les dans le tonneau » ; « prends 3 diamants »
+puis « apporte-les-moi » ; 32 pierres dans un tiroir, son compte, « vide le tiroir » ; « range tes
+affaires » ne met rien dans le tiroir vide ; les aubergines dans le crusher du PalaMod (son écran,
+allées chercher au tonneau) ; le quartz certus dans l'inscripteur d'AE2 (la capacité) et retour ;
+« mets 10 charbon là-dedans » sur le coffre en pierre du ciel regardé ; « le four de gauche » ;
+« vide le four de gauche dans le coffre » ; l'action `[mets: 5 charbon dans le tonneau]` de l'IA.
+
+**Les demandes précises** (`feat/bot-comprend`, empilée sur la précédente) :
+
+- `BotGoal` : le but d'un ordre, lu dans la phrase (`BotOrders.work` remplace `order` dans la chaîne
+  des mots-clés et dans les actions de l'IA) : un nombre (`BotWords.parse`, sans les mots de l'ordre ;
+  « arbres » : cinq bûches chacun), une durée (un nombre avec son unité, « une demi-heure »). Toutes
+  les dix ticks, il compte ce qui est entré dans le sac depuis la dernière fois (ce qui part au
+  coffre ne se décompte pas) ; `BotWords.counts` : le matériau lui-même (les formes connues du mot,
+  ou celles d'un mod), jamais un outil. Atteint, l'heure passée, ou plus rien à faire depuis 1800
+  ticks (`stalledGoal` dans les branches « rien à faire » de la récolte, du bûcheron et du mineur) :
+  `finishGoal` le dit, repasse à FOLLOW sans vider la suite (`doingLater`), et la relance (`soon`).
+  Tant qu'un but court, la suite attend (`nextLater`) et il ne range pas en chemin.
+- `BotOrders.THEN` : « et » devant un verbe d'ordre coupe aussi la phrase ; `fetch` : plusieurs
+  objets (« , », « et ») ; `BotStock.several` de même pour mettre et prendre ; `COORDS` (sur le
+  texte avec sa ponctuation : le signe moins) et `goTo` (64 blocs au plus du propriétaire).
+- `BotBrain.fetch` : « apporte-le-moi » donne ce qu'il vient de prendre (`recent`) ; ce qu'il a donné
+  n'est plus « le » (`BotFetch.give` vide `recent`).
+- `BotAi` : `plans` (phrase longue ou à conditions) et `ask(..., fallback)` : `obey` passe par l'IA
+  avant les mots-clés (`loose`), qui servent de repli si elle est en panne ; six actions ; les
+  actions à but, `[va: x y z]` ; 400 jetons ; la consigne des quantités exactes.
+
+Vérifié en jeu (captures v72) : « prends 5 charbon dans le coffre et mets-les dans le four » ;
+« apporte-moi 3 charbon et 2 diamants » ; « mets 4 fer brut et 2 quartz dans le tonneau » ; « va en
+505 -60 492 » (il y est, à son poste) et « va en 800 -60 800 » (refusé : 428 blocs) ; « reste ici 10
+secondes » (POST, puis FOLLOW) ; « coupe 6 buches et range-les dans le coffre » (six bûches, retour,
+rangement) ; une réponse d'IA simulée `[prends: 2 diamants dans le coffre] [mets: les dans le
+tonneau] [suis]` (les trois à la suite) et `[bucheron: 3 buches]` (l'ordre et son but, « J'en suis à
+0 sur 3 buches »). L'appel réel à un modèle n'est pas testé en CI (pas de clé).
+
+**Il surveille les machines** (`feat/bot-surveille`, demandé : « Continue ») :
+
+- `BotWatch` : la demande (prévenir, prendre, apporter ; « à chaque fois ») et la machine surveillée.
+  `BotBrain.watch` : la machine nommée ou montrée, sinon la dernière touchée (`lastHolder`, posé par
+  `BotStock` en ouvrant un contenant) ; pas un rangement ; trois au plus, une demi-heure (deux heures
+  pour « surveille »). `watchReady`, toutes les 60 ticks quand il n'a pas de course : `BotHands.ready`
+  (ce qu'on tirerait par le dessous, par un essai `extract` sous une `Transaction` jamais validée, et
+  que la machine ne reprendrait pas : un essai `insert` de même) ; la fournée est finie quand ses
+  entrées sont vides (`BotHands.inputs` : les cases de la face du dessus d'un `WorldlyContainer`, ou
+  l'accès du dessus), sinon, quand on ne sait pas les voir, quand plus rien ne sort depuis vingt
+  secondes ; une machine en panne, au bout de deux minutes. Puis il le dit, ou `BotStock.outputs` (la
+  course « ce qui est prêt », qui l'apporte ou non).
+- « Recupere ce qui sort du four » (sans « quand ») prend tout de suite ce qui est prêt ; par la
+  capacité, « ce qui est prêt » laisse ce que la machine reprendrait (ses entrées).
+- L'IA : `[previens: …]`, `[releve: …]`, `[rapporte: …]`.
+
+Vérifié en jeu (captures v74 et v75, avec Create chargé depuis le dépôt `Mod-ported`) : « mets le fer
+brut dans le four et rapporte-moi les lingots quand c'est pret » (les trois lingots d'un coup, au bout
+de la fournée, puis donnés) ; « dis-moi quand c'est pret » et « surveille le four » (« C'est prêt dans
+Fourneau : Lingot de fer x2 ») ; « tu fais quoi ? » (« Je surveille aussi : Fourneau ») ; « arrete de
+surveiller » ; « surveille la maison » reste la garde. Et ce qui restait à essayer des deux PR
+précédentes : « remplis le four de charbon », « recharge le four de gauche » (corrigé : « de gauche »
+était pris pour l'objet) ; la meule, le dépôt et le bassin de Create (« mets 8 ble dans la meule »,
+« mets 3 charbon dans le depot », « vide le depot », « c'est quoi ça ? ») ; « peche 1 poisson »
+(« Voilà : Morue crue », retour) et « mine 6 pierres » ; une phrase longue passée par l'IA (une
+fausse, sans clé ni réseau, sur la branche d'essai) dont les trois actions se font, et son repli sur
+les mots-clés quand elle est en panne.
+
+**L'élevage** (`feat/bot-elevage`, demandé : « Continue ») :
+
+- `BotHerd` (une course) : `understand` (nourrir, tondre, traire, ramasser ; « occupe-toi des … »,
+  « ramasse la laine » et « va chercher du lait » ne sont pour lui que s'il y a de quoi : `sure`),
+  `plan` (les bêtes à seize blocs du propriétaire, hors du claim d'un autre) : `breed` par espèce,
+  deux par deux, avec ce que la bête mange (`Animal.isFood` sur le sac, puis les coffres) ; `shear`
+  (`Shearable.readyForShearing`, les moutons seulement si on ne dit pas quoi) ; `milk`
+  (`AbstractCow` et `Goat` adultes, un seau par traite) ; `gather` (les `ItemEntity` du nom, ou
+  tous). Les haltes aux coffres, puis une bête après l'autre : `sight` (un point de la bête à trois
+  blocs de ses yeux, sans contour de bloc entre les deux — `BlockGetter.traverseBlocks` sur le
+  contour des blocs qui ont une collision : une barrière fait un bloc de haut pour la main, l'herbe
+  ne compte pas), puis `Player.interactOn`, l'objet en main, et le résultat lu sur la bête
+  (`isInLove`, plus de laine, un seau de lait de plus). À six blocs d'elle, il tient ce qu'elle mange
+  (elle vient) ; pas de chemin : il le lui montre huit secondes par-dessus la barrière (`lure`),
+  sinon elle est comptée (`unreached`, « Je n'arrive pas jusqu'aux bêtes… »). La tonte finie,
+  `drops` : ce qui est tombé depuis (pas ce qui traînait déjà). La laine tombée contre une barrière
+  est, pour le chemin, « dans » le bloc de la barrière (la navigation vise alors le dessus, hors
+  d'atteinte) : il s'arrête à côté, d'où on la ramasse ; un échec de chemin ne compte donc que de
+  loin, et chaque objet repart de zéro (avant, la troisième laine contre la barrière était laissée).
+  `finish` : le compte rendu, et `brain.recent` pour « mets-les dans le coffre ».
+- `BotNavigator.closeBehind` : ce qu'il a ouvert se referme dès que le battant ne le touche plus
+  (`panel` : la collision du bloc une fois fermé) et que son chemin n'y passe plus (`ahead`) — donc
+  aussi quand il l'a ouvert sans passer, ce qui laissait un portillon ouvert ; un portillon se
+  referme même avec des bêtes contre lui et un joueur à quelques pas (1,5 bloc au lieu de 4) ;
+  arrêté en travers, il fait un pas de côté (`stepAside`, quelques ticks par ouverture).
+- `BotWords.FIRST` : « laine » de toutes les couleurs, « oeuf » des trois sortes ; `alike` (la même
+  chose sous une autre sorte, pas une autre forme du matériau) ; `BotStock.sorts` : sans nombre, dans
+  un rangement, mettre et prendre toutes les sortes (« la laine », « les bûches »).
+- `BotOrders.act` (avant `BotStock`), `BotAi` (`[nourris: …]`, `[tonds: …]`, `[trais: …]`,
+  `[ramasse: …]`), l'aide.
+
+Vérifié en jeu (captures v77 à v83 : un enclos à portillon avec quatre vaches et quatre moutons, un
+enclos sans portillon avec deux cochons, deux poules entre quatre murs, un coffre avec le blé, les
+carottes, les graines, les cisailles et les seaux) : « nourris les vaches » (le blé au coffre, les
+quatre nourries, deux veaux ; redemandé : « Aucune bête n'est prête… ») ; « tonds les moutons » (les
+cisailles au coffre, il entre par le portillon, les quatre tondus, la laine ramassée : « J'ai : Laine
+blanche x5, Laine noire x3 » ; cinq tontes de suite sans rien laisser par terre, v82 et v83) ; « trais 2 vaches » (deux seaux de lait) ; « ramasse les oeufs » ;
+« mets la laine dans le coffre » puis « prends la laine dans le coffre » (les deux couleurs) ; une
+réponse d'IA simulée `[trais: 1]` ; « nourris les cochons » (par-dessus la barrière, un porcelet) ;
+« nourris les poules » (« Je n'arrive pas jusqu'aux bêtes : pas de chemin… ») ; « occupe-toi du
+champ » reste la récolte. À chaque étape le portillon est refermé et aucune bête n'est sortie (avant
+la correction, il restait ouvert après une traite par-dessus la barrière, et le troupeau sortait).
+Une porte en bois, aller et retour (« va en 481 -60 491 », « suis-moi ») : ouverte, passée,
+refermée. Pas essayé en jeu : les chèvres, les champimeuhs et les bêtes des mods, un grand troupeau,
+les bêtes du claim d'un autre.
+
+### 2026-12-04 (suite) — Les écrans officiels de Paladium
+
+Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ;
+choix du joueur : « Fonds officiels où ils existent » (les jars de Paladium qu'il a fournis), le
+reste au style Paladium-UI du kit. Par lots, chacun en captures, une PR par lot.
+
+**Lot 1, la machine à croquettes et son livre** (`feat/ui-golem`, GuardianGolem 6.1.0) : l'écran
+officiel (`GolemFoodScreen`, fond illustré, jauge de lave, feu, bouton du livre) aux places exactes
+du jar (une unité du plan de Zephyr-UI = 17/61 pixel d'interface ; `MachineLayout.PlayerGrid` pour
+l'inventaire au pas de 17) ; le livre de recettes (`GolemRecipeBookScreen`, sept pages, flèches,
+molette) qui rend la machine ouverte. Les bulles disent ce que donneront les ingrédients et ce qui
+manque. Images : `tools/guardiangolem_assets.py` (2 Mo, 256 couleurs pour les grands fonds), crédit
+au README. Vérifié en captures v57. Détails : `docs/INTERFACES.md`, « Les écrans officiels ».
+
+**Lot 2, la boîte à golem** (`feat/ui-golem-box`) : l'écran officiel (`GolemBoxScreen`, 452 × 254,
+cases de `ContainerBox`, inventaire au pas de 19) et ses boutons, rendus fonctionnels : la croix
+rend le mini golem dans le sac de celui qui clique, les quatre métaux choisissent la production
+(`GolemBoxBlockEntity` devient `MachineMenu.Buttons`, et donne le métal choisi et le meilleur
+connu à l'écran). Vérifié en captures v58.
+
+**Lot 3, les écrans du jeu** (`feat/ui-vanilla`, PalaMod 10.3.0) : coffres, boîte de shulker,
+établi, fours, entonnoir, distributeur et balise reprennent l'écran du jeu sur le parchemin rouge
+de PalaMod (`tools/paladium_containers.py`, namespace `minecraft`, flamme et flèche du four en
+images séparées) ; `KitChests` et `KitWorkstations` sont retirés. L'inventaire prend le fond
+officiel de PalaMod (bois, lianes, P ; ce n'est pas le parchemin rouge), remis à la disposition de
+la 26.2, avec les boutons de DoHy. Enchantement, enclume et alambic gardent PalaVanillaGui.
+Vérifié en captures v59.
+
+**Lot 4, l'écran du golem et son stockage** (`feat/ui-golem-main`, GuardianGolem 6.1.0) : l'accueil
+du golem devient l'écran du jar (`GolemMainMenu`/`GolemMainScreen` : portrait, barre de niveau,
+dégâts, vie, cases de la liste blanche et du nom, inventaire aux places du jar, boutons arbre, choix
+et stockage) ; le stockage passe en 4 × 4 (`GolemStorageMenu`/`GolemStorageScreen`). La liste
+blanche se copie et le nom se donne d'un clic avec l'objet tenu (étiquette renommée, usée) ; le nom
+passe par la pierre (`GolemData.name`). Cosmétiques absents de Berskar : cases assombries.
+Vérifié en captures v60. **Relevé** : la vie max du golem plafonne à 1 024 (plafond de l'attribut
+dans le jeu moderne), alors que la formule du jar monte à 200 + 125 par niveau.
+
+**Lot 5, l'arbre de compétences du golem** (`feat/ui-golem-tree`, GuardianGolem 6.1.0) : la page de
+l'arbre se dessine comme l'arbre du jar (`GolemTreeScreen` : fond de lave qu'on fait glisser,
+cadre, cases aux places du jar, traits, icônes, points de capacité, boutons). Les données et l'achat
+restent ceux de `GolemMenus.Tree` ; les onglets du golem n'offrent le comportement et le stockage
+(nouvel onglet) que s'ils sont ouverts. Vérifié en captures v61.
+
+**Lot 6, le menu des choix du golem** (`feat/ui-golem-choices`, GuardianGolem 6.1.0) : la page des
+choix se dessine comme le « Menu Choix » du jar (`GolemChoiceScreen` : trois fonds selon le nombre
+d'options, cartes aux places du jar, plaques des catégories à droite, boutons). Toutes les
+catégories y sont, les fermées assombries ; le menu s'ouvre donc toujours (boutons et onglet plus
+grisés). Le gardien du golem garde l'écran du kit (fond gris du jeu dans le jar). Vérifié en
+captures v62.
+
+**Lot 7, l'accueil de la monture** (`feat/ui-mount-home`, Mount 6.1.0) : l'accueil devient l'écran
+du jar (`MountHomeScreen`, vue `MountHomeView`) : nom et part d'XP éditables, état, hexagones
+niveau/XP/vie, énergie, compétences, boutons INVOQUER/NOURRIR/INVENTAIRE, portrait de la monture.
+La page du kit reste pour les onglets et retours. Images : `tools/mount_assets.py`. Vérifié en
+captures v63.
+
+**Lot 8, l'inventaire de la monture** (`feat/ui-mount-inventory`, Mount 6.1.0) : le sac de la
+monture quitte les coffres du kit pour l'écran du jar (`MountInventoryMenu`/`MountInventoryScreen`,
+type de menu `palamod:mount_inventory`) : panneau du jar au pixel près à l'échelle 4, corne et
+portrait (corne posée comprise), deux listes de quatre colonnes qui défilent (molette, barre) sous
+le fondu du jar. Les cases ne bougeant pas en 26.2, chaque case a un exemplaire par fenêtre de
+défilement ; l'écran active la fenêtre courante. Cases fermées : cadenas du jar et niveau
+d'ouverture en bulle. La croix ramène à l'accueil. Portrait partagé avec l'accueil
+(`MountPortrait`), les pieds à 74 % comme le jar. Vérifié en captures v64.
+
+**Lot 9, l'enclos de la monture** (`feat/ui-mount-barn`, Mount 6.1.0) : la page de l'enclos devient
+l'« ÉTABLE » du jar (`MountBarnScreen`, vue `MountBarnView`) : la liste des montures qui défile
+(espèce, nom, état, niveau, boutons récupérer/soigner/équiper), la fiche de la monture choisie et
+celle de l'équipée (nom, espèce, portrait, hexagones, capacités), le mode soin du jar (bandages,
+barre de vie, durée, SOIGNER puis le temps restant), DÉPOSER UNE MONTURE et le compte. Les
+boutons du jar (`MountButton`) servent aussi à l'accueil. Vérifié en captures v65.
+
+### 2026-12-04 — La machine à croquettes
+
+Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
+veille que la boîte à golem manque de croquettes). Les bulles des cases montrent trois lignes
+(en-cas, goûter, repas), mais l'original veut des mélanges : une ligne entière de goûter ou de
+gros repas ne donnait rien, et le livre de recettes de PalaMod n'est pas porté. **Écart** : un
+ingrédient vaut aussi pour les paliers du dessous (`FoodMachineBlockEntity.batch`) ; les lignes
+entières donnent leur palier, les mélanges de l'original ce qu'ils donnaient, trois ingrédients
+acceptés au moins un en-cas. L'écran dit ce que donneront les ingrédients et ce qui manque (lave,
+place), la bulle de la sortie rappelle les recettes, celle du réservoir compte en fournées. Fiche
+« Le golem gardien » : section « Les croquettes ». Branche `fix/croquettes`, empilée sur
+`feat/ae2-shop`. Vérifié en jeu (captures v56) : ligne entière de goûter 8 croquettes (0 avant),
+de gros repas 16 (0 avant), en-cas 5, goûter et gros repas de l'original 8 et 16, deux d'en-cas et
+un de repas 5 ; sans lave rien, l'écran affiche « Gouter : 8 » et « Il faut de la lave » ; trois
+gros repas de suite 48 ; un seau de lave = 200, une fournée −5.
 
 ### 2026-12-03 (suite) — AE2 dans le reste du serveur : les machines du PalaMod
 
