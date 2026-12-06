@@ -212,6 +212,22 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-06 (suite) — AE2 dans la progression : succès, contrats à livrer, plan du réseau
+
+Demandé le 2026-12-06 (« 2 et 3 » ; la proposition 3 : AE2 dans la progression). Rien n'existe
+sans AE2. **Cinq succès** (onglet Autres) : Venu du ciel, Silicium et circuits, Premier réseau ME
+(dont « ouvrir une borne sur un réseau en ligne », relevé par `compat/ae2/Ae2Progress`), Plus grand
+que 256k, Archiviste d'endium ; 4 × 50 000 $ et 1 000 000 $. **Un type de contrat neuf,
+`DELIVER`**, qui se livre d'un clic sur sa carte (ce que le joueur porte, en une ou plusieurs fois),
+et deux contrats du jour : 64 silicium, 16 processeurs ; un champ `requires` dans
+`data/contracts.json` pour ne les tirer qu'avec AE2. **Le plan « Réseau ME de départ »** (Aide ›
+Plans, `/plan reseau_me`) : chambre à vibrations, ou biogénérateur DoHy et accepteur d'énergie, avec
+une cellule d'énergie et un lecteur ME ; la borne se pose ensuite sur un câble. Vérifié en jeu
+(captures CI) : les deux variantes bâties donnent un réseau en ligne, les cinq succès se valident
+avec leurs primes exactes, les livraisons (partielle, complète, mélange de processeurs, trois refus)
+paient 9 000 $ chacune. Détails : `docs/CONTENU_DOHY.md` (AE2) et `docs/BALANCE.md` (§ 6
+novoquadragesies).
+
 ### 2026-12-06 (suite) — AE2 : les disques de stockage Paladium
 
 Demandé le 2026-12-06 (« Pour la partie applied energistic que propose tu ? », puis « 2 et 3 » ;

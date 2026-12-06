@@ -1937,6 +1937,53 @@ proposition 2 : des disques plus grands que le 256k d'AE2, aux métaux de Paladi
 | Accroupi + clic droit sur un disque en paladium vide | un boîtier de stockage ME et un composant en paladium |
 | Recettes chargées | 16 sur 16 ; JEI montre le composant et le disque (forme et boîtier) |
 
+### AE2 dans la progression : succès, contrats à livrer, plan du réseau (2026-12-06)
+
+Demande du joueur : « 2 et 3 » (la proposition 3 : AE2 dans la progression — des succès, des
+contrats, un plan « Réseau ME de départ » dans Aide › Plans). Rien de cela n'existe sans AE2.
+
+- **Cinq succès**, onglet Autres (`AchievementCatalogue.ae2`) :
+
+  | Succès | Étapes | Prime |
+  |---|---|---|
+  | Venu du ciel | de la pierre céleste ; une presse d'inscripteur ou le cube mystérieux | 50 000 $ |
+  | Silicium et circuits | un processeur logique, un de calcul, un d'ingénierie | 50 000 $ |
+  | Premier réseau ME | un lecteur ME ; une borne ME ; ouvrir une borne sur un réseau en ligne | 50 000 $ |
+  | Plus grand que 256k | un disque en améthyste (1M) | 50 000 $ |
+  | Archiviste d'endium | les quatre disques Paladium | 1 000 000 $ |
+
+  Un objet compte s'il a été fabriqué, posé ou porté une fois (`got` : statistiques du jeu et
+  inventaire relevé toutes les cinq secondes) : un processeur sort de l'inscripteur, pas de
+  l'établi. « Ouvrir une borne en ligne » : `compat/ae2/Ae2Progress` regarde chaque seconde l'écran
+  ouvert ; une borne posée sur un câble ou une borne sans fil, sur un réseau alimenté dont le canal
+  est attribué (le coffre ME et la cellule portable, qui ne voient que leur disque, ne comptent
+  pas). Si une mise à jour d'AE2 déplaçait ses classes, la vérification s'arrête, notée une fois au
+  journal, sans rien faire tomber.
+- **Les contrats à livrer** : un nouveau type de contrat, `DELIVER`. Il ne se remplit pas en jouant :
+  sur l'écran des contrats, sa carte dit « sur toi : n » et, si le joueur porte ce qu'il demande, un
+  clic le livre (le sac et la barre, ni l'armure ni la main gauche), en une ou plusieurs fois.
+  Seulement ce contrat-là : un autre qui demanderait la même chose ne compte pas les mêmes objets.
+  Deux contrats du jour : **livrer 64 silicium** et **livrer 16 processeurs** (tag
+  `#dohy:ae2_processors`, les trois, aux entrées facultatives). Un champ `requires` du fichier des
+  contrats (`data/contracts.json`) : la liste des mods sans lesquels le contrat ne se tire pas.
+- **Le plan « Réseau ME de départ »** (`/plan reseau_me`, Aide › Plans, fiche AE2) : une source
+  d'énergie, une cellule d'énergie et un lecteur ME, côte à côte (les blocs d'AE2 se branchent par
+  leurs faces). Deux variantes : la **chambre à vibrations** (3 blocs, 3 x 1 x 1) ou le
+  **biogénérateur DoHy** contre un accepteur d'énergie (4 blocs, 6 x 3 x 3 : les 26 cases que le
+  biogénérateur prend en se déployant doivent rester libres ; un autre bloc s'y montre à retirer).
+  La borne se pose ensuite sur un câble contre le lecteur : AE2 range câbles et bornes dans un bloc
+  que l'hologramme ne sait pas montrer. Sans AE2, le plan n'existe pas, et la fiche des plans ne le
+  signale pas comme une erreur (`Blueprints.unavailable`).
+
+| Vérifié en jeu (captures CI, AE2 26.2.1-alpha, GuideME et JEI chargés) | Résultat |
+|---|---|
+| Le plan, dans ses deux variantes, bâti à l'identique, 64 blés dans le biogénérateur, 32 charbons dans la chambre | 4 / 4 et 3 / 3 blocs en place, rien à retirer ; les deux lecteurs alimentés et en ligne |
+| Les objets des succès dans le sac, une borne posée sur un câble au-dessus du lecteur et ouverte | les cinq succès validés ; primes versées au dollar près (avec celles des succès de solde qu'elles déclenchent) |
+| 40 silicium livrés, puis 30 | 40 / 64, puis 64 / 64 : 9 000 $ versés, 6 silicium rendus au sac |
+| 5 processeurs logiques, 5 de calcul, 6 d'ingénierie et 7 redstone dans le sac | 16 / 16 livrés, la redstone reste |
+| Livrer sans rien porter ; un contrat déjà rempli ; un contrat qui ne se livre pas | trois refus, rien de pris |
+| Les deux contrats d'AE2 dans le fichier | chargés (26 contrats du jour), tirables avec AE2 |
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses
@@ -2105,6 +2152,7 @@ plans).
 | `spawners` | paliers I à IV (7 x 7 à 17 x 17) | 47, 71, 119, 195 | `SpawnerBlueprint` |
 | `portail_mineur` | cadre de 4 x 5 | 10 (coins libres) | `MinerPortalShape`, obsidienne chargée à fond |
 | `reserve` | cubes de 5, 6, 7 | 98, 152, 218 | la réserve d'or ; le cœur : or liquide ou vide, rien d'autre |
+| `reseau_me` (avec AE2) | chambre à vibrations (3 x 1 x 1) ; biogénérateur DoHy (6 x 3 x 3) | 3 ; 4 (et 26 cases libres) | un réseau ME alimenté, en ligne (le lecteur) |
 
 Chaque plan reprend la forme vérifiée par le code de sa structure. **Vérifié en CI** : chaque taille
 bâtie à l'identique dans les quatre sens (64 constructions), toutes reconnues par la structure du
