@@ -733,6 +733,39 @@ Demande : « épure et facilite la lecture des menus, que ce soit compréhensibl
     le détail » (l'infobulle dit déjà le clic) ; Autel : « +20 000 XP », « CHOISI » sur le gardien
     affiché ; Nation : « Globale 5 (Gouvernement) » ne se coupe plus.
 
+## La navigation en rubriques (2026-12-06)
+
+Demande : « fais une refonte des menus, il y a trop d'onglet et je m'y perd ». La barre latérale
+alignait 21 entrées sous six intertitres (Économie, Progression, Personnage, Nation, Aide), et
+neuf onglets s'ajoutaient en haut des pages de la nation, quatre en haut du commerce.
+
+- **Sept rubriques** (`client.ui.shell.Nav.SECTIONS`) : Accueil · Commerce (Acheter, Vendre,
+  Boutique, Hôtel des ventes, Banque, Clicker) · Objectifs (Contrats, Pass du mois, Succès,
+  Collections, Musée) · Métiers (Mes métiers, Boss de métier) · Personnage (Profil RPG, Grade,
+  Kits, Améliorations, Familier, Coéquipier) · Nation (Vue d'ensemble, Territoire, Organisation,
+  Diplomatie, Technologies, Entreprises, Économie, Events, Classement, Concours Trixium) · Aide
+  (Encyclopédie, Plans).
+- **Une seule rubrique dépliée** (`Shell.sidebar`) : celle de la page ouverte, dans un cadre, ses
+  pages le long d'un filet, la page ouverte en rouge. Une rubrique fermée montre son icône, son
+  nom et un chevron, ou la pastille de la première de ses pages qui attend le joueur (contrats
+  restants, récompenses du pass, boss PRET, invendus…). Un clic sur une rubrique ouvre sa première
+  page. Le fil d'Ariane dit « Accueil › rubrique › page ».
+- **Les onglets de navigation montent dans la barre** (`Shell.lift`) : quand chaque onglet d'une
+  rangée mène à une page de la rubrique (`tab:shop`, `tab:faction_claims`…), la rangée disparaît
+  du haut de la page et ses compteurs passent à droite des pages (« 3/8 », « DETTE », « 45 % »),
+  sauf quand une pastille du serveur s'y trouve déjà. La page allumée est celle de l'onglet
+  allumé : une page de détail (une branche de l'arbre, une entreprise) allume sa page mère. Une
+  rangée de filtres (catégories, ailes du musée, métiers) reste en haut de la page, et une vue
+  sans barre (machine, enclos, garnison) garde sa rangée.
+- **Les pages de la nation** ne se montrent qu'à ses membres : le serveur envoie un drapeau
+  `@nation` avec les pastilles (`NavBadges`). Sans nation, la rubrique n'a que « Ma nation » (la
+  fondation) et le concours Trixium. Le serveur n'ouvre une page de la nation demandée par la
+  barre (`HubController.openNationPage`) que si la nation la propose dans sa rangée d'onglets ;
+  sinon la page de la nation, qui mène à la fondation.
+- **Rien n'est retiré** : chaque page garde sa vue et son contrôleur, le verbe `nav` et la liste
+  fermée du serveur restent ; la pastille des invendus passe de l'entrée Commerce à la page Hôtel
+  des ventes (`hdv`), et la rubrique Commerce fermée la montre.
+
 ## Les écrans officiels (2026-12-04)
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ; à

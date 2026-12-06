@@ -212,6 +212,20 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-06 (suite) — La refonte des menus : sept rubriques
+
+Demandé le 2026-12-06 (« fais une refonte des menus, il y a trop d'onglet et je m'y perd »). La
+barre latérale alignait 21 entrées sous six intertitres, et la nation ajoutait neuf onglets en haut
+de ses pages. Elle passe à **sept rubriques** (Accueil, Commerce, Objectifs, Métiers, Personnage,
+Nation, Aide) : la rubrique ouverte déplie ses pages, les autres ne montrent que leur nom, un
+chevron et la pastille de ce qui attend le joueur. Les onglets qui mènent d'un menu à l'autre (les
+quatre du commerce, les neuf de la nation) deviennent des pages de la barre, avec leurs compteurs ;
+la rangée d'onglets en haut d'une page ne garde que les filtres (catégories des collections et des
+succès, ailes du musée, métiers). Aucune page retirée, aucun contrôleur touché : la barre envoie le
+même verbe `nav`, le serveur vérifie toujours le nom (les pages de la nation, comme un clic sur
+leur onglet : seulement si la nation les propose). Détail dans `docs/INTERFACES.md` (« La
+navigation en rubriques »).
+
 ### 2026-12-06 — Tinkers' Construct : les tags communs des métaux de Paladium
 
 Demandé le 2026-12-06 (« Serait-il possible d'inclure et de porter le mod tinkers construct et de
