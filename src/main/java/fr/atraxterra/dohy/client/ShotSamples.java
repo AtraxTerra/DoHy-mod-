@@ -3,9 +3,12 @@ package fr.atraxterra.dohy.client;
 import com.mojang.logging.LogUtils;
 import fr.atraxterra.dohy.client.jei.DoHyJeiPlugin;
 import fr.atraxterra.dohy.guide.ariane.Ariane;
+import java.util.List;
 import java.util.function.Consumer;
 import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -114,8 +117,11 @@ final class ShotSamples {
         }
     }
 
-    /** Les recettes de JEI qui donnent ce metal fondu (fondre), ou qui l'emploient (couler). */
-    private static void jei(String fluidName, boolean produced) {
+    /**
+     * Une categorie de Tinkers dans JEI (melting, casting_table...), limitee aux recettes qui donnent
+     * ce metal fondu (fondre) ou qui l'emploient (couler).
+     */
+    private static void jei(String fluidName, boolean produced, String category) {
         IJeiRuntime runtime = DoHyJeiPlugin.runtime();
         if (runtime == null) {
             LOG.info("dohy-shots: [tinkers] JEI absent");
@@ -123,9 +129,27 @@ final class ShotSamples {
         }
         Fluid fluid = BuiltInRegistries.FLUID.getValue(Identifier.fromNamespaceAndPath("tconstruct", fluidName));
         RecipeIngredientRole role = produced ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT;
-        runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory()
-                .createFocus(role, NeoForgeTypes.FLUID_STACK, new FluidStack(fluid, 1000)));
-        LOG.info("dohy-shots: [tinkers] JEI {} {}", fluidName, role);
+        IFocus<?> focus = runtime.getJeiHelpers().getFocusFactory()
+                .createFocus(role, NeoForgeTypes.FLUID_STACK, new FluidStack(fluid, 1000));
+        Identifier uid = Identifier.fromNamespaceAndPath("tconstruct", category);
+        IRecipeCategory<?> found = runtime.getRecipeManager().createRecipeCategoryLookup().get()
+                .filter(candidate -> candidate.getRecipeType().getUid().equals(uid)).findFirst().orElse(null);
+        if (found == null) {
+            LOG.info("dohy-shots: [tinkers] categorie JEI {} introuvable", uid);
+            runtime.getRecipesGui().show(focus);
+            return;
+        }
+        show(runtime, found, focus);
+    }
+
+    private static <T> void show(IJeiRuntime runtime, IRecipeCategory<T> category, IFocus<?> focus) {
+        List<IFocus<?>> focuses = List.of(focus);
+        List<T> recipes = runtime.getRecipeManager().createRecipeLookup(category.getRecipeType())
+                .limitFocus(focuses).get().toList();
+        LOG.info("dohy-shots: [tinkers] JEI {} : {} recette(s)", category.getRecipeType().getUid(), recipes.size());
+        if (!recipes.isEmpty()) {
+            runtime.getRecipesGui().showRecipes(category, recipes, focuses);
+        }
     }
 
     static void register() {
@@ -163,10 +187,15 @@ final class ShotSamples {
         ShotHarness.SHOTS.add(client("t07_pioche_schrabidium", 20, () -> hover(19)));
         ShotHarness.SHOTS.add(client("t08_epee_desh", 20, () -> hover(26)));
         ShotHarness.SHOTS.add(client("t09_seau_paladium", 20, () -> hover(33)));
-        ShotHarness.SHOTS.add(client("t10_jei_titane_fondre", 60, () -> jei("molten_titanium", true)));
-        ShotHarness.SHOTS.add(client("t11_jei_titane_couler", 60, () -> jei("molten_titanium", false)));
-        ShotHarness.SHOTS.add(client("t12_jei_paladium_fondre", 60, () -> jei("molten_paladium", true)));
-        ShotHarness.SHOTS.add(client("t13_jei_schrabidium_couler", 60, () -> jei("molten_schrabidium", false)));
-        ShotHarness.SHOTS.add(client("t14_jei_desh_fondre", 60, () -> jei("molten_desh", true)));
+        ShotHarness.SHOTS.add(client("t10_jei_titane_fondre", 60, () -> jei("molten_titanium", true, "melting")));
+        ShotHarness.SHOTS.add(client("t11_jei_titane_couler", 60,
+                () -> jei("molten_titanium", false, "casting_table")));
+        ShotHarness.SHOTS.add(client("t12_jei_paladium_fondre", 60, () -> jei("molten_paladium", true, "melting")));
+        ShotHarness.SHOTS.add(client("t13_jei_paladium_couler", 60,
+                () -> jei("molten_paladium", false, "casting_table")));
+        ShotHarness.SHOTS.add(client("t14_jei_desh_fondre", 60, () -> jei("molten_desh", true, "melting")));
+        ShotHarness.SHOTS.add(client("t15_jei_schrabidium_couler", 60,
+                () -> jei("molten_schrabidium", false, "casting_table")));
+        ShotHarness.SHOTS.add(client("t16_jei_endium_fondre", 60, () -> jei("molten_endium", true, "melting")));
     }
 }
