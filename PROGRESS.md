@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-04
+Dernière mise à jour : 2026-12-06
 
 ---
 
@@ -211,6 +211,25 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-06 — Tinkers' Construct : les tags communs des métaux de Paladium
+
+Demandé le 2026-12-06 (« Serait-il possible d'inclure et de porter le mod tinkers construct et de
+le rendre compatible avec paladium et ntm next ? », dépôt donné : SlimeKnights/TinkersConstruct).
+Tinkers' Construct et sa bibliothèque Mantle sont portés à part, dans le dépôt Mod-ported (comme
+Create) : deux jars, `tconstruct` et Mantle, partis de Tinker's Continuum 26.1.2 (MIT, dérivé du
+dépôt officiel, qui s'arrête à la 1.20.1). Ce port ajoute onze métaux de compatibilité, chacun
+allumé par son tag commun comme les métaux d'intégration de Tinkers : améthyste, titane, paladium,
+paladium vert et endium pour Paladium ; titane, desh, acier rapide, métal stellaire, acier combiné
+et schrabidium pour NTM NEXT (ses tags `c:` existent déjà).
+
+**Les tags communs de PalaMod** (`feat/tags-communs-metaux`) : DoHy n'en avait aucun pour ses
+métaux. `c:ingots/{amethyst,titane,paladium,green_paladium,endium}`, `c:nuggets/endium`,
+`c:storage_blocks/<les cinq>` (item et bloc), `c:ores/{amethyst,titane,paladium,green_paladium}`
+(item et bloc), et les tags parents. L'endium n'a pas de minerai dans ces tags : son minerai donne
+des pépites. Sans effet sur l'économie de DoHy : `TagPricing` ne prend que les matières de son
+catalogue (`data/tag_prices.json`, dix matières de NTM), et aucune de celles-ci n'y est ; les
+minerais étaient déjà dans `c:ores` côté bloc (le mineur du coéquipier, le familier).
 
 ### 2026-12-04 (suite) — Le coéquipier : il agit sur ce qui l'entoure
 
