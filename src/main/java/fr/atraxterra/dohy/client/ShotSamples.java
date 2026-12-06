@@ -1,21 +1,29 @@
 package fr.atraxterra.dohy.client;
 
 import com.mojang.logging.LogUtils;
+import fr.atraxterra.dohy.client.jei.DoHyJeiPlugin;
 import fr.atraxterra.dohy.guide.ariane.Ariane;
 import java.util.function.Consumer;
+import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.slf4j.Logger;
 
 /**
  * Temporaire (branche tmp/shots-tinkers) : Tinkers' Construct porte a part, avec les metaux de
- * Paladium (tags communs de DoHy) et de NTM NEXT (forces par l'option de debogage de Tinkers).
- * Une pioche et une epee de chaque metal, son seau de metal fondu, puis les infobulles.
+ * Paladium (tags communs de DoHy) et de NTM NEXT (le jar du serveur). Une pioche et une epee de
+ * chaque metal, son seau de metal fondu, les infobulles, puis JEI : fondre et couler.
  */
 final class ShotSamples {
     private static final Logger LOG = LogUtils.getLogger();
@@ -106,6 +114,20 @@ final class ShotSamples {
         }
     }
 
+    /** Les recettes de JEI qui donnent ce metal fondu (fondre), ou qui l'emploient (couler). */
+    private static void jei(String fluidName, boolean produced) {
+        IJeiRuntime runtime = DoHyJeiPlugin.runtime();
+        if (runtime == null) {
+            LOG.info("dohy-shots: [tinkers] JEI absent");
+            return;
+        }
+        Fluid fluid = BuiltInRegistries.FLUID.getValue(Identifier.fromNamespaceAndPath("tconstruct", fluidName));
+        RecipeIngredientRole role = produced ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT;
+        runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory()
+                .createFocus(role, NeoForgeTypes.FLUID_STACK, new FluidStack(fluid, 1000)));
+        LOG.info("dohy-shots: [tinkers] JEI {} {}", fluidName, role);
+    }
+
     static void register() {
         ShotHarness.SHOTS.add(server("t00_sac", 200, player -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(null));
@@ -141,5 +163,10 @@ final class ShotSamples {
         ShotHarness.SHOTS.add(client("t07_pioche_schrabidium", 20, () -> hover(19)));
         ShotHarness.SHOTS.add(client("t08_epee_desh", 20, () -> hover(26)));
         ShotHarness.SHOTS.add(client("t09_seau_paladium", 20, () -> hover(33)));
+        ShotHarness.SHOTS.add(client("t10_jei_titane_fondre", 60, () -> jei("molten_titanium", true)));
+        ShotHarness.SHOTS.add(client("t11_jei_titane_couler", 60, () -> jei("molten_titanium", false)));
+        ShotHarness.SHOTS.add(client("t12_jei_paladium_fondre", 60, () -> jei("molten_paladium", true)));
+        ShotHarness.SHOTS.add(client("t13_jei_schrabidium_couler", 60, () -> jei("molten_schrabidium", false)));
+        ShotHarness.SHOTS.add(client("t14_jei_desh_fondre", 60, () -> jei("molten_desh", true)));
     }
 }

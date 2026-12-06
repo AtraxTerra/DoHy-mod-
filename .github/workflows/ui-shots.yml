@@ -1,5 +1,5 @@
 name: ui-shots
-# Temporaire : Tinkers' Construct (pre-version tconstruct-latest du depot Mod-ported) avec DoHy.
+# Temporaire : Tinkers' Construct (pre-version tconstruct-latest du depot Mod-ported) avec DoHy, NTM NEXT et JEI.
 on:
   push:
     branches: [tmp/shots-tinkers]
@@ -36,9 +36,16 @@ jobs:
           done < /tmp/urls.txt
           ls -la run/mods
           ls run/mods/ContinuumConstruct-*.jar run/mods/ContinuumCore-*.jar
-          # les metaux de NTM NEXT sans NTM : l'option de debogage de Tinkers les force
-          mkdir -p run/config
-          printf '[debug]\n\tforceIntegrationMaterials = true\n' > run/config/tconstruct-common.toml
+          # NTM NEXT et CrankShaft : les versions du serveur (fichiers CurseForge 9690058 et 9690013)
+          curl -sSL -o run/mods/hbm-neoforge-1.0.5-mc26.2.jar \
+            https://edge.forgecdn.net/files/9690/58/hbm-neoforge-1.0.5-mc26.2.jar
+          curl -sSL -o run/mods/crankshaft-neoforge-1.7.1-mc26.2.jar \
+            https://edge.forgecdn.net/files/9690/13/crankshaft-neoforge-1.7.1-mc26.2.jar
+          # JEI, la version du serveur
+          curl -sSL -o run/mods/jei-26.2-neoforge-30.39.0.232.jar \
+            https://maven.blamejared.com/mezz/jei/jei-26.2-neoforge/30.39.0.232/jei-26.2-neoforge-30.39.0.232.jar
+          for jar in run/mods/*.jar; do unzip -tq "$jar" > /dev/null 2>&1 || { echo "jar invalide : $jar"; rm -f "$jar"; }; done
+          ls -la run/mods
       - name: Monde
         run: |
           echo "eula=true" > run/eula.txt
@@ -72,7 +79,7 @@ jobs:
         run: |
           printf 'lang:fr_fr\nonboardAccessibility:false\nnarrator:0\ntutorialStep:none\njoinedFirstServer:true\nsoundCategory_master:0.0\nguiScale:0\nfullscreen:false\nrenderDistance:12\nsimulationDistance:8\n' > run/options.txt
           ( timeout 2400 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient --no-daemon > /tmp/client.log 2>&1; echo "fin du client : $?" >> /tmp/client.log ) || true
-          grep -nE "dohy-shots|tconstruct|Continuum|ERROR|Exception|Caused by|fin du client|BUILD|error:" /tmp/client.log | grep -v DEBUG | grep -v "Missing translations" | head -300
+          grep -nE "dohy-shots|tconstruct|Continuum|jei|ERROR|Exception|Caused by|fin du client|BUILD|error:" /tmp/client.log | grep -v DEBUG | grep -v "Missing translations" | head -300
           ls -la run/screenshots || true
       - name: Pousser
         if: always()
