@@ -212,6 +212,21 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-06 (suite) — AE2 : les disques de stockage Paladium
+
+Demandé le 2026-12-06 (« Pour la partie applied energistic que propose tu ? », puis « 2 et 3 » ;
+la proposition 2 : des disques plus grands que le 256k d'AE2, aux métaux de Paladium). Quatre
+disques et leurs composants : améthyste 1M, titane 4M, paladium 16M, endium 64M, ×4 par palier
+comme chez AE2, 63 types, de 3 à 4,5 AE/t à vide. Recettes à la forme de celles d'AE2 (trois
+composants du palier d'en dessous, un processeur d'ingénierie, du verre de quartz, quatre lingots
+du métal), disque monté dans un boîtier ou avec ses matériaux, démontable vide. Dans le lecteur ME,
+chaque disque montre sa couleur. DoHy compile contre AE2 26.2.1-alpha (`compileOnly`, Maven de
+Modrinth) et le déclare facultatif : sans AE2, rien n'est enregistré, les recettes ne se chargent
+pas. Textures dessinées pour DoHy (rien d'AE2, licence CC BY-NC-SA). Vérifié en jeu (captures CI :
+capacités exactes, 63 types, lecteur en ligne avec 149 553 152 pierres et 50 000 000 terres,
+démontage, 16 recettes, JEI). Détails : `docs/CONTENU_DOHY.md`, AE2, « Les disques de stockage
+Paladium ».
+
 ### 2026-12-06 (suite) — Les mini golems ne s'usent plus
 
 Demandé le 2026-12-06 (« ajoute aussi que les mini golem n'ont plus de durabilité »). Dans la boîte

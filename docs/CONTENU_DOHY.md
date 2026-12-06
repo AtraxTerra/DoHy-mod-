@@ -1821,8 +1821,10 @@ au spawn, et ses fichiers sont effacés au démarrage.
 
 Demande du joueur : « Peux-tu aborder la partie Applied Energistic ? », puis « AE2 dans le reste
 du serveur » (et rien de plus pour le coéquipier). AE2 26.2.1-alpha tourne sur le serveur avec
-GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de son code. Fiche
-« AE2 » de l'encyclopédie (Technique).
+GuideME et AE2 Wireless Terminals. DoHy ne l'exige pas : il compile contre AE2 26.2.1-alpha
+(`compileOnly`, Maven de Modrinth) et le déclare facultatif ; sans AE2, il n'enregistre rien de ce
+qui en dépend (`compat/ae2/Ae2Compat.loaded()`). Avec AE2, il ajoute les disques de stockage Paladium
+(ci-dessous). Fiche « AE2 » de l'encyclopédie (Technique).
 
 ### Ses matières
 
@@ -1897,6 +1899,43 @@ GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de s
 
 Pas essayé : un vrai bus ou une interface d'AE2 branchés sur un réseau (ils demandent la même
 capacité, par les mêmes appels que l'essai), Create et NTM NEXT.
+
+### Les disques de stockage Paladium (2026-12-06)
+
+Demande du joueur : « Pour la partie applied energistic que propose tu ? », puis « 2 et 3 » (la
+proposition 2 : des disques plus grands que le 256k d'AE2, aux métaux de Paladium).
+
+| Disque | Capacité | Un seul type, au plus | À vide |
+|---|---|---|---|
+| 256k d'AE2 (pour comparer) | 262 144 octets | 2 080 768 objets | 2,5 AE/t |
+| Améthyste (1M) | 1 048 576 octets | 8 323 072 objets | 3 AE/t |
+| Titane (4M) | 4 194 304 octets | 33 292 288 objets | 3,5 AE/t |
+| Paladium (16M) | 16 777 216 octets | 133 169 152 objets | 4 AE/t |
+| Endium (64M) | 67 108 864 octets | 532 676 608 objets | 4,5 AE/t |
+
+- **Comme les disques d'AE2** (`BasicStorageCell`) : 63 types, 8 octets par type et par k, 8 objets
+  par octet ; ×4 par palier. Dans le lecteur ME, chacun montre sa couleur (modèles
+  `drive_<métal>_item_cell`) ; dans l'inventaire, leur voyant prend la teinte d'état d'AE2 (vert à
+  vide, puis bleu, orange, rouge).
+- **Le composant** : trois composants du palier d'en dessous (le composant 256k d'AE2 pour
+  l'améthyste), un processeur d'ingénierie, du verre de quartz et quatre lingots du métal — la
+  forme des recettes de composants d'AE2, les lingots à la place de la redstone.
+- **Le disque** : le composant dans un boîtier de stockage ME (sans forme), ou avec ses matériaux
+  (verre de quartz, redstone, fer et un lingot du métal, la forme du disque d'AE2). Vide, accroupi +
+  clic droit, il se rend en boîtier et composant (recette `ae2:storage_cell_disassembly`).
+- Les 16 recettes (`data/dohy/recipe/ae2/`) portent la condition `neoforge:mod_loaded` d'AE2.
+  Textures dessinées pour DoHy à la palette des lingots : AE2 est sous licence CC BY-NC-SA, rien
+  n'en est copié (ses identifiants seuls : la teinte `ae2:storage_cell_state`, ses objets).
+- AE2 est en alpha : une mise à jour qui changerait le constructeur des disques empêcherait DoHy de
+  démarrer. Avant de mettre AE2 à jour sur le serveur, vérifier en CI (`ui-shots`).
+
+| Vérifié en jeu (captures CI, AE2 26.2.1-alpha, GuideME et JEI chargés) | Résultat |
+|---|---|
+| Un disque rempli d'un seul type de pierre | les capacités du tableau, à l'objet près |
+| 80 objets différents proposés à un disque | 63 gardés |
+| Lecteur ME alimenté : améthyste vide, titane à moitié, paladium plein, endium vide, 256k d'AE2 | réseau en ligne ; 149 553 152 pierres vues (paladium + titane) ; 50 000 000 terres rangées en plus |
+| Accroupi + clic droit sur un disque en paladium vide | un boîtier de stockage ME et un composant en paladium |
+| Recettes chargées | 16 sur 16 ; JEI montre le composant et le disque (forme et boîtier) |
 
 ## Les palettes d'armement (2026-11-13)
 
