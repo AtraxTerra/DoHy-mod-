@@ -1,8 +1,8 @@
 name: ui-shots
-# Temporaire : les disques de stockage Paladium (AE2, GuideME et JEI charges).
+# Temporaire : AE2 dans la progression (AE2, GuideME et JEI charges).
 on:
   push:
-    branches: [tmp/shots-cellules]
+    branches: [tmp/shots-progression]
 permissions:
   contents: write
 jobs:
