@@ -313,6 +313,11 @@ final class ShotSamples {
             IPart terminal = PartHelper.setPart(level, terminalPos, Direction.SOUTH, player,
                     (IPartItem<?>) item("ae2:terminal"));
             LOG.info("dohy-shots: BORNE cable={} borne={}", cable != null, terminal != null);
+        }));
+        // Le client doit d'abord recevoir le bloc de cable, sinon il refuse d'ouvrir la borne.
+        ShotHarness.SHOTS.add(server("p5b_borne_ouverte", 80, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            IPart terminal = PartHelper.getPart(level, terminalPos, Direction.SOUTH);
             if (terminal != null) {
                 terminal.onUseWithoutItem(player, Vec3.atCenterOf(terminalPos));
             }
