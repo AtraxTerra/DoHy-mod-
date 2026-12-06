@@ -2103,15 +2103,26 @@
           "text": [
             "- Mange des croquettes (machine a croquettes).",
             "- Voies : utilitaire, guerriere ou farmeur ; les deux dernieres s'excluent.",
-            "- Attaque les soldats des nations qui t'assiegent."
+            "- Attaque les soldats des nations qui t'assiegent.",
+            "- Son ecran (clic droit) : niveau, vie, degats, stockage et arbre. Une liste blanche ou une etiquette renommee tenue a la souris, cliquee sur sa case, lui donne ses noms ou son nom."
           ]
         },
         {
           "title": "La boite a golem",
           "text": [
-            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes.",
+            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes, sans jamais s'user.",
             "Ton coequipier (/bot) peut s'en occuper : il range le metal au coffre le plus proche et remet des croquettes, meme quand tu es deconnecte.",
             "! Le plan de construction montre la boite."
+          ]
+        },
+        {
+          "title": "Les croquettes",
+          "text": [
+            "La machine a croquettes : un seau de lave (40 fournees), puis un ingredient par case, fibres, mineraux et proteines.",
+            "- En-cas, 5 croquettes : pasteque, citrouille ou canne a sucre ; pierre ou cobblestone ; chair putrefiee.",
+            "- Gouter, 8 : deux ingredients de gouter (verrue du Nether, pomme de terre ou carotte ; gravier ; boeuf, poulet, porc ou oeuf crus).",
+            "- Gros repas, 16 : un ingredient de repas (pomme ou ble ; cobblestone moussue ; morue ou saumon) et un autre de gouter ou de repas.",
+            "Le troisieme ingredient est libre. L'ecran dit ce que tu vas obtenir, et ce qui manque."
           ]
         }
       ],
@@ -6073,7 +6084,7 @@
         "Avec PalaMod et DoHy"
       ],
       "summary": [
-        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, et comment le brancher aux machines du PalaMod."
+        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, comment le brancher aux machines du PalaMod, et ses disques Paladium."
       ],
       "sections": [
         {
@@ -6115,6 +6126,16 @@
             "Par les memes faces que les entonnoirs : un bus ne prend que les sorties (les particules du cobblebreaker, pas sa cobblestone).",
             "Le broyeur, la palaforge et la palamachine se travaillent a la main : rien ne s'y branche.",
             "L'entonnoir en paladium remplit et vide aussi les blocs d'AE2 (coffre en pierre celeste, interface, inscripteur, chargeur) et des autres mods."
+          ]
+        },
+        {
+          "title": "Disques Paladium",
+          "text": [
+            "Au-dessus du disque 256k d'AE2, quatre disques aux metaux de Paladium : amethyste 1M, titane 4M, paladium 16M, endium 64M. 63 types chacun, comme ceux d'AE2.",
+            "- Le composant : trois composants du palier d'en dessous (le 256k d'AE2 pour l'amethyste), quatre lingots du metal, un processeur d'ingenierie et du verre de quartz.",
+            "- Le disque : le composant dans un boitier de stockage ME, ou avec ses materiaux (verre de quartz, redstone, fer et un lingot du metal).",
+            "- Vide, accroupi, un clic droit le rend en boitier et composant.",
+            "Plus il est grand, plus il consomme a vide : de 3 AE/t (amethyste) a 4,5 AE/t (endium)."
           ]
         }
       ],

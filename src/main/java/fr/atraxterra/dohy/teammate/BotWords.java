@@ -10,6 +10,10 @@ import net.minecraft.locale.Language;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.jarcontents.JarContents;
+import net.neoforged.neoforgespi.language.IModInfo;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -18,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,8 +32,9 @@ import java.util.Set;
  * Ce que son proprietaire lui demande, en francais : « 10 fer », « du pain », « une epee en
  * diamant », « une pile de pierre », « tout le charbon ». D'abord le nombre, puis l'objet, choisi
  * parmi ceux qu'il a sous la main (les coffres, son sac). Un objet se reconnait a son nom francais
- * (les traductions du mod pour ses objets, un petit dictionnaire pour ceux de Minecraft), a son
- * nom dans la langue du serveur, et a son identifiant ({@code iron_ingot}).
+ * (les traductions du mod pour ses objets, celles de chaque mod installe pour les siens, un petit
+ * dictionnaire pour ceux de Minecraft), a son nom dans la langue du serveur, et a son identifiant
+ * ({@code iron_ingot}). Un bloc (« le four », « le tiroir », « l'inscripteur ») se reconnait de meme.
  */
 final class BotWords {
 
@@ -113,7 +119,15 @@ final class BotWords {
             + "peche=fishing;glowstone=glowstone;lumineuse=glowstone;emeraudes=emerald;verrue=wart;"
             + "nether=nether;prismarine=prismarine;sculk=sculk;cristal=crystal;fusee=rocket;feu=fire;"
             + "artifice=firework;charge=charge;tete=head;crane=skull;diamants=diamond;xp=experience;"
-            + "experience=experience;enchante=enchanted;totem=totem;elytre=elytra;trident=trident");
+            + "experience=experience;enchante=enchanted;totem=totem;elytre=elytra;trident=trident;"
+            + "tiroir=drawer,drawers;caisse=crate;fourneau=furnace;hautfourneau=blast;fumoir=smoker;"
+            + "alambic=brewing;entonnoir=hopper;distributeur=dispenser;dropper=dropper;composteur=composter;"
+            + "broyeur=grinder,crusher,pulverizer,shredder,millstone;concasseur=crusher;presse=press;"
+            + "inscripteur=inscriber;chargeur=charger;depot=depot;bassin=basin;reservoir=tank;cuve=vat,tank;"
+            + "silo=silo;centrifugeuse=centrifuge;assembleur=assembler;generateur=generator;scie=saw;"
+            + "melangeur=mixer;meule=millstone,grindstone;etagere=shelf;bibliotheque=bookshelf;"
+            + "coffrefort=vault,safe;cachette=stash;palette=pallet;machine=machine;foreuse=drill;"
+            + "pompe=pump;convoyeur=conveyor;tapis=belt,carpet;casier=locker;armoire=cabinet,wardrobe");
     /** Un seul mot, et plusieurs objets possibles : lequel il apporte d'abord. */
     private static final Map<String, List<String>> FIRST = words("fer=iron_ingot,raw_iron,iron_nugget,iron_block,"
             + "iron_ore;or=gold_ingot,raw_gold,gold_nugget,gold_block,gold_ore;cuivre=copper_ingot,raw_copper,"
@@ -126,11 +140,14 @@ final class BotWords {
             + "mangrove_planks,cherry_planks,pale_oak_planks,bamboo_planks;buche=oak_log,spruce_log,birch_log,"
             + "jungle_log,acacia_log,dark_oak_log,mangrove_log,cherry_log,pale_oak_log;pierre=cobblestone,stone,"
             + "cobbled_deepslate;roche=stone,cobblestone;terre=dirt;sable=sand;gravier=gravel;verre=glass;"
-            + "laine=white_wool;torche=torch;fleche=arrow;pain=bread;pomme=apple;carotte=carrot;"
+            + "laine=white_wool,light_gray_wool,gray_wool,black_wool,brown_wool,red_wool,orange_wool,yellow_wool,"
+            + "lime_wool,green_wool,cyan_wool,light_blue_wool,blue_wool,purple_wool,magenta_wool,pink_wool;"
+            + "torche=torch;fleche=arrow;pain=bread;pomme=apple;carotte=carrot;"
             + "patate=baked_potato,potato;steak=cooked_beef,beef;boeuf=cooked_beef,beef;"
             + "poulet=cooked_chicken,chicken;porc=cooked_porkchop,porkchop;mouton=cooked_mutton,mutton;"
             + "poisson=cooked_cod,cooked_salmon,cod,salmon;ble=wheat;graine=wheat_seeds;os=bone;ficelle=string;"
-            + "plume=feather;cuir=leather;oeuf=egg;sucre=sugar;papier=paper;livre=book;seau=bucket;silex=flint;"
+            + "plume=feather;cuir=leather;oeuf=egg,brown_egg,blue_egg;sucre=sugar;papier=paper;livre=book;"
+            + "seau=bucket;silex=flint;"
             + "argile=clay_ball,clay;brique=brick,bricks;obsidienne=obsidian;glowstone=glowstone_dust,glowstone;"
             + "slime=slime_ball;perle=ender_pearl;poudrecanon=gunpowder;echelle=ladder;coffre=chest;"
             + "four=furnace;etabli=crafting_table;lait=milk_bucket;eau=water_bucket;tnt=tnt;rail=rail;"
@@ -146,13 +163,15 @@ final class BotWords {
             Map.entry("excavator", 1.0d), Map.entry("broadsword", 1.0d), Map.entry("fastsword", 1.0d));
     /** Des expressions de plusieurs mots, ramenees a un seul. */
     private static final Map<String, String> PHRASES = Map.of("pomme de terre", "patate", "pommes de terre",
-            "patate", "poudre a canon", "poudrecanon", "a manger", "manger");
+            "patate", "poudre a canon", "poudrecanon", "a manger", "manger", "haut fourneau", "hautfourneau",
+            "hauts fourneaux", "hautfourneau", "coffre fort", "coffrefort", "coffres forts", "coffrefort");
     /** Les traductions francaises des objets du mod (ses espaces de noms). */
     private static final List<String> NAMESPACES = List.of("dohy", "palamod", "palarpg", "hbm", "hbmspace",
             "utilitydrawers");
 
     private static Map<String, String> french;
     private static final Map<Item, Names> NAMES = new HashMap<>();
+    private static final Map<Block, Names> BLOCK_NAMES = new HashMap<>();
 
     private BotWords() {
     }
@@ -246,7 +265,8 @@ final class BotWords {
                         }
                     }
                 }
-                return null;
+                // rien de tel : le materiau d'un mod (« quartz » : le quartz certus d'AE2), jamais un outil
+                return scored(words, candidates, counts, true);
             }
             if (FOOD.contains(word)) {
                 return best(candidates, stack -> BotGear.goodFood(stack) ? BotGear.nutrition(stack)
@@ -256,9 +276,22 @@ final class BotWords {
                 return best(candidates, stack -> BotGear.sword(stack) ? BotGear.damage(stack) : Double.NaN);
             }
         }
+        return scored(words, candidates, counts, false);
+    }
+
+    /**
+     * Celui que ces mots designent le mieux ; a egalite, le plus abondant. {@code modded} : seulement
+     * les objets des mods, et pas ce qui s'use (ni outil, ni arme, ni armure).
+     */
+    private static Item scored(List<String> words, Collection<Item> candidates, Map<Item, Integer> counts,
+                               boolean modded) {
         Item best = null;
         double top = Double.NEGATIVE_INFINITY;
         for (Item item : candidates) {
+            if (modded && (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft")
+                    || new ItemStack(item).isDamageableItem())) {
+                continue;
+            }
             double score = score(words, item);
             if (Double.isNaN(score)) {
                 continue;
@@ -272,8 +305,45 @@ final class BotWords {
         return best;
     }
 
+    /**
+     * Cet objet compte-t-il pour ces mots (« coupe 32 buches », « mine 20 fer ») ? Le materiau lui-meme
+     * (ses formes connues, ou celles d'un mod), jamais un outil ni une armure.
+     */
+    static boolean counts(List<String> words, Item item) {
+        if (words.isEmpty() || new ItemStack(item).isDamageableItem()) {
+            return false;
+        }
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
+        if (words.size() == 1) {
+            List<String> first = FIRST.getOrDefault(words.get(0), FIRST.get(singular(words.get(0))));
+            if (first != null) {
+                return first.contains(id.getPath()) || first.contains(id.getPath().replace("deepslate_", ""))
+                        || !id.getNamespace().equals("minecraft") && !Double.isNaN(score(words, item));
+            }
+        }
+        return !Double.isNaN(score(words, item));
+    }
+
     private interface Value {
         double of(ItemStack stack);
+    }
+
+    /**
+     * La meme chose sous une autre sorte (la laine d'une autre couleur, la buche d'un autre bois), pas une
+     * autre forme du materiau (le lingot et le fer brut, le poisson cru et le cuit).
+     */
+    static boolean alike(Item one, Item other) {
+        return forms(one).equals(forms(other));
+    }
+
+    private static Set<String> forms(Item item) {
+        Set<String> forms = new HashSet<>();
+        for (String token : BuiltInRegistries.ITEM.getKey(item).getPath().split("[^a-z0-9]+")) {
+            if (FORM.containsKey(token)) {
+                forms.add(token);
+            }
+        }
+        return forms;
     }
 
     private static Item best(Collection<Item> candidates, Value value) {
@@ -291,7 +361,33 @@ final class BotWords {
 
     /** Tous les mots doivent designer cet objet (NaN sinon) ; moins il reste de mots non demandes, mieux c'est. */
     static double score(List<String> words, Item item) {
-        Names names = names(item);
+        return score(words, names(item));
+    }
+
+    /**
+     * Ces mots designent-ils ce bloc (« four », « tiroir en chene », « inscripteur ») ? NaN sinon ; plus
+     * le nom du bloc en dit d'autre, moins c'est lui.
+     */
+    static double score(List<String> words, Block block) {
+        return score(words, BLOCK_NAMES.computeIfAbsent(block, BotWords::read));
+    }
+
+    /** Les mots tels qu'il les compare : une expression de plusieurs mots ramenee a un seul. */
+    static List<String> split(String text) {
+        String plain = " " + PlayerBots.plain(text).replaceAll("[^a-z0-9]+", " ").trim() + " ";
+        for (Map.Entry<String, String> phrase : PHRASES.entrySet()) {
+            plain = plain.replace(" " + phrase.getKey() + " ", " " + phrase.getValue() + " ");
+        }
+        List<String> words = new ArrayList<>();
+        for (String token : plain.trim().split(" ")) {
+            if (!token.isEmpty()) {
+                words.add(token);
+            }
+        }
+        return words;
+    }
+
+    private static double score(List<String> words, Names names) {
         Set<String> used = new HashSet<>();
         double total = 0.0d;
         for (String word : words) {
@@ -364,6 +460,21 @@ final class BotWords {
         return new Names(path, other, all);
     }
 
+    private static Names read(Block block) {
+        Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+        Set<String> path = new LinkedHashSet<>(List.of(id.getPath().split("[^a-z0-9]+")));
+        Set<String> other = new LinkedHashSet<>();
+        String key = block.getDescriptionId();
+        String fr = french().get(key);
+        if (fr != null) {
+            tokens(fr, other);
+        }
+        tokens(Language.getInstance().getOrDefault(key), other);
+        Set<String> all = new LinkedHashSet<>(path);
+        all.addAll(other);
+        return new Names(path, other, all);
+    }
+
     private static void tokens(String name, Set<String> into) {
         for (String token : PlayerBots.plain(name).split("[^a-z0-9]+")) {
             if (!token.isEmpty()) {
@@ -373,7 +484,11 @@ final class BotWords {
         }
     }
 
-    /** Les noms francais des objets du mod, lus une fois dans ses traductions (le jar les contient). */
+    /**
+     * Les noms francais des objets et des blocs, lus une fois : ceux du mod dans ses traductions (le jar
+     * les contient), puis ceux de chaque mod installe dans les siennes (un serveur dedie ne charge que
+     * l'anglais : sans cela, « l'inscripteur » d'AE2 ou « le tiroir » ne lui diraient rien).
+     */
     private static synchronized Map<String, String> french() {
         if (french != null) {
             return french;
@@ -381,21 +496,51 @@ final class BotWords {
         Map<String, String> names = new HashMap<>();
         for (String namespace : NAMESPACES) {
             try (InputStream in = BotWords.class.getResourceAsStream("/assets/" + namespace + "/lang/fr_fr.json")) {
-                if (in == null) {
-                    continue;
-                }
-                JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
-                        .getAsJsonObject();
-                for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
-                    if (entry.getKey().startsWith("item.") || entry.getKey().startsWith("block.")) {
-                        names.put(entry.getKey(), entry.getValue().getAsString());
-                    }
+                if (in != null) {
+                    read(in, names);
                 }
             } catch (Exception error) {
                 DoHy.LOGGER.warn("Coequipier : traductions {} illisibles ({})", namespace, error.toString());
             }
         }
+        int own = names.size();
+        Map<String, Integer> mods = new LinkedHashMap<>();
+        try {
+            for (IModInfo mod : ModList.get().getMods()) {
+                String namespace = mod.getModId();
+                String path = "assets/" + namespace + "/lang/fr_fr.json";
+                JarContents contents = mod.getOwningFile().getFile().getContents();
+                if (namespace.equals(DoHy.MOD_ID) || !contents.containsFile(path)) {
+                    continue;
+                }
+                int before = names.size();
+                try (InputStream in = contents.openFile(path)) {
+                    if (in != null) {
+                        read(in, names);
+                    }
+                } catch (Exception error) {
+                    DoHy.LOGGER.debug("Coequipier : traductions de {} illisibles ({})", namespace, error.toString());
+                }
+                if (names.size() > before) {
+                    mods.put(namespace, names.size() - before);
+                }
+            }
+        } catch (RuntimeException | LinkageError error) {
+            DoHy.LOGGER.warn("Coequipier : traductions des mods illisibles ({})", error.toString());
+        }
+        DoHy.LOGGER.info("Coequipier : {} noms francais du mod, et ceux des mods installes {}", own, mods);
         french = names;
         return names;
+    }
+
+    /** Les noms d'objets et de blocs d'un fichier de langue ; ceux deja connus restent (le mod d'abord). */
+    private static void read(InputStream in, Map<String, String> names) {
+        JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+            if ((entry.getKey().startsWith("item.") || entry.getKey().startsWith("block."))
+                    && entry.getValue().isJsonPrimitive()) {
+                names.putIfAbsent(entry.getKey(), entry.getValue().getAsString());
+            }
+        }
     }
 }
