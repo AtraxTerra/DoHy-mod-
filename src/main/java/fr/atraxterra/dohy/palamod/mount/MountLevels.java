@@ -73,4 +73,20 @@ public final class MountLevels {
     public static int slots(MountSpecies species, int level) {
         return Math.max(1, species.slotsAtMax() * level / 100);
     }
+
+    /**
+     * Le niveau ou s'ouvre la case {@code slot} (de 0) : le premier ou {@link #slots} la depasse.
+     * 0 pour la premiere, toujours ouverte ; -1 au-dela des cases de l'espece.
+     */
+    public static int slotLevel(MountSpecies species, int slot) {
+        int max = species.slotsAtMax();
+        if (slot <= 0) {
+            return 0;
+        }
+        if (slot >= max) {
+            return -1;
+        }
+        // max x L / 100 >= slot + 1, au plus petit L.
+        return (100 * (slot + 1) + max - 1) / max;
+    }
 }

@@ -1,0 +1,6 @@
+{
+  "_comment": "Ce que le coequipier ne touche jamais, meme quand son proprietaire le lui demande (« mets ca dedans », « vide-le ») : ni y mettre, ni y prendre, ni y ranger. Un serveur y ajoute par datapack les blocs a proteger. Les entrees absentes sont ignorees.",
+  "values": [
+    { "id": "minecraft:ender_chest", "required": false }
+  ]
+}
