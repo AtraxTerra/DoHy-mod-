@@ -212,6 +212,15 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-06 (suite) — Le bleuet dans le chaudron
+
+Demandé le 2026-12-06 (« ajoute le bleuet au chaudron »). Le chaudron de l'alchimiste ne prenait
+que les fleurs de l'original (Minecraft 1.7.10) et répondait « Le chaudron ne transforme pas :
+Bleuet ». Le bleuet compte désormais comme les tulipes et la marguerite : 2 XP d'Alchimiste par
+fleur dès le niveau 15, les mêmes chances de fleur rare (minérale, paladium, harpagophytum, endium,
+clathrus). Le guide de l'XP le liste tout seul (il lit `CauldronCoreBlockEntity.FLOWER_XP`).
+Aucune fleur ne se vend ni ne s'achète au shop : pas de nouvelle source d'argent.
+
 ### 2026-12-06 (suite) — La refonte des menus : sept rubriques
 
 Demandé le 2026-12-06 (« fais une refonte des menus, il y a trop d'onglet et je m'y perd »). La

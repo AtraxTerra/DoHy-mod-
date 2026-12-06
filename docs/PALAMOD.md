@@ -1461,7 +1461,8 @@ Sans verrou : fiole, extracteur, potion de foudre, fleurs, pollens, bibliothèqu
     s'achète 4 $ et les pépites se revendent 27 $, de l'argent infini ;
   - coquelicot et ses cousins, pissenlit : par fleur, 1/500 fleur minérale, 1/300 fleur de
     paladium, 1/5 000 harpagophytum, 1/15 000 fleur d'endium, 1/1 754 clathrus ; XP 0,75 à 2
-    par fleur dès Alchimiste 15 ;
+    par fleur dès Alchimiste 15. **Ajout** (2026-12-06, demandé) : le bleuet, venu après
+    l'original (Minecraft 1.14), compte comme les tulipes : XP 2, mêmes chances de fleur rare ;
   - fleur de paladium : un lingot de paladium (XP 100 dès 80) ;
   - fleur d'endium (Alchimiste 100) : un pollen d'endium, plus 25 % paladium, 15 % titane,
     10 % améthyste, 0,2 % pépite d'endium ;
