@@ -187,6 +187,10 @@ final class ShotSamples {
             LOG.info("dohy-shots: TYPES {} objets differents proposes, {} gardes (attendu 63)", types, stored);
             LOG.info("dohy-shots: VERDICT capacite {}", ok ? "OK" : "ECHEC");
         }));
+        // le joueur d'abord, pour que le troncon soit charge avant de poser le lecteur
+        ShotHarness.SHOTS.add(server("d4a_aller", 60, player ->
+                command(player, String.format(java.util.Locale.ROOT, "tp %s %.1f %.1f %.1f 180 28",
+                        player.getName().getString(), DRIVE.getX() + 0.5, (double) DRIVE.getY(), DRIVE.getZ() + 2.2))));
         ShotHarness.SHOTS.add(server("d4_lecteur", 140, player -> {
             ServerLevel level = (ServerLevel) player.level();
             Block energy = BuiltInRegistries.BLOCK.getValue(Identifier.parse("ae2:creative_energy_cell"));
@@ -202,7 +206,9 @@ final class ShotSamples {
                         net.minecraft.core.Direction>) facing;
                 state = state.setValue(directions, net.minecraft.core.Direction.SOUTH);
             }
-            level.setBlock(DRIVE, state, Block.UPDATE_ALL);
+            boolean placed = level.setBlock(DRIVE, state, Block.UPDATE_ALL);
+            LOG.info("dohy-shots: LECTEUR pose={} bloc={} entite={} joueur={}", placed, level.getBlockState(DRIVE),
+                    level.getBlockEntity(DRIVE), player.blockPosition());
             if (!(level.getBlockEntity(DRIVE) instanceof DriveBlockEntity be)) {
                 LOG.info("dohy-shots: pas de lecteur en {}", DRIVE);
                 return;
@@ -225,8 +231,6 @@ final class ShotSamples {
             }
             be.getInternalInventory().setItemDirect(slot, new ItemStack(item("ae2:item_storage_cell_256k")));
             be.setChanged();
-            command(player, String.format(java.util.Locale.ROOT, "tp %s %.1f %.1f %.1f 180 28",
-                    player.getName().getString(), DRIVE.getX() + 0.5, (double) DRIVE.getY(), DRIVE.getZ() + 2.2));
             LOG.info("dohy-shots: LECTEUR {} disques poses", slot + 1);
         }));
         ShotHarness.SHOTS.add(server("d5_reseau", 10, player -> {
