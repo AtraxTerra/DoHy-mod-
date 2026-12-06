@@ -81,6 +81,8 @@ public final class Achievements {
     public static final String HAMMER_SMELT = "hammer:smelt";
     public static final String ENCHANTED_PICKAXE = "own:enchanted_paladium_pickaxe";
     public static final String ENDIUM_SET = "wear:endium_set";
+    /** Une borne ME ouverte sur un reseau en ligne ({@code compat.ae2.Ae2Progress} le releve). */
+    public static final String AE2_ONLINE_TERMINAL = "ae2:online_terminal";
 
     /** Les objets dont on note la plus grosse quantite portee a la fois ({@link Progress#owned}). */
     static final Set<String> WATCHED = new java.util.HashSet<>();
@@ -97,6 +99,11 @@ public final class Achievements {
         if (amount > 0) {
             data(player).add(key, amount);
         }
+    }
+
+    /** Note qu'un compteur a atteint au moins cette valeur (un etat constate, pas un geste a cumuler). */
+    public static void reached(ServerPlayer player, String key, long value) {
+        data(player).atLeast(key, value);
     }
 
     /** Une vente au shop : une vente de plus, et son montant. */

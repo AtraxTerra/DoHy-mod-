@@ -291,7 +291,7 @@
         {
           "title": "Les structures",
           "text": [
-            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers)."
+            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers), reseau ME de depart (avec AE2, deux sources d'energie)."
           ]
         }
       ],
@@ -307,7 +307,8 @@
         "monture",
         "spawners",
         "dimension_mineur",
-        "reserve_or"
+        "reserve_or",
+        "ae2"
       ],
       "plans": [
         "grinder",
@@ -317,7 +318,8 @@
         "enclos",
         "spawners",
         "portail_mineur",
-        "reserve"
+        "reserve",
+        "reseau_me"
       ],
       "discover": {
         "always": true,
@@ -456,6 +458,13 @@
           "title": "La demande du jour",
           "text": [
             "Certains objets se vendent plus cher ce jour-la."
+          ]
+        },
+        {
+          "title": "Les contrats a livrer",
+          "text": [
+            "Certains contrats se livrent : un clic sur leur carte prend dans ton sac ce qu'ils demandent, en une ou plusieurs fois.",
+            "Ceux d'AE2 (silicium, processeurs) ne sortent que si AE2 est installe."
           ]
         },
         {
@@ -6084,7 +6093,7 @@
         "Avec PalaMod et DoHy"
       ],
       "summary": [
-        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, comment le brancher aux machines du PalaMod, et ses disques Paladium."
+        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, comment le brancher aux machines du PalaMod, ses disques Paladium, un plan de reseau de depart, ses succes et ses contrats."
       ],
       "sections": [
         {
@@ -6108,6 +6117,15 @@
           "text": [
             "- La chambre a vibrations d'AE2 brule du combustible.",
             "- L'accepteur d'energie prend le FE : le biogenerateur de DoHy pose contre lui, ou un cable de NTM NEXT (5 HE = 1 FE)."
+          ]
+        },
+        {
+          "title": "Reseau ME de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan reseau_me) : une source d'energie, une cellule d'energie et un lecteur ME cote a cote. Les blocs d'AE2 se branchent par leurs faces.",
+            "- Chambre a vibrations : elle brule du combustible, rien d'autre a brancher.",
+            "- Biogenerateur DoHy : il brule du fourrage et pousse son energie dans l'accepteur pose contre lui. Ses 3 x 3 x 3 cases restent libres.",
+            "Ensuite, un cable contre le lecteur et la borne ME sur ce cable (l'hologramme ne montre pas les cables). Des disques dans le lecteur : le reseau range tout."
           ]
         },
         {
@@ -6137,6 +6155,13 @@
             "- Vide, accroupi, un clic droit le rend en boitier et composant.",
             "Plus il est grand, plus il consomme a vide : de 3 AE/t (amethyste) a 4,5 AE/t (endium)."
           ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Venu du ciel (une meteorite), Silicium et circuits (les trois processeurs), Premier reseau ME (une borne ouverte sur un reseau alimente), Plus grand que 256k et Archiviste d'endium (les disques Paladium).",
+            "Deux contrats du jour possibles : livrer 64 silicium, livrer 16 processeurs. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois."
+          ]
         }
       ],
       "see": [
@@ -6146,7 +6171,10 @@
         "create",
         "tiroirs",
         "shop",
-        "mineur"
+        "mineur",
+        "plans",
+        "succes",
+        "contrats"
       ],
       "discover": {
         "items": [
@@ -6154,7 +6182,10 @@
           "ae2:inscriber",
           "ae2:meteorite_compass"
         ]
-      }
+      },
+      "plans": [
+        "reseau_me"
+      ]
     },
     {
       "id": "lucky_blocks",
