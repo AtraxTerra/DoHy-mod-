@@ -20,14 +20,16 @@ import net.minecraft.world.level.storage.ValueOutput;
  * {@code TileEntityGuardianBox} : trois mini golems y travaillent. Toutes les
  * 8 minutes, chacun mange une croquette et rend le metal choisi — 10 fer, 5
  * amethyste, 3 titane ou 1 paladium —, au plus le meilleur maker qu'ils ont
- * tous. Un mini golem fait 144 productions, puis se repare a la cle.
+ * tous.
  *
  * <p>Le metal se choisit accroupi, main vide, d'un clic droit sur la boite.
  *
  * <p><b>Ecarts</b> : la structure est verifiee pour travailler, plus seulement
  * pour ouvrir ; le metal ne deborde plus dans les cases de croquettes ; les
  * mini golems se retirent a la main, comme un objet (l'original les rendait en
- * pierre, par un bouton, sans verifier qui).
+ * pierre, par un bouton, sans verifier qui). Les mini golems ne s'usent plus
+ * (demande du joueur, 2026-12-06) : l'original les arretait apres 144
+ * productions, a reparer a la cle ; ceux qui s'etaient arretes repartent.
  *
  * <p>L'ecran officiel (2026-12-04, GolemBoxScreen) rend ses boutons : les quatre
  * metaux ({@link #BUTTON_METAL}, un metal que les golems savent faire) et la
@@ -174,7 +176,8 @@ public class GolemBoxBlockEntity extends MachineBlockEntity implements WorldlyCo
         for (int slot = 0; slot < GOLEM_SLOTS; slot++) {
             ItemStack golem = items.get(slot);
             GolemData data = golem.get(PalaGolem.GOLEM_DATA.get());
-            if (data == null || !data.has(GolemUpgrade.INBOX) || data.bestMaker() < tier || data.durability() <= 0) {
+            // Sans usure : un golem arrete a zero (avant le 2026-12-06) travaille de nouveau.
+            if (data == null || !data.has(GolemUpgrade.INBOX) || data.bestMaker() < tier) {
                 continue;
             }
             int croquette = croquette();
@@ -184,7 +187,6 @@ public class GolemBoxBlockEntity extends MachineBlockEntity implements WorldlyCo
             }
             insert(yield);
             items.get(croquette).shrink(1);
-            golem.set(PalaGolem.GOLEM_DATA.get(), data.withDurability(data.durability() - 1));
             produced = true;
         }
         if (produced) {

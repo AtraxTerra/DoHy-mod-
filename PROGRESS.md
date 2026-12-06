@@ -212,6 +212,16 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-06 (suite) — Les mini golems ne s'usent plus
+
+Demandé le 2026-12-06 (« ajoute aussi que les mini golem n'ont plus de durabilité »). Dans la boîte
+à golem, un mini golem s'arrêtait après 144 productions et se réparait à la clé (clé, mini golem,
+bloc de paladium, puis trois blocs de paladium pour refaire le mini golem). La boîte ne compte plus
+l'usure : un golem arrêté à zéro se remet au travail, sans rien faire. L'objet perd sa barre et sa
+ligne « Productions : x / 144 ». L'usure reste dans les données du golem (lue, jamais décomptée),
+pour ne rien casser aux mondes joués ; la recette de la clé reste, elle rend un mini golem en
+pierre de gardien. L'encyclopédie le dit (« sans jamais s'user »).
+
 ### 2026-12-06 (suite) — Le bleuet dans le chaudron
 
 Demandé le 2026-12-06 (« ajoute le bleuet au chaudron »). Le chaudron de l'alchimiste ne prenait
