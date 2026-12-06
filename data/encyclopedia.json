@@ -6084,7 +6084,7 @@
         "Avec PalaMod et DoHy"
       ],
       "summary": [
-        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, et comment le brancher aux machines du PalaMod."
+        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, comment le brancher aux machines du PalaMod, et ses disques Paladium."
       ],
       "sections": [
         {
@@ -6126,6 +6126,16 @@
             "Par les memes faces que les entonnoirs : un bus ne prend que les sorties (les particules du cobblebreaker, pas sa cobblestone).",
             "Le broyeur, la palaforge et la palamachine se travaillent a la main : rien ne s'y branche.",
             "L'entonnoir en paladium remplit et vide aussi les blocs d'AE2 (coffre en pierre celeste, interface, inscripteur, chargeur) et des autres mods."
+          ]
+        },
+        {
+          "title": "Disques Paladium",
+          "text": [
+            "Au-dessus du disque 256k d'AE2, quatre disques aux metaux de Paladium : amethyste 1M, titane 4M, paladium 16M, endium 64M. 63 types chacun, comme ceux d'AE2.",
+            "- Le composant : trois composants du palier d'en dessous (le 256k d'AE2 pour l'amethyste), quatre lingots du metal, un processeur d'ingenierie et du verre de quartz.",
+            "- Le disque : le composant dans un boitier de stockage ME, ou avec ses materiaux (verre de quartz, redstone, fer et un lingot du metal).",
+            "- Vide, accroupi, un clic droit le rend en boitier et composant.",
+            "Plus il est grand, plus il consomme a vide : de 3 AE/t (amethyste) a 4,5 AE/t (endium)."
           ]
         }
       ],
