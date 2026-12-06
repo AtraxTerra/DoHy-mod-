@@ -2103,15 +2103,26 @@
           "text": [
             "- Mange des croquettes (machine a croquettes).",
             "- Voies : utilitaire, guerriere ou farmeur ; les deux dernieres s'excluent.",
-            "- Attaque les soldats des nations qui t'assiegent."
+            "- Attaque les soldats des nations qui t'assiegent.",
+            "- Son ecran (clic droit) : niveau, vie, degats, stockage et arbre. Une liste blanche ou une etiquette renommee tenue a la souris, cliquee sur sa case, lui donne ses noms ou son nom."
           ]
         },
         {
           "title": "La boite a golem",
           "text": [
-            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes.",
+            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes, sans jamais s'user.",
             "Ton coequipier (/bot) peut s'en occuper : il range le metal au coffre le plus proche et remet des croquettes, meme quand tu es deconnecte.",
             "! Le plan de construction montre la boite."
+          ]
+        },
+        {
+          "title": "Les croquettes",
+          "text": [
+            "La machine a croquettes : un seau de lave (40 fournees), puis un ingredient par case, fibres, mineraux et proteines.",
+            "- En-cas, 5 croquettes : pasteque, citrouille ou canne a sucre ; pierre ou cobblestone ; chair putrefiee.",
+            "- Gouter, 8 : deux ingredients de gouter (verrue du Nether, pomme de terre ou carotte ; gravier ; boeuf, poulet, porc ou oeuf crus).",
+            "- Gros repas, 16 : un ingredient de repas (pomme ou ble ; cobblestone moussue ; morue ou saumon) et un autre de gouter ou de repas.",
+            "Le troisieme ingredient est libre. L'ecran dit ce que tu vas obtenir, et ce qui manque."
           ]
         }
       ],
