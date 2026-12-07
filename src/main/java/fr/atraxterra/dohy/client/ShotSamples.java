@@ -282,6 +282,14 @@ final class ShotSamples {
         return (long) method.invoke(null);
     }
 
+    private static Object fieldOf(String name) {
+        try {
+            return landes(name);
+        } catch (ReflectiveOperationException e) {
+            return "illisible";
+        }
+    }
+
     private static boolean landesReady() {
         try {
             return (long) landes("preparing") == Long.MIN_VALUE && landes("arrival") != null
@@ -557,18 +565,37 @@ final class ShotSamples {
         }));
         ShotHarness.SHOTS.add(serverUntil("l2_preparee", 10, ShotSamples::landesReady, player ->
                 LOG.info("dohy-shots: LANDES remise faite, attente de la plateforme : {}", landesState())));
-        ShotHarness.SHOTS.add(server("l3_entree", 120, player -> {
-            LOG.info("dohy-shots: LANDES zone neuve preparee en {} s ; {} ; {}",
-                    String.format(java.util.Locale.ROOT, "%.1f", (System.nanoTime() - remiseAt) / 1.0e9d),
-                    windowReport(), landesState());
+        // La plateforme posee, on attend que son ticket se rende et que ses chunks se dechargent.
+        ShotHarness.SHOTS.add(server("l3_plateforme_posee", 500, player ->
+                LOG.info("dohy-shots: LANDES zone neuve preparee en {} s ; {} ; {}",
+                        String.format(java.util.Locale.ROOT, "%.1f", (System.nanoTime() - remiseAt) / 1.0e9d),
+                        windowReport(), landesState())));
+        ShotHarness.SHOTS.add(server("l3b_entree", 10, player -> {
+            ServerLevel level = Landes.level(player.level().getServer());
+            BlockPos pad;
+            try {
+                pad = (BlockPos) landes("arrival");
+            } catch (ReflectiveOperationException e) {
+                pad = BlockPos.ZERO;
+            }
+            LOG.info("dohy-shots: LANDES avant l'entree : chunk de la plateforme charge={} ticket tenu={}",
+                    level.getChunkSource().getChunkNow(pad.getX() >> 4, pad.getZ() >> 4) != null, fieldOf("holding"));
             window();
+            remiseAt = System.nanoTime();
             long start = System.nanoTime();
             Landes.enter(player);
-            LOG.info("dohy-shots: LANDES entree en {} ms, aux Landes={} en {}", (System.nanoTime() - start) / 1_000_000L,
-                    Landes.inLandes(player), player.blockPosition());
+            LOG.info("dohy-shots: LANDES entree demandee en {} ms, aux Landes={}", (System.nanoTime() - start) / 1_000_000L,
+                    Landes.inLandes(player));
         }));
+        ShotHarness.SHOTS.add(serverUntil("l3c_arrivee", 120, () -> {
+            IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+            return server != null && !server.getPlayerList().getPlayers().isEmpty()
+                    && Landes.inLandes(server.getPlayerList().getPlayers().get(0));
+        }, player -> LOG.info("dohy-shots: LANDES attente de l'arrivee (plateforme dechargee)")));
         ShotHarness.SHOTS.add(server("l4_attente", 10, player -> {
-            LOG.info("dohy-shots: LANDES apres l'entree (chunks autour du joueur) : {}", windowReport());
+            LOG.info("dohy-shots: LANDES apres l'entree, arrivee {} s apres la demande (chunks autour du joueur) : {}",
+                    String.format(java.util.Locale.ROOT, "%.1f", (System.nanoTime() - remiseAt) / 1.0e9d),
+                    windowReport());
             tp(player, "minecraft:overworld", 300.5d, -55.5d, 309.5d, 180.0f, 28.0f);
         }));
         // Une remise, puis la demande des Landes une seconde apres, pendant la preparation.
