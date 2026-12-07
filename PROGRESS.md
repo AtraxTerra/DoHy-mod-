@@ -212,6 +212,13 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-07 (suite) — Le muguet dans le chaudron
+
+Demandé le 2026-12-07 (« 1 2 3 4 5 directement » ; la proposition 4). Le muguet suit la règle du
+bleuet : 2 XP d'Alchimiste par fleur dès le niveau 15, les mêmes chances de fleur rare. Avant, le
+chaudron répondait « ne transforme pas : Muguet ». Le guide de l'XP le liste tout seul. Pas de
+nouvelle source d'argent : aucune fleur ne se vend au shop.
+
 ### 2026-12-07 — AE2 et NTM NEXT : compatibilité vérifiée
 
 Demandé le 2026-12-07 (« Vérifie que ae2 soit bien compatible avec ntm next »). Compatibles :

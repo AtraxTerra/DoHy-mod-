@@ -62,6 +62,7 @@ public class CauldronCoreBlockEntity extends BlockEntity {
      * <p><b>Ajout</b> : le bleuet, venu apres l'original (Minecraft 1.14), compte comme
      * les tulipes et la marguerite, fleurs des memes prairies : 2, et la meme chance de
      * fleur rare. Sans lui, le chaudron repondait « ne transforme pas : Bleuet ».
+     * Le muguet, venu avec lui, suit la meme regle (2, meme chance de fleur rare).
      */
     public static final Map<Item, Double> FLOWER_XP = Map.ofEntries(
             Map.entry(Items.DANDELION, 0.75d), Map.entry(Items.POPPY, 0.75d),
@@ -69,7 +70,7 @@ public class CauldronCoreBlockEntity extends BlockEntity {
             Map.entry(Items.AZURE_BLUET, 2.0d), Map.entry(Items.RED_TULIP, 2.0d),
             Map.entry(Items.ORANGE_TULIP, 2.0d), Map.entry(Items.WHITE_TULIP, 2.0d),
             Map.entry(Items.PINK_TULIP, 2.0d), Map.entry(Items.OXEYE_DAISY, 2.0d),
-            Map.entry(Items.CORNFLOWER, 2.0d));
+            Map.entry(Items.CORNFLOWER, 2.0d), Map.entry(Items.LILY_OF_THE_VALLEY, 2.0d));
     public static final int FLOWER_XP_LEVEL = 15;
     public static final double PALADIUM_FLOWER_XP = 100.0d;
     public static final int PALADIUM_FLOWER_XP_LEVEL = 80;
@@ -177,7 +178,7 @@ public class CauldronCoreBlockEntity extends BlockEntity {
             int count = stack.getCount();
             Double flowerXp = FLOWER_XP.get(stack.getItem());
             if (flowerXp != null) {
-                // Coquelicot et ses metas, pissenlit, bleuet : une chance par fleur.
+                // Coquelicot et ses metas, pissenlit, bleuet, muguet : une chance par fleur.
                 for (int i = 0; i < count; i++) {
                     ItemStack rare = rareFlower(random);
                     if (!rare.isEmpty()) {
