@@ -13,7 +13,12 @@ import appeng.api.stacks.AEKey;
 import appeng.api.storage.MEStorage;
 import appeng.api.storage.StorageCells;
 import appeng.api.storage.cells.StorageCell;
+import appeng.api.networking.crafting.CalculationStrategy;
+import appeng.api.networking.crafting.ICraftingPlan;
+import appeng.api.networking.crafting.ICraftingSubmitResult;
+import appeng.blockentity.crafting.PatternProviderBlockEntity;
 import appeng.blockentity.storage.DriveBlockEntity;
+import appeng.server.testplots.CraftingPatternHelper;
 import com.mojang.logging.LogUtils;
 import fr.atraxterra.dohy.compat.ae2.Ae2Cells;
 import fr.atraxterra.dohy.guide.ariane.Ariane;
@@ -83,7 +88,13 @@ final class ShotSamples {
     private static final BlockPos BARREL = new BlockPos(430, -60, 308);
     private static final BlockPos TERMINAL = new BlockPos(BACKBONE_X, -60, 302);
 
+    // L'autocraft : une cellule de calcul et un fournisseur de motifs contre le cable, l'assembleur derriere.
+    private static final BlockPos CRAFTING = new BlockPos(BACKBONE_X + 1, -60, 305);
+    private static final BlockPos PROVIDER = new BlockPos(BACKBONE_X + 1, -60, 307);
+    private static final BlockPos ASSEMBLER = new BlockPos(BACKBONE_X + 2, -60, 307);
+
     private static long batteryMax;
+    private static java.util.concurrent.Future<ICraftingPlan> plan;
 
     private ShotSamples() {
     }
@@ -456,9 +467,45 @@ final class ShotSamples {
                     && seen.get(cobble) == 100;
             boolean mass = ironIn == 5000 && massStock == 5000 && seen.get(iron) == 5000 && ironOut == 1000
                     && massAfter == 4000;
-            boolean fluids = fluidIn == 4000 && barrelFill == 4000 && fluidOut == 1000 && barrelAfter == 3000;
-            LOG.info("dohy-shots: VERDICT caisse {} ; stockage de masse {} ; baril {}", items ? "OK" : "ECHEC",
-                    mass ? "OK" : "ECHEC", fluids ? "OK" : "ECHEC");
+            boolean fluids = fluidIn == 4000 && barrelFill == 4000;
+            LOG.info("dohy-shots: VERDICT caisse {} ; stockage de masse {} ; baril (reception) {}",
+                    items ? "OK" : "ECHEC", mass ? "OK" : "ECHEC", fluids ? "OK" : "ECHEC");
+            // Le baril de NTM est en reception par defaut : il ne rend rien, ni aux tuyaux de NTM ni a AE2.
+            // En tampon (recoit et envoie), le bus doit le voir et pouvoir en tirer.
+            try {
+                BlockEntity barrel = level.getBlockEntity(BARREL);
+                @SuppressWarnings({"unchecked", "rawtypes"})
+                Object buffer = Enum.valueOf((Class) Class.forName("com.hbm.blockentity.machine.storage.TransferMode"),
+                        "BUFFER");
+                call(barrel, "setMode", buffer);
+                LOG.info("dohy-shots: STOCKAGE baril passe en {}", call(barrel, "getMode"));
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: STOCKAGE mode du baril illisible : {}", error.toString());
+            }
+        }));
+        ShotHarness.SHOTS.add(server("n4b_baril_tampon", 20, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            IGrid grid = storageGrid(level);
+            Fluid fluid = ntmFluid();
+            if (grid == null || fluid == null) {
+                return;
+            }
+            MEStorage storage = grid.getStorageService().getInventory();
+            AEFluidKey key = AEFluidKey.of(fluid);
+            long seen = storage.getAvailableStacks().get(key);
+            long out = storage.extract(key, 1000, Actionable.MODULATE, IActionSource.empty());
+            long in = storage.insert(key, 500, Actionable.MODULATE, IActionSource.empty());
+            long fill = -1L;
+            try {
+                BlockEntity barrel = level.getBlockEntity(BARREL);
+                fill = ((Number) call(barrel.getClass().getField("tank").get(barrel), "getFill")).longValue();
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: STOCKAGE lecture du baril : {}", error.toString());
+            }
+            LOG.info("dohy-shots: STOCKAGE baril en tampon : le reseau voit {} mB, en tire {}, en remet {} ; "
+                    + "baril {} mB", seen, out, in, fill);
+            LOG.info("dohy-shots: VERDICT baril (tampon) {}", seen == 4000 && out == 1000 && in == 500 && fill == 3500
+                    ? "OK" : "ECHEC");
         }));
         ShotHarness.SHOTS.add(server("n5_borne", 60, player -> {
             ServerLevel level = (ServerLevel) player.level();
@@ -585,6 +632,61 @@ final class ShotSamples {
             long hbmKeys = byKey.values().stream().flatMap(List::stream).filter(n -> n.contains("hbm")).count();
             LOG.info("dohy-shots: TOUCHES ae2 {} ; hbm {} ; conflits entre les deux : {}", ae2Keys, hbmKeys, clashes);
             return null;
+        }));
+        ShotHarness.SHOTS.add(server("n10_autocraft_pose", 60, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            place(level, CRAFTING, "ae2:1k_crafting_storage");
+            place(level, PROVIDER, "ae2:pattern_provider");
+            place(level, ASSEMBLER, "ae2:molecular_assembler");
+            ItemStack pattern = CraftingPatternHelper.encodeCraftingPattern(level, new Object[]{
+                    Items.OAK_PLANKS, null, null, Items.OAK_PLANKS, null, null, null, null, null}, false, false);
+            if (level.getBlockEntity(PROVIDER) instanceof PatternProviderBlockEntity provider) {
+                ItemStack left = provider.getLogic().getPatternInv().addItems(pattern);
+                LOG.info("dohy-shots: AUTOCRAFT motif des batons pose : {}", left.isEmpty());
+            }
+            IGrid grid = storageGrid(level);
+            if (grid != null) {
+                long planks = grid.getStorageService().getInventory().insert(AEItemKey.of(Items.OAK_PLANKS), 64,
+                        Actionable.MODULATE, IActionSource.empty());
+                LOG.info("dohy-shots: AUTOCRAFT planches rangees {}", planks);
+            }
+        }));
+        ShotHarness.SHOTS.add(server("n11_autocraft_calcul", 40, player -> {
+            IGrid grid = storageGrid((ServerLevel) player.level());
+            if (grid == null) {
+                return;
+            }
+            LOG.info("dohy-shots: AUTOCRAFT processeurs {} ; motifs pour les batons {}",
+                    grid.getCraftingService().getCpus().size(),
+                    grid.getCraftingService().getCraftingFor(AEItemKey.of(Items.STICK)).size());
+            plan = grid.getCraftingService().beginCraftingCalculation(player.level(), () -> IActionSource.empty(),
+                    AEItemKey.of(Items.STICK), 32, CalculationStrategy.REPORT_MISSING_ITEMS);
+        }));
+        ShotHarness.SHOTS.add(server("n12_autocraft_lance", 200, player -> {
+            IGrid grid = storageGrid((ServerLevel) player.level());
+            if (grid == null || plan == null) {
+                return;
+            }
+            try {
+                ICraftingPlan job = plan.get(10, java.util.concurrent.TimeUnit.SECONDS);
+                ICraftingSubmitResult result = grid.getCraftingService().submitJob(job, null, null, true,
+                        IActionSource.empty());
+                LOG.info("dohy-shots: AUTOCRAFT plan simulation={} manque {} ; lance={} ({})", job.simulation(),
+                        job.missingItems(), result.successful(), result.errorCode());
+            } catch (Exception error) {
+                LOG.info("dohy-shots: AUTOCRAFT plan impossible : {}", error.toString());
+            }
+        }));
+        ShotHarness.SHOTS.add(server("n13_autocraft_mesure", 20, player -> {
+            IGrid grid = storageGrid((ServerLevel) player.level());
+            if (grid == null) {
+                return;
+            }
+            var seen = grid.getStorageService().getInventory().getAvailableStacks();
+            long sticks = seen.get(AEItemKey.of(Items.STICK));
+            long planks = seen.get(AEItemKey.of(Items.OAK_PLANKS));
+            LOG.info("dohy-shots: AUTOCRAFT batons {} (attendu 32) ; planches {} (attendu 48)", sticks, planks);
+            LOG.info("dohy-shots: VERDICT autocraft {}", sticks == 32 && planks == 48 ? "OK" : "ECHEC");
         }));
         ShotHarness.SHOTS.add(server("n9_vue", 60, player ->
                 tp(player, 427.0d, -58.0d, 314.0d, 160.0f, 25.0f)));
