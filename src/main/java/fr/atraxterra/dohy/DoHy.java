@@ -74,6 +74,8 @@ public final class DoHy {
         // Le profil et la vitrine (ProfileMod) : la description, la banniere, les badges, les objets.
         fr.atraxterra.dohy.profile.Profiles.register(modBus);
         fr.atraxterra.dohy.teammate.DoHyTeammates.register(modBus, container);
+        // Applied Energistics 2, s'il est installe : les cellules de stockage Paladium.
+        fr.atraxterra.dohy.compat.ae2.Ae2Compat.register(modBus);
         LOGGER.info("DoHy charge");
     }
 }

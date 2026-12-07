@@ -1728,6 +1728,22 @@ reprennent le calendrier de l'ancienne Mine.
 - On arrive sur une **plateforme** de 7 × 7 en planches de sapin, au sec, près du centre de la
   zone : quatre lanternes, la borne RETOUR, un panneau avec l'heure de la remise à neuf. Elle est
   posée une fois par tranche et gardée sur la dimension.
+- **La zone neuve se prépare d'avance** (2026-12-07, après l'audit du serveur) : dès la remise à
+  neuf, et au démarrage si la plateforme manque, ses chunks sont demandés par un ticket et générés
+  à côté du fil du serveur, un essai de sol à la fois. Avant, le premier joueur de la tranche les
+  faisait générer d'un coup : **10 à 15 secondes de gel du serveur** (« Can't keep up », les 2, 3,
+  4 et 6 décembre). Qui demande les Landes pendant la préparation lit « Les Landes se préparent :
+  tu y seras dans quelques secondes » et part dès que la plateforme est posée. Si les chunks ne
+  viennent pas en deux minutes, ils sont chargés d'un coup, comme avant.
+  `/fallendor admin landes info` dit « en préparation (essai n/15) » pendant ce temps.
+- **L'arrivée sans gel** : le premier tick d'un joueur dans une autre dimension lisait encore le
+  bloc qui le portait dans l'ancienne (`Entity.mainSupportingBlockPos`, gardé par le jeu jusqu'au
+  prochain pas), aux mêmes coordonnées : aux Landes, un chunk lointain jamais généré, que le
+  serveur générait d'un coup derrière toute la file de la zone (11 s de gel en CI, le reste des
+  gels du serveur). `world/SupportingBlockReset` l'oublie à chaque changement de dimension, pour
+  toutes les dimensions. Et la plateforme est tenue chargée avant chaque départ et dix secondes
+  après : si elle ne l'est pas (après un redémarrage), le joueur lit « Les Landes se chargent » et
+  part la seconde suivante.
 
 ### Les règles
 
@@ -1821,8 +1837,10 @@ au spawn, et ses fichiers sont effacés au démarrage.
 
 Demande du joueur : « Peux-tu aborder la partie Applied Energistic ? », puis « AE2 dans le reste
 du serveur » (et rien de plus pour le coéquipier). AE2 26.2.1-alpha tourne sur le serveur avec
-GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de son code. Fiche
-« AE2 » de l'encyclopédie (Technique).
+GuideME et AE2 Wireless Terminals. DoHy ne l'exige pas : il compile contre AE2 26.2.1-alpha
+(`compileOnly`, Maven de Modrinth) et le déclare facultatif ; sans AE2, il n'enregistre rien de ce
+qui en dépend (`compat/ae2/Ae2Compat.loaded()`). Avec AE2, il ajoute les disques de stockage Paladium
+(ci-dessous). Fiche « AE2 » de l'encyclopédie (Technique).
 
 ### Ses matières
 
@@ -1897,6 +1915,164 @@ GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de s
 
 Pas essayé : un vrai bus ou une interface d'AE2 branchés sur un réseau (ils demandent la même
 capacité, par les mêmes appels que l'essai), Create et NTM NEXT.
+
+### Les disques de stockage Paladium (2026-12-06)
+
+Demande du joueur : « Pour la partie applied energistic que propose tu ? », puis « 2 et 3 » (la
+proposition 2 : des disques plus grands que le 256k d'AE2, aux métaux de Paladium).
+
+| Disque | Capacité | Un seul type, au plus | À vide |
+|---|---|---|---|
+| 256k d'AE2 (pour comparer) | 262 144 octets | 2 080 768 objets | 2,5 AE/t |
+| Améthyste (1M) | 1 048 576 octets | 8 323 072 objets | 3 AE/t |
+| Titane (4M) | 4 194 304 octets | 33 292 288 objets | 3,5 AE/t |
+| Paladium (16M) | 16 777 216 octets | 133 169 152 objets | 4 AE/t |
+| Endium (64M) | 67 108 864 octets | 532 676 608 objets | 4,5 AE/t |
+
+- **Comme les disques d'AE2** (`BasicStorageCell`) : 63 types, 8 octets par type et par k, 8 objets
+  par octet ; ×4 par palier. Dans le lecteur ME, chacun montre sa couleur (modèles
+  `drive_<métal>_item_cell`) ; dans l'inventaire, leur voyant prend la teinte d'état d'AE2 (vert à
+  vide, puis bleu, orange, rouge).
+- **Le composant** : trois composants du palier d'en dessous (le composant 256k d'AE2 pour
+  l'améthyste), un processeur d'ingénierie, du verre de quartz et quatre lingots du métal — la
+  forme des recettes de composants d'AE2, les lingots à la place de la redstone.
+- **Le disque** : le composant dans un boîtier de stockage ME (sans forme), ou avec ses matériaux
+  (verre de quartz, redstone, fer et un lingot du métal, la forme du disque d'AE2). Vide, accroupi +
+  clic droit, il se rend en boîtier et composant (recette `ae2:storage_cell_disassembly`).
+- Les 16 recettes (`data/dohy/recipe/ae2/`) portent la condition `neoforge:mod_loaded` d'AE2.
+  Textures dessinées pour DoHy à la palette des lingots : AE2 est sous licence CC BY-NC-SA, rien
+  n'en est copié (ses identifiants seuls : la teinte `ae2:storage_cell_state`, ses objets).
+- AE2 est en alpha : une mise à jour qui changerait le constructeur des disques empêcherait DoHy de
+  démarrer. Avant de mettre AE2 à jour sur le serveur, vérifier en CI (`ui-shots`).
+
+| Vérifié en jeu (captures CI, AE2 26.2.1-alpha, GuideME et JEI chargés) | Résultat |
+|---|---|
+| Un disque rempli d'un seul type de pierre | les capacités du tableau, à l'objet près |
+| 80 objets différents proposés à un disque | 63 gardés |
+| Lecteur ME alimenté : améthyste vide, titane à moitié, paladium plein, endium vide, 256k d'AE2 | réseau en ligne ; 149 553 152 pierres vues (paladium + titane) ; 50 000 000 terres rangées en plus |
+| Accroupi + clic droit sur un disque en paladium vide | un boîtier de stockage ME et un composant en paladium |
+| Recettes chargées | 16 sur 16 ; JEI montre le composant et le disque (forme et boîtier) |
+
+### AE2 dans la progression : succès, contrats à livrer, plan du réseau (2026-12-06)
+
+Demande du joueur : « 2 et 3 » (la proposition 3 : AE2 dans la progression — des succès, des
+contrats, un plan « Réseau ME de départ » dans Aide › Plans). Rien de cela n'existe sans AE2.
+
+- **Cinq succès**, onglet Autres (`AchievementCatalogue.ae2`) :
+
+  | Succès | Étapes | Prime |
+  |---|---|---|
+  | Venu du ciel | de la pierre céleste ; une presse d'inscripteur ou le cube mystérieux | 50 000 $ |
+  | Silicium et circuits | un processeur logique, un de calcul, un d'ingénierie | 50 000 $ |
+  | Premier réseau ME | un lecteur ME ; une borne ME ; ouvrir une borne sur un réseau en ligne | 50 000 $ |
+  | Plus grand que 256k | un disque en améthyste (1M) | 50 000 $ |
+  | Archiviste d'endium | les quatre disques Paladium | 1 000 000 $ |
+
+  Un objet compte s'il a été fabriqué, posé ou porté une fois (`got` : statistiques du jeu et
+  inventaire relevé toutes les cinq secondes) : un processeur sort de l'inscripteur, pas de
+  l'établi. « Ouvrir une borne en ligne » : `compat/ae2/Ae2Progress` regarde chaque seconde l'écran
+  ouvert ; une borne posée sur un câble ou une borne sans fil, sur un réseau alimenté dont le canal
+  est attribué (le coffre ME et la cellule portable, qui ne voient que leur disque, ne comptent
+  pas). Si une mise à jour d'AE2 déplaçait ses classes, la vérification s'arrête, notée une fois au
+  journal, sans rien faire tomber.
+- **Les contrats à livrer** : un nouveau type de contrat, `DELIVER`. Il ne se remplit pas en jouant :
+  sur l'écran des contrats, sa carte dit « sur toi : n » et, si le joueur porte ce qu'il demande, un
+  clic le livre (le sac et la barre, ni l'armure ni la main gauche), en une ou plusieurs fois.
+  Seulement ce contrat-là : un autre qui demanderait la même chose ne compte pas les mêmes objets.
+  Deux contrats du jour : **livrer 64 silicium** et **livrer 16 processeurs** (tag
+  `#dohy:ae2_processors`, les trois, aux entrées facultatives). Un champ `requires` du fichier des
+  contrats (`data/contracts.json`) : la liste des mods sans lesquels le contrat ne se tire pas.
+- **Le plan « Réseau ME de départ »** (`/plan reseau_me`, Aide › Plans, fiche AE2) : une source
+  d'énergie, une cellule d'énergie et un lecteur ME, côte à côte (les blocs d'AE2 se branchent par
+  leurs faces). Deux variantes : la **chambre à vibrations** (3 blocs, 3 x 1 x 1) ou le
+  **biogénérateur DoHy** contre un accepteur d'énergie (4 blocs, 6 x 3 x 3 : les 26 cases que le
+  biogénérateur prend en se déployant doivent rester libres ; un autre bloc s'y montre à retirer).
+  La borne se pose ensuite sur un câble contre le lecteur : AE2 range câbles et bornes dans un bloc
+  que l'hologramme ne sait pas montrer. Sans AE2, le plan n'existe pas, et la fiche des plans ne le
+  signale pas comme une erreur (`Blueprints.unavailable`).
+
+| Vérifié en jeu (captures CI, AE2 26.2.1-alpha, GuideME et JEI chargés) | Résultat |
+|---|---|
+| Le plan, dans ses deux variantes, bâti à l'identique, 64 blés dans le biogénérateur, 32 charbons dans la chambre | 4 / 4 et 3 / 3 blocs en place, rien à retirer ; les deux lecteurs alimentés et en ligne |
+| Les objets des succès dans le sac, une borne posée sur un câble au-dessus du lecteur et ouverte | les cinq succès validés ; primes versées au dollar près (avec celles des succès de solde qu'elles déclenchent) |
+| 40 silicium livrés, puis 30 | 40 / 64, puis 64 / 64 : 9 000 $ versés, 6 silicium rendus au sac |
+| 5 processeurs logiques, 5 de calcul, 6 d'ingénierie et 7 redstone dans le sac | 16 / 16 livrés, la redstone reste |
+| Livrer sans rien porter ; un contrat déjà rempli ; un contrat qui ne se livre pas | trois refus, rien de pris |
+| Les deux contrats d'AE2 dans le fichier | chargés (26 contrats du jour), tirables avec AE2 |
+
+### Compatibilité avec NTM NEXT (vérifiée le 2026-12-07)
+
+Demande du joueur : « Vérifie que ae2 soit bien compatible avec ntm next ». Sur le serveur :
+AE2 26.2.1-alpha (avec GuideME 26.2.1-alpha et AE2WTLib 26.2.0-beta), NTM NEXT 1.0.5+mc26.2 (avec
+CrankShaft 1.7.1, NTM NEXT: Space 1.0.2 et Leafia 1.0.1).
+
+**NTM NEXT est écrit pour AE2.** Son code source (1.0.5, `Warfactory-Official/ntm-next`) le
+montre :
+
+- **La version d'AE2 est figée.** NTM déclare AE2 en dépendance facultative, à la version exacte
+  `[26.2.1-alpha]`, en 1.0.5 comme en 1.0.6. Mettre AE2 à jour sans que NTM suive empêcherait le
+  serveur de démarrer. Berskar compile aussi contre cette version.
+- **Énergie** (`AE2Energy`) : les réseaux de NTM alimentent les accepteurs d'énergie (bloc et
+  partie) et les contrôleurs d'AE2, comptés comme un seul consommateur par réseau AE2. NTM sert
+  d'abord ses propres machines : AE2 ne reçoit que le surplus. Le réglage `foreign_export_reserve`
+  (`config/hbm-runtime.toml`, 0 sur le serveur) peut lui réserver une part.
+- **Stockage** : NTM offre la capacité `ME_STORAGE` d'AE2 sur son stockage de masse et son grand
+  four à arc. Des mixins dans le stockage d'AE2 évitent de compter deux fois un stockage vu par
+  plusieurs bus.
+- **Contenus** : NTM lit les disques et les outils d'AE2 (radiations, objets qui changent avec le
+  temps). Son réglage `safe_me_drives` (mode LBSM, `config/hbm-content.toml`) rend les lecteurs ME
+  et les cellules portables non radioactifs ; il est activé sur le serveur.
+- **Autocraft** : des mixins sur les processeurs de calcul et les fournisseurs de motifs d'AE2.
+- **Recettes** : NTM ne retouche que celles de Mekanism et de TechReborn (`[foreign_mods]`), pas
+  celles d'AE2.
+
+Le serveur a démarré le 2026-12-07 à 00:00 avec les deux mods sans échec de mixin ni erreur qui
+les concerne.
+
+| Vérifié en jeu (captures CI : AE2 26.2.1-alpha, NTM NEXT 1.0.5, CrankShaft 1.7.1, Berskar) | Résultat |
+|---|---|
+| Une batterie de NTM (1 000 000 HE) et deux câbles de NTM jusqu'à un accepteur d'énergie, une cellule d'énergie et un lecteur d'AE2 | réseau en ligne ; en une dizaine de secondes, environ 400 000 HE donnés pour environ 40 000 AE stockés (10 HE font 1 AE) |
+| Bus de stockage d'AE2 sur une caisse de NTM | 100 pierres rangées, vues, 40 reprises |
+| Bus de stockage sur un stockage de masse de NTM | 5 000 lingots rangés, vus une seule fois, 1 000 repris |
+| Bus de stockage sur un baril de NTM, gazole | en réception (le réglage de départ du baril) : rempli de 4 000 mB, mais invisible du réseau. En tampon : 4 000 mB vus, 1 000 tirés, 500 remis |
+| Chaque fluide de NTM (160) dans une cellule de fluide d'AE2 | tous rangés et relus |
+| Les disques Paladium, sous les mixins de NTM | capacités exactes, à l'objet près |
+| Recettes : 376 d'établi d'AE2 contre 2 311 de NTM, et les fours | aucun conflit. 96 recettes d'AE2 prennent aussi un objet de NTM par un tag commun (par exemple la teinture des câbles colorés) ; 8 de NTM prennent le verre de quartz d'AE2 |
+| Autocraft : 32 bâtons (planches dans un disque) et 6 dalles (pierre dans un coffre derrière un bus) | les deux faits, comme dans le même essai sans NTM |
+| Touches | Ctrl et Maj servent aussi à NTM, comme à AE2 et au jeu ; selon le contexte, pas de conflit |
+
+## NTM NEXT dans la progression : succès, contrats à livrer, centrale de départ (2026-12-07)
+
+Demande du joueur : « 1 2 3 4 5 directement » (la proposition 2 : NTM NEXT dans la progression,
+sur le modèle d'AE2). Le parcours NTM (`/parcours`, 64 étapes en 12 chapitres, de l'enclume à la
+fusion) existait déjà ; ceci s'y ajoute sans rien en retirer. Rien de cela n'existe sans NTM NEXT.
+
+- **Cinq succès**, onglet Autres (`AchievementCatalogue.ntm`), et un sixième avec NTM Space :
+
+  | Succès | Étapes | Prime |
+  |---|---|---|
+  | Première centrale | un générateur à bois ; des câbles en cuivre rouge ; un socle de batterie | 50 000 $ |
+  | L'or noir | un derrick ou une pompe ; une raffinerie ; du polymère | 50 000 $ |
+  | Pile de Chicago | des briques de graphite ; un barreau d'uranium naturel ; un barreau de plutonium 239 | 50 000 $ |
+  | Le RBMK | une colonne de combustible ; une console RBMK ; une turbine industrielle | 50 000 $ |
+  | Soleil artificiel | un supercalculateur ; le tore de fusion ; un klystron ; la forge à plasma | 1 000 000 $ |
+  | Vers la Mun (NTM Space) | une fusée orbitale ; être sur la Mun ou sur Minmus | 250 000 $ |
+
+  Comme pour AE2, un objet compte s'il a été fabriqué, posé ou porté une fois (`got`) : qui avance
+  sans valider le parcours les obtient aussi. Rien qui touche aux armes de NTM.
+- **Deux contrats du jour à livrer** (type `DELIVER`, `requires: ["hbm"]`) : **64 lingots d'acier**
+  (le haut fourneau, étape 5 du parcours) et **16 barres de polymère** (le pétrole raffiné, puis
+  l'usine chimique). Ni l'un ni l'autre ne s'achète au shop.
+- **Le plan « Centrale NTM de départ »** (`/plan centrale_ntm`, Aide › Plans, fiche « Courant
+  NTM ») : le générateur à bois, quatre câbles en cuivre rouge, le socle de batterie, en ligne —
+  les étapes « Le générateur », « Les câbles » et « La batterie » du parcours. Les deux machines de
+  NTM prennent 2 × 2 × 2 cases et se posent d'un coup : la case du plan est leur cœur ; posées en
+  regardant dans le sens du plan, elles s'étendent vers l'avant et vers la gauche. Leurs autres
+  cases sont lues dans NTM (`MultiblockCoreBlock.footprint`, sans dépendre de NTM à la compilation)
+  et doivent rester libres : un bloc qui les gêne s'y montre à retirer. Le courant sort au dos du
+  générateur ; les câbles partent de là et touchent le cœur du socle, dont les quatre cases du bas
+  prennent le courant. Le générateur se pose éteint : on l'allume dans son écran, on lui donne du
+  bois ou du charbon, et une batterie dans le socle.
 
 ## Les palettes d'armement (2026-11-13)
 
@@ -2066,6 +2242,7 @@ plans).
 | `spawners` | paliers I à IV (7 x 7 à 17 x 17) | 47, 71, 119, 195 | `SpawnerBlueprint` |
 | `portail_mineur` | cadre de 4 x 5 | 10 (coins libres) | `MinerPortalShape`, obsidienne chargée à fond |
 | `reserve` | cubes de 5, 6, 7 | 98, 152, 218 | la réserve d'or ; le cœur : or liquide ou vide, rien d'autre |
+| `reseau_me` (avec AE2) | chambre à vibrations (3 x 1 x 1) ; biogénérateur DoHy (6 x 3 x 3) | 3 ; 4 (et 26 cases libres) | un réseau ME alimenté, en ligne (le lecteur) |
 
 Chaque plan reprend la forme vérifiée par le code de sa structure. **Vérifié en CI** : chaque taille
 bâtie à l'identique dans les quatre sens (64 constructions), toutes reconnues par la structure du
@@ -3147,8 +3324,8 @@ autour de lui** (à la distance de vue du serveur), les y fait tourner (distance
 fait **apparaître les monstres** : c'est ce qui en fait un remplaçant AFK. Il **reste connecté
 quand son propriétaire part**, et **revient seul au démarrage du serveur**, là où il était.
 
-Son corps suit les règles d'un joueur : il marche, saute, nage, court, ouvre les portes en bois,
-ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
+Son corps suit les règles d'un joueur : il marche, saute, nage, court, grimpe aux échelles, ouvre
+les portes en bois et les portillons (et les referme derrière lui), ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
 en main, clic droit maintenu). Le chemin est calculé par la navigation d'un zombie « pilote » jamais
 posé dans le monde, de la taille d'un joueur ; le coéquipier le suit en tenant ses touches.
 
@@ -3437,6 +3614,261 @@ Jamais dans le claim d'un autre. Pas de torches : *fabrique des torches*.
 **Les gestes** : quand tu le salues, il lève la main et **s'accroupit deux fois**, comme les joueurs
 entre eux ; accroupis-toi tout près de lui, il te répond de même.
 
+### Ce qui l'entoure (2026-12-04)
+
+Demandé le 2026-12-04 (« Peux-tu améliorer le bot » ; à la question de ce qu'il fallait faire :
+« Plus intelligent et peux interagir avec son environnement »). On lui **montre les choses du
+regard**, comme on pointe du doigt : on regarde la porte, le levier, le bloc ou l'endroit, et on lui
+parle (le regard porte à 48 blocs, un mur l'arrête). Sans rien montrer, il prend la chose la plus
+proche de son propriétaire. Comme un joueur : il y va, la regarde, fait un clic droit (la main vide
+pour le jeu : si la chose ne répond pas, rien de ce qu'il tient n'est posé).
+
+- **Les portes, les portillons, les trappes** : *ouvre la porte*, *ferme le portillon*, *ferme la
+  trappe*, *ouvre ça* ; *ferme toutes les portes* (ou *ferme tout*) : toutes celles qui sont
+  ouvertes à 12 blocs de toi. Une **porte double** : les deux battants. Une **porte en fer** : il
+  appuie sur son bouton ou actionne son levier (à deux blocs d'elle) ; sans bouton ni levier, il le
+  dit. *Ferme-la* reste une façon de le faire taire, pas une porte.
+- **Les boutons, les leviers, les cloches** : *appuie sur le bouton*, *actionne le levier* (*tire*,
+  *abaisse*, *bascule* ; *allume* ou *éteins le levier*), *sonne la cloche*. *Appuie* ou *allume ça*
+  sans nom : seulement la chose montrée (un levier pris au hasard pourrait tout déclencher).
+- **Casser** : *casse ça*, *casse ce bloc*, *détruis ça*, *enlève ce bloc* : le bloc montré, au
+  meilleur outil du sac et au temps qu'il faut (`BotDig` : les fissures se voient), ce qui tombe va
+  dans son sac. Jamais un bloc incassable, un bloc dans le claim d'un autre, un coffre qui contient
+  quelque chose (« vide-le d'abord »), ni un bloc qui touche la lave. *Casse-toi* ne casse rien.
+- **Aller là** : *va là*, *va là-bas*, *mets-toi là*, *va là où je regarde* : il va à l'endroit
+  regardé (sur le sol visé, ou devant le mur visé) et y tient son poste, tourné comme toi.
+  (*Viens ici* et *va ici* restent « suis-moi ».)
+- **Les bateaux et les wagonnets** : *monte dans le bateau*, *monte avec moi*, *embarque* : ton
+  bateau si tu y es (il prend la place de derrière : la barre reste à toi), sinon celui que tu
+  regardes, sinon le plus proche où il reste une place ; il y va (à la nage s'il le faut) et s'assied.
+  *Descends*, *sors du bateau*. **De lui-même**, en te suivant : tu montes dans un bateau à moins de
+  10 blocs de lui et il reste une place, il monte avec toi (« J'embarque avec toi ! ») et descend
+  quand tu descends. S'il était assis le premier, il change de place quand tu montes : la barre te
+  revient (le premier assis tient la barre). Seul à bord, il y reste tant que tu es près (12 blocs),
+  ou tant qu'il est à son poste ; assis, il ne s'accroupit plus (cela le ferait descendre).
+- **En marchant** : il ouvre les portes en bois **et les portillons** sur son chemin — le chemin du
+  pilote passe par un portillon fermé comme par une porte (le zombie, lui, ne sait pas ouvrir les
+  portillons : un enclos fermé était un mur, et il s'y téléportait) — et **les referme derrière
+  lui** dès qu'il en est sorti (pas sur quelqu'un qui est dans le passage, ni au nez d'un joueur
+  qui arrive — pour un portillon, seulement celui qui est juste devant ; s'il est déjà loin, il la
+  laisse). Ouverte sans y passer (on l'a arrêté devant) : il la referme aussi.
+
+Les commandes : `/bot ouvre`, `/bot ferme`, `/bot actionne` (le bouton ou le levier regardé),
+`/bot sonne`, `/bot casse`, `/bot va` (l'endroit regardé ; `/bot va <lieu>` : un lieu qu'il connaît),
+`/bot monte`, `/bot descends`. L'IA : `[ouvre: porte]`, `[ferme: toutes les portes]`, `[appuie]`,
+`[actionne]`, `[sonne]`, `[casse]`, `[va: là]`, `[monte]`, `[descends]`.
+
+### Il voit et réfléchit (2026-12-04)
+
+La suite de « plus intelligent » : il **regarde autour de lui** et en parle sans rien inventer, il
+**enchaîne les ordres**, et l'IA (en option) voit ce qu'il voit.
+
+- **« Qu'est-ce que tu vois ? »** (*tu vois quoi*, *il y a quoi autour*, *décris le coin*) : d'abord
+  les monstres à 24 blocs, groupés, avec d'où ils viennent **vus de toi** (« Zombie x2 (à 8 blocs
+  devant toi) », « juste derrière toi », « à ta gauche, plus haut ») ; puis les joueurs, les animaux
+  et les villageois ; puis, à 8 blocs : un générateur de monstres, les **minerais à l'air libre**
+  (jamais ceux cachés dans la roche : il ne voit pas à travers), les cultures à récolter, les
+  coffres, les fours, les lits, l'établi, les portes, les objets par terre ; enfin la lave toute
+  proche, ou le noir où les monstres apparaissent (« je peux éclairer le coin »).
+- **« Y a du danger ? »** (*il y a des monstres*, *on est en sécurité*, *tu entends quelque chose*) :
+  les trois monstres les plus proches et d'où ils viennent, un mot pour un creeper, la lave, le noir ;
+  sinon « Rien à signaler ».
+- **« C'est quoi ça ? »** (*c'est quoi ce bloc*, *qu'est-ce que c'est*, *c'est qui lui*) : la chose
+  que tu regardes, et ce qui est utile d'en savoir — mûr ou pas, ouvert ou fermé, levier abaissé ou
+  levé, ce qu'il y a dans un coffre (le nombre d'objets, jamais dans le claim d'un autre), un minerai
+  qu'il peut casser avec ce qu'il a ou non, un générateur de monstres, la vie d'une bête, une place
+  libre dans un bateau, un objet par terre — et où elle est.
+- **Le creeper dans ton dos** : à moins de six blocs derrière toi, il te prévient tout de suite
+  (« Attention, un creeper derrière toi ! »), même juste après une autre remarque ; pas s'il doit se
+  taire.
+- **Plusieurs ordres à la suite** : *va là, puis ouvre la porte*, *fabrique des torches puis
+  éclaire le coin*, *ouvre la porte puis ferme la trappe et après ça suis-moi* (*puis*, *ensuite*,
+  *après ça*, *une fois fini* ; cinq au plus). Le premier tout de suite, les suivants quand il a
+  fini le précédent (sa course finie, arrivé où il allait, revenu près de toi s'il te suit ; au plus
+  une demi-minute d'attente). Ce que tu regardais **en le disant** reste ce que tu montrais (« va
+  là, puis casse ça »). Il dit la suite (« Ensuite : ouvre la porte. »), et *tu fais quoi ?* la
+  rappelle. Un autre ordre donné à part remplace la suite. Un simple « et » ne coupe pas
+  (« apporte-moi du pain et du fer » reste une seule demande).
+- **L'IA** reçoit ce qu'il voit (autour de lui, et ce que tu regardes) et peut lancer **jusqu'à trois
+  actions dans l'ordre** (« [va: là] [casse] ») : la première tout de suite, les autres à la suite.
+
+### Il retient ce qu'il voit (2026-12-04)
+
+- **En passant**, toutes les cinq secondes, il regarde à dix blocs ce qu'il y a de **précieux** :
+  les minerais de diamant, d'émeraude, d'or (pas celui du Nether), les débris antiques, **tous les
+  minerais du PalaMod** (paladium, paladium vert, titane, améthyste, trixium, findium, endium…) et les
+  générateurs de monstres. Seulement ce qu'il voit vraiment : à l'air libre, et rien entre ses yeux
+  et le bloc (il ne voit pas à travers la roche). Un nouveau filon, il le dit (« Regarde : Minerai
+  de diamant x2, à 5 blocs devant toi ! » ; « Attention : un générateur de monstres… ») — pas quand
+  il creuse sa mine (il le dit déjà en cassant) — et **il s'en souvient** : vingt-quatre filons au
+  plus, avec l'endroit, combien de blocs et quand, **même après un redémarrage** (`BotMind.sights`).
+  Un filon miné depuis (par toi ou par lui), il l'oublie en repassant.
+- **Les questions** : *t'as vu des diamants ?*, *qu'est-ce que tu as trouvé ?*, *tes trouvailles*,
+  *où sont les diamants ?* — d'où ils sont vus de toi, les coordonnées, il y a combien de temps.
+- **Les ordres** : *mine les diamants* (*récupère le paladium*, *extrais l'or*, *va chercher les
+  diamants que tu as vus*) : il va au filon le plus proche de sa dimension et le mine bloc par bloc,
+  au bon outil (« Il me faut une meilleure pioche » sinon), jamais un bloc qui touche la lave ni dans
+  le claim d'un autre ; tout va dans son sac (*apporte-moi les diamants* pour les avoir). *Montre-moi
+  les diamants*, *va au paladium* : il y va et t'y attend (« Suis-moi ! »). *Oublie les diamants*.
+  *Va chercher des diamants* sans « que tu as vus » reste une demande aux coffres, et *mine* seul
+  reste la galerie.
+- **L'IA** sait ce qu'il a vu, et peut lancer `[extrais: diamants]` ou `[montre: diamants]`.
+
+### Il grimpe (2026-12-04)
+
+Les **échelles**, les **lianes** et les **échafaudages** se montent et se descendent : le chemin
+passe par eux case par case (le zombie pilote, lui, ne sait pas grimper : un puits à échelle était
+un mur, et le coéquipier se téléportait près de toi). En bas, il se place au milieu de l'échelle et
+monte en sautant, sans avancer (il en tomberait) ; en haut, il sort d'un pas de côté. Pour descendre,
+il entre dans le puits par le haut et se laisse glisser jusqu'au sol avant d'en sortir ; un
+**échafaudage** se descend **accroupi** (debout dessus, on y tient comme sur un plancher). Traverser
+une pièce ne le fait pas tomber dans un puits : y entrer coûte plus cher que d'en faire le tour, sauf
+pour descendre.
+
+Il ne s'arrête jamais pendu : tant qu'il n'a pas reposé le pied, il n'est pas « arrivé » (près de
+toi, il lâchait l'échelle et retombait). Tu es plus haut ou plus bas que lui et un chemin y mène : il
+te rejoint, même tout près. S'il doit s'arrêter sur une échelle (pour manger, par exemple), il s'y
+**tient accroupi**, comme un joueur, au lieu de glisser.
+
+### Coffres, tiroirs et machines de tous les mods (2026-12-05)
+
+Demandé : « qu'il puisse interagir avec toutes les machines et coffres, drawer des mods présent sur
+le serveur ». Ses mains vont dans **tout ce qui contient des objets** : coffres, barils, fours,
+alambics, entonnoirs, les machines du PalaMod (crusher, palafurnace, broyeur, palamachine…), les
+tiroirs de Storage Drawers, les machines et coffres d'AE2, de Create, de NTM… Deux façons d'y
+accéder, celle d'un joueur d'abord :
+
+- **le bloc a un écran** (un four, un coffre, le crusher) : il l'ouvre d'un clic droit, la main
+  vide, comme un joueur. Les protections du bloc jouent (coffre verrouillé, claim, coffre-fort), et
+  il se sert par les cases de l'écran, avec leurs règles : le charbon va dans la case du
+  combustible, le minerai dans celle d'entrée, la case de sortie ne se remplit pas ;
+- **pas d'écran** (un tiroir, un dépôt de Create, l'inscripteur d'AE2) : par la capacité d'objets
+  de NeoForge, celle des tuyaux et des entonnoirs, face par face.
+
+Dans le chat, après son nom :
+
+| Tu dis | Il fait |
+|---|---|
+| *mets 10 charbon dans le four*, *mets le fer brut dans le four* | de son sac vers le contenant ; ce qu'il n'a pas sur lui, il va d'abord le chercher dans les coffres |
+| *mets-les dans le tonneau*, *mets ça là-dedans* | « le / les / ça » : ce qu'il vient de prendre ; « là-dedans », « ce coffre » : celui que tu regardes |
+| *vide ton sac dans ce coffre*, *range le fer dans le tiroir* | tout ce qu'il ne garde pas sur lui, ou un objet précis |
+| *prends 3 diamants dans le coffre*, *prends du fer dans le tiroir* | du contenant vers son sac (« du fer » : une pile ; « le fer » : tout) |
+| *récupère ce qui est prêt dans le four* | seulement ce que la machine a produit |
+| *vide le four*, *vide ce tiroir* | tout, vers son sac |
+| *remplis le four de charbon*, *recharge le four* | du combustible (du charbon d'abord) |
+| *vide le four de gauche dans le coffre*, *transfère le fer du coffre vers le tiroir* | il prend, puis il met |
+| *apporte-moi le fer du four*, *apporte-les-moi* | il le prend et te le donne |
+| *qu'est-ce qu'il y a dans ce coffre ?*, *combien de charbon dans le four ?* | il regarde et répond (avec l'énergie et les liquides d'une machine, si elle en a) |
+
+Le contenant est **celui que tu regardes** s'il porte ce nom, sinon **le plus proche de ce nom**
+autour de vous (12 blocs), de préférence devant toi : *le four*, *le tiroir*, *la machine*, *le
+coffre de gauche*, *le four du haut*. Il connaît le nom français des blocs de **chaque mod
+installé** (il lit leurs traductions au démarrage : un serveur dédié ne charge que l'anglais), leur
+identifiant, et un petit dictionnaire (tiroir, caisse, broyeur, presse, alambic, entonnoir…).
+
+**Ranger et apporter** passent aussi par les rangements des mods : tiroirs, caisses, casiers,
+coffres d'un mod (leur nom le dit : `chest`, `barrel`, `crate`, `drawer`, `vault`, `locker`,
+`cabinet`… ou l'étiquette de blocs `dohy:teammate_storage`, à compléter par datapack). Un
+**tiroir** ne reçoit que ce qu'il contient déjà (vide, il avalerait n'importe quoi). Jamais dans le
+claim d'un autre ; l'étiquette `dohy:teammate_hands_off` liste ce qu'il ne touche jamais.
+
+« Qu'est-ce que tu vois ? » et « c'est quoi ça ? » nomment aussi les machines et disent ce qu'elles
+contiennent. Avec l'IA branchée : elle reçoit la liste des contenants autour de toi (où ils sont,
+ce qu'ils contiennent) et dispose de `[mets: 10 charbon dans le four]`, `[prends: …]`, `[vide: …]`,
+`[remplis: …]`, `[recharge: …]`, `[transfere: …]`.
+
+### Les demandes précises (2026-12-05)
+
+Demandé : « Améliore son ia, qu'il comprennes des demandes spécifiques ». Ce qu'il comprend de plus,
+sans IA branchée comme avec :
+
+- **Un nombre à atteindre** : *coupe 32 bûches*, *coupe 5 arbres*, *mine 20 fer*, *mine jusqu'à
+  avoir 10 diamants*, *récolte une pile de blé*, *pêche 5 poissons*. Il compte ce qui entre dans
+  son sac depuis l'ordre, garde tout sur lui jusqu'au compte (il ne passe au coffre que le sac
+  plein), puis le dit (« Voilà : Bûche de chêne x6 »), **revient te suivre** et passe à la suite.
+  Plus rien à couper ou à miner depuis une minute et demie : il s'arrête là et dit ce qu'il a.
+- **Une durée** : *pêche pendant 10 minutes*, *reste ici 2 minutes*, *attends 30 secondes*, *garde
+  le coin une demi-heure*, *coupe 20 bûches en 5 min* (le premier des deux atteint).
+- « **Tu fais quoi ?** » dit où il en est : « J'en suis à 12 sur 32 bûches (encore 3 min). »
+- **« Et » entre deux ordres** : *prends 5 charbon dans le coffre et mets-les dans le four*, *coupe 6
+  bûches et range-les dans le coffre* (comme « puis » : l'un après l'autre, cinq au plus). « Le /
+  les / ça » désigne ce qu'il vient de prendre ou de gagner : *mets-les dans le coffre*,
+  *apporte-les-moi*.
+- **Plusieurs objets à la fois** : *apporte-moi 10 fer et 5 charbon*, *mets 4 fer brut et 2 quartz
+  dans le tonneau* (quatre au plus, l'un après l'autre).
+- **Des coordonnées** : *va en 505 -60 492*, *va à 120 -300* (x et z). Seulement à moins de 64 blocs
+  de toi : plus loin, il s'y rendrait d'un coup et verrait pour toi ce que tu ne vois pas.
+
+**Avec l'IA branchée** (`config/berskar-ia.toml`) :
+
+- une phrase **longue ou à conditions** (sept mots, ou quatre avec « si », « quand », « sauf »,
+  « mais »…) part d'abord chez elle, au lieu de se fier au premier mot-clé reconnu ; elle rend des
+  ordres précis. Les ordres courts restent à la discussion intégrée (tout de suite, sans rien
+  coûter). Si l'IA ne répond pas, il fait ce qu'il en comprend tout seul ;
+- elle peut enchaîner **six actions** (trois avant), chacune attend la fin de la précédente ;
+- ses actions prennent un but : `[bucheron: 32 buches]`, `[mine: 20 fer]`, `[peche: 10 minutes]`,
+  `[reste: 2 minutes]` ; et `[va: x y z]`, `[apporte: 10 fer, 5 charbon]`, en plus de celles des
+  contenants (`[mets: …]`, `[prends: …]`, `[vide: …]`) ;
+- elle a pour consigne de reprendre les quantités, les objets et les lieux exacts de la demande, et
+  de dire franchement ce qu'elle ne peut pas tenir (attendre un événement, surveiller quelque
+  chose) plutôt que de faire semblant.
+
+### Il surveille les machines (2026-12-05)
+
+Une machine qui travaille, il ne l'attend pas devant : il continue ce qu'il fait (te suivre, couper
+du bois…), y jette un œil toutes les trois secondes **sans l'ouvrir** (ce qu'un entonnoir pourrait
+en tirer par le dessous et que la machine ne reprendrait pas), et quand elle a produit et que plus
+rien ne sort depuis quelques secondes (la fournée est finie) :
+
+| Tu dis | Il fait |
+|---|---|
+| *préviens-moi quand le four a fini*, *dis-moi quand c'est prêt* | il te le dit : « C'est prêt dans Fourneau : Lingot de fer x2. » |
+| *récupère les lingots quand c'est prêt*, *récupère ce qui sort du four quand c'est fini* | il va le prendre, dans son sac |
+| *rapporte-moi les lingots quand c'est prêt*, *rapporte-moi ce qui sort du crusher* | il va le prendre et te l'apporte |
+| *surveille le four*, *… à chaque fois* | à chaque fournée (deux heures au plus) |
+| *arrête de surveiller* | il oublie tout |
+
+La machine est celle que tu nommes ou que tu regardes, sinon **la dernière où il a mis les mains** :
+*mets le fer brut dans le four et rapporte-moi les lingots quand c'est prêt* fait tout d'une phrase.
+Trois machines à la fois, une demi-heure chacune. Un coffre ou un tiroir ne se surveille pas (il n'y
+a rien à attendre) ; « surveille la maison » reste l'ordre de garde. « Tu fais quoi ? » dit ce qu'il
+surveille. Avec l'IA branchée : `[previens: le four]`, `[releve: le four]`, `[rapporte: le four]`.
+
+### L'élevage (2026-12-05)
+
+Il s'occupe des bêtes comme un joueur : l'objet en main, un clic droit sur chacune, quand il l'a **à
+portée de main et qu'il la voit** (par-dessus une barrière, oui ; à travers un mur, non).
+
+| Tu dis | Il fait |
+|---|---|
+| *nourris les vaches*, *fais se reproduire les moutons*, *nourris 2 couples de cochons*, *occupe-toi des animaux* | **deux par deux** (une bête nourrie seule ne fait pas de petit), avec ce que l'espèce mange : « Je les nourris, deux par deux : Vache x4. », puis « C'est fait : 4 bêtes nourries, les petits arrivent. » |
+| *tonds les moutons*, *tonds 2 moutons* | il tond ceux qui ont leur laine, puis ramasse ce qui vient de tomber (pas ce qui traînait déjà) : « C'est fait : 4 tondus. J'ai : Laine blanche x7, Laine gris clair x3. » |
+| *trais les vaches*, *trais 2 vaches*, *remplis 2 seaux de lait* | un seau par traite (vaches, champimeuhs, chèvres) : « C'est fait. J'ai : Seau de lait x2. » |
+| *ramasse les œufs*, *ramasse ce qui traîne*, *ramasse la laine par terre* | il marche dessus, le plus proche d'abord : « C'est ramassé. J'ai : Œuf x3. » (« Mon sac est plein : il en reste par terre. », « Il en reste par terre, là où je n'arrive pas. ») |
+
+- **Ce qu'il lui faut** (le blé, les carottes, les graines ; des cisailles ; des seaux vides), il le
+  prend dans son sac, sinon d'abord dans les coffres autour (« Il me faut des cisailles : je n'en ai
+  pas, et il n'y en a pas dans les coffres. »).
+- **Les bêtes** sont celles à seize blocs de toi, jamais celles du claim d'un autre. Les règles sont
+  celles d'un joueur : une bête qui vient d'avoir un petit ne remange pas avant cinq minutes
+  (« Aucune bête n'est prête à faire des petits… »), un mouton tondu attend que sa laine repousse.
+  Sans dire lesquelles, « tonds » ne touche que les moutons (tondre un champimeuh en ferait une
+  vache).
+- **L'enclos** : il entre par le portillon, et **le referme derrière lui même si tu es à quelques
+  pas** (une porte, il ne te la ferme pas au nez ; un enclos, lui, ne reste pas ouvert). Une bête
+  près de la barrière, il la sert par-dessus, sans entrer. Un enclos **sans portillon** : il leur
+  montre à manger par-dessus la barrière et elles viennent à lui, comme on appelle une vache avec du
+  blé (des cisailles ou un seau n'attirent personne). Ni chemin ni portée : « Je n'arrive pas
+  jusqu'aux bêtes : pas de chemin (un enclos sans portillon ?). »
+- **La suite** se dit comme le reste : *mets-les dans le coffre*, *apporte-les-moi*, *mets la laine
+  dans le coffre*. Sans nombre, dans un rangement, un mot prend **toutes les sortes** de la chose :
+  « la laine » de toutes les couleurs, « les bûches » de tous les bois (mettre comme prendre) ; « le
+  fer » reste les lingots, pas le fer brut.
+- **Ce qui reste aux autres** : « occupe-toi du champ » est la récolte, « ramasse le fer dans le
+  coffre » le coffre ; « ramasse la laine » ou « va chercher du lait » ne sont pour les bêtes que
+  s'il y a de la laine par terre ou une vache par ici.
+- Avec l'IA branchée : `[nourris: vaches]`, `[tonds: moutons]`, `[trais: 2]`, `[ramasse: oeufs]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3471,7 +3903,8 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`,
+`/bot ouvre|ferme|actionne|sonne|casse|monte|descends`, `/bot va [lieu]` (voir « Ce qui l'entoure »), `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
 `/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
@@ -3482,7 +3915,19 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
 - `teammate/BotPlayer` (le joueur : son tick complet, le KO au lieu de la mort, pas de portails),
   `BotConnection` et `BotListener` (une connexion qui se dit ouverte et jette tout, avant la
   vérification des canaux de NeoForge), `BotBrain` (défense, faim, ordres, AFK, KO, parole),
-  `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
+  `BotNavigator` (le zombie pilote et les touches ; sa navigation à lui, `PilotNavigation`, dont
+  le `GateEvaluator` fait d'un portillon fermé une porte en bois pour le chemin ; ce qu'il ouvre en
+  passant, il le referme), `BotPoint` (ce que son propriétaire regarde : le bloc, le véhicule,
+  l'endroit où se tenir), `BotUse` (ouvrir, fermer, appuyer, actionner, sonner, casser : la demande
+  comprise, la chose choisie, la course), `BotRide` (monter dans un bateau ou un wagonnet),
+  `BotSenses` (ce qu'il voit : autour de lui, le danger, la chose regardée ; pour le chat et pour
+  l'IA), `BotSights` (ce qu'il retient de précieux en passant, les questions et les ordres, la course
+  qui mine un filon), `BotHands` (ses mains dans un contenant : l'écran du bloc comme un joueur, sinon
+  la capacité d'objets ; ce qui est un rangement), `BotStock` (« mets », « prends », « vide » : la
+  demande comprise, le contenant désigné, la course, les questions), `BotGoal` (le but d'un ordre :
+  un nombre, une durée ; ce qu'il a gagné depuis), `BotWatch` (une machine surveillée : la demande, ce
+  qu'il fait quand c'est prêt), `BotHerd` (l'élevage : la demande, les bêtes, la course qui les
+  nourrit, les tond, les trait, ramasse ce qui traîne), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

@@ -291,7 +291,7 @@
         {
           "title": "Les structures",
           "text": [
-            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers)."
+            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers), reseau ME de depart (avec AE2, deux sources d'energie), centrale NTM de depart (avec NTM NEXT)."
           ]
         }
       ],
@@ -307,7 +307,9 @@
         "monture",
         "spawners",
         "dimension_mineur",
-        "reserve_or"
+        "reserve_or",
+        "ae2",
+        "ntm_courant"
       ],
       "plans": [
         "grinder",
@@ -317,7 +319,9 @@
         "enclos",
         "spawners",
         "portail_mineur",
-        "reserve"
+        "reserve",
+        "reseau_me",
+        "centrale_ntm"
       ],
       "discover": {
         "always": true,
@@ -459,6 +463,14 @@
           ]
         },
         {
+          "title": "Les contrats a livrer",
+          "text": [
+            "Certains contrats se livrent : un clic sur leur carte prend dans ton sac ce qu'ils demandent, en une ou plusieurs fois.",
+            "Ceux d'AE2 (silicium, processeurs) ne sortent que si AE2 est installe.",
+            "Ceux de NTM NEXT (acier, polymere) ne sortent que si NTM NEXT est installe."
+          ]
+        },
+        {
           "title": "Le niveau global",
           "text": [
             "500 XP par niveau ; chaque niveau ajoute 35 % aux recompenses des contrats, avec une prime tous les cinq niveaux.",
@@ -475,7 +487,8 @@
         "shop",
         "metiers",
         "pass",
-        "exploration"
+        "exploration",
+        "ntm"
       ],
       "progress": "contrats",
       "discover": {
@@ -2103,15 +2116,26 @@
           "text": [
             "- Mange des croquettes (machine a croquettes).",
             "- Voies : utilitaire, guerriere ou farmeur ; les deux dernieres s'excluent.",
-            "- Attaque les soldats des nations qui t'assiegent."
+            "- Attaque les soldats des nations qui t'assiegent.",
+            "- Son ecran (clic droit) : niveau, vie, degats, stockage et arbre. Une liste blanche ou une etiquette renommee tenue a la souris, cliquee sur sa case, lui donne ses noms ou son nom."
           ]
         },
         {
           "title": "La boite a golem",
           "text": [
-            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes.",
+            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes, sans jamais s'user.",
             "Ton coequipier (/bot) peut s'en occuper : il range le metal au coffre le plus proche et remet des croquettes, meme quand tu es deconnecte.",
             "! Le plan de construction montre la boite."
+          ]
+        },
+        {
+          "title": "Les croquettes",
+          "text": [
+            "La machine a croquettes : un seau de lave (40 fournees), puis un ingredient par case, fibres, mineraux et proteines.",
+            "- En-cas, 5 croquettes : pasteque, citrouille ou canne a sucre ; pierre ou cobblestone ; chair putrefiee.",
+            "- Gouter, 8 : deux ingredients de gouter (verrue du Nether, pomme de terre ou carotte ; gravier ; boeuf, poulet, porc ou oeuf crus).",
+            "- Gros repas, 16 : un ingredient de repas (pomme ou ble ; cobblestone moussue ; morue ou saumon) et un autre de gouter ou de repas.",
+            "Le troisieme ingredient est libre. L'ecran dit ce que tu vas obtenir, et ce qui manque."
           ]
         }
       ],
@@ -5318,6 +5342,14 @@
             "Le parcours NTM : 64 etapes (58 sans NTM Space), chacune avec son mode d'emploi et sa recompense.",
             "- Fiches Premiers pas, Courant, Industrie, Petrole, Radiation et Reacteurs NTM ; puis RBMK, Espace et Fusion NTM."
           ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Premiere centrale, L'or noir (derrick, raffinerie, polymere), Pile de Chicago (un barreau de plutonium 239), Le RBMK (colonne, console, turbine) et Soleil artificiel (la fusion). Avec NTM Space, un sixieme : Vers la Mun.",
+            "Deux contrats du jour possibles : livrer 64 lingots d'acier, livrer 16 barres de polymere. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois.",
+            "Le plan de la centrale de depart est dans la fiche Courant NTM."
+          ]
         }
       ],
       "commands": [
@@ -5337,7 +5369,10 @@
         "shop",
         "serveur_trading",
         "palettes",
-        "zones_irradiees"
+        "zones_irradiees",
+        "succes",
+        "contrats",
+        "plans"
       ],
       "progress": "parcours_ntm"
     },
@@ -5510,6 +5545,16 @@
             "- La premiere batterie : 4 plaques de fer, 3 blocs de redstone et 2 isolateurs.",
             "! Le courant qu'aucune machine ni batterie ne prend est perdu."
           ]
+        },
+        {
+          "title": "La centrale de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan centrale_ntm) : le generateur a bois, quatre cables en cuivre rouge, le socle de batterie, en ligne.",
+            "- Les deux machines prennent 2 x 2 x 2 cases. Pose-les sur la case marquee en regardant dans le sens du plan : elles s'etendent vers l'avant et vers la gauche.",
+            "- Le courant sort au dos du generateur : les cables partent de la et touchent le socle.",
+            "- Allume le generateur dans son ecran (il est eteint quand on le pose), donne-lui du bois ou du charbon, et mets une batterie dans le socle.",
+            "! Les cases d'une machine doivent rester libres : l'hologramme marque en rouge ce qui les gene."
+          ]
         }
       ],
       "commands": [
@@ -5519,13 +5564,17 @@
         "parcours_ntm",
         "ntm_debuts",
         "ntm_industrie",
-        "ntm"
+        "ntm",
+        "plans"
       ],
       "discover": {
         "views": [
           "dohy:parcours_ntm"
         ]
-      }
+      },
+      "plans": [
+        "centrale_ntm"
+      ]
     },
     {
       "id": "ntm_industrie",
@@ -6073,7 +6122,7 @@
         "Avec PalaMod et DoHy"
       ],
       "summary": [
-        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, et comment le brancher aux machines du PalaMod."
+        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, comment le brancher aux machines du PalaMod, ses disques Paladium, un plan de reseau de depart, ses succes et ses contrats."
       ],
       "sections": [
         {
@@ -6100,6 +6149,15 @@
           ]
         },
         {
+          "title": "Reseau ME de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan reseau_me) : une source d'energie, une cellule d'energie et un lecteur ME cote a cote. Les blocs d'AE2 se branchent par leurs faces.",
+            "- Chambre a vibrations : elle brule du combustible, rien d'autre a brancher.",
+            "- Biogenerateur DoHy : il brule du fourrage et pousse son energie dans l'accepteur pose contre lui. Ses 3 x 3 x 3 cases restent libres.",
+            "Ensuite, un cable contre le lecteur et la borne ME sur ce cable (l'hologramme ne montre pas les cables). Des disques dans le lecteur : le reseau range tout."
+          ]
+        },
+        {
           "title": "Shop et Mineur",
           "text": [
             "- Au shop, onglet Fermes auto : le cristal de quartz certus (prix de base 15 $, 60 $ a l'achat).",
@@ -6116,6 +6174,34 @@
             "Le broyeur, la palaforge et la palamachine se travaillent a la main : rien ne s'y branche.",
             "L'entonnoir en paladium remplit et vide aussi les blocs d'AE2 (coffre en pierre celeste, interface, inscripteur, chargeur) et des autres mods."
           ]
+        },
+        {
+          "title": "Avec NTM NEXT",
+          "text": [
+            "NTM NEXT est fait pour AE2 : son courant, ses caisses, son stockage de masse, ses barils et ses fluides passent dans un reseau ME.",
+            "- Courant : un cable de NTM jusqu'a l'accepteur d'energie, 10 HE pour 1 AE. NTM sert d'abord ses propres machines : AE2 recoit son surplus.",
+            "- Bus de stockage sur une caisse ou un stockage de masse de NTM : le reseau voit tout leur contenu.",
+            "- Baril de NTM : en reception (son reglage de depart), AE2 le remplit sans le voir. En tampon ou en envoi, il le lit et y puise.",
+            "- Les fluides de NTM se rangent dans les cellules de fluide, et l'autocraft d'AE2 marche comme sans NTM.",
+            "- Sur le serveur, les lecteurs ME et les cellules portables pleins de matieres radioactives ne contaminent pas (reglage de NTM)."
+          ]
+        },
+        {
+          "title": "Disques Paladium",
+          "text": [
+            "Au-dessus du disque 256k d'AE2, quatre disques aux metaux de Paladium : amethyste 1M, titane 4M, paladium 16M, endium 64M. 63 types chacun, comme ceux d'AE2.",
+            "- Le composant : trois composants du palier d'en dessous (le 256k d'AE2 pour l'amethyste), quatre lingots du metal, un processeur d'ingenierie et du verre de quartz.",
+            "- Le disque : le composant dans un boitier de stockage ME, ou avec ses materiaux (verre de quartz, redstone, fer et un lingot du metal).",
+            "- Vide, accroupi, un clic droit le rend en boitier et composant.",
+            "Plus il est grand, plus il consomme a vide : de 3 AE/t (amethyste) a 4,5 AE/t (endium)."
+          ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Venu du ciel (une meteorite), Silicium et circuits (les trois processeurs), Premier reseau ME (une borne ouverte sur un reseau alimente), Plus grand que 256k et Archiviste d'endium (les disques Paladium).",
+            "Deux contrats du jour possibles : livrer 64 silicium, livrer 16 processeurs. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois."
+          ]
         }
       ],
       "see": [
@@ -6125,7 +6211,11 @@
         "create",
         "tiroirs",
         "shop",
-        "mineur"
+        "mineur",
+        "plans",
+        "succes",
+        "contrats",
+        "ntm"
       ],
       "discover": {
         "items": [
@@ -6133,7 +6223,10 @@
           "ae2:inscriber",
           "ae2:meteorite_compass"
         ]
-      }
+      },
+      "plans": [
+        "reseau_me"
+      ]
     },
     {
       "id": "lucky_blocks",
