@@ -1,44 +1,89 @@
 package fr.atraxterra.dohy.client;
 
 import appeng.api.config.Actionable;
+import appeng.api.networking.IGrid;
+import appeng.api.networking.IGridNode;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.parts.IPart;
+import appeng.api.parts.IPartItem;
+import appeng.api.parts.PartHelper;
+import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+import appeng.api.storage.MEStorage;
 import appeng.api.storage.StorageCells;
 import appeng.api.storage.cells.StorageCell;
 import appeng.blockentity.storage.DriveBlockEntity;
 import com.mojang.logging.LogUtils;
-import fr.atraxterra.dohy.client.jei.DoHyJeiPlugin;
 import fr.atraxterra.dohy.compat.ae2.Ae2Cells;
 import fr.atraxterra.dohy.guide.ariane.Ariane;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.function.Consumer;
-import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.recipe.IFocus;
-import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.slf4j.Logger;
 
-/** Temporaire : les disques de stockage Paladium, en jeu, avec AE2. */
+/**
+ * Temporaire : AE2 26.2.1-alpha et NTM NEXT 1.0.5 ensemble, aux versions du serveur. L'energie de
+ * NTM vers AE2, le stockage d'AE2 sur les blocs de NTM (caisse, stockage de masse, baril de fluide),
+ * les fluides de NTM dans les cellules d'AE2, les disques Paladium sous les mixins de NTM, les
+ * recettes et les touches en conflit. NTM n'est pas dans la compilation de DoHy : ses methodes
+ * s'appellent par reflexion.
+ */
 final class ShotSamples {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final BlockPos DRIVE = new BlockPos(320, -60, 300);
+    // L'energie : batterie de NTM, deux cables de NTM, puis l'accepteur, une cellule et un lecteur d'AE2.
+    private static final BlockPos BATTERY = new BlockPos(420, -60, 300);
+    private static final BlockPos ACCEPTOR = new BlockPos(423, -60, 300);
+    private static final BlockPos CELL = new BlockPos(424, -60, 300);
+    private static final BlockPos DRIVE = new BlockPos(425, -60, 300);
+    // Le stockage : un cable d'AE2 en x = 431 (z de 300 a 308), une cellule creative au bout ; les
+    // blocs de NTM en x = 430, chacun face a un bus de stockage.
+    private static final int BACKBONE_X = 431;
+    private static final BlockPos CRATE = new BlockPos(430, -60, 300);
+    private static final BlockPos MASS = new BlockPos(430, -60, 304);
+    private static final BlockPos BARREL = new BlockPos(430, -60, 308);
+    private static final BlockPos TERMINAL = new BlockPos(BACKBONE_X, -60, 302);
+
+    private static long batteryMax;
 
     private ShotSamples() {
     }
@@ -58,82 +103,215 @@ final class ShotSamples {
         });
     }
 
-    private static ShotHarness.Shot client(String name, int extra, Runnable action) {
-        return new ShotHarness.Shot(name, () -> {
-            ShotHarness.extraWait = extra;
-            try {
-                action.run();
-            } catch (Throwable t) {
-                LOG.error("dohy-shots: ECHEC client " + name, t);
-            }
-            return null;
-        });
-    }
-
     private static void command(ServerPlayer player, String command) {
         MinecraftServer server = player.level().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    private static void tp(ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
+        command(player, String.format(java.util.Locale.ROOT, "tp %s %.2f %.2f %.2f %.1f %.1f",
+                player.getName().getString(), x, y, z, yaw, pitch));
     }
 
     private static Item item(String id) {
         return BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
     }
 
-    /** La souris sur une case de l'inventaire ouvert (la position que lit le jeu). */
-    private static void hover(int slot) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
-            LOG.info("dohy-shots: pas d'inventaire ouvert");
-            return;
-        }
-        try {
-            var left = AbstractContainerScreen.class.getDeclaredField("leftPos");
-            var top = AbstractContainerScreen.class.getDeclaredField("topPos");
-            left.setAccessible(true);
-            top.setAccessible(true);
-            int x = 8 + (slot % 9) * 18;
-            int y = slot < 9 ? 142 : 84 + (slot / 9 - 1) * 18;
-            double scale = minecraft.getWindow().getGuiScale();
-            var handler = minecraft.mouseHandler;
-            var xpos = handler.getClass().getDeclaredField("xpos");
-            var ypos = handler.getClass().getDeclaredField("ypos");
-            xpos.setAccessible(true);
-            ypos.setAccessible(true);
-            xpos.setDouble(handler, (left.getInt(screen) + x + 8) * scale);
-            ypos.setDouble(handler, (top.getInt(screen) + y + 8) * scale);
-        } catch (ReflectiveOperationException e) {
-            LOG.warn("dohy-shots: souris non deplacee", e);
-        }
+    private static Block block(String id) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id));
     }
 
-    /** Les recettes JEI qui donnent cet objet. */
-    private static void jei(String id) {
-        IJeiRuntime runtime = DoHyJeiPlugin.runtime();
-        if (runtime == null) {
-            LOG.info("dohy-shots: JEI absent");
-            return;
+    private static void place(ServerLevel level, BlockPos pos, String id) {
+        Block block = block(id);
+        if (block == Blocks.AIR) {
+            LOG.info("dohy-shots: bloc inconnu {}", id);
         }
-        IFocus<?> focus = runtime.getJeiHelpers().getFocusFactory()
-                .createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, new ItemStack(item(id)));
-        runtime.getRecipesGui().show(focus);
-        LOG.info("dohy-shots: JEI recettes de {}", id);
+        level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL);
     }
 
-    /** Un disque neuf rempli d'un seul objet, jusqu'a refus : ce qu'il contient. */
-    private static long fill(Item cell, Item what) {
-        ItemStack stack = new ItemStack(cell);
-        StorageCell inv = StorageCells.getCellInventory(stack, null);
-        if (inv == null) {
-            LOG.info("dohy-shots: {} n'est pas un disque pour AE2", cell);
-            return -1;
+    /** Une methode publique d'un objet de NTM, par son nom (NTM n'est pas dans la compilation). */
+    private static Object call(Object target, String name, Object... args) throws ReflectiveOperationException {
+        for (Method method : target.getClass().getMethods()) {
+            if (method.getName().equals(name) && method.getParameterCount() == args.length) {
+                return method.invoke(target, args);
+            }
         }
-        long inserted = inv.insert(AEItemKey.of(what), Long.MAX_VALUE, Actionable.MODULATE, IActionSource.empty());
-        inv.persist();
-        return inserted;
+        throw new NoSuchMethodException(target.getClass().getName() + "." + name);
+    }
+
+    private static IGrid gridOf(IPart part) {
+        IGridNode node = part == null ? null : part.getGridNode();
+        return node == null ? null : node.getGrid();
+    }
+
+    private static IGrid storageGrid(ServerLevel level) {
+        return gridOf(PartHelper.getPart(level, new BlockPos(BACKBONE_X, -60, 300), null));
+    }
+
+    /** Ce que porte un bloc par la capacite d'objets de NeoForge, par cette face. */
+    private static long countAt(ServerLevel level, BlockPos pos, Direction side, Item item) {
+        ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, side);
+        if (handler == null) {
+            return -1L;
+        }
+        long total = 0L;
+        for (int index = 0; index < handler.size(); index++) {
+            AEItemKey key = AEItemKey.of(handler.getResource(index));
+            if (key != null && key.getItem() == item) {
+                total += handler.getAmountAsLong(index);
+            }
+        }
+        return total;
+    }
+
+    private static Fluid ntmFluid() {
+        Fluid diesel = BuiltInRegistries.FLUID.getValue(Identifier.parse("hbm:diesel"));
+        if (diesel != null && !BuiltInRegistries.FLUID.getKey(diesel).getPath().equals("empty")) {
+            return diesel;
+        }
+        for (Fluid fluid : BuiltInRegistries.FLUID) {
+            if ("hbm".equals(BuiltInRegistries.FLUID.getKey(fluid).getNamespace())
+                    && fluid.defaultFluidState().isSource()) {
+                return fluid;
+            }
+        }
+        return null;
+    }
+
+    private static String version(String mod) {
+        return ModList.get().getModContainerById(mod).map(c -> c.getModInfo().getVersion().toString())
+                .orElse("absent");
+    }
+
+    // -- Les recettes ---------------------------------------------------------------------------------
+
+    /** Une grille qui fait cette recette (le premier objet de chaque ingredient) ; null si on ne sait pas. */
+    private static CraftingInput sample(CraftingRecipe recipe) {
+        List<ItemStack> items = new ArrayList<>();
+        if (recipe instanceof ShapedRecipe shaped) {
+            for (Optional<Ingredient> slot : shaped.getIngredients()) {
+                if (slot.isEmpty()) {
+                    items.add(ItemStack.EMPTY);
+                    continue;
+                }
+                Optional<Holder<Item>> first = slot.get().items().findFirst();
+                if (first.isEmpty()) {
+                    return null;
+                }
+                items.add(new ItemStack(first.get().value()));
+            }
+            return CraftingInput.of(shaped.getWidth(), shaped.getHeight(), items);
+        }
+        if (recipe instanceof ShapelessRecipe) {
+            List<Ingredient> ingredients = recipe.placementInfo().ingredients();
+            if (ingredients.isEmpty() || ingredients.size() > 9) {
+                return null;
+            }
+            int side = ingredients.size() <= 1 ? 1 : ingredients.size() <= 4 ? 2 : 3;
+            for (Ingredient ingredient : ingredients) {
+                Optional<Holder<Item>> first = ingredient.items().findFirst();
+                if (first.isEmpty()) {
+                    return null;
+                }
+                items.add(new ItemStack(first.get().value()));
+            }
+            while (items.size() < side * side) {
+                items.add(ItemStack.EMPTY);
+            }
+            return CraftingInput.of(side, side, items);
+        }
+        return null;
+    }
+
+    private static String namespace(RecipeHolder<?> holder) {
+        return holder.id().identifier().getNamespace();
+    }
+
+    /** Les recettes d'etabli d'un mod qu'une recette de l'autre mod prend a sa place. */
+    private static List<String> craftingClashes(ServerLevel level, List<RecipeHolder<CraftingRecipe>> from,
+                                                List<RecipeHolder<CraftingRecipe>> against) {
+        List<String> clashes = new ArrayList<>();
+        for (RecipeHolder<CraftingRecipe> holder : from) {
+            CraftingInput input;
+            try {
+                input = sample(holder.value());
+            } catch (RuntimeException error) {
+                continue;
+            }
+            if (input == null) {
+                continue;
+            }
+            for (RecipeHolder<CraftingRecipe> other : against) {
+                try {
+                    if (other.value().matches(input, level)) {
+                        clashes.add(holder.id().identifier() + " = " + other.id().identifier());
+                    }
+                } catch (RuntimeException error) {
+                    // une recette qui ne sait pas se comparer : ce n'est pas un conflit
+                }
+            }
+        }
+        return clashes;
+    }
+
+    /** Les cuissons (four, haut fourneau) d'un mod dont l'entree est aussi celle d'une cuisson de l'autre. */
+    private static <R extends Recipe<SingleRecipeInput>> List<String> cookingClashes(ServerLevel level,
+            Collection<RecipeHolder<R>> all) {
+        List<String> clashes = new ArrayList<>();
+        for (RecipeHolder<R> holder : all) {
+            String ns = namespace(holder);
+            if (!ns.equals("ae2") && !ns.equals("hbm")) {
+                continue;
+            }
+            String otherNs = ns.equals("ae2") ? "hbm" : "ae2";
+            List<Ingredient> ingredients;
+            try {
+                ingredients = holder.value().placementInfo().ingredients();
+            } catch (RuntimeException error) {
+                continue;
+            }
+            if (ingredients.isEmpty()) {
+                continue;
+            }
+            Optional<Holder<Item>> first = ingredients.get(0).items().findFirst();
+            if (first.isEmpty()) {
+                continue;
+            }
+            SingleRecipeInput input = new SingleRecipeInput(new ItemStack(first.get().value()));
+            for (RecipeHolder<R> other : all) {
+                if (namespace(other).equals(otherNs) && other.value().matches(input, level)) {
+                    clashes.add(holder.id().identifier() + " = " + other.id().identifier());
+                }
+            }
+        }
+        return clashes;
+    }
+
+    /** Une recette d'un mod dont un ingredient accepte un objet de l'autre mod. */
+    private static List<String> borrowed(List<RecipeHolder<CraftingRecipe>> recipes, String otherNs) {
+        List<String> found = new ArrayList<>();
+        for (RecipeHolder<CraftingRecipe> holder : recipes) {
+            List<Ingredient> ingredients;
+            try {
+                ingredients = holder.value().placementInfo().ingredients();
+            } catch (RuntimeException error) {
+                continue;
+            }
+            for (Ingredient ingredient : ingredients) {
+                Optional<Holder<Item>> other = ingredient.items()
+                        .filter(h -> BuiltInRegistries.ITEM.getKey(h.value()).getNamespace().equals(otherNs))
+                        .findFirst();
+                if (other.isPresent()) {
+                    found.add(holder.id().identifier() + " <- " + BuiltInRegistries.ITEM.getKey(other.get().value()));
+                    break;
+                }
+            }
+        }
+        return found;
     }
 
     static void register() {
-        ShotHarness.SHOTS.add(server("d0_sac", 120, player -> {
+        ShotHarness.SHOTS.add(server("n0_depart", 80, player -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(null));
             Ariane.skip(player);
             player.setGameMode(GameType.SURVIVAL);
@@ -142,156 +320,273 @@ final class ShotSamples {
             command(player, "gamerule doDaylightCycle false");
             command(player, "gamerule doMobSpawning false");
             player.getInventory().clearContent();
-            int slot = 0;
-            for (Ae2Cells.Tier tier : Ae2Cells.TIERS) {
-                player.getInventory().setItem(slot, new ItemStack(tier.cell().get()));
-                player.getInventory().setItem(slot + 4, new ItemStack(tier.component().get()));
-                slot++;
-            }
-            player.getInventory().setItem(8, new ItemStack(item("ae2:item_cell_housing"), 4));
-            player.getInventory().setItem(9, new ItemStack(item("ae2:item_storage_cell_256k")));
-            player.getInventory().setItem(10, new ItemStack(item("ae2:cell_component_256k"), 3));
-            LOG.info("dohy-shots: SAC {} paliers", Ae2Cells.TIERS.size());
+            tp(player, 422.5d, -60.0d, 305.0d, 180.0f, 20.0f);
+            LOG.info("dohy-shots: VERSIONS ae2 {} ; hbm {} ; crankshaft {} ; dohy {}", version("ae2"),
+                    version("hbm"), version("crankshaft"), version("dohy"));
         }));
-        ShotHarness.SHOTS.add(client("d1_infobulle_disque", 40, () -> {
-            Minecraft minecraft = Minecraft.getInstance();
-            minecraft.gui.setScreen(new InventoryScreen(minecraft.player));
-            hover(2);
-        }));
-        ShotHarness.SHOTS.add(client("d2_infobulle_composant", 30, () -> hover(6)));
-        ShotHarness.SHOTS.add(server("d3_capacite", 10, player -> {
-            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(null));
-            long base = fill(item("ae2:item_storage_cell_256k"), Items.COBBLESTONE);
-            LOG.info("dohy-shots: CAPACITE ae2 256k : {} pierres", base);
-            boolean ok = base == 256L * 8128L;
-            for (Ae2Cells.Tier tier : Ae2Cells.TIERS) {
-                long got = fill(tier.cell().get(), Items.COBBLESTONE);
-                long expected = (long) tier.kilobytes() * 8128L;
-                ok &= got == expected;
-                LOG.info("dohy-shots: CAPACITE {} : {} pierres (attendu {}, x{} le 256k)", tier.metal(), got,
-                        expected, base > 0 ? got / base : 0);
-            }
-            // 63 types au plus, comme les disques d'AE2
-            ItemStack stack = new ItemStack(Ae2Cells.TIERS.get(0).cell().get());
-            StorageCell inv = StorageCells.getCellInventory(stack, null);
-            int types = 0;
-            for (Item each : BuiltInRegistries.ITEM) {
-                if (each == Items.AIR || types >= 80) {
-                    continue;
-                }
-                types++;
-                inv.insert(AEItemKey.of(each), 1, Actionable.MODULATE, IActionSource.empty());
-            }
-            int stored = inv.getAvailableStacks().size();
-            ok &= stored == 63;
-            LOG.info("dohy-shots: TYPES {} objets differents proposes, {} gardes (attendu 63)", types, stored);
-            LOG.info("dohy-shots: VERDICT capacite {}", ok ? "OK" : "ECHEC");
-        }));
-        // le joueur d'abord, pour que le troncon soit charge avant de poser le lecteur
-        ShotHarness.SHOTS.add(server("d4a_aller", 60, player ->
-                command(player, String.format(java.util.Locale.ROOT, "tp %s %.1f %.1f %.1f 180 28",
-                        player.getName().getString(), DRIVE.getX() + 0.5, (double) DRIVE.getY(), DRIVE.getZ() + 2.2))));
-        ShotHarness.SHOTS.add(server("d4_lecteur", 140, player -> {
+        ShotHarness.SHOTS.add(server("n1_energie", 200, player -> {
             ServerLevel level = (ServerLevel) player.level();
-            Block energy = BuiltInRegistries.BLOCK.getValue(Identifier.parse("ae2:creative_energy_cell"));
-            level.setBlock(DRIVE.below(), energy.defaultBlockState(), Block.UPDATE_ALL);
-            Block drive = BuiltInRegistries.BLOCK.getValue(Identifier.parse("ae2:drive"));
-            net.minecraft.world.level.block.state.BlockState state = drive.defaultBlockState();
-            // la facade vers le sud, ou se tient le joueur
-            if (drive.getStateDefinition().getProperty("facing")
-                    instanceof net.minecraft.world.level.block.state.properties.EnumProperty<?> facing
-                    && facing.getValueClass() == net.minecraft.core.Direction.class) {
-                @SuppressWarnings("unchecked")
-                var directions = (net.minecraft.world.level.block.state.properties.EnumProperty<
-                        net.minecraft.core.Direction>) facing;
-                state = state.setValue(directions, net.minecraft.core.Direction.SOUTH);
+            command(player, "fill 416 -60 296 440 -55 312 air");
+            place(level, BATTERY, "hbm:machine_battery");
+            place(level, BATTERY.east(), "hbm:cable");
+            place(level, BATTERY.east(2), "hbm:cable");
+            place(level, ACCEPTOR, "ae2:energy_acceptor");
+            place(level, CELL, "ae2:energy_cell");
+            place(level, DRIVE, "ae2:drive");
+            // La batterie envoie quand elle recoit un signal (son mode « haut » par defaut).
+            place(level, BATTERY.above(), "minecraft:redstone_block");
+            BlockEntity battery = level.getBlockEntity(BATTERY);
+            try {
+                batteryMax = ((Number) call(battery, "getMaxPower")).longValue();
+                call(battery, "setPower", batteryMax);
+                LOG.info("dohy-shots: ENERGIE batterie {} remplie : {} HE ; conversion {} HE = {} FE",
+                        battery.getClass().getSimpleName(), call(battery, "getPower"),
+                        Class.forName("com.hbm.api.energymk2.EnergyConversion").getMethod("heRatio").invoke(null),
+                        Class.forName("com.hbm.api.energymk2.EnergyConversion").getMethod("feRatio").invoke(null));
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: ENERGIE batterie illisible ({}) : {}", battery, error.toString());
             }
-            boolean placed = level.setBlock(DRIVE, state, Block.UPDATE_ALL);
-            LOG.info("dohy-shots: LECTEUR pose={} bloc={} entite={} joueur={}", placed, level.getBlockState(DRIVE),
-                    level.getBlockEntity(DRIVE), player.blockPosition());
-            if (!(level.getBlockEntity(DRIVE) instanceof DriveBlockEntity be)) {
-                LOG.info("dohy-shots: pas de lecteur en {}", DRIVE);
+        }));
+        ShotHarness.SHOTS.add(server("n2_energie_mesure", 40, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            long left = -1L;
+            try {
+                left = ((Number) call(level.getBlockEntity(BATTERY), "getPower")).longValue();
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: ENERGIE batterie illisible : {}", error.toString());
+            }
+            boolean online = false;
+            double stored = -1d;
+            if (level.getBlockEntity(DRIVE) instanceof DriveBlockEntity drive
+                    && drive.getMainNode().getGrid() != null) {
+                online = drive.getMainNode().isOnline();
+                stored = drive.getMainNode().getGrid().getEnergyService().getStoredPower();
+            }
+            long given = batteryMax - left;
+            LOG.info("dohy-shots: ENERGIE batterie {} -> {} HE (donne {}) ; reseau AE2 en ligne={} stocke {} AE",
+                    batteryMax, left, given, online, Math.round(stored));
+            LOG.info("dohy-shots: VERDICT energie {}", online && stored > 0d && given > 0L ? "OK" : "ECHEC");
+        }));
+        ShotHarness.SHOTS.add(server("n3_stockage", 60, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            tp(player, 437.5d, -60.0d, 304.5d, 90.0f, 12.0f);
+            IPartItem<?> cable = (IPartItem<?>) item("ae2:fluix_glass_cable");
+            IPartItem<?> bus = (IPartItem<?>) item("ae2:storage_bus");
+            for (int z = 300; z <= 308; z++) {
+                PartHelper.setPart(level, new BlockPos(BACKBONE_X, -60, z), null, null, cable);
+            }
+            place(level, new BlockPos(BACKBONE_X, -60, 309), "ae2:creative_energy_cell");
+            place(level, CRATE, "hbm:crate_iron");
+            place(level, MASS, "hbm:mass_storage_iron");
+            place(level, BARREL, "hbm:barrel_steel");
+            for (BlockPos target : new BlockPos[]{CRATE, MASS, BARREL}) {
+                IPart part = PartHelper.setPart(level, target.east(), Direction.WEST, null, bus);
+                LOG.info("dohy-shots: STOCKAGE bus face a {} : {}", BuiltInRegistries.BLOCK.getKey(
+                        level.getBlockState(target).getBlock()), part != null);
+            }
+            PartHelper.setPart(level, TERMINAL, Direction.EAST, null, (IPartItem<?>) item("ae2:terminal"));
+            // Le stockage de masse ne prend qu'un objet, celui de sa case modele ; le baril, un fluide declare.
+            BlockEntity mass = level.getBlockEntity(MASS);
+            if (mass instanceof net.minecraft.world.Container container) {
+                container.setItem(1, new ItemStack(Items.IRON_INGOT));
+                LOG.info("dohy-shots: STOCKAGE modele du stockage de masse : {}", container.getItem(1));
+            } else {
+                LOG.info("dohy-shots: STOCKAGE stockage de masse sans inventaire ({})", mass);
+            }
+            Fluid fluid = ntmFluid();
+            try {
+                BlockEntity barrel = level.getBlockEntity(BARREL);
+                Field tankField = barrel.getClass().getField("tank");
+                Object tank = tankField.get(barrel);
+                call(tank, "setTankType", fluid);
+                LOG.info("dohy-shots: STOCKAGE baril declare pour {}", BuiltInRegistries.FLUID.getKey(fluid));
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: STOCKAGE baril illisible : {}", error.toString());
+            }
+        }));
+        ShotHarness.SHOTS.add(server("n4_stockage_mesure", 60, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            IGrid grid = storageGrid(level);
+            if (grid == null) {
+                LOG.info("dohy-shots: STOCKAGE pas de reseau");
                 return;
             }
-            int slot = 0;
+            MEStorage storage = grid.getStorageService().getInventory();
+            IActionSource source = IActionSource.empty();
+            AEItemKey cobble = AEItemKey.of(Items.COBBLESTONE);
+            AEItemKey iron = AEItemKey.of(Items.IRON_INGOT);
+            Fluid fluid = ntmFluid();
+            AEFluidKey fluidKey = fluid == null ? null : AEFluidKey.of(fluid);
+
+            long cobbleIn = storage.insert(cobble, 100, Actionable.MODULATE, source);
+            long ironIn = storage.insert(iron, 5000, Actionable.MODULATE, source);
+            long fluidIn = fluidKey == null ? -1 : storage.insert(fluidKey, 4000, Actionable.MODULATE, source);
+            long crate = countAt(level, CRATE, Direction.EAST, Items.COBBLESTONE);
+            long massStock = -1L;
+            long barrelFill = -1L;
+            try {
+                massStock = ((Number) call(level.getBlockEntity(MASS), "getTotalStock")).longValue();
+                BlockEntity barrel = level.getBlockEntity(BARREL);
+                barrelFill = ((Number) call(barrel.getClass().getField("tank").get(barrel), "getFill")).longValue();
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: STOCKAGE lecture NTM : {}", error.toString());
+            }
+            var seen = storage.getAvailableStacks();
+            LOG.info("dohy-shots: STOCKAGE entre : pierre {} (caisse {}), fer {} (stockage de masse {}), "
+                            + "fluide {} mB (baril {}) ; le reseau voit pierre {}, fer {}, fluide {}",
+                    cobbleIn, crate, ironIn, massStock, fluidIn, barrelFill, seen.get(cobble), seen.get(iron),
+                    fluidKey == null ? -1 : seen.get(fluidKey));
+
+            long cobbleOut = storage.extract(cobble, 40, Actionable.MODULATE, source);
+            long ironOut = storage.extract(iron, 1000, Actionable.MODULATE, source);
+            long fluidOut = fluidKey == null ? -1 : storage.extract(fluidKey, 1000, Actionable.MODULATE, source);
+            long crateAfter = countAt(level, CRATE, Direction.EAST, Items.COBBLESTONE);
+            long massAfter = -1L;
+            long barrelAfter = -1L;
+            try {
+                massAfter = ((Number) call(level.getBlockEntity(MASS), "getTotalStock")).longValue();
+                BlockEntity barrel = level.getBlockEntity(BARREL);
+                barrelAfter = ((Number) call(barrel.getClass().getField("tank").get(barrel), "getFill")).longValue();
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: STOCKAGE lecture NTM : {}", error.toString());
+            }
+            LOG.info("dohy-shots: STOCKAGE sorti : pierre {} (caisse {}), fer {} (stockage de masse {}), "
+                    + "fluide {} mB (baril {})", cobbleOut, crateAfter, ironOut, massAfter, fluidOut, barrelAfter);
+            boolean items = cobbleIn == 100 && crate == 100 && cobbleOut == 40 && crateAfter == 60
+                    && seen.get(cobble) == 100;
+            boolean mass = ironIn == 5000 && massStock == 5000 && seen.get(iron) == 5000 && ironOut == 1000
+                    && massAfter == 4000;
+            boolean fluids = fluidIn == 4000 && barrelFill == 4000 && fluidOut == 1000 && barrelAfter == 3000;
+            LOG.info("dohy-shots: VERDICT caisse {} ; stockage de masse {} ; baril {}", items ? "OK" : "ECHEC",
+                    mass ? "OK" : "ECHEC", fluids ? "OK" : "ECHEC");
+        }));
+        ShotHarness.SHOTS.add(server("n5_borne", 60, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            IPart terminal = PartHelper.getPart(level, TERMINAL, Direction.EAST);
+            if (terminal != null) {
+                terminal.onUseWithoutItem(player, net.minecraft.world.phys.Vec3.atCenterOf(TERMINAL));
+            }
+            LOG.info("dohy-shots: BORNE ecran {}", player.containerMenu.getClass().getName());
+        }));
+        ShotHarness.SHOTS.add(server("n6_cellules", 20, player -> {
+            player.closeContainer();
+            // Chaque fluide de NTM dans une cellule de fluide d'AE2, relu depuis l'objet.
+            Item fluidCell = item("ae2:fluid_storage_cell_64k");
+            int fluids = 0;
+            List<String> refused = new ArrayList<>();
+            for (Fluid fluid : BuiltInRegistries.FLUID) {
+                Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
+                if (!"hbm".equals(id.getNamespace()) || !fluid.defaultFluidState().isSource()) {
+                    continue;
+                }
+                fluids++;
+                ItemStack cell = new ItemStack(fluidCell);
+                StorageCell inv = StorageCells.getCellInventory(cell, null);
+                AEKey key = AEFluidKey.of(fluid);
+                long in = inv.insert(key, 8000, Actionable.MODULATE, IActionSource.empty());
+                inv.persist();
+                StorageCell again = StorageCells.getCellInventory(cell, null);
+                long back = again == null ? -1 : again.extract(key, 8000, Actionable.SIMULATE, IActionSource.empty());
+                if (in != 8000 || back != 8000) {
+                    refused.add(id + " (" + in + "/" + back + ")");
+                }
+            }
+            LOG.info("dohy-shots: FLUIDES {} fluides de NTM, refuses {}", fluids, refused);
+            // Les disques Paladium, sous les mixins de NTM sur les cellules d'AE2.
+            List<String> cells = new ArrayList<>();
+            boolean exact = true;
             for (Ae2Cells.Tier tier : Ae2Cells.TIERS) {
                 ItemStack cell = new ItemStack(tier.cell().get());
                 StorageCell inv = StorageCells.getCellInventory(cell, null);
-                // un disque plein (paladium), un a moitie (titane), deux vides
-                long amount = switch (tier.metal()) {
-                    case "paladium" -> (long) tier.kilobytes() * 8128L;
-                    case "titane" -> (long) tier.kilobytes() * 4000L;
-                    default -> 0L;
-                };
-                if (amount > 0) {
-                    inv.insert(AEItemKey.of(Items.COBBLESTONE), amount, Actionable.MODULATE, IActionSource.empty());
-                    inv.persist();
-                }
-                be.getInternalInventory().setItemDirect(slot++, cell);
+                long expected = (long) tier.kilobytes() * 8128L;
+                long in = inv.insert(AEItemKey.of(Items.COBBLESTONE), Long.MAX_VALUE, Actionable.MODULATE,
+                        IActionSource.empty());
+                inv.persist();
+                long back = StorageCells.getCellInventory(cell, null).getAvailableStacks()
+                        .get(AEItemKey.of(Items.COBBLESTONE));
+                cells.add(tier.metal() + " " + in + "/" + back);
+                exact &= in == expected && back == expected;
             }
-            be.getInternalInventory().setItemDirect(slot, new ItemStack(item("ae2:item_storage_cell_256k")));
-            be.setChanged();
-            LOG.info("dohy-shots: LECTEUR {} disques poses", slot + 1);
+            LOG.info("dohy-shots: DISQUES {}", cells);
+            LOG.info("dohy-shots: VERDICT cellules {}", refused.isEmpty() && fluids > 0 && exact ? "OK" : "ECHEC");
         }));
-        ShotHarness.SHOTS.add(server("d5_reseau", 10, player -> {
+        ShotHarness.SHOTS.add(server("n7_recettes", 20, player -> {
             ServerLevel level = (ServerLevel) player.level();
-            if (!(level.getBlockEntity(DRIVE) instanceof DriveBlockEntity be) || be.getMainNode().getGrid() == null) {
-                LOG.info("dohy-shots: RESEAU absent");
-                return;
-            }
-            var storage = be.getMainNode().getGrid().getStorageService().getInventory();
-            long cobble = storage.getAvailableStacks().get(AEItemKey.of(Items.COBBLESTONE));
-            long expected = 16_384L * 8128L + 4_096L * 4000L;
-            long dirt = storage.insert(AEItemKey.of(Items.DIRT), 50_000_000L, Actionable.MODULATE,
-                    IActionSource.empty());
-            LOG.info("dohy-shots: RESEAU en ligne={} pierres vues {} (attendu {}), 50 000 000 terres rangees : {}",
-                    be.getMainNode().isOnline(), cobble, expected, dirt);
-            LOG.info("dohy-shots: VERDICT reseau {}", cobble == expected && dirt == 50_000_000L ? "OK" : "ECHEC");
-        }));
-        ShotHarness.SHOTS.add(server("d6_demonter", 20, player -> {
-            player.getInventory().clearContent();
-            Item cell = Ae2Cells.TIERS.get(2).cell().get();
-            player.getInventory().setItem(0, new ItemStack(cell));
-            player.getInventory().setSelectedSlot(0);
-            player.setShiftKeyDown(true);
-            ItemStack held = player.getMainHandItem();
-            held.getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
-            player.setShiftKeyDown(false);
-            List<String> got = new ArrayList<>();
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack stack = player.getInventory().getItem(i);
-                if (!stack.isEmpty()) {
-                    got.add(BuiltInRegistries.ITEM.getKey(stack.getItem()) + " x" + stack.getCount());
+            RecipeManager manager = level.getServer().getRecipeManager();
+            List<RecipeHolder<CraftingRecipe>> ae2 = new ArrayList<>();
+            List<RecipeHolder<CraftingRecipe>> hbm = new ArrayList<>();
+            for (RecipeHolder<CraftingRecipe> holder : manager.recipeMap().byType(RecipeType.CRAFTING)) {
+                String ns = namespace(holder);
+                if (ns.equals("ae2")) {
+                    ae2.add(holder);
+                } else if (ns.equals("hbm")) {
+                    hbm.add(holder);
                 }
             }
-            boolean ok = got.contains("ae2:item_cell_housing x1") && got.contains("dohy:paladium_storage_component x1")
-                    && got.size() == 2;
-            LOG.info("dohy-shots: DEMONTAGE inventaire {}", got);
-            LOG.info("dohy-shots: VERDICT demontage {}", ok ? "OK" : "ECHEC");
-        }));
-        ShotHarness.SHOTS.add(server("d7_recettes", 10, player -> {
-            MinecraftServer server = player.level().getServer();
-            java.util.Set<String> loaded = new java.util.HashSet<>();
-            for (var holder : server.getRecipeManager().recipeMap().values()) {
-                loaded.add(holder.id().identifier().toString());
+            List<String> clashes = new ArrayList<>(craftingClashes(level, ae2, hbm));
+            clashes.addAll(craftingClashes(level, hbm, ae2));
+            List<String> cooking = new ArrayList<>(
+                    cookingClashes(level, manager.recipeMap().byType(RecipeType.SMELTING)));
+            cooking.addAll(cookingClashes(level, manager.recipeMap().byType(RecipeType.BLASTING)));
+            LOG.info("dohy-shots: RECETTES etabli ae2 {} / hbm {} ; conflits {} : {}", ae2.size(), hbm.size(),
+                    clashes.size(), clashes.subList(0, Math.min(20, clashes.size())));
+            LOG.info("dohy-shots: RECETTES cuisson, conflits {} : {}", cooking.size(),
+                    cooking.subList(0, Math.min(20, cooking.size())));
+            List<String> intoAe2 = borrowed(ae2, "hbm");
+            List<String> intoHbm = borrowed(hbm, "ae2");
+            LOG.info("dohy-shots: RECETTES d'AE2 qui prennent un objet de NTM : {} {}", intoAe2.size(),
+                    intoAe2.subList(0, Math.min(15, intoAe2.size())));
+            LOG.info("dohy-shots: RECETTES de NTM qui prennent un objet d'AE2 : {} {}", intoHbm.size(),
+                    intoHbm.subList(0, Math.min(15, intoHbm.size())));
+            // Les tags partages : ceux qui rangent des objets des deux mods ensemble.
+            Map<String, List<String>> shared = new TreeMap<>();
+            for (Item each : BuiltInRegistries.ITEM) {
+                String ns = BuiltInRegistries.ITEM.getKey(each).getNamespace();
+                if (!ns.equals("ae2") && !ns.equals("hbm")) {
+                    continue;
+                }
+                BuiltInRegistries.ITEM.wrapAsHolder(each).tags().forEach(tag ->
+                        shared.computeIfAbsent(tag.location().toString(), k -> new ArrayList<>())
+                                .add(BuiltInRegistries.ITEM.getKey(each).toString()));
             }
-            int found = 0;
-            List<String> missing = new ArrayList<>();
-            for (Ae2Cells.Tier tier : Ae2Cells.TIERS) {
-                for (String suffix : List.of("_storage_component", "_storage_cell", "_storage_cell_housing",
-                        "_storage_cell_disassembly")) {
-                    String id = "dohy:ae2/" + tier.metal() + suffix;
-                    if (loaded.contains(id)) {
-                        found++;
-                    } else {
-                        missing.add(id);
+            List<String> both = new ArrayList<>();
+            shared.forEach((tag, items) -> {
+                boolean a = items.stream().anyMatch(i -> i.startsWith("ae2:"));
+                boolean h = items.stream().anyMatch(i -> i.startsWith("hbm:"));
+                if (a && h) {
+                    both.add(tag + "=" + items);
+                }
+            });
+            LOG.info("dohy-shots: TAGS communs aux deux : {} {}", both.size(), both);
+            LOG.info("dohy-shots: VERDICT recettes {}", clashes.isEmpty() && cooking.isEmpty() ? "OK" : "A VOIR");
+        }));
+        ShotHarness.SHOTS.add(new ShotHarness.Shot("n8_touches", () -> {
+            ShotHarness.extraWait = 10;
+            Map<String, List<String>> byKey = new TreeMap<>();
+            try {
+                Field field = Minecraft.getInstance().options.getClass().getField("keyMappings");
+                for (KeyMapping mapping : (KeyMapping[]) field.get(Minecraft.getInstance().options)) {
+                    if (!mapping.isUnbound()) {
+                        byKey.computeIfAbsent(mapping.saveString(), k -> new ArrayList<>()).add(mapping.getName());
                     }
                 }
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                LOG.info("dohy-shots: TOUCHES illisibles : {}", error.toString());
             }
-            LOG.info("dohy-shots: RECETTES {} / 16 chargees, manquantes {}", found, missing);
-            LOG.info("dohy-shots: VERDICT recettes {}", found == 16 ? "OK" : "ECHEC");
+            List<String> clashes = new ArrayList<>();
+            byKey.forEach((key, names) -> {
+                boolean a = names.stream().anyMatch(n -> n.contains("ae2") || n.contains("appeng"));
+                boolean h = names.stream().anyMatch(n -> n.contains("hbm"));
+                if (a && h) {
+                    clashes.add(key + "=" + names);
+                }
+            });
+            long ae2Keys = byKey.values().stream().flatMap(List::stream).filter(n -> n.contains("ae2")).count();
+            long hbmKeys = byKey.values().stream().flatMap(List::stream).filter(n -> n.contains("hbm")).count();
+            LOG.info("dohy-shots: TOUCHES ae2 {} ; hbm {} ; conflits entre les deux : {}", ae2Keys, hbmKeys, clashes);
+            return null;
         }));
-        ShotHarness.SHOTS.add(client("d8_jei_composant", 40, () -> jei("dohy:paladium_storage_component")));
-        ShotHarness.SHOTS.add(client("d9_jei_disque", 40, () -> jei("dohy:endium_storage_cell")));
+        ShotHarness.SHOTS.add(server("n9_vue", 60, player ->
+                tp(player, 427.0d, -58.0d, 314.0d, 160.0f, 25.0f)));
     }
 }
