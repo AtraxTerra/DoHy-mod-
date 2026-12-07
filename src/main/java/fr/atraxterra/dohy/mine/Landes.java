@@ -253,6 +253,7 @@ public final class Landes {
         player.fallDistance = 0.0f;
         player.teleport(new TeleportTransition(level, new Vec3(pad.getX() + 0.5d, pad.getY(), pad.getZ() + 0.5d),
                 Vec3.ZERO, 180.0f, 0.0f, TeleportTransition.DO_NOTHING));
+        fr.atraxterra.dohy.world.SupportingBlockReset.clear(player);
         tell(player, "Les Landes : remise a neuf a " + nextResetHour() + " h.", ChatFormatting.GOLD);
         tell(player, "Sortie : la borne RETOUR ou /spawn.", ChatFormatting.GRAY);
     }

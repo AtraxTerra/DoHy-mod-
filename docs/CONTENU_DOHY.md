@@ -1736,11 +1736,14 @@ reprennent le calendrier de l'ancienne Mine.
   tu y seras dans quelques secondes » et part dès que la plateforme est posée. Si les chunks ne
   viennent pas en deux minutes, ils sont chargés d'un coup, comme avant.
   `/fallendor admin landes info` dit « en préparation (essai n/15) » pendant ce temps.
-- **L'arrivée sur des chunks chargés** : la plateforme est tenue chargée avant chaque départ et
-  dix secondes après. Sans cela, le premier tick du joueur aux Landes lisait le bloc sous ses pieds
-  dans un chunk déchargé, et le serveur l'attendait derrière toute la génération de la zone autour
-  du joueur (11 s de gel en CI, le reste des gels du serveur). Si la plateforme n'est pas chargée
-  (après un redémarrage), le joueur lit « Les Landes se chargent » et part la seconde suivante.
+- **L'arrivée sans gel** : le premier tick d'un joueur dans une autre dimension lisait encore le
+  bloc qui le portait dans l'ancienne (`Entity.mainSupportingBlockPos`, gardé par le jeu jusqu'au
+  prochain pas), aux mêmes coordonnées : aux Landes, un chunk lointain jamais généré, que le
+  serveur générait d'un coup derrière toute la file de la zone (11 s de gel en CI, le reste des
+  gels du serveur). `world/SupportingBlockReset` l'oublie à chaque changement de dimension, pour
+  toutes les dimensions. Et la plateforme est tenue chargée avant chaque départ et dix secondes
+  après : si elle ne l'est pas (après un redémarrage), le joueur lit « Les Landes se chargent » et
+  part la seconde suivante.
 
 ### Les règles
 
