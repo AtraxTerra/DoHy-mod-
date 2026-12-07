@@ -1,5 +1,6 @@
 package fr.atraxterra.dohy.fallendor;
 
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -193,7 +194,7 @@ public final class FallendorEvents {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel().dimension() == Fallendor.DIMENSION) {
-            event.getAffectedBlocks().clear();
+            ExplosionBlocks.clear(event);
         }
     }
 
