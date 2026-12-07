@@ -1,5 +1,6 @@
 package fr.atraxterra.dohy.faction;
 
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -151,7 +152,7 @@ public final class ClaimProtection {
         }
         Entity source = event.getExplosion().getIndirectSourceEntity();
         UUID cause = source instanceof Player player ? fr.atraxterra.dohy.teammate.PlayerBots.actor(player) : null;
-        event.getAffectedBlocks().removeIf(pos -> {
+        ExplosionBlocks.remove(event, pos -> {
             ClaimOwner owner = FactionApi.claimAt(level, pos);
             return owner.claimed() && !owner.raidable() && (cause == null || !owner.ownedBy(cause));
         });
