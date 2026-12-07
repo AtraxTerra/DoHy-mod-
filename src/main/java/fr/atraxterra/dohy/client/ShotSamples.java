@@ -87,14 +87,16 @@ final class ShotSamples {
     private static final BlockPos MASS = new BlockPos(430, -60, 304);
     private static final BlockPos BARREL = new BlockPos(430, -60, 308);
 
-    // L'autocraft : une cellule de calcul et un fournisseur de motifs contre le cable, l'assembleur derriere.
-    private static final BlockPos CRAFTING = new BlockPos(BACKBONE_X + 1, -60, 305);
-    private static final BlockPos CRAFTING2 = new BlockPos(BACKBONE_X + 1, -60, 301);
-    private static final BlockPos PROVIDER = new BlockPos(BACKBONE_X + 1, -60, 307);
-    private static final BlockPos ASSEMBLER = new BlockPos(BACKBONE_X + 2, -60, 307);
-    private static final BlockPos DRIVE2 = new BlockPos(BACKBONE_X + 1, -60, 303);
-    // Un coffre du jeu derriere un bus de stockage : le chemin des stockages externes, sans NTM.
-    private static final BlockPos CHEST = new BlockPos(BACKBONE_X - 1, -60, 302);
+    // L'autocraft, sur son propre reseau (cable en x = 440, z de 301 a 307, cellule creative en z = 300) :
+    // deux cellules de calcul, un lecteur, un fournisseur de motifs et son assembleur, un coffre du jeu
+    // derriere un bus de stockage (le chemin des stockages externes, que NTM retouche).
+    private static final int CRAFT_X = 440;
+    private static final BlockPos DRIVE2 = new BlockPos(CRAFT_X + 1, -60, 302);
+    private static final BlockPos CHEST = new BlockPos(CRAFT_X - 1, -60, 304);
+    private static final BlockPos CRAFTING = new BlockPos(CRAFT_X + 1, -60, 305);
+    private static final BlockPos PROVIDER = new BlockPos(CRAFT_X - 1, -60, 306);
+    private static final BlockPos ASSEMBLER = new BlockPos(CRAFT_X - 2, -60, 306);
+    private static final BlockPos CRAFTING2 = new BlockPos(CRAFT_X + 1, -60, 307);
 
     private static long batteryMax;
     private static final Map<String, java.util.concurrent.Future<ICraftingPlan>> PLANS = new TreeMap<>();
@@ -160,6 +162,10 @@ final class ShotSamples {
 
     private static IGrid storageGrid(ServerLevel level) {
         return gridOf(PartHelper.getPart(level, new BlockPos(BACKBONE_X, -60, 300), null));
+    }
+
+    private static IGrid craftGrid(ServerLevel level) {
+        return gridOf(PartHelper.getPart(level, new BlockPos(CRAFT_X, -60, 301), null));
     }
 
     /** Ce que porte un bloc par la capacite d'objets de NeoForge, par cette face. */
@@ -340,7 +346,7 @@ final class ShotSamples {
         }));
         ShotHarness.SHOTS.add(server("n1_energie", 200, player -> {
             ServerLevel level = (ServerLevel) player.level();
-            command(player, "fill 416 -60 296 440 -55 312 air");
+            command(player, "fill 416 -60 296 445 -55 312 air");
             place(level, BATTERY, "hbm:machine_battery");
             place(level, BATTERY.east(), "hbm:cable");
             place(level, BATTERY.east(2), "hbm:cable");
@@ -627,8 +633,13 @@ final class ShotSamples {
             LOG.info("dohy-shots: TOUCHES ae2 {} ; hbm {} ; conflits entre les deux : {}", ae2Keys, hbmKeys, clashes);
             return null;
         }));
-        ShotHarness.SHOTS.add(server("n10_autocraft_pose", 60, player -> {
+        ShotHarness.SHOTS.add(server("n10_autocraft_pose", 80, player -> {
             ServerLevel level = (ServerLevel) player.level();
+            IPartItem<?> craftCable = (IPartItem<?>) item("ae2:fluix_glass_cable");
+            place(level, new BlockPos(CRAFT_X, -60, 300), "ae2:creative_energy_cell");
+            for (int z = 301; z <= 307; z++) {
+                PartHelper.setPart(level, new BlockPos(CRAFT_X, -60, z), null, null, craftCable);
+            }
             place(level, CRAFTING, "ae2:1k_crafting_storage");
             place(level, CRAFTING2, "ae2:1k_crafting_storage");
             place(level, PROVIDER, "ae2:pattern_provider");
@@ -660,7 +671,7 @@ final class ShotSamples {
         }));
         ShotHarness.SHOTS.add(server("n11_autocraft_calcul", 40, player -> {
             ServerLevel level = (ServerLevel) player.level();
-            IGrid grid = storageGrid(level);
+            IGrid grid = craftGrid(level);
             if (grid == null) {
                 LOG.info("dohy-shots: AUTOCRAFT pas de reseau");
                 return;
@@ -687,7 +698,7 @@ final class ShotSamples {
                     () -> asPlayer, AEItemKey.of(Items.COBBLESTONE_SLAB), 6, CalculationStrategy.REPORT_MISSING_ITEMS));
         }));
         ShotHarness.SHOTS.add(server("n12_autocraft_lance", 200, player -> {
-            IGrid grid = storageGrid((ServerLevel) player.level());
+            IGrid grid = craftGrid((ServerLevel) player.level());
             if (grid == null) {
                 return;
             }
@@ -712,7 +723,7 @@ final class ShotSamples {
             });
         }));
         ShotHarness.SHOTS.add(server("n13_autocraft_mesure", 20, player -> {
-            IGrid grid = storageGrid((ServerLevel) player.level());
+            IGrid grid = craftGrid((ServerLevel) player.level());
             if (grid == null) {
                 return;
             }
