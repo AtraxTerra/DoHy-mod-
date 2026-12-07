@@ -2420,6 +2420,20 @@ Description : `docs/CONTENU_DOHY.md`, « NTM NEXT dans la progression ».
 Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
 `AchievementCatalogue.ntm`.
 
+## 6 unquinquagesies. Le cadeau du Nouvel An (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « Le Nouvel An au spawn ».
+
+- **20 270 $ une fois par an** (dix dollars par an du millésime), avec deux fusées du nouvel an,
+  seize fusées et un gâteau, qui n'ont pas de prix de revente. Un peu plus d'une case moyenne du
+  calendrier de l'Avent (~18 k par jour, § 6 duotrigesies), moins d'une journée de contrats au
+  niveau 0 (~27 k, § 6 novovicies) : un clin d'œil, pas un revenu.
+- **Une fois par joueur** (l'année est gardée sur le joueur, même à la mort) ; les bots
+  coéquipiers n'en reçoivent pas. Du 1er au 6 janvier : qui ne passe pas cette semaine-là ne le
+  reçoit pas.
+
+Levier : `NewYear.money` (le montant), `NewYear.presents` (le contenu).
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
