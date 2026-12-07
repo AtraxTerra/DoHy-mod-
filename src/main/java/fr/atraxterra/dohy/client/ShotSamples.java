@@ -334,11 +334,14 @@ final class ShotSamples {
         ShotHarness.SHOTS.add(server("n0_depart", 80, player -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(null));
             Ariane.skip(player);
-            player.setGameMode(GameType.SURVIVAL);
+            player.setGameMode(GameType.CREATIVE);
             command(player, "time set noon");
             command(player, "weather clear");
-            command(player, "gamerule doDaylightCycle false");
-            command(player, "gamerule doMobSpawning false");
+            // Monde plat : les slimes y apparaissent et tuaient le joueur, ce qui dechargeait les essais.
+            command(player, "difficulty peaceful");
+            command(player, "gamerule advance_time false");
+            command(player, "gamerule spawn_mobs false");
+            command(player, "kill @e[type=minecraft:slime]");
             player.getInventory().clearContent();
             tp(player, 422.5d, -60.0d, 305.0d, 180.0f, 20.0f);
             LOG.info("dohy-shots: VERSIONS ae2 {} ; hbm {} ; crankshaft {} ; dohy {}", version("ae2"),
