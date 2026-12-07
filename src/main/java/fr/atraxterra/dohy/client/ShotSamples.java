@@ -86,15 +86,18 @@ final class ShotSamples {
     private static final BlockPos CRATE = new BlockPos(430, -60, 300);
     private static final BlockPos MASS = new BlockPos(430, -60, 304);
     private static final BlockPos BARREL = new BlockPos(430, -60, 308);
-    private static final BlockPos TERMINAL = new BlockPos(BACKBONE_X, -60, 302);
 
     // L'autocraft : une cellule de calcul et un fournisseur de motifs contre le cable, l'assembleur derriere.
     private static final BlockPos CRAFTING = new BlockPos(BACKBONE_X + 1, -60, 305);
+    private static final BlockPos CRAFTING2 = new BlockPos(BACKBONE_X + 1, -60, 301);
     private static final BlockPos PROVIDER = new BlockPos(BACKBONE_X + 1, -60, 307);
     private static final BlockPos ASSEMBLER = new BlockPos(BACKBONE_X + 2, -60, 307);
+    private static final BlockPos DRIVE2 = new BlockPos(BACKBONE_X + 1, -60, 303);
+    // Un coffre du jeu derriere un bus de stockage : le chemin des stockages externes, sans NTM.
+    private static final BlockPos CHEST = new BlockPos(BACKBONE_X - 1, -60, 302);
 
     private static long batteryMax;
-    private static java.util.concurrent.Future<ICraftingPlan> plan;
+    private static final Map<String, java.util.concurrent.Future<ICraftingPlan>> PLANS = new TreeMap<>();
 
     private ShotSamples() {
     }
@@ -395,7 +398,6 @@ final class ShotSamples {
                 LOG.info("dohy-shots: STOCKAGE bus face a {} : {}", BuiltInRegistries.BLOCK.getKey(
                         level.getBlockState(target).getBlock()), part != null);
             }
-            PartHelper.setPart(level, TERMINAL, Direction.EAST, null, (IPartItem<?>) item("ae2:terminal"));
             // Le stockage de masse ne prend qu'un objet, celui de sa case modele ; le baril, un fluide declare.
             BlockEntity mass = level.getBlockEntity(MASS);
             if (mass instanceof net.minecraft.world.Container container) {
@@ -506,14 +508,6 @@ final class ShotSamples {
                     + "baril {} mB", seen, out, in, fill);
             LOG.info("dohy-shots: VERDICT baril (tampon) {}", seen == 4000 && out == 1000 && in == 500 && fill == 3500
                     ? "OK" : "ECHEC");
-        }));
-        ShotHarness.SHOTS.add(server("n5_borne", 60, player -> {
-            ServerLevel level = (ServerLevel) player.level();
-            IPart terminal = PartHelper.getPart(level, TERMINAL, Direction.EAST);
-            if (terminal != null) {
-                terminal.onUseWithoutItem(player, net.minecraft.world.phys.Vec3.atCenterOf(TERMINAL));
-            }
-            LOG.info("dohy-shots: BORNE ecran {}", player.containerMenu.getClass().getName());
         }));
         ShotHarness.SHOTS.add(server("n6_cellules", 20, player -> {
             player.closeContainer();
@@ -636,46 +630,85 @@ final class ShotSamples {
         ShotHarness.SHOTS.add(server("n10_autocraft_pose", 60, player -> {
             ServerLevel level = (ServerLevel) player.level();
             place(level, CRAFTING, "ae2:1k_crafting_storage");
+            place(level, CRAFTING2, "ae2:1k_crafting_storage");
             place(level, PROVIDER, "ae2:pattern_provider");
             place(level, ASSEMBLER, "ae2:molecular_assembler");
-            ItemStack pattern = CraftingPatternHelper.encodeCraftingPattern(level, new Object[]{
-                    Items.OAK_PLANKS, null, null, Items.OAK_PLANKS, null, null, null, null, null}, false, false);
-            if (level.getBlockEntity(PROVIDER) instanceof PatternProviderBlockEntity provider) {
-                ItemStack left = provider.getLogic().getPatternInv().addItems(pattern);
-                LOG.info("dohy-shots: AUTOCRAFT motif des batons pose : {}", left.isEmpty());
+            // Les planches dans un disque du lecteur (stockage interne) ; la pierre dans un coffre (externe).
+            place(level, DRIVE2, "ae2:drive");
+            ItemStack cell = new ItemStack(item("ae2:item_storage_cell_64k"));
+            StorageCell inv = StorageCells.getCellInventory(cell, null);
+            inv.insert(AEItemKey.of(Items.OAK_PLANKS), 64, Actionable.MODULATE, IActionSource.empty());
+            inv.persist();
+            if (level.getBlockEntity(DRIVE2) instanceof DriveBlockEntity drive) {
+                drive.getInternalInventory().setItemDirect(0, cell);
             }
-            IGrid grid = storageGrid(level);
-            if (grid != null) {
-                long planks = grid.getStorageService().getInventory().insert(AEItemKey.of(Items.OAK_PLANKS), 64,
-                        Actionable.MODULATE, IActionSource.empty());
-                LOG.info("dohy-shots: AUTOCRAFT planches rangees {}", planks);
+            place(level, CHEST, "minecraft:chest");
+            if (level.getBlockEntity(CHEST) instanceof net.minecraft.world.Container chest) {
+                chest.setItem(0, new ItemStack(Items.COBBLESTONE, 32));
+            }
+            PartHelper.setPart(level, CHEST.east(), Direction.WEST, null, (IPartItem<?>) item("ae2:storage_bus"));
+            ItemStack sticks = CraftingPatternHelper.encodeCraftingPattern(level, new Object[]{
+                    Items.OAK_PLANKS, null, null, Items.OAK_PLANKS, null, null, null, null, null}, false, false);
+            ItemStack slabs = CraftingPatternHelper.encodeCraftingPattern(level, new Object[]{
+                    Items.COBBLESTONE, Items.COBBLESTONE, Items.COBBLESTONE, null, null, null, null, null, null},
+                    false, false);
+            if (level.getBlockEntity(PROVIDER) instanceof PatternProviderBlockEntity provider) {
+                boolean a = provider.getLogic().getPatternInv().addItems(sticks).isEmpty();
+                boolean b = provider.getLogic().getPatternInv().addItems(slabs).isEmpty();
+                LOG.info("dohy-shots: AUTOCRAFT motifs poses : batons {} ; dalles {}", a, b);
             }
         }));
         ShotHarness.SHOTS.add(server("n11_autocraft_calcul", 40, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            IGrid grid = storageGrid(level);
+            if (grid == null) {
+                LOG.info("dohy-shots: AUTOCRAFT pas de reseau");
+                return;
+            }
+            var service = grid.getStorageService();
+            AEItemKey planks = AEItemKey.of(Items.OAK_PLANKS);
+            AEItemKey cobble = AEItemKey.of(Items.COBBLESTONE);
+            LOG.info("dohy-shots: AUTOCRAFT reseau : planches cache {} direct {} ; pierre cache {} direct {} ; "
+                            + "processeurs {} ; motifs batons {} dalles {}",
+                    service.getCachedInventory().get(planks), service.getInventory().getAvailableStacks().get(planks),
+                    service.getCachedInventory().get(cobble), service.getInventory().getAvailableStacks().get(cobble),
+                    grid.getCraftingService().getCpus().size(),
+                    grid.getCraftingService().getCraftingFor(AEItemKey.of(Items.STICK)).size(),
+                    grid.getCraftingService().getCraftingFor(AEItemKey.of(Items.COBBLESTONE_SLAB)).size());
+            PLANS.put("A batons (interne)", grid.getCraftingService().beginCraftingCalculation(level,
+                    () -> IActionSource.empty(), AEItemKey.of(Items.STICK), 32,
+                    CalculationStrategy.REPORT_MISSING_ITEMS));
+            PLANS.put("B dalles (externe)", grid.getCraftingService().beginCraftingCalculation(level,
+                    () -> IActionSource.empty(), AEItemKey.of(Items.COBBLESTONE_SLAB), 6,
+                    CalculationStrategy.REPORT_MISSING_ITEMS));
+            PLANS.put("C dalles (externe, joueur)", grid.getCraftingService().beginCraftingCalculation(level,
+                    () -> IActionSource.ofPlayer(player), AEItemKey.of(Items.COBBLESTONE_SLAB), 6,
+                    CalculationStrategy.REPORT_MISSING_ITEMS));
+        }));
+        ShotHarness.SHOTS.add(server("n12_autocraft_lance", 200, player -> {
             IGrid grid = storageGrid((ServerLevel) player.level());
             if (grid == null) {
                 return;
             }
-            LOG.info("dohy-shots: AUTOCRAFT processeurs {} ; motifs pour les batons {}",
-                    grid.getCraftingService().getCpus().size(),
-                    grid.getCraftingService().getCraftingFor(AEItemKey.of(Items.STICK)).size());
-            plan = grid.getCraftingService().beginCraftingCalculation(player.level(), () -> IActionSource.empty(),
-                    AEItemKey.of(Items.STICK), 32, CalculationStrategy.REPORT_MISSING_ITEMS);
-        }));
-        ShotHarness.SHOTS.add(server("n12_autocraft_lance", 200, player -> {
-            IGrid grid = storageGrid((ServerLevel) player.level());
-            if (grid == null || plan == null) {
-                return;
-            }
-            try {
-                ICraftingPlan job = plan.get(10, java.util.concurrent.TimeUnit.SECONDS);
-                ICraftingSubmitResult result = grid.getCraftingService().submitJob(job, null, null, true,
-                        IActionSource.empty());
-                LOG.info("dohy-shots: AUTOCRAFT plan simulation={} manque {} ; lance={} ({})", job.simulation(),
-                        job.missingItems(), result.successful(), result.errorCode());
-            } catch (Exception error) {
-                LOG.info("dohy-shots: AUTOCRAFT plan impossible : {}", error.toString());
-            }
+            PLANS.forEach((name, future) -> {
+                try {
+                    ICraftingPlan job = future.get(10, java.util.concurrent.TimeUnit.SECONDS);
+                    List<String> missing = new ArrayList<>();
+                    for (var entry : job.missingItems()) {
+                        missing.add(entry.getKey() + "=" + entry.getLongValue());
+                    }
+                    String launched = "pas lance";
+                    if (!name.startsWith("C")) {
+                        ICraftingSubmitResult result = grid.getCraftingService().submitJob(job, null, null, true,
+                                IActionSource.empty());
+                        launched = "lance=" + result.successful() + " (" + result.errorCode() + ")";
+                    }
+                    LOG.info("dohy-shots: AUTOCRAFT {} : simulation={} manque {} ; {}", name, job.simulation(),
+                            missing, launched);
+                } catch (Exception error) {
+                    LOG.info("dohy-shots: AUTOCRAFT {} impossible : {}", name, error.toString());
+                }
+            });
         }));
         ShotHarness.SHOTS.add(server("n13_autocraft_mesure", 20, player -> {
             IGrid grid = storageGrid((ServerLevel) player.level());
@@ -685,8 +718,12 @@ final class ShotSamples {
             var seen = grid.getStorageService().getInventory().getAvailableStacks();
             long sticks = seen.get(AEItemKey.of(Items.STICK));
             long planks = seen.get(AEItemKey.of(Items.OAK_PLANKS));
-            LOG.info("dohy-shots: AUTOCRAFT batons {} (attendu 32) ; planches {} (attendu 48)", sticks, planks);
-            LOG.info("dohy-shots: VERDICT autocraft {}", sticks == 32 && planks == 48 ? "OK" : "ECHEC");
+            long slabs = seen.get(AEItemKey.of(Items.COBBLESTONE_SLAB));
+            long cobble = seen.get(AEItemKey.of(Items.COBBLESTONE));
+            LOG.info("dohy-shots: AUTOCRAFT batons {} (32) ; planches {} (48) ; dalles {} (6) ; pierre {}",
+                    sticks, planks, slabs, cobble);
+            LOG.info("dohy-shots: VERDICT autocraft interne {} ; externe {}",
+                    sticks == 32 && planks == 48 ? "OK" : "ECHEC", slabs == 6 ? "OK" : "ECHEC");
         }));
         ShotHarness.SHOTS.add(server("n9_vue", 60, player ->
                 tp(player, 427.0d, -58.0d, 314.0d, 160.0f, 25.0f)));
