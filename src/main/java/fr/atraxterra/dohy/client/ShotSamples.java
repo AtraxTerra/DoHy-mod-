@@ -87,6 +87,10 @@ final class ShotSamples {
     private static long windowStart;
     private static boolean listening;
     private static long remiseAt;
+    // Le fil du serveur, echantillonne pendant un tick de plus de 0,8 s : qui le bloque.
+    private static volatile Thread serverThread;
+    private static volatile boolean inTick;
+    private static volatile boolean sampling;
 
     // Les explosions : un cube de pierre a la surface, un autre dans la dimension du spawn.
     private static final BlockPos BLAST = new BlockPos(500, -57, 300);
@@ -209,8 +213,13 @@ final class ShotSamples {
             return;
         }
         listening = true;
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> tickStart = System.nanoTime());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> {
+            serverThread = Thread.currentThread();
+            tickStart = System.nanoTime();
+            inTick = true;
+        });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
+            inTick = false;
             long took = System.nanoTime() - tickStart;
             if (took > maxTick) {
                 maxTick = took;
@@ -219,6 +228,35 @@ final class ShotSamples {
                 slowTicks++;
             }
         });
+        Thread sampler = new Thread(ShotSamples::sample, "dohy-shots-echantillons");
+        sampler.setDaemon(true);
+        sampler.start();
+    }
+
+    private static void sample() {
+        long lastLog = 0L;
+        int logged = 0;
+        while (true) {
+            try {
+                Thread.sleep(200L);
+            } catch (InterruptedException e) {
+                return;
+            }
+            Thread thread = serverThread;
+            long now = System.nanoTime();
+            if (!sampling || thread == null || !inTick || now - tickStart < 800_000_000L || now - lastLog < 700_000_000L
+                    || logged > 40) {
+                continue;
+            }
+            lastLog = now;
+            logged++;
+            StringBuilder text = new StringBuilder();
+            StackTraceElement[] stack = thread.getStackTrace();
+            for (int i = 0; i < Math.min(stack.length, 60); i++) {
+                text.append("\n    at ").append(stack[i]);
+            }
+            LOG.info("dohy-shots: GEL tick de {} ms en cours, fil du serveur :{}", (now - tickStart) / 1_000_000L, text);
+        }
     }
 
     private static void window() {
@@ -511,6 +549,7 @@ final class ShotSamples {
             LOG.info("dohy-shots: LANDES au demarrage : {}", landesState());
         }));
         ShotHarness.SHOTS.add(server("l1_remise", 10, player -> {
+            sampling = true;
             LOG.info("dohy-shots: LANDES avant la remise : {}", landesState());
             window();
             remiseAt = System.nanoTime();
@@ -562,6 +601,7 @@ final class ShotSamples {
             LOG.info("dohy-shots: LANDES reference, un chunk neuf charge d'un coup (l'ancienne methode) : {} ms, sol "
                     + "a {}", (System.nanoTime() - start) / 1_000_000L, y);
             tp(player, "minecraft:overworld", 500.5d, -50.0d, 330.5d, 180.0f, 20.0f);
+            sampling = false;
         }));
 
         // ---------------------------------------------------------------- les explosions de NTM
@@ -789,8 +829,9 @@ final class ShotSamples {
         }));
         ShotHarness.SHOTS.add(server("n10_centrale", 40, player -> {
             UiNet.close(player);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(null));
             player.setGameMode(GameType.CREATIVE);
-            tp(player, "minecraft:overworld", 604.5d, -55.0d, 304.5d, 140.0f, 25.0f);
+            tp(player, "minecraft:overworld", 605.5d, -56.0d, 301.5d, 125.0f, 22.0f);
         }));
 
         // ---------------------------------------------------------------- le Nouvel An
