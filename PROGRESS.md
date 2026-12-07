@@ -224,9 +224,10 @@ d'artifice et un cadeau le 31 décembre, retirés seuls ensuite). Rien n'est pos
   minute à chaque heure pleine du 1er janvier, s'il y a du monde.
 - **Le cadeau**, une fois par an du 1er au 6 janvier : 20 270 $ en 2027, deux fusées du nouvel
   an, seize fusées et un gâteau ; le cadeau entier ou rien.
-- **Le redémarrage de minuit** (planning « Redémarrage Quotidien » de l'hébergeur) tombe pile sur
-  les vœux : à décaler le 31 décembre, sinon il coupe la fête quelques secondes après minuit. Le
-  feu reprend tout seul au retour du serveur.
+- **Le redémarrage de minuit** (planning « Redémarrage Quotidien » de l'hébergeur) tombait pile sur
+  les vœux. **Décalé** (demandé le 2026-12-07, « Oui ») : le 1er janvier, le serveur redémarre à
+  1 h ; les autres jours, rien ne change (plannings 32813 de février à décembre, 36505 de janvier
+  du 2 au 31, 36504 le 1er janvier à 1 h).
 
 | Vérifié en jeu (captures CI, horloge décalée au 31 décembre à 23 h 59 min 38 s) | Résultat |
 |---|---|

@@ -3072,10 +3072,12 @@ reste rien à retirer.
   gâteau. Le cadeau entier ou rien : sans trois cases libres, il attend (un mot le dit) et revient
   chaque minute. Les bots coéquipiers n'en reçoivent pas.
 - **Le redémarrage de minuit** : le serveur redémarre chaque nuit à 0 h (planning « Redémarrage
-  Quotidien » de l'hébergeur), soit pile au moment des vœux. Les vœux et le cadeau partent à
-  minuit, quelques secondes avant le redémarrage ; au retour du serveur (vers 0 h 01), le feu
-  reprend jusqu'à minuit et demie et les vœux s'affichent à nouveau. Pour ne pas couper la fête,
-  décaler ce redémarrage le 31 décembre (à 1 h par exemple).
+  Quotidien » de l'hébergeur), soit pile au moment des vœux. **Décalé le 2026-12-07** (demandé) :
+  le planning quotidien ne court plus que de février à décembre, un autre prend janvier du 2 au 31
+  à 0 h, et un troisième, « Redémarrage du Nouvel An », redémarre le 1er janvier à 1 h, une
+  demi-heure après la fin du grand feu. Chaque année, sans y retoucher. Si le serveur redémarrait
+  quand même à minuit, le feu reprendrait à son retour jusqu'à minuit et demie, et les vœux
+  s'afficheraient à nouveau.
 
 ### Code
 
