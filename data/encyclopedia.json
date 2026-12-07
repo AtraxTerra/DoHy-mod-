@@ -291,7 +291,7 @@
         {
           "title": "Les structures",
           "text": [
-            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers), reseau ME de depart (avec AE2, deux sources d'energie)."
+            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers), reseau ME de depart (avec AE2, deux sources d'energie), centrale NTM de depart (avec NTM NEXT)."
           ]
         }
       ],
@@ -308,7 +308,8 @@
         "spawners",
         "dimension_mineur",
         "reserve_or",
-        "ae2"
+        "ae2",
+        "ntm_courant"
       ],
       "plans": [
         "grinder",
@@ -319,7 +320,8 @@
         "spawners",
         "portail_mineur",
         "reserve",
-        "reseau_me"
+        "reseau_me",
+        "centrale_ntm"
       ],
       "discover": {
         "always": true,
@@ -464,7 +466,8 @@
           "title": "Les contrats a livrer",
           "text": [
             "Certains contrats se livrent : un clic sur leur carte prend dans ton sac ce qu'ils demandent, en une ou plusieurs fois.",
-            "Ceux d'AE2 (silicium, processeurs) ne sortent que si AE2 est installe."
+            "Ceux d'AE2 (silicium, processeurs) ne sortent que si AE2 est installe.",
+            "Ceux de NTM NEXT (acier, polymere) ne sortent que si NTM NEXT est installe."
           ]
         },
         {
@@ -484,7 +487,8 @@
         "shop",
         "metiers",
         "pass",
-        "exploration"
+        "exploration",
+        "ntm"
       ],
       "progress": "contrats",
       "discover": {
@@ -5338,6 +5342,14 @@
             "Le parcours NTM : 64 etapes (58 sans NTM Space), chacune avec son mode d'emploi et sa recompense.",
             "- Fiches Premiers pas, Courant, Industrie, Petrole, Radiation et Reacteurs NTM ; puis RBMK, Espace et Fusion NTM."
           ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Premiere centrale, L'or noir (derrick, raffinerie, polymere), Pile de Chicago (un barreau de plutonium 239), Le RBMK (colonne, console, turbine) et Soleil artificiel (la fusion). Avec NTM Space, un sixieme : Vers la Mun.",
+            "Deux contrats du jour possibles : livrer 64 lingots d'acier, livrer 16 barres de polymere. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois.",
+            "Le plan de la centrale de depart est dans la fiche Courant NTM."
+          ]
         }
       ],
       "commands": [
@@ -5357,7 +5369,10 @@
         "shop",
         "serveur_trading",
         "palettes",
-        "zones_irradiees"
+        "zones_irradiees",
+        "succes",
+        "contrats",
+        "plans"
       ],
       "progress": "parcours_ntm"
     },
@@ -5530,6 +5545,16 @@
             "- La premiere batterie : 4 plaques de fer, 3 blocs de redstone et 2 isolateurs.",
             "! Le courant qu'aucune machine ni batterie ne prend est perdu."
           ]
+        },
+        {
+          "title": "La centrale de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan centrale_ntm) : le generateur a bois, quatre cables en cuivre rouge, le socle de batterie, en ligne.",
+            "- Les deux machines prennent 2 x 2 x 2 cases. Pose-les sur la case marquee en regardant dans le sens du plan : elles s'etendent vers l'avant et vers la gauche.",
+            "- Le courant sort au dos du generateur : les cables partent de la et touchent le socle.",
+            "- Allume le generateur dans son ecran (il est eteint quand on le pose), donne-lui du bois ou du charbon, et mets une batterie dans le socle.",
+            "! Les cases d'une machine doivent rester libres : l'hologramme marque en rouge ce qui les gene."
+          ]
         }
       ],
       "commands": [
@@ -5539,13 +5564,17 @@
         "parcours_ntm",
         "ntm_debuts",
         "ntm_industrie",
-        "ntm"
+        "ntm",
+        "plans"
       ],
       "discover": {
         "views": [
           "dohy:parcours_ntm"
         ]
-      }
+      },
+      "plans": [
+        "centrale_ntm"
+      ]
     },
     {
       "id": "ntm_industrie",

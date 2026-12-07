@@ -2041,6 +2041,39 @@ les concerne.
 | Autocraft : 32 bâtons (planches dans un disque) et 6 dalles (pierre dans un coffre derrière un bus) | les deux faits, comme dans le même essai sans NTM |
 | Touches | Ctrl et Maj servent aussi à NTM, comme à AE2 et au jeu ; selon le contexte, pas de conflit |
 
+## NTM NEXT dans la progression : succès, contrats à livrer, centrale de départ (2026-12-07)
+
+Demande du joueur : « 1 2 3 4 5 directement » (la proposition 2 : NTM NEXT dans la progression,
+sur le modèle d'AE2). Le parcours NTM (`/parcours`, 64 étapes en 12 chapitres, de l'enclume à la
+fusion) existait déjà ; ceci s'y ajoute sans rien en retirer. Rien de cela n'existe sans NTM NEXT.
+
+- **Cinq succès**, onglet Autres (`AchievementCatalogue.ntm`), et un sixième avec NTM Space :
+
+  | Succès | Étapes | Prime |
+  |---|---|---|
+  | Première centrale | un générateur à bois ; des câbles en cuivre rouge ; un socle de batterie | 50 000 $ |
+  | L'or noir | un derrick ou une pompe ; une raffinerie ; du polymère | 50 000 $ |
+  | Pile de Chicago | des briques de graphite ; un barreau d'uranium naturel ; un barreau de plutonium 239 | 50 000 $ |
+  | Le RBMK | une colonne de combustible ; une console RBMK ; une turbine industrielle | 50 000 $ |
+  | Soleil artificiel | un supercalculateur ; le tore de fusion ; un klystron ; la forge à plasma | 1 000 000 $ |
+  | Vers la Mun (NTM Space) | une fusée orbitale ; être sur la Mun ou sur Minmus | 250 000 $ |
+
+  Comme pour AE2, un objet compte s'il a été fabriqué, posé ou porté une fois (`got`) : qui avance
+  sans valider le parcours les obtient aussi. Rien qui touche aux armes de NTM.
+- **Deux contrats du jour à livrer** (type `DELIVER`, `requires: ["hbm"]`) : **64 lingots d'acier**
+  (le haut fourneau, étape 5 du parcours) et **16 barres de polymère** (le pétrole raffiné, puis
+  l'usine chimique). Ni l'un ni l'autre ne s'achète au shop.
+- **Le plan « Centrale NTM de départ »** (`/plan centrale_ntm`, Aide › Plans, fiche « Courant
+  NTM ») : le générateur à bois, quatre câbles en cuivre rouge, le socle de batterie, en ligne —
+  les étapes « Le générateur », « Les câbles » et « La batterie » du parcours. Les deux machines de
+  NTM prennent 2 × 2 × 2 cases et se posent d'un coup : la case du plan est leur cœur ; posées en
+  regardant dans le sens du plan, elles s'étendent vers l'avant et vers la gauche. Leurs autres
+  cases sont lues dans NTM (`MultiblockCoreBlock.footprint`, sans dépendre de NTM à la compilation)
+  et doivent rester libres : un bloc qui les gêne s'y montre à retirer. Le courant sort au dos du
+  générateur ; les câbles partent de là et touchent le cœur du socle, dont les quatre cases du bas
+  prennent le courant. Le générateur se pose éteint : on l'allume dans son écran, on lui donne du
+  bois ou du charbon, et une batterie dans le socle.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses
