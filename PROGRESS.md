@@ -212,6 +212,53 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-07 (suite) — Audit du serveur : le plantage des explosions de NTM, les gels des Landes
+
+Demandé le 2026-12-07 (« 1 2 3 4 5 directement » ; la proposition 3 : relever en lecture seule les
+erreurs de tous les mods et les performances, puis corriger). Lu sans rien toucher : `latest.log`,
+`debug.log`, les journaux du 29 novembre au 7 décembre, le rapport de plantage du 5 décembre,
+l'historique CPU et mémoire de l'hébergeur.
+
+- **Plantage du 5 décembre à 7 h 34** (« Ticking block entity ») : une mine de NTM a explosé aux
+  Landes. NTM poste `ExplosionEvent.Detonate` avec une copie figée des blocs (`List.copyOf`) ; la
+  protection des claims y retirait des blocs : `UnsupportedOperationException`, serveur arrêté.
+  Toute explosion « standard » de NTM le faisait. **Corrigé** : `util/ExplosionBlocks` filtre la
+  liste de l'événement et, quand elle est figée, l'ensemble que NTM détruit ensuite ; les onze
+  protections (claims, spawn, farmland, donjons, Fallendor, dimension du Mineur, monuments,
+  sietches, port d'Arrakis, events, sièges) passent par lui et valent désormais aussi contre NTM.
+- **Gels de 10 à 15 s à l'entrée d'une zone neuve des Landes** (« Can't keep up » les 2, 3, 4 et
+  6 décembre, juste après « Landes : zone de la tranche … »). Deux causes, trouvées en échantillonnant
+  le fil du serveur en CI : la plateforme, dont les chunks se généraient d'un coup sur le fil du
+  serveur (maintenant demandés par un ticket et générés à côté, dès la remise à neuf) ; et le
+  premier tick du joueur arrivé, qui lisait le bloc qui le portait dans l'ancienne dimension aux
+  mêmes coordonnées (`Entity.mainSupportingBlockPos`), un chunk jamais généré des Landes, attendu
+  derrière toute la file de la zone. `world/SupportingBlockReset` l'oublie à chaque changement de
+  dimension, pour toutes les dimensions ; la plateforme est aussi tenue chargée pendant l'arrivée.
+- **`/fallendor admin landes info|remise`** n'était branchée nulle part (« Argument incorrect ») :
+  branchée.
+- **Tinkers × Jade** : le mixin `LootTableMineableCollectorMixin` échouait à chaque démarrage
+  (Jade 26.2.10 a retiré un paramètre) : PR #11 de Mod-ported, un injecteur par signature.
+- **Plantages du 6 décembre à 15 h 31 et 15 h 35** : l'ancien jar de Tinkers (`ca75b740`, une
+  potion construite trop tôt) ; déjà corrigé par `db9bc163` (PR #10 de Mod-ported), en place depuis.
+- **Sans conséquence** (mods tiers) : refmaps absentes, mixins facultatifs sans leur cible (Curios,
+  Apothic, C2ME), `pack.mcmeta` de BuildingWands, configs de Waystones et d'Inventory Essentials
+  « corrigées » à chaque démarrage (Balm), catégories de créatures de BOP et de NTM Space, data map
+  d'Apotheosis sans Apotheosis, un mixin de Cupboard ignoré (version de classe). PuzzlesLib 26.2.5
+  existe (26.2.4 installé).
+- **Relevé, pas corrigé** : la guerre ne trouve plus les missiles de NTM 1.0.5
+  (`EntityMissileBaseNT`, le 4 décembre) ; ses frappes se passent de NTM.
+- **Performances** : 0,1 à 0,2 cœur sur 4 avec le seul bot, 0,2 à 0,5 avec un joueur, des pointes
+  de 2 à 3 cœurs pendant la génération d'une zone des Landes ; 4 à 6 Go de mémoire sur 11. Les gels
+  venaient du fil du serveur, pas de la machine. Redémarrages planifiés chaque jour à 0 h et 12 h.
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Une remise à neuf des Landes | zone neuve prête en 12,7 s, à côté : tick le plus long 22 ms |
+| Entrer aux Landes, plateforme déchargée | « Les Landes se chargent », arrivée en moins de 4 s ; tick le plus long 58 ms (avant : 11,3 s) |
+| Demander les Landes pendant la préparation | « Les Landes se préparent », arrivée en 5 s ; tick le plus long 31 ms (avant : 4,8 à 6 s) |
+| Un chunk neuf des Landes chargé d'un coup (l'ancienne méthode, pour comparer) | 1,8 à 7,2 s de fil bloqué |
+| Une explosion standard de NTM à la surface, puis au spawn | 7 pierres cassées sur 343, puis aucune ; pas d'erreur |
+
 ### 2026-12-07 (suite) — Le muguet dans le chaudron
 
 Demandé le 2026-12-07 (« 1 2 3 4 5 directement » ; la proposition 4). Le muguet suit la règle du
