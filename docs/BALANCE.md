@@ -2375,6 +2375,65 @@ cadeau du calendrier de l'Avent (une clé Saharia chacun). Sept événements par
 clés Saharia à l'année d'un joueur assidu ; un joueur qui ne fait que 25 % de son objectif touche
 deux paliers personnels et les deux premiers paliers communs (~106 000 $ et 4 lucky blocks).
 
+## 6 novoquadragesies. AE2 dans la progression — succès et contrats à livrer (2026-12-06)
+
+Description : `docs/CONTENU_DOHY.md`, AE2, « AE2 dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 26 (trois par jour) et seulement avec AE2.
+  - **64 silicium** : 64 cristaux de quartz certus broyés à l'inscripteur, puis cuits au four ou au
+    palafurnace ; une demi-heure avec une petite ferme de quartz, comme les autres contrats du
+    jour. Au pire, acheté au shop : 64 cristaux coûtent 3 840 $ (60 $ pièce), 5 160 $ de marge, une
+    fois par jour au plus — l'écart de « cuire 200 objets », qui s'achètent aussi.
+  - **16 processeurs** : 48 passages à l'inscripteur (16 silicium imprimés, 16 circuits, puis
+    l'assemblage avec 16 redstone), et les presses d'une météorite. Le moins cher, le processeur de
+    calcul : 32 cristaux de quartz certus (1 920 $ au shop) et 16 redstone.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les cinq succès** : 1 200 000 $ en tout. Quatre à 50 000 $ (R2, comme le grinder ou le marteau
+  de fortune : une étape d'AE2 franchie). Le dernier, 1 000 000 $ (R4), demande le disque en
+  endium : son composant prend 3 composants en paladium, 9 en titane, 27 en améthyste et 81
+  composants 256k d'AE2, avec 40 processeurs d'ingénierie et 160 lingots (4 d'endium, 12 de
+  paladium, 36 de titane, 108 d'améthyste). La prime est un trophée, très en dessous de ce que
+  vaut la matière.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ae2`.
+
+## 6 quinquagesies. NTM NEXT dans la progression — succès et contrats à livrer (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « NTM NEXT dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 28 (trois par jour) et seulement avec NTM NEXT.
+  - **64 lingots d'acier** : du fer et du charbon au haut fourneau, l'étape 5 du parcours. L'acier
+    est un alliage : le shop de NTM ne le vend ni ne le rachète (`data/tag_prices.json` : « ni
+    alliage, ni plastique ») ; pas d'écart d'achat possible.
+  - **16 barres de polymère** : le pétrole foré, raffiné, puis l'usine chimique (le chapitre
+    Pétrole du parcours). Un plastique : hors du shop, lui aussi.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les six succès** : 1 450 000 $ avec NTM Space, 1 200 000 $ sans, comme les cinq d'AE2. Quatre à
+  50 000 $ (R2 : une marche de NTM franchie), Vers la Mun à 250 000 $ (R3 : une fusée orbitale et
+  le voyage), Soleil artificiel à 1 000 000 $ (R4 : la fusion, la dernière marche du parcours). Le
+  parcours NTM paie déjà ses 64 étapes (environ 1 700 000 $) ; les succès y ajoutent des trophées
+  aux mêmes marches, loin de ce que coûte la fusion en matière et en temps.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ntm`.
+
+## 6 unquinquagesies. Le cadeau du Nouvel An (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « Le Nouvel An au spawn ».
+
+- **20 270 $ une fois par an** (dix dollars par an du millésime), avec deux fusées du nouvel an,
+  seize fusées et un gâteau, qui n'ont pas de prix de revente. Un peu plus d'une case moyenne du
+  calendrier de l'Avent (~18 k par jour, § 6 duotrigesies), moins d'une journée de contrats au
+  niveau 0 (~27 k, § 6 novovicies) : un clin d'œil, pas un revenu.
+- **Une fois par joueur** (l'année est gardée sur le joueur, même à la mort) ; les bots
+  coéquipiers n'en reçoivent pas. Du 1er au 6 janvier : qui ne passe pas cette semaine-là ne le
+  reçoit pas.
+
+Levier : `NewYear.money` (le montant), `NewYear.presents` (le contenu).
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
