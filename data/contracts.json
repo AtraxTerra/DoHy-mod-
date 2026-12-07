@@ -271,6 +271,26 @@
         "_note": "machine a pain, a la main ou en automate",
         "label": "Cuire des pains",
         "icon": "dohy:corn_bread"
+      },
+      {
+        "id": "deliver_silicon",
+        "type": "DELIVER",
+        "target": "ae2:silicon",
+        "amount": 64,
+        "requires": ["ae2"],
+        "_note": "AE2 : poudre de quartz certus cuite au four ou au palafurnace. Se livre depuis l'ecran des contrats.",
+        "label": "Livrer du silicium",
+        "icon": "ae2:silicon"
+      },
+      {
+        "id": "deliver_processors",
+        "type": "DELIVER",
+        "target": "#dohy:ae2_processors",
+        "amount": 16,
+        "requires": ["ae2"],
+        "_note": "AE2 : logique, calcul ou ingenierie, a l'inscripteur (presses de meteorite). Se livre depuis l'ecran des contrats.",
+        "label": "Livrer des processeurs",
+        "icon": "ae2:logic_processor"
       }
     ]
   },

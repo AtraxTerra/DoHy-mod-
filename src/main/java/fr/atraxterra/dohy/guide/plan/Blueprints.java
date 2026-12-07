@@ -1,5 +1,7 @@
 package fr.atraxterra.dohy.guide.plan;
 
+import fr.atraxterra.dohy.agri.machine.BigMachine;
+import fr.atraxterra.dohy.compat.ae2.Ae2Compat;
 import fr.atraxterra.dohy.guide.plan.Blueprint.Expect;
 import fr.atraxterra.dohy.guide.plan.Blueprint.Variant;
 import fr.atraxterra.dohy.palamod.alchemist.PalaAlchemist;
@@ -13,14 +15,21 @@ import fr.atraxterra.dohy.palamod.machine.PalaMachines;
 import fr.atraxterra.dohy.palamod.mount.PalaMount;
 import fr.atraxterra.dohy.palamod.nature.PalaNature;
 import fr.atraxterra.dohy.palamod.reserve.PalaReserve;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Les plans de toutes les structures a plusieurs blocs du mod.
@@ -34,8 +43,14 @@ import java.util.List;
  *
  * <p>Construits a la premiere demande, pas au chargement de la classe : les
  * blocs ne sont enregistres qu'apres.
+ *
+ * <p>Un plan peut dependre d'un autre mod (le reseau ME de depart, d'AE2) : sans
+ * lui, il n'existe pas ({@link #unavailable}).
  */
 public final class Blueprints {
+
+    /** Les plans qui demandent un autre mod, et lequel. */
+    private static final Map<String, String> REQUIRES = Map.of("reseau_me", Ae2Compat.MOD_ID);
 
     private static volatile List<Blueprint> all;
 
@@ -47,13 +62,23 @@ public final class Blueprints {
         if (list == null) {
             synchronized (Blueprints.class) {
                 if (all == null) {
-                    all = List.of(grinder(), cauldron(), golemBox(), barn(), spawners(), minerPortal(), reserve(),
-                            flowerGarden());
+                    List<Blueprint> built = new ArrayList<>(List.of(grinder(), cauldron(), golemBox(), barn(),
+                            spawners(), minerPortal(), reserve(), flowerGarden()));
+                    if (Ae2Compat.loaded()) {
+                        built.add(meNetwork());
+                    }
+                    all = List.copyOf(built);
                 }
                 list = all;
             }
         }
         return list;
+    }
+
+    /** Vrai pour un plan du mod qui manque seulement parce que le mod qu'il demande n'est pas installe. */
+    public static boolean unavailable(String id) {
+        String mod = REQUIRES.get(id);
+        return mod != null && !ModList.get().isLoaded(mod);
     }
 
     /** Le plan de cet identifiant, ou {@code null}. */
@@ -240,6 +265,61 @@ public final class Blueprints {
         }
         return new Blueprint("portail_mineur", "Portail du Mineur", "dimension_mineur", obsidian,
                 List.of(Blueprint.normalize("4 x 5", offsets, expects)));
+    }
+
+    /**
+     * Le reseau ME de depart (Applied Energistics 2) : une source d'energie, une cellule d'energie
+     * et un lecteur ME, cote a cote ; les blocs d'AE2 se branchent entre eux par leurs faces. Deux
+     * sources au choix : la chambre a vibrations d'AE2, qui brule du combustible, ou le biogenerateur
+     * de DoHy (3 x 3 x 3, du fourrage), qui pousse son energie dans un accepteur d'energie pose
+     * contre lui. La borne ME se pose ensuite sur un cable contre le lecteur : AE2 la range dans un
+     * bloc de cable que l'hologramme ne sait pas montrer (la fiche AE2 de l'encyclopedie le dit).
+     */
+    private static Blueprint meNetwork() {
+        Block chamber = ae2("vibration_chamber");
+        Block acceptor = ae2("energy_acceptor");
+        Block cell = ae2("energy_cell");
+        Block drive = ae2("drive");
+
+        List<int[]> offsets = new ArrayList<>();
+        List<Expect> expects = new ArrayList<>();
+        Block[] row = {chamber, cell, drive};
+        for (int x = 0; x < row.length; x++) {
+            offsets.add(new int[]{x, 0, 0});
+            expects.add(block(row[x]));
+        }
+        Variant fuel = Blueprint.normalize("Chambre a vibrations", offsets, expects);
+
+        // Le biogenerateur : sa commande, et les cases que ses parties prennent en se deployant, quel
+        // que soit le sens dans lequel on le pose (elles doivent rester libres).
+        BigMachine biogen = BigMachine.BIOGENERATOR;
+        Block part = biogen.part();
+        String partKey = BuiltInRegistries.BLOCK.getKey(part).toString();
+        Set<BlockPos> room = new LinkedHashSet<>();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            for (BigMachine.Cell machineCell : biogen.cells()) {
+                room.add(biogen.toWorld(BlockPos.ZERO, facing, machineCell.x(), machineCell.y(), machineCell.z()));
+            }
+        }
+        offsets = new ArrayList<>();
+        expects = new ArrayList<>();
+        int east = 0;
+        for (BlockPos pos : room) {
+            offsets.add(new int[]{pos.getX(), pos.getY(), pos.getZ()});
+            expects.add(pos.equals(BlockPos.ZERO) ? block(biogen.controller()) : Expect.emptyOr(partKey, part));
+            east = Math.max(east, pos.getX());
+        }
+        Block[] network = {acceptor, cell, drive};
+        for (int x = 0; x < network.length; x++) {
+            offsets.add(new int[]{east + 1 + x, 0, 0});
+            expects.add(block(network[x]));
+        }
+        Variant biogenerator = Blueprint.normalize("Biogenerateur DoHy", offsets, expects);
+        return new Blueprint("reseau_me", "Reseau ME de depart", "ae2", drive, List.of(fuel, biogenerator));
+    }
+
+    private static Block ae2(String path) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(Ae2Compat.MOD_ID, path));
     }
 
     /** La reserve d'or : un cube de 5, 6 ou 7, des coffres-forts, des vitres au milieu des faces, l'or dedans. */

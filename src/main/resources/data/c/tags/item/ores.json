@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ores/amethyst",
+    "#c:ores/titane",
+    "#c:ores/paladium",
+    "#c:ores/green_paladium"
+  ]
+}

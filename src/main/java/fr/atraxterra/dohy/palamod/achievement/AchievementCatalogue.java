@@ -107,6 +107,26 @@ final class AchievementCatalogue {
         return counter("own:" + id);
     }
 
+    /**
+     * Fabrique, pose ou porte au moins une fois : pour un objet qui arrive par plusieurs chemins (une
+     * machine, l'etabli, un coffre de meteorite), quel qu'il soit.
+     */
+    private static ToLongFunction<ServerPlayer> got(String... ids) {
+        List<ToLongFunction<ServerPlayer>> parts = new ArrayList<>();
+        for (String id : ids) {
+            parts.add(crafted(id));
+            parts.add(used(id));
+            parts.add(owned(id));
+        }
+        return player -> {
+            long total = 0L;
+            for (ToLongFunction<ServerPlayer> part : parts) {
+                total += part.applyAsLong(player);
+            }
+            return total;
+        };
+    }
+
     private static ToLongFunction<ServerPlayer> mined(String... ids) {
         String[] keys = new String[ids.length];
         for (int i = 0; i < ids.length; i++) {
@@ -621,7 +641,43 @@ final class AchievementCatalogue {
                 one("Tournesol", owned("minecraft:sunflower")),
                 one("Rosier", owned("minecraft:rose_bush")),
                 one("Pivoine", owned("minecraft:peony")));
+        ae2(b);
         return list;
+    }
+
+    /**
+     * Applied Energistics 2, s'il est installe : la meteorite, les processeurs, le premier reseau,
+     * les disques Paladium. Sans AE2, ces succes n'existent pas (ils ne seraient pas faisables).
+     */
+    private static void ae2(Builder b) {
+        if (!fr.atraxterra.dohy.compat.ae2.Ae2Compat.loaded()) {
+            return;
+        }
+        b.add("dohy.ae2.meteorite", Category.OTHERS, "Venu du ciel", "Trouver une meteorite et son cube mysterieux",
+                "ae2:mysterious_cube", R2,
+                one("Recuperer de la pierre celeste", got("ae2:sky_stone_block")),
+                one("Recuperer une presse ou le cube mysterieux", got("ae2:mysterious_cube", "ae2:silicon_press",
+                        "ae2:logic_processor_press", "ae2:calculation_processor_press",
+                        "ae2:engineering_processor_press")));
+        b.add("dohy.ae2.processors", Category.OTHERS, "Silicium et circuits", "Fabriquer les trois processeurs d'AE2",
+                "ae2:logic_processor", R2,
+                one("Un processeur logique", got("ae2:logic_processor")),
+                one("Un processeur de calcul", got("ae2:calculation_processor")),
+                one("Un processeur d'ingenierie", got("ae2:engineering_processor")));
+        b.add("dohy.ae2.network", Category.OTHERS, "Premier reseau ME",
+                "Ouvrir une borne ME sur un reseau alimente", "ae2:drive", R2,
+                one("Fabriquer un lecteur ME", got("ae2:drive")),
+                one("Fabriquer une borne ME", got("ae2:terminal")),
+                one("Ouvrir une borne ME en ligne", counter(Achievements.AE2_ONLINE_TERMINAL)));
+        b.add("dohy.ae2.cell.first", Category.OTHERS, "Plus grand que 256k", "Fabriquer un disque de stockage Paladium",
+                "dohy:amethyst_storage_cell", R2,
+                one("Un disque en amethyste (1M)", got("dohy:amethyst_storage_cell")));
+        b.add("dohy.ae2.cell.all", Category.OTHERS, "Archiviste d'endium", "Fabriquer les quatre disques Paladium",
+                "dohy:endium_storage_cell", R4,
+                one("Un disque en amethyste (1M)", got("dohy:amethyst_storage_cell")),
+                one("Un disque en titane (4M)", got("dohy:titane_storage_cell")),
+                one("Un disque en paladium (16M)", got("dohy:paladium_storage_cell")),
+                one("Un disque en endium (64M)", got("dohy:endium_storage_cell")));
     }
 
     /** Ajoute un succes, son icone resolue a la demande. */
