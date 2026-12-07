@@ -675,15 +675,16 @@ final class ShotSamples {
                     grid.getCraftingService().getCpus().size(),
                     grid.getCraftingService().getCraftingFor(AEItemKey.of(Items.STICK)).size(),
                     grid.getCraftingService().getCraftingFor(AEItemKey.of(Items.COBBLESTONE_SLAB)).size());
+            // La demande vient d'une machine du reseau (son pivot), comme un emetteur ou une interface :
+            // sans noeud, AE2 ignore les motifs.
+            IActionSource machine = IActionSource.ofMachine(grid::getPivot);
+            IActionSource asPlayer = IActionSource.ofPlayer(player, grid::getPivot);
             PLANS.put("A batons (interne)", grid.getCraftingService().beginCraftingCalculation(level,
-                    () -> IActionSource.empty(), AEItemKey.of(Items.STICK), 32,
-                    CalculationStrategy.REPORT_MISSING_ITEMS));
+                    () -> machine, AEItemKey.of(Items.STICK), 32, CalculationStrategy.REPORT_MISSING_ITEMS));
             PLANS.put("B dalles (externe)", grid.getCraftingService().beginCraftingCalculation(level,
-                    () -> IActionSource.empty(), AEItemKey.of(Items.COBBLESTONE_SLAB), 6,
-                    CalculationStrategy.REPORT_MISSING_ITEMS));
+                    () -> machine, AEItemKey.of(Items.COBBLESTONE_SLAB), 6, CalculationStrategy.REPORT_MISSING_ITEMS));
             PLANS.put("C dalles (externe, joueur)", grid.getCraftingService().beginCraftingCalculation(level,
-                    () -> IActionSource.ofPlayer(player), AEItemKey.of(Items.COBBLESTONE_SLAB), 6,
-                    CalculationStrategy.REPORT_MISSING_ITEMS));
+                    () -> asPlayer, AEItemKey.of(Items.COBBLESTONE_SLAB), 6, CalculationStrategy.REPORT_MISSING_ITEMS));
         }));
         ShotHarness.SHOTS.add(server("n12_autocraft_lance", 200, player -> {
             IGrid grid = storageGrid((ServerLevel) player.level());
@@ -700,7 +701,7 @@ final class ShotSamples {
                     String launched = "pas lance";
                     if (!name.startsWith("C")) {
                         ICraftingSubmitResult result = grid.getCraftingService().submitJob(job, null, null, true,
-                                IActionSource.empty());
+                                IActionSource.ofMachine(grid::getPivot));
                         launched = "lance=" + result.successful() + " (" + result.errorCode() + ")";
                     }
                     LOG.info("dohy-shots: AUTOCRAFT {} : simulation={} manque {} ; {}", name, job.simulation(),
