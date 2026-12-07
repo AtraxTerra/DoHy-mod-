@@ -1984,6 +1984,47 @@ contrats, un plan « Réseau ME de départ » dans Aide › Plans). Rien de cela
 | Livrer sans rien porter ; un contrat déjà rempli ; un contrat qui ne se livre pas | trois refus, rien de pris |
 | Les deux contrats d'AE2 dans le fichier | chargés (26 contrats du jour), tirables avec AE2 |
 
+### Compatibilité avec NTM NEXT (vérifiée le 2026-12-07)
+
+Demande du joueur : « Vérifie que ae2 soit bien compatible avec ntm next ». Sur le serveur :
+AE2 26.2.1-alpha (avec GuideME 26.2.1-alpha et AE2WTLib 26.2.0-beta), NTM NEXT 1.0.5+mc26.2 (avec
+CrankShaft 1.7.1, NTM NEXT: Space 1.0.2 et Leafia 1.0.1).
+
+**NTM NEXT est écrit pour AE2.** Son code source (1.0.5, `Warfactory-Official/ntm-next`) le
+montre :
+
+- **La version d'AE2 est figée.** NTM déclare AE2 en dépendance facultative, à la version exacte
+  `[26.2.1-alpha]`, en 1.0.5 comme en 1.0.6. Mettre AE2 à jour sans que NTM suive empêcherait le
+  serveur de démarrer. Berskar compile aussi contre cette version.
+- **Énergie** (`AE2Energy`) : les réseaux de NTM alimentent les accepteurs d'énergie (bloc et
+  partie) et les contrôleurs d'AE2, comptés comme un seul consommateur par réseau AE2. NTM sert
+  d'abord ses propres machines : AE2 ne reçoit que le surplus. Le réglage `foreign_export_reserve`
+  (`config/hbm-runtime.toml`, 0 sur le serveur) peut lui réserver une part.
+- **Stockage** : NTM offre la capacité `ME_STORAGE` d'AE2 sur son stockage de masse et son grand
+  four à arc. Des mixins dans le stockage d'AE2 évitent de compter deux fois un stockage vu par
+  plusieurs bus.
+- **Contenus** : NTM lit les disques et les outils d'AE2 (radiations, objets qui changent avec le
+  temps). Son réglage `safe_me_drives` (mode LBSM, `config/hbm-content.toml`) rend les lecteurs ME
+  et les cellules portables non radioactifs ; il est activé sur le serveur.
+- **Autocraft** : des mixins sur les processeurs de calcul et les fournisseurs de motifs d'AE2.
+- **Recettes** : NTM ne retouche que celles de Mekanism et de TechReborn (`[foreign_mods]`), pas
+  celles d'AE2.
+
+Le serveur a démarré le 2026-12-07 à 00:00 avec les deux mods sans échec de mixin ni erreur qui
+les concerne.
+
+| Vérifié en jeu (captures CI : AE2 26.2.1-alpha, NTM NEXT 1.0.5, CrankShaft 1.7.1, Berskar) | Résultat |
+|---|---|
+| Une batterie de NTM (1 000 000 HE) et deux câbles de NTM jusqu'à un accepteur d'énergie, une cellule d'énergie et un lecteur d'AE2 | réseau en ligne ; en une dizaine de secondes, environ 400 000 HE donnés pour environ 40 000 AE stockés (10 HE font 1 AE) |
+| Bus de stockage d'AE2 sur une caisse de NTM | 100 pierres rangées, vues, 40 reprises |
+| Bus de stockage sur un stockage de masse de NTM | 5 000 lingots rangés, vus une seule fois, 1 000 repris |
+| Bus de stockage sur un baril de NTM, gazole | en réception (le réglage de départ du baril) : rempli de 4 000 mB, mais invisible du réseau. En tampon : 4 000 mB vus, 1 000 tirés, 500 remis |
+| Chaque fluide de NTM (160) dans une cellule de fluide d'AE2 | tous rangés et relus |
+| Les disques Paladium, sous les mixins de NTM | capacités exactes, à l'objet près |
+| Recettes : 376 d'établi d'AE2 contre 2 311 de NTM, et les fours | aucun conflit. 96 recettes d'AE2 prennent aussi un objet de NTM par un tag commun (par exemple la teinture des câbles colorés) ; 8 de NTM prennent le verre de quartz d'AE2 |
+| Autocraft : 32 bâtons (planches dans un disque) et 6 dalles (pierre dans un coffre derrière un bus) | les deux faits, comme dans le même essai sans NTM |
+| Touches | Ctrl et Maj servent aussi à NTM, comme à AE2 et au jeu ; selon le contexte, pas de conflit |
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses

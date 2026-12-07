@@ -212,6 +212,17 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-07 — AE2 et NTM NEXT : compatibilité vérifiée
+
+Demandé le 2026-12-07 (« Vérifie que ae2 soit bien compatible avec ntm next »). Compatibles :
+NTM NEXT 1.0.5 intègre AE2 lui-même (énergie, capacité `ME_STORAGE`, lecture des disques, mixins
+de stockage et d'autocraft) et fige AE2 à 26.2.1-alpha, la version du serveur ; ne pas mettre AE2
+à jour sans NTM. Essayé en CI aux versions du serveur : courant de NTM vers AE2, bus de stockage
+sur caisse, stockage de masse et baril (en tampon : en réception, le baril n'est pas lisible),
+160 fluides de NTM en cellules, disques Paladium, recettes sans conflit, autocraft identique à un
+essai témoin sans NTM. Le démarrage du serveur du jour était propre. Fiche AE2 de l'encyclopédie :
+section « Avec NTM NEXT ». Détails : `docs/CONTENU_DOHY.md`, AE2, « Compatibilité avec NTM NEXT ».
+
 ### 2026-12-06 (suite) — AE2 dans la progression : succès, contrats à livrer, plan du réseau
 
 Demandé le 2026-12-06 (« 2 et 3 » ; la proposition 3 : AE2 dans la progression). Rien n'existe

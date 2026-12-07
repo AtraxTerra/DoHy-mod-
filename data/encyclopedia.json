@@ -6147,6 +6147,17 @@
           ]
         },
         {
+          "title": "Avec NTM NEXT",
+          "text": [
+            "NTM NEXT est fait pour AE2 : son courant, ses caisses, son stockage de masse, ses barils et ses fluides passent dans un reseau ME.",
+            "- Courant : un cable de NTM jusqu'a l'accepteur d'energie, 10 HE pour 1 AE. NTM sert d'abord ses propres machines : AE2 recoit son surplus.",
+            "- Bus de stockage sur une caisse ou un stockage de masse de NTM : le reseau voit tout leur contenu.",
+            "- Baril de NTM : en reception (son reglage de depart), AE2 le remplit sans le voir. En tampon ou en envoi, il le lit et y puise.",
+            "- Les fluides de NTM se rangent dans les cellules de fluide, et l'autocraft d'AE2 marche comme sans NTM.",
+            "- Sur le serveur, les lecteurs ME et les cellules portables pleins de matieres radioactives ne contaminent pas (reglage de NTM)."
+          ]
+        },
+        {
           "title": "Disques Paladium",
           "text": [
             "Au-dessus du disque 256k d'AE2, quatre disques aux metaux de Paladium : amethyste 1M, titane 4M, paladium 16M, endium 64M. 63 types chacun, comme ceux d'AE2.",
@@ -6174,7 +6185,8 @@
         "mineur",
         "plans",
         "succes",
-        "contrats"
+        "contrats",
+        "ntm"
       ],
       "discover": {
         "items": [
