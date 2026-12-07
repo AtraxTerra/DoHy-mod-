@@ -212,6 +212,33 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-07 (suite) — NTM NEXT dans la progression : succès, contrats à livrer, centrale de départ
+
+Demandé le 2026-12-07 (« 1 2 3 4 5 directement » ; la proposition 2 : NTM NEXT dans la
+progression, sur le modèle d'AE2). Le parcours NTM (64 étapes, de l'enclume à la fusion) existait ;
+s'y ajoutent, sans rien en retirer et seulement avec NTM NEXT :
+
+- **Cinq succès** (onglet Autres) : Première centrale, L'or noir, Pile de Chicago, Le RBMK
+  (50 000 $ chacun) et Soleil artificiel (la fusion, 1 000 000 $) ; avec NTM Space, Vers la Mun
+  (250 000 $). Mesurés comme ceux d'AE2 (fabriqué, posé ou porté), rien sur les armes.
+- **Deux contrats du jour à livrer** : 64 lingots d'acier, 16 barres de polymère. Ni l'un ni
+  l'autre ne s'achète au shop.
+- **Le plan « Centrale NTM de départ »** (`/plan centrale_ntm`, fiche « Courant NTM ») : générateur
+  à bois, quatre câbles en cuivre rouge, socle de batterie. Les cases des deux machines de NTM
+  (2 × 2 × 2, posées d'un coup) sont lues dans NTM et doivent rester libres.
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Le plan bâti comme le joueur le ferait (machines face à lui, puis les câbles) | 6 blocs sur 6 en place, 14 cases libres, rien à retirer |
+| Du charbon dans le générateur, allumé ; une batterie dans le socle | le socle passe de 16 500 à 50 600 HE en 15 s : le courant arrive |
+| Les objets des cinq succès dans le sac | les cinq validés, 1 200 000 $ versés au dollar près |
+| 40 lingots d'acier livrés, puis 30 ; 16 polymères et 7 redstone | 64 / 64 (6 rendus), 16 / 16 (la redstone reste), deux primes ; trois refus |
+| Prix de l'acier et du polymère au shop | aucun : pas d'écart d'achat |
+| Les 20 objets de NTM cités | tous existent dans NTM NEXT 1.0.5 |
+
+Détails : `docs/CONTENU_DOHY.md` (« NTM NEXT dans la progression »), `docs/BALANCE.md`
+(§ 6 quinquagesies).
+
 ### 2026-12-07 (suite) — Audit du serveur : le plantage des explosions de NTM, les gels des Landes
 
 Demandé le 2026-12-07 (« 1 2 3 4 5 directement » ; la proposition 3 : relever en lecture seule les
