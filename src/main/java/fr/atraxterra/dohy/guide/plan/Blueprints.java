@@ -50,7 +50,11 @@ import java.util.Set;
 public final class Blueprints {
 
     /** Les plans qui demandent un autre mod, et lequel. */
-    private static final Map<String, String> REQUIRES = Map.of("reseau_me", Ae2Compat.MOD_ID);
+    /** NTM NEXT. */
+    private static final String NTM = "hbm";
+
+    private static final Map<String, String> REQUIRES = Map.of("reseau_me", Ae2Compat.MOD_ID,
+            "centrale_ntm", NTM);
 
     private static volatile List<Blueprint> all;
 
@@ -66,6 +70,9 @@ public final class Blueprints {
                             spawners(), minerPortal(), reserve(), flowerGarden()));
                     if (Ae2Compat.loaded()) {
                         built.add(meNetwork());
+                    }
+                    if (ModList.get().isLoaded(NTM)) {
+                        built.add(ntmPower());
                     }
                     all = List.copyOf(built);
                 }
@@ -320,6 +327,56 @@ public final class Blueprints {
 
     private static Block ae2(String path) {
         return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(Ae2Compat.MOD_ID, path));
+    }
+
+    /** Les cables entre le generateur et le socle. */
+    private static final int NTM_CABLES = 4;
+
+    /**
+     * La centrale NTM de depart (NTM NEXT) : le generateur a bois, des cables en cuivre rouge, le
+     * socle de batterie, les etapes « Le generateur », « Les cables » et « La batterie » du parcours
+     * NTM. Les deux machines prennent 2 x 2 x 2 cases et se posent d'un coup : la case du plan est
+     * leur coeur, au sol ; posees en regardant dans le sens du plan, elles s'etendent vers l'avant et
+     * vers la gauche (cases lues dans NTM, a laisser libres). Le courant sort au dos du generateur :
+     * les cables partent de la et touchent le coeur du socle, dont les quatre cases du bas prennent
+     * le courant.
+     */
+    private static Blueprint ntmPower() {
+        Block burner = ntm("machine_wood_burner");
+        Block cable = ntm("cable");
+        Block socket = ntm("machine_battery_socket");
+        List<int[]> offsets = new ArrayList<>();
+        List<Expect> expects = new ArrayList<>();
+        int depth = ntmMachine(offsets, expects, burner, 0);
+        for (int z = depth; z < depth + NTM_CABLES; z++) {
+            offsets.add(new int[]{0, 0, z});
+            expects.add(block(cable));
+        }
+        ntmMachine(offsets, expects, socket, depth + NTM_CABLES);
+        Variant line = Blueprint.normalize("Generateur a bois", offsets, expects);
+        return new Blueprint("centrale_ntm", "Centrale NTM de depart", "ntm_courant", burner, List.of(line));
+    }
+
+    /**
+     * Une machine de NTM au rang {@code z} du plan : son coeur a poser, ses autres cases a laisser
+     * libres (un autre bloc y est marque a retirer).
+     *
+     * @return le premier rang devant la machine
+     */
+    private static int ntmMachine(List<int[]> offsets, List<Expect> expects, Block core, int z) {
+        offsets.add(new int[]{0, 0, z});
+        expects.add(block(core));
+        int front = z + 1;
+        for (NtmFootprint.Cell cell : NtmFootprint.cells(core)) {
+            offsets.add(new int[]{cell.x(), cell.y(), z + cell.z()});
+            expects.add(Expect.emptyOr(BuiltInRegistries.BLOCK.getKey(core).toString(), cell.block()));
+            front = Math.max(front, z + cell.z() + 1);
+        }
+        return front;
+    }
+
+    private static Block ntm(String path) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NTM, path));
     }
 
     /** La reserve d'or : un cube de 5, 6 ou 7, des coffres-forts, des vitres au milieu des faces, l'or dedans. */

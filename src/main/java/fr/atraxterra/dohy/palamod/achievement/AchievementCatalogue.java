@@ -18,6 +18,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -642,7 +643,51 @@ final class AchievementCatalogue {
                 one("Rosier", owned("minecraft:rose_bush")),
                 one("Pivoine", owned("minecraft:peony")));
         ae2(b);
+        ntm(b);
         return list;
+    }
+
+    /**
+     * NTM NEXT, s'il est installe : les grandes marches du parcours NTM, de la premiere centrale a
+     * la fusion, et la Mun avec NTM Space. Mesurees comme celles d'AE2 (fabrique, pose ou porte),
+     * pas par les etapes validees du parcours : qui avance sans le parcours les obtient aussi.
+     */
+    private static void ntm(Builder b) {
+        if (!ModList.get().isLoaded("hbm")) {
+            return;
+        }
+        b.add("dohy.ntm.power", Category.OTHERS, "Premiere centrale", "Produire son premier courant avec NTM",
+                "hbm:machine_wood_burner", R2,
+                one("Un generateur a bois", got("hbm:machine_wood_burner")),
+                one("Des cables en cuivre rouge", got("hbm:cable")),
+                one("Un socle de batterie", got("hbm:machine_battery_socket")));
+        b.add("dohy.ntm.oil", Category.OTHERS, "L'or noir", "Forer du petrole et en tirer du polymere",
+                "hbm:machine_refinery", R2,
+                one("Un derrick ou une pompe", got("hbm:machine_well", "hbm:machine_pumpjack")),
+                one("Une raffinerie", got("hbm:machine_refinery")),
+                one("Du polymere", got("hbm:ingot_polymer")));
+        b.add("dohy.ntm.pile", Category.OTHERS, "Pile de Chicago", "Sortir du plutonium d'une pile au graphite",
+                "hbm:pile_rod_mk2_pu239", R2,
+                one("Des briques de graphite", got("hbm:pile_brick")),
+                one("Un barreau d'uranium naturel", got("hbm:pile_rod_mk2_nu")),
+                one("Un barreau de plutonium 239", got("hbm:pile_rod_mk2_pu239")));
+        b.add("dohy.ntm.rbmk", Category.OTHERS, "Le RBMK", "Monter un RBMK, sa console et sa turbine",
+                "hbm:rbmk_console", R2,
+                one("Une colonne de combustible", got("hbm:rbmk_fuel_rod", "hbm:rbmk_fuel_rod_moderated")),
+                one("Une console RBMK", got("hbm:rbmk_console")),
+                one("Une turbine industrielle", got("hbm:machine_industrial_turbine")));
+        b.add("dohy.ntm.fusion", Category.OTHERS, "Soleil artificiel", "Assembler un reacteur a fusion",
+                "hbm:fusion_torus", R4,
+                one("Un supercalculateur", got("hbm:machine_supercomputer")),
+                one("Le tore de fusion", got("hbm:fusion_torus")),
+                one("Un klystron", got("hbm:fusion_klystron")),
+                one("La forge a plasma", got("hbm:fusion_plasma_forge")));
+        if (ModList.get().isLoaded("hbmspace")) {
+            b.add("dohy.ntm.space", Category.OTHERS, "Vers la Mun", "Poser le pied sur la Mun ou sur Minmus",
+                    "hbmspace:rocket_custom", R3,
+                    one("Une fusee orbitale", got("hbmspace:rocket_custom")),
+                    one("Sur la Mun ou sur Minmus", counter("dim:hbmspace:mun", "dim:hbmspace:minmus")));
+        }
     }
 
     /**

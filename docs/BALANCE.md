@@ -2399,6 +2399,27 @@ Description : `docs/CONTENU_DOHY.md`, AE2, « AE2 dans la progression ».
 Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
 `AchievementCatalogue.ae2`.
 
+## 6 quinquagesies. NTM NEXT dans la progression — succès et contrats à livrer (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « NTM NEXT dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 28 (trois par jour) et seulement avec NTM NEXT.
+  - **64 lingots d'acier** : du fer et du charbon au haut fourneau, l'étape 5 du parcours. L'acier
+    est un alliage : le shop de NTM ne le vend ni ne le rachète (`data/tag_prices.json` : « ni
+    alliage, ni plastique ») ; pas d'écart d'achat possible.
+  - **16 barres de polymère** : le pétrole foré, raffiné, puis l'usine chimique (le chapitre
+    Pétrole du parcours). Un plastique : hors du shop, lui aussi.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les six succès** : 1 450 000 $ avec NTM Space, 1 200 000 $ sans, comme les cinq d'AE2. Quatre à
+  50 000 $ (R2 : une marche de NTM franchie), Vers la Mun à 250 000 $ (R3 : une fusée orbitale et
+  le voyage), Soleil artificiel à 1 000 000 $ (R4 : la fusion, la dernière marche du parcours). Le
+  parcours NTM paie déjà ses 64 étapes (environ 1 700 000 $) ; les succès y ajoutent des trophées
+  aux mêmes marches, loin de ce que coûte la fusion en matière et en temps.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ntm`.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
