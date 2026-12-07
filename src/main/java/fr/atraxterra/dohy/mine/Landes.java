@@ -122,10 +122,14 @@ public final class Landes {
     private static int ticks;
 
     /*
-     * La preparation de la plateforme, sans bloquer le serveur (audit du 2026-12-07). Avant, le
-     * premier joueur d'une tranche faisait generer les chunks de la zone neuve d'un coup, sur le fil
-     * du serveur : 10 a 15 secondes de gel (« Can't keep up », 2, 3, 4 et 6 decembre). Les chunks
-     * d'un essai sont maintenant demandes par un ticket, generes a cote, et lus quand ils sont prets.
+     * La preparation de la plateforme et l'arrivee, sans bloquer le serveur (audit du 2026-12-07).
+     * Avant, le premier joueur d'une tranche faisait generer les chunks de la zone neuve d'un coup,
+     * sur le fil du serveur : 10 a 15 secondes de gel (« Can't keep up », 2, 3, 4 et 6 decembre).
+     * Et a l'arrivee, le premier tick du joueur lisait le bloc sous ses pieds dans un chunk qui
+     * n'etait plus charge : le serveur l'attendait derriere toute la generation de la zone autour du
+     * joueur (11 s de gel en CI). Les chunks d'un essai sont maintenant demandes par un ticket,
+     * generes a cote et lus quand ils sont prets ; ceux de la plateforme sont tenus charges avant et
+     * pendant chaque arrivee.
      */
     /** La tranche dont la plateforme se prepare, ou {@code Long.MIN_VALUE}. */
     private static long preparing = Long.MIN_VALUE;
@@ -133,12 +137,16 @@ public final class Landes {
     private static int probe;
     /** Aucun sol sec dans les essais : la plateforme va au premier, comme avant. */
     private static boolean firstProbe;
-    /** Le chunk tenu par le ticket de l'essai en cours. */
+    /** Le chunk tenu par le ticket : celui de l'essai en cours, ou celui de la plateforme. */
     private static boolean holding;
     private static int heldX;
     private static int heldZ;
     private static int waited;
-    /** Les joueurs qui ont demande les Landes pendant la preparation : ils y vont des qu'elle finit. */
+    /** La fin du ticket de la plateforme, en ticks du serveur ; pas de fin pendant une preparation. */
+    private static long holdUntil = Long.MAX_VALUE;
+    /** La plateforme reste chargee ce temps apres un depart : le joueur arrive sur des chunks prets. */
+    private static final int ARRIVAL_HOLD = 200;
+    /** Les joueurs qui ont demande les Landes : ils y vont des que la plateforme est posee et chargee. */
     private static final Set<UUID> WAITING = new LinkedHashSet<>();
 
     private Landes() {
@@ -197,15 +205,47 @@ public final class Landes {
             return;
         }
         BlockPos pad = built(level);
+        boolean first = WAITING.add(player.getUUID());
         if (pad == null) {
             // la zone neuve se genere a cote : le joueur y va des que la plateforme est posee
             prepare(level);
-            if (WAITING.add(player.getUUID())) {
+            if (first) {
                 tell(player, "Les Landes se preparent : tu y seras dans quelques secondes.", ChatFormatting.GOLD);
             }
             return;
         }
-        go(player, level, pad);
+        if (!arrive(level, pad) && first) {
+            tell(player, "Les Landes se chargent : tu y seras dans quelques secondes.", ChatFormatting.GOLD);
+        }
+    }
+
+    /**
+     * Les joueurs en attente partent sur la plateforme des que ses chunks sont charges, et le ticket
+     * de la plateforme les tient charges pendant l'arrivee. Sans cela, le premier tick du joueur aux
+     * Landes lisait le bloc sous ses pieds dans un chunk decharge, et le serveur l'attendait derriere
+     * toute la generation de la zone autour du joueur.
+     *
+     * @return vrai si personne n'attend plus
+     */
+    private static boolean arrive(ServerLevel level, BlockPos pad) {
+        if (WAITING.isEmpty()) {
+            return true;
+        }
+        int chunkX = pad.getX() >> 4;
+        int chunkZ = pad.getZ() >> 4;
+        hold(level, chunkX, chunkZ);
+        holdUntil = level.getServer().getTickCount() + (long) ARRIVAL_HOLD;
+        if (!ready(level, chunkX, chunkZ)) {
+            return false;
+        }
+        for (UUID id : List.copyOf(WAITING)) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+            if (player != null && player.isAlive() && !inLandes(player)) {
+                go(player, level, pad);
+            }
+        }
+        WAITING.clear();
+        return true;
     }
 
     private static void go(ServerPlayer player, ServerLevel level, BlockPos pad) {
@@ -282,12 +322,8 @@ public final class Landes {
         int chunkX = x >> 4;
         int chunkZ = z >> 4;
         if (!holding || heldX != chunkX || heldZ != chunkZ) {
-            release(level);
-            level.getChunkSource().addTicketWithRadius(TicketType.FORCED, new ChunkPos(chunkX, chunkZ), 1);
-            holding = true;
-            heldX = chunkX;
-            heldZ = chunkZ;
-            waited = 0;
+            hold(level, chunkX, chunkZ);
+            holdUntil = Long.MAX_VALUE;
             return;
         }
         if (!ready(level, chunkX, chunkZ)) {
@@ -316,17 +352,25 @@ public final class Landes {
         arrival = here;
         arrivalPeriod = period;
         level.setData(DoHyLandes.ARRIVAL.get(), new LandesArrival(period, here.asLong()));
-        release(level);
         preparing = Long.MIN_VALUE;
+        // le ticket de l'essai tient deja la plateforme : il sert a l'arrivee, puis se rend
+        holdUntil = level.getServer().getTickCount() + (long) ARRIVAL_HOLD;
         DoHy.LOGGER.info("Landes : zone de la tranche {} autour de {} {}, plateforme en {}", period, middle.getX(),
                 middle.getZ(), here.toShortString());
-        for (UUID id : List.copyOf(WAITING)) {
-            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
-            if (player != null && player.isAlive() && !inLandes(player)) {
-                go(player, level, here);
-            }
+        arrive(level, here);
+    }
+
+    /** Pose le ticket (rayon 1) sur ce chunk, apres avoir rendu l'ancien s'il en tenait un autre. */
+    private static void hold(ServerLevel level, int chunkX, int chunkZ) {
+        if (holding && heldX == chunkX && heldZ == chunkZ) {
+            return;
         }
-        WAITING.clear();
+        release(level);
+        level.getChunkSource().addTicketWithRadius(TicketType.FORCED, new ChunkPos(chunkX, chunkZ), 1);
+        holding = true;
+        heldX = chunkX;
+        heldZ = chunkZ;
+        waited = 0;
     }
 
     /** Les chunks de l'essai et leurs voisins (la plateforme peut deborder) : prets, sans attendre. */
@@ -341,7 +385,7 @@ public final class Landes {
         return true;
     }
 
-    /** Rend le ticket de l'essai en cours. */
+    /** Rend le ticket de l'essai en cours, ou de la plateforme. */
     private static void release(ServerLevel level) {
         if (holding) {
             level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, new ChunkPos(heldX, heldZ), 1);
@@ -415,6 +459,14 @@ public final class Landes {
             return;
         }
         advance(level);
+        if (preparing == Long.MIN_VALUE) {
+            BlockPos pad = WAITING.isEmpty() ? null : built(level);
+            if (pad != null) {
+                arrive(level, pad);
+            } else if (holding && WAITING.isEmpty() && event.getServer().getTickCount() > holdUntil) {
+                release(level);
+            }
+        }
         long minutes = minutesUntilReset();
         for (int warning : WARNINGS) {
             if (minutes < warning && warning < warned) {
@@ -493,6 +545,7 @@ public final class Landes {
         shift = 0;
         preparing = Long.MIN_VALUE;
         holding = false;
+        holdUntil = Long.MAX_VALUE;
         WAITING.clear();
         Path folder = event.getServer().getWorldPath(LevelResource.ROOT).resolve("dimensions")
                 .resolve(DoHy.MOD_ID).resolve("landes");
