@@ -4982,7 +4982,7 @@
         "Du 1er au 24 decembre"
       ],
       "summary": [
-        "Du 1er decembre au 6 janvier : sapin, neige et guirlandes au spawn. Le Pere Noel tient le calendrier de l'Avent, une case par jour du 1er au 24 decembre."
+        "Du 1er decembre au 6 janvier : sapin, neige et guirlandes au spawn. Le Pere Noel tient le calendrier de l'Avent, une case par jour du 1er au 24 decembre. Le 31 decembre, le compte a rebours et le feu d'artifice du Nouvel An."
       ],
       "sections": [
         {
@@ -5004,6 +5004,15 @@
           "title": "Le decor",
           "text": [
             "Il arrive le 1er decembre et repart apres le 6 janvier. La neige ne tient pas pres des lampes."
+          ]
+        },
+        {
+          "title": "Le Nouvel An",
+          "text": [
+            "- Le 31 decembre des 18 h, une barre en haut de l'ecran au spawn compte les heures jusqu'a minuit ; dans la derniere heure, partout.",
+            "- A minuit, les dix dernieres secondes s'affichent en grand, puis le feu d'artifice part autour du grand sapin, jusqu'a minuit et demie. Le 1er janvier, il revient une minute a chaque heure pleine.",
+            "- Le cadeau, une fois, du 1er au 6 janvier : a minuit si tu es la, sinon a la connexion. 20 270 $, deux fusees du nouvel an, seize fusees et un gateau.",
+            "! Le serveur redemarre chaque nuit a minuit : le feu reprend a son retour."
           ]
         }
       ],

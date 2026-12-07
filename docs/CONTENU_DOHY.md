@@ -3050,6 +3050,40 @@ maquette, hache du roi des forêts, pierre de Noël).
   les cinq secondes par `SpawnApi.tick`.
 - `spawn/SpawnNpc.Role.ADVENT` : le Père Noël. **Équilibre** : `BALANCE.md` § 6 duotrigesies.
 
+## Le Nouvel An au spawn (2026-12-07)
+
+Demande du joueur : « 1 2 3 4 5 directement » (la proposition 5 : « le Nouvel An au spawn, le
+31 décembre : compte à rebours, feu d'artifice et un cadeau ; comme Noël, tout se retire seul
+ensuite »). Rien n'est posé dans le monde : une barre d'écran et des fusées, qui passent ; il ne
+reste rien à retirer.
+
+- **Le compte à rebours** (heure de Paris, comme tout le mod) : le 31 décembre dès **18 h**, une
+  barre en haut de l'écran des joueurs au spawn, « 2027 dans 5 h 59 », qui se remplit jusqu'à
+  minuit ; dans la dernière heure, chez tous les joueurs. Un mot à tous à **23 h, 23 h 30, 23 h 50,
+  23 h 55 et 23 h 59** (rendez-vous au spawn, autour du grand sapin). Les **dix dernières
+  secondes** s'affichent en grand à l'écran de chacun, avec un tic, puis **« BONNE ANNÉE 2027 »**.
+- **Le feu d'artifice** : autour du grand sapin du parvis (ou de la place du village, selon le
+  dessin du spawn), huit pas de tir sur un cercle de 14 blocs, des fusées de toutes les formes et
+  couleurs. De **minuit à minuit et demie**, une fusée toutes les 0,3 s ; le **1er janvier**, une
+  minute à chaque heure pleine. Il ne tire que si un joueur est à moins de 160 blocs du sapin.
+- **Le cadeau**, une fois par joueur et par an, du **1er au 6 janvier** : à minuit pour qui est
+  là, sinon à la connexion. **Dix dollars par an du millésime** (20 270 $ en 2027), deux **fusées
+  du nouvel an** (le gadget du PalaMod, douze fusées d'un coup), seize fusées pour l'élytre et un
+  gâteau. Le cadeau entier ou rien : sans trois cases libres, il attend (un mot le dit) et revient
+  chaque minute. Les bots coéquipiers n'en reçoivent pas.
+- **Le redémarrage de minuit** : le serveur redémarre chaque nuit à 0 h (planning « Redémarrage
+  Quotidien » de l'hébergeur), soit pile au moment des vœux. Les vœux et le cadeau partent à
+  minuit, quelques secondes avant le redémarrage ; au retour du serveur (vers 0 h 01), le feu
+  reprend jusqu'à minuit et demie et les vœux s'affichent à nouveau. Pour ne pas couper la fête,
+  décaler ce redémarrage le 31 décembre (à 1 h par exemple).
+
+### Code
+
+- `noel/NewYear` : l'heure (avec un décalage réglé par réflexion pour la CI seulement), la barre, les
+  mots, les vœux, le feu, le cadeau. L'attachement `new_year` (`DoHyNoel.NEW_YEAR`, l'année du
+  dernier cadeau reçu, gardé à la mort). `SpawnChristmas.treeFoot` : le pied du grand sapin.
+  **Équilibre** : `BALANCE.md` § 6 unquinquagesies.
+
 ## Les événements communautaires (PalaCommunityEvent, 2026-12-02)
 
 Demandé le 2026-12-02 (« 2 3 4 5 » ; 3 : les événements communautaires de PalaCommunityEvent,

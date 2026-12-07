@@ -115,6 +115,15 @@ public final class SpawnChristmas {
     private SpawnChristmas() {
     }
 
+    /**
+     * Le pied du grand sapin (le sol sous lui), dans le dessin du spawn de ce serveur : le centre du
+     * feu d'artifice du Nouvel An ({@link fr.atraxterra.dohy.noel.NewYear}).
+     */
+    public static BlockPos treeFoot(net.minecraft.server.MinecraftServer server) {
+        Spot here = SpawnApi.village(server) ? VILLAGE : PARVIS;
+        return new BlockPos(here.treeX(), here.floor(), here.treeZ());
+    }
+
     // -- Poser, retirer --------------------------------------------------------------------
 
     /** Toutes les cinq secondes, depuis {@link SpawnApi#tick} : la saison et le decor s'accordent. */
