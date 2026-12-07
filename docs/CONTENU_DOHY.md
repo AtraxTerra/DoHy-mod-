@@ -3075,9 +3075,10 @@ reste rien à retirer.
   Quotidien » de l'hébergeur), soit pile au moment des vœux. **Décalé le 2026-12-07** (demandé) :
   le planning quotidien ne court plus que de février à décembre, un autre prend janvier du 2 au 31
   à 0 h, et un troisième, « Redémarrage du Nouvel An », redémarre le 1er janvier à 1 h, une
-  demi-heure après la fin du grand feu. Chaque année, sans y retoucher. Si le serveur redémarrait
-  quand même à minuit, le feu reprendrait à son retour jusqu'à minuit et demie, et les vœux
-  s'afficheraient à nouveau.
+  demi-heure après la fin du grand feu. Chaque année, sans y retoucher. Seul le petit feu d'une
+  minute de 1 h saute (comme celui de midi, avec le redémarrage de 12 h). Si le serveur
+  redémarrait quand même à minuit, le feu reprendrait à son retour jusqu'à minuit et demie, et les
+  vœux s'afficheraient à nouveau.
 
 ### Code
 

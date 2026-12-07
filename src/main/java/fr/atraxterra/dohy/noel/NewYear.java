@@ -61,8 +61,9 @@ import java.util.UUID;
  *
  * <h2>Le feu d'artifice</h2>
  * Autour du grand sapin du spawn ({@link SpawnChristmas#treeFoot}), de minuit a minuit et demie,
- * puis une minute a chaque heure pleine du 1er janvier, quand quelqu'un est au spawn. Le serveur
- * redemarre chaque nuit a minuit : le feu reprend tout seul a son retour, jusqu'a minuit et demie.
+ * puis une minute a chaque heure pleine du 1er janvier, quand quelqu'un est au spawn. Le 1er janvier,
+ * le serveur redemarre a 1 h et non a minuit (plannings de l'hebergeur) ; s'il redemarrait pendant le
+ * grand feu, le feu reprendrait tout seul a son retour, jusqu'a minuit et demie.
  *
  * <h2>Le cadeau</h2>
  * Du 1er au 6 janvier, une fois par joueur et par an, a minuit pour qui est la, sinon a la

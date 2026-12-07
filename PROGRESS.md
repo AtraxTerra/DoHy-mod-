@@ -227,7 +227,9 @@ d'artifice et un cadeau le 31 décembre, retirés seuls ensuite). Rien n'est pos
 - **Le redémarrage de minuit** (planning « Redémarrage Quotidien » de l'hébergeur) tombait pile sur
   les vœux. **Décalé** (demandé le 2026-12-07, « Oui ») : le 1er janvier, le serveur redémarre à
   1 h ; les autres jours, rien ne change (plannings 32813 de février à décembre, 36505 de janvier
-  du 2 au 31, 36504 le 1er janvier à 1 h).
+  du 2 au 31, 36504 le 1er janvier à 1 h). Le petit feu d'une minute de 1 h saute ; la remise à
+  neuf de 1 h de la Mine et des Landes, elle, ne craint pas un redémarrage (elle se refait au
+  démarrage).
 
 | Vérifié en jeu (captures CI, horloge décalée au 31 décembre à 23 h 59 min 38 s) | Résultat |
 |---|---|
