@@ -212,6 +212,34 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-07 (suite) — Le Nouvel An au spawn
+
+Demandé le 2026-12-07 (« 1 2 3 4 5 directement » ; la proposition 5 : compte à rebours, feu
+d'artifice et un cadeau le 31 décembre, retirés seuls ensuite). Rien n'est posé dans le monde.
+
+- **Le 31 décembre** dès 18 h, une barre au spawn compte jusqu'à minuit (chez tous dans la dernière
+  heure) ; des mots à tous à 23 h, 23 h 30, 23 h 50, 23 h 55 et 23 h 59 ; les dix dernières
+  secondes en grand, puis « BONNE ANNÉE 2027 ».
+- **Le feu d'artifice** autour du grand sapin du spawn, de minuit à minuit et demie, puis une
+  minute à chaque heure pleine du 1er janvier, s'il y a du monde.
+- **Le cadeau**, une fois par an du 1er au 6 janvier : 20 270 $ en 2027, deux fusées du nouvel
+  an, seize fusées et un gâteau ; le cadeau entier ou rien.
+- **Le redémarrage de minuit** (planning « Redémarrage Quotidien » de l'hébergeur) tombe pile sur
+  les vœux : à décaler le 31 décembre, sinon il coupe la fête quelques secondes après minuit. Le
+  feu reprend tout seul au retour du serveur.
+
+| Vérifié en jeu (captures CI, horloge décalée au 31 décembre à 23 h 59 min 38 s) | Résultat |
+|---|---|
+| 23 h 59 min 46 s, au spawn | la barre « 2027 dans 14 s », le mot de 23 h 59 dans le chat |
+| 23 h 59 min 55 s | « 5 » en grand, « Bonne annee 2027 dans... » |
+| Minuit | « BONNE ANNEE 2027 », le cadeau dans le sac (deux fusées du nouvel an, seize fusées, un gâteau), 20 270 $ |
+| Quelques secondes après | des fusées en l'air autour du sapin |
+| Le cadeau redemandé ; sac plein ; trois cases libérées | refusé ; attend ; donné (20 270 $) |
+| Le 7 janvier, le 31 décembre à 18 h 30 | pas de cadeau ; la barre du soir au spawn |
+
+Détails : `docs/CONTENU_DOHY.md` (« Le Nouvel An au spawn »), `docs/BALANCE.md`
+(§ 6 unquinquagesies).
+
 ### 2026-12-07 (suite) — NTM NEXT dans la progression : succès, contrats à livrer, centrale de départ
 
 Demandé le 2026-12-07 (« 1 2 3 4 5 directement » ; la proposition 2 : NTM NEXT dans la
