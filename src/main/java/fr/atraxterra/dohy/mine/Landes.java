@@ -20,8 +20,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -40,7 +42,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -101,6 +106,12 @@ public final class Landes {
     private static final int[][] PROBES = {{0, 0}, {64, 0}, {0, 64}, {-64, 0}, {0, -64}, {128, 128}, {-128, 128},
             {128, -128}, {-128, -128}, {256, 0}, {0, 256}, {-256, 0}, {0, -256}, {384, 384}, {-384, -384}};
 
+    /**
+     * Les secondes d'attente des chunks d'un essai avant de les charger d'un coup. Le repli ne sert
+     * que si le serveur ne les fournit pas : la generation d'un essai prend quelques secondes.
+     */
+    private static final int PREPARE_TIMEOUT = 120;
+
     /** Les tranches avancees par {@code /fallendor admin landes remise}, pour essayer sans attendre l'heure. */
     private static int shift;
 
@@ -109,6 +120,26 @@ public final class Landes {
     private static BlockPos arrival;
     private static int warned = Integer.MAX_VALUE;
     private static int ticks;
+
+    /*
+     * La preparation de la plateforme, sans bloquer le serveur (audit du 2026-12-07). Avant, le
+     * premier joueur d'une tranche faisait generer les chunks de la zone neuve d'un coup, sur le fil
+     * du serveur : 10 a 15 secondes de gel (« Can't keep up », 2, 3, 4 et 6 decembre). Les chunks
+     * d'un essai sont maintenant demandes par un ticket, generes a cote, et lus quand ils sont prets.
+     */
+    /** La tranche dont la plateforme se prepare, ou {@code Long.MIN_VALUE}. */
+    private static long preparing = Long.MIN_VALUE;
+    /** L'essai en cours, dans {@link #PROBES}. */
+    private static int probe;
+    /** Aucun sol sec dans les essais : la plateforme va au premier, comme avant. */
+    private static boolean firstProbe;
+    /** Le chunk tenu par le ticket de l'essai en cours. */
+    private static boolean holding;
+    private static int heldX;
+    private static int heldZ;
+    private static int waited;
+    /** Les joueurs qui ont demande les Landes pendant la preparation : ils y vont des qu'elle finit. */
+    private static final Set<UUID> WAITING = new LinkedHashSet<>();
 
     private Landes() {
     }
@@ -165,7 +196,19 @@ public final class Landes {
             tell(player, "Tu es deja aux Landes.", ChatFormatting.GRAY);
             return;
         }
-        BlockPos pad = prepare(level);
+        BlockPos pad = built(level);
+        if (pad == null) {
+            // la zone neuve se genere a cote : le joueur y va des que la plateforme est posee
+            prepare(level);
+            if (WAITING.add(player.getUUID())) {
+                tell(player, "Les Landes se preparent : tu y seras dans quelques secondes.", ChatFormatting.GOLD);
+            }
+            return;
+        }
+        go(player, level, pad);
+    }
+
+    private static void go(ServerPlayer player, ServerLevel level, BlockPos pad) {
         player.closeContainer();
         player.fallDistance = 0.0f;
         player.teleport(new TeleportTransition(level, new Vec3(pad.getX() + 0.5d, pad.getY(), pad.getZ() + 0.5d),
@@ -181,11 +224,10 @@ public final class Landes {
     }
 
     /**
-     * La plateforme de la tranche : 7 x 7 en planches de sapin, au sec, pres du centre de la zone ;
-     * quatre lanternes, la borne RETOUR au nord, le panneau au-dessus. Posee une fois par tranche,
-     * gardee sur la dimension : un redemarrage ne la deplace pas.
+     * La plateforme de la tranche en cours, si elle est posee (en memoire, puis gardee sur la
+     * dimension : un redemarrage ne la deplace pas) ; {@code null} sinon.
      */
-    private static BlockPos prepare(ServerLevel level) {
+    private static BlockPos built(ServerLevel level) {
         long period = period();
         if (arrival != null && arrivalPeriod == period) {
             return arrival;
@@ -196,32 +238,115 @@ public final class Landes {
             arrivalPeriod = period;
             return arrival;
         }
+        return null;
+    }
+
+    /**
+     * Lance la preparation de la plateforme de la tranche en cours : a la remise a neuf, au
+     * demarrage, ou quand un joueur la demande. Rien si elle est posee ou deja en route.
+     */
+    private static void prepare(ServerLevel level) {
+        long period = period();
+        if (preparing == period || built(level) != null) {
+            return;
+        }
+        release(level);
+        preparing = period;
+        probe = 0;
+        firstProbe = false;
+    }
+
+    /**
+     * La plateforme de la tranche : 7 x 7 en planches de sapin, au sec, pres du centre de la zone ;
+     * quatre lanternes, la borne RETOUR au nord, le panneau au-dessus. Posee une fois par tranche.
+     *
+     * <p>Chaque seconde, un pas : demander les chunks de l'essai (un ticket de rayon 1, generes a
+     * cote du fil du serveur), attendre qu'ils soient prets, regarder le sol. Au sec (ni eau, ni lave,
+     * ni tronc, le feuillage ignore), la plateforme est posee et les joueurs en attente y vont ;
+     * sinon, l'essai suivant. Sans sol sec nulle part, le premier essai, comme avant.
+     */
+    private static void advance(ServerLevel level) {
+        if (preparing == Long.MIN_VALUE) {
+            return;
+        }
+        if (preparing != period()) {
+            // la tranche a change en route : on prepare la nouvelle
+            preparing = Long.MIN_VALUE;
+            prepare(level);
+            return;
+        }
         BlockPos middle = center();
-        BlockPos at = null;
-        for (int[] probe : PROBES) {
-            int x = middle.getX() + probe[0];
-            int z = middle.getZ() + probe[1];
-            level.getChunk(x >> 4, z >> 4);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos here = new BlockPos(x, y, z);
-            if (at == null) {
-                at = here;
+        int[] offset = PROBES[firstProbe ? 0 : probe];
+        int x = middle.getX() + offset[0];
+        int z = middle.getZ() + offset[1];
+        int chunkX = x >> 4;
+        int chunkZ = z >> 4;
+        if (!holding || heldX != chunkX || heldZ != chunkZ) {
+            release(level);
+            level.getChunkSource().addTicketWithRadius(TicketType.FORCED, new ChunkPos(chunkX, chunkZ), 1);
+            holding = true;
+            heldX = chunkX;
+            heldZ = chunkZ;
+            waited = 0;
+            return;
+        }
+        if (!ready(level, chunkX, chunkZ)) {
+            if (++waited < PREPARE_TIMEOUT) {
+                return;
             }
-            // au sec, sur le sol : ni eau, ni lave, ni tronc d'arbre (le feuillage est ignore)
+            DoHy.LOGGER.warn("Landes : les chunks de l'essai {} ne viennent pas en {} s, charges d'un coup",
+                    probe, PREPARE_TIMEOUT);
+            level.getChunk(chunkX, chunkZ);
+        }
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos here = new BlockPos(x, y, z);
+        if (!firstProbe) {
             BlockState top = level.getBlockState(here.below());
-            if (!top.isAir() && top.getFluidState().isEmpty() && !top.is(BlockTags.LOGS)
-                    && !top.is(BlockTags.LEAVES)) {
-                at = here;
-                break;
+            boolean dry = !top.isAir() && top.getFluidState().isEmpty() && !top.is(BlockTags.LOGS)
+                    && !top.is(BlockTags.LEAVES);
+            if (!dry) {
+                if (++probe >= PROBES.length) {
+                    firstProbe = true;
+                }
+                return;
             }
         }
-        build(level, at, period);
-        arrival = at;
+        long period = preparing;
+        build(level, here, period);
+        arrival = here;
         arrivalPeriod = period;
-        level.setData(DoHyLandes.ARRIVAL.get(), new LandesArrival(period, at.asLong()));
+        level.setData(DoHyLandes.ARRIVAL.get(), new LandesArrival(period, here.asLong()));
+        release(level);
+        preparing = Long.MIN_VALUE;
         DoHy.LOGGER.info("Landes : zone de la tranche {} autour de {} {}, plateforme en {}", period, middle.getX(),
-                middle.getZ(), at.toShortString());
-        return at;
+                middle.getZ(), here.toShortString());
+        for (UUID id : List.copyOf(WAITING)) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+            if (player != null && player.isAlive() && !inLandes(player)) {
+                go(player, level, here);
+            }
+        }
+        WAITING.clear();
+    }
+
+    /** Les chunks de l'essai et leurs voisins (la plateforme peut deborder) : prets, sans attendre. */
+    private static boolean ready(ServerLevel level, int chunkX, int chunkZ) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (level.getChunkSource().getChunkNow(chunkX + dx, chunkZ + dz) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Rend le ticket de l'essai en cours. */
+    private static void release(ServerLevel level) {
+        if (holding) {
+            level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, new ChunkPos(heldX, heldZ), 1);
+            holding = false;
+        }
     }
 
     private static void build(ServerLevel level, BlockPos at, long period) {
@@ -274,6 +399,8 @@ public final class Landes {
         long period = period();
         if (lastPeriod == Long.MIN_VALUE) {
             lastPeriod = period;
+            // au demarrage : la plateforme de la zone en cours se prepare d'avance, si elle manque
+            prepare(level);
         }
         if (period != lastPeriod) {
             lastPeriod = period;
@@ -283,8 +410,11 @@ public final class Landes {
                 leave(player);
             }
             DoHy.LOGGER.info("Landes : remise a neuf (tranche {})", period);
+            // la zone neuve se prepare tout de suite, a cote : le premier joueur n'attend pas
+            prepare(level);
             return;
         }
+        advance(level);
         long minutes = minutesUntilReset();
         for (int warning : WARNINGS) {
             if (minutes < warning && warning < warned) {
@@ -361,6 +491,9 @@ public final class Landes {
         arrivalPeriod = Long.MIN_VALUE;
         arrival = null;
         shift = 0;
+        preparing = Long.MIN_VALUE;
+        holding = false;
+        WAITING.clear();
         Path folder = event.getServer().getWorldPath(LevelResource.ROOT).resolve("dimensions")
                 .resolve(DoHy.MOD_ID).resolve("landes");
         if (!Files.isDirectory(folder)) {
@@ -411,7 +544,10 @@ public final class Landes {
                     return 1;
                 }))
                 .then(Commands.literal("info").executes(context -> {
-                    String where = arrival == null ? "pas encore posee" : arrival.toShortString();
+                    String where = preparing != Long.MIN_VALUE
+                            ? "en preparation (essai " + (firstProbe ? 1 : probe + 1) + "/" + PROBES.length + ")"
+                            : arrival == null || arrivalPeriod != period() ? "pas encore posee"
+                            : arrival.toShortString();
                     context.getSource().sendSuccess(() -> Component.literal("Landes : tranche " + period()
                             + ", centre " + center().getX() + " 0, plateforme " + where + ", remise a neuf dans "
                             + minutesUntilReset() + " min, a " + nextResetHour() + " h."), false);

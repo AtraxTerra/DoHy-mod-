@@ -1728,6 +1728,14 @@ reprennent le calendrier de l'ancienne Mine.
 - On arrive sur une **plateforme** de 7 × 7 en planches de sapin, au sec, près du centre de la
   zone : quatre lanternes, la borne RETOUR, un panneau avec l'heure de la remise à neuf. Elle est
   posée une fois par tranche et gardée sur la dimension.
+- **La zone neuve se prépare d'avance** (2026-12-07, après l'audit du serveur) : dès la remise à
+  neuf, et au démarrage si la plateforme manque, ses chunks sont demandés par un ticket et générés
+  à côté du fil du serveur, un essai de sol à la fois. Avant, le premier joueur de la tranche les
+  faisait générer d'un coup : **10 à 15 secondes de gel du serveur** (« Can't keep up », les 2, 3,
+  4 et 6 décembre). Qui demande les Landes pendant la préparation lit « Les Landes se préparent :
+  tu y seras dans quelques secondes » et part dès que la plateforme est posée. Si les chunks ne
+  viennent pas en deux minutes, ils sont chargés d'un coup, comme avant.
+  `/fallendor admin landes info` dit « en préparation (essai n/15) » pendant ce temps.
 
 ### Les règles
 
