@@ -211,7 +211,8 @@ public final class Encyclopedia {
                 problems.merge("icones", 1, Integer::sum);
             }
             for (String plan : entry.plans()) {
-                if (Blueprints.get(plan) == null) {
+                // Un plan d'un mod absent (le reseau ME sans AE2) n'est pas une erreur de la fiche.
+                if (Blueprints.get(plan) == null && !Blueprints.unavailable(plan)) {
                     DoHy.LOGGER.warn("Encyclopedie : plan inconnu « {} » pour « {} »", plan, entry.id());
                     problems.merge("plans", 1, Integer::sum);
                 }
