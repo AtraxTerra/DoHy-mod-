@@ -27,10 +27,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <h2>Avec NTM NEXT</h2>
  * NTM range la radiation par poches d'air : une piece fermee par des blocs etanches (ceux de NTM, et
  * les blocs de construction que DoHy declare etanches, voir {@code data/dohy/hbm/rad_resistance})
- * est une poche a part, que rien ne traverse. Chaque seconde, pour chaque joueur, 26 rayons partent
+ * est une poche a part, que rien ne traverse. Chaque seconde, pour chaque joueur, 96 rayons partent
  * de ses yeux, repartis sur toute la sphere ; ceux qui traversent un mur etanche lisent la radiation
  * de la poche d'a cote et la multiplient par ce qui passe a travers tout ce qu'ils ont traverse. La
- * moyenne des 26 (ceux qui ne trouvent rien comptent pour zero) est ce qui entre dans la piece : si
+ * moyenne des 96 (ceux qui ne trouvent rien comptent pour zero) est ce qui entre dans la piece : si
  * la piece en a moins, elle passe a cette valeur. Une source dans la piece n'est donc jamais
  * attenuee, et un mur laisse toujours passer sa part.
  */
@@ -44,8 +44,11 @@ public final class Shelter {
     static final double RANGE = 24.0d;
     /** Sous ce seuil (celui de NTM NEXT), une radiation est nulle. */
     static final double EPSILON = 1.0e-5d;
-    /** Les 26 directions, reparties regulierement sur la sphere (spirale de Fibonacci). */
-    static final Vec3[] DIRECTIONS = fibonacci(26);
+    /**
+     * Les 96 directions, reparties regulierement sur la sphere (spirale de Fibonacci) : chacune couvre
+     * 1/96 du ciel, assez fin pour qu'une fenetre de deux vitres ne passe pas entre deux rayons.
+     */
+    static final Vec3[] DIRECTIONS = fibonacci(96);
 
     private Shelter() {
     }
@@ -74,7 +77,7 @@ public final class Shelter {
                          List<Ray> rays) {
     }
 
-    /** Ce que mesurent les 26 rayons partis de {@code eye}, la piece etant la poche de {@code room}. */
+    /** Ce que mesurent les rayons partis de {@code eye}, la piece etant la poche de {@code room}. */
     public static Result measure(ServerLevel level, Vec3 eye, BlockPos room) {
         double here = NtmRadiation.field(level, room);
         List<Ray> rays = new ArrayList<>(DIRECTIONS.length);

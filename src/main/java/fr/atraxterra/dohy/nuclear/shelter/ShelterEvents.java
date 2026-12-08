@@ -2,6 +2,7 @@ package fr.atraxterra.dohy.nuclear.shelter;
 
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,13 +30,16 @@ public final class ShelterEvents {
     private ShelterEvents() {
     }
 
+    /** Chaque joueur une fois par seconde, a tour de role sur les 20 ticks (pas de pic de calcul). */
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
-        if (++ticks % 20 != 0 || !NtmRadiation.ready()) {
+        int slot = ticks++ % 20;
+        if (!NtmRadiation.ready()) {
             return;
         }
-        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            Shelter.tick(player);
+        List<ServerPlayer> players = event.getServer().getPlayerList().getPlayers();
+        for (int i = slot; i < players.size(); i += 20) {
+            Shelter.tick(players.get(i));
         }
     }
 

@@ -2105,11 +2105,12 @@ rayonnement », puis « Au travail alors ». Rien de cela n'existe sans NTM NEXT
   NTM. Chaque entrée est facultative (un bloc absent ne bloque pas le chargement). La roche, la terre,
   le sable, la glace, l'eau et les feuilles restent comme NTM les a faits : le terrain naturel ne
   devient pas un mur.
-- **Ce qui passe** (`nuclear/shelter/Shelter`) : chaque seconde, pour chaque joueur, 26 rayons
-  partent de ses yeux, répartis sur toute la sphère. Chacun suit les blocs traversés selon leur forme
+- **Ce qui passe** (`nuclear/shelter/Shelter`) : chaque seconde, pour chaque joueur, 96 rayons
+  partent de ses yeux, répartis sur toute la sphère (chacun couvre 1/96 du ciel : une fenêtre de deux
+  vitres ne passe pas entre deux rayons). Chacun suit les blocs traversés selon leur forme
   exacte (une vitre fait 12,5 cm, une dalle 50 cm, une porte 18,75 cm ; un fluide sa hauteur) et, s'il
   traverse un mur étanche, lit la radiation de la poche d'à côté et la multiplie par ce qui sort de
-  toute la matière traversée. La moyenne des 26 rayons (ceux qui ne trouvent rien comptent pour zéro)
+  toute la matière traversée. La moyenne des 96 rayons (ceux qui ne trouvent rien comptent pour zéro)
   est ce qui entre dans la pièce : si la pièce a moins, elle passe à cette valeur. Une source dans la
   pièce n'est donc jamais atténuée, et un mur laisse toujours passer sa part. Le compteur Geiger lit
   cette radiation comme les autres.
