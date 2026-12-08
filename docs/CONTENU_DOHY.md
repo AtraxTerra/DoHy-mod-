@@ -2074,6 +2074,58 @@ fusion) existait déjà ; ceci s'y ajoute sans rien en retirer. Rien de cela n'e
   prennent le courant. Le générateur se pose éteint : on l'allume dans son écran, on lui donne du
   bois ou du charbon, et une batterie dans le socle.
 
+## Les abris anti-radiation (2026-12-08)
+
+Demandes du joueur : « Pour ntm next peux-tu vérifier si il y a une config avec de la radiation en
+3D ? », « Penses-tu qu'ajouter PRISM serais pertinent ? », « Aide toi de la réalité, compare les
+matériaux présent sur le serveur et ceux dans la vraie vie, techniquement rien n'arrête un
+rayonnement », puis « Au travail alors ». Rien de cela n'existe sans NTM NEXT.
+
+- **Ce que fait NTM NEXT** (lu dans son code, version 1.0.5) : la radiation y est toujours en 3D,
+  sans réglage pour choisir. Le monde est découpé en cubes de 16 blocs, eux-mêmes partagés en poches
+  d'air par les blocs étanches ; la radiation est la même dans toute une poche et diffuse de poche en
+  poche (diffusivité 10, demi-vie 120 s, réglables par datapack dans `hbm:radiation_config`). Seuls
+  quelques blocs de NTM sont étanches (briques de béton, ducrete, plomb, bore, verres renforcés,
+  portes de NTM fermées) ; la roche et la terre naturelles ralentissent la diffusion (0,35), l'eau
+  (0,55), le verre et la glace (0,8) ; tout le reste se comporte comme de l'air, même le béton lisse
+  de NTM. Une maison en fer, en obsidienne ou en paladium ne protégeait de rien.
+- **PRISM** (le système 3D de la 1.7.10, à activer dans `hbm.cfg`) n'est pas ajouté : NTM NEXT en a
+  déjà l'équivalent, en plus fin, et deux radiations en même temps se compteraient deux fois. Ce qui
+  manquait, c'est que chaque bloc protège selon sa matière : c'est ce que fait DoHy.
+- **La physique** : le rayonnement des retombées perd un facteur 10 tous les 70 g/cm² de matière
+  traversée, quelle qu'elle soit (9 cm d'acier, 30 cm de béton, 46 cm de terre, 66 cm d'eau,
+  1,27 m de bois, d'après les épaisseurs de l'OTA). Il n'est jamais arrêté tout à fait. Un bloc fait
+  1 m : il en laisse passer `10^(-densité × 100 / 70)`, de 1 sur 2 pour la laine à 10⁻¹⁶ pour le
+  plomb (tableau complet dans `docs/BALANCE.md`, § 6 duoquinquagesies).
+- **Les murs** : les blocs de construction ferment les poches de NTM (règles
+  `data/dohy/hbm/rad_resistance`, sur les tags `dohy:abri_murs` et `dohy:abri_portes`) : planches,
+  bûches, laine, verre et vitres, pierre taillée, briques, béton, terracotta émaillée, obsidienne,
+  blocs de métal (`#c:storage_blocks`), dalles, marches, murets, portes et trappes fermées ; ceux du
+  PalaMod (planches, obsidiennes, findium, trixium, plomb, vitre de coffre-fort) et le béton simple de
+  NTM. Chaque entrée est facultative (un bloc absent ne bloque pas le chargement). La roche, la terre,
+  le sable, la glace, l'eau et les feuilles restent comme NTM les a faits : le terrain naturel ne
+  devient pas un mur.
+- **Ce qui passe** (`nuclear/shelter/Shelter`) : chaque seconde, pour chaque joueur, 26 rayons
+  partent de ses yeux, répartis sur toute la sphère. Chacun suit les blocs traversés selon leur forme
+  exacte (une vitre fait 12,5 cm, une dalle 50 cm, une porte 18,75 cm ; un fluide sa hauteur) et, s'il
+  traverse un mur étanche, lit la radiation de la poche d'à côté et la multiplie par ce qui sort de
+  toute la matière traversée. La moyenne des 26 rayons (ceux qui ne trouvent rien comptent pour zéro)
+  est ce qui entre dans la pièce : si la pièce a moins, elle passe à cette valeur. Une source dans la
+  pièce n'est donc jamais atténuée, et un mur laisse toujours passer sa part. Le compteur Geiger lit
+  cette radiation comme les autres.
+- **Les pieds dans une dalle** : NTM lit la radiation dans la case des pieds, et 0 dans un bloc
+  étanche. Debout sur une dalle, une marche ou une trappe fermée, ou dans la case d'une porte fermée,
+  le joueur reçoit donc la radiation de la pièce là où il se tient (à hauteur des yeux, sinon dans la
+  case voisine de son côté), que DoHy lui donne comme NTM l'aurait fait (la tenue protège pareil).
+- **`/abri`** (tout le monde) : la radiation de la pièce, celle de derrière les murs et la part qui
+  passe (« il en passe 1 sur 6 »).
+- **Les densités** (`nuclear/shelter/Densities`) : par le nom du bloc, mot par mot (verre, béton,
+  métaux, roches, terres, bois, laine...), puis par son son pour les blocs des autres mods. Les
+  matériaux inventés prennent un équivalent réel : paladium = palladium (12,0 g/cm³), titane = titane
+  (4,5), améthyste = quartz (2,65) ; l'endium, le findium et le trixium, qui n'en ont pas, sont mis au
+  niveau du titane.
+- **Sans NTM NEXT**, rien ne tourne : les règles ne sont pas lues et `/abri` le dit.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses

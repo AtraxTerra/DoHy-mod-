@@ -56,9 +56,10 @@ public final class ShelterEvents {
             return 1;
         }
         ServerLevel level = (ServerLevel) player.level();
-        BlockPos room = player.blockPosition();
-        if (NtmRadiation.sealed(level.getBlockState(room))) {
-            room = BlockPos.containing(player.getEyePosition());
+        BlockPos room = Shelter.room(level, player);
+        if (room == null) {
+            line(player, "Tu es pris dans des blocs etanches : rien a mesurer ici.", ChatFormatting.GRAY);
+            return 1;
         }
         Shelter.Result result = Shelter.measure(level, player.getEyePosition(), room);
         line(player, "Radiation ici : " + rad(result.here()) + ".", ChatFormatting.YELLOW);

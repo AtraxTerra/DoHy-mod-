@@ -5747,6 +5747,17 @@
           ]
         },
         {
+          "title": "Les abris",
+          "text": [
+            "Les murs freinent la radiation selon leur densite reelle : rien ne l'arrete tout a fait, mais un bloc fait 1 m.",
+            "- A travers un bloc, il passe environ : laine 1 sur 2, bois 1 sur 6, eau 1 sur 30, terre 1 sur 150, brique 1 sur 500, beton 1 sur 2 000, pierre 1 sur 6 000. Le fer, le plomb ou le paladium ne laissent passer presque rien.",
+            "- Une piece fermee par des blocs de construction (planches, buches, pierre taillee, briques, beton, verre, metal, laine, dalles, marches, vitres, portes et trappes fermees) garde l'air irradie dehors : il n'y entre que ce qui traverse les murs.",
+            "- La roche et la terre naturelles laissent la radiation s'infiltrer lentement : pour un abri sous terre, garnis les murs.",
+            "- Une source dans la piece (uranium, reacteur) irradie toute la piece : les murs ne protegent que de ce qui vient du dehors.",
+            "! Une porte ouverte laisse entrer l'air du dehors."
+          ]
+        },
+        {
           "title": "Se soigner",
           "text": [
             "- Le RadAway fait baisser la radiation accumulee ; le Rad-X protege un moment.",
@@ -5755,6 +5766,7 @@
         }
       ],
       "commands": [
+        "/abri : ce qui traverse les murs autour de toi",
         "/parcours : le parcours NTM, etape par etape"
       ],
       "see": [

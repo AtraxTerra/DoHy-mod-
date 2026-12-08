@@ -111,12 +111,9 @@ public final class Shelter {
         }
         BlockPos feet = player.blockPosition();
         boolean feetSealed = NtmRadiation.sealed(level.getBlockState(feet));
-        BlockPos room = feet;
-        if (feetSealed) {
-            room = BlockPos.containing(player.getEyePosition());
-            if (NtmRadiation.sealed(level.getBlockState(room))) {
-                return;
-            }
+        BlockPos room = room(level, player);
+        if (room == null) {
+            return;
         }
         Result result = measure(level, player.getEyePosition(), room);
         double here = result.here();
@@ -127,6 +124,26 @@ public final class Shelter {
         if (feetSealed && here >= EPSILON) {
             NtmRadiation.irradiate(player, here);
         }
+    }
+
+    /**
+     * La case de la piece ou se tient le joueur : celle de ses pieds, sinon (pieds dans une dalle, une
+     * marche, une trappe) celle de ses yeux, sinon (debout dans la case d'une porte fermee ou d'une
+     * vitre) la case voisine du cote ou il se tient ; {@code null} s'il est entoure de blocs etanches.
+     */
+    public static BlockPos room(ServerLevel level, ServerPlayer player) {
+        BlockPos feet = player.blockPosition();
+        BlockPos eye = BlockPos.containing(player.getEyePosition());
+        double dx = player.getX() - (feet.getX() + 0.5d);
+        double dz = player.getZ() - (feet.getZ() + 0.5d);
+        BlockPos side = Math.abs(dx) >= Math.abs(dz) ? feet.offset(dx >= 0 ? 1 : -1, 0, 0)
+                : feet.offset(0, 0, dz >= 0 ? 1 : -1);
+        for (BlockPos candidate : new BlockPos[] {feet, eye, side, side.offset(0, eye.getY() - feet.getY(), 0)}) {
+            if (!NtmRadiation.sealed(level.getBlockState(candidate))) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     /** Suit un rayon case par case (la traversee de grille d'Amanatides et Woo). */

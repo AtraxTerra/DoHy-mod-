@@ -2434,6 +2434,52 @@ Description : `docs/CONTENU_DOHY.md`, « Le Nouvel An au spawn ».
 
 Levier : `NewYear.money` (le montant), `NewYear.presents` (le contenu).
 
+## 6 duoquinquagesies. Les abris anti-radiation — ce qui traverse un bloc (2026-12-08)
+
+**La règle** : le rayonnement des retombées perd un facteur 10 tous les **70 g/cm²** de matière
+traversée. Le chiffre vient des épaisseurs qui divisent par 10 le rayonnement gamma des retombées
+(OTA, *The Effects of Nuclear War*, chap. III) : acier 3,7 po, béton 12 po, terre 18 po, eau 26 po,
+bois 50 po. Rapportées à la densité, elles donnent toutes 66 à 74 g/cm² : c'est la masse qui fait
+écran, presque indépendamment du matériau (l'effet Compton domine vers 1 MeV). Avec un bloc de
+1 m, il passe `10^(-densité × 100 / 70)` à travers un bloc plein ; un rayon qui traverse plusieurs
+blocs additionne leurs g/cm². Rien ne donne exactement zéro, mais NTM NEXT tient pour nulle une
+radiation sous 10⁻⁵ RAD/s.
+
+| Bloc | Densité réelle (g/cm³) | Ce qui traverse un bloc |
+|---|---|---|
+| Laine | 0,25 | 1 sur 2 |
+| Bois (planches, bûches) | 0,55 | 1 sur 6 |
+| Glace | 0,92 | 1 sur 21 |
+| Eau | 1,0 | 1 sur 27 |
+| Terre | 1,5 | 1 sur 140 |
+| Sable | 1,6 | 1 sur 190 |
+| Brique | 1,9 | 1 sur 520 |
+| Béton | 2,3 | 1 sur 1 900 |
+| Obsidienne | 2,4 | 1 sur 2 700 |
+| Verre (bloc entier) | 2,5 | 1 sur 3 700 |
+| Pierre taillée, quartz, améthyste | 2,65 | 1 sur 6 100 |
+| Ardoise des abîmes | 2,8 | 1 sur 10 000 |
+| Titane ; endium, findium, trixium | 4,51 | 10⁻⁶ |
+| Ducrete (béton à l'uranium appauvri) | 6,0 | 10⁻⁹ |
+| Fer | 7,87 | 10⁻¹¹ |
+| Cuivre | 8,96 | 10⁻¹³ |
+| Plomb | 11,34 | 10⁻¹⁶ |
+| Paladium (palladium) | 12,02 | 10⁻¹⁷ |
+| Or, tungstène | 19,3 | 10⁻²⁸ |
+
+Les blocs incomplets comptent pour leur forme : une vitre (12,5 cm de verre) laisse passer 1 sur 2,8,
+une porte en chêne (18,75 cm) 1 sur 1,4, une porte en fer 1 sur 130, une dalle de pierre (50 cm)
+1 sur 78. Les matériaux inventés prennent un équivalent réel : le paladium est le palladium, le titane
+le titane, l'améthyste du quartz ; l'endium, le findium et le trixium n'en ont pas et suivent le
+titane ; le schrabidium de NTM est mis à 25, plus lourd que tout métal réel. Les blocs des autres mods
+sans nom parlant prennent la densité de leur son (métal 7,8, pierre 2,5, bois 0,55, laine 0,25...).
+
+**Avant** (NTM NEXT seul) : seuls quelques blocs de NTM fermaient une pièce ; une maison en fer, en
+pierre taillée ou en paladium avait la radiation du dehors. **Après** : une pièce fermée reçoit la
+radiation de derrière ses murs multipliée par ce qui passe, en moyenne sur 26 directions. Pour une
+pièce de 3 × 3 × 3 aux murs d'un bloc, sous 4 RAD/s dehors : laine environ 1,5 RAD/s, bois 0,5,
+pierre taillée 5 × 10⁻⁴, fer et plomb 0 (valeurs mesurées en CI, journal du 2026-12-08).
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
