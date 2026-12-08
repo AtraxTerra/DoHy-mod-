@@ -1,0 +1,288 @@
+package fr.atraxterra.dohy.client;
+
+import com.mojang.logging.LogUtils;
+import fr.atraxterra.dohy.client.epr.EprScreen;
+import fr.atraxterra.dohy.guide.ariane.Ariane;
+import fr.atraxterra.dohy.nuclear.epr.DoHyEpr;
+import fr.atraxterra.dohy.nuclear.epr.Epr;
+import fr.atraxterra.dohy.nuclear.epr.EprBlock;
+import fr.atraxterra.dohy.nuclear.epr.EprBlockEntity;
+import fr.atraxterra.dohy.nuclear.epr.EprCore;
+import fr.atraxterra.dohy.nuclear.epr.EprMenu;
+import fr.atraxterra.dohy.nuclear.shelter.DirectRadiation;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import org.slf4j.Logger;
+
+/** Temporaire : l'onglet de surete de l'EPR, retouche (2026-12-09). */
+public final class ShotSamples {
+    private static final Logger LOG = LogUtils.getLogger();
+
+    private static final int X0 = 6400;
+    private static final int Z0 = 6400;
+    private static final int G = -60;
+    private static final BlockPos MAIN = new BlockPos(X0, G, Z0);
+    private static final BlockPos SECOND = new BlockPos(X0 + 20, G, Z0);
+    private static final List<String> VERDICTS = new ArrayList<>();
+
+    private ShotSamples() {
+    }
+
+    private static ShotHarness.Shot server(String name, int extra, Consumer<ServerPlayer> action) {
+        return new ShotHarness.Shot(name, () -> {
+            ShotHarness.extraWait = extra;
+            IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+            server.execute(() -> {
+                try {
+                    action.accept(server.getPlayerList().getPlayers().get(0));
+                } catch (Throwable t) {
+                    LOG.error("dohy-shots: ECHEC serveur " + name, t);
+                    VERDICTS.add(name + " EXCEPTION");
+                }
+            });
+            return null;
+        });
+    }
+
+    private static void command(ServerPlayer player, String command) {
+        MinecraftServer server = player.level().getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    private static void verdict(String name, boolean ok, String detail) {
+        LOG.info("dohy-shots: EPR {} {} -> {}", name, detail, ok ? "OK" : "ECHEC");
+        VERDICTS.add(name + " " + (ok ? "OK" : "ECHEC"));
+    }
+
+    private static void look(ServerPlayer player, double ex, double ey, double ez, double tx, double ty, double tz) {
+        double dx = tx - ex;
+        double dy = ty - ey;
+        double dz = tz - ez;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        command(player, String.format(Locale.ROOT, "tp %s %.3f %.3f %.3f %.2f %.2f", player.getName().getString(),
+                ex, ey - 1.62d, ez, yaw, pitch));
+    }
+
+    private static void clear(ServerLevel level, int x0, int x1, int z0, int z1) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                for (int y = G; y < G + 20; y++) {
+                    level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                level.setBlock(new BlockPos(x, G - 1, z), Blocks.SMOOTH_STONE.defaultBlockState(),
+                        Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    private static Item item(String id) {
+        return BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
+    }
+
+    private static String id(BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+    }
+
+    private static EprBlockEntity reactor(ServerLevel level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof EprBlockEntity r ? r : null;
+    }
+
+    private static int fill(EprBlockEntity r, int wanted) {
+        int guard = 0;
+        while (r.core().loaded() < wanted && guard++ < 6000) {
+            ItemStack slot = r.getItem(EprBlockEntity.SLOT_FUEL);
+            if (slot.isEmpty()) {
+                r.setItem(EprBlockEntity.SLOT_FUEL, new ItemStack(item("hbm:pwr_fuel_meu"), 64));
+            }
+            r.serverTick();
+        }
+        return r.core().loaded();
+    }
+
+    /** Un tick : l'eau alimentaire pleine si {@code feed}, une turbine qui prend toute la vapeur. */
+    private static void tick(EprBlockEntity r, boolean feed) {
+        if (feed) {
+            r.waterTank().set(0, FluidResource.of(Fluids.WATER), EprBlockEntity.WATER);
+        }
+        if (r.steam() > 0) {
+            r.steamTank().set(0, r.steamTank().getResource(0), 0);
+        }
+        r.serverTick();
+    }
+
+    private static void run(EprBlockEntity r, int ticks, boolean feed) {
+        for (int i = 0; i < ticks; i++) {
+            tick(r, feed);
+        }
+    }
+
+    private static Field field(Class<?> type, String name) throws ReflectiveOperationException {
+        Field f = type.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+    }
+
+    private static void setCore(EprCore core, String name, double value) throws ReflectiveOperationException {
+        field(EprCore.class, name).setDouble(core, value);
+    }
+
+    /** Comme un coeur qui a tourne des jours : la chaleur residuelle lente a l'equilibre. */
+    private static void longRun(EprCore core) throws ReflectiveOperationException {
+        double[] decay = (double[]) field(EprCore.class, "decay").get(core);
+        decay[3] = 0.005d * EprCore.P_NOM;
+    }
+
+    private static void emptyAsg(EprBlockEntity r) throws ReflectiveOperationException {
+        int[] asg = (int[]) field(EprBlockEntity.class, "asg").get(r);
+        java.util.Arrays.fill(asg, 0);
+    }
+
+    private static int asgTotal(EprBlockEntity r) {
+        int sum = 0;
+        for (int i = 0; i < EprBlockEntity.TRAINS; i++) {
+            sum += r.asg(i);
+        }
+        return sum;
+    }
+
+    private static void mouseAway() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            try {
+                for (String name : new String[] {"xpos", "ypos"}) {
+                    Field f = net.minecraft.client.MouseHandler.class.getDeclaredField(name);
+                    f.setAccessible(true);
+                    f.setDouble(mc.mouseHandler, 3.0d);
+                }
+            } catch (ReflectiveOperationException error) {
+                LOG.warn("dohy-shots: souris", error);
+            }
+        });
+    }
+
+    /** L'onglet de surete de l'ecran ouvert (cote client). */
+    private static void safetyTab() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.gui.screen() instanceof EprScreen screen) {
+                screen.showSafety(true);
+            } else {
+                LOG.warn("dohy-shots: pas d'ecran EPR ouvert");
+            }
+        });
+    }
+
+    private static void open(ServerPlayer player, EprBlockEntity r) {
+        player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new EprMenu(id, inventory, r),
+                Component.translatable("block.dohy.epr")));
+    }
+
+    private static int count(ServerLevel level, BlockPos center, int dx, int dy0, int dy1, int dz, String... ids) {
+        int n = 0;
+        for (int x = -dx; x <= dx; x++) {
+            for (int z = -dz; z <= dz; z++) {
+                for (int y = dy0; y <= dy1; y++) {
+                    String here = id(level.getBlockState(center.offset(x, y, z)));
+                    for (String wanted : ids) {
+                        if (here.equals(wanted)) {
+                            n++;
+                        }
+                    }
+                }
+            }
+        }
+        return n;
+    }
+
+    static void register() {
+        ShotHarness.SHOTS.add(server("c_depart", 40, player -> {
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(null));
+            Ariane.skip(player);
+            command(player, "time set noon");
+            command(player, "weather clear");
+            command(player, "difficulty peaceful");
+            command(player, "gamerule advance_time false");
+            command(player, "gamerule spawn_mobs false");
+            player.getInventory().clearContent();
+            player.setGameMode(GameType.CREATIVE);
+            look(player, X0 + 0.5d, G + 2.0d, Z0 + 6.0d, X0 + 0.5d, G + 1.5d, Z0);
+        }));
+        ShotHarness.SHOTS.add(server("c_marche", 40, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            clear(level, X0 - 12, X0 + 12, Z0 - 12, Z0 + 12);
+            level.setBlock(MAIN, DoHyEpr.EPR.get().defaultBlockState().setValue(EprBlock.FACING, Direction.SOUTH),
+                    Block.UPDATE_ALL);
+            EprBlockEntity r = reactor(level, MAIN);
+            fill(r, EprCore.CORE);
+            r.setItem(EprBlockEntity.SLOT_BORON, new ItemStack(item("hbm:powder_boron"), 20));
+            open(player, r);
+            player.containerMenu.clickMenuButton(player, EprMenu.BUTTON_TRAIN_3);
+            player.containerMenu.clickMenuButton(player, EprMenu.BUTTON_TOGGLE);
+            run(r, 9_000, true);
+            verdict("marche", r.core().mode() == EprCore.Mode.MARCHE && r.trainsOn() == 3,
+                    String.format(Locale.ROOT, "n=%.3f, %d trains", r.core().power(), r.trainsOn()));
+        }));
+        ShotHarness.SHOTS.add(server("p_conduite", 20, player -> {
+            mouseAway();
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(() -> {
+                if (mc.gui.screen() instanceof EprScreen screen) {
+                    screen.showSafety(false);
+                }
+            });
+        }));
+        ShotHarness.SHOTS.add(server("p_surete", 20, player -> {
+            mouseAway();
+            safetyTab();
+        }));
+        ShotHarness.SHOTS.add(server("c_corium", 20, player -> {
+            ServerLevel level = (ServerLevel) player.level();
+            EprBlockEntity r = reactor(level, MAIN);
+            r.button(EprMenu.BUTTON_SCRAM, player);
+            try {
+                field(EprCore.class, "melt").set(r.core(), EprCore.Melt.A_SEC);
+                setCore(r.core(), "damage", 1.0d);
+                setCore(r.core(), "tCore", 2_390.0d);
+                setCore(r.core(), "erosion", 0.42d);
+                setCore(r.core(), "irwst", 0.0d);
+                setCore(r.core(), "inventory", 0.0d);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(error);
+            }
+            run(r, 40, false);
+            r.updateState();
+            verdict("corium", r.core().melt() == EprCore.Melt.A_SEC
+                    && level.getBlockState(MAIN).getValue(EprBlock.CORIUM), String.valueOf(level.getBlockState(MAIN)));
+        }));
+        ShotHarness.SHOTS.add(server("p_surete_sec", 20, player -> mouseAway()));
+        ShotHarness.SHOTS.add(server("c_fin", 20, player -> {
+            player.closeContainer();
+            LOG.info("dohy-shots: VERDICTS {}", String.join(" | ", VERDICTS));
+        }));
+    }
+}
