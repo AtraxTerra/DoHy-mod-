@@ -2375,6 +2375,117 @@ cadeau du calendrier de l'Avent (une clé Saharia chacun). Sept événements par
 clés Saharia à l'année d'un joueur assidu ; un joueur qui ne fait que 25 % de son objectif touche
 deux paliers personnels et les deux premiers paliers communs (~106 000 $ et 4 lucky blocks).
 
+## 6 novoquadragesies. AE2 dans la progression — succès et contrats à livrer (2026-12-06)
+
+Description : `docs/CONTENU_DOHY.md`, AE2, « AE2 dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 26 (trois par jour) et seulement avec AE2.
+  - **64 silicium** : 64 cristaux de quartz certus broyés à l'inscripteur, puis cuits au four ou au
+    palafurnace ; une demi-heure avec une petite ferme de quartz, comme les autres contrats du
+    jour. Au pire, acheté au shop : 64 cristaux coûtent 3 840 $ (60 $ pièce), 5 160 $ de marge, une
+    fois par jour au plus — l'écart de « cuire 200 objets », qui s'achètent aussi.
+  - **16 processeurs** : 48 passages à l'inscripteur (16 silicium imprimés, 16 circuits, puis
+    l'assemblage avec 16 redstone), et les presses d'une météorite. Le moins cher, le processeur de
+    calcul : 32 cristaux de quartz certus (1 920 $ au shop) et 16 redstone.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les cinq succès** : 1 200 000 $ en tout. Quatre à 50 000 $ (R2, comme le grinder ou le marteau
+  de fortune : une étape d'AE2 franchie). Le dernier, 1 000 000 $ (R4), demande le disque en
+  endium : son composant prend 3 composants en paladium, 9 en titane, 27 en améthyste et 81
+  composants 256k d'AE2, avec 40 processeurs d'ingénierie et 160 lingots (4 d'endium, 12 de
+  paladium, 36 de titane, 108 d'améthyste). La prime est un trophée, très en dessous de ce que
+  vaut la matière.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ae2`.
+
+## 6 quinquagesies. NTM NEXT dans la progression — succès et contrats à livrer (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « NTM NEXT dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 28 (trois par jour) et seulement avec NTM NEXT.
+  - **64 lingots d'acier** : du fer et du charbon au haut fourneau, l'étape 5 du parcours. L'acier
+    est un alliage : le shop de NTM ne le vend ni ne le rachète (`data/tag_prices.json` : « ni
+    alliage, ni plastique ») ; pas d'écart d'achat possible.
+  - **16 barres de polymère** : le pétrole foré, raffiné, puis l'usine chimique (le chapitre
+    Pétrole du parcours). Un plastique : hors du shop, lui aussi.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les six succès** : 1 450 000 $ avec NTM Space, 1 200 000 $ sans, comme les cinq d'AE2. Quatre à
+  50 000 $ (R2 : une marche de NTM franchie), Vers la Mun à 250 000 $ (R3 : une fusée orbitale et
+  le voyage), Soleil artificiel à 1 000 000 $ (R4 : la fusion, la dernière marche du parcours). Le
+  parcours NTM paie déjà ses 64 étapes (environ 1 700 000 $) ; les succès y ajoutent des trophées
+  aux mêmes marches, loin de ce que coûte la fusion en matière et en temps.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ntm`.
+
+## 6 unquinquagesies. Le cadeau du Nouvel An (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « Le Nouvel An au spawn ».
+
+- **20 270 $ une fois par an** (dix dollars par an du millésime), avec deux fusées du nouvel an,
+  seize fusées et un gâteau, qui n'ont pas de prix de revente. Un peu plus d'une case moyenne du
+  calendrier de l'Avent (~18 k par jour, § 6 duotrigesies), moins d'une journée de contrats au
+  niveau 0 (~27 k, § 6 novovicies) : un clin d'œil, pas un revenu.
+- **Une fois par joueur** (l'année est gardée sur le joueur, même à la mort) ; les bots
+  coéquipiers n'en reçoivent pas. Du 1er au 6 janvier : qui ne passe pas cette semaine-là ne le
+  reçoit pas.
+
+Levier : `NewYear.money` (le montant), `NewYear.presents` (le contenu).
+
+## 6 duoquinquagesies. Les abris anti-radiation — ce qui traverse un bloc (2026-12-08)
+
+**La règle** : le rayonnement des retombées perd un facteur 10 tous les **70 g/cm²** de matière
+traversée. Le chiffre vient des épaisseurs qui divisent par 10 le rayonnement gamma des retombées
+(OTA, *The Effects of Nuclear War*, chap. III) : acier 3,7 po, béton 12 po, terre 18 po, eau 26 po,
+bois 50 po. Rapportées à la densité, elles donnent toutes 66 à 74 g/cm² : c'est la masse qui fait
+écran, presque indépendamment du matériau (l'effet Compton domine vers 1 MeV). Avec un bloc de
+1 m, il passe `10^(-densité × 100 / 70)` à travers un bloc plein ; un rayon qui traverse plusieurs
+blocs additionne leurs g/cm². Rien ne donne exactement zéro, mais NTM NEXT tient pour nulle une
+radiation sous 10⁻⁵ RAD/s.
+
+| Bloc | Densité réelle (g/cm³) | Ce qui traverse un bloc |
+|---|---|---|
+| Laine | 0,25 | 1 sur 2 |
+| Bois (planches, bûches) | 0,55 | 1 sur 6 |
+| Glace | 0,92 | 1 sur 21 |
+| Eau | 1,0 | 1 sur 27 |
+| Terre | 1,5 | 1 sur 140 |
+| Sable, sacs de sable | 1,6 | 1 sur 190 |
+| Brique | 1,9 | 1 sur 520 |
+| Terre cuite | 2,0 | 1 sur 720 |
+| Béton | 2,3 | 1 sur 1 900 |
+| Obsidienne | 2,4 | 1 sur 2 700 |
+| Verre (bloc entier) | 2,5 | 1 sur 3 700 |
+| Pierre taillée, quartz, améthyste | 2,65 | 1 sur 6 100 |
+| Ardoise des abîmes | 2,8 | 1 sur 10 000 |
+| Titane ; endium, findium, trixium | 4,51 | 10⁻⁶ |
+| Ducrete (béton à l'uranium appauvri) | 6,0 | 10⁻⁹ |
+| Fer | 7,87 | 10⁻¹¹ |
+| Cinabre (sulfure de mercure) | 8,1 | 10⁻¹² |
+| Cuivre | 8,96 | 10⁻¹³ |
+| Plomb | 11,34 | 10⁻¹⁶ |
+| Paladium (palladium) | 12,02 | 10⁻¹⁷ |
+| Or, tungstène | 19,3 | 10⁻²⁸ |
+
+Les blocs incomplets comptent pour leur forme : une vitre (12,5 cm de verre) laisse passer 1 sur 2,8,
+une porte en chêne (18,75 cm) 1 sur 1,4, une porte en fer 1 sur 130, une dalle de pierre (50 cm)
+1 sur 78. Les matériaux inventés prennent un équivalent réel : le paladium est le palladium, le titane
+le titane, l'améthyste du quartz ; l'endium, le findium et le trixium n'en ont pas et suivent le
+titane ; le schrabidium de NTM est mis à 25, plus lourd que tout métal réel. Les blocs des autres mods
+sans nom parlant prennent la densité de leur son (métal 7,8, pierre 2,5, bois 0,55, laine 0,25...).
+
+**Avant** (NTM NEXT seul) : seuls quelques blocs de NTM fermaient une pièce ; une maison en fer, en
+pierre taillée ou en paladium avait la radiation du dehors. **Après** : une pièce fermée reçoit la
+radiation de derrière ses murs multipliée par ce qui passe, en moyenne sur 96 directions. Pour une
+pièce de 3 × 3 × 3 aux murs d'un bloc, sous 3,9 RAD/s dehors (mesuré en CI, journal du
+2026-12-08) : laine 1,43 RAD/s, bois 0,44 (0,51 avec une porte en chêne fermée), verre 3 × 10⁻⁴,
+pierre taillée 1,7 × 10⁻⁴ (5,7 × 10⁻³ avec deux vitres), fer et plomb 0 (2 × 10⁻¹² et 2 × 10⁻¹⁷
+calculés, sous le seuil de NTM). En moyenne sur toutes les directions, il passe moins qu'à travers
+un mur pris de face : les rayons en biais traversent plus de matière (bois : 1 sur 9 au lieu de 1
+sur 6). Le calcul coûte 0,17 ms par joueur et par seconde.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

@@ -1,0 +1,9 @@
+{
+  "_comment": "Ce que le coequipier traite comme un rangement (ou ranger, ou chercher un objet), en plus des coffres et barils (#c:chests, #c:barrels) et des blocs dont le nom le dit deja (chest, barrel, crate, drawer, vault, locker, cabinet...). Un serveur y ajoute les rangements de ses mods par datapack. Les entrees absentes sont ignorees.",
+  "values": [
+    {
+      "id": "#storagedrawers:drawers",
+      "required": false
+    }
+  ]
+}

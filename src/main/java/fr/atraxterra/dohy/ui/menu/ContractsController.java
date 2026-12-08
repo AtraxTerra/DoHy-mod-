@@ -119,21 +119,28 @@ public final class ContractsController extends MenuController {
                 ? MoneyFormat.shortForm(contract.progress()) + " / " + MoneyFormat.shortForm(contract.amount()) + " $"
                 : MoneyFormat.exact(contract.progress()) + " / " + MoneyFormat.exact(contract.amount());
         long reward = ContractApi.rewardFor(player, contract);
+        // Un contrat a livrer dit aussi ce que le joueur porte, et se clique pour livrer.
+        boolean deliver = contract.kind() == ContractType.DELIVER && !contract.done();
+        int carried = deliver ? ContractApi.carried(player, contract) : 0;
+        List<String> lines = contract.done() ? List.of(progress, "Termine, recompense versee")
+                : deliver ? List.of(progress, "sur toi : " + carried) : List.of(progress);
         // La recompense se lit a droite (la valeur) ; la ligne ne garde que l'avancement, et
         // l'infobulle le montant exact.
-        Card card = Card.of(new ItemStack(ContractDisplay.icon(contract)), ContractDisplay.label(contract),
-                        contract.done() ? List.of(progress, "Termine, recompense versee") : List.of(progress))
+        Card card = Card.of(new ItemStack(ContractDisplay.icon(contract)), ContractDisplay.label(contract), lines)
                 .accent(contract.weekly() ? 0xFFEC4FB5 : 0xFF2F5BEA)
                 .badge(MoneyFormat.shortForm(reward) + " $")
                 .tooltip(List.of("Recompense : " + MoneyFormat.exact(reward) + " $"))
                 .progress(contract.progress(), contract.amount());
-        return contract.done() ? card.state(MenuView.DONE) : card;
+        if (contract.done()) {
+            return card.state(MenuView.DONE);
+        }
+        return carried > 0 ? card.action("deliver:" + contract.id() + "|livrer ce que tu portes") : card;
     }
 
     /**
      * La commande de trixium : l'objet du jour, ce qui est livre, ce qu'elle paie.
      *
-     * <p>C'est la seule carte de l'ecran qui se clique : elle prend dans le sac
+     * <p>Elle se clique, comme les contrats a livrer : elle prend dans le sac
      * ce que le joueur porte de l'objet demande.
      */
     private static Card order(ServerPlayer player) {
@@ -190,6 +197,15 @@ public final class ContractsController extends MenuController {
         }
         if (fr.atraxterra.dohy.earth.explore.ExploreMenu.handles(key)) {
             String refusal = fr.atraxterra.dohy.earth.explore.ExploreMenu.act(player, key);
+            if (refusal == null) {
+                success(player);
+            } else {
+                report(player, refusal, "");
+            }
+            return;
+        }
+        if (key.startsWith("deliver:")) {
+            String refusal = ContractApi.deliver(player, key.substring("deliver:".length()));
             if (refusal == null) {
                 success(player);
             } else {
