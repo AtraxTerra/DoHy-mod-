@@ -2495,9 +2495,13 @@ elle-même ni la case du point). La dose d'une créature est la moyenne de deux 
 80 % de sa hauteur (le torse et la tête). Au-delà de 48 blocs, ou sous 10⁻⁴ RAD/s par source, rien
 n'est compté.
 
-**La force** est la dose au contact : le danger d'objet de NTM, ce que le bloc donne tenu dans
-l'inventaire (NTM : `matière × 10` pour un bloc de stockage, `matière` étant le danger d'un lingot).
-C'est cohérent des deux côtés : poser le bloc et se coller à lui, ou le porter, c'est pareil.
+**La force** est la dose au contact, la plus grande de deux valeurs : le danger d'objet de NTM, ce
+que le bloc donne tenu dans l'inventaire (NTM : `matière × 10` pour un bloc de stockage, `matière`
+étant le danger d'un lingot) ; et la radiation que sa règle `rad_source` (de NTM ou d'un addon)
+entretiendrait seule dans une section d'air, `émission / (décroissance + émission / saturation)`, la
+décroissance étant de 0,000 29 par tick (demi-vie de 120 s). Pour les blocs de stockage, la règle de NTM
+donne 0,95 fois le danger d'objet : c'est le danger d'objet qui compte, et poser le bloc pour s'y
+coller ou le porter, c'est pareil.
 
 | Source | Force (RAD/s au contact) | À 4 blocs | À 16 blocs |
 |---|---|---|---|
@@ -2505,7 +2509,8 @@ C'est cohérent des deux côtés : poser le bloc et se coller à lui, ou le port
 | Uranium 238 / naturel | 2,5 / 3,5 | 0,16 / 0,22 | 0,01 / 0,014 |
 | Combustible à l'uranium | 5 | 0,31 | 0,02 |
 | Uranium 235 | 10 | 0,63 | 0,04 |
-| Schrabidate, schraranium, minerai de schrabidium | 15 | 0,94 | 0,06 |
+| Schrabidate, schraranium | 15 | 0,94 | 0,06 |
+| Minerai de schrabidium (sa règle : 0,005 / 0,000 29) | 17,3 | 1,1 | 0,07 |
 | Combustible au thorium / MOX / au plutonium / au schrabidium | 17,5 / 25 / 42,5 / 58,5 | 1,1 à 3,7 | 0,07 à 0,23 |
 | Neptunium | 25 | 1,6 | 0,1 |
 | Baril de déchets vitrifiés | 46 | 2,9 | 0,18 |
@@ -2513,17 +2518,29 @@ C'est cohérent des deux côtés : poser le bloc et se coller à lui, ou le port
 | Plutonium de qualité réacteur | 62,5 | 3,9 | 0,24 |
 | Plutonium, plutonium 240, radium 226, déchets vitrifiés | 75 | 4,7 | 0,29 |
 | Plutonium 238 | 100 | 6,3 | 0,39 |
-| Corium solide, schrabidium, déchets | 150 | 9,4 | 0,59 |
+| Corium solide (bloc et pavés), schrabidium, déchets | 150 | 9,4 | 0,59 |
+| Bloc de corium solide avec NTM: Cursed (sa règle : 2,25 / (0,000 29 + 2,25 / 450)) | 425 | 27 | 1,7 |
 | Solinium | 175 | 11 | 0,68 |
 | Actinium 227 | 300 | 19 | 1,2 |
 | Polonium 210 | 750 | 47 | 2,9 |
 
 (Distances mesurées du centre de la source, à hauteur du corps ; sans rien entre.) Le baril de déchets
-vitrifiés n'a pas de danger d'objet : sa force est la radiation que sa règle `rad_source` de NTM
-entretiendrait seule dans une section d'air, `émission / (décroissance + émission / saturation)`
-(0,025 / (0,000 29 + 0,000 25) = 46).
+vitrifiés n'a pas de danger d'objet : sa force est celle de sa règle (0,025 / (0,000 29 + 0,000 25) =
+46). NTM laisse le corium solide inerte une fois posé ; NTM: Cursed (installé sur le serveur) lui donne
+une règle bien plus forte que son danger d'objet : 425 RAD/s au contact au lieu de 150, et les pavés de
+corium, sans règle, restent à 150. Si plusieurs règles visent un bloc, la plus forte compte.
 
-**Avant / après** : avec NTM seul, un bloc d'uranium à l'air libre mettait environ 3,3 RAD/s dans
+**Avec NTM: Cursed** (sur le serveur), la radioactivité est classée par type (alpha, bêta, gamma,
+neutrons, rayons X, radon) et l'« activation », la seule part que NTM appelle radiation, est nulle pour
+les émetteurs alpha. Force nulle, donc pas de rayonnement à distance, pour les blocs d'uranium (naturel,
+233, 235, 238), de thorium, de plutonium (et 238, 239, 240, de réacteur), de neptunium, de polonium, de
+radium, d'actinium, de schrabidium, de solinium, de schrabidate, de schraranium, et pour les pavés de
+corium : l'alpha s'arrête dans quelques centimètres d'air. NTM ne les faisait déjà plus émettre dans
+l'air (sa règle de source lit la même valeur). Gardent leur force : le bloc de corium solide (425), les
+combustibles, les déchets, les déchets vitrifiés et leur baril, la trinitite et le minerai de
+schrabidium (sa règle ne dépend pas du danger d'objet).
+
+**Avant / après** (sans NTM: Cursed) : avec NTM seul, un bloc d'uranium à l'air libre mettait environ 3,3 RAD/s dans
 toute sa section de 16 blocs (1,74 mesuré à deux blocs le 2026-12-08, avant l'équilibre), et un bloc de
 polonium environ 700 RAD/s : la mort en une à deux secondes n'importe où dans la section. Désormais, le
 polonium tue en 1,3 s au contact (750 RAD/s), en 21 s à 4 blocs, en 6 minutes à 16 blocs ; derrière un

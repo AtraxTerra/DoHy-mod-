@@ -2175,11 +2175,23 @@ vie dans le jeu ? », puis « La distance ». Rien de cela n'existe sans NTM NEX
   Tchernobyl. Restent à NTM, dans l'air : le yellowcake (une poudre), les retombées, le sol vitrifié
   des cratères, les barils jaunes qui fuient, le corium fondu (il dégage ses produits volatils), les
   machines et les absorbeurs.
+- **Avec NTM: Cursed** (installé sur le serveur), la radioactivité est classée par type : alpha, bêta,
+  gamma, neutrons, rayons X, radon. Les blocs qui n'émettent que de l'alpha et du radon (uranium,
+  thorium, plutonium, neptunium, polonium, radium, actinium, schrabidium, solinium, schrabidate,
+  schraranium) et les pavés de corium n'ont plus de radiation au sens de NTM : posés, ils ne
+  rayonnent pas à distance, comme en vrai (l'alpha s'arrête dans quelques centimètres d'air), et NTM
+  ne les faisait déjà plus émettre dans l'air avant DoHy. Ils restent dangereux à manipuler (Cursed
+  gère la peau et le radon). Sur le serveur, les sources directes sont donc : le bloc de corium solide
+  (425 RAD/s au contact, la règle de Cursed), les combustibles, les déchets, les déchets vitrifiés et
+  leur baril, la trinitite et le minerai de schrabidium. Le journal du démarrage nomme les blocs du tag
+  sans rayonnement pénétrant.
 - **La force** d'une source (`nuclear/shelter/DirectSources`) est la dose qu'elle donne au contact, à
-  un bloc de son centre : celle que NTM donne quand on tient le bloc dans son inventaire (3,5 RAD/s
-  pour l'uranium, 750 pour le polonium ; tableau dans `docs/BALANCE.md`, § 6 tresquinquagesies). Le
-  baril de déchets vitrifiés, sans danger d'objet, prend la radiation que sa règle de NTM entretiendrait
-  dans une section d'air (46 RAD/s). Au-delà d'un bloc : force / distance², fois ce qui passe.
+  un bloc de son centre : la plus grande entre celle que NTM donne quand on tient le bloc dans son
+  inventaire (3,5 RAD/s pour l'uranium, 750 pour le polonium) et la radiation que sa règle de source
+  (de NTM ou d'un addon) entretiendrait dans une section d'air. Tableau dans `docs/BALANCE.md`, § 6
+  tresquinquagesies. Le baril de déchets vitrifiés, sans danger d'objet, prend celle de sa règle
+  (46 RAD/s) ; le corium solide, celle que lui donne NTM: Cursed quand il est installé (425 RAD/s au
+  lieu de 150). Au-delà d'un bloc : force / distance², fois ce qui passe.
 - **Sans compter deux fois** : ces blocs sont déclarés étanches
   (`data/dohy/hbm/rad_resistance/sources_directes.json`). NTM n'émet rien depuis un bloc étanche : il ne
   remplit plus l'air autour d'eux, c'est DoHy qui rayonne à leur place. Étanches, ils font aussi mur
@@ -2198,7 +2210,8 @@ vie dans le jeu ? », puis « La distance ». Rien de cela n'existe sans NTM NEX
   effets (une vache irradiée devient une champimeuh, comme avec NTM). Les sources de plus de 5 RAD/s
   font mourir la végétation de surface là où leur dose dépasse 5 RAD/s (le seuil de NTM dans l'air) :
   l'herbe devient de la terre morte, les hautes herbes et les fleurs disparaissent, les feuilles fanent
-  (quelques colonnes au hasard par seconde, jusqu'à 12 blocs autour d'un bloc de polonium), si les
+  (quelques colonnes au hasard par seconde, jusqu'à 9 blocs autour d'un bloc de corium avec Cursed,
+  12 autour d'un bloc de polonium sans Cursed), si les
   réglages de NTM abîment le monde.
 - **`/abri`** dit en plus le rayonnement direct reçu, le nombre de sources à portée et le détail des
   trois plus fortes : leur distance et ce qu'il y a entre (« derrière 231 g/cm² (il en passe 1 sur
