@@ -66,6 +66,9 @@ final class Densities {
         metal(8.0d, "cmb", "desh");
         // Les metaux inventes : le schrabidium de NTM est donne plus lourd que tout ; l'australium
         // ressemble a l'or ; l'endium, le findium et le trixium du PalaMod suivent le titane.
+        metal(7.85d, "platemetal");
+        metal(30.0d, "dineutronium");
+        metal(10.0d, "starmetal");
         metal(25.0d, "schrabidium");
         metal(20.0d, "schraranium", "euphemium");
         metal(19.3d, "australium");
@@ -94,6 +97,28 @@ final class Densities {
         word(0.92d, "ice");
         word(0.4d, "moss", "mushroom");
         word(0.5d, "pumpkin", "melon");
+        // NTM, Create, AE2, Tinkers, Biomes O' Plenty : leurs pierres et materiaux de construction.
+        word(2.3d, "asphalt", "tile");
+        word(2.7d, "gneiss");
+        word(3.5d, "meteor");
+        word(8.0d, "dnt");
+        word(3.0d, "depth");
+        word(2.5d, "lightstone", "limestone", "asbestos");
+        word(2.6d, "asurine", "crimsite", "ochrum", "scorchia", "veridium");
+        word(1.5d, "scoria");
+        word(2.2d, "seared", "scorched", "graphite");
+        word(2.0d, "brimstone", "sulfur", "hazmat");
+        word(2.1d, "saltpeter", "niter");
+        word(2.8d, "slag");
+        word(3.2d, "fluorite");
+        word(2.65d, "fluix", "certus");
+        word(1.6d, "sandbags");
+        word(1.4d, "vinyl");
+        word(1.3d, "bakelite");
+        word(1.8d, "fiberglass");
+        word(1.1d, "rubber", "coke", "resin");
+        word(1.0d, "polymer", "froglight", "insulator");
+        word(0.5d, "shroomlight");
         word(1.9d, "bricks", "brick");
         word(3.5d, "diamond");
         word(2.75d, "emerald");

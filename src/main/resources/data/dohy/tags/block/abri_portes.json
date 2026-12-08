@@ -8,6 +8,26 @@
     {
       "id": "#minecraft:trapdoors",
       "required": false
+    },
+    {
+      "id": "hbm:door_metal",
+      "required": false
+    },
+    {
+      "id": "hbm:door_office",
+      "required": false
+    },
+    {
+      "id": "hbm:door_red",
+      "required": false
+    },
+    {
+      "id": "hbm:door_bunker",
+      "required": false
+    },
+    {
+      "id": "hbm:trapdoor_steel",
+      "required": false
     }
   ]
 }

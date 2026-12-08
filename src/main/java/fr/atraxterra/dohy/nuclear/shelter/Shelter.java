@@ -210,6 +210,16 @@ public final class Shelter {
         return new Ray(direction, walled, false, mass, 0.0d, 0.0d);
     }
 
+    /** Cet etat de bloc ferme une piece (blocs de NTM et regles {@code rad_resistance}, dont celles de DoHy). */
+    public static boolean sealed(BlockState state) {
+        return NtmRadiation.sealed(state);
+    }
+
+    /** La densite reelle retenue pour cet etat de bloc, en g/cm3. */
+    public static double density(BlockState state) {
+        return Densities.of(state);
+    }
+
     /** La part qui sort de {@code mass} g/cm2 de matiere. */
     static double passed(double mass) {
         return Math.pow(10.0d, -mass / TENTH_MASS);

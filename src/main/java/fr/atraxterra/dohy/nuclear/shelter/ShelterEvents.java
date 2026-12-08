@@ -2,20 +2,31 @@ package fr.atraxterra.dohy.nuclear.shelter;
 
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.atraxterra.dohy.DoHy;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -46,6 +57,50 @@ public final class ShelterEvents {
     @SubscribeEvent
     public static void onTagsUpdated(TagsUpdatedEvent event) {
         Densities.clear();
+    }
+
+    /**
+     * Au demarrage, un garde-fou : aucune source radioactive de NTM (ses regles {@code rad_source} :
+     * blocs d'uranium, de thorium, de plutonium, retombees, dechets...) ne doit etre etanche, car NTM
+     * n'emet rien depuis un bloc etanche. Une source qui le serait est signalee dans le journal.
+     */
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        if (!NtmRadiation.ready()) {
+            return;
+        }
+        int sources = 0;
+        List<String> sealed = new ArrayList<>();
+        try {
+            ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(
+                    Identifier.fromNamespaceAndPath("hbm", "rad_source"));
+            Optional<Registry<Object>> rules = event.getServer().registryAccess().lookup(key);
+            if (rules.isEmpty()) {
+                return;
+            }
+            for (Object rule : rules.get()) {
+                Object targets = rule.getClass().getMethod("targets").invoke(rule);
+                for (Object holder : (Iterable<?>) targets) {
+                    Block block = (Block) ((Holder<?>) holder).value();
+                    sources++;
+                    for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                        if (NtmRadiation.sealed(state)) {
+                            sealed.add(BuiltInRegistries.BLOCK.getKey(block).toString());
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            DoHy.LOGGER.warn("Abris : sources radioactives de NTM NEXT illisibles ({})", error.toString());
+            return;
+        }
+        if (sealed.isEmpty()) {
+            DoHy.LOGGER.info("Abris : {} sources radioactives de NTM verifiees, aucune n'est etanche", sources);
+        } else {
+            DoHy.LOGGER.warn("Abris : {} sources radioactives rendues etanches, elles n'emettent plus : {}",
+                    sealed.size(), String.join(", ", sealed));
+        }
     }
 
     @SubscribeEvent
