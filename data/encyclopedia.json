@@ -5754,6 +5754,7 @@
             "- Une piece fermee par des blocs de construction (planches, buches, pierre taillee, briques, beton, verre, metal, laine, dalles, marches, vitres, portes et trappes fermees) garde l'air irradie dehors : il n'y entre que ce qui traverse les murs.",
             "- La roche et la terre naturelles laissent la radiation s'infiltrer lentement : pour un abri sous terre, garnis les murs.",
             "- Une source dans la piece (uranium, reacteur) irradie toute la piece : les murs ne protegent que de ce qui vient du dehors.",
+            "- Une piece qui se ferme garde l'air qu'elle contenait : sa radiation baisse de moitie toutes les deux minutes.",
             "! Une porte ouverte laisse entrer l'air du dehors."
           ]
         },

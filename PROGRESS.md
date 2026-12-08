@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-06
+Dernière mise à jour : 2026-12-08
 
 ---
 
@@ -211,6 +211,43 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-08 — Les abris anti-radiation : la densité réelle des blocs
+
+Demandé le 2026-12-08 : « Pour ntm next peux-tu vérifier si il y a une config avec de la radiation
+en 3D ? », « Penses-tu qu'ajouter PRISM serais pertinent ? », « Aide toi de la réalité, compare les
+matériaux présent sur le serveur et ceux dans la vraie vie, techniquement rien n'arrête un
+rayonnement », puis « Au travail alors ».
+
+- **NTM NEXT est déjà en 3D**, sans réglage (poches d'air dans des cubes de 16 blocs, vérifié dans
+  son code 1.0.5) ; PRISM n'est pas ajouté, ce serait un doublon. Ce qui manquait : que chaque bloc
+  protège selon sa matière. Jusqu'ici, une maison en fer, en pierre taillée ou en paladium avait la
+  radiation du dehors.
+- **La physique** : un facteur 10 tous les 70 g/cm² de matière (épaisseurs de l'OTA pour les
+  retombées), un bloc fait 1 m ; jamais zéro. Matériaux inventés : paladium = palladium, endium,
+  findium et trixium au niveau du titane.
+- **Les blocs de construction ferment les pièces** (règles `rad_resistance` de DoHy) ; le terrain
+  naturel reste comme NTM l'a fait.
+- **Ce qui traverse les murs** entre dans la pièce : 96 rayons par joueur et par seconde (0,17 ms).
+  `/abri` donne la mesure. Debout sur une dalle ou dans la case d'une porte fermée, le joueur reçoit
+  la radiation de la pièce (NTM y lisait 0).
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, 3,9 RAD/s entretenus dehors) | Radiation dans la pièce |
+|---|---|
+| Règles chargées par NTM | 2 règles, 19 016 états de blocs étanches |
+| Plein air | 3,97 RAD/s (inchangé) |
+| Maison en laine / en bois | 1,43 / 0,44 RAD/s |
+| Bois avec une porte en chêne fermée / ouverte | 0,51 / 3,85 RAD/s (l'air du dehors entre) |
+| Verre / pierre taillée | 3 × 10⁻⁴ / 1,7 × 10⁻⁴ RAD/s |
+| Pierre taillée avec deux vitres | 5,7 × 10⁻³ RAD/s (33 fois plus) |
+| Fer / plomb de NTM | 0 (2 × 10⁻¹² et 2 × 10⁻¹⁷ calculés, sous le seuil de NTM) |
+| Pièce creusée dans la roche naturelle | 3,78 RAD/s (la roche n'est pas un mur) |
+| Source dans une pièce en pierre taillée (2 RAD/s) | 2,00 RAD/s : pas atténuée |
+| Pièce qui vient de se fermer dans l'air irradié | garde l'air enfermé (0,11 RAD/s), qui baisse ensuite |
+| Debout sur le sol / sur une dalle | 3,60 / 3,96 RAD/s reçus (sans DoHy : 0 sur la dalle) |
+
+Détails : `docs/CONTENU_DOHY.md` (« Les abris anti-radiation »), `docs/BALANCE.md`
+(§ 6 duoquinquagesies).
 
 ### 2026-12-07 (suite) — Le Nouvel An au spawn
 

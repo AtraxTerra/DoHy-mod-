@@ -2114,6 +2114,8 @@ rayonnement », puis « Au travail alors ». Rien de cela n'existe sans NTM NEXT
   est ce qui entre dans la pièce : si la pièce a moins, elle passe à cette valeur. Une source dans la
   pièce n'est donc jamais atténuée, et un mur laisse toujours passer sa part. Le compteur Geiger lit
   cette radiation comme les autres.
+- **L'air enfermé** : une pièce qui se ferme garde la radiation de l'air qu'elle contenait ; elle
+  baisse de moitié toutes les deux minutes (la demi-vie de NTM), jusqu'à ce qui traverse les murs.
 - **Les pieds dans une dalle** : NTM lit la radiation dans la case des pieds, et 0 dans un bloc
   étanche. Debout sur une dalle, une marche ou une trappe fermée, ou dans la case d'une porte fermée,
   le joueur reçoit donc la radiation de la pièce là où il se tient (à hauteur des yeux, sinon dans la

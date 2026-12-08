@@ -2477,8 +2477,12 @@ sans nom parlant prennent la densité de leur son (métal 7,8, pierre 2,5, bois 
 **Avant** (NTM NEXT seul) : seuls quelques blocs de NTM fermaient une pièce ; une maison en fer, en
 pierre taillée ou en paladium avait la radiation du dehors. **Après** : une pièce fermée reçoit la
 radiation de derrière ses murs multipliée par ce qui passe, en moyenne sur 96 directions. Pour une
-pièce de 3 × 3 × 3 aux murs d'un bloc, sous 4 RAD/s dehors : laine environ 1,5 RAD/s, bois 0,5,
-pierre taillée 5 × 10⁻⁴, fer et plomb 0 (valeurs mesurées en CI, journal du 2026-12-08).
+pièce de 3 × 3 × 3 aux murs d'un bloc, sous 3,9 RAD/s dehors (mesuré en CI, journal du
+2026-12-08) : laine 1,43 RAD/s, bois 0,44 (0,51 avec une porte en chêne fermée), verre 3 × 10⁻⁴,
+pierre taillée 1,7 × 10⁻⁴ (5,7 × 10⁻³ avec deux vitres), fer et plomb 0 (2 × 10⁻¹² et 2 × 10⁻¹⁷
+calculés, sous le seuil de NTM). En moyenne sur toutes les directions, il passe moins qu'à travers
+un mur pris de face : les rayons en biais traversent plus de matière (bois : 1 sur 9 au lieu de 1
+sur 6). Le calcul coûte 0,17 ms par joueur et par seconde.
 
 ## 7. Ce qui n'est pas encore chiffré
 
