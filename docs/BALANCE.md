@@ -2452,8 +2452,9 @@ radiation sous 10⁻⁵ RAD/s.
 | Glace | 0,92 | 1 sur 21 |
 | Eau | 1,0 | 1 sur 27 |
 | Terre | 1,5 | 1 sur 140 |
-| Sable | 1,6 | 1 sur 190 |
+| Sable, sacs de sable | 1,6 | 1 sur 190 |
 | Brique | 1,9 | 1 sur 520 |
+| Terre cuite | 2,0 | 1 sur 720 |
 | Béton | 2,3 | 1 sur 1 900 |
 | Obsidienne | 2,4 | 1 sur 2 700 |
 | Verre (bloc entier) | 2,5 | 1 sur 3 700 |

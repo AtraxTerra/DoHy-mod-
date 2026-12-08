@@ -858,6 +858,62 @@
       "required": false
     },
     {
+      "id": "minecraft:polished_sulfur",
+      "required": false
+    },
+    {
+      "id": "minecraft:sulfur_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_sulfur",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_cinnabar",
+      "required": false
+    },
+    {
+      "id": "minecraft:cinnabar_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_cinnabar",
+      "required": false
+    },
+    {
+      "id": "minecraft:copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:exposed_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_exposed_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:weathered_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_weathered_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:oxidized_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_oxidized_copper_bulb",
+      "required": false
+    },
+    {
       "id": "palamod:erable_planks",
       "required": false
     },
@@ -1003,6 +1059,42 @@
     },
     {
       "id": "palamod:wood_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:compressed_quartz",
+      "required": false
+    },
+    {
+      "id": "palamod:empowered_quartz",
+      "required": false
+    },
+    {
+      "id": "palamod:colored_lamp",
+      "required": false
+    },
+    {
+      "id": "palamod:mystical_bookshelf",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_jacaranda_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_judeecercis_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_erable_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_ostrya_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:banana_log",
       "required": false
     },
     {
@@ -1823,6 +1915,114 @@
     },
     {
       "id": "hbm:block_electrical_scrap",
+      "required": false
+    },
+    {
+      "id": "hbm:pink_planks",
+      "required": false
+    },
+    {
+      "id": "hbm:frozen_planks",
+      "required": false
+    },
+    {
+      "id": "hbm:frozen_log",
+      "required": false
+    },
+    {
+      "id": "hbm:waste_planks",
+      "required": false
+    },
+    {
+      "id": "hbm:waste_log",
+      "required": false
+    },
+    {
+      "id": "hbm:glass_ash",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_cracked",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_circle",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_mystic",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_0",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_1",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_2",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_3",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_4",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_5",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_6",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_7",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_8",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_9",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_10",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_11",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_12",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_13",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_14",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_15",
       "required": false
     },
     {

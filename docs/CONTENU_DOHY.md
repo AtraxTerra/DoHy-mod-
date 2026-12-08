@@ -2098,13 +2098,34 @@ rayonnement », puis « Au travail alors ». Rien de cela n'existe sans NTM NEXT
   1 m : il en laisse passer `10^(-densité × 100 / 70)`, de 1 sur 2 pour la laine à 10⁻¹⁶ pour le
   plomb (tableau complet dans `docs/BALANCE.md`, § 6 duoquinquagesies).
 - **Les murs** : les blocs de construction ferment les poches de NTM (règles
-  `data/dohy/hbm/rad_resistance`, sur les tags `dohy:abri_murs` et `dohy:abri_portes`) : planches,
-  bûches, laine, verre et vitres, pierre taillée, briques, béton, terracotta émaillée, obsidienne,
-  blocs de métal (`#c:storage_blocks`), dalles, marches, murets, portes et trappes fermées ; ceux du
-  PalaMod (planches, obsidiennes, findium, trixium, plomb, vitre de coffre-fort) et le béton simple de
-  NTM. Chaque entrée est facultative (un bloc absent ne bloque pas le chargement). La roche, la terre,
-  le sable, la glace, l'eau et les feuilles restent comme NTM les a faits : le terrain naturel ne
-  devient pas un mur.
+  `data/dohy/hbm/rad_resistance`, sur les tags `dohy:abri_murs` et `dohy:abri_portes`) :
+  - vanilla : planches, bûches, laine, verre et vitres, pierre taillée, briques, **béton** (les seize
+    couleurs), **terre cuite** (nature et colorée, émaillée), quartz, purpur, prismarine, cuivre
+    taillé et ampoules de cuivre, soufre et cinabre polis ou en briques, obsidienne, lumières (pierre
+    lumineuse, lanterne aquatique, champilampe, lampe de redstone, grenouillampes), dalles, marches,
+    murets, portes et trappes fermées ;
+  - NTM : tous ses **bétons** (carrelage, lisse, à l'amiante, renforcé, Über, les seize couleurs, les
+    huit Builder's Choice, leurs dalles et marches), briques de béton et de ducrete (dalles et
+    marches comprises), pierre et briques renforcées, briques diverses (dont celles des temples de la
+    jungle), pierres de profondeur, blocs déco de métal, asphalte, toits et murs d'acier, planches de
+    NTM, **sacs de sable** (un mur de sacs fait un demi-bloc d'épaisseur : il en passe environ 1 sur
+    14 de face), **caisse hazmat**, verres au plomb, au bore, de quartz et de cendre, portes
+    métalliques et trappe d'acier ;
+  - les blocs de stockage des matériaux **non radioactifs** (fer, or, cuivre, plomb, tungstène,
+    acier, titane, bore, béryllium... et ceux du PalaMod : paladium, titane, améthyste, endium,
+    findium, trixium) ; du PalaMod aussi : obsidiennes, planches et bois brillants, quartz compressé
+    et renforcé, lampes colorées, bibliothèque mystique, vitre de coffre-fort ;
+  - les blocs de construction de Create (pierres taillées, briques, piliers, coffrages, verres
+    encadrés), d'AE2 (pierre céleste, quartz, fluix), de Tinkers (briques de four) et de Biomes
+    O' Plenty (briques de soufre, grès taillés), s'ils sont installés.
+
+  Chaque entrée est facultative (un bloc absent ne bloque pas le chargement). La roche, la terre, le
+  sable, la glace, l'eau et les feuilles restent comme NTM les a faits : le terrain naturel ne
+  devient pas un mur (la terre cuite des badlands, si). **Les blocs radioactifs ne sont jamais
+  étanches** : NTM n'émet rien depuis un bloc étanche, et l'uranium, le thorium ou le plutonium en
+  blocs se tairaient. Au démarrage, un garde-fou vérifie toutes les sources de NTM (règles
+  `rad_source`) et signale dans le journal celles qui seraient étanches. Les absorbeurs de radiation
+  de NTM restent tels quels : ils absorbent la radiation autour d'eux.
 - **Ce qui passe** (`nuclear/shelter/Shelter`) : chaque seconde, pour chaque joueur, 96 rayons
   partent de ses yeux, répartis sur toute la sphère (chacun couvre 1/96 du ciel : une fenêtre de deux
   vitres ne passe pas entre deux rayons). Chacun suit les blocs traversés selon leur forme

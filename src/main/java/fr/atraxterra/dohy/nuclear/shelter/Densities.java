@@ -100,6 +100,7 @@ final class Densities {
         // NTM, Create, AE2, Tinkers, Biomes O' Plenty : leurs pierres et materiaux de construction.
         word(2.3d, "asphalt", "tile");
         word(2.7d, "gneiss");
+        word(8.1d, "cinnabar");
         word(3.5d, "meteor");
         word(8.0d, "dnt");
         word(3.0d, "depth");
