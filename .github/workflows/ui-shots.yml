@@ -1,0 +1,178 @@
+name: ui-shots
+# Temporaire : les captures en jeu, avec NTM NEXT, Space et Cursed aux versions du serveur.
+on:
+  push:
+    branches: [tmp/shots-epr4]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.1.0"
+      - name: Paquets graphiques
+        run: |
+          if which Xvfb xvfb-run && ls /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so /usr/lib/x86_64-linux-gnu/libgallium* 2>/dev/null | head -3; then
+            echo "paquets graphiques deja presents"
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          fi
+      - name: NTM NEXT 1.0.5 et CrankShaft 1.7.1
+        run: |
+          # Les fichiers publies, ceux du serveur : NTM NEXT (CurseForge, projet 1699386) et
+          # CrankShaft, sa dependance (Modrinth). Les tailles se comparent a celles du serveur.
+          mkdir -p /tmp/ntm run/mods
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          curl -sS -L -A "$UA" -H "Accept: application/json" -o /tmp/ntm/files.json -w "liste HTTP %{http_code}\n" \
+            "https://www.curseforge.com/api/v1/mods/1699386/files?pageIndex=0&pageSize=50&sort=dateCreated&sortDescending=true&removeAlphas=false" || true
+          python3 - <<'PY'
+          import json, re
+          files = json.load(open('/tmp/ntm/files.json')).get('data', [])
+          for f in files:
+              print(f.get('id'), f.get('fileName'), f.get('fileLength'), f.get('gameVersions'))
+          pick = next((f for f in files if re.match(r'hbm-neoforge-1\.0\.5', f.get('fileName', ''))
+                       and '26.2' in (f.get('gameVersions') or [])), None)
+          if pick is None:
+              raise SystemExit('pas de NTM NEXT 1.0.5 pour 26.2')
+          open('/tmp/ntm/pick', 'w').write('%s %s\n' % (pick['id'], pick['fileName']))
+          PY
+          read ID NAME < /tmp/ntm/pick
+          curl -sS -L -A "$UA" -o "run/mods/$NAME" -w "NTM HTTP %{http_code}\n" \
+            "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
+          curl -sS -o /tmp/ntm/crank.json "https://api.modrinth.com/v2/project/crankshaft/version"
+          python3 - <<'PY'
+          import json
+          versions = json.load(open('/tmp/ntm/crank.json'))
+          for v in versions[:12]:
+              print(v['version_number'], v['loaders'], v['game_versions'][:3], [f['filename'] for f in v['files']])
+          pick = next(v for v in versions if 'neoforge' in v['loaders'] and '26.2' in v['game_versions']
+                      and '1.7.1' in v['version_number'])
+          f = next(f for f in pick['files'] if f.get('primary')) if any(f.get('primary') for f in pick['files']) else pick['files'][0]
+          open('/tmp/ntm/crank', 'w').write('%s %s\n' % (f['url'], f['filename']))
+          PY
+          read URL CNAME < /tmp/ntm/crank
+          curl -sS -L -o "run/mods/$CNAME" -w "CrankShaft HTTP %{http_code}\n" "$URL"
+          ls -la run/mods
+          sha256sum run/mods/*.jar
+          for jar in run/mods/hbm-*.jar run/mods/crankshaft*.jar; do unzip -tq "$jar" > /dev/null && echo "ok $jar"; done
+          python3 -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); t = z.read('META-INF/neoforge.mods.toml').decode(); i = t.find('modId = \"ae2\"'); print(t[i-40:i+160])" run/mods/hbm-*.jar
+      - name: Space 1.0.2 et Cursed 1.0.1 (les addons du serveur)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Les versions du serveur (hbmspace-neoforge-1.0.2-mc26.2.jar, 51 125 488 octets ;
+          # leafia-neoforge-1.0.1-mc26.2.jar, 32 968 466 octets). D'abord CurseForge (Space : projet
+          # 1731780 ; Cursed : projet 1381046, celui de Leafia), sinon les publications GitHub des ports.
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request
+          UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          def get(url, headers=None):
+              request = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
+              with urllib.request.urlopen(request, timeout=300) as response:
+                  return response.read()
+          def curseforge(project, pattern):
+              url = ("https://www.curseforge.com/api/v1/mods/%d/files?pageIndex=0&pageSize=50&sort=dateCreated"
+                     "&sortDescending=true&removeAlphas=false" % project)
+              try:
+                  files = json.loads(get(url, {"Accept": "application/json"})).get("data", [])
+              except Exception as error:
+                  print("CurseForge", project, "illisible :", error)
+                  return None
+              for f in files[:20]:
+                  print("  cf", project, f.get("id"), f.get("fileName"), f.get("fileLength"), f.get("gameVersions"))
+              pick = next((f for f in files if re.match(pattern, f.get("fileName", ""))
+                           and "26.2" in (f.get("gameVersions") or [])), None)
+              if pick is None:
+                  return None
+              return ("https://www.curseforge.com/api/v1/mods/%d/files/%d/download" % (project, pick["id"]),
+                      pick["fileName"])
+          def github(repo, tag, pattern):
+              headers = {"Accept": "application/vnd.github+json"}
+              if os.environ.get("GH_TOKEN"):
+                  headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+              url = "https://api.github.com/repos/%s/releases/tags/%s" % (repo, urllib.parse.quote(tag, safe=""))
+              try:
+                  release = json.loads(get(url, headers))
+              except Exception as error:
+                  print("GitHub", repo, tag, "illisible :", error)
+                  return None
+              assets = release.get("assets", [])
+              for a in assets:
+                  print("  gh", repo, a["name"], a["size"])
+              pick = next((a for a in assets if re.match(pattern, a["name"])), None)
+              return (pick["browser_download_url"], pick["name"]) if pick else None
+          for label, project, repo, tag, pattern, size in [
+                  ("Space", 1731780, "Warfactory-Official/ntm-next-space", "v1.0.2+mc26.2",
+                   r"hbmspace-neoforge-1\.0\.2", 51125488),
+                  ("Cursed", 1381046, "mlbv/ntm-next-cursed-addon", "v1.0.1+mc26.2",
+                   r"leafia-neoforge-1\.0\.1", 32968466)]:
+              found = curseforge(project, pattern) or github(repo, tag, pattern)
+              if not found:
+                  sys.exit("pas de %s pour 26.2" % label)
+              url, name = found
+              blob = get(url)
+              open("run/mods/" + name, "wb").write(blob)
+              print(label, name, len(blob), "octets (serveur :", size, ") depuis", urllib.parse.urlparse(url).netloc)
+          PY
+          ls -la run/mods
+          for jar in run/mods/hbmspace-*.jar run/mods/leafia-*.jar; do unzip -tq "$jar" > /dev/null && echo "ok $jar"; done
+      - name: Monde
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nenable-rcon=true\nrcon.password=shots\nrcon.port=25575\nlevel-seed=dohy\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
+          cat > /tmp/rcon.py <<'RCON'
+          import socket, struct, sys
+          s = socket.create_connection(("127.0.0.1", 25575), timeout=120)
+          def send(kind, body, rid):
+              data = struct.pack("<ii", rid, kind) + body.encode() + b"\x00\x00"
+              s.sendall(struct.pack("<i", len(data)) + data)
+              size = struct.unpack("<i", s.recv(4))[0]
+              got = b""
+              while len(got) < size:
+                  got += s.recv(size - len(got))
+              return got[8:-2].decode(errors="replace")
+          send(3, "shots", 1)
+          for number, command in enumerate(sys.argv[1:], 2):
+              print("rcon>", command, "->", send(2, command, number)[:300])
+          RCON
+          ( timeout 900 gradle runServer --no-daemon > /tmp/server.log 2>&1; echo "fin du serveur : $?" >> /tmp/server.log ) &
+          for i in $(seq 1 120); do grep -qE 'Done \(|fin du serveur' /tmp/server.log && break; sleep 5; done
+          grep -q 'Done (' /tmp/server.log || { grep -vE '^\s+at ' /tmp/server.log | tail -80; exit 1; }
+          sleep 20
+          grep -niE "ERROR|Exception" /tmp/server.log | grep -v DEBUG | head -40
+          echo "--- mixins (serveur)"
+          grep -niE "mixin" /tmp/server.log | grep -iE "fail|error|not applied|could not|hbm|leafia|ae2|appeng" | grep -v DEBUG | head -40
+          grep -nE "Loading [0-9]+ mods|- hbm |- hbmspace |- leafia |- ae2 |- crankshaft " /tmp/server.log | head -10
+          grep -nE "Abris :|Rayonnement direct :" /tmp/server.log | cut -c1-600 | head -5
+          python3 /tmp/rcon.py "stop" || true
+          for i in $(seq 1 90); do grep -q 'fin du serveur' /tmp/server.log && break; sleep 2; done
+          mkdir -p run/saves && cp -r run/world run/saves/shots
+      - name: Client
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          printf 'lang:fr_fr\nonboardAccessibility:false\nnarrator:0\ntutorialStep:none\njoinedFirstServer:true\nsoundCategory_master:0.0\nguiScale:0\nfullscreen:false\nrenderDistance:6\nsimulationDistance:6\n' > run/options.txt
+          ( timeout 2400 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient --no-daemon > /tmp/client.log 2>&1; echo "fin du client : $?" >> /tmp/client.log ) || true
+          grep -nE "dohy-shots|ERROR|Exception|Caused by|fin du client|BUILD|error:" /tmp/client.log | grep -v DEBUG | grep -v "Missing translations" | head -300
+          echo "--- mixins (client)"
+          grep -niE "mixin" /tmp/client.log | grep -iE "fail|error|not applied|could not|hbm|ae2|appeng" | grep -v DEBUG | head -40
+          ls -la run/screenshots || true
+      - name: Pousser
+        if: always()
+        run: |
+          mkdir out && cp run/screenshots/*.png out/ 2>/dev/null || true
+          cp /tmp/client.log out/client.log 2>/dev/null || true
+          cp /tmp/server.log out/server.log 2>/dev/null || true
+          cd out
+          git init -q && git checkout -q -b shots-out && git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" shots-out
