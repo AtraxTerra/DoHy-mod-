@@ -212,6 +212,36 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-08 (suite) — Abris : les bétons et les blocs de protection
+
+Demandé le 2026-12-08 : « Ajoute aussi les autres blocs, béton de ntm et vanilla, et autres blocs
+"radiation protection" ».
+
+- **Ajoutés aux murs** : les bétons de NTM (carrelage, lisse, à l'amiante, renforcé, Über, seize
+  couleurs, huit Builder's Choice, dalles et marches), les bétons et terres cuites vanilla, les
+  briques et dalles de ducrete et de béton, la pierre renforcée, les blocs déco de métal, l'asphalte,
+  les sacs de sable, la caisse hazmat, les portes métalliques de NTM, les lumières, le soufre et le
+  cinabre taillés, les ampoules de cuivre, les planches et briques de NTM, le quartz et les bois du
+  PalaMod, et les blocs de construction de Create, AE2, Tinkers et Biomes O' Plenty s'ils sont là.
+- **Corrigé** : les blocs de stockage étaient pris en bloc (`#c:storage_blocks`), uranium, thorium et
+  plutonium compris ; NTM n'émet rien depuis un bloc étanche, ces blocs ne rayonnaient donc plus. Ils
+  passent par une liste de matériaux non radioactifs, et un garde-fou vérifie au démarrage qu'aucune
+  source radioactive de NTM n'est étanche.
+- **Inventaire en CI** : tous les blocs pleins restés ouverts ont été listés ; ce qui reste ouvert est
+  le terrain naturel, les machines et pièces de multiblocs, les blocs radioactifs, les explosifs, les
+  caisses, les grilles de cuivre (des trous) et les absorbeurs de radiation de NTM (ils absorbent la
+  radiation autour d'eux et doivent le rester).
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Blocs étanches | 797 sur 2 812 (NTM 248, vanilla 486, PalaMod 63) ; 2 règles, 21 275 états |
+| Sources radioactives de NTM | 46 vérifiées, aucune étanche |
+| Un bloc d'uranium posé à l'air libre | 1,74 RAD/s à deux blocs : il rayonne |
+| 44 blocs attendus (bétons, dalles, déco, portes, uranium, terrain...) | tous comme prévu |
+| Maison en béton vanilla / béton de NTM, sous 3,8 RAD/s | 6,2 × 10⁻⁴ RAD/s dans les deux |
+| Maison en terre cuite | 1,9 × 10⁻³ RAD/s |
+| Maison en sacs de sable (murs d'un demi-bloc, jours aux angles) | 0,11 RAD/s |
+
 ### 2026-12-08 — Les abris anti-radiation : la densité réelle des blocs
 
 Demandé le 2026-12-08 : « Pour ntm next peux-tu vérifier si il y a une config avec de la radiation

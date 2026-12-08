@@ -2463,6 +2463,7 @@ radiation sous 10⁻⁵ RAD/s.
 | Titane ; endium, findium, trixium | 4,51 | 10⁻⁶ |
 | Ducrete (béton à l'uranium appauvri) | 6,0 | 10⁻⁹ |
 | Fer | 7,87 | 10⁻¹¹ |
+| Cinabre (sulfure de mercure) | 8,1 | 10⁻¹² |
 | Cuivre | 8,96 | 10⁻¹³ |
 | Plomb | 11,34 | 10⁻¹⁶ |
 | Paladium (palladium) | 12,02 | 10⁻¹⁷ |
