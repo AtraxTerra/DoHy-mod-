@@ -2341,6 +2341,17 @@ propres assets, chargés après ceux de NTM (dépendance `hbm` en `AFTER`).
   compteur redescend de 5 par seconde. Le clic droit accroupi sur le ratelier dit depuis quand il est à
   sec.
 
+### La lueur bleue de Tcherenkov
+
+- **Sous l'eau, le combustible chaud luit en bleu** : les électrons que son rayonnement arrache à l'eau
+  y vont plus vite que la lumière, et l'eau luit. La propriété `glow` (0 à 3) du ratelier allume un
+  voile bleu translucide et lumineux dans chaque alvéole pleine, du fond jusqu'au-dessus de la tête de
+  l'assemblage, et des étincelles et des voiles bleus montent dans l'eau.
+- **Son intensité** suit le plus vif de deux critères : la chaleur résiduelle (1, 30, 90 TU/t : un
+  ratelier plein de déchets chauds est au plus vif) ou le rayonnement (10, 100, 500 RAD/s, soit 100,
+  1 000 et 5 000 mSv/s au contact).
+- **Elle éclaire la piscine** (lumière 5, 8 ou 11) ; un ratelier à sec ou refroidi ne luit pas.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses

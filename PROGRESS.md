@@ -231,6 +231,8 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
   1 500 TU/t) ; le réchauffeur à échange de chaleur de NTM le rend froid.
 - **L'accident de dénoyage** : un ratelier chaud sans eau fume à 30 s, prend feu à 2 minutes et
   relâche le radon dense et les retombées de NTM.
+- **La lueur bleue de Tcherenkov** (`glow`, 0 à 3) : un voile bleu lumineux dans les alvéoles pleines
+  d'un ratelier noyé et chaud, de la lumière (5, 8, 11) et des étincelles dans l'eau.
 
 | Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
 |---|---|
@@ -246,6 +248,7 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
 | Échangeur, bassin à 80 degrés | 66,9 degrés après 6,5 s, 35,4 après 40 s, 2 237 mB de caloporteur chaud |
 | Crayon RBMK dans une piscine à 79 degrés | reste à 79,4 degrés, bloqué |
 | Ratelier de déchets chauds à sec depuis 169 s | 3 feux, 10 couches de retombées, fumée, herbe morte |
+| Lueur : ratelier noyé de 12 déchets chauds / d'un seul / à sec | `glow=3`, lumière 11 / `glow=1`, lumière 5 / `glow=0` ; la nuit, ses alvéoles luisent en bleu |
 
 ### 2026-12-09 (suite) — Les doses en millisieverts
 
