@@ -1,5 +1,8 @@
 {
   "block.hbm.plant_flower_weed": "Chanvre",
   "block.hbm.plant_tall_weed": "Chanvre",
-  "item.hbm.plant_item_rope": "Corde"
+  "item.hbm.plant_item_rope": "Corde",
+  "block.hbm.machine_waste_drum": "Ratelier de piscine",
+  "container.wasteDrum": "Ratelier de piscine",
+  "desc.gui.wasteDrum": "Le ratelier refroidit les dechets nucleaires\nchauds quand il est sous l'eau. Plus il y a\nd'eau autour, plus il va vite."
 }

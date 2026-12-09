@@ -1,0 +1,279 @@
+{
+  "textures": {
+    "acier": "dohy:block/epr/acier",
+    "isolant": "dohy:block/epr/isolant",
+    "moteur": "dohy:block/epr/moteur",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        10
+      ],
+      "to": [
+        11,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "west": {
+          "texture": "#isolant"
+        },
+        "east": {
+          "texture": "#isolant"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        5,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "west": {
+          "texture": "#isolant"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0,
+        12
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "east": {
+          "texture": "#isolant"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        0
+      ],
+      "to": [
+        10,
+        14,
+        6
+      ],
+      "faces": {
+        "south": {
+          "texture": "#moteur"
+        },
+        "west": {
+          "texture": "#moteur"
+        },
+        "east": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        14,
+        1
+      ],
+      "faces": {
+        "south": {
+          "texture": "#moteur"
+        },
+        "west": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        14,
+        1
+      ],
+      "faces": {
+        "south": {
+          "texture": "#moteur"
+        },
+        "east": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        6,
+        14,
+        4
+      ],
+      "faces": {
+        "south": {
+          "texture": "#moteur"
+        },
+        "west": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        0
+      ],
+      "to": [
+        13,
+        14,
+        4
+      ],
+      "faces": {
+        "south": {
+          "texture": "#moteur"
+        },
+        "east": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        14,
+        0
+      ],
+      "to": [
+        10,
+        16,
+        6
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier"
+        },
+        "west": {
+          "texture": "#acier"
+        },
+        "east": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        14,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        1
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier"
+        },
+        "west": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        14,
+        0
+      ],
+      "to": [
+        15,
+        16,
+        1
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier"
+        },
+        "east": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        14,
+        0
+      ],
+      "to": [
+        6,
+        16,
+        4
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier"
+        },
+        "west": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        14,
+        0
+      ],
+      "to": [
+        13,
+        16,
+        4
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier"
+        },
+        "east": {
+          "texture": "#acier"
+        }
+      }
+    }
+  ]
+}

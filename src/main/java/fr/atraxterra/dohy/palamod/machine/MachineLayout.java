@@ -14,7 +14,21 @@ import java.util.List;
  * <p>L'ordre des cases est celui de la logique de chaque machine (les
  * constantes {@code SLOT_*} de son entite) : on ne change ici que leur place.
  */
-public record MachineLayout(List<SlotPos> slots) {
+public record MachineLayout(List<SlotPos> slots, PlayerGrid player) {
+
+    /** Les cases du joueur sous le panneau du kit (MachineKitScreen). */
+    public MachineLayout(List<SlotPos> slots) {
+        this(slots, PlayerGrid.KIT);
+    }
+
+    /**
+     * L'inventaire du joueur : la premiere case des trois rangees, la ligne de la barre d'action, le
+     * pas entre deux cases. Le kit range a 18 pixels ; les ecrans officiels de Paladium a 17.
+     */
+    public record PlayerGrid(int x, int y, int hotbarY, int pitch) {
+        public static final PlayerGrid KIT = new PlayerGrid(MachineMenu.PLAYER_X, MachineMenu.PLAYER_Y,
+                MachineMenu.HOTBAR_Y, 18);
+    }
 
     /**
      * Une case.
@@ -102,16 +116,21 @@ public record MachineLayout(List<SlotPos> slots) {
             new SlotPos(194, 101, false),
             new SlotPos(216, 101, false)));
 
-    /** La machine a croquettes : la lave, les trois ingredients, quatre sorties. */
+    /**
+     * La machine a croquettes, aux places de l'ecran officiel (ContainerFoodMachine de GuardianGolem
+     * 6.1.0) : le seau de lave pres de la jauge, les trois ingredients en ligne, les quatre sorties en
+     * carre, l'inventaire en dessous, a 17 pixels de pas (GolemFoodScreen).
+     */
     public static final MachineLayout FOOD_MACHINE = new MachineLayout(List.of(
-            new SlotPos(24, 104, true),
-            new SlotPos(84, 56, true),
-            new SlotPos(84, 80, true),
-            new SlotPos(84, 104, true),
-            new SlotPos(196, 68, false),
-            new SlotPos(218, 68, false),
-            new SlotPos(196, 90, false),
-            new SlotPos(218, 90, false)));
+            new SlotPos(126, 88, true),
+            new SlotPos(177, 88, true),
+            new SlotPos(211, 88, true),
+            new SlotPos(244, 88, true),
+            new SlotPos(126, 119, false),
+            new SlotPos(143, 119, false),
+            new SlotPos(126, 136, false),
+            new SlotPos(143, 136, false)),
+            new PlayerGrid(126, 163, 218, 17));
 
     /**
      * La palamachine : la piece au centre d'un quinconce, les quatre
@@ -167,17 +186,22 @@ public record MachineLayout(List<SlotPos> slots) {
             new SlotPos(40, 84, true),
             new SlotPos(64, 84, true)));
 
-    /** La boite a golem : trois mini golems, leurs croquettes dessous, cinq sorties. */
+    /**
+     * La boite a golem, aux places de l'ecran officiel (ContainerBox de GuardianGolem 6.1.0) : les trois
+     * mini golems en haut, trois croquettes et une sortie, puis quatre sorties, l'inventaire a droite
+     * au pas de 19 (GolemBoxScreen).
+     */
     public static final MachineLayout GOLEM_BOX = new MachineLayout(List.of(
-            new SlotPos(24, 56, true),
-            new SlotPos(46, 56, true),
-            new SlotPos(68, 56, true),
-            new SlotPos(24, 104, true),
-            new SlotPos(46, 104, true),
-            new SlotPos(68, 104, true),
-            new SlotPos(160, 64, false),
-            new SlotPos(182, 64, false),
-            new SlotPos(204, 64, false),
-            new SlotPos(171, 88, false),
-            new SlotPos(193, 88, false)));
+            new SlotPos(107, 95, true),
+            new SlotPos(173, 95, true),
+            new SlotPos(235, 95, true),
+            new SlotPos(82, 144, true),
+            new SlotPos(107, 144, true),
+            new SlotPos(132, 144, true),
+            new SlotPos(157, 144, false),
+            new SlotPos(82, 182, false),
+            new SlotPos(107, 182, false),
+            new SlotPos(132, 182, false),
+            new SlotPos(157, 182, false)),
+            new PlayerGrid(198, 144, 206, 19));
 }

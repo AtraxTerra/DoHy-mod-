@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "etat=arret,facing=north": {
+      "model": "dohy:block/epr/porte_arret"
+    },
+    "etat=arret,facing=east": {
+      "model": "dohy:block/epr/porte_arret",
+      "y": 90
+    },
+    "etat=arret,facing=south": {
+      "model": "dohy:block/epr/porte_arret",
+      "y": 180
+    },
+    "etat=arret,facing=west": {
+      "model": "dohy:block/epr/porte_arret",
+      "y": 270
+    },
+    "etat=marche,facing=north": {
+      "model": "dohy:block/epr/porte_marche"
+    },
+    "etat=marche,facing=east": {
+      "model": "dohy:block/epr/porte_marche",
+      "y": 90
+    },
+    "etat=marche,facing=south": {
+      "model": "dohy:block/epr/porte_marche",
+      "y": 180
+    },
+    "etat=marche,facing=west": {
+      "model": "dohy:block/epr/porte_marche",
+      "y": 270
+    },
+    "etat=alarme,facing=north": {
+      "model": "dohy:block/epr/porte_alarme"
+    },
+    "etat=alarme,facing=east": {
+      "model": "dohy:block/epr/porte_alarme",
+      "y": 90
+    },
+    "etat=alarme,facing=south": {
+      "model": "dohy:block/epr/porte_alarme",
+      "y": 180
+    },
+    "etat=alarme,facing=west": {
+      "model": "dohy:block/epr/porte_alarme",
+      "y": 270
+    }
+  }
+}

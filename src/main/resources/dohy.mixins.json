@@ -22,6 +22,7 @@
     "BiomeColorsMixin",
     "CameraMixin",
     "ChatComponentMixin",
+    "ChatUnitsMixin",
     "ClientClockManagerMixin",
     "EntityTurnMixin",
     "FriendToastMixin",
