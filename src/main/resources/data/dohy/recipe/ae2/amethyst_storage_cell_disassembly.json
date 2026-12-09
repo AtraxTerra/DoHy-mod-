@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "ae2:storage_cell_disassembly",
+  "cell": "dohy:amethyst_storage_cell",
+  "cell_disassembly_items": [
+    {
+      "id": "ae2:item_cell_housing"
+    },
+    {
+      "id": "dohy:amethyst_storage_component"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "textures": {
+    "acier": "dohy:block/epr/acier",
+    "moteur": "dohy:block/epr/moteur",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        3,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#moteur"
+        },
+        "south": {
+          "texture": "#moteur"
+        },
+        "east": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        8,
+        14,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#moteur"
+        },
+        "south": {
+          "texture": "#moteur"
+        },
+        "east": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        6,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#moteur"
+        },
+        "south": {
+          "texture": "#moteur"
+        },
+        "east": {
+          "texture": "#moteur"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        1
+      ],
+      "to": [
+        3,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#acier"
+        },
+        "south": {
+          "texture": "#acier"
+        },
+        "east": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        14,
+        6
+      ],
+      "to": [
+        8,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#acier"
+        },
+        "south": {
+          "texture": "#acier"
+        },
+        "east": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        14,
+        3
+      ],
+      "to": [
+        6,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#acier"
+        },
+        "south": {
+          "texture": "#acier"
+        },
+        "east": {
+          "texture": "#acier"
+        }
+      }
+    }
+  ]
+}
