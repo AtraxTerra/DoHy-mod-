@@ -170,6 +170,7 @@ lire, pas la dernière.
 | Instance de test | `C:\Users\lucas\AppData\Roaming\PrismLauncher\instances\26.2\minecraft` |
 | Log du jeu | `…\minecraft\logs\latest.log` |
 | Jar installé | `…\minecraft\mods\dohy-0.1.0+mc26.2.jar` |
+| Rapports de plantage | `…\minecraft\crash-reports\` (le plus récent d'abord ; la pile dit quel mod) |
 
 Et **vérifier le jar avant de soupçonner le code** : `javap -p -c` sur les classes concernées
 dit en dix secondes quelle version tourne réellement. Le 8 novembre, le jar testé avait la
@@ -211,6 +212,31 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-09 (suite) — Le plantage des bannières sous Flywheel
+
+Demandé : « pourquoi mon jeu crash ? », puis « corrige ».
+
+- **Le plantage** : cinq rapports dans l'instance du joueur, deux le 29 novembre et trois le 9 décembre,
+  toujours au même endroit (vers x −20, z −4570), toujours le même : « Flywheel worker task failed »,
+  `ConcurrentModificationException` dans `Sheets.getBannerSprite`. Vanillate, livré dans CrankShaft
+  1.7.1, dessine les créatures sur les fils de Flywheel ; une créature qui tient une bannière en main
+  demande les sprites de ses motifs, que le jeu range dans une `HashMap` remplie à la première demande.
+  Deux fils sur des motifs pas encore rangés : l'exception, et le client s'arrête. Rien de DoHy dans la
+  pile.
+- **Le correctif** (`mixin/SheetsMixin`, client seulement) : les deux caches de `Sheets`,
+  `BANNER_SPRITES` et `SHIELD_SPRITES` (relevés par la sonde : les seuls champs modifiables de la
+  classe), deviennent des `ConcurrentHashMap` à l'initialisation de la classe.
+- **En attendant ce jar**, Vanillate a été coupé sur le PC du joueur (`enabled = false` dans
+  `config/vanillate-client.toml`, l'ancien fichier gardé en `vanillate-client.toml.bak`) ; avec ce jar,
+  il peut revenir à `true`.
+
+| Vérifié en jeu (CrankShaft 1.7.1, Vanillate actif, Flywheel allumé) | Résultat |
+|---|---|
+| Les deux caches | `ConcurrentHashMap` tous les deux |
+| Témoin : 8 fils × 400 tours sur une `HashMap` comme celle du jeu, 43 motifs | 585 `ConcurrentModificationException`, 21 tours au mauvais compte |
+| La même course sur les vrais caches, bannières puis boucliers | 0 exception, 0 tour faux, aucun fil bloqué |
+| 16 husks tenant une bannière et un bouclier à motifs, caches vidés | dessinés, les 43 motifs rangés par le rendu, le client tient |
 
 ### 2026-12-09 (suite) — Le réacteur EPR : la cuve, lisse
 
