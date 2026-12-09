@@ -52,7 +52,14 @@ public final class ShotSamples {
 
     private static ShotHarness.Shot view(String name, int extra, double x, double y, double z, float yaw,
                                          float pitch) {
-        return server(name, extra, player -> look(player, x, y, z, yaw, pitch));
+        return server(name, extra, player -> {
+            Minecraft.getInstance().execute(() -> {
+                if (Minecraft.getInstance().gui.screen() != null) {
+                    Minecraft.getInstance().gui.setScreen(null);
+                }
+            });
+            look(player, x, y, z, yaw, pitch);
+        });
     }
 
     private static String at(ServerLevel spawn, int x, int y, int z) {
@@ -88,6 +95,8 @@ public final class ShotSamples {
                     && Minecraft.getInstance().level.dimension() == DoHySpawn.DIMENSION;
         }));
         ShotHarness.SHOTS.add(server("v01_arrivee", 200, player -> {
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(null));
+            Ariane.skip(player);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
             look(player, 84.5, 206.0, 80.5, 180.0f, 2.0f);
@@ -109,6 +118,8 @@ public final class ShotSamples {
         ShotHarness.SHOTS.add(view("v15_atelier", 60, 101.5, 208.0, 62.5, -35.0f, 22.0f));
         ShotHarness.SHOTS.add(view("v16_vers_le_sud", 60, 84.5, 212.0, 58.5, 0.0f, 12.0f));
         ShotHarness.SHOTS.add(view("v17_taverne", 60, 66.5, 207.6, 28.5, 160.0f, 0.0f));
+        ShotHarness.SHOTS.add(view("v18_du_sud_ouest", 120, 30.5, 236.0, 112.5, -135.0f, 24.0f));
+        ShotHarness.SHOTS.add(view("v19_du_sud_est", 120, 128.5, 238.0, 104.5, 135.0f, 26.0f));
         // Noel : le 5 decembre, le decor se pose a la verification suivante, la neige cinq secondes apres
         ShotHarness.SHOTS.add(server("w00_noel", 40, player -> {
             try {
