@@ -22,11 +22,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * (metaux et combustibles nucleaires, corium solide, dechets vitrifies, trinitite, minerai de
  * schrabidium), et leur force.
  *
- * <p>La force d'une source est la dose qu'elle donne a bout portant, a un bloc de son centre : celle que
- * NTM donne quand on tient le bloc dans son inventaire (son danger d'objet : 3,5 RAD/s pour un bloc
- * d'uranium, 750 pour un bloc de polonium). Un bloc sans danger d'objet (le baril de dechets vitrifies)
- * prend la radiation que sa regle {@code rad_source} de NTM entretiendrait seule dans une section d'air :
- * emission / (decroissance + emission / saturation).
+ * <p>La force d'une source est la dose qu'elle donne a bout portant, a un bloc de son centre : la plus
+ * grande de deux valeurs. La dose que NTM donne quand on tient le bloc dans son inventaire (son danger
+ * d'objet : 3,5 RAD/s pour un bloc d'uranium, 750 pour un bloc de polonium) ; et la radiation que sa
+ * regle {@code rad_source} entretiendrait seule dans une section d'air, emission / (decroissance +
+ * emission / saturation), qu'elle vienne de NTM ou d'un addon. Pour les blocs de stockage de NTM, la
+ * regle donne un peu moins que le danger d'objet (0,95 fois). Le baril de dechets vitrifies n'a que sa
+ * regle (46 RAD/s). Le corium solide, que NTM laisse inerte, en a une dans NTM: Cursed, bien plus forte
+ * que son danger d'objet (425 RAD/s contre 150) : c'est elle qui compte quand Cursed est installe.
  *
  * <p>Ces blocs sont declares etanches ({@code data/dohy/hbm/rad_resistance/sources_directes.json}) : NTM
  * n'emet rien depuis un bloc etanche, il ne remplit donc plus l'air autour d'eux, et c'est DoHy qui
@@ -37,7 +40,7 @@ final class DirectSources {
     static final TagKey<Block> TAG = TagKey.create(Registries.BLOCK,
             Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "sources_directes"));
 
-    /** Les regles {@code rad_source} de NTM (ses sources radioactives). */
+    /** Les regles {@code rad_source} de NTM et de ses addons (leurs sources radioactives). */
     static final ResourceKey<Registry<Object>> RULES = ResourceKey.createRegistryKey(
             Identifier.fromNamespaceAndPath("hbm", "rad_source"));
 
@@ -88,7 +91,7 @@ final class DirectSources {
                 }
                 double raw = NtmRadiation.rawRads(block);
                 for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                    double strength = raw > 0.0d ? raw : equilibrium(rules, block, state, decay);
+                    double strength = Math.max(raw, equilibrium(rules, block, state, decay));
                     if (strength > 0.0d && Double.isFinite(strength)) {
                         built.put(state, strength);
                     }
@@ -111,13 +114,15 @@ final class DirectSources {
     }
 
     /**
-     * La radiation qu'une regle {@code rad_source} de NTM entretiendrait seule dans une section d'air
-     * (4 096 cases) : a chaque pas, l'emission s'ajoute, la saturation la freine et la demi-vie la ronge.
-     * 0 sans regle, ou pour un absorbeur (emission negative).
+     * La radiation qu'une regle {@code rad_source} entretiendrait seule dans une section d'air (4 096
+     * cases) : a chaque pas, l'emission s'ajoute, la saturation la freine et la demi-vie la ronge. Si
+     * plusieurs regles visent le bloc (NTM et un addon), la plus forte. 0 sans regle, ou pour un
+     * absorbeur (emission negative).
      */
     @SuppressWarnings("unchecked")
     private static double equilibrium(List<Object> rules, Block block, BlockState state, double decay) {
         Holder<Block> holder = block.builtInRegistryHolder();
+        double best = 0.0d;
         for (Object rule : rules) {
             try {
                 HolderSet<Block> targets = (HolderSet<Block>) rule.getClass().getMethod("targets").invoke(rule);
@@ -130,15 +135,14 @@ final class DirectSources {
                         .doubleValue();
                 double saturation = ((Number) rate.getClass().getMethod("saturation", Block.class)
                         .invoke(rate, block)).doubleValue();
-                if (!(emission > 0.0d)) {
-                    return 0.0d;
+                if (emission > 0.0d) {
+                    best = Math.max(best, saturation > 0.0d ? emission / (decay + emission / saturation)
+                            : emission / decay);
                 }
-                return saturation > 0.0d ? emission / (decay + emission / saturation) : emission / decay;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
                 DoHy.LOGGER.warn("Rayonnement direct : regle de NTM illisible pour {} ({})", block, error.toString());
-                return 0.0d;
             }
         }
-        return 0.0d;
+        return best;
     }
 }
