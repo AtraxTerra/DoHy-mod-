@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * crans en bas), deux par entier.
  *
  * <p>Les boutons de l'ecran arrivent ici par {@link #clickMenuButton} (le paquet du jeu, sans reseau a
- * ecrire) : marche-arret, arret d'urgence, consigne, dechargement.
+ * ecrire) : marche-arret, arret d'urgence, consigne, dechargement, trains de sauvegarde.
  */
 public class EprMenu extends AbstractContainerMenu {
 
@@ -54,7 +54,26 @@ public class EprMenu extends AbstractContainerMenu {
     public static final int BURNUP = 27;
     public static final int HOTTEST = 28;
     public static final int FLAGS = 29;
-    public static final int MAP = 30;
+    /** La surete : les baches ASG des quatre trains (pour mille). */
+    public static final int ASG_1 = 30;
+    public static final int ASG_2 = 31;
+    public static final int ASG_3 = 32;
+    public static final int ASG_4 = 33;
+    /** Les trains en service, les ASG qui versent, l'injection, les soupapes ({@link #SAFETY_INJECTING}...). */
+    public static final int SAFETY = 34;
+    public static final int IRWST = 35;
+    public static final int INVENTORY = 36;
+    public static final int INJECTED = 37;
+    public static final int T_CORE = 38;
+    public static final int DAMAGE = 39;
+    public static final int MELT = 40;
+    public static final int EROSION = 41;
+    public static final int MELT_TIME = 42;
+    /** Le rayonnement a la porte, en dixiemes de RAD/s a un bloc. */
+    public static final int DOSE = 43;
+    /** Le dernier demarrage refuse, quelques secondes : un {@code REFUSED_*}, 0 sinon. */
+    public static final int REFUSAL = 44;
+    public static final int MAP = 45;
     public static final int MAP_SIZE = (EprCore.CORE + 1) / 2;
     public static final int DATA_SIZE = MAP + MAP_SIZE;
 
@@ -63,6 +82,17 @@ public class EprMenu extends AbstractContainerMenu {
     public static final int FLAG_REFUEL = 2;
     public static final int FLAG_UNLOAD = 4;
 
+    /** Les bits de {@link #SAFETY} au-dela des trains (0 a 3) et de leurs ASG (4 a 7). */
+    public static final int SAFETY_INJECTING = 1 << 8;
+    public static final int SAFETY_RELIEF = 1 << 9;
+
+    /** Pourquoi le demarrage est refuse. */
+    public static final int REFUSED_MELTED = 1;
+    public static final int REFUSED_DAMAGED = 2;
+    public static final int REFUSED_WATER = 3;
+    public static final int REFUSED_TRAINS = 4;
+    public static final int REFUSED_EMPTY = 5;
+
     public static final int BUTTON_TOGGLE = 0;
     public static final int BUTTON_SCRAM = 1;
     public static final int BUTTON_MINUS_10 = 2;
@@ -70,6 +100,11 @@ public class EprMenu extends AbstractContainerMenu {
     public static final int BUTTON_PLUS_1 = 4;
     public static final int BUTTON_PLUS_10 = 5;
     public static final int BUTTON_UNLOAD = 6;
+    /** Isoler ou remettre en service un train de sauvegarde. */
+    public static final int BUTTON_TRAIN_1 = 7;
+    public static final int BUTTON_TRAIN_2 = 8;
+    public static final int BUTTON_TRAIN_3 = 9;
+    public static final int BUTTON_TRAIN_4 = 10;
 
     /** Les cases du reacteur et du joueur, dans le panneau de l'ecran (320 x 250). */
     public static final int FUEL_X = 12;

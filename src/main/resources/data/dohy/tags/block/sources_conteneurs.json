@@ -4,6 +4,7 @@
     {
       "id": "hbm:machine_waste_drum",
       "required": false
-    }
+    },
+    "dohy:epr"
   ]
 }

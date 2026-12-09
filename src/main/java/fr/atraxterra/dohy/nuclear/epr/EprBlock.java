@@ -1,6 +1,7 @@
 package fr.atraxterra.dohy.nuclear.epr;
 
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -41,8 +45,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>Ce bloc est la commande : il porte le coeur ({@link EprBlockEntity}) et les parties lui
  * renvoient les clics. Le casser, ou casser n'importe quelle partie, rend le reacteur entier
- * en objet, et ce qu'il contient avec. Les voyants de la porte ({@link #ETAT}) disent s'il
- * est a l'arret, en marche ou en alarme.
+ * en objet, et ce qu'il contient avec ; le coeur fondu, il ne rend rien et laisse son corium
+ * ({@link EprAccident}). Les voyants de la porte ({@link #ETAT}) disent s'il est a l'arret, en
+ * marche ou en alarme ; les hublots du radier luisent quand le corium est dans le recuperateur
+ * ({@link #CORIUM}).
  *
  * <p>A la main : un clic ouvre la salle de commande ({@link EprMenu}) ; accroupi, l'etat du
  * reacteur s'ecrit dans le chat ; un assemblage ou du bore en main, il le prend.
@@ -52,6 +58,8 @@ public class EprBlock extends BaseEntityBlock {
     public static final MapCodec<EprBlock> CODEC = simpleCodec(EprBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Etat> ETAT = EnumProperty.create("etat", Etat.class);
+    /** Le corium est dans le recuperateur : il luit derriere les hublots du radier. */
+    public static final BooleanProperty CORIUM = BooleanProperty.create("corium");
 
     /** Les voyants de la porte. */
     public enum Etat implements StringRepresentable {
@@ -67,7 +75,8 @@ public class EprBlock extends BaseEntityBlock {
 
     public EprBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ETAT, Etat.ARRET));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ETAT, Etat.ARRET)
+                .setValue(CORIUM, false));
     }
 
     @Override
@@ -77,7 +86,7 @@ public class EprBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ETAT);
+        builder.add(FACING, ETAT, CORIUM);
     }
 
     @Override
@@ -118,12 +127,26 @@ public class EprBlock extends BaseEntityBlock {
         }
     }
 
-    /** La commande est partie : ses parties aussi, sans rien faire tomber. */
+    /**
+     * La commande est partie : ses parties aussi, sans rien faire tomber. Si le coeur etait abime,
+     * son corium et son radon restent la.
+     */
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos,
                                                boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         Epr.removeParts(level, pos, state.getValue(FACING));
+        EprAccident.afterRemoval(level, pos);
+    }
+
+    /** Le reacteur casse rend son objet (table de butin), sauf le coeur fondu : il est perdu. */
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof EprBlockEntity reactor
+                && reactor.core().melt() != EprCore.Melt.NONE) {
+            return List.of();
+        }
+        return super.getDrops(state, params);
     }
 
     /** Un assemblage neuf ou du bore en main : le reacteur le prend. */

@@ -10,8 +10,9 @@ L'EPR (Framatome, EDF, Siemens) est un reacteur a eau sous pression de troisieme
 4590 MW thermiques, quatre boucles, 155 bar. DoHy le dessine en ecorche, comme une maquette de
 salle des machines : on voit tout le circuit primaire.
 
-  - le radier de beton (deux blocs) : le recuperateur de corium derriere ses hublots, la porte
-    du sas (le bloc de commande), les piquages d'eau alimentaire sur les flancs ;
+  - le radier de beton (deux blocs) : le recuperateur de corium derriere ses hublots (ils
+    luisent quand le corium y est), la porte du sas (le bloc de commande), les piquages d'eau
+    alimentaire sur les flancs ;
   - le puits de cuve, et la cuve qui en sort : ceinture des tubulures, bride et goujons,
     couvercle, la foret des mecanismes de grappes, la dalle anti-missile et le palonnier ;
   - quatre generateurs de vapeur aux coins, en ailes de moulin avec leurs quatre pompes
@@ -449,6 +450,31 @@ def tex_hublot(t):
     t.px(10, 4, rgb("4f7781"))
 
 
+def tex_hublot_corium(t):
+    """Le meme hublot, le corium dans le recuperateur : un bain d'oxydes fondus qui luit, croute de
+    noir par endroits, et la chambre au-dessus qui rougeoie (decor lumineux, devant le hublot)."""
+    t.rect(0, 0, 16, 16, DARK)
+    t.bevel(0, 0, 16, 16, DARK_HI, DARK_DK)
+    t.bevel(1, 1, 15, 15, DARK_DK, DARK_HI)
+    for x, y in ((1, 1), (13, 1), (1, 13), (13, 13), (7, 1), (7, 13)):
+        t.rivet(x, y, STEEL_LT, DARK_DK)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            if y == 8:
+                c = rgb("ffe08a")
+            elif y > 8:
+                c = mix(rgb("ffb347"), rgb("d8461a"), (y - 9) / 3.0)
+                if (x * 7 + y * 3) % 11 == 0 or (x + 2 * y) % 13 == 0:
+                    c = mix(c, rgb("4a160b"), 0.75)
+            else:
+                c = mix(rgb("ff8a2a"), rgb("6e2410"), (7 - y) / 4.0)
+            t.px(x, y, c, 6)
+    for k in range(4):
+        t.px(4 + k, 7 - k, rgb("ffc58a"))
+    t.px(9, 5, rgb("ffa860"))
+    t.px(10, 4, rgb("ffa860"))
+
+
 def tex_logo(t):
     """La plaque EPR : lettres jaunes sur tole sombre."""
     t.rect(0, 3, 16, 13, DARK_MD)
@@ -592,6 +618,7 @@ TEXTURES = {
     "poutre": tex_poutre,
     "porte": tex_porte,
     "hublot": tex_hublot,
+    "hublot_corium": tex_hublot_corium,
     "logo": tex_logo,
     "trefle": tex_trefle,
     "voyants": tex_voyants,
@@ -1156,28 +1183,45 @@ def part_blockstate():
 
 
 ETATS = ("arret", "marche", "alarme")
+# Les hublots du recuperateur, de part et d'autre de la porte (voir basemat)
+HUBLOTS = ((17, 16, 31, 28), (49, 16, 63, 28))
+
+
+def door_name(etat, corium):
+    return f"porte_{etat}_corium" if corium else f"porte_{etat}"
 
 
 def controller_blockstate():
-    """La commande : sa case, et l'ecran de la porte selon l'etat (arret, marche, alarme)."""
+    """La commande : sa case, l'ecran de la porte selon l'etat (arret, marche, alarme), et les
+    hublots du radier quand le corium est dans le recuperateur."""
     variants = {}
-    for etat in ETATS:
-        for facing, yrot in FACING_Y.items():
-            v = {"model": f"dohy:{DIR}/porte_{etat}"}
-            if yrot:
-                v["y"] = yrot
-            variants[f"etat={etat},facing={facing}"] = v
+    for corium in (False, True):
+        for etat in ETATS:
+            for facing, yrot in FACING_Y.items():
+                v = {"model": f"dohy:{DIR}/{door_name(etat, corium)}"}
+                if yrot:
+                    v["y"] = yrot
+                variants[f"corium={'true' if corium else 'false'},etat={etat},facing={facing}"] = v
     return {"variants": variants}
 
 
-def door_model(pieces, etat):
-    """La case de la commande, et par-dessus l'ecran et les voyants de la porte, lumineux."""
-    screen = Box(35, 7, -2 * E, 39, 12, -E, "ecran_" + etat, light=12)
-    face = {"north": ("ecran_" + etat, [9, 4, 13, 9])}
+def door_model(pieces, etat, corium=False):
+    """La case de la commande, et par-dessus l'ecran et les voyants de la porte, lumineux ; le
+    corium dans le recuperateur, ses deux hublots luisent (dans les cases voisines, le modele de la
+    commande peut deborder d'une case)."""
+    extra = [Box(35, 7, -2 * E, 39, 12, -E, "ecran_" + etat, light=12)]
+    faces = [{"north": ("ecran_" + etat, [9, 4, 13, 9])}]
+    if corium:
+        for x0, y0, x1, y1 in HUBLOTS:
+            extra.append(Box(x0, y0, -2 * E, x1, y1, -E, "hublot_corium", light=15))
+            faces.append({"north": ("hublot_corium", [1, 2, 15, 14])})
     origin = [CONTROLLER[i] * 16 for i in range(3)]
-    frm = [screen.a[i] - origin[i] for i in range(3)]
-    to = [screen.b[i] - origin[i] for i in range(3)]
-    return cell_model(list(pieces) + [(frm, to, face, None, screen)])
+    out = list(pieces)
+    for bx, face in zip(extra, faces):
+        frm = [bx.a[i] - origin[i] for i in range(3)]
+        to = [bx.b[i] - origin[i] for i in range(3)]
+        out.append((frm, to, face, None, bx))
+    return cell_model(out)
 
 
 def mini_uv(face, a, b):
@@ -1437,8 +1481,9 @@ def outputs(images=True):
                 path = os.path.join(ASSETS, "models", DIR, f"{x}_{y}_{z}.json")
                 files[path] = json_bytes(cell_model(cells.get((x, y, z), [])))
     for etat in ETATS:
-        files[os.path.join(ASSETS, "models", DIR, f"porte_{etat}.json")] = json_bytes(
-            door_model(cells[CONTROLLER], etat))
+        for corium in (False, True):
+            files[os.path.join(ASSETS, "models", DIR, door_name(etat, corium) + ".json")] = json_bytes(
+                door_model(cells[CONTROLLER], etat, corium))
     files[os.path.join(ASSETS, "blockstates", "epr_part.json")] = json_bytes(part_blockstate())
     files[os.path.join(ASSETS, "blockstates", "epr.json")] = json_bytes(controller_blockstate())
     files[os.path.join(ASSETS, "models", "item", "epr.json")] = json_bytes(miniature())

@@ -41,6 +41,14 @@ import java.util.Arrays;
  * seconde), le bore les garde dans leur bande (dilution gratuite, boration avec la reserve de bore),
  * l'approche de la criticite se fait par dilution, a periode stable. Les protections declenchent
  * l'arret d'urgence (les grappes tombent en 2 s).
+ *
+ * <h2>La surete</h2>
+ *
+ * <p>Le primaire garde 300 tonnes d'eau. S'il surchauffe (les generateurs de vapeur a sec), les
+ * soupapes du pressuriseur s'ouvrent a 176 bar et son eau part en vapeur ; l'injection de securite la
+ * remplace par l'eau boree de la bache de l'enceinte (l'IRWST, 2 000 m3), avec les pompes des trains
+ * de sauvegarde en service. La bache vide, le coeur se decouvre, chauffe, fond ; la cuve cede, le
+ * corium coule dans le recuperateur, que la bache noie ; a sec, il ronge le radier, puis le perce.
  */
 public final class EprCore {
 
@@ -111,6 +119,29 @@ public final class EprCore {
     public static final double TRIP_SG_LEVEL = 0.25d;
     public static final double TRIP_PERIOD = 3.0d;
 
+    // -- La surete ---------------------------------------------------------------------------------
+
+    /** L'eau du primaire (mB) : 300 tonnes. */
+    public static final double PRIMARY_MB = 300_000.0d;
+    /** La bache d'eau boree de l'enceinte (IRWST, mB) : 2 000 m3. */
+    public static final double IRWST_MB = 2_000_000.0d;
+    /** L'injection de securite : au plus 1 000 mB par tick, 250 par train de sauvegarde. */
+    public static final double RIS_RATE = 1_000.0d;
+    /** La chaleur qu'un mB d'eau emporte en bouillant, comme dans les generateurs de vapeur. */
+    static final double LATENT = 220.0d;
+    /** La temperature de l'eau de la bache. */
+    static final double IRWST_T = 50.0d;
+    /** Le haut du coeur a nu, combustible et gaines : 10 000 TU par degre. */
+    static final double C_CORE = 10_000.0d;
+    /** Le coeur se decouvre sous 35 % d'eau. */
+    static final double UNCOVERED = 0.35d;
+    public static final double T_OXIDATION = 1_200.0d;
+    public static final double T_MELT = 2_800.0d;
+    /** Cinq minutes de coeur fondu, et la cuve cede : le corium tombe dans le recuperateur. */
+    public static final double VESSEL_SECONDS = 300.0d;
+    /** Dix minutes de corium a sec, et le radier cede. */
+    public static final double BASEMAT_SECONDS = 600.0d;
+
     public enum Mode {
         /** Les grappes descendent (ou sont en bas) : le reacteur est a l'arret. */
         ARRET,
@@ -118,6 +149,15 @@ public final class EprCore {
         MARCHE,
         /** L'arret d'urgence : les grappes sont tombees, il faut rearmer. */
         AU
+    }
+
+    /** L'accident grave : rien, coeur fondu dans la cuve, corium dans le recuperateur (noye ou a sec), radier perce. */
+    public enum Melt {
+        NONE,
+        CUVE,
+        RECUPERATEUR,
+        A_SEC,
+        PERCEE
     }
 
     public enum Trip {
@@ -130,7 +170,8 @@ public final class EprCore {
         PRESSION_BASSE("pression primaire basse (131 bar)"),
         TEMPERATURE("temperature moyenne haute (325 degres)"),
         EBULLITION("marge a l'ebullition perdue"),
-        NIVEAU_GV("niveau bas des generateurs de vapeur");
+        NIVEAU_GV("niveau bas des generateurs de vapeur"),
+        COEUR("coeur decouvert");
 
         public final String label;
 
@@ -160,6 +201,17 @@ public final class EprCore {
     private double reserve;
     private double setpoint = 1.0d;
     private double target;
+    private double inventory = PRIMARY_MB;
+    private double irwst = IRWST_MB;
+    private double tCore = T_SAT;
+    private double damage;
+    private Melt melt = Melt.NONE;
+    private double meltSeconds;
+    private double erosion;
+    private boolean relief;
+    private double injected;
+    /** La part de l'injection de securite disponible : les trains de sauvegarde en service, sur quatre. */
+    private double injection = 1.0d;
 
     // -- Ce que le dernier tick a donne ------------------------------------------------------------
 
@@ -218,7 +270,7 @@ public final class EprCore {
 
     /** On peut ouvrir la cuve : a l'arret, grappes en bas, puissance nulle. */
     public boolean canRefuel() {
-        return mode != Mode.MARCHE && pilot >= 0.999d && stop >= 0.999d && n < 1.0e-3d;
+        return mode != Mode.MARCHE && pilot >= 0.999d && stop >= 0.999d && n < 1.0e-3d && melt == Melt.NONE;
     }
 
     /** La reactivite du coeur avec un assemblage de plus, toutes grappes inserees. */
@@ -230,7 +282,7 @@ public final class EprCore {
 
     /** Charge un assemblage neuf, si la cuve est ouverte et la marge d'arret tenue. */
     public boolean load(EprFuel fuel) {
-        if (!canRefuel() || marginWith(fuel) < MARGIN_REFUEL) {
+        if (!canRefuel() || damage > 0.0d || marginWith(fuel) < MARGIN_REFUEL) {
             return false;
         }
         for (int i = 0; i < CORE; i++) {
@@ -262,6 +314,10 @@ public final class EprCore {
         EprFuel fuel = EprFuel.byOrdinal(types[index]);
         types[index] = -1;
         burnup[index] = 0.0d;
+        if (loaded() == 0) {
+            damage = 0.0d;
+            tCore = tFuel;
+        }
         return fuel;
     }
 
@@ -277,7 +333,8 @@ public final class EprCore {
 
     /** Demarrer : de l'arret a la marche (il faut du combustible ; apres un arret d'urgence, rearmer). */
     public boolean start() {
-        if (mode != Mode.ARRET || loaded() == 0) {
+        if (mode != Mode.ARRET || loaded() == 0 || damage > 0.0d || melt != Melt.NONE
+                || inventory < 0.9d * PRIMARY_MB) {
             return false;
         }
         mode = Mode.MARCHE;
@@ -423,9 +480,70 @@ public final class EprCore {
         return waiting;
     }
 
+    public double inventory() {
+        return inventory;
+    }
+
+    public double irwst() {
+        return irwst;
+    }
+
+    /** Remplit la bache (mB), depuis l'eau alimentaire ; rend ce qu'elle a pris. */
+    public double fillIrwst(double mb) {
+        double add = Math.max(0.0d, Math.min(mb, IRWST_MB - irwst));
+        irwst += add;
+        return add;
+    }
+
+    public double tCore() {
+        return melt == Melt.NONE ? Math.max(tCore, tFuel) : tCore;
+    }
+
+    public double damage() {
+        return damage;
+    }
+
+    public Melt melt() {
+        return melt;
+    }
+
+    /** L'erosion du radier par le corium a sec (0 a 1). */
+    public double erosion() {
+        return erosion;
+    }
+
+    public boolean reliefOpen() {
+        return relief;
+    }
+
+    /** L'eau injectee par la bache au dernier tick (mB). */
+    public double injected() {
+        return injected;
+    }
+
+    /** Les trains de sauvegarde en service (0 a 1) : l'injection de securite n'a que leurs pompes. */
+    public void setInjection(double share) {
+        injection = Math.max(0.0d, Math.min(1.0d, share));
+    }
+
+    /** Depuis combien de secondes l'accident grave est a ce stade (la cuve cede a 300 s). */
+    public double meltSeconds() {
+        return meltSeconds;
+    }
+
+    /** La cuve a cede : le corium est dans le recuperateur (ou plus bas). */
+    public boolean vesselFailed() {
+        return melt.ordinal() >= Melt.RECUPERATEUR.ordinal();
+    }
+
     /** La saturation de l'eau a une pression (bar) : 344,5 degres a 155 bar, 292 a 77. */
     public static double saturation(double bar) {
         return 179.9d * Math.pow(Math.max(1.0d, bar) / 10.0d, 0.237d);
+    }
+
+    /** La pression de saturation de l'eau a une temperature (bar), l'inverse de {@link #saturation}. */
+    public static double saturationPressure(double celsius) {
+        return 10.0d * Math.pow(Math.max(1.0d, celsius) / 179.9d, 1.0d / 0.237d);
     }
 
     /** La puissance au-dela de laquelle la regulation ne monte pas : 2 500 TU/t par assemblage. */
@@ -453,7 +571,10 @@ public final class EprCore {
         }
         n = Math.max(SOURCE, Math.min(next, 50.0d));
         c = Math.max(c, SOURCE);
-        double fission = n * P_NOM;
+        if (melt != Melt.NONE || loaded() == 0) {
+            n = melt != Melt.NONE ? 0.0d : n;
+        }
+        double fission = melt != Melt.NONE ? 0.0d : n * P_NOM;
         burn(fission);
         for (int i = 0; i < decay.length; i++) {
             decay[i] += (DECAY_A[i] * fission - decay[i]) * (1.0d - Math.exp(-DT / DECAY_T[i]));
@@ -464,15 +585,119 @@ public final class EprCore {
         double bundle = Math.max(0.0d, Math.min(1.0d, sgLevel / 0.10d));
         double q = Math.max(0.0d, Math.min(UA * Math.max(0.0d, tAvg - T_SAT) * bundle, waterHeat));
         removed = q;
-        tAvg += (heat + PUMPS - q) / C_P;
+        double capacity = C_P * Math.max(0.05d, inventory / PRIMARY_MB);
+        tAvg += (heat + PUMPS - q) / capacity;
+        safety();
         int count = loaded();
         double perAssembly = count == 0 ? 0.0d : fission / count;
         double fuelTarget = tAvg + FUEL_RISE * perAssembly / P_ASSEMBLY;
         tFuel += (fuelTarget - tFuel) * (1.0d - Math.exp(-DT / TAU_FUEL));
         tLag += (tAvg - tLag) * (1.0d - Math.exp(-DT / TAU_PZR));
-        pressure = Math.max(100.0d, Math.min(P_RELIEF, P_PRIMARY + P_GAIN * (tAvg - tLag)));
+        pressure = Math.max(100.0d, Math.min(P_RELIEF, Math.max(P_PRIMARY + P_GAIN * (tAvg - tLag),
+                saturationPressure(tHot()))));
+        if (vesselFailed()) {
+            // la cuve a cede : le primaire est ouvert sur l'enceinte, son eau bout dans le puits
+            tAvg = Math.min(tAvg, 100.0d);
+            tLag = tAvg;
+            pressure = 1.0d;
+        }
         protect(sgLevel);
+        severe();
         return q;
+    }
+
+    /**
+     * Les soupapes du pressuriseur et l'injection de securite. Au-dessus de la saturation a 176 bar,
+     * les soupapes s'ouvrent : l'eau du primaire bout et part (220 TU par mB) ; l'injection de
+     * securite la remplace par l'eau boree de la bache (a 50 degres, a 2 500 ppm), tant qu'il en
+     * reste. C'est le gave-ouvert : il tient le coeur sous l'eau tant que la bache n'est pas vide.
+     */
+    private void safety() {
+        injected = 0.0d;
+        if (vesselFailed()) {
+            relief = false;
+            return;
+        }
+        double open = saturation(P_RELIEF);
+        relief = tAvg > open;
+        if (relief) {
+            double capacity = C_P * Math.max(0.05d, inventory / PRIMARY_MB);
+            double excess = (tAvg - open) * capacity;
+            tAvg = open;
+            inventory = Math.max(0.0d, inventory - excess / LATENT);
+        }
+        if ((inventory < 0.9d * PRIMARY_MB || pressure < TRIP_P_LOW) && irwst > 0.0d) {
+            double add = Math.min(RIS_RATE * injection, Math.min(irwst, PRIMARY_MB - inventory));
+            if (add > 0.0d) {
+                double before = Math.max(1.0d, inventory);
+                tAvg = (tAvg * before + IRWST_T * add) / (before + add);
+                boron = (boron * before + BORON_REFUEL * add) / (before + add);
+                inventory += add;
+                irwst -= add;
+                injected = add;
+            }
+        }
+    }
+
+    /**
+     * L'accident grave. Sous 35 % d'eau, le haut du coeur se decouvre : la chaleur residuelle chauffe
+     * les gaines a nu ; au-dessus de 1 200 degres le zirconium s'oxyde et chauffe trois fois plus vite
+     * (l'hydrogene, que les recombineurs de l'enceinte brulent) ; a 2 800 degres le combustible fond.
+     * Cinq minutes plus tard la cuve cede et le corium coule dans le recuperateur, que la bache noie
+     * d'elle-meme : il s'y refroidit, en faisant bouillir son eau. La bache vide, le corium ronge le
+     * beton sacrificiel ; dix minutes plus tard, le radier cede.
+     */
+    private void severe() {
+        double decayNow = decayHeat();
+        if (melt == Melt.NONE) {
+            double uncovered = Math.max(0.0d, Math.min(1.0d, 1.0d - inventory / (UNCOVERED * PRIMARY_MB)));
+            if (uncovered > 0.0d) {
+                double oxidation = tCore > T_OXIDATION ? 3.0d : 1.0d;
+                tCore += decayNow * uncovered * oxidation / C_CORE;
+                tCore = Math.max(tCore, tFuel);
+            } else {
+                tCore += (tFuel - tCore) * 0.2d;
+            }
+            damage = Math.max(damage, Math.min(1.0d, Math.max(0.0d, (tCore - T_OXIDATION) / (T_MELT - T_OXIDATION))));
+            if (tCore >= T_MELT) {
+                melt = Melt.CUVE;
+                meltSeconds = 0.0d;
+                scram(Trip.COEUR);
+            }
+            return;
+        }
+        meltSeconds += DT;
+        switch (melt) {
+            case CUVE -> {
+                tCore = T_MELT;
+                if (meltSeconds >= VESSEL_SECONDS) {
+                    melt = Melt.RECUPERATEUR;
+                    meltSeconds = 0.0d;
+                    inventory = 0.0d;
+                }
+            }
+            case RECUPERATEUR -> {
+                // le recuperateur noye : la chaleur residuelle fait bouillir l'eau de la bache
+                irwst = Math.max(0.0d, irwst - decayNow / LATENT);
+                tCore = Math.max(400.0d, tCore - 2.0d);
+                if (irwst <= 0.0d) {
+                    melt = Melt.A_SEC;
+                    meltSeconds = 0.0d;
+                }
+            }
+            case A_SEC -> {
+                tCore = Math.min(2_400.0d, tCore + 3.0d);
+                erosion = Math.min(1.0d, erosion + DT / BASEMAT_SECONDS);
+                if (irwst > 0.0d) {
+                    melt = Melt.RECUPERATEUR;
+                } else if (erosion >= 1.0d) {
+                    melt = Melt.PERCEE;
+                    meltSeconds = 0.0d;
+                }
+            }
+            default -> {
+            }
+        }
     }
 
     private void control() {
@@ -585,6 +810,8 @@ public final class EprCore {
             reason = Trip.EBULLITION;
         } else if (sgLevel < TRIP_SG_LEVEL && n > 0.02d) {
             reason = Trip.NIVEAU_GV;
+        } else if (inventory < 0.5d * PRIMARY_MB) {
+            reason = Trip.COEUR;
         }
         if (reason != Trip.NONE) {
             scram(reason);
@@ -670,16 +897,17 @@ public final class EprCore {
 
     // -- La sauvegarde -----------------------------------------------------------------------------
 
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     /** L'etat en nombres (la version d'abord). */
     public double[] saveState() {
         return new double[] {VERSION, mode.ordinal(), trip.ordinal(), n, c, decay[0], decay[1], decay[2], decay[3],
-            iodine, xenon, tAvg, tFuel, tLag, pressure, pilot, stop, boron, reserve, setpoint, target};
+            iodine, xenon, tAvg, tFuel, tLag, pressure, pilot, stop, boron, reserve, setpoint, target,
+            inventory, irwst, tCore, damage, melt.ordinal(), meltSeconds, erosion};
     }
 
     public void loadState(double[] s) {
-        if (s == null || s.length < 21 || (int) s[0] != VERSION) {
+        if (s == null || s.length < 21 || (int) s[0] < 1 || (int) s[0] > VERSION) {
             return;
         }
         mode = Mode.values()[Math.max(0, Math.min(Mode.values().length - 1, (int) s[1]))];
@@ -701,6 +929,15 @@ public final class EprCore {
         reserve = s[18];
         setpoint = s[19];
         target = s[20];
+        if ((int) s[0] >= 2 && s.length >= 28) {
+            inventory = Math.max(0.0d, Math.min(PRIMARY_MB, s[21]));
+            irwst = Math.max(0.0d, Math.min(IRWST_MB, s[22]));
+            tCore = s[23];
+            damage = Math.max(0.0d, Math.min(1.0d, s[24]));
+            melt = Melt.values()[Math.max(0, Math.min(Melt.values().length - 1, (int) s[25]))];
+            meltSeconds = s[26];
+            erosion = s[27];
+        }
     }
 
     /** Les assemblages : le type de chacun (-1 : vide). */

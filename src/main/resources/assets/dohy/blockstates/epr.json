@@ -1,48 +1,93 @@
 {
   "variants": {
-    "etat=arret,facing=north": {
+    "corium=false,etat=arret,facing=north": {
       "model": "dohy:block/epr/porte_arret"
     },
-    "etat=arret,facing=east": {
+    "corium=false,etat=arret,facing=east": {
       "model": "dohy:block/epr/porte_arret",
       "y": 90
     },
-    "etat=arret,facing=south": {
+    "corium=false,etat=arret,facing=south": {
       "model": "dohy:block/epr/porte_arret",
       "y": 180
     },
-    "etat=arret,facing=west": {
+    "corium=false,etat=arret,facing=west": {
       "model": "dohy:block/epr/porte_arret",
       "y": 270
     },
-    "etat=marche,facing=north": {
+    "corium=false,etat=marche,facing=north": {
       "model": "dohy:block/epr/porte_marche"
     },
-    "etat=marche,facing=east": {
+    "corium=false,etat=marche,facing=east": {
       "model": "dohy:block/epr/porte_marche",
       "y": 90
     },
-    "etat=marche,facing=south": {
+    "corium=false,etat=marche,facing=south": {
       "model": "dohy:block/epr/porte_marche",
       "y": 180
     },
-    "etat=marche,facing=west": {
+    "corium=false,etat=marche,facing=west": {
       "model": "dohy:block/epr/porte_marche",
       "y": 270
     },
-    "etat=alarme,facing=north": {
+    "corium=false,etat=alarme,facing=north": {
       "model": "dohy:block/epr/porte_alarme"
     },
-    "etat=alarme,facing=east": {
+    "corium=false,etat=alarme,facing=east": {
       "model": "dohy:block/epr/porte_alarme",
       "y": 90
     },
-    "etat=alarme,facing=south": {
+    "corium=false,etat=alarme,facing=south": {
       "model": "dohy:block/epr/porte_alarme",
       "y": 180
     },
-    "etat=alarme,facing=west": {
+    "corium=false,etat=alarme,facing=west": {
       "model": "dohy:block/epr/porte_alarme",
+      "y": 270
+    },
+    "corium=true,etat=arret,facing=north": {
+      "model": "dohy:block/epr/porte_arret_corium"
+    },
+    "corium=true,etat=arret,facing=east": {
+      "model": "dohy:block/epr/porte_arret_corium",
+      "y": 90
+    },
+    "corium=true,etat=arret,facing=south": {
+      "model": "dohy:block/epr/porte_arret_corium",
+      "y": 180
+    },
+    "corium=true,etat=arret,facing=west": {
+      "model": "dohy:block/epr/porte_arret_corium",
+      "y": 270
+    },
+    "corium=true,etat=marche,facing=north": {
+      "model": "dohy:block/epr/porte_marche_corium"
+    },
+    "corium=true,etat=marche,facing=east": {
+      "model": "dohy:block/epr/porte_marche_corium",
+      "y": 90
+    },
+    "corium=true,etat=marche,facing=south": {
+      "model": "dohy:block/epr/porte_marche_corium",
+      "y": 180
+    },
+    "corium=true,etat=marche,facing=west": {
+      "model": "dohy:block/epr/porte_marche_corium",
+      "y": 270
+    },
+    "corium=true,etat=alarme,facing=north": {
+      "model": "dohy:block/epr/porte_alarme_corium"
+    },
+    "corium=true,etat=alarme,facing=east": {
+      "model": "dohy:block/epr/porte_alarme_corium",
+      "y": 90
+    },
+    "corium=true,etat=alarme,facing=south": {
+      "model": "dohy:block/epr/porte_alarme_corium",
+      "y": 180
+    },
+    "corium=true,etat=alarme,facing=west": {
+      "model": "dohy:block/epr/porte_alarme_corium",
       "y": 270
     }
   }

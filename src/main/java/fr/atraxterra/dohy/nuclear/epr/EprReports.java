@@ -56,15 +56,46 @@ public final class EprReports {
                 "assemblages neufs") + ", " + count(reactor.getItem(EprBlockEntity.SLOT_BORON), "bore", "bore") + ", "
                 + count(reactor.getItem(EprBlockEntity.SLOT_SPENT), "assemblage sorti", "assemblages sortis")
                 + (core.canRefuel() ? " ; cuve ouverte : rechargement" : "")).withStyle(ChatFormatting.DARK_GRAY));
+        int asg = 0;
+        for (int i = 0; i < EprBlockEntity.TRAINS; i++) {
+            asg += reactor.asg(i);
+        }
+        lines.add(Component.literal(String.format(Locale.FRANCE, "Surete : %d train(s) de sauvegarde sur 4 en service,"
+                + " ASG ", reactor.trainsOn()) + big(asg) + " mB, bache de l'enceinte " + big(core.irwst())
+                + String.format(Locale.FRANCE, " mB ; primaire plein a %.0f %%", core.inventory() * 100.0d
+                / EprCore.PRIMARY_MB) + (core.reliefOpen() ? " ; SOUPAPES DU PRESSURISEUR OUVERTES" : "")
+                + (core.injected() > 0.0d ? " ; injection de securite " + big(core.injected()) + " mB/t" : ""))
+                .withStyle(reactor.trainsOn() < EprBlockEntity.TRAINS_TO_START || core.reliefOpen()
+                        ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        if (core.damage() > 0.0d || core.melt() != EprCore.Melt.NONE) {
+            lines.add(Component.literal(accident(core) + String.format(Locale.FRANCE,
+                    " ; gaines a %.0f degres, coeur degrade a %.0f %% ; ", core.tCore(), core.damage() * 100.0d)
+                    + "rayonnement a la porte " + big(reactor.directRads() * 10.0d) + " mSv/s")
+                    .withStyle(ChatFormatting.DARK_RED));
+        }
         if (core.waitingForBoron()) {
             lines.add(Component.literal("En attente de bore : la marge d'arret l'exige. Donnez-lui de la poudre ou des"
                     + " lingots de bore de NTM.").withStyle(ChatFormatting.RED));
         }
         if (core.mode() == EprCore.Mode.ARRET && core.loaded() == 0) {
-            lines.add(Component.literal("Cuve vide : chargez des assemblages de REP de NTM (pwr_fuel), puis accroupi,"
-                    + " clic droit pour demarrer.").withStyle(ChatFormatting.YELLOW));
+            lines.add(Component.literal("Cuve vide : chargez des assemblages de REP de NTM (pwr_fuel), puis demarrez"
+                    + " depuis la salle de commande (clic droit).").withStyle(ChatFormatting.YELLOW));
         }
         return lines;
+    }
+
+    /** Le stade de l'accident grave, en clair. */
+    static String accident(EprCore core) {
+        return switch (core.melt()) {
+            case NONE -> "ACCIDENT : coeur decouvert, gaines oxydees";
+            case CUVE -> String.format(Locale.FRANCE,
+                    "ACCIDENT GRAVE : coeur fondu dans la cuve (elle cede dans %.0f s)",
+                    Math.max(0.0d, EprCore.VESSEL_SECONDS - core.meltSeconds()));
+            case RECUPERATEUR -> "ACCIDENT GRAVE : corium dans le recuperateur, noye par la bache";
+            case A_SEC -> String.format(Locale.FRANCE, "ACCIDENT GRAVE : recuperateur a sec, radier ronge a %.0f %%",
+                    core.erosion() * 100.0d);
+            case PERCEE -> "ACCIDENT GRAVE : radier perce, le corium est sorti de l'enceinte";
+        };
     }
 
     private static String count(ItemStack stack, String one, String many) {

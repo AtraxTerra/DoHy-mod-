@@ -42,7 +42,8 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>Les conteneurs du tag {@code dohy:sources_conteneurs} (le ratelier de piscine de NTM) rayonnent
  * ce qu'ils contiennent : leur force est la somme de ce que donne chaque objet tenu en main, relue a
- * chaque passage ({@link #contents}). NTM ne les fait pas rayonner : rien n'est compte deux fois.
+ * chaque passage ({@link #contents}). NTM ne les fait pas rayonner : rien n'est compte deux fois. Un
+ * conteneur qui sait mieux ({@link DirectSource}, le reacteur EPR) donne lui-meme sa force.
  */
 final class DirectSources {
 
@@ -105,6 +106,10 @@ final class DirectSources {
      */
     static double contents(ServerLevel level, BlockPos pos) {
         BlockEntity entity = level.getBlockEntity(pos);
+        if (entity instanceof DirectSource source) {
+            double rads = source.directRads();
+            return Double.isFinite(rads) ? Math.max(0.0d, rads) : 0.0d;
+        }
         if (!(entity instanceof Container inventory)) {
             return 0.0d;
         }

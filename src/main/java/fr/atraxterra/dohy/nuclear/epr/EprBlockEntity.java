@@ -1,12 +1,17 @@
 package fr.atraxterra.dohy.nuclear.epr;
 
+import fr.atraxterra.dohy.nuclear.shelter.DirectRadiation;
+import fr.atraxterra.dohy.nuclear.shelter.DirectSource;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
@@ -49,8 +54,24 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * en piscine). Le rechargement se fait tout seul quand la cuve est ouverte (a l'arret, grappes en
  * bas) : les assemblages epuises sortent, les neufs entrent, si la marge d'arret le permet (sinon le
  * primaire est d'abord bore).
+ *
+ * <h2>La surete : quatre trains de sauvegarde</h2>
+ *
+ * <p>Comme le vrai, l'EPR a quatre trains de sauvegarde independants, chacun suffisant seul. Chacun a
+ * sa bache d'eau de secours (l'ASG, 400 000 mB) qui alimente les generateurs de vapeur quand leur
+ * niveau passe sous 30 % (150 mB/t par train), et sa part de l'injection de securite (250 mB/t, depuis
+ * la bache de l'enceinte). L'eau alimentaire au-dessus de 50 % remplit les baches ASG (100 mB/t
+ * chacune) et la bache de l'enceinte (500 mB/t). Un train s'isole a la salle de commande ; il en faut
+ * deux en service pour demarrer.
+ *
+ * <h2>Le rayonnement</h2>
+ *
+ * <p>La double enceinte arrete tout, tant que le coeur est intact. Le reacteur rayonne par sa porte
+ * ({@link DirectSource}) ce qu'il garde d'assemblages sortis (chauds, a mettre en piscine), et son
+ * coeur abime : 20 RAD/s au contact pour un coeur entierement degrade, 30 fondu dans l'enceinte, 300 le
+ * recuperateur a sec, 3 000 le radier perce.
  */
-public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
+public class EprBlockEntity extends BlockEntity implements WorldlyContainer, DirectSource {
 
     public static final int WATER = 4_000_000;
     public static final int STEAM = 1_000_000;
@@ -58,6 +79,23 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
     public static final double HEAT_PER_MB = 220.0d;
     /** Un mB d'eau donne 10 mB de vapeur dense. */
     public static final int STEAM_PER_MB = 10;
+
+    /** Les quatre trains de sauvegarde : leurs baches ASG, leur debit, leur remplissage. */
+    public static final int TRAINS = 4;
+    public static final int ASG_MB = 400_000;
+    public static final int ASG_RATE = 150;
+    public static final double ASG_START = 0.30d;
+    public static final double REFILL_LEVEL = 0.50d;
+    public static final int ASG_REFILL = 100;
+    public static final int IRWST_REFILL = 500;
+    /** Il faut deux trains en service pour demarrer. */
+    public static final int TRAINS_TO_START = 2;
+
+    /** Le rayonnement a la porte (RAD/s a un bloc) selon l'etat du coeur. */
+    public static final double DAMAGED_RADS = 20.0d;
+    public static final double CONTAINED_RADS = 30.0d;
+    public static final double DRY_RADS = 300.0d;
+    public static final double BREACH_RADS = 3_000.0d;
 
     public static final int SLOT_FUEL = 0;
     public static final int SLOT_BORON = 1;
@@ -79,6 +117,15 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
     private int ventTicks;
     private long ticks;
     private boolean unloadAll;
+    private final int[] asg = {ASG_MB, ASG_MB, ASG_MB, ASG_MB};
+    private final boolean[] trains = {true, true, true, true};
+    private int asgFlow;
+    private boolean primed;
+    private EprCore.Melt lastMelt = EprCore.Melt.NONE;
+    private boolean lastDamaged;
+    private boolean lastRelief;
+    private int refused;
+    private int refusedTicks;
 
     public EprBlockEntity(BlockPos pos, BlockState state) {
         super(DoHyEpr.EPR_TYPE.get(), pos, state);
@@ -116,6 +163,29 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         return vented;
     }
 
+    /** La bache ASG d'un train (mB). */
+    public int asg(int train) {
+        return asg[train];
+    }
+
+    /** Le train est en service (pas isole). */
+    public boolean trainOn(int train) {
+        return trains[train];
+    }
+
+    public int trainsOn() {
+        int count = 0;
+        for (boolean on : trains) {
+            count += on ? 1 : 0;
+        }
+        return count;
+    }
+
+    /** Les trains dont la bache ASG a verse de l'eau au dernier tick (un bit par train). */
+    public int asgFlow() {
+        return asgFlow;
+    }
+
     /** La vapeur dense de NTM, {@link Fluids#EMPTY} sans NTM. */
     static Fluid hotSteam() {
         return BuiltInRegistries.FLUID.getOptional(HOTSTEAM).orElse(Fluids.EMPTY);
@@ -128,10 +198,15 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
             return;
         }
         ticks++;
+        if (refusedTicks > 0) {
+            refusedTicks--;
+        }
         boron();
         if (core.canRefuel()) {
             refuel(ticks);
         }
+        emergencyFeed();
+        core.setInjection(trainsOn() / (double) TRAINS);
         int water = water();
         double q = core.tick(sgLevel(), water * HEAT_PER_MB);
         // l'eau des generateurs de vapeur part en vapeur dense
@@ -159,10 +234,106 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         } else {
             ventTicks = 0;
         }
+        refill();
         if (ticks % 20L == 0L) {
+            second(server);
             setChanged();
             updateState();
         }
+    }
+
+    /** Les baches ASG : sous 30 % d'eau dans les generateurs de vapeur, chaque train en service y verse la sienne. */
+    private void emergencyFeed() {
+        asgFlow = 0;
+        if (sgLevel() >= ASG_START) {
+            return;
+        }
+        int water = water();
+        for (int i = 0; i < TRAINS; i++) {
+            int give = trains[i] ? Math.min(ASG_RATE, Math.min(asg[i], WATER - water)) : 0;
+            if (give > 0) {
+                asg[i] -= give;
+                water += give;
+                asgFlow |= 1 << i;
+            }
+        }
+        if (asgFlow != 0) {
+            waterTank.set(0, FluidResource.of(Fluids.WATER), water);
+        }
+    }
+
+    /** L'eau alimentaire au-dessus de la moitie remplit les baches ASG, puis la bache de l'enceinte. */
+    private void refill() {
+        int water = water();
+        int spare = water - (int) (REFILL_LEVEL * WATER);
+        if (spare <= 0) {
+            return;
+        }
+        int used = 0;
+        for (int i = 0; i < TRAINS && used < spare; i++) {
+            int add = Math.min(ASG_REFILL, Math.min(ASG_MB - asg[i], spare - used));
+            if (add > 0) {
+                asg[i] += add;
+                used += add;
+            }
+        }
+        if (used < spare && core.irwst() < EprCore.IRWST_MB) {
+            used += (int) Math.ceil(core.fillIrwst(Math.min(IRWST_REFILL, spare - used)));
+        }
+        if (used > 0) {
+            waterTank.set(0, FluidResource.of(Fluids.WATER), water - used);
+        }
+    }
+
+    /** Une fois par seconde : l'accident grave vu du monde (avertissements, fumees, rejets). */
+    private void second(ServerLevel server) {
+        Direction facing = getBlockState().getValue(EprBlock.FACING);
+        EprCore.Melt melt = core.melt();
+        boolean damaged = core.damage() > 0.0d;
+        boolean relief = core.reliefOpen();
+        if (!primed) {
+            primed = true;
+            lastMelt = melt;
+            lastDamaged = damaged;
+            lastRelief = relief;
+        }
+        if (melt != lastMelt) {
+            EprAccident.stage(server, worldPosition, facing, lastMelt, melt);
+            lastMelt = melt;
+        }
+        if (damaged && !lastDamaged && melt == EprCore.Melt.NONE) {
+            EprAccident.uncovered(server, worldPosition);
+        }
+        lastDamaged = damaged;
+        if (relief && !lastRelief) {
+            EprAccident.relief(server, worldPosition);
+        }
+        lastRelief = relief;
+        EprAccident.effects(server, worldPosition, facing, core);
+    }
+
+    /**
+     * Ce que le reacteur rayonne par sa porte (RAD/s a un bloc) : son coeur s'il est abime, ses
+     * assemblages sortis. Le coeur intact, la double enceinte arrete tout.
+     */
+    @Override
+    public double directRads() {
+        double total = coreRads();
+        ItemStack spent = items.get(SLOT_SPENT);
+        if (!spent.isEmpty()) {
+            total += DirectRadiation.itemRads(spent) * spent.getCount();
+        }
+        return total;
+    }
+
+    /** La part du coeur : rien d'intact, 20 RAD/s degrade, 30 fondu, 300 a sec, 3 000 le radier perce. */
+    public double coreRads() {
+        return switch (core.melt()) {
+            case NONE -> DAMAGED_RADS * core.damage();
+            case CUVE, RECUPERATEUR -> CONTAINED_RADS;
+            case A_SEC -> DRY_RADS;
+            case PERCEE -> BREACH_RADS;
+        };
     }
 
     /** Le bore de la case passe dans la reserve. */
@@ -208,7 +379,7 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         if (fuel == null) {
             return false;
         }
-        ItemStack out = spentItem(fuel, core.burnup(index));
+        ItemStack out = spentItem(fuel, wornOut(index));
         ItemStack slot = items.get(SLOT_SPENT);
         if (out.isEmpty() || (!slot.isEmpty() && (!ItemStack.isSameItemSameComponents(slot, out)
                 || slot.getCount() >= slot.getMaxStackSize()))) {
@@ -224,6 +395,11 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         }
         setChanged();
         return true;
+    }
+
+    /** L'usure d'un assemblage a sa sortie : un coeur degrade ne rend que des assemblages chauds. */
+    private double wornOut(int index) {
+        return core.damage() > 0.0d ? 1.0d : core.burnup(index);
     }
 
     /** Un assemblage sorti : chaud (a refroidir en piscine) s'il a servi, neuf sinon. */
@@ -273,19 +449,24 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         }
     }
 
-    /** L'etat du bloc : les voyants de la porte (arret, marche, alarme). */
+    /** L'etat du bloc : les voyants de la porte (arret, marche, alarme), le corium derriere les hublots. */
     public void updateState() {
         BlockState state = getBlockState();
-        if (!state.hasProperty(EprBlock.ETAT)) {
+        if (!state.hasProperty(EprBlock.ETAT) || !state.hasProperty(EprBlock.CORIUM)) {
             return;
         }
         EprBlock.Etat etat = switch (core.mode()) {
             case MARCHE -> core.waitingForBoron() ? EprBlock.Etat.ALARME : EprBlock.Etat.MARCHE;
             case AU -> EprBlock.Etat.ALARME;
-            default -> EprBlock.Etat.ARRET;
+            default -> core.damage() > 0.0d || core.melt() != EprCore.Melt.NONE ? EprBlock.Etat.ALARME
+                    : EprBlock.Etat.ARRET;
         };
-        if (state.getValue(EprBlock.ETAT) != etat && level != null) {
-            level.setBlock(worldPosition, state.setValue(EprBlock.ETAT, etat), Block.UPDATE_CLIENTS);
+        EprCore.Melt melt = core.melt();
+        boolean corium = melt == EprCore.Melt.RECUPERATEUR || melt == EprCore.Melt.A_SEC
+                || melt == EprCore.Melt.PERCEE;
+        BlockState next = state.setValue(EprBlock.ETAT, etat).setValue(EprBlock.CORIUM, corium);
+        if (next != state && level != null) {
+            level.setBlock(worldPosition, next, Block.UPDATE_CLIENTS);
         }
     }
 
@@ -301,24 +482,79 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
             }
             case AU -> said = core.rearm() ? "Arret d'urgence rearme : le reacteur est a l'arret."
                     : "Rearmement impossible : les grappes tombent encore.";
-            default -> said = core.start() ? "Demarrage : grappes d'arret, puis approche de la criticite par dilution."
-                    : "Demarrage impossible : il faut des assemblages dans la cuve.";
+            default -> {
+                int blocker = startBlocker();
+                if (blocker != 0) {
+                    said = refusalText(blocker);
+                    refused = blocker;
+                    refusedTicks = 80;
+                } else {
+                    said = core.start() ? "Demarrage : grappes d'arret, puis approche de la criticite par dilution."
+                            : "Demarrage impossible.";
+                }
+            }
         }
         updateState();
         setChanged();
         return said;
     }
 
+    /** Ce qui empeche de demarrer : 0 rien, sinon un {@code EprMenu.REFUSED_*}. */
+    public int startBlocker() {
+        if (core.melt() != EprCore.Melt.NONE) {
+            return EprMenu.REFUSED_MELTED;
+        }
+        if (core.damage() > 0.0d) {
+            return EprMenu.REFUSED_DAMAGED;
+        }
+        if (core.inventory() < 0.9d * EprCore.PRIMARY_MB) {
+            return EprMenu.REFUSED_WATER;
+        }
+        if (trainsOn() < TRAINS_TO_START) {
+            return EprMenu.REFUSED_TRAINS;
+        }
+        return core.loaded() == 0 ? EprMenu.REFUSED_EMPTY : 0;
+    }
+
+    /** Pourquoi le reacteur ne peut pas demarrer, en clair ({@code null} : rien ne l'empeche). */
+    public String refusal() {
+        int blocker = startBlocker();
+        return blocker == 0 ? null : refusalText(blocker);
+    }
+
+    static String refusalText(int blocker) {
+        return switch (blocker) {
+            case EprMenu.REFUSED_MELTED -> "Demarrage impossible : le coeur a fondu.";
+            case EprMenu.REFUSED_DAMAGED -> "Demarrage impossible : le coeur est endommage, videz la cuve.";
+            case EprMenu.REFUSED_WATER -> "Demarrage impossible : le primaire manque d'eau, l'injection de securite"
+                    + " le remplit.";
+            case EprMenu.REFUSED_TRAINS -> "Demarrage impossible : il faut deux trains de sauvegarde en service.";
+            default -> "Demarrage impossible : il faut des assemblages dans la cuve.";
+        };
+    }
+
     /** Les boutons de la salle de commande ({@link EprMenu}). */
     public boolean button(int id, Player player) {
         switch (id) {
-            case EprMenu.BUTTON_TOGGLE -> toggle();
+            case EprMenu.BUTTON_TOGGLE -> {
+                int before = refusedTicks;
+                String said = toggle();
+                if (player instanceof ServerPlayer server) {
+                    boolean no = refusedTicks > before;
+                    server.sendSystemMessage(Component.literal(said)
+                            .withStyle(no ? ChatFormatting.RED : ChatFormatting.GRAY));
+                }
+            }
             case EprMenu.BUTTON_SCRAM -> core.scram(EprCore.Trip.MANUEL);
             case EprMenu.BUTTON_MINUS_10 -> core.setSetpoint(core.setpoint() - 0.10d);
             case EprMenu.BUTTON_MINUS_1 -> core.setSetpoint(core.setpoint() - 0.01d);
             case EprMenu.BUTTON_PLUS_1 -> core.setSetpoint(core.setpoint() + 0.01d);
             case EprMenu.BUTTON_PLUS_10 -> core.setSetpoint(core.setpoint() + 0.10d);
             case EprMenu.BUTTON_UNLOAD -> unloadAll = core.canRefuel() && !unloadAll;
+            case EprMenu.BUTTON_TRAIN_1, EprMenu.BUTTON_TRAIN_2, EprMenu.BUTTON_TRAIN_3, EprMenu.BUTTON_TRAIN_4 -> {
+                int train = id - EprMenu.BUTTON_TRAIN_1;
+                trains[train] = !trains[train];
+            }
             default -> {
                 return false;
             }
@@ -394,8 +630,32 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
             case EprMenu.HOTTEST -> clamp(core.hottest());
             case EprMenu.FLAGS -> (core.waitingForBoron() ? EprMenu.FLAG_BORON : 0)
                     | (core.canRefuel() ? EprMenu.FLAG_REFUEL : 0) | (unloadAll ? EprMenu.FLAG_UNLOAD : 0);
+            case EprMenu.ASG_1, EprMenu.ASG_2, EprMenu.ASG_3, EprMenu.ASG_4 ->
+                    clamp(asg[index - EprMenu.ASG_1] * 1000.0d / ASG_MB);
+            case EprMenu.SAFETY -> safetyBits();
+            case EprMenu.IRWST -> clamp(core.irwst() * 1000.0d / EprCore.IRWST_MB);
+            case EprMenu.INVENTORY -> clamp(core.inventory() * 1000.0d / EprCore.PRIMARY_MB);
+            case EprMenu.INJECTED -> clamp(core.injected());
+            case EprMenu.T_CORE -> clamp(core.tCore());
+            case EprMenu.DAMAGE -> clamp(core.damage() * 1000.0d);
+            case EprMenu.MELT -> core.melt().ordinal();
+            case EprMenu.EROSION -> clamp(core.erosion() * 1000.0d);
+            case EprMenu.MELT_TIME -> clamp(core.meltSeconds());
+            case EprMenu.DOSE -> clamp(directRads() * 10.0d);
+            case EprMenu.REFUSAL -> refusedTicks > 0 ? refused : 0;
             default -> 0;
         };
+    }
+
+    /** Les trains en service (bits 0 a 3), ceux dont l'ASG verse (4 a 7), l'injection, les soupapes. */
+    private int safetyBits() {
+        int bits = asgFlow << 4;
+        for (int i = 0; i < TRAINS; i++) {
+            bits |= trains[i] ? 1 << i : 0;
+        }
+        bits |= core.injected() > 0.0d ? EprMenu.SAFETY_INJECTING : 0;
+        bits |= core.reliefOpen() ? EprMenu.SAFETY_RELIEF : 0;
+        return bits;
     }
 
     /** Un octet de la carte du coeur : le type (15 : vide) et l'epuisement en seize crans. */
@@ -453,6 +713,12 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         }
         output.putIntArray("types", core.saveTypes());
         output.putIntArray("burnup", core.saveBurnup());
+        output.putIntArray("asg", asg.clone());
+        int off = 0;
+        for (int i = 0; i < TRAINS; i++) {
+            off |= trains[i] ? 0 : 1 << i;
+        }
+        output.putInt("trains_off", off);
     }
 
     @Override
@@ -476,6 +742,14 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
             core.loadState(state);
         }
         core.loadAssemblies(input.getIntArray("types").orElse(null), input.getIntArray("burnup").orElse(null));
+        int[] savedAsg = input.getIntArray("asg").orElse(null);
+        for (int i = 0; i < TRAINS; i++) {
+            asg[i] = savedAsg != null && i < savedAsg.length ? Math.max(0, Math.min(ASG_MB, savedAsg[i])) : ASG_MB;
+        }
+        int off = input.getIntOr("trains_off", 0);
+        for (int i = 0; i < TRAINS; i++) {
+            trains[i] = (off & (1 << i)) == 0;
+        }
     }
 
     // -- Les cases (entonnoirs, convoyeurs) --------------------------------------------------------
@@ -559,7 +833,8 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
 
     /**
      * Le reacteur disparait (casse, souffle) : ses cases tombent (le jeu s'en charge pour un
-     * {@code Container}), et les assemblages de la cuve avec, neufs ou chauds.
+     * {@code Container}), et les assemblages de la cuve avec, neufs ou chauds ; le coeur fondu, rien
+     * que son corium, laisse sur place.
      */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -567,10 +842,18 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         if (level == null || level.isClientSide()) {
             return;
         }
+        if (state.hasProperty(EprBlock.FACING)) {
+            EprAccident.broken(level, pos, state.getValue(EprBlock.FACING), core);
+        }
+        if (core.melt() != EprCore.Melt.NONE) {
+            // le coeur fondu n'a plus d'assemblages : son corium reste sur place (EprAccident)
+            core.loadAssemblies(null, null);
+            return;
+        }
         for (int i = 0; i < EprCore.CORE; i++) {
             EprFuel fuel = core.fuel(i);
             if (fuel != null) {
-                ItemStack out = spentItem(fuel, core.burnup(i));
+                ItemStack out = spentItem(fuel, wornOut(i));
                 if (!out.isEmpty()) {
                     Block.popResource(level, pos, out);
                 }

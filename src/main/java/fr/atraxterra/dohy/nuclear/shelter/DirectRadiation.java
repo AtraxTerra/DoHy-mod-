@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -260,6 +261,13 @@ public final class DirectRadiation {
             return 0.0d;
         }
         return DirectSources.contents(level, pos);
+    }
+
+    /**
+     * Ce que rayonne un objet tenu en main, en RAD/s par unite (le danger d'objet de NTM) ; 0 sans NTM.
+     */
+    public static double itemRads(ItemStack stack) {
+        return NtmRadiation.itemRads(stack);
     }
 
     /**

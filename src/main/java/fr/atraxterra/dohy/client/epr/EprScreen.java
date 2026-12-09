@@ -18,9 +18,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * La salle de commande de l'EPR : la carte du coeur (241 assemblages, colores selon leur
- * epuisement, qui luisent en bleu quand le reacteur tourne), la puissance et sa consigne, les
- * boutons de conduite, le primaire, les grappes, le bore et le xenon, les generateurs de vapeur.
+ * La salle de commande de l'EPR, en deux onglets.
+ *
+ * <ul>
+ *   <li>Conduite : la carte du coeur (241 assemblages, colores selon leur epuisement, qui luisent en
+ *       bleu quand le reacteur tourne), la puissance et sa consigne, les boutons de conduite, le
+ *       primaire, les grappes, le bore et le xenon.</li>
+ *   <li>Surete : les quatre trains de sauvegarde (leur bache ASG, leur injection, isoler ou remettre en
+ *       service), l'enceinte (la bache IRWST, l'eau du primaire, les soupapes, le rayonnement a la porte)
+ *       et l'accident grave, stade par stade.</li>
+ * </ul>
+ * Les generateurs de vapeur restent en bas a droite dans les deux.
  */
 public final class EprScreen extends UiContainerScreen<EprMenu> {
 
@@ -55,8 +63,52 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
     private static final Button UNLOAD = new Button(EprMenu.BUTTON_UNLOAD, MID_X, 142, 78, 11);
     private static final Button[] BUTTONS = {MINUS_10, MINUS_1, PLUS_1, PLUS_10, TOGGLE, SCRAM, UNLOAD};
 
+    /** Les onglets, apres le titre. */
+    private static final Button TAB_DRIVE = new Button(-1, 142, 13, 38, 11);
+    private static final Button TAB_SAFETY = new Button(-2, 183, 13, 32, 11);
+    /** Les quatre trains : une colonne chacun. */
+    private static final int TRAIN_X = 14;
+    private static final int TRAIN_PITCH = 30;
+    private static final Button[] TRAIN_BUTTONS = {
+        new Button(EprMenu.BUTTON_TRAIN_1, TRAIN_X, 121, 26, 11),
+        new Button(EprMenu.BUTTON_TRAIN_2, TRAIN_X + TRAIN_PITCH, 121, 26, 11),
+        new Button(EprMenu.BUTTON_TRAIN_3, TRAIN_X + 2 * TRAIN_PITCH, 121, 26, 11),
+        new Button(EprMenu.BUTTON_TRAIN_4, TRAIN_X + 3 * TRAIN_PITCH, 121, 26, 11)};
+    private static final String[] STAGES = {"FUSION EN CUVE", "RECUPERATEUR NOYE", "RECUPERATEUR A SEC",
+        "RADIER PERCE"};
+    /** Pourquoi le demarrage vient d'etre refuse ({@code EprMenu.REFUSED_*}). */
+    private static final String[] REFUSALS = {"", "COEUR FONDU", "COEUR ENDOMMAGE", "PRIMAIRE A REMPLIR",
+        "DEUX TRAINS REQUIS", "CUVE VIDE"};
+
+    /** Le dernier onglet ouvert, retrouve a la prochaine ouverture. */
+    private static boolean remembered;
+    private boolean safety = remembered;
+
     public EprScreen(EprMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
+    }
+
+    /** L'onglet de surete (vrai) ou de conduite. */
+    public void showSafety(boolean on) {
+        safety = on;
+        remembered = on;
+    }
+
+    public boolean showsSafety() {
+        return safety;
+    }
+
+    private EprCore.Melt melt() {
+        int m = menu.get(EprMenu.MELT);
+        return EprCore.Melt.values()[Math.max(0, Math.min(EprCore.Melt.values().length - 1, m))];
+    }
+
+    private int trainsOn() {
+        return Integer.bitCount(menu.get(EprMenu.SAFETY) & 0xF);
+    }
+
+    private static boolean blink() {
+        return (System.currentTimeMillis() / 500L) % 2L == 0L;
     }
 
     private EprCore.Mode mode() {
@@ -99,7 +151,8 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
     @Override
     protected void drawPanel(UiGraphics g, int mouseX, int mouseY) {
         g.panel(0, 0, WIDTH, HEIGHT);
-        title(g, "REACTEUR EPR", 14, 12, 14, 150, Ui.RED, Ui.RED_SHADE);
+        title(g, "REACTEUR EPR", 14, 12, 14, 126, Ui.RED, Ui.RED_SHADE);
+        tabs(g, mouseX, mouseY);
         badge(g);
         for (int index = 0; index < 3; index++) {
             frame(g, menu.slots.get(index), false);
@@ -109,20 +162,66 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         g.text(Ui.PIXEL, "BORE", EprMenu.BORON_X - 1, EprMenu.FUEL_Y - 9, 4.0f, Ui.MUTED);
         g.text(Ui.PIXEL, "SORTI", EprMenu.SPENT_X - 1, EprMenu.FUEL_Y - 9, 4.0f, Ui.MUTED);
 
-        g.section(12, 32, "section_resources", "COEUR", 120);
-        coreMap(g);
-        g.section(MID_X, 32, "section_fuel", "PUISSANCE", 80);
-        power(g, mouseX, mouseY);
-        g.section(RIGHT_X, 32, "section_craft", "PRIMAIRE", 84);
-        primary(g);
+        if (safety) {
+            g.section(12, 32, "section_upgrade", "TRAINS", 120);
+            trains(g, mouseX, mouseY);
+            g.section(MID_X, 32, "section_resources", "ENCEINTE", 80);
+            containment(g);
+            g.section(RIGHT_X, 32, "section_melt", "ACCIDENT", 84);
+            accident(g);
+        } else {
+            g.section(12, 32, "section_resources", "COEUR", 120);
+            coreMap(g);
+            g.section(MID_X, 32, "section_fuel", "PUISSANCE", 80);
+            power(g, mouseX, mouseY);
+            g.section(RIGHT_X, 32, "section_craft", "PRIMAIRE", 84);
+            primary(g);
+        }
         steam(g);
+        int refused = menu.get(EprMenu.REFUSAL);
+        if (refused > 0 && refused < REFUSALS.length) {
+            g.text(Ui.PIXEL, g.fit(Ui.PIXEL, "REFUS : " + REFUSALS[refused], 4.0f, 104), MID_X, 156, 4.0f, ORANGE);
+        }
+    }
+
+    /** Les deux onglets ; celui de la surete rougit quand elle demande l'attention. */
+    private void tabs(UiGraphics g, int mouseX, int mouseY) {
+        tab(g, TAB_DRIVE, "CONDUITE", !safety, Ui.MUTED, mouseX, mouseY);
+        int alert = safetyAlert();
+        int color = alert == 2 ? (blink() ? RED : Ui.WHITE) : alert == 1 ? ORANGE : Ui.MUTED;
+        tab(g, TAB_SAFETY, "SURETE", safety, color, mouseX, mouseY);
+    }
+
+    private static void tab(UiGraphics g, Button b, String label, boolean active, int color, int mouseX,
+                            int mouseY) {
+        int face = active ? 0xFF4A4955 : 0xFF2B2A33;
+        g.button(b.x(), b.y(), b.w(), b.h(), face, 0xFF17161B, !active && b.over(mouseX, mouseY));
+        if (active) {
+            g.rect(b.x() + 3, b.y() + b.h() - 3, b.w() - 6, 1, Ui.RED);
+        }
+        g.centered(Ui.PIXEL, label, b.x() + b.w() / 2.0f, b.y() + 3.0f, 4.0f,
+                active && color == Ui.MUTED ? Ui.WHITE : color);
+    }
+
+    /** 2 : le coeur est abime ; 1 : les secours travaillent ou trop de trains sont isoles ; 0 : rien. */
+    private int safetyAlert() {
+        if (melt() != EprCore.Melt.NONE || menu.get(EprMenu.DAMAGE) > 0) {
+            return 2;
+        }
+        int bits = menu.get(EprMenu.SAFETY);
+        boolean busy = (bits & (EprMenu.SAFETY_INJECTING | EprMenu.SAFETY_RELIEF | 0xF0)) != 0;
+        return busy || trainsOn() < EprBlockEntity.TRAINS_TO_START ? 1 : 0;
     }
 
     private void badge(UiGraphics g) {
         EprCore.Mode mode = mode();
+        EprCore.Melt melt = melt();
         String text;
         int color;
-        if (mode == EprCore.Mode.AU) {
+        if (melt != EprCore.Melt.NONE) {
+            text = "FUSION DU COEUR";
+            color = RED;
+        } else if (mode == EprCore.Mode.AU) {
             text = "ARRET D'URGENCE";
             color = RED;
         } else if (mode == EprCore.Mode.MARCHE) {
@@ -133,22 +232,33 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
             color = Ui.MUTED;
         }
         float w = g.width(Ui.PIXEL, text, 5.0f) + 10;
-        int fill = mode == EprCore.Mode.AU ? 0xFF3A1412 : mode == EprCore.Mode.MARCHE ? 0xFF10301B : 0xFF26262C;
+        int fill = color == RED ? 0xFF3A1412 : mode == EprCore.Mode.MARCHE ? 0xFF10301B : 0xFF26262C;
         g.paint().framed(WIDTH - 14 - w, 12, w, 12, 3.0f, fill, color, 1);
         g.centered(Ui.PIXEL, text, WIDTH - 14 - w / 2.0f, 15, 5.0f, color);
         String alarm = null;
-        if (mode == EprCore.Mode.AU) {
+        boolean red = mode == EprCore.Mode.AU;
+        boolean relief = (menu.get(EprMenu.SAFETY) & EprMenu.SAFETY_RELIEF) != 0;
+        if (melt != EprCore.Melt.NONE) {
+            alarm = STAGES[melt.ordinal() - 1];
+            red = true;
+        } else if (menu.get(EprMenu.DAMAGE) > 0) {
+            alarm = menu.get(EprMenu.INVENTORY) < 350 ? "COEUR DECOUVERT" : "COEUR ENDOMMAGE";
+            red = true;
+        } else if (mode == EprCore.Mode.AU) {
             alarm = trip().label.toUpperCase(Locale.ROOT);
         } else if (flag(EprMenu.FLAG_BORON)) {
             alarm = "BORE INSUFFISANT";
+        } else if (relief) {
+            alarm = "SOUPAPES DU PRESSURISEUR";
         } else if (menu.get(EprMenu.VENTED) > 0) {
-            alarm = "SOUPAPES OUVERTES";
+            alarm = "SOUPAPES DES GV OUVERTES";
         } else if (menu.get(EprMenu.SG_LEVEL) < 300 && menu.get(EprMenu.LOADED) > 0) {
             alarm = "NIVEAU BAS DES GV";
+        } else if (trainsOn() < EprBlockEntity.TRAINS_TO_START) {
+            alarm = "MOINS DE DEUX TRAINS";
         }
         if (alarm != null) {
-            g.right(Ui.PIXEL, g.fit(Ui.PIXEL, alarm, 4.0f, 150), WIDTH - 14, 26, 4.0f,
-                    mode == EprCore.Mode.AU ? RED : ORANGE);
+            g.right(Ui.PIXEL, g.fit(Ui.PIXEL, alarm, 4.0f, 150), WIDTH - 14, 26, 4.0f, red ? RED : ORANGE);
         }
     }
 
@@ -288,10 +398,148 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         }
     }
 
+    // -- La surete ---------------------------------------------------------------------------------
+
+    /** Les quatre trains : la bache ASG, ce qui coule (ASG, injection), le bouton pour isoler. */
+    private void trains(UiGraphics g, int mouseX, int mouseY) {
+        int bits = menu.get(EprMenu.SAFETY);
+        boolean injecting = (bits & EprMenu.SAFETY_INJECTING) != 0;
+        for (int i = 0; i < EprBlockEntity.TRAINS; i++) {
+            int x = TRAIN_X + i * TRAIN_PITCH;
+            boolean on = (bits & (1 << i)) != 0;
+            boolean pouring = (bits & (1 << (4 + i))) != 0;
+            float level = menu.get(EprMenu.ASG_1 + i) / 1000.0f;
+            g.centered(Ui.PIXEL, "TRAIN " + (i + 1), x + 13, 44, 4.0f, on ? Ui.WHITE : Ui.MUTED);
+            g.gauge(x + 8, 52, 10, 44, level, !on ? Ui.DISABLED : level < 0.25f ? ORANGE : CYAN);
+            g.centered(Ui.PIXEL, f0(level * 100.0f) + " %", x + 13, 99, 3.5f, on ? Ui.TEXT : Ui.MUTED);
+            light(g, x + 2, 106, pouring, CYAN);
+            g.text(Ui.PIXEL, "ASG", x + 9, 106, 3.5f, pouring ? CYAN : Ui.MUTED);
+            light(g, x + 2, 113, on && injecting, ORANGE);
+            g.text(Ui.PIXEL, "RIS", x + 9, 113, 3.5f, on && injecting ? ORANGE : Ui.MUTED);
+            Button b = TRAIN_BUTTONS[i];
+            button(g, b, on ? "ACTIF" : "ISOLE", on ? Ui.GREEN_DARK : 0xFF6B6A75, on ? 0xFF085A20 : 0xFF2B2A33,
+                    mouseX, mouseY);
+        }
+        int count = trainsOn();
+        g.text(Ui.PIXEL, count + " / 4 EN SERVICE", TRAIN_X, 138, 4.0f,
+                count < EprBlockEntity.TRAINS_TO_START ? RED : count < 4 ? ORANGE : Ui.GREEN);
+        g.text(Ui.PIXEL, "DEUX POUR DEMARRER", TRAIN_X, 145, 3.5f, Ui.MUTED);
+    }
+
+    private static void light(UiGraphics g, int x, int y, boolean on, int color) {
+        g.rect(x, y, 5, 5, 0xFF0F0F12);
+        g.rect(x + 1, y + 1, 3, 3, on ? color : 0xFF2E2D34);
+    }
+
+    private static void bar(UiGraphics g, int x, int y, int w, int h, float fill, int color) {
+        Paint p = g.paint();
+        p.round(x, y, w, h, 2.0f, 0xFF2E2D34);
+        float f = Math.max(0.0f, Math.min(1.0f, fill));
+        if (f > 0.0f) {
+            p.round(x, y, Math.max(2.0f, w * f), h, 2.0f, color);
+        }
+    }
+
+    /** L'enceinte : la bache IRWST, l'eau du primaire, l'injection, les soupapes, la porte. */
+    private void containment(UiGraphics g) {
+        int x = MID_X;
+        float irwst = menu.get(EprMenu.IRWST) / 1000.0f;
+        g.text(Ui.PIXEL, "BACHE IRWST", x, 44, 4.0f, Ui.MUTED);
+        g.right(Ui.PIXEL, f0(irwst * 100.0f) + " %", x + 78, 44, 4.0f, Ui.TEXT);
+        bar(g, x, 51, 78, 6, irwst, irwst < 0.25f ? ORANGE : CYAN);
+        float inventory = menu.get(EprMenu.INVENTORY) / 1000.0f;
+        g.text(Ui.PIXEL, "EAU DU PRIMAIRE", x, 63, 4.0f, Ui.MUTED);
+        g.right(Ui.PIXEL, f0(inventory * 100.0f) + " %", x + 78, 63, 4.0f, Ui.TEXT);
+        bar(g, x, 70, 78, 6, inventory, inventory < 0.35f ? RED : inventory < 0.9f ? ORANGE : CYAN);
+        int injected = menu.get(EprMenu.INJECTED);
+        g.text(Ui.PIXEL, injected > 0 ? "INJECTION " + injected + " MB/T" : "INJECTION AU REPOS", x, 83, 4.0f,
+                injected > 0 ? ORANGE : Ui.MUTED);
+        boolean relief = (menu.get(EprMenu.SAFETY) & EprMenu.SAFETY_RELIEF) != 0;
+        g.text(Ui.PIXEL, relief ? "SOUPAPES OUVERTES" : "SOUPAPES FERMEES", x, 91, 4.0f, relief ? ORANGE : Ui.MUTED);
+        int dose = menu.unsigned(EprMenu.DOSE);
+        g.text(Ui.PIXEL, "A LA PORTE", x, 104, 4.0f, Ui.MUTED);
+        g.text(Ui.TITLE, big(dose), x, 111, 9.0f, dose <= 0 ? Ui.GREEN : dose < 1000 ? ORANGE : RED);
+        g.text(Ui.PIXEL, "MSV/S A UN BLOC", x, 122, 3.5f, Ui.MUTED);
+        boolean breached = melt() == EprCore.Melt.PERCEE;
+        g.text(Ui.PIXEL, "DOUBLE ENCEINTE", x, 134, 4.0f, Ui.MUTED);
+        g.text(Ui.PIXEL, breached ? "CONTOURNEE" : "ETANCHE", x, 141, 4.5f, breached ? RED : Ui.GREEN);
+    }
+
+    /** L'accident grave : les gaines, le coeur degrade, les stades, ce qu'il reste a faire. */
+    private void accident(UiGraphics g) {
+        int x = RIGHT_X;
+        int tCore = menu.get(EprMenu.T_CORE);
+        int damage = menu.get(EprMenu.DAMAGE);
+        EprCore.Melt melt = melt();
+        row(g, "GAINES", big(tCore) + " C", 44, tCore > 2000 ? RED : tCore > 1200 ? ORANGE : Ui.TEXT);
+        row(g, "COEUR DEGRADE", f0(damage / 10.0d) + " %", 52, damage > 0 ? RED : Ui.TEXT);
+        bar(g, x, 60, 84, 5, damage / 1000.0f, RED);
+        for (int i = 0; i < STAGES.length; i++) {
+            EprCore.Melt stage = EprCore.Melt.values()[i + 1];
+            int y = 72 + i * 10;
+            boolean current = melt == stage;
+            boolean passed = melt.ordinal() > stage.ordinal();
+            int lamp = current ? (blink() ? RED : 0xFF7A1D1A) : passed ? 0xFF5A2A28 : 0xFF2E2D34;
+            g.rect(x, y, 6, 6, 0xFF0F0F12);
+            g.rect(x + 1, y + 1, 4, 4, lamp);
+            g.text(Ui.PIXEL, STAGES[i], x + 9, y + 1, 4.0f, current ? Ui.WHITE : passed ? Ui.MUTED : Ui.DISABLED);
+        }
+        String note;
+        int color;
+        switch (melt) {
+            case NONE -> {
+                if (menu.get(EprMenu.INVENTORY) < 350) {
+                    note = "COEUR A NU : DE L'EAU !";
+                    color = RED;
+                } else if (damage > 0) {
+                    note = "VIDEZ LA CUVE";
+                    color = ORANGE;
+                } else {
+                    note = "COEUR SOUS L'EAU";
+                    color = Ui.GREEN;
+                }
+            }
+            case CUVE -> {
+                double left = Math.max(0.0d, EprCore.VESSEL_SECONDS - menu.get(EprMenu.MELT_TIME));
+                note = "CEDE DANS " + f0(left) + " S";
+                color = RED;
+            }
+            case RECUPERATEUR -> {
+                note = "CORIUM RETENU";
+                color = ORANGE;
+            }
+            case A_SEC -> {
+                note = "RADIER RONGE A " + f0(menu.get(EprMenu.EROSION) / 10.0d) + " %";
+                color = RED;
+            }
+            default -> {
+                note = "RADON, RETOMBEES";
+                color = RED;
+            }
+        }
+        g.text(Ui.PIXEL, g.fit(Ui.PIXEL, note, 4.5f, 84), x, 116, 4.5f, color);
+        if (melt == EprCore.Melt.A_SEC) {
+            bar(g, x, 125, 84, 4, menu.get(EprMenu.EROSION) / 1000.0f, RED);
+        } else if (melt == EprCore.Melt.RECUPERATEUR) {
+            g.text(Ui.PIXEL, "GARDEZ LA BACHE PLEINE", x, 125, 3.5f, Ui.MUTED);
+        }
+    }
+
     // -- Le premier plan ---------------------------------------------------------------------------
 
     @Override
     protected void drawForeground(UiGraphics g, int mouseX, int mouseY) {
+        tip(g, mouseX, mouseY, TAB_DRIVE.x(), TAB_DRIVE.y(), TAB_DRIVE.w(), TAB_DRIVE.h(), List.of("Conduite",
+                "Le coeur, la puissance, le primaire"));
+        tip(g, mouseX, mouseY, TAB_SAFETY.x(), TAB_SAFETY.y(), TAB_SAFETY.w(), TAB_SAFETY.h(), List.of("Surete",
+                "Les quatre trains de sauvegarde, l'enceinte, l'accident grave"));
+        tip(g, mouseX, mouseY, 252, 166, 8, 56, List.of("Generateurs de vapeur",
+                "Eau " + big(menu.get(EprMenu.WATER) * 1000L) + " / " + big(EprBlockEntity.WATER) + " mB",
+                "Arret d'urgence sous 25 %", "Les baches ASG les alimentent sous 30 %"));
+        if (safety) {
+            safetyTips(g, mouseX, mouseY);
+            return;
+        }
         int index = mapIndex(mouseX, mouseY);
         if (index >= 0) {
             int type = menu.mapType(index);
@@ -322,9 +570,44 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
                     "Sort tous les assemblages, un toutes les demi-secondes",
                     "Ceux qui ont servi sortent chauds : en piscine !"));
         }
-        tip(g, mouseX, mouseY, 252, 166, 8, 56, List.of("Generateurs de vapeur",
-                "Eau " + big(menu.get(EprMenu.WATER) * 1000L) + " / " + big(EprBlockEntity.WATER) + " mB",
-                "Arret d'urgence sous 25 %"));
+    }
+
+    private void safetyTips(UiGraphics g, int mouseX, int mouseY) {
+        for (int i = 0; i < EprBlockEntity.TRAINS; i++) {
+            int x = TRAIN_X + i * TRAIN_PITCH;
+            long asg = Math.round(menu.get(EprMenu.ASG_1 + i) / 1000.0d * EprBlockEntity.ASG_MB);
+            tip(g, mouseX, mouseY, x, 42, 26, 76, List.of("Train de sauvegarde " + (i + 1),
+                    "Bache ASG " + big(asg) + " / " + big(EprBlockEntity.ASG_MB) + " mB",
+                    "ASG : " + EprBlockEntity.ASG_RATE + " mB/t aux generateurs de vapeur sous 30 %",
+                    "RIS : " + f0(EprCore.RIS_RATE / EprBlockEntity.TRAINS) + " mB/t d'eau boree au primaire",
+                    "Remplie par l'eau alimentaire au-dessus de 50 %"));
+            Button b = TRAIN_BUTTONS[i];
+            tip(g, mouseX, mouseY, b.x(), b.y(), b.w(), b.h(), List.of("Isoler / remettre en service",
+                    "Un train isole (entretien) ne verse plus rien",
+                    "Chacun suffit seul ; il en faut deux pour demarrer"));
+        }
+        tip(g, mouseX, mouseY, MID_X, 42, 78, 16, List.of("Bache de l'enceinte (IRWST)",
+                big(Math.round(menu.get(EprMenu.IRWST) / 1000.0d * EprCore.IRWST_MB)) + " / "
+                        + big(Math.round(EprCore.IRWST_MB)) + " mB d'eau boree a 2 500 ppm",
+                "L'injection de securite y puise ; elle noie le recuperateur",
+                "Remplie par l'eau alimentaire au-dessus de 50 %"));
+        tip(g, mouseX, mouseY, MID_X, 61, 78, 16, List.of("Eau du primaire",
+                big(Math.round(menu.get(EprMenu.INVENTORY) / 1000.0d * EprCore.PRIMARY_MB)) + " / "
+                        + big(Math.round(EprCore.PRIMARY_MB)) + " mB",
+                "Sous 90 % : l'injection de securite", "Sous 35 % : le coeur se decouvre"));
+        tip(g, mouseX, mouseY, MID_X, 81, 78, 16, List.of("Soupapes du pressuriseur",
+                "Elles s'ouvrent a 176 bar : l'eau du primaire part en vapeur",
+                "dans l'enceinte, l'injection la remplace (gave-ouvert)"));
+        tip(g, mouseX, mouseY, MID_X, 102, 78, 26, List.of("Rayonnement a la porte",
+                "A un bloc : les assemblages sortis, le coeur abime",
+                "1 RAD = 10 mSv ; il baisse avec le carre de la distance"));
+        tip(g, mouseX, mouseY, MID_X, 132, 78, 16, List.of("Double enceinte",
+                "Beton precontraint et liner d'acier, coque de beton arme",
+                "Elle retient tout, sauf si le radier cede"));
+        tip(g, mouseX, mouseY, RIGHT_X, 70, 84, 40, List.of("L'accident grave",
+                "A 2 800 degres le coeur fond ; 5 minutes plus tard la cuve cede",
+                "Le corium s'etale dans le recuperateur, la bache le noie",
+                "A sec, il ronge le radier : 10 minutes pour le percer"));
     }
 
     private int mapIndex(int mouseX, int mouseY) {
@@ -349,7 +632,16 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         double x = event.x() - getLeftPos();
         double y = event.y() - getTopPos();
         if (event.button() == 0 && minecraft != null && minecraft.gameMode != null) {
-            for (Button b : BUTTONS) {
+            if (TAB_DRIVE.over(x, y) || TAB_SAFETY.over(x, y)) {
+                boolean next = TAB_SAFETY.over(x, y);
+                if (next != safety) {
+                    showSafety(next);
+                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(),
+                            1.2f));
+                }
+                return true;
+            }
+            for (Button b : safety ? TRAIN_BUTTONS : BUTTONS) {
                 if (b == UNLOAD && !flag(EprMenu.FLAG_REFUEL)) {
                     continue;
                 }
