@@ -526,6 +526,36 @@ def tex_feu(t):
             t.px(x, y, mix(rgb("ff6a50"), rgb("b3160c"), min(1.0, d)), 4)
 
 
+def tex_ecran(etat):
+    """L'ecran et les deux voyants de la porte, selon l'etat (en u 9 a 13, v 4 a 9)."""
+    def draw(t):
+        if etat == "marche":
+            t.rect(9, 4, 13, 7, rgb("0b1a10"))
+            for x, y in ((9, 5), (10, 5), (11, 4), (12, 6), (10, 6)):
+                t.px(x, y, rgb("3cf06a"))
+            t.px(10, 8, rgb("4dff78"))
+            t.px(12, 8, rgb("3a1512"))
+        elif etat == "alarme":
+            t.rect(9, 4, 13, 7, rgb("7a0f0b"))
+            t.px(10, 4, rgb("ffd7d0"))
+            t.px(10, 5, rgb("ffd7d0"))
+            t.px(10, 6, rgb("ff5a48"))
+            t.px(12, 5, rgb("ff8a7a"))
+            t.px(10, 8, rgb("123018"))
+            t.px(12, 8, rgb("ff3b2b"))
+        else:
+            t.rect(9, 4, 13, 7, rgb("14181c"))
+            t.px(10, 5, rgb("c98a2b"))
+            t.px(11, 5, rgb("c98a2b"))
+            t.px(10, 8, rgb("123018"))
+            t.px(12, 8, rgb("3a1512"))
+        for x in range(9, 13):
+            t.px(x, 7, rgb("5a5f66"))
+        t.px(9, 8, rgb("5a5f66"))
+        t.px(11, 8, rgb("5a5f66"))
+    return draw
+
+
 def tex_chauffage(t):
     """Le fond du pressuriseur : les cannes chauffantes, cuivre sur acier sombre."""
     t.noise([DARK, DARK_MD], None, 3)
@@ -570,6 +600,9 @@ TEXTURES = {
     "port_vapeur": tex_port_vapeur,
     "chauffage": tex_chauffage,
     "feu": tex_feu,
+    "ecran_arret": tex_ecran("arret"),
+    "ecran_marche": tex_ecran("marche"),
+    "ecran_alarme": tex_ecran("alarme"),
 }
 
 CUTOUT = {"grille", "logo", "trefle", "voyants"}
@@ -1122,15 +1155,29 @@ def part_blockstate():
     return {"variants": variants}
 
 
+ETATS = ("arret", "marche", "alarme")
+
+
 def controller_blockstate():
-    cx, cy, cz = CONTROLLER
+    """La commande : sa case, et l'ecran de la porte selon l'etat (arret, marche, alarme)."""
     variants = {}
-    for facing, yrot in FACING_Y.items():
-        v = {"model": f"dohy:{DIR}/{cx}_{cy}_{cz}"}
-        if yrot:
-            v["y"] = yrot
-        variants[f"facing={facing}"] = v
+    for etat in ETATS:
+        for facing, yrot in FACING_Y.items():
+            v = {"model": f"dohy:{DIR}/porte_{etat}"}
+            if yrot:
+                v["y"] = yrot
+            variants[f"etat={etat},facing={facing}"] = v
     return {"variants": variants}
+
+
+def door_model(pieces, etat):
+    """La case de la commande, et par-dessus l'ecran et les voyants de la porte, lumineux."""
+    screen = Box(35, 7, -2 * E, 39, 12, -E, "ecran_" + etat, light=12)
+    face = {"north": ("ecran_" + etat, [9, 4, 13, 9])}
+    origin = [CONTROLLER[i] * 16 for i in range(3)]
+    frm = [screen.a[i] - origin[i] for i in range(3)]
+    to = [screen.b[i] - origin[i] for i in range(3)]
+    return cell_model(list(pieces) + [(frm, to, face, None, screen)])
 
 
 def mini_uv(face, a, b):
@@ -1389,6 +1436,9 @@ def outputs(images=True):
             for z in range(SIZE[2]):
                 path = os.path.join(ASSETS, "models", DIR, f"{x}_{y}_{z}.json")
                 files[path] = json_bytes(cell_model(cells.get((x, y, z), [])))
+    for etat in ETATS:
+        files[os.path.join(ASSETS, "models", DIR, f"porte_{etat}.json")] = json_bytes(
+            door_model(cells[CONTROLLER], etat))
     files[os.path.join(ASSETS, "blockstates", "epr_part.json")] = json_bytes(part_blockstate())
     files[os.path.join(ASSETS, "blockstates", "epr.json")] = json_bytes(controller_blockstate())
     files[os.path.join(ASSETS, "models", "item", "epr.json")] = json_bytes(miniature())

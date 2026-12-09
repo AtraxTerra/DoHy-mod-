@@ -1,21 +1,29 @@
 package fr.atraxterra.dohy.nuclear.epr;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,27 +38,45 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * et la cuve, la foret des mecanismes de grappes, les quatre generateurs de vapeur et
  * leurs pompes, le pressuriseur et le pont polaire.
  *
- * <p>Ce bloc est la commande : les parties lui renvoient les clics. Le casser, ou casser
- * n'importe quelle partie, rend le reacteur entier en objet.
+ * <p>Ce bloc est la commande : il porte le coeur ({@link EprBlockEntity}) et les parties lui
+ * renvoient les clics. Le casser, ou casser n'importe quelle partie, rend le reacteur entier
+ * en objet, et ce qu'il contient avec. Les voyants de la porte ({@link #ETAT}) disent s'il
+ * est a l'arret, en marche ou en alarme.
+ *
+ * <p>A la main : un clic dit l'etat du reacteur ; accroupi, le bouton marche-arret (il rearme
+ * apres un arret d'urgence) ; un assemblage ou du bore en main, il le prend.
  */
-public class EprBlock extends Block {
+public class EprBlock extends BaseEntityBlock {
 
     public static final MapCodec<EprBlock> CODEC = simpleCodec(EprBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Etat> ETAT = EnumProperty.create("etat", Etat.class);
+
+    /** Les voyants de la porte. */
+    public enum Etat implements StringRepresentable {
+        ARRET,
+        MARCHE,
+        ALARME;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
 
     public EprBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ETAT, Etat.ARRET));
     }
 
     @Override
-    protected MapCodec<? extends Block> codec() {
+    protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, ETAT);
     }
 
     @Override
@@ -99,16 +125,54 @@ public class EprBlock extends Block {
         Epr.removeParts(level, pos, state.getValue(FACING));
     }
 
+    /** Un assemblage neuf ou du bore en main : le reacteur le prend. */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        boolean wanted = EprBlockEntity.fuelOf(stack) != null || EprBlockEntity.boronValue(stack) > 0.0d;
+        if (!wanted) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof EprBlockEntity reactor
+                && player instanceof ServerPlayer server) {
+            int moved = reactor.insert(player, stack);
+            server.sendSystemMessage(Component.literal(moved > 0 ? "Le reacteur prend " + moved + " objet(s)."
+                    : "La case est pleine.").withStyle(moved > 0 ? ChatFormatting.GRAY : ChatFormatting.RED), true);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Main vide : l'etat du reacteur ; accroupi, le bouton marche-arret. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
-        if (!level.isClientSide() && player instanceof ServerPlayer server) {
-            server.sendSystemMessage(Component.literal("Reacteur EPR : 4 boucles, 155 bar, 4590 MW thermiques. ")
-                    .withStyle(ChatFormatting.GOLD)
-                    .append(Component.literal("Cuve, generateurs de vapeur et pompes en place.")
-                            .withStyle(ChatFormatting.GRAY)), true);
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof EprBlockEntity reactor
+                && player instanceof ServerPlayer server) {
+            if (player.isShiftKeyDown()) {
+                server.sendSystemMessage(Component.literal(reactor.toggle()).withStyle(ChatFormatting.GOLD), true);
+            } else {
+                EprReports.status(reactor).forEach(server::sendSystemMessage);
+            }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new EprBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        if (level.isClientSide()) {
+            return null;
+        }
+        return (tickLevel, pos, tickState, entity) -> {
+            if (entity instanceof EprBlockEntity reactor) {
+                reactor.serverTick();
+            }
+        };
     }
 
     @Override
