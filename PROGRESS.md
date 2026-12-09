@@ -212,6 +212,25 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — La piscine de combustible
+
+Demandé : « Refais le modèle du bloc, un modèle 3D, 1 2 (utilise le mod ntm pour ce système) 3 4,
+n'hésite pas à modifier le mod ntm, en mettant des crédits ».
+
+Le fût de piscine de NTM NEXT est modifié de l'extérieur (crochets facultatifs `mixin/ntm`, assets de
+DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
+
+- **Le ratelier en 3D** : seize tubes d'acier, quatre capots de levage, douze alvéoles qui montrent un
+  assemblage par case pleine (propriété `fill`), noyable (`waterlogged`), transparent à la lumière.
+  Un voisin noyé compte comme une face d'eau pour NTM.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
+|---|---|
+| Ratelier posé à sec, 12 puis 5 déchets | `fill=12`, `fill=5`, assemblages à leur place |
+| Bassin de 3 x 3 rateliers sous 2 blocs d'eau | les 9 rateliers noyés tout seuls, leurs `fill` justes (12, 6, 3, 12, 12, 9, 1, 0, 12) |
+| Faces d'eau comptées par NTM | 5 au milieu du bassin et dans un coin (1 et 3 avant), 0 à sec |
+| Rendu | ratelier sous l'eau sans bulle d'air, objet en 3D dans l'inventaire |
+
 ### 2026-12-09 (suite) — Les doses en millisieverts
 
 Demandé : « Pourrais-tu modifier les valeur RAD/s par mSv/s ».

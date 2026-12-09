@@ -5906,6 +5906,31 @@
       }
     },
     {
+      "id": "ntm_piscine",
+      "category": "technique",
+      "order": 9,
+      "icon": "minecraft:water_bucket",
+      "title": "Piscine NTM",
+      "card": [
+        "Le ratelier de piscine",
+        "Refroidir le combustible"
+      ],
+      "summary": [
+        "Le combustible use sort chaud et radioactif des reacteurs : il refroidit dans des rateliers, au fond d'une piscine."
+      ],
+      "sections": [
+        {
+          "title": "Le ratelier",
+          "text": [
+            "Le fut de piscine de NTM NEXT devient un ratelier : seize tubes d'acier, dont douze alveoles, une par case. Chaque alveole pleine montre son assemblage.",
+            "- Pose-le au fond d'une piscine : il se noie tout seul quand l'eau le recouvre (ou au seau).",
+            "- Il refroidit les dechets chauds d'autant plus vite qu'il a d'eau autour. Un ratelier voisin noye compte comme de l'eau : range-les cote a cote.",
+            "- Le fut et son fonctionnement sont de l'equipe de NTM NEXT ; Berskar en a refait le dessin."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ntm_espace",
       "category": "technique",
       "order": 10,

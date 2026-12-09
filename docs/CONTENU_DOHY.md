@@ -2254,6 +2254,37 @@ Demande du joueur : « Pourrais-tu modifier les valeur RAD/s par mSv/s ».
   chiffres utiles (« 3.500 RAD/s » donne « 35.0 mSv/s »), la virgule ou le point du texte d'origine.
   Un texte déjà en mSv n'est pas reconverti.
 
+## La piscine de combustible (2026-12-09)
+
+Demande du joueur : « Refais le modèle du bloc, un modèle 3D, 1 2 (utilise le mod ntm pour ce système)
+3 4, n'hésite pas à modifier le mod ntm, en mettant des crédits ».
+
+Le fût de piscine de NTM NEXT (`hbm:machine_waste_drum`) refroidit les déchets nucléaires chauds quand
+il est sous l'eau. Le bloc, son menu et son refroidissement sont l'œuvre de l'équipe de NTM NEXT (HBM
+pour le mod d'origine, movblock et les contributeurs de Warfactory pour le portage) ; NTM: Cursed (Leafia)
+y refroidit aussi son combustible. DoHy le modifie de l'extérieur, sans copier de code de NTM ni rien
+retirer : des crochets facultatifs (`mixin/ntm`, `dohy-ntm.mixins.json` : sans NTM, rien ne casse) et ses
+propres assets, chargés après ceux de NTM (dépendance `hbm` en `AFTER`).
+
+### Le ratelier en 3D
+
+- **Le modèle** (`tools/piscine_assets.py`, dessiné pixel par pixel) : un ratelier de stockage comme ceux
+  des piscines de combustible usé, fait de seize tubes carrés en acier boré, soudés côte à côte, posé
+  sur quatre pieds. Les quatre tubes d'angle sont fermés par un capot jaune et noir (l'œil de levage),
+  les **douze autres sont les alvéoles**, une par case de l'inventaire du fût. Sur les flancs : les
+  soudures, une plaque d'identification, une lumière en bas de chaque tube pour que l'eau circule.
+- **Les assemblages** : chaque alvéole pleine montre un assemblage de combustible (crayons de zircaloy,
+  grilles d'espacement, tête claire et anse de manutention). Les alvéoles se remplissent du centre vers
+  le bord. La propriété `fill` (0 à 12), ajoutée au bloc de NTM, compte les cases pleines.
+- **Noyable** comme un escalier (`waterlogged`) : posé dans l'eau, au seau, à l'éponge, et tout seul
+  quand une eau de source le recouvre. Le modèle ouvert se voit sous l'eau sans bulle d'air.
+- **Il ne cache plus ses voisins** et laisse passer la lumière (comme une vitre), pour que ses alvéoles
+  soient éclairées ; il reste plein pour marcher dessus.
+- **Le refroidissement de NTM ne change pas**, à un détail près : un ratelier voisin noyé compte comme
+  une face d'eau (au milieu d'une rangée de rateliers noyés, on refroidit comme entouré d'eau), et un
+  ratelier noyé a au moins une face d'eau.
+- **L'objet** montre le ratelier plein. En français, le bloc s'appelle « Ratelier de piscine ».
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses
