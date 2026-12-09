@@ -106,20 +106,22 @@ public final class PoolRack {
     }
 
     /**
-     * Le tick du ratelier (serveur), avant celui de NTM : tous les 10 ticks, il montre autant
-     * d'assemblages que son inventaire a de cases pleines, et se noie si l'eau de source le
-     * recouvre.
+     * Le tick du ratelier (serveur), avant celui de NTM : la chaleur de sa piscine ({@link PoolHeat}) ;
+     * et tous les 10 ticks, il montre autant d'assemblages que son inventaire a de cases pleines, et se
+     * noie si l'eau de source le recouvre.
      */
     public static void tick(BlockEntity drum) {
         if (!(drum.getLevel() instanceof ServerLevel level)) {
             return;
         }
         BlockPos pos = drum.getBlockPos();
-        if (Math.floorMod(level.getGameTime() + pos.hashCode(), PERIOD) != 0) {
+        BlockState state = level.getBlockState(pos);
+        if (!ours(state)) {
             return;
         }
-        BlockState state = level.getBlockState(pos);
-        if (!ours(state) || !(drum instanceof Container inventory)) {
+        long now = level.getGameTime();
+        PoolHeat.tick(level, pos, now);
+        if (Math.floorMod(now + pos.hashCode(), PERIOD) != 0 || !(drum instanceof Container inventory)) {
             return;
         }
         BlockState next = state.setValue(FILL, Math.min(12, filled(inventory)));
@@ -145,6 +147,15 @@ public final class PoolRack {
             }
         }
         return count;
+    }
+
+    /**
+     * La temperature vers laquelle NTM refroidit les crayons RBMK du ratelier : celle de l'eau de sa
+     * piscine (NTM disait 20 degres). Un crayon ne sort qu'au-dessous de 50 degres : tant que la
+     * piscine est plus chaude, ses crayons restent dedans.
+     */
+    public static double rodTarget(BlockEntity drum, double ntm) {
+        return Math.max(ntm, PoolHeat.temperature(drum));
     }
 
     /** L'etat a bien les proprietes de DoHy (le crochet s'est applique). */

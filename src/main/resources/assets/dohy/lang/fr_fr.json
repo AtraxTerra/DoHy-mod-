@@ -340,5 +340,6 @@
   "item.dohy.paladium_storage_cell": "Disque de stockage en paladium (16M)",
   "item.dohy.paladium_storage_component": "Composant de stockage en paladium (16M)",
   "item.dohy.endium_storage_cell": "Disque de stockage en endium (64M)",
-  "item.dohy.endium_storage_component": "Composant de stockage en endium (64M)"
+  "item.dohy.endium_storage_component": "Composant de stockage en endium (64M)",
+  "block.dohy.pool_exchanger": "Echangeur de piscine"
 }
