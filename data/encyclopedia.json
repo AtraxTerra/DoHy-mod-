@@ -5753,9 +5753,21 @@
             "- A travers un bloc, il passe environ : laine 1 sur 2, bois 1 sur 6, eau 1 sur 30, terre 1 sur 150, brique 1 sur 500, beton 1 sur 2 000, pierre 1 sur 6 000. Le fer, le plomb ou le paladium ne laissent passer presque rien.",
             "- Une piece fermee par des blocs de construction (planches, buches, pierre taillee, briques, beton de NTM ou vanilla, terre cuite, verre, metal, laine, sacs de sable, dalles, marches, vitres, portes et trappes fermees) garde l'air irradie dehors : il n'y entre que ce qui traverse les murs.",
             "- La roche et la terre naturelles laissent la radiation s'infiltrer lentement : pour un abri sous terre, garnis les murs.",
-            "- Une source dans la piece (uranium, reacteur) irradie toute la piece : les murs ne protegent que de ce qui vient du dehors.",
+            "- Un reacteur ou une fuite dans la piece l'irradie toute entiere : les murs ne protegent que de ce qui vient du dehors.",
             "- Une piece qui se ferme garde l'air qu'elle contenait : sa radiation baisse de moitie toutes les deux minutes.",
             "! Une porte ouverte laisse entrer l'air du dehors."
+          ]
+        },
+        {
+          "title": "La distance",
+          "text": [
+            "Les blocs radioactifs compacts (uranium, plutonium, combustible, corium solide, dechets vitrifies) rayonnent en ligne droite, comme dans la vraie vie.",
+            "- Deux fois plus loin, quatre fois moins : a 2 blocs d'un bloc d'uranium on recoit 4 fois moins qu'au contact, a 10 blocs 100 fois moins.",
+            "- Au contact, un bloc donne autant que s'il etait dans ton inventaire.",
+            "- Un mur entre la source et toi en arrete sa part, comme pour les abris : un bloc de beton en laisse passer 1 sur 2 000.",
+            "- Un tas de blocs se protege lui-meme : seuls ceux du bord rayonnent.",
+            "- Ils ne rendent pas l'air radioactif ; les retombees, les poussieres, le sol vitrifie, le corium fondu et les fuites, si.",
+            "! Un bloc de polonium tue en quelques secondes au contact, et l'herbe meurt jusqu'a 12 blocs autour."
           ]
         },
         {
@@ -5767,7 +5779,7 @@
         }
       ],
       "commands": [
-        "/abri : ce qui traverse les murs autour de toi",
+        "/abri : ce qui traverse les murs, et les sources proches",
         "/parcours : le parcours NTM, etape par etape"
       ],
       "see": [

@@ -2121,20 +2121,23 @@ rayonnement », puis « Au travail alors ». Rien de cela n'existe sans NTM NEXT
 
   Chaque entrée est facultative (un bloc absent ne bloque pas le chargement). La roche, la terre, le
   sable, la glace, l'eau et les feuilles restent comme NTM les a faits : le terrain naturel ne
-  devient pas un mur (la terre cuite des badlands, si). **Les blocs radioactifs ne sont jamais
-  étanches** : NTM n'émet rien depuis un bloc étanche, et l'uranium, le thorium ou le plutonium en
-  blocs se tairaient. Au démarrage, un garde-fou vérifie toutes les sources de NTM (règles
-  `rad_source`) et signale dans le journal celles qui seraient étanches. Les absorbeurs de radiation
-  de NTM restent tels quels : ils absorbent la radiation autour d'eux.
+  devient pas un mur (la terre cuite des badlands, si). **Les blocs radioactifs** : NTM n'émet rien
+  depuis un bloc étanche. Les retombées, les poussières, le sol vitrifié, les barils qui fuient et le
+  corium fondu ne sont donc jamais étanches (ils se tairaient) ; les sources compactes (métaux,
+  combustibles, corium solide...) le sont exprès depuis le 2026-12-09, parce que DoHy les fait
+  rayonner en ligne droite à la place de NTM (section suivante). Au démarrage, un garde-fou vérifie
+  toutes les sources de NTM (règles `rad_source`) et signale dans le journal celles qui seraient
+  étanches sans rayonner en direct. Les absorbeurs de radiation de NTM restent tels quels : ils
+  absorbent la radiation autour d'eux.
 - **Ce qui passe** (`nuclear/shelter/Shelter`) : chaque seconde, pour chaque joueur, 96 rayons
   partent de ses yeux, répartis sur toute la sphère (chacun couvre 1/96 du ciel : une fenêtre de deux
   vitres ne passe pas entre deux rayons). Chacun suit les blocs traversés selon leur forme
   exacte (une vitre fait 12,5 cm, une dalle 50 cm, une porte 18,75 cm ; un fluide sa hauteur) et, s'il
   traverse un mur étanche, lit la radiation de la poche d'à côté et la multiplie par ce qui sort de
   toute la matière traversée. La moyenne des 96 rayons (ceux qui ne trouvent rien comptent pour zéro)
-  est ce qui entre dans la pièce : si la pièce a moins, elle passe à cette valeur. Une source dans la
-  pièce n'est donc jamais atténuée, et un mur laisse toujours passer sa part. Le compteur Geiger lit
-  cette radiation comme les autres.
+  est ce qui entre dans la pièce : si la pièce a moins, elle passe à cette valeur. Une source d'air
+  dans la pièce (un réacteur, une fuite) n'est donc jamais atténuée, et un mur laisse toujours passer
+  sa part. Le compteur Geiger lit cette radiation comme les autres.
 - **L'air enfermé** : une pièce qui se ferme garde la radiation de l'air qu'elle contenait ; elle
   baisse de moitié toutes les deux minutes (la demi-vie de NTM), jusqu'à ce qui traverse les murs.
 - **Les pieds dans une dalle** : NTM lit la radiation dans la case des pieds, et 0 dans un bloc
@@ -2149,6 +2152,65 @@ rayonnement », puis « Au travail alors ». Rien de cela n'existe sans NTM NEXT
   (4,5), améthyste = quartz (2,65) ; l'endium, le findium et le trixium, qui n'en ont pas, sont mis au
   niveau du titane.
 - **Sans NTM NEXT**, rien ne tourne : les règles ne sont pas lues et `/abri` le dit.
+
+## Le rayonnement direct : la distance (2026-12-09)
+
+Demandes du joueur : « Selon toi serait il possible d'avoir le même système de radiation dans la vraie
+vie dans le jeu ? », puis « La distance ». Rien de cela n'existe sans NTM NEXT.
+
+- **Avant** : NTM range la radiation par poches d'air ; un bloc d'uranium remplit toute sa poche (une
+  section de 16 blocs à l'air libre, toute la pièce dans une maison) de la même valeur, qu'on soit
+  collé à lui ou à huit blocs. S'éloigner dans la poche ne servait à rien.
+- **La physique** : une source compacte rayonne en ligne droite. La dose baisse avec le carré de la
+  distance (deux fois plus loin, quatre fois moins : le rayonnement se répartit sur une sphère de plus
+  en plus grande), et chaque bloc traversé en arrête sa part, d'après sa densité (la règle des abris :
+  un facteur 10 tous les 70 g/cm²). Elle ne rend pas l'air radioactif ; les poussières, les gaz et les
+  fuites, si.
+- **Les sources directes** (tag `dohy:sources_directes`, entrées facultatives) : les blocs d'uranium
+  (naturel, 233, 235, 238), de thorium, de plutonium (et 238, 239, 240, de qualité réacteur), de
+  neptunium, de polonium, de radium, d'actinium, de schrabidium, de solinium, de schrabidate et de
+  schraranium ; les cinq blocs de combustible ; la trinitite ; les blocs de déchets (bruts, peints,
+  vitrifiés) et le baril de déchets vitrifiés ; le minerai de schrabidium ; et le **corium solide**
+  (bloc et pavés de corium), que NTM laissait inerte une fois posé : c'est le pied d'éléphant de
+  Tchernobyl. Restent à NTM, dans l'air : le yellowcake (une poudre), les retombées, le sol vitrifié
+  des cratères, les barils jaunes qui fuient, le corium fondu (il dégage ses produits volatils), les
+  machines et les absorbeurs.
+- **La force** d'une source (`nuclear/shelter/DirectSources`) est la dose qu'elle donne au contact, à
+  un bloc de son centre : celle que NTM donne quand on tient le bloc dans son inventaire (3,5 RAD/s
+  pour l'uranium, 750 pour le polonium ; tableau dans `docs/BALANCE.md`, § 6 tresquinquagesies). Le
+  baril de déchets vitrifiés, sans danger d'objet, prend la radiation que sa règle de NTM entretiendrait
+  dans une section d'air (46 RAD/s). Au-delà d'un bloc : force / distance², fois ce qui passe.
+- **Sans compter deux fois** : ces blocs sont déclarés étanches
+  (`data/dohy/hbm/rad_resistance/sources_directes.json`). NTM n'émet rien depuis un bloc étanche : il ne
+  remplit plus l'air autour d'eux, c'est DoHy qui rayonne à leur place. Étanches, ils font aussi mur
+  pour l'air irradié du dehors, comme le métal dense qu'ils sont.
+- **Le calcul** (`nuclear/shelter/DirectRadiation`) : chaque seconde, chaque joueur regarde les
+  sections de 16 blocs à moins de 48 blocs de lui ; celles où il y a peut-être une source (leur palette
+  le dit sans rien lire) sont surveillées. Chaque section surveillée, une fois par seconde (chacune à
+  son tick), relit ses sources et irradie **toutes les créatures vivantes** à moins de 48 blocs : un
+  rayon par source et par point du corps (le torse et la tête), la dose moyenne des deux. Les rayons
+  suivent la forme exacte des blocs traversés (vitres, dalles, portes, fluides), comme ceux des abris.
+  Une source dont les 26 voisines sont des blocs pleins assez denses pour ne plus rien laisser sortir
+  est laissée de côté : un tas se protège lui-même, seuls les blocs du bord rayonnent. Au plus 256
+  sources par point et 8 000 rayons par section et par seconde.
+- **Comme NTM** : la dose passe par NTM, qui la compte comme la sienne : la tenue hazmat protège, le
+  mode créatif aussi, le compteur Geiger et le dosimètre l'affichent, et les créatures en subissent les
+  effets (une vache irradiée devient une champimeuh, comme avec NTM). Les sources de plus de 5 RAD/s
+  font mourir la végétation de surface là où leur dose dépasse 5 RAD/s (le seuil de NTM dans l'air) :
+  l'herbe devient de la terre morte, les hautes herbes et les fleurs disparaissent, les feuilles fanent
+  (quelques colonnes au hasard par seconde, jusqu'à 12 blocs autour d'un bloc de polonium), si les
+  réglages de NTM abîment le monde.
+- **`/abri`** dit en plus le rayonnement direct reçu, le nombre de sources à portée et le détail des
+  trois plus fortes : leur distance et ce qu'il y a entre (« derrière 231 g/cm² (il en passe 1 sur
+  1 982) »).
+- **Les densités** des matières radioactives : uranium 19,1, plutonium 19,8, neptunium 20,45,
+  polonium 9,2, actinium 10,1, radium 5,5, américium 13,7, combustible (pastilles d'oxyde) 11,
+  corium 8 (fondu aussi), déchets 3, déchets vitrifiés et sol vitrifié 2,75, trinitite 2,5, yellowcake
+  2, retombées 1,6 ; le mercure fondu 13,5.
+- **Ce qui ne change pas** : les objets radioactifs dans l'inventaire (NTM les compte au contact), les
+  machines et réacteurs (ils émettent dans l'air), les zones d'exclusion de DoHy (leur radiation vient
+  du biome).
+- **Pour couper** : un datapack qui vide le tag `dohy:sources_directes` rend ces blocs à NTM.
 
 ## Les palettes d'armement (2026-11-13)
 

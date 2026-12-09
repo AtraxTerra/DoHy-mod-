@@ -2486,6 +2486,69 @@ calculés, sous le seuil de NTM). En moyenne sur toutes les directions, il passe
 un mur pris de face : les rayons en biais traversent plus de matière (bois : 1 sur 9 au lieu de 1
 sur 6). Le calcul coûte 0,17 ms par joueur et par seconde.
 
+## 6 tresquinquagesies. Le rayonnement direct — la distance (2026-12-09)
+
+**La règle** : une source compacte donne `force × T / max(1, d)²` RAD/s, où `d` est la distance (en
+blocs) entre le centre de la source et le point du corps, et `T = 10^(-masse / 70)` ce qui passe à
+travers la matière d'entre les deux (la règle du § 6 duoquinquagesies, sans compter la source
+elle-même ni la case du point). La dose d'une créature est la moyenne de deux points : à 30 % et à
+80 % de sa hauteur (le torse et la tête). Au-delà de 48 blocs, ou sous 10⁻⁴ RAD/s par source, rien
+n'est compté.
+
+**La force** est la dose au contact : le danger d'objet de NTM, ce que le bloc donne tenu dans
+l'inventaire (NTM : `matière × 10` pour un bloc de stockage, `matière` étant le danger d'un lingot).
+C'est cohérent des deux côtés : poser le bloc et se coller à lui, ou le porter, c'est pareil.
+
+| Source | Force (RAD/s au contact) | À 4 blocs | À 16 blocs |
+|---|---|---|---|
+| Thorium, trinitite | 1 | 0,06 | 0,004 |
+| Uranium 238 / naturel | 2,5 / 3,5 | 0,16 / 0,22 | 0,01 / 0,014 |
+| Combustible à l'uranium | 5 | 0,31 | 0,02 |
+| Uranium 235 | 10 | 0,63 | 0,04 |
+| Schrabidate, schraranium, minerai de schrabidium | 15 | 0,94 | 0,06 |
+| Combustible au thorium / MOX / au plutonium / au schrabidium | 17,5 / 25 / 42,5 / 58,5 | 1,1 à 3,7 | 0,07 à 0,23 |
+| Neptunium | 25 | 1,6 | 0,1 |
+| Baril de déchets vitrifiés | 46 | 2,9 | 0,18 |
+| Uranium 233, plutonium 239 | 50 | 3,1 | 0,2 |
+| Plutonium de qualité réacteur | 62,5 | 3,9 | 0,24 |
+| Plutonium, plutonium 240, radium 226, déchets vitrifiés | 75 | 4,7 | 0,29 |
+| Plutonium 238 | 100 | 6,3 | 0,39 |
+| Corium solide, schrabidium, déchets | 150 | 9,4 | 0,59 |
+| Solinium | 175 | 11 | 0,68 |
+| Actinium 227 | 300 | 19 | 1,2 |
+| Polonium 210 | 750 | 47 | 2,9 |
+
+(Distances mesurées du centre de la source, à hauteur du corps ; sans rien entre.) Le baril de déchets
+vitrifiés n'a pas de danger d'objet : sa force est la radiation que sa règle `rad_source` de NTM
+entretiendrait seule dans une section d'air, `émission / (décroissance + émission / saturation)`
+(0,025 / (0,000 29 + 0,000 25) = 46).
+
+**Avant / après** : avec NTM seul, un bloc d'uranium à l'air libre mettait environ 3,3 RAD/s dans
+toute sa section de 16 blocs (1,74 mesuré à deux blocs le 2026-12-08, avant l'équilibre), et un bloc de
+polonium environ 700 RAD/s : la mort en une à deux secondes n'importe où dans la section. Désormais, le
+polonium tue en 1,3 s au contact (750 RAD/s), en 21 s à 4 blocs, en 6 minutes à 16 blocs ; derrière un
+bloc de béton à 8 blocs, il faut près de deux jours. Un tas se protège lui-même : un cube de 3 × 3 × 3
+blocs d'uranium donne 8,8 fois un bloc seul à 8 blocs de sa face, pas 27 fois (le bloc du cœur est
+laissé de côté, ceux de derrière sont arrêtés par ceux de devant).
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, 2026-12-09) | Calculé par DoHy | Compteur Geiger |
+|---|---|---|
+| Polonium à 1 / 2 / 4 / 8 / 16 blocs (centre à centre) | 573 / 170 / 45,6 / 11,6 / 2,92 RAD/s | identique |
+| Rapport 8 blocs / 16 blocs | 3,98 (4 attendu) | — |
+| Polonium à 8 blocs, derrière un bloc de béton | 5,9 × 10⁻³ RAD/s (231 g/cm², 1 sur 1 982) | identique |
+| Idem, derrière des planches de chêne | 1,90 RAD/s (55 g/cm², 1 sur 6) | identique |
+| Deux blocs de polonium à 8 blocs de part et d'autre | 23,3 RAD/s (2,000 fois un seul) | identique |
+| Vache à 7,2 blocs du polonium | 57 RAD accumulés en 4 s (elle devient une champimeuh) | 14,4 RAD/s |
+| Air à côté du polonium (poche de NTM) | 0 (NTM n'émet plus) | — |
+| Air à côté d'un bloc de yellowcake (resté à NTM) | 9,9 RAD/s (NTM émet toujours) | — |
+| Herbe morte autour du polonium après 70 secondes | 195 blocs à moins de 13 blocs, aucun au-delà | — |
+| Cube 3 × 3 × 3 d'uranium / bloc seul, à 8 blocs | 0,479 / 0,054 RAD/s (26 sources lues, 9 atteignent) | — |
+| Coût : une seconde complète (2 sections, 1 joueur) / un `/abri` | 2,0 ms / 0,54 ms | — |
+
+Le coût mesuré inclut le démarrage à froid de la JVM (cinq secondes rejouées d'affilée) ; il ne dépend
+que des sections qui contiennent des sources et des créatures autour, pas du nombre de joueurs loin de
+toute source.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

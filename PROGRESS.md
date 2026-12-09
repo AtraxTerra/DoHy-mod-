@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-08
+Dernière mise à jour : 2026-12-09
 
 ---
 
@@ -211,6 +211,41 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-09 — Le rayonnement direct : la distance
+
+Demandé : « Selon toi serait il possible d'avoir le même système de radiation dans la
+vraie vie dans le jeu ? », puis « La distance ».
+
+- **Avant** : NTM range la radiation par poches d'air ; un bloc d'uranium remplissait toute sa poche
+  de la même valeur, collé à lui ou à huit blocs.
+- **Les sources compactes rayonnent en ligne droite** (tag `dohy:sources_directes` : blocs
+  d'uranium, de thorium, de plutonium, de polonium, d'actinium, de schrabidium..., combustibles,
+  déchets, trinitite, minerai de schrabidium, et le corium solide que NTM laissait inerte) : la dose
+  baisse avec le carré de la distance et chaque bloc traversé en arrête sa part (la règle des abris).
+  Au contact, la dose est celle du bloc tenu dans l'inventaire.
+- **Sans compter deux fois** : ces blocs sont étanches pour NTM, qui n'émet rien depuis un bloc
+  étanche ; DoHy rayonne à leur place, sur toutes les créatures à moins de 48 blocs (la tenue protège,
+  le Geiger l'affiche). Le yellowcake, les retombées, le sol vitrifié, les fuites, le corium fondu et
+  les machines restent dans l'air de NTM. Le garde-fou du démarrage le vérifie.
+- **La végétation** meurt autour des sources de plus de 5 RAD/s, comme NTM le fait dans l'air irradié.
+- **`/abri`** donne le rayonnement direct et les trois sources les plus fortes (distance, ce qu'il y a
+  entre).
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Sources de NTM au démarrage | 46 vérifiées : 29 rayonnent en direct, aucune autre étanche ; 31 blocs sources (avec le corium solide), de 1 à 750 RAD/s |
+| Polonium à 1 / 2 / 4 / 8 / 16 blocs | 573 / 170 / 45,6 / 11,6 / 2,92 RAD/s, le Geiger identique ; 8 → 16 blocs : 3,98 fois moins |
+| Derrière un bloc de béton / de planches, à 8 blocs | 5,9 × 10⁻³ / 1,90 RAD/s (1 sur 1 982 / 1 sur 6) |
+| Deux sources à la même distance | 2,000 fois une seule |
+| Une vache près du polonium | 57 RAD en 4 s ; elle devient une champimeuh (effet de NTM) |
+| Air à côté du polonium / du yellowcake | 0 / 9,9 RAD/s (NTM n'émet plus que pour le second) |
+| Herbe autour du polonium après 70 s | 195 blocs de terre morte à moins de 13 blocs, aucun au-delà |
+| Cube de 27 blocs d'uranium contre un seul, à 8 blocs | 8,8 fois (pas 27 : le tas se protège) |
+| Coût | 2,0 ms par seconde (deux sections, un joueur), 0,54 ms par `/abri` |
+
+Détails : `docs/CONTENU_DOHY.md` (« Le rayonnement direct : la distance »), `docs/BALANCE.md`
+(§ 6 tresquinquagesies).
 
 ### 2026-12-08 (suite) — Abris : les bétons et les blocs de protection
 
