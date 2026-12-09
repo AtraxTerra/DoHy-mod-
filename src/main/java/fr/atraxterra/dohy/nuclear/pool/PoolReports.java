@@ -57,10 +57,18 @@ final class PoolReports {
         String what = "Ratelier de piscine : " + full + (full > 1 ? " alveoles pleines" : " alveole pleine")
                 + ", chaleur residuelle " + tu(heat) + ".";
         target.sendSystemMessage(Component.literal(what).withStyle(ChatFormatting.AQUA));
-        if (pool == null) {
-            target.sendSystemMessage(Component.literal("A sec : rien ne refroidit son combustible.")
-                    .withStyle(heat > 0.0d ? ChatFormatting.RED : ChatFormatting.GRAY));
-            return;
+        int dry = rack.getData(DoHyAttachments.RACK_HEAT).dry();
+        if (pool == null || dry > 0) {
+            String state = dry >= PoolAccident.FIRE ? "A sec depuis " + dry + " s : il brule, radon et retombees !"
+                    : dry >= PoolAccident.SMOKE ? "A sec depuis " + dry + " s : il fume, le feu prend a "
+                    + PoolAccident.FIRE + " s."
+                    : dry > 0 ? "A sec depuis " + dry + " s : rien ne refroidit son combustible."
+                    : "A sec : rien ne refroidit son combustible.";
+            target.sendSystemMessage(Component.literal(state)
+                    .withStyle(heat > PoolAccident.HOT ? ChatFormatting.RED : ChatFormatting.GRAY));
+            if (pool == null) {
+                return;
+            }
         }
         String line = "Piscine : " + water(level, pool) + ", " + pool.racks.size()
                 + (pool.racks.size() > 1 ? " rateliers" : " ratelier") + ", "

@@ -262,6 +262,14 @@ public final class DirectRadiation {
         return DirectSources.contents(level, pos);
     }
 
+    /**
+     * NTM abime le monde la ou la radiation est forte (ses reglages de radiation, par monde) : les
+     * accidents des piscines (retombees) le suivent.
+     */
+    public static boolean worldEffects(ServerLevel level) {
+        return NtmRadiation.worldEffects(level);
+    }
+
     /** Toutes les sources a portee de ce point, section par section (pour {@code /abri}). */
     public static List<Source> around(ServerLevel level, Vec3 point) {
         List<Source> found = new ArrayList<>();
