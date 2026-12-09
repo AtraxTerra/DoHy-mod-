@@ -2403,6 +2403,105 @@ Les textures (`textures/block/epr`, 33) sont dessinées pixel par pixel dans l'e
 NTM: Cursed et de NTM: Space — acier riveté, bandes orange, rayures jaune et noir, voyants, hublots —
 et rien n'est copié de ces mods. L'objet est le réacteur en miniature, au dixième.
 
+### Le cœur et la vapeur
+
+Le cœur tourne dans `EprCore` (la physique, sans rien de Minecraft) ; `EprBlockEntity` le relie au
+monde : l'eau, la vapeur, le combustible, le bore. Échelle : **1 TU/t = 10 kW**, l'EPR fait donc
+**459 000 TU/t** à pleine puissance (4 590 MW thermiques), 1 905 TU/t par assemblage.
+
+**Le combustible.** Les assemblages de REP de NTM NEXT (`hbm:pwr_fuel_*`), un objet par assemblage,
+**241 places**. Chacun porte l'énergie que NTM lui donne dans son propre REP (rendement × chaleur par
+flux) : 5 milliards de TU pour l'uranium moyennement enrichi (`meu`), soit 36 h à pleine puissance,
+jusqu'à 12,5 milliards pour le schrabidium. L'EPR n'en tire pas plus que NTM : il la tire plus vite.
+Il brûle assemblage par assemblage (un neuf prend plus de puissance qu'un usé) ; un assemblage épuisé
+sort tout seul, cuve ouverte, en **`hbm:pwr_fuel_hot_*`, chaud : à refroidir dans la piscine** (ou
+neuf, s'il n'avait pas servi).
+
+| Combustible | Énergie (milliards de TU) | Réactivité d'un cœur neuf | Neutrons retardés |
+|---|---|---|---|
+| `meu` (uranium à 5 %) | 5 | 15 000 pcm | 650 pcm |
+| `heu235`, `heu233` | 7,5 | 25 000, 26 000 | 650, 270 |
+| `mox`, `mep` (plutonium) | 7,5 | 14 000, 16 000 | 420, 360 |
+| `hep239`, `hep241` | 10 | 26 000, 27 000 | 210, 540 |
+| `men`, `hen237`, `mea`, `hea242` | 7,5 à 10 | 14 000 à 24 000 | 260 à 450 |
+| `hes326`, `hes327` (schrabidium) | 12,5 | 32 000, 34 000 | 180, 160 |
+| `bfb_am_mix`, `bfb_pu241` (surgénérateurs) | 0,625 | 6 000, 7 000 | 300, 400 |
+
+Moins de neutrons retardés, c'est un cœur plus nerveux. Un cœur incomplet perd des neutrons : il faut
+environ 70 assemblages d'uranium pour diverger, et la régulation ne monte pas au-delà de 2 500 TU/t par
+assemblage chargé (un tiers de cœur : 44 %).
+
+**La neutronique.** Cinétique ponctuelle à un groupe de neutrons retardés, en approximation du saut
+prompt : une chute des grappes fait tomber la puissance d'un coup à quelques pour cent. La réactivité :
+le combustible, les **grappes de pilotage** (2 500 pcm) et **d'arrêt** (7 500 pcm, courbe en S), le
+**bore** (9 pcm par ppm, un tiers de moins avec du plutonium), le **xénon** (2 700 pcm à l'équilibre à
+pleine puissance, près de 5 000 cinquante minutes après un arrêt : il peut empêcher de redémarrer, son
+temps est divisé par dix), et les contre-réactions, négatives : Doppler (−2,5 pcm par degré de
+combustible) et modérateur (−30 pcm par degré d'eau, moins avec beaucoup de bore).
+
+**La thermique.** La chaleur (93,5 % prompte, 6,5 % de chaleur résiduelle en quatre groupes, de 10 s à
+2 h) chauffe le primaire (3,3 millions de TU par degré), avec les pompes (3 600 TU/t). Les générateurs
+de vapeur la reprennent tant qu'ils ont de l'eau, d'autant plus que le primaire dépasse 292 degrés
+(la vapeur à 77 bar) : la température moyenne suit d'elle-même le programme, 292 degrés à puissance
+nulle, **295,2 → 319,8 degrés à pleine puissance** (Wikipédia : 295,2 et 320). La pression suit les
+variations rapides de température, le pressuriseur la ramène à 155 bar.
+
+**La vapeur.** L'eau alimentaire (l'eau de NTM, `minecraft:water`) entre par les **piquages bleus**
+(milieu des flancs gauche, droit et arrière du radier) dans les générateurs de vapeur (4 millions de
+mB). La chaleur la vaporise en **vapeur dense de NTM (`hbm:hotsteam`, 300 degrés)** : 220 TU par mB
+d'eau, qui donne 10 mB de vapeur dense — comme chez NTM, l'eau en vapeur puis la vapeur en vapeur
+dense. À pleine puissance : **20 860 mB/t de vapeur dense** pour 2 086 mB/t d'eau. Elle sort par les
+**vannes d'isolement des quatre coins** (1 million de mB de réserve) vers les turbines de NTM, qui la
+détendent en vapeur puis en vapeur basse pression (un condenseur rend l'eau) : 22 HE par mB de vapeur
+dense, soit environ 459 000 HE/t. Si personne ne la prend, les **soupapes de décharge** la rejettent à
+l'atmosphère (nuages au sommet, sifflement) et l'eau est perdue.
+
+**Le bore.** Le primaire est rempli à 2 500 ppm (eau de rechargement). La dilution est gratuite ; monter
+le bore puise dans une réserve, qu'on remplit de **poudre ou de lingots de bore de NTM** (50 ppm) ou de
+**borax** (20 ppm), par la case de bore.
+
+**La conduite.** Tout est automatique :
+
+1. **Démarrer** : les grappes d'arrêt sortent (50 s) si la marge d'arrêt, grappes de pilotage en bas,
+   dépasse 1 000 pcm — sinon le primaire est d'abord boré.
+2. **Approche de la criticité** : les grappes de pilotage sortent, puis le bore est dilué jusqu'à une
+   période d'une quinzaine de secondes ; la puissance monte d'elle-même.
+3. **Montée en puissance** : la consigne court à 1 % par seconde ; les grappes de pilotage suivent ; le
+   bore les garde entre 15 et 45 % d'insertion. Pleine puissance environ 7 min 30 après le démarrage
+   d'un cœur neuf.
+4. **Arrêter** : les grappes descendent (50 s).
+
+**Le rechargement.** Cuve ouverte (à l'arrêt, grappes en bas, puissance sous 0,1 %) : les assemblages
+épuisés sortent dans la case des sortis, les neufs de la case des neufs entrent, un toutes les
+demi-secondes, si la marge d'arrêt, toutes grappes insérées, reste au-dessus de 2 000 pcm (sinon le
+primaire est boré d'abord). Entonnoirs, convoyeurs de NTM et bus d'AE2 atteignent les cases par la
+porte et par tout le radier.
+
+**Les protections** : arrêt d'urgence (les grappes tombent en 2 s) sur puissance neutronique (109 %),
+puissance d'un assemblage (2 860 TU/t), période (3 s), pression primaire (166 et 131 bar), température
+moyenne (325 degrés), marge à l'ébullition (15 degrés), niveau des générateurs de vapeur (25 %). Les
+voyants de la porte, lumineux, disent arrêt (ambre), marche (vert) ou alarme (rouge).
+
+**À la main** : un clic sur n'importe quelle partie dit l'état du réacteur (puissance, températures,
+pression, grappes, bore, xénon, cœur, vapeur, cases) ; accroupi, c'est le bouton marche-arrêt (il
+réarme après un arrêt d'urgence) ; un assemblage neuf ou du bore en main, il le prend. Casser le
+réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds).
+
+| Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| 241 assemblages `meu` par la case des neufs | chargés, marge d'arrêt 17 506 pcm à 2 500 ppm |
+| 10 poudres de bore | réserve de 500 ppm |
+| Démarrage, 10 min, eau pleine, turbine qui prend tout | 99,9 %, 307,3 degrés (295,2 → 319,5), 155,0 bar, bore 1 538 ppm, pilotage à 14 % |
+| Un tick à pleine puissance | 20 640 mB de vapeur dense (`hbm:hotsteam`) |
+| Piquage vapeur (vanne du coin, face dehors) | 3 000 mB pris ; rien par le dessus |
+| Piquage d'eau (flanc) | 4 000 mB d'eau entrés, la lave refusée |
+| Objets par le radier | 2 assemblages `mox` dans la case des neufs |
+| Vapeur que personne ne prend | réserve pleine, 20 670 mB/t rejetés, nuages au sommet |
+| Eau coupée à pleine puissance | arrêt d'urgence « niveau bas des GV » après 1 450 ticks, à 25 % |
+| 3 s après | puissance 5,2 %, chaleur résiduelle 20 564 TU/t, voyants rouges |
+| Cuve ouverte, assemblage à moitié usé | sort en `hbm:pwr_fuel_hot_meu` ; l'épuisé sort seul |
+| Casser un réacteur chargé de 30 | 1 EPR et 64 assemblages au sol |
+
 ### La recette (NTM NEXT)
 
 | | | |

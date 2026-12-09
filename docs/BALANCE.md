@@ -2662,7 +2662,7 @@ Un ratelier plein (12 déchets chauds, 96 TU/t) :
 | Ratelier plein de déchets chauds, à sec depuis 169 s | 3 feux autour, 10 couches de retombées à moins de 7 blocs (le radon, gaz, s'était dissipé), herbe morte alentour |
 | Ratelier posé à sec il y a 43 s | compteur à 44 s |
 
-## 6 quinquinquagesies. Le réacteur EPR — la recette (2026-12-09)
+## 6 quinquinquagesies. Le réacteur EPR — recette, cœur, vapeur (2026-12-09)
 
 Le réacteur EPR (voir `docs/CONTENU_DOHY.md`, « Le réacteur EPR ») se pose d'un bloc et se déploie en
 5 × 5 × 15. Sa recette, à l'établi et seulement avec NTM NEXT, réunit les pièces du PWR de NTM qui
@@ -2679,6 +2679,59 @@ correspondent à ses organes :
 Soit, pour l'essentiel, 32 plaques coulées d'acier, 32 lingots de cuivre et 16 plastiques (les quatre
 chaudières), du plomb, de l'uranium 238 et du zirconium : une machine de fin de parcours sans être hors
 de portée. Le reste du prix est sa place (375 cases) et son combustible, chiffré avec son cœur.
+
+### L'échelle et la puissance
+
+| Grandeur | EPR réel (Wikipédia) | Dans DoHy |
+|---|---|---|
+| Puissance thermique | 4 590 MW | 459 000 TU/t (1 TU/t = 10 kW) |
+| Assemblages | 241 | 241 places, un objet `hbm:pwr_fuel_*` chacun |
+| Eau à l'entrée / à la sortie du cœur | 295,2 / 320 degrés | 295,2 / 319,8 degrés à pleine puissance |
+| Pression primaire | 155 bar | 155 bar (± 0,5 bar par degré d'écart rapide) |
+| Vapeur | 77 bar, vers la turbine | vapeur dense de NTM (300 degrés), 20 860 mB/t |
+
+La puissance se paie en combustible au prix de NTM : un assemblage donne l'énergie que NTM lui prête
+dans son propre REP (rendement × chaleur par flux : 5 milliards de TU pour `meu`). À pleine puissance,
+l'EPR use donc un assemblage `meu` toutes les 9 minutes environ (459 000 TU/t contre 5 milliards de TU),
+un cœur entier en 36 heures de jeu ; chaque assemblage reste 36 h dans la cuve. Converties en courant
+par les turbines de NTM (22 HE par mB de vapeur dense, en deux détentes), ces 20 860 mB/t valent environ
+459 000 HE/t, moins le rendement de la turbine (1 pour l'industrielle, 0,85 pour la Léviathan).
+
+### L'eau
+
+| Grandeur | Valeur | Pourquoi |
+|---|---|---|
+| Chaleur par mB d'eau | 220 TU (200 pour la vaporiser, 20 pour en faire de la vapeur dense) | les pas de NTM : l'eau en vapeur (1 → 100 mB), la vapeur en vapeur dense (10 → 1) |
+| Eau à pleine puissance | 2 086 mB/t | 459 000 / 220 |
+| Réserve des générateurs | 4 000 000 mB | environ 1 400 ticks (72 s) à pleine puissance sans eau, comme la minute et demie d'un vrai GV |
+| Arrêt d'urgence | sous 25 % | le niveau bas-bas des GV |
+| Réserve de vapeur | 1 000 000 mB | 48 ticks ; au-delà, les soupapes rejettent |
+
+Un condenseur de NTM referme la boucle (la vapeur basse pression redevient de l'eau, mB pour mB).
+
+### La neutronique et la conduite
+
+| Grandeur | Valeur |
+|---|---|
+| Neutrons retardés | 650 pcm (uranium) ; 160 à 540 pour les autres combustibles |
+| Grappes | pilotage 2 500 pcm, arrêt 7 500 pcm ; 2 % par seconde, chute en 2 s |
+| Bore | 9 pcm par ppm (6 avec du plutonium) ; dilution 2 à 10 ppm/s ; boration 2 ppm/s (10 pour la marge), de la réserve |
+| Xénon | 2 700 pcm à l'équilibre à pleine puissance ; pic de 5 000 pcm 50 min après un arrêt ; temps divisé par 10 |
+| Contre-réactions | Doppler −2,5 pcm/degré ; modérateur −30 pcm/degré (+0,012 par ppm de bore) |
+| Chaleur résiduelle | 6,5 % : 3 % (10 s), 2 % (2 min), 1 % (15 min), 0,5 % (2 h) |
+| Marges d'arrêt | 1 000 pcm pour sortir les grappes d'arrêt ; 2 000 pcm pour charger un assemblage |
+| Plafond de la régulation | 2 500 TU/t par assemblage chargé ; protection à 2 860 |
+| Rampe | 1 % de la puissance nominale par seconde |
+
+Démarrer un cœur neuf (2 500 ppm) : environ 2 min 30 pour sortir les grappes et diluer jusqu'à la
+criticité, 2 min pour monter de la source à quelques pour cent, puis la rampe : pleine puissance en 7 min
+30 environ. Le temps compte (le vrai EPR met des heures), sans lasser.
+
+| Vérifié en jeu (simulé en accéléré dans le monde de test) | Résultat |
+|---|---|
+| Cœur neuf de 241 `meu`, 10 min | 99,9 % ; 295,2 → 319,5 degrés ; bore 1 538 ppm |
+| Eau coupée à pleine puissance | arrêt d'urgence sur niveau bas après 1 450 ticks |
+| 3 s après l'arrêt | puissance 5,2 % ; chaleur résiduelle 20 564 TU/t (4,5 %) |
 
 ## 7. Ce qui n'est pas encore chiffré
 

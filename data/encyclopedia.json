@@ -5982,7 +5982,7 @@
       "title": "Reacteur EPR",
       "card": [
         "Le geant de 5 x 5 x 15",
-        "Quatre boucles, 155 bar"
+        "459 000 TU/t, 155 bar"
       ],
       "summary": [
         "L'EPR est un reacteur a eau sous pression de troisieme generation (Framatome, EDF, Siemens) : 4 590 MW thermiques, quatre boucles, 155 bar. Berskar en fait un multibloc pour NTM NEXT."
@@ -6018,9 +6018,50 @@
           ]
         },
         {
+          "title": "Le combustible",
+          "text": [
+            "Les assemblages de REP de NTM NEXT (pwr_fuel), un objet par assemblage : 241 places.",
+            "- Mets-les dans la case des neufs (a la main, par un entonnoir, un convoyeur) ; ils entrent cuve ouverte, a l'arret.",
+            "- Un assemblage d'uranium tient 36 h a pleine puissance ; il sort tout seul, epuise, chaud : a refroidir en piscine.",
+            "- Il faut environ 70 assemblages d'uranium pour diverger ; la puissance plafonne a 2 500 TU/t par assemblage.",
+            "- Plutonium, uranium 233, schrabidium : plus d'energie, mais un coeur plus nerveux."
+          ]
+        },
+        {
+          "title": "Demarrer",
+          "text": [
+            "Accroupi, clic droit main vide : le bouton marche-arret.",
+            "- Les grappes d'arret sortent, puis le bore est dilue jusqu'a la criticite : la puissance monte seule.",
+            "- La regulation suit la consigne a 1 % par seconde : pleine puissance en 7 min 30 environ.",
+            "- Un clic droit main vide dit l'etat du reacteur : puissance, temperatures, pression, grappes, bore, xenon, vapeur.",
+            "! Apres un arret, le xenon empoisonne le coeur pendant pres d'une heure : un coeur use peut ne pas redemarrer."
+          ]
+        },
+        {
+          "title": "Le bore",
+          "text": [
+            "Le primaire est rempli a 2 500 ppm de bore. La dilution est gratuite ; monter le bore puise dans une reserve.",
+            "- Remplis-la avec la poudre ou les lingots de bore de NTM (50 ppm) ou le borax (20 ppm), par la case de bore.",
+            "- Il en faut pour recharger un coeur neuf et pour redemarrer avec une petite marge."
+          ]
+        },
+        {
+          "title": "Les protections",
+          "text": [
+            "L'arret d'urgence fait tomber toutes les grappes en deux secondes, sur :",
+            "- puissance trop haute (109 %), assemblage trop charge, periode trop courte ;",
+            "- pression primaire haute ou basse (166, 131 bar), temperature haute (325 degres), ebullition proche ;",
+            "- niveau bas des generateurs de vapeur (25 %) : sans eau, ils tiennent 72 s a pleine puissance.",
+            "! Apres l'arret, la chaleur residuelle (6,5 % de la puissance) demande encore de l'eau."
+          ]
+        },
+        {
           "title": "Les piquages",
           "text": [
-            "Les couronnes bleues, au milieu des flancs du radier, sont les piquages d'eau ; les vannes rouges des quatre coins, les piquages de vapeur.",
+            "Les couronnes bleues, au milieu des flancs gauche, droit et arriere du radier, prennent l'eau ; les vannes rouges des quatre coins rendent la vapeur dense de NTM.",
+            "- Branche-leur les tuyaux de NTM : l'eau entre, la vapeur sort vers les turbines.",
+            "- A pleine puissance : 2 086 mB d'eau et 20 860 mB de vapeur dense par tick.",
+            "- La vapeur que personne ne prend part a l'air par les soupapes, et l'eau avec.",
             "- Le dessin s'inspire de NTM NEXT, de NTM: Cursed et de NTM: Space ; rien n'en est copie."
           ]
         }

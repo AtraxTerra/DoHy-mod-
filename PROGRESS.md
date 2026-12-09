@@ -212,6 +212,26 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — Le réacteur EPR : le cœur et la vapeur
+
+- **Le cœur** (`EprCore`, sans rien de Minecraft, éprouvé hors du jeu puis en jeu) : 241 assemblages de
+  REP de NTM (`hbm:pwr_fuel_*`, l'énergie que NTM leur donne), cinétique ponctuelle, grappes de pilotage
+  et d'arrêt, bore, xénon, Doppler et modérateur, chaleur résiduelle ; 459 000 TU/t, 295,2 → 319,8 degrés.
+- **La vapeur** : l'eau des piquages bleus devient vapeur dense de NTM (`hbm:hotsteam`) aux vannes des
+  coins, 220 TU par mB d'eau ; les soupapes rejettent ce que personne ne prend.
+- **La conduite automatique** : démarrage (marge d'arrêt, approche par dilution), consigne à 1 % par
+  seconde, bore dans sa bande, rechargement cuve ouverte (les épuisés sortent chauds, pour la piscine).
+- **Les protections** : arrêt d'urgence sur puissance, assemblage, période, pression, température,
+  ébullition, niveau des GV ; voyants de la porte lumineux (arrêt, marche, alarme).
+
+| Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Cœur neuf de 241 `meu`, démarrage, 10 min | 99,9 %, 295,2 → 319,5 degrés, 155,0 bar, 20 640 mB/t de vapeur dense |
+| Piquages (vapeur, eau, objets par le radier) | vapeur prise, eau entrée, lave refusée, assemblages entrés |
+| Eau coupée | arrêt d'urgence sur niveau bas après 1 450 ticks |
+| Rechargement | assemblage usé sorti en `hbm:pwr_fuel_hot_meu` |
+| Casser un réacteur chargé | l'EPR et ses assemblages au sol |
+
 ### 2026-12-09 (suite) — Le réacteur EPR : la structure
 
 Demandé : « Parfait, j'aimerais maintenant un nouveau réacteur ntm », puis « EPR, aide toi de
