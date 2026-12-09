@@ -1,8 +1,12 @@
 package fr.atraxterra.dohy.nuclear.pool;
 
+import fr.atraxterra.dohy.nuclear.shelter.DirectRadiation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -33,6 +37,8 @@ import net.minecraft.world.level.material.Fluids;
  *       quand l'eau le recouvre ;</li>
  *   <li>la propriete {@code fill} (0 a 12) compte les cases pleines de son inventaire : chaque
  *       alveole pleine montre un assemblage de combustible ;</li>
+ *   <li>la propriete {@code glow} (0 a 3) allume, sous l'eau, la lueur bleue de Tcherenkov autour du
+ *       combustible chaud, et sa lumiere ;</li>
  *   <li>pour NTM, un voisin noye compte comme une face d'eau (un ratelier au milieu d'une rangee
  *       noyee refroidit comme s'il etait entoure d'eau), et un ratelier noye seul en a au moins une.</li>
  * </ul>
@@ -41,20 +47,30 @@ public final class PoolRack {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 12);
+    /** La lueur de Tcherenkov : 0 (rien), 1 a 3 (de plus en plus vive). */
+    public static final IntegerProperty GLOW = IntegerProperty.create("glow", 0, 3);
+    /** La lumiere du ratelier selon sa lueur. */
+    private static final int[] GLOW_LIGHT = {0, 5, 8, 11};
+    /** Le bleu de la lueur, pour les particules. */
+    private static final int CHERENKOV = 0x4FA8FF;
     /** Le ratelier relit son inventaire et l'eau qui le recouvre tous les 10 ticks. */
     private static final int PERIOD = 10;
 
     private PoolRack() {
     }
 
-    /** Pendant la construction du bloc, avant ses etats : il ne cache plus ses voisins. */
+    /**
+     * Pendant la construction du bloc, avant ses etats : il ne cache plus ses voisins, et sa lueur de
+     * Tcherenkov eclaire la piscine.
+     */
     public static void prepare(BlockBehaviour.Properties properties) {
         properties.noOcclusion();
+        properties.lightLevel(state -> state.hasProperty(GLOW) ? GLOW_LIGHT[state.getValue(GLOW)] : 0);
     }
 
     /** L'etat par defaut : vide, a sec. */
     public static BlockState defaults(BlockState state) {
-        return ours(state) ? state.setValue(WATERLOGGED, false).setValue(FILL, 0) : state;
+        return ours(state) ? state.setValue(WATERLOGGED, false).setValue(FILL, 0).setValue(GLOW, 0) : state;
     }
 
     /** Pose : noye s'il est pose dans de l'eau de source. */
@@ -127,17 +143,49 @@ public final class PoolRack {
         if (Math.floorMod(now + pos.hashCode(), PERIOD) != 0 || !(drum instanceof Container inventory)) {
             return;
         }
-        BlockState next = state.setValue(FILL, Math.min(12, filled(inventory)));
+        int fill = Math.min(12, filled(inventory));
+        BlockState next = state.setValue(FILL, fill);
         boolean flood = !state.getValue(WATERLOGGED)
                 && level.getFluidState(pos.above()).getType() == Fluids.WATER;
         if (flood) {
             next = next.setValue(WATERLOGGED, true);
         }
+        next = next.setValue(GLOW, next.getValue(WATERLOGGED) && fill > 0 ? glow(level, pos, drum) : 0);
         if (next != state) {
             level.setBlock(pos, next, flood ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS);
             if (flood) {
                 level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
             }
+        }
+    }
+
+    /**
+     * La lueur de Tcherenkov d'un ratelier noye : les electrons que le combustible chaud arrache a
+     * l'eau vont plus vite que la lumiere dans l'eau, et l'eau luit en bleu. D'apres sa chaleur
+     * residuelle (1, 30 et 90 TU/t : un ratelier plein de dechets chauds en donne 96) ou son
+     * rayonnement (10, 100 et 500 RAD/s), le plus vif des deux.
+     */
+    static int glow(ServerLevel level, BlockPos pos, BlockEntity drum) {
+        double heat = DecayHeat.of(drum, PoolHeat.temperature(drum));
+        double rads = DirectRadiation.containerStrength(level, pos);
+        int byHeat = heat >= 90.0d ? 3 : heat >= 30.0d ? 2 : heat >= 1.0d ? 1 : 0;
+        int byRads = rads >= 500.0d ? 3 : rads >= 100.0d ? 2 : rads >= 10.0d ? 1 : 0;
+        return Math.max(byHeat, byRads);
+    }
+
+    /** Cote client : un ratelier qui luit laisse monter des etincelles bleues dans l'eau. */
+    public static void animate(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.hasProperty(GLOW)) {
+            return;
+        }
+        int glow = state.getValue(GLOW);
+        for (int i = 0; i < glow; i++) {
+            double x = pos.getX() + 0.15d + random.nextDouble() * 0.7d;
+            double z = pos.getZ() + 0.15d + random.nextDouble() * 0.7d;
+            double y = pos.getY() + 0.5d + random.nextDouble() * 0.5d;
+            // L'etincelle bleue luit d'elle-meme (comme celle du calmar luisant) ; le voile, non.
+            level.addParticle(i == 0 ? ParticleTypes.GLOW : new DustParticleOptions(CHERENKOV, 0.6f + 0.2f * glow),
+                    x, y, z, 0.0d, 0.02d, 0.0d);
         }
     }
 
@@ -163,6 +211,6 @@ public final class PoolRack {
 
     /** L'etat a bien les proprietes de DoHy (le crochet s'est applique). */
     private static boolean ours(BlockState state) {
-        return state.hasProperty(FILL) && state.hasProperty(WATERLOGGED);
+        return state.hasProperty(FILL) && state.hasProperty(WATERLOGGED) && state.hasProperty(GLOW);
     }
 }
