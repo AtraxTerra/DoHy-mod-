@@ -32,6 +32,18 @@ versionRange = "[1.0.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# Applied Energistics 2 : les cellules de stockage Paladium (compat/ae2) heritent de ses classes.
+[[dependencies.${mod_id}]]
+modId = "ae2"
+type = "optional"
+versionRange = "[26.2.1-alpha,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # L'anti-chute de l'Alchimiste : Player.isStayingOnGroundSurface (voir PlayerEdgeMixin).
 [[mixins]]
 config = "dohy.mixins.json"
+
+# Les crochets dans NTM NEXT (la barre de radiation en millisieverts), facultatifs : sans NTM, rien.
+[[mixins]]
+config = "dohy-ntm.mixins.json"
