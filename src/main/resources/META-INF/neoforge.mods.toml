@@ -43,3 +43,7 @@ side = "BOTH"
 # L'anti-chute de l'Alchimiste : Player.isStayingOnGroundSurface (voir PlayerEdgeMixin).
 [[mixins]]
 config = "dohy.mixins.json"
+
+# Les crochets dans NTM NEXT (la barre de radiation en millisieverts), facultatifs : sans NTM, rien.
+[[mixins]]
+config = "dohy-ntm.mixins.json"

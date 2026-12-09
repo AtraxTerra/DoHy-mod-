@@ -4208,9 +4208,9 @@
             "- Surtout du brut : uranium, thorium, plutonium et lithium bruts, yellowcake, beryllium.",
             "- Un peu de raffine : lingots, uranium 235, plutonium 239, radium, polonium, parfois du schrabidium.",
             "- Des soins : RadAway, Rad-X, iode.",
-            "- L'annonce donne la radiation au point de chute : au-dela de 15 RAD/s, combinaison obligatoire.",
+            "- L'annonce donne la radiation au point de chute : au-dela de 150 mSv/s, combinaison obligatoire.",
             "- Nucleaire II et premier a l'ouvrir : une pile de plus.",
-            "! Une caisse entiere irradie souvent plus de 15 RAD/s (1 000 RAD tuent). Elle disparait au bout d'1 heure."
+            "! Une caisse entiere irradie souvent plus de 150 mSv/s (10 000 mSv, soit 10 Sv, tuent). Elle disparait au bout d'1 heure."
           ]
         },
         {
@@ -5735,7 +5735,8 @@
           "title": "Mesurer",
           "text": [
             "- Le dosimetre : des planches, une vitre, un tube a vide et un lingot de beryllium.",
-            "- Le compteur Geiger, plus precis : de l'or, du caoutchouc, des fils fins d'or, un circuit integre, une plaque d'acier et du beryllium."
+            "- Le compteur Geiger, plus precis : de l'or, du caoutchouc, des fils fins d'or, un circuit integre, une plaque d'acier et du beryllium.",
+            "- Les doses s'affichent en millisieverts : mSv/s pour ce que tu recois chaque seconde, mSv pour ce que tu as accumule. On tombe malade a partir de 2 000 mSv ; 10 000 mSv (10 Sv) tuent."
           ]
         },
         {

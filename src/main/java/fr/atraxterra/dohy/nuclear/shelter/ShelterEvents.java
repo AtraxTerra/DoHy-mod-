@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.nuclear.shelter;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.atraxterra.dohy.DoHy;
+import fr.atraxterra.dohy.nuclear.units.RadUnits;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -228,18 +229,12 @@ public final class ShelterEvents {
         return Component.literal("[Abri] ").withStyle(ChatFormatting.DARK_GREEN);
     }
 
-    /** « 0,56 RAD/s », « moins de 0,01 RAD/s », « 1 250 RAD/s ». */
+    /**
+     * Une dose par seconde de NTM (en RAD/s), affichee en millisieverts : « 5,60 mSv/s »,
+     * « moins de 0,1 mSv/s », « 12 500 mSv/s » ({@link RadUnits}).
+     */
     static String rad(double value) {
-        if (value < Shelter.EPSILON) {
-            return "0 RAD/s";
-        }
-        if (value < 0.01d) {
-            return "moins de 0,01 RAD/s";
-        }
-        if (value < 100.0d) {
-            return String.format(Locale.ROOT, "%.2f", value).replace('.', ',') + " RAD/s";
-        }
-        return grouped(Math.round(value)) + " RAD/s";
+        return value < Shelter.EPSILON ? "0 mSv/s" : RadUnits.rate(value);
     }
 
     /** « il en passe 1 sur 6 », « il en passe plus de la moitie », « il n'en passe presque rien ». */

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.atraxterra.dohy.mixin.ntm",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HevHudMixin",
+    "RadiationHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
