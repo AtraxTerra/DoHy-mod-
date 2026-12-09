@@ -2297,6 +2297,36 @@ propres assets, chargés après ceux de NTM (dépendance `hbm` en `AFTER`).
 - `/abri` le compte parmi les sources proches. Le tag `dohy:sources_conteneurs` désigne les conteneurs
   qui rayonnent leur contenu.
 
+### La chaleur résiduelle (avec les machines de NTM)
+
+- **Le combustible chaud chauffe l'eau de sa piscine** : les déchets encore chauds de NTM (composant
+  `hbm:decay_heat`, ceux que le fût garde tant qu'ils ne sont pas refroidis) donnent 8 TU/t chacun, une
+  plaque de réacteur de recherche 3, un assemblage chaud du REP 12 (TU : l'unité de chaleur de NTM). Les
+  crayons RBMK et le combustible de NTM: Cursed rendent leur propre chaleur, 0,5 TU/t par degré de leur
+  gaine au-dessus de l'eau.
+- **La piscine** est l'eau d'un seul tenant autour du ratelier (jusqu'à 4 096 blocs ; au-delà, ou à
+  travers un chunk non chargé, c'est un lac qui reste frais). Un bloc d'eau prend 500 TU par degré ; la
+  surface perd un peu de chaleur (0,02 TU/t par degré et par bloc de surface). Un ratelier plein de
+  déchets chauds (96 TU/t) fait bouillir une piscine de 3 × 3 × 3 en une dizaine de minutes ; une grande
+  piscine (7 × 7 × 5) reste tiède, NTM ayant refroidi les déchets avant.
+- **À 100 degrés, l'eau bout** (vapeur, bulles, bruit) **et s'évapore** : quand il y a assez de chaleur
+  pour vaporiser toute la couche du haut (270 000 TU par bloc), elle disparaît d'un coup, puis la
+  suivante. Un ratelier découvert ne refroidit plus rien.
+- **Les crayons RBMK tendent vers la température de l'eau** (NTM les menait à 20 degrés) : tant que la
+  piscine dépasse 50 degrés, ils restent trop chauds pour sortir par l'automatisation.
+- **Refroidir avec NTM — l'échangeur de piscine** (`dohy:pool_exchanger`, onglet machines de Berskar) :
+  posé contre l'eau de la piscine, il prend le **caloporteur froid** de NTM (`hbm:coolant`) par un tuyau
+  de NTM et rend le **caloporteur chaud** (`hbm:coolant_hot`) par un autre. Chaque mB emporte 300 TU,
+  comme chez NTM ; il retire 25 TU/t par degré d'eau au-dessus de 20, jusqu'à 1 500 TU/t (de quoi tenir
+  quinze rateliers pleins). Ses deux cuves (8 000 mB) sont offertes aux tuyaux sur toutes ses faces par
+  la capacité de fluide de NeoForge : la froide ne prend que du caloporteur froid, la chaude ne rend que
+  le chaud. Pour boucler, le **réchauffeur à échange de chaleur de NTM** rend le caloporteur froid, et sa
+  chaleur peut faire bouillir une chaudière (turbine, courant) ou se perdre.
+- **Recette** (avec NTM) : 4 plaques d'acier, 2 tuyaux d'acier, 2 bobines de cuivre et un seau
+  (`PLP` / `CBC` / `PLP`).
+- **Lire la piscine** : clic droit sur l'échangeur (l'eau, ce qu'il retire, ses cuves) ; clic droit
+  accroupi la main vide sur un ratelier (ses alvéoles pleines, sa chaleur, la piscine).
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses

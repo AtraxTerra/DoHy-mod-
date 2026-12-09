@@ -2614,6 +2614,37 @@ rangée se protègent l'un l'autre.
 | Ratelier plein à sec, à 4,07 blocs | 54,32 RAD/s (force / distance² : 54,27) |
 | Ratelier plein sous 2 blocs d'eau, 3 blocs au-dessus | 0,140 RAD/s (189 g/cm² d'eau) contre 74,1 RAD/s à l'air : 1 sur 530 |
 
+### La chaleur résiduelle et l'échangeur
+
+En TU, l'unité de chaleur de NTM (un mB de caloporteur en prend 300 pour devenir chaud, un mB de vapeur
+en rend 200 dans une turbine). Les rapports de l'eau sont gardés : la vaporiser coûte 6,75 fois ce qu'il
+faut pour la porter de 20 à 100 degrés, comme dans la vraie vie.
+
+| Grandeur | Valeur |
+|---|---|
+| Déchet chaud de NTM (`hbm:decay_heat`) / plaque de réacteur de recherche / assemblage chaud du REP | 8 / 3 / 12 TU/t |
+| Crayon RBMK, crayon de NTM: Cursed | 0,5 TU/t par degré de gaine au-dessus de l'eau |
+| Bloc d'eau : chaleur pour un degré / pour le vaporiser | 500 TU / 270 000 TU |
+| Pertes de la surface | 0,02 TU/t par degré au-dessus de 20 et par bloc de surface |
+| Échangeur : débit | 25 TU/t par degré au-dessus de 20, au plus 1 500 TU/t (5 mB/t de caloporteur) |
+| Échangeur : cuves | 8 000 mB de froid, 8 000 mB de chaud |
+
+Un ratelier plein (12 déchets chauds, 96 TU/t) :
+
+| Piscine | Ce qui arrive |
+|---|---|
+| 3 × 3 × 3 (27 blocs, 9 en surface) | +0,14 degré/s : bout en une dizaine de minutes, perd ensuite une couche d'eau toutes les 25 minutes environ |
+| 7 × 7 × 5 (245 blocs, 49 en surface) | +0,016 degré/s au départ : il lui faudrait trois heures pour bouillir ; NTM refroidit les déchets bien avant (12 min en moyenne avec cinq faces d'eau) |
+| Avec un échangeur | 96 TU/t retirés dès 24 degrés : la piscine reste froide |
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
+|---|---|
+| Bassin 3 × 3 × 3, un ratelier de 12 déchets chauds | 21,03 → 25,70 degrés en 34 s : 0,138 degré/s (0,142 attendu) |
+| Puits d'un bloc d'eau sur un ratelier de 12 crayons RBMK à 1 500 degrés | 100 degrés, l'eau du dessus vaporisée puis celle du ratelier : à sec en moins de 30 s |
+| Bassin 3 × 3 × 3 à 80 degrés, un échangeur dans le mur, 8 000 mB de caloporteur | 66,9 degrés après 6,5 s (1 215 TU/t), 35,4 degrés après 40 s ; 2 237 mB de caloporteur chaud |
+| Cuves de l'échangeur par la capacité de fluide | 8 000 mB de froid versés ; chaud refusé à l'entrée, froid refusé à la sortie |
+| Crayon RBMK à 80 degrés dans une piscine à 79 degrés | gaine à 79,4 degrés (NTM l'aurait menée vers 20), bloqué dans le ratelier |
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

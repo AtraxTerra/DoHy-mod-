@@ -27,10 +27,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  *
  * <h2>Les chiffres (en TU, l'unite de chaleur de NTM)</h2>
  * Un bloc d'eau prend 500 TU par degre et 270 000 TU pour s'evaporer (le rapport de l'eau : il faut
- * cinq fois plus pour la vaporiser que pour la porter de 20 a 100 degres). La surface perd 0,02 TU/t
+ * 6,75 fois plus pour la vaporiser que pour la porter de 20 a 100 degres). La surface perd 0,02 TU/t
  * par degre au-dessus de l'ambiante et par bloc de surface. Un ratelier plein de douze dechets
  * chauds donne 96 TU/t : une piscine de 3 x 3 x 3 bout en une dizaine de minutes ; une de 7 x 7 x 5
- * plafonne vers 100 degres sans jamais y arriver avant que NTM ait refroidi les dechets.
+ * mettrait trois heures, et NTM a refroidi les dechets bien avant.
  *
  * <h2>Le calcul</h2>
  * Chaque seconde, le premier ratelier d'une piscine qui passe fait son pas : la chaleur de tous ses

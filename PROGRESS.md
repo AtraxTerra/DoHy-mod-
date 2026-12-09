@@ -225,6 +225,10 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
   Un voisin noyé compte comme une face d'eau pour NTM.
 - **Le ratelier rayonne son contenu** (rayonnement direct, tag `dohy:sources_conteneurs`) : la somme
   des objets tenus en main (NTM, et les gamma, X et neutrons de Cursed) ; l'eau l'arrête à 1 g/cm³.
+- **La chaleur résiduelle** chauffe la piscine (500 TU par degré et par bloc), qui bout à 100 degrés
+  et s'évapore couche par couche ; les crayons RBMK tendent vers l'eau. **L'échangeur de piscine**
+  (`dohy:pool_exchanger`) la refroidit avec le caloporteur de NTM, par ses tuyaux (300 TU par mB, jusqu'à
+  1 500 TU/t) ; le réchauffeur à échange de chaleur de NTM le rend froid.
 
 | Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
 |---|---|
@@ -235,6 +239,10 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
 | Force : 12 / 5 / 1 déchets d'uranium chauds, 1 refroidi | 9 000 / 3 750 / 750 / 56 mSv/s au contact |
 | Ratelier plein à 4,07 blocs, à sec | 543 mSv/s (force / distance² : 543) |
 | Sous 2 blocs d'eau, 3 blocs au-dessus | 1,40 mSv/s contre 741 à l'air : 1 sur 530 |
+| Bassin 3 × 3 × 3, 12 déchets chauds | 0,138 degré/s (0,142 attendu) |
+| Puits sur 12 crayons RBMK à 1 500 degrés | bout, l'eau vaporisée couche par couche, ratelier à sec |
+| Échangeur, bassin à 80 degrés | 66,9 degrés après 6,5 s, 35,4 après 40 s, 2 237 mB de caloporteur chaud |
+| Crayon RBMK dans une piscine à 79 degrés | reste à 79,4 degrés, bloqué |
 
 ### 2026-12-09 (suite) — Les doses en millisieverts
 

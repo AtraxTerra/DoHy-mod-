@@ -5913,7 +5913,7 @@
       "title": "Piscine NTM",
       "card": [
         "Le ratelier de piscine",
-        "Refroidir le combustible"
+        "Chaleur et refroidissement"
       ],
       "summary": [
         "Le combustible use sort chaud et radioactif des reacteurs : il refroidit dans des rateliers, au fond d'une piscine."
@@ -5935,6 +5935,26 @@
             "- Chaque bloc d'eau n'en laisse passer qu'environ 1 sur 27.",
             "- Sous deux blocs d'eau, on peut se pencher sur la piscine ; sous trois, s'y baigner.",
             "! A sec, un ratelier plein tue en une dizaine de secondes a 3 blocs."
+          ]
+        },
+        {
+          "title": "La chaleur",
+          "text": [
+            "Le combustible chaud chauffe l'eau de sa piscine : un ratelier plein de dechets chauds fait bouillir une piscine de 3 x 3 x 3 en une dizaine de minutes.",
+            "- Une grande piscine reste tiede : NTM refroidit les dechets avant.",
+            "- A 100 degres l'eau bout et s'evapore, une couche apres l'autre.",
+            "- Les crayons RBMK ne refroidissent que jusqu'a la temperature de l'eau.",
+            "- Clic droit accroupi, main vide, sur un ratelier : ce qu'il contient, sa chaleur et l'eau de la piscine."
+          ]
+        },
+        {
+          "title": "Refroidir",
+          "text": [
+            "L'echangeur de piscine (onglet machines de Berskar) se pose contre l'eau. Branche-lui deux tuyaux de NTM : le caloporteur froid entre, le chaud sort.",
+            "- Chaque mB de caloporteur emporte 300 TU ; un echangeur retire jusqu'a 1 500 TU/t, de quoi tenir quinze rateliers pleins.",
+            "- Le rechauffeur a echange de chaleur de NTM rend le caloporteur froid ; sa chaleur peut faire bouillir une chaudiere.",
+            "- Recette : 4 plaques d'acier, 2 tuyaux d'acier, 2 bobines de cuivre et un seau.",
+            "- Clic droit sur l'echangeur : l'eau, ce qu'il retire, ses cuves."
           ]
         }
       ]
