@@ -1,0 +1,53 @@
+{
+  "textures": {
+    "beton": "dohy:block/epr/beton",
+    "dalle": "dohy:block/epr/dalle",
+    "particle": "dohy:block/epr/acier",
+    "port_eau": "dohy:block/epr/port_eau"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#beton"
+        },
+        "up": {
+          "texture": "#dalle"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        16
+      ],
+      "to": [
+        12,
+        10,
+        16.15
+      ],
+      "faces": {
+        "south": {
+          "texture": "#port_eau",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    }
+  ]
+}

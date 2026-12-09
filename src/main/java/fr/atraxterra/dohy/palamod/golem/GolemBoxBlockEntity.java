@@ -20,16 +20,28 @@ import net.minecraft.world.level.storage.ValueOutput;
  * {@code TileEntityGuardianBox} : trois mini golems y travaillent. Toutes les
  * 8 minutes, chacun mange une croquette et rend le metal choisi — 10 fer, 5
  * amethyste, 3 titane ou 1 paladium —, au plus le meilleur maker qu'ils ont
- * tous. Un mini golem fait 144 productions, puis se repare a la cle.
+ * tous.
  *
  * <p>Le metal se choisit accroupi, main vide, d'un clic droit sur la boite.
  *
  * <p><b>Ecarts</b> : la structure est verifiee pour travailler, plus seulement
  * pour ouvrir ; le metal ne deborde plus dans les cases de croquettes ; les
  * mini golems se retirent a la main, comme un objet (l'original les rendait en
- * pierre, par un bouton, sans verifier qui).
+ * pierre, par un bouton, sans verifier qui). Les mini golems ne s'usent plus
+ * (demande du joueur, 2026-12-06) : l'original les arretait apres 144
+ * productions, a reparer a la cle ; ceux qui s'etaient arretes repartent.
+ *
+ * <p>L'ecran officiel (2026-12-04, GolemBoxScreen) rend ses boutons : les quatre
+ * metaux ({@link #BUTTON_METAL}, un metal que les golems savent faire) et la
+ * croix au-dessus de chaque mini golem ({@link #BUTTON_TAKE}), qui le rend dans
+ * l'inventaire de celui qui clique, comme une prise a la main.
  */
-public class GolemBoxBlockEntity extends MachineBlockEntity implements WorldlyContainer {
+public class GolemBoxBlockEntity extends MachineBlockEntity implements WorldlyContainer, MachineMenu.Buttons {
+
+    /** Les boutons de l'ecran : fer, amethyste, titane, paladium (l'ordre de {@link GolemMetal}). */
+    public static final int BUTTON_METAL = 0;
+    /** La croix de chaque mini golem, de gauche a droite. */
+    public static final int BUTTON_TAKE = 10;
 
     public static final int GOLEM_SLOTS = 3;
     public static final int FIRST_CROQUETTE = 3;
@@ -100,9 +112,46 @@ public class GolemBoxBlockEntity extends MachineBlockEntity implements WorldlyCo
         }
         metal = (Math.min(metal, max) + 1) % (max + 1);
         setChanged();
+        announce(player);
+    }
+
+    private void announce(ServerPlayer player) {
         player.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable(
                 "message.palamod.golem_box.metal", Component.translatable("message.palamod.golem_box.metal."
                         + metal().key())).withStyle(ChatFormatting.GOLD)));
+    }
+
+    /** Les boutons de l'ecran officiel : un metal, ou un mini golem a reprendre. */
+    @Override
+    public boolean pressButton(ServerPlayer player, int id) {
+        if (id >= BUTTON_METAL && id < BUTTON_METAL + GolemMetal.values().length) {
+            if (id - BUTTON_METAL > available()) {
+                return false;
+            }
+            metal = id - BUTTON_METAL;
+            setChanged();
+            announce(player);
+            return true;
+        }
+        if (id >= BUTTON_TAKE && id < BUTTON_TAKE + GOLEM_SLOTS && !items.get(id - BUTTON_TAKE).isEmpty()) {
+            ItemStack golem = removeItem(id - BUTTON_TAKE, 1);
+            if (!player.getInventory().add(golem)) {
+                player.drop(golem, false);
+            }
+            setChanged();
+            return true;
+        }
+        return false;
+    }
+
+    /** Pour l'ecran : le metal choisi, puis le meilleur que les golems savent faire (-1 sans golem). */
+    @Override
+    public int extra(int index) {
+        return switch (index) {
+            case 0 -> Math.min(metal, Math.max(0, available()));
+            case 1 -> available();
+            default -> 0;
+        };
     }
 
     @Override
@@ -127,7 +176,8 @@ public class GolemBoxBlockEntity extends MachineBlockEntity implements WorldlyCo
         for (int slot = 0; slot < GOLEM_SLOTS; slot++) {
             ItemStack golem = items.get(slot);
             GolemData data = golem.get(PalaGolem.GOLEM_DATA.get());
-            if (data == null || !data.has(GolemUpgrade.INBOX) || data.bestMaker() < tier || data.durability() <= 0) {
+            // Sans usure : un golem arrete a zero (avant le 2026-12-06) travaille de nouveau.
+            if (data == null || !data.has(GolemUpgrade.INBOX) || data.bestMaker() < tier) {
                 continue;
             }
             int croquette = croquette();
@@ -137,7 +187,6 @@ public class GolemBoxBlockEntity extends MachineBlockEntity implements WorldlyCo
             }
             insert(yield);
             items.get(croquette).shrink(1);
-            golem.set(PalaGolem.GOLEM_DATA.get(), data.withDurability(data.durability() - 1));
             produced = true;
         }
         if (produced) {

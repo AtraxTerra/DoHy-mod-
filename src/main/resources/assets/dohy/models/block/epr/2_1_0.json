@@ -1,0 +1,55 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "beton": "dohy:block/epr/beton",
+    "dalle": "dohy:block/epr/dalle",
+    "particle": "dohy:block/epr/acier",
+    "voyants": "dohy:block/epr/voyants"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beton"
+        },
+        "up": {
+          "texture": "#dalle"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        -0.15
+      ],
+      "to": [
+        14,
+        10,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#voyants",
+          "uv": [
+            2,
+            3,
+            14,
+            13
+          ]
+        }
+      },
+      "light_emission": 10
+    }
+  ]
+}
