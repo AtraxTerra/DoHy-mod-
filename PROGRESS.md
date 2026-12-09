@@ -212,6 +212,37 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — Le réacteur EPR : la structure
+
+Demandé : « Parfait, j'aimerais maintenant un nouveau réacteur ntm », puis « EPR, aide toi de
+wikipedia et je voudrais un énorme multi bloc (genre 5x5x15), avec texture 3D dans la même DA que ntm
+next, cursed, space ».
+
+Livré en plusieurs PR empilées ; celle-ci pose la structure et le modèle.
+
+- **Le multibloc** (`dohy:epr`, parties `dohy:epr_part`) : posé d'un bloc, porte du sas vers le joueur,
+  il se déploie en 5 × 5 × 15 si les 375 cases sont libres (sinon la pose est refusée, avec un message).
+  Les parties renvoient les clics à la commande ; casser une partie rend le réacteur en objet.
+- **Le modèle 3D** (`tools/epr_assets.py`, 33 textures, un modèle par case) : radier et récupérateur de
+  corium, puits et cuve, forêt des mécanismes de grappes, quatre générateurs de vapeur numérotés en
+  ailes de moulin avec leurs pompes, pressuriseur, lignes de vapeur et vannes d'isolement aux coins
+  (piquages vapeur), piquages d'eau sur les flancs, passerelles et pont polaire, feux d'obstacle. Dans
+  l'esprit de NTM NEXT, Cursed et Space, rien n'est copié.
+- **La recette** (NTM NEXT) : 4 chaudières industrielles, le contrôleur PWR, la cuve PWR, 2 ducretes
+  renforcés, 1 bloc de zirconium.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
+|---|---|
+| Pose par `setblock`, porte au sud | 374 parties à leur case, la commande en place |
+| Les quatre orientations côte à côte | 4 × 374 parties, le coin (0, 14, 4) au bon endroit pour chacune |
+| Un bloc de pierre dans le volume | `fits` faux, la pose refusée (état nul) |
+| Formes | la porte pleine, la case vide du haut traversable, la cuve solide |
+| Clic sur la partie (4, 9, 4) | renvoyé à la commande (réussi) |
+| Casser la partie (4, 7, 4) | les 375 cases vides, un objet `dohy:epr` au sol |
+| Recette | `dohy:epr` chargée (NTM NEXT présent) |
+| États des parties | 1 500 (4 orientations × 5 × 15 × 5) |
+| Rendu (captures de face, de trois quarts, de dos, de dessus, du pied, du cœur, de nuit) | tous les modèles résolus, aucune texture manquante |
+
 ### 2026-12-09 (suite) — La piscine de combustible
 
 Demandé : « Refais le modèle du bloc, un modèle 3D, 1 2 (utilise le mod ntm pour ce système) 3 4,

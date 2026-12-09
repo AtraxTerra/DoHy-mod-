@@ -10,7 +10,7 @@
   "key": {
     "C": "hbm:pwr_controller",
     "D": "hbm:reinforced_ducrete",
-    "H": "hbm:pwr_heatex",
+    "H": "hbm:machine_industrial_boiler",
     "V": "hbm:pwr_casing",
     "Z": "hbm:block_zirconium"
   },

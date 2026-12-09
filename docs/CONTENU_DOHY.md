@@ -2352,6 +2352,80 @@ propres assets, chargés après ceux de NTM (dépendance `hbm` en `AFTER`).
   1 000 et 5 000 mSv/s au contact).
 - **Elle éclaire la piscine** (lumière 5, 8 ou 11) ; un ratelier à sec ou refroidi ne luit pas.
 
+## Le réacteur EPR (2026-12-09)
+
+Demande du joueur : « Parfait, j'aimerais maintenant un nouveau réacteur ntm », puis « EPR, aide toi de
+wikipedia et je voudrais un énorme multi bloc (genre 5x5x15), avec texture 3D dans la même DA que ntm
+next, cursed, space ».
+
+L'EPR (Framatome, EDF et Siemens ; Wikipédia, « EPR (nuclear reactor) ») est un réacteur à eau sous
+pression de troisième génération : **4 590 MW thermiques** (environ 1 650 MW électriques nets, 36 % de
+rendement), **quatre boucles**, **155 bar**, l'eau à 295 °C à l'entrée du cœur et à 320 °C à la sortie,
+la vapeur à 77 bar à l'entrée de la turbine ; **241 assemblages** de 265 crayons, 4,2 m de cœur actif,
+uranium enrichi à 5 % ou MOX gainé de M5 ; une double enceinte de 2,6 m de béton, quatre trains de
+sauvegarde indépendants et un **récupérateur de corium** sous la cuve. En service : Taishan 1 et 2,
+Olkiluoto 3, Flamanville 3 (pleine puissance en décembre 2025) ; Hinkley Point C en chantier.
+
+### Le multibloc
+
+- **`dohy:epr`** se pose d'un coup, la porte du sas vers le joueur, et se déploie derrière elle en
+  **5 × 5 au sol et 15 de haut** : 375 cases, la commande et 374 parties (`dohy:epr_part`, propriétés
+  `facing`, `x`, `y`, `z`). La pose est refusée, avec un message, si une seule case est occupée.
+- Chaque partie porte son morceau du modèle et ses boîtes de collision (les cases vides du haut se
+  traversent) et renvoie les clics à la commande. **Casser n'importe quelle partie rend le réacteur
+  entier en objet**, comme les grandes machines de l'agriculture ; une partie soufflée fait de même.
+- Dur (25) et presque insensible au souffle (1 200) : du béton et de l'acier d'enceinte.
+
+### Le modèle
+
+Décrit en boîtes par `tools/epr_assets.py` (pixels, 16 par bloc), coupé case par case et tourné selon
+`facing`. Le réacteur est montré en écorché, tout le circuit primaire à l'air ; de bas en haut :
+
+- **le radier de béton** (2 blocs) : la porte du sas (la commande), le tableau de voyants, deux
+  hublots sur le récupérateur de corium, la plaque EPR, le trèfle ; une bande jaune et noire tout
+  autour ; les **piquages d'eau** (couronne bleue) au milieu des flancs gauche, droit et arrière ;
+- **le puits de cuve** en béton et **la cuve** sous son calorifuge d'inox : la ceinture des tubulures,
+  la bride et ses goujons, le couvercle, la **forêt des mécanismes de grappes** (21 tubes), leur cadre
+  de maintien, la dalle anti-missile et le palonnier ;
+- **quatre générateurs de vapeur** aux coins (boîte à eau, faisceau, bande orange numérotée de 1 à 4,
+  cône, ballon, dôme), en ailes de moulin avec **quatre pompes primaires** au milieu des côtés (volute,
+  moteur vert à ailettes) : la branche chaude en rouge, en diagonale de la cuve au générateur ; la
+  branche en U le long du bord ; la branche froide en bleu, de la pompe à la cuve ;
+- **le pressuriseur** à l'arrière, sur deux pieds, ses cannes chauffantes et sa ligne d'expansion ;
+- **les quatre lignes de vapeur**, qui descendent aux coins jusqu'à leurs **vannes d'isolement**, posées
+  sur le radier, couronne rouge vers l'extérieur (les piquages vapeur) ;
+- quatre poteaux, quatre passerelles au plancher de service et, au sommet, **le pont polaire** jaune
+  (chemin de roulement, deux poutres, chariot et crochet), avec un **feu d'obstacle** rouge à chaque coin.
+
+Les feux d'obstacle et le tableau de voyants luisent (`light_emission`) : on les voit la nuit.
+
+Les textures (`textures/block/epr`, 33) sont dessinées pixel par pixel dans l'esprit de NTM NEXT, de
+NTM: Cursed et de NTM: Space — acier riveté, bandes orange, rayures jaune et noir, voyants, hublots —
+et rien n'est copié de ces mods. L'objet est le réacteur en miniature, au dixième.
+
+### La recette (NTM NEXT)
+
+| | | |
+|---|---|---|
+| chaudière industrielle | contrôleur PWR | chaudière industrielle |
+| ducrete renforcé | cuve PWR | ducrete renforcé |
+| chaudière industrielle | bloc de zirconium | chaudière industrielle |
+
+- **4 chaudières industrielles** (`hbm:machine_industrial_boiler`) : les quatre générateurs de vapeur ;
+- **le contrôleur PWR** (`hbm:pwr_controller`) : le contrôle-commande ;
+- **la cuve PWR** (`hbm:pwr_casing`) ;
+- **2 ducretes renforcés** (`hbm:reinforced_ducrete`) : la double enceinte ;
+- **1 bloc de zirconium** (`hbm:block_zirconium`) : les gaines de M5 et les briques de zircone du
+  récupérateur.
+
+Sans NTM NEXT, pas de recette : le réacteur reste dans l'onglet créatif des machines de Berskar.
+
+### Crédits
+
+La direction artistique dont s'inspire le dessin est celle de NTM NEXT (HBM pour le mod d'origine,
+movblock et les contributeurs de Warfactory pour le portage), de NTM: Cursed (Leafia) et de NTM: Space
+(JamesH_2, Mellow). Les blocs de la recette sont ceux de NTM NEXT.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses

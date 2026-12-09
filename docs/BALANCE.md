@@ -2662,6 +2662,24 @@ Un ratelier plein (12 déchets chauds, 96 TU/t) :
 | Ratelier plein de déchets chauds, à sec depuis 169 s | 3 feux autour, 10 couches de retombées à moins de 7 blocs (le radon, gaz, s'était dissipé), herbe morte alentour |
 | Ratelier posé à sec il y a 43 s | compteur à 44 s |
 
+## 6 quinquinquagesies. Le réacteur EPR — la recette (2026-12-09)
+
+Le réacteur EPR (voir `docs/CONTENU_DOHY.md`, « Le réacteur EPR ») se pose d'un bloc et se déploie en
+5 × 5 × 15. Sa recette, à l'établi et seulement avec NTM NEXT, réunit les pièces du PWR de NTM qui
+correspondent à ses organes :
+
+| Ingrédient | Nombre | Ce qu'il coûte chez NTM | Ce qu'il figure |
+|---|---|---|---|
+| Chaudière industrielle | 4 | 8 plaques coulées d'acier, 8 lingots de cuivre, 4 plastiques (enclume de rang 3) | les générateurs de vapeur |
+| Contrôleur PWR | 1 | 4 plaques coulées de plomb, 4 caoutchouc, 4 circuits | le contrôle-commande |
+| Cuve PWR | 1 | 4 plaques de plomb et 4 bétons pour 4 | la cuve |
+| Ducrete renforcé | 2 | brique de ducrete, acier, billette d'uranium 238 (4 par recette) | la double enceinte |
+| Bloc de zirconium | 1 | 9 lingots de zirconium | les gaines, le récupérateur |
+
+Soit, pour l'essentiel, 32 plaques coulées d'acier, 32 lingots de cuivre et 16 plastiques (les quatre
+chaudières), du plomb, de l'uranium 238 et du zirconium : une machine de fin de parcours sans être hors
+de portée. Le reste du prix est sa place (375 cases) et son combustible, chiffré avec son cœur.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
