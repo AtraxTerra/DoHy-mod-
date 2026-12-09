@@ -1,0 +1,52 @@
+{
+  "textures": {
+    "beton": "dohy:block/epr/beton",
+    "particle": "dohy:block/epr/acier",
+    "porte": "dohy:block/epr/porte"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beton"
+        },
+        "down": {
+          "texture": "#beton"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.15
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#porte",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

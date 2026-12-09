@@ -1,0 +1,29 @@
+{
+  "textures": {
+    "beton": "dohy:block/epr/beton",
+    "dalle": "dohy:block/epr/dalle",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beton"
+        },
+        "up": {
+          "texture": "#dalle"
+        }
+      }
+    }
+  ]
+}

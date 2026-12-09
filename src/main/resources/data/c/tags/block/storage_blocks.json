@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#c:storage_blocks/amethyst",
+    "#c:storage_blocks/titane",
+    "#c:storage_blocks/paladium",
+    "#c:storage_blocks/green_paladium",
+    "#c:storage_blocks/endium"
+  ]
+}

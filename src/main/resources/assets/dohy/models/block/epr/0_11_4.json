@@ -1,0 +1,29 @@
+{
+  "textures": {
+    "acier_50": "dohy:block/epr/acier_50",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        15,
+        1,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        1
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier_50"
+        },
+        "west": {
+          "texture": "#acier_50"
+        }
+      },
+      "shade": false
+    }
+  ]
+}
