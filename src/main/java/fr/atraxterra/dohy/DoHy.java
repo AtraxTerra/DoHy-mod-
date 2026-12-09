@@ -37,6 +37,8 @@ public final class DoHy {
         fr.atraxterra.dohy.tech.DoHyTech.register(modBus);
         fr.atraxterra.dohy.faction.tech.DoHyResearch.register(modBus);
         fr.atraxterra.dohy.agri.DoHyAgri.register(modBus);
+        // Les piscines de combustible de NTM NEXT : l'echangeur de piscine.
+        fr.atraxterra.dohy.nuclear.pool.DoHyPool.register(modBus);
         // L'economie souterraine (lot 24c) : plantes, produits, conditionnement, postes, planques.
         fr.atraxterra.dohy.underground.DoHyUnderground.register(modBus);
         fr.atraxterra.dohy.spawn.DoHySpawn.register(modBus);

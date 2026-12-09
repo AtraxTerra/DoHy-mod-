@@ -16,7 +16,7 @@ ajoutee au bloc de NTM par DoHy, dit combien il y en a.
 Tout est decrit ici en boites (pixels, 16 par bloc), avec les uv automatiques du jeu. Le script
 ecrit les textures (dessinees pixel par pixel, rien n'est copie de NTM), les modeles du ratelier
 et des douze assemblages, l'etat du bloc (multipart, sous assets/hbm : il remplace celui de NTM)
-et la definition de l'objet.
+et la definition de l'objet ; et l'echangeur de piscine de DoHy (textures, modele, etat, objet).
 
 Le fut d'origine et son fonctionnement sont l'oeuvre de l'equipe de NTM NEXT (HBM, movblock et
 les contributeurs de Warfactory) ; DoHy n'en change que l'apparence et le rend noyable.
@@ -186,6 +186,56 @@ def tex_assemblage_tete(t):
             t.px(cx, cz, STEEL_DK)
 
 
+COLD_BLUE = rgb("3f7fd8")
+COLD_DARK = rgb("27508c")
+HOT_RED = rgb("c8432f")
+HOT_DARK = rgb("7f2a1e")
+
+
+def tex_echangeur_cote(t):
+    """Le flanc de l'echangeur : un cadre d'acier, les plaques d'echange en lames sombres, et deux
+    brides de tuyau, la bleue (caloporteur froid, en haut) et la rouge (chaud, en bas)."""
+    t.brushed([STEEL, STEEL_LT, STEEL_MD])
+    for i in range(16):
+        t.px(i, 0, STEEL_HI)
+        t.px(0, i, STEEL_HI)
+        t.px(i, 15, STEEL_DD)
+        t.px(15, i, STEEL_DD)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            t.px(x, y, STEEL_XD if y % 2 else STEEL_DK, 2)
+    for x in range(2, 14):
+        t.px(x, 2, STEEL_DD)
+        t.px(x, 13, STEEL_HI)
+    for y in range(2, 14):
+        t.px(2, y, STEEL_DD)
+        t.px(13, y, STEEL_HI)
+    for (cx, cy, color, dark) in ((5, 5, COLD_BLUE, COLD_DARK), (10, 10, HOT_RED, HOT_DARK)):
+        for dx in range(-2, 2):
+            for dy in range(-2, 2):
+                edge = dx in (-2, 1) or dy in (-2, 1)
+                t.px(cx + dx, cy + dy, color if edge else HOLE)
+        t.px(cx - 2, cy - 2, dark)
+        t.px(cx + 1, cy + 1, dark)
+
+
+def tex_echangeur_haut(t):
+    """Le dessus de l'echangeur : une plaque boulonnee et la grille de la boite a eau."""
+    t.brushed([STEEL, STEEL_LT])
+    for i in range(16):
+        t.px(i, 0, STEEL_HI)
+        t.px(0, i, STEEL_HI)
+        t.px(i, 15, STEEL_DD)
+        t.px(15, i, STEEL_DD)
+    for y in range(4, 12):
+        for x in range(4, 12):
+            t.px(x, y, HOLE if (x + y) % 2 else STEEL_XD)
+    for (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.px(x, y, STEEL_XD)
+    for x in range(4, 12):
+        t.px(x, 3, COLD_BLUE if x < 8 else HOT_RED)
+
+
 TEXTURES = {
     "acier": tex_acier,
     "paroi": tex_paroi,
@@ -194,6 +244,8 @@ TEXTURES = {
     "dessous": tex_dessous,
     "assemblage": tex_assemblage,
     "assemblage_tete": tex_assemblage_tete,
+    "echangeur_cote": tex_echangeur_cote,
+    "echangeur_haut": tex_echangeur_haut,
 }
 
 
@@ -373,6 +425,14 @@ def outputs(images=True):
     for index, cell in enumerate(CELLS, 1):
         files[os.path.join(models_dir, f"assemblage_{index}.json")] = json_bytes(
             model(assembly_boxes(cell), particle="assemblage"))
+    files[os.path.join(models_dir, "echangeur.json")] = json_bytes({
+        "parent": "minecraft:block/cube_bottom_top",
+        "textures": {"side": tex_ref("echangeur_cote"), "top": tex_ref("echangeur_haut"),
+                     "bottom": tex_ref("dessous"), "particle": tex_ref("echangeur_cote")}})
+    files[os.path.join(ASSETS, "dohy", "blockstates", "pool_exchanger.json")] = json_bytes(
+        {"variants": {"": {"model": f"dohy:{DIR}/echangeur"}}})
+    files[os.path.join(ASSETS, "dohy", "items", "pool_exchanger.json")] = json_bytes(
+        {"model": {"type": "minecraft:model", "model": f"dohy:{DIR}/echangeur"}})
     files[os.path.join(ASSETS, "hbm", "blockstates", "machine_waste_drum.json")] = json_bytes(blockstate())
     files[os.path.join(ASSETS, "hbm", "items", "machine_waste_drum.json")] = json_bytes(item_definition())
     return files, tex_images
