@@ -1,0 +1,51 @@
+{
+  "textures": {
+    "cuve_80": "dohy:block/epr/cuve_80",
+    "cuve_85": "dohy:block/epr/cuve_85",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        13
+      ],
+      "to": [
+        4,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_85"
+        },
+        "east": {
+          "texture": "#cuve_80"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_85"
+        },
+        "east": {
+          "texture": "#cuve_85"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

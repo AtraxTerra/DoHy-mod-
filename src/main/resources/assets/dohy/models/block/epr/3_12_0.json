@@ -1,0 +1,106 @@
+{
+  "textures": {
+    "cuve_100": "dohy:block/epr/cuve_100",
+    "cuve_90": "dohy:block/epr/cuve_90",
+    "cuve_95": "dohy:block/epr/cuve_95",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        14
+      ],
+      "to": [
+        8,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_95"
+        },
+        "east": {
+          "texture": "#cuve_95"
+        },
+        "up": {
+          "texture": "#cuve_95"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        3,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_90"
+        },
+        "east": {
+          "texture": "#cuve_95"
+        },
+        "up": {
+          "texture": "#cuve_95"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        3,
+        14
+      ],
+      "to": [
+        4,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_95"
+        },
+        "east": {
+          "texture": "#cuve_95"
+        },
+        "up": {
+          "texture": "#cuve_100"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        6,
+        15
+      ],
+      "to": [
+        4,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_100"
+        },
+        "east": {
+          "texture": "#cuve_100"
+        },
+        "up": {
+          "texture": "#cuve_100"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "ae2:item_cell_housing",
+    "dohy:amethyst_storage_component"
+  ],
+  "result": {
+    "id": "dohy:amethyst_storage_cell"
+  }
+}

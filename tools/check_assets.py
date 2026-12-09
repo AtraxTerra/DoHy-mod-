@@ -479,13 +479,28 @@ def check_gui():
             if declared is not None and declared != len(slots):
                 fail(f"gui : {found[0].name} declare SLOT_COUNT={declared} mais l'interface a "
                      f"{len(slots)} cases. L'ouverture echouera en silence")
-        for index, (x, y, _) in enumerate(slots):
-            if x < 10 or x + 16 > width - 10 or y < 34 or y + 16 > player_y - 12:
-                fail(f"gui : {name} case {index} en ({x},{y}) sort de la zone de la machine")
+        # Une machine a l'ecran officiel de Paladium (2026-12-04) range l'inventaire du joueur a sa
+        # place (PlayerGrid) et ses cases au pas du jar, 17 pixels : ses cases ne doivent ni sortir
+        # de l'ecran, ni tomber sur l'inventaire, ni se chevaucher (un objet fait 16 pixels).
+        grid = re.search(r"new PlayerGrid\((\d+),\s*(\d+),\s*(\d+),\s*(\d+)", body)
+        if grid:
+            gx, gy, hotbar, pitch = (int(value) for value in grid.groups())
+            right, bottom = gx + 8 * pitch + 16, hotbar + 16
+            for index, (x, y, _) in enumerate(slots):
+                if x < 0 or y < 0:
+                    fail(f"gui : {name} case {index} en ({x},{y}) sort de l'ecran")
+                if x + 16 > gx and x < right and y + 16 > gy and y < bottom:
+                    fail(f"gui : {name} case {index} en ({x},{y}) tombe sur l'inventaire du joueur")
+            spacing = 17
+        else:
+            for index, (x, y, _) in enumerate(slots):
+                if x < 10 or x + 16 > width - 10 or y < 34 or y + 16 > player_y - 12:
+                    fail(f"gui : {name} case {index} en ({x},{y}) sort de la zone de la machine")
+            spacing = 18
         for first in range(len(slots)):
             for second in range(first + 1, len(slots)):
                 (x1, y1, _), (x2, y2, _) = slots[first], slots[second]
-                if abs(x1 - x2) < 18 and abs(y1 - y2) < 18:
+                if abs(x1 - x2) < spacing and abs(y1 - y2) < spacing:
                     fail(f"gui : {name} cases {first} et {second} se chevauchent")
 
 # ---------------------------------------------------------------------------

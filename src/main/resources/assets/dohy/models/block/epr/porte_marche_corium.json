@@ -1,0 +1,126 @@
+{
+  "textures": {
+    "beton": "dohy:block/epr/beton",
+    "ecran_marche": "dohy:block/epr/ecran_marche",
+    "hublot_corium": "dohy:block/epr/hublot_corium",
+    "particle": "dohy:block/epr/acier",
+    "porte": "dohy:block/epr/porte"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beton"
+        },
+        "down": {
+          "texture": "#beton"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.15
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#porte",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        7,
+        -0.3
+      ],
+      "to": [
+        7,
+        12,
+        -0.15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ecran_marche",
+          "uv": [
+            9,
+            4,
+            13,
+            9
+          ]
+        }
+      },
+      "light_emission": 12
+    },
+    {
+      "from": [
+        -15,
+        16,
+        -0.3
+      ],
+      "to": [
+        -1,
+        28,
+        -0.15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hublot_corium",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "from": [
+        17,
+        16,
+        -0.3
+      ],
+      "to": [
+        31,
+        28,
+        -0.15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hublot_corium",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}
