@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -21,8 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Le fut de piscine de NTM NEXT devient le ratelier de DoHy ({@link PoolRack}) : il ne cache plus ses
- * voisins, se noie comme un escalier (seau, eponge, pose dans l'eau) et porte le nombre de ses
- * cases pleines. Le reste du bloc (son menu, ses bulles, son refroidissement) est celui de NTM.
+ * voisins, se noie comme un escalier (seau, eponge, pose dans l'eau), porte le nombre de ses cases
+ * pleines et luit en bleu sous l'eau quand son combustible est chaud. Le reste du bloc (son menu,
+ * ses bulles, son refroidissement) est celui de NTM.
  */
 @Pseudo
 @Mixin(targets = "com.hbm.blocks.machine.WasteDrumBlock", remap = false)
@@ -37,10 +39,15 @@ public abstract class WasteDrumBlockMixin extends Block implements SimpleWaterlo
         registerDefaultState(PoolRack.defaults(defaultBlockState()));
     }
 
+    @Inject(method = "animateTick", at = @At("TAIL"))
+    private void dohy$glow(BlockState state, Level level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+        PoolRack.animate(state, level, pos, random);
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         PoolRack.prepare(this.properties);
-        builder.add(PoolRack.WATERLOGGED, PoolRack.FILL);
+        builder.add(PoolRack.WATERLOGGED, PoolRack.FILL, PoolRack.GLOW);
     }
 
     @Override
