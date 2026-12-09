@@ -126,6 +126,18 @@ public final class ShelterEvents {
                 + String.format(Locale.ROOT, "%.3g", strength)));
         DoHy.LOGGER.info("Rayonnement direct : {} blocs sources (RAD/s a un bloc) : {}", blocks.size(),
                 String.join(", ", listed));
+        // Les blocs du tag sans force : ni danger radioactif d'objet ni regle de source. Avec NTM: Cursed,
+        // ce sont les emetteurs alpha (uranium, plutonium, polonium...) : leur rayonnement ne porte pas.
+        List<String> idle = new ArrayList<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (DirectSources.listed(block) && !blocks.containsKey(block)) {
+                idle.add(BuiltInRegistries.BLOCK.getKey(block).getPath());
+            }
+        }
+        if (!idle.isEmpty()) {
+            DoHy.LOGGER.info("Rayonnement direct : {} blocs du tag sans rayonnement penetrant (rien a distance) : {}",
+                    idle.size(), String.join(", ", idle));
+        }
     }
 
     @SubscribeEvent
