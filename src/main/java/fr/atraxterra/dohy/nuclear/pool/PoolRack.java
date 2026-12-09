@@ -106,9 +106,9 @@ public final class PoolRack {
     }
 
     /**
-     * Le tick du ratelier (serveur), avant celui de NTM : la chaleur de sa piscine ({@link PoolHeat}) ;
-     * et tous les 10 ticks, il montre autant d'assemblages que son inventaire a de cases pleines, et se
-     * noie si l'eau de source le recouvre.
+     * Le tick du ratelier (serveur), avant celui de NTM : la chaleur de sa piscine ({@link PoolHeat}),
+     * l'accident s'il est a sec ({@link PoolAccident}) ; et tous les 10 ticks, il montre autant
+     * d'assemblages que son inventaire a de cases pleines, et se noie si l'eau de source le recouvre.
      */
     public static void tick(BlockEntity drum) {
         if (!(drum.getLevel() instanceof ServerLevel level)) {
@@ -121,6 +121,9 @@ public final class PoolRack {
         }
         long now = level.getGameTime();
         PoolHeat.tick(level, pos, now);
+        if (Math.floorMod(now + pos.hashCode(), PoolHeat.STEP) == 0) {
+            PoolAccident.second(level, pos, drum);
+        }
         if (Math.floorMod(now + pos.hashCode(), PERIOD) != 0 || !(drum instanceof Container inventory)) {
             return;
         }
