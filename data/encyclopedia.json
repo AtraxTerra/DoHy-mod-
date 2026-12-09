@@ -5956,6 +5956,14 @@
             "- Recette : 4 plaques d'acier, 2 tuyaux d'acier, 2 bobines de cuivre et un seau.",
             "- Clic droit sur l'echangeur : l'eau, ce qu'il retire, ses cuves."
           ]
+        },
+        {
+          "title": "A sec",
+          "text": [
+            "Un ratelier de combustible chaud sans eau autour chauffe comme une gaine de zirconium denoyee.",
+            "- Au bout de 30 s il fume : remets de l'eau, ou sors son combustible.",
+            "! Au bout de 2 minutes il prend feu et relache du radon et des retombees ; son rayonnement tue alentour."
+          ]
         }
       ]
     },

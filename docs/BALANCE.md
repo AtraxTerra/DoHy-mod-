@@ -2645,6 +2645,23 @@ Un ratelier plein (12 déchets chauds, 96 TU/t) :
 | Cuves de l'échangeur par la capacité de fluide | 8 000 mB de froid versés ; chaud refusé à l'entrée, froid refusé à la sortie |
 | Crayon RBMK à 80 degrés dans une piscine à 79 degrés | gaine à 79,4 degrés (NTM l'aurait menée vers 20), bloqué dans le ratelier |
 
+### L'accident de dénoyage
+
+| Seuil | Valeur |
+|---|---|
+| Un ratelier est « chaud » | plus de 1 TU/t de chaleur résiduelle |
+| Fumée, avertissement | 30 s à sec |
+| Feu, radon, retombées | 120 s à sec |
+| Feu | un essai toutes les 5 s, dans une case d'air voisine (le dessus d'abord) |
+| Radon dense de NTM | chaque seconde avec la probabilité 0,2 + chaleur / 100 (toujours, plein de déchets chauds) |
+| Retombées de NTM | toutes les 10 s, 1 + chaleur / 100 couches (au plus 5), à moins de 6 blocs, si NTM abîme le monde |
+| Retour de l'eau | le compteur redescend de 5 par seconde |
+
+| Vérifié en jeu | Résultat |
+|---|---|
+| Ratelier plein de déchets chauds, à sec depuis 169 s | 3 feux autour, 10 couches de retombées à moins de 7 blocs (le radon, gaz, s'était dissipé), herbe morte alentour |
+| Ratelier posé à sec il y a 43 s | compteur à 44 s |
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

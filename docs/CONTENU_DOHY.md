@@ -2327,6 +2327,20 @@ propres assets, chargés après ceux de NTM (dépendance `hbm` en `AFTER`).
 - **Lire la piscine** : clic droit sur l'échangeur (l'eau, ce qu'il retire, ses cuves) ; clic droit
   accroupi la main vide sur un ratelier (ses alvéoles pleines, sa chaleur, la piscine).
 
+### L'accident de dénoyage
+
+- **Un ratelier qui garde du combustible chaud sans eau** (la piscine vidée ou bouillie, ou un ratelier
+  posé à sec) chauffe comme la gaine de zirconium d'un combustible usé dénoyé : il compte les secondes à
+  sec, dès que sa chaleur résiduelle dépasse 1 TU/t et qu'aucune face ne touche l'eau.
+- **À sec depuis 30 s** : il fume et grésille, les joueurs à moins de 32 blocs sont prévenus.
+- **À sec depuis 2 minutes** : le feu prend autour de lui (un essai toutes les 5 s), il relâche le
+  **radon dense de NTM** (le gaz des déchets nucléaires, presque chaque seconde quand il est plein) et des
+  **retombées de NTM** sur le sol à moins de 6 blocs (toutes les 10 s, si NTM abîme le monde). Son
+  rayonnement, sans eau pour l'arrêter, tue l'herbe alentour et quiconque s'approche.
+- **L'eau revenue** (une face d'eau, ou le ratelier noyé) ou le combustible refroidi l'arrête : le
+  compteur redescend de 5 par seconde. Le clic droit accroupi sur le ratelier dit depuis quand il est à
+  sec.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses

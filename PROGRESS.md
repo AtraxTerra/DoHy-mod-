@@ -229,6 +229,8 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
   et s'évapore couche par couche ; les crayons RBMK tendent vers l'eau. **L'échangeur de piscine**
   (`dohy:pool_exchanger`) la refroidit avec le caloporteur de NTM, par ses tuyaux (300 TU par mB, jusqu'à
   1 500 TU/t) ; le réchauffeur à échange de chaleur de NTM le rend froid.
+- **L'accident de dénoyage** : un ratelier chaud sans eau fume à 30 s, prend feu à 2 minutes et
+  relâche le radon dense et les retombées de NTM.
 
 | Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
 |---|---|
@@ -243,6 +245,7 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
 | Puits sur 12 crayons RBMK à 1 500 degrés | bout, l'eau vaporisée couche par couche, ratelier à sec |
 | Échangeur, bassin à 80 degrés | 66,9 degrés après 6,5 s, 35,4 après 40 s, 2 237 mB de caloporteur chaud |
 | Crayon RBMK dans une piscine à 79 degrés | reste à 79,4 degrés, bloqué |
+| Ratelier de déchets chauds à sec depuis 169 s | 3 feux, 10 couches de retombées, fumée, herbe morte |
 
 ### 2026-12-09 (suite) — Les doses en millisieverts
 
