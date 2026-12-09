@@ -291,7 +291,7 @@
         {
           "title": "Les structures",
           "text": [
-            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers)."
+            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers), reseau ME de depart (avec AE2, deux sources d'energie), centrale NTM de depart (avec NTM NEXT)."
           ]
         }
       ],
@@ -307,7 +307,9 @@
         "monture",
         "spawners",
         "dimension_mineur",
-        "reserve_or"
+        "reserve_or",
+        "ae2",
+        "ntm_courant"
       ],
       "plans": [
         "grinder",
@@ -317,7 +319,9 @@
         "enclos",
         "spawners",
         "portail_mineur",
-        "reserve"
+        "reserve",
+        "reseau_me",
+        "centrale_ntm"
       ],
       "discover": {
         "always": true,
@@ -459,6 +463,14 @@
           ]
         },
         {
+          "title": "Les contrats a livrer",
+          "text": [
+            "Certains contrats se livrent : un clic sur leur carte prend dans ton sac ce qu'ils demandent, en une ou plusieurs fois.",
+            "Ceux d'AE2 (silicium, processeurs) ne sortent que si AE2 est installe.",
+            "Ceux de NTM NEXT (acier, polymere) ne sortent que si NTM NEXT est installe."
+          ]
+        },
+        {
           "title": "Le niveau global",
           "text": [
             "500 XP par niveau ; chaque niveau ajoute 35 % aux recompenses des contrats, avec une prime tous les cinq niveaux.",
@@ -475,7 +487,8 @@
         "shop",
         "metiers",
         "pass",
-        "exploration"
+        "exploration",
+        "ntm"
       ],
       "progress": "contrats",
       "discover": {
@@ -2103,15 +2116,26 @@
           "text": [
             "- Mange des croquettes (machine a croquettes).",
             "- Voies : utilitaire, guerriere ou farmeur ; les deux dernieres s'excluent.",
-            "- Attaque les soldats des nations qui t'assiegent."
+            "- Attaque les soldats des nations qui t'assiegent.",
+            "- Son ecran (clic droit) : niveau, vie, degats, stockage et arbre. Une liste blanche ou une etiquette renommee tenue a la souris, cliquee sur sa case, lui donne ses noms ou son nom."
           ]
         },
         {
           "title": "La boite a golem",
           "text": [
-            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes.",
+            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes, sans jamais s'user.",
             "Ton coequipier (/bot) peut s'en occuper : il range le metal au coffre le plus proche et remet des croquettes, meme quand tu es deconnecte.",
             "! Le plan de construction montre la boite."
+          ]
+        },
+        {
+          "title": "Les croquettes",
+          "text": [
+            "La machine a croquettes : un seau de lave (40 fournees), puis un ingredient par case, fibres, mineraux et proteines.",
+            "- En-cas, 5 croquettes : pasteque, citrouille ou canne a sucre ; pierre ou cobblestone ; chair putrefiee.",
+            "- Gouter, 8 : deux ingredients de gouter (verrue du Nether, pomme de terre ou carotte ; gravier ; boeuf, poulet, porc ou oeuf crus).",
+            "- Gros repas, 16 : un ingredient de repas (pomme ou ble ; cobblestone moussue ; morue ou saumon) et un autre de gouter ou de repas.",
+            "Le troisieme ingredient est libre. L'ecran dit ce que tu vas obtenir, et ce qui manque."
           ]
         }
       ],
@@ -4184,9 +4208,9 @@
             "- Surtout du brut : uranium, thorium, plutonium et lithium bruts, yellowcake, beryllium.",
             "- Un peu de raffine : lingots, uranium 235, plutonium 239, radium, polonium, parfois du schrabidium.",
             "- Des soins : RadAway, Rad-X, iode.",
-            "- L'annonce donne la radiation au point de chute : au-dela de 15 RAD/s, combinaison obligatoire.",
+            "- L'annonce donne la radiation au point de chute : au-dela de 150 mSv/s, combinaison obligatoire.",
             "- Nucleaire II et premier a l'ouvrir : une pile de plus.",
-            "! Une caisse entiere irradie souvent plus de 15 RAD/s (1 000 RAD tuent). Elle disparait au bout d'1 heure."
+            "! Une caisse entiere irradie souvent plus de 150 mSv/s (10 000 mSv, soit 10 Sv, tuent). Elle disparait au bout d'1 heure."
           ]
         },
         {
@@ -4958,7 +4982,7 @@
         "Du 1er au 24 decembre"
       ],
       "summary": [
-        "Du 1er decembre au 6 janvier : sapin, neige et guirlandes au spawn. Le Pere Noel tient le calendrier de l'Avent, une case par jour du 1er au 24 decembre."
+        "Du 1er decembre au 6 janvier : sapin, neige et guirlandes au spawn. Le Pere Noel tient le calendrier de l'Avent, une case par jour du 1er au 24 decembre. Le 31 decembre, le compte a rebours et le feu d'artifice du Nouvel An."
       ],
       "sections": [
         {
@@ -4980,6 +5004,15 @@
           "title": "Le decor",
           "text": [
             "Il arrive le 1er decembre et repart apres le 6 janvier. La neige ne tient pas pres des lampes."
+          ]
+        },
+        {
+          "title": "Le Nouvel An",
+          "text": [
+            "- Le 31 decembre des 18 h, une barre en haut de l'ecran au spawn compte les heures jusqu'a minuit ; dans la derniere heure, partout.",
+            "- A minuit, les dix dernieres secondes s'affichent en grand, puis le feu d'artifice part autour du grand sapin, jusqu'a minuit et demie. Le 1er janvier, il revient une minute a chaque heure pleine.",
+            "- Le cadeau, une fois, du 1er au 6 janvier : a minuit si tu es la, sinon a la connexion. 20 270 $, deux fusees du nouvel an, seize fusees et un gateau.",
+            "! Le 1er janvier, le redemarrage automatique du serveur passe de minuit a 1 h : la fete n'est pas coupee."
           ]
         }
       ],
@@ -5318,6 +5351,14 @@
             "Le parcours NTM : 64 etapes (58 sans NTM Space), chacune avec son mode d'emploi et sa recompense.",
             "- Fiches Premiers pas, Courant, Industrie, Petrole, Radiation et Reacteurs NTM ; puis RBMK, Espace et Fusion NTM."
           ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Premiere centrale, L'or noir (derrick, raffinerie, polymere), Pile de Chicago (un barreau de plutonium 239), Le RBMK (colonne, console, turbine) et Soleil artificiel (la fusion). Avec NTM Space, un sixieme : Vers la Mun.",
+            "Deux contrats du jour possibles : livrer 64 lingots d'acier, livrer 16 barres de polymere. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois.",
+            "Le plan de la centrale de depart est dans la fiche Courant NTM."
+          ]
         }
       ],
       "commands": [
@@ -5337,7 +5378,10 @@
         "shop",
         "serveur_trading",
         "palettes",
-        "zones_irradiees"
+        "zones_irradiees",
+        "succes",
+        "contrats",
+        "plans"
       ],
       "progress": "parcours_ntm"
     },
@@ -5510,6 +5554,16 @@
             "- La premiere batterie : 4 plaques de fer, 3 blocs de redstone et 2 isolateurs.",
             "! Le courant qu'aucune machine ni batterie ne prend est perdu."
           ]
+        },
+        {
+          "title": "La centrale de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan centrale_ntm) : le generateur a bois, quatre cables en cuivre rouge, le socle de batterie, en ligne.",
+            "- Les deux machines prennent 2 x 2 x 2 cases. Pose-les sur la case marquee en regardant dans le sens du plan : elles s'etendent vers l'avant et vers la gauche.",
+            "- Le courant sort au dos du generateur : les cables partent de la et touchent le socle.",
+            "- Allume le generateur dans son ecran (il est eteint quand on le pose), donne-lui du bois ou du charbon, et mets une batterie dans le socle.",
+            "! Les cases d'une machine doivent rester libres : l'hologramme marque en rouge ce qui les gene."
+          ]
         }
       ],
       "commands": [
@@ -5519,13 +5573,17 @@
         "parcours_ntm",
         "ntm_debuts",
         "ntm_industrie",
-        "ntm"
+        "ntm",
+        "plans"
       ],
       "discover": {
         "views": [
           "dohy:parcours_ntm"
         ]
-      }
+      },
+      "plans": [
+        "centrale_ntm"
+      ]
     },
     {
       "id": "ntm_industrie",
@@ -5677,7 +5735,8 @@
           "title": "Mesurer",
           "text": [
             "- Le dosimetre : des planches, une vitre, un tube a vide et un lingot de beryllium.",
-            "- Le compteur Geiger, plus precis : de l'or, du caoutchouc, des fils fins d'or, un circuit integre, une plaque d'acier et du beryllium."
+            "- Le compteur Geiger, plus precis : de l'or, du caoutchouc, des fils fins d'or, un circuit integre, une plaque d'acier et du beryllium.",
+            "- Les doses s'affichent en millisieverts : mSv/s pour ce que tu recois chaque seconde, mSv pour ce que tu as accumule. On tombe malade a partir de 2 000 mSv ; 10 000 mSv (10 Sv) tuent."
           ]
         },
         {
@@ -5689,6 +5748,30 @@
           ]
         },
         {
+          "title": "Les abris",
+          "text": [
+            "Les murs freinent la radiation selon leur densite reelle : rien ne l'arrete tout a fait, mais un bloc fait 1 m.",
+            "- A travers un bloc, il passe environ : laine 1 sur 2, bois 1 sur 6, eau 1 sur 30, terre 1 sur 150, brique 1 sur 500, beton 1 sur 2 000, pierre 1 sur 6 000. Le fer, le plomb ou le paladium ne laissent passer presque rien.",
+            "- Une piece fermee par des blocs de construction (planches, buches, pierre taillee, briques, beton de NTM ou vanilla, terre cuite, verre, metal, laine, sacs de sable, dalles, marches, vitres, portes et trappes fermees) garde l'air irradie dehors : il n'y entre que ce qui traverse les murs.",
+            "- La roche et la terre naturelles laissent la radiation s'infiltrer lentement : pour un abri sous terre, garnis les murs.",
+            "- Un reacteur ou une fuite dans la piece l'irradie toute entiere : les murs ne protegent que de ce qui vient du dehors.",
+            "- Une piece qui se ferme garde l'air qu'elle contenait : sa radiation baisse de moitie toutes les deux minutes.",
+            "! Une porte ouverte laisse entrer l'air du dehors."
+          ]
+        },
+        {
+          "title": "La distance",
+          "text": [
+            "Les blocs qui emettent des rayons penetrants (gamma, neutrons) rayonnent en ligne droite, comme dans la vraie vie : corium solide, combustible, dechets, dechets vitrifies.",
+            "- Deux fois plus loin, quatre fois moins : a 2 blocs on recoit 4 fois moins qu'a 1 bloc, a 10 blocs 100 fois moins.",
+            "- Un mur entre la source et toi en arrete sa part, comme pour les abris : un bloc de beton en laisse passer 1 sur 2 000.",
+            "- Un tas de blocs se protege lui-meme : seuls ceux du bord rayonnent.",
+            "- L'uranium, le thorium, le plutonium ou le polonium emettent surtout des particules alpha, que quelques centimetres d'air arretent : poses, ils ne rayonnent pas a distance, mais restent dangereux a manipuler.",
+            "- Ces blocs ne rendent pas l'air radioactif ; les retombees, les poussieres, le sol vitrifie, le corium fondu et les fuites, si.",
+            "! Un bloc de corium solide tue en quelques secondes au contact, et l'herbe meurt jusqu'a 9 blocs autour."
+          ]
+        },
+        {
           "title": "Se soigner",
           "text": [
             "- Le RadAway fait baisser la radiation accumulee ; le Rad-X protege un moment.",
@@ -5697,6 +5780,7 @@
         }
       ],
       "commands": [
+        "/abri : ce qui traverse les murs, et les sources proches",
         "/parcours : le parcours NTM, etape par etape"
       ],
       "see": [
@@ -5820,6 +5904,75 @@
           "dohy:parcours_ntm"
         ]
       }
+    },
+    {
+      "id": "ntm_piscine",
+      "category": "technique",
+      "order": 9,
+      "icon": "minecraft:water_bucket",
+      "title": "Piscine NTM",
+      "card": [
+        "Le ratelier de piscine",
+        "Chaleur et refroidissement"
+      ],
+      "summary": [
+        "Le combustible use sort chaud et radioactif des reacteurs : il refroidit dans des rateliers, au fond d'une piscine."
+      ],
+      "sections": [
+        {
+          "title": "Le ratelier",
+          "text": [
+            "Le fut de piscine de NTM NEXT devient un ratelier : seize tubes d'acier, dont douze alveoles, une par case. Chaque alveole pleine montre son assemblage.",
+            "- Pose-le au fond d'une piscine : il se noie tout seul quand l'eau le recouvre (ou au seau).",
+            "- Il refroidit les dechets chauds d'autant plus vite qu'il a d'eau autour. Un ratelier voisin noye compte comme de l'eau : range-les cote a cote.",
+            "- Le fut et son fonctionnement sont de l'equipe de NTM NEXT ; Berskar en a refait le dessin."
+          ]
+        },
+        {
+          "title": "L'eau protege",
+          "text": [
+            "Le ratelier rayonne ce qu'il contient : un dechet d'uranium encore chaud donne 750 mSv/s au contact, douze en donnent 9 000.",
+            "- Chaque bloc d'eau n'en laisse passer qu'environ 1 sur 27.",
+            "- Sous deux blocs d'eau, on peut se pencher sur la piscine ; sous trois, s'y baigner.",
+            "! A sec, un ratelier plein tue en une dizaine de secondes a 3 blocs."
+          ]
+        },
+        {
+          "title": "La lueur bleue",
+          "text": [
+            "Sous l'eau, le combustible chaud luit en bleu : la lueur de Tcherenkov. Plus elle est vive, plus il est chaud ou radioactif.",
+            "- Elle eclaire la piscine ; un ratelier a sec ou refroidi ne luit pas."
+          ]
+        },
+        {
+          "title": "La chaleur",
+          "text": [
+            "Le combustible chaud chauffe l'eau de sa piscine : un ratelier plein de dechets chauds fait bouillir une piscine de 3 x 3 x 3 en une dizaine de minutes.",
+            "- Une grande piscine reste tiede : NTM refroidit les dechets avant.",
+            "- A 100 degres l'eau bout et s'evapore, une couche apres l'autre.",
+            "- Les crayons RBMK ne refroidissent que jusqu'a la temperature de l'eau.",
+            "- Clic droit accroupi, main vide, sur un ratelier : ce qu'il contient, sa chaleur et l'eau de la piscine."
+          ]
+        },
+        {
+          "title": "Refroidir",
+          "text": [
+            "L'echangeur de piscine (onglet machines de Berskar) se pose contre l'eau. Branche-lui deux tuyaux de NTM : le caloporteur froid entre, le chaud sort.",
+            "- Chaque mB de caloporteur emporte 300 TU ; un echangeur retire jusqu'a 1 500 TU/t, de quoi tenir quinze rateliers pleins.",
+            "- Le rechauffeur a echange de chaleur de NTM rend le caloporteur froid ; sa chaleur peut faire bouillir une chaudiere.",
+            "- Recette : 4 plaques d'acier, 2 tuyaux d'acier, 2 bobines de cuivre et un seau.",
+            "- Clic droit sur l'echangeur : l'eau, ce qu'il retire, ses cuves."
+          ]
+        },
+        {
+          "title": "A sec",
+          "text": [
+            "Un ratelier de combustible chaud sans eau autour chauffe comme une gaine de zirconium denoyee.",
+            "- Au bout de 30 s il fume : remets de l'eau, ou sors son combustible.",
+            "! Au bout de 2 minutes il prend feu et relache du radon et des retombees ; son rayonnement tue alentour."
+          ]
+        }
+      ]
     },
     {
       "id": "ntm_espace",
@@ -6073,7 +6226,7 @@
         "Avec PalaMod et DoHy"
       ],
       "summary": [
-        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, et comment le brancher aux machines du PalaMod."
+        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, comment le brancher aux machines du PalaMod, ses disques Paladium, un plan de reseau de depart, ses succes et ses contrats."
       ],
       "sections": [
         {
@@ -6100,6 +6253,15 @@
           ]
         },
         {
+          "title": "Reseau ME de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan reseau_me) : une source d'energie, une cellule d'energie et un lecteur ME cote a cote. Les blocs d'AE2 se branchent par leurs faces.",
+            "- Chambre a vibrations : elle brule du combustible, rien d'autre a brancher.",
+            "- Biogenerateur DoHy : il brule du fourrage et pousse son energie dans l'accepteur pose contre lui. Ses 3 x 3 x 3 cases restent libres.",
+            "Ensuite, un cable contre le lecteur et la borne ME sur ce cable (l'hologramme ne montre pas les cables). Des disques dans le lecteur : le reseau range tout."
+          ]
+        },
+        {
           "title": "Shop et Mineur",
           "text": [
             "- Au shop, onglet Fermes auto : le cristal de quartz certus (prix de base 15 $, 60 $ a l'achat).",
@@ -6116,6 +6278,34 @@
             "Le broyeur, la palaforge et la palamachine se travaillent a la main : rien ne s'y branche.",
             "L'entonnoir en paladium remplit et vide aussi les blocs d'AE2 (coffre en pierre celeste, interface, inscripteur, chargeur) et des autres mods."
           ]
+        },
+        {
+          "title": "Avec NTM NEXT",
+          "text": [
+            "NTM NEXT est fait pour AE2 : son courant, ses caisses, son stockage de masse, ses barils et ses fluides passent dans un reseau ME.",
+            "- Courant : un cable de NTM jusqu'a l'accepteur d'energie, 10 HE pour 1 AE. NTM sert d'abord ses propres machines : AE2 recoit son surplus.",
+            "- Bus de stockage sur une caisse ou un stockage de masse de NTM : le reseau voit tout leur contenu.",
+            "- Baril de NTM : en reception (son reglage de depart), AE2 le remplit sans le voir. En tampon ou en envoi, il le lit et y puise.",
+            "- Les fluides de NTM se rangent dans les cellules de fluide, et l'autocraft d'AE2 marche comme sans NTM.",
+            "- Sur le serveur, les lecteurs ME et les cellules portables pleins de matieres radioactives ne contaminent pas (reglage de NTM)."
+          ]
+        },
+        {
+          "title": "Disques Paladium",
+          "text": [
+            "Au-dessus du disque 256k d'AE2, quatre disques aux metaux de Paladium : amethyste 1M, titane 4M, paladium 16M, endium 64M. 63 types chacun, comme ceux d'AE2.",
+            "- Le composant : trois composants du palier d'en dessous (le 256k d'AE2 pour l'amethyste), quatre lingots du metal, un processeur d'ingenierie et du verre de quartz.",
+            "- Le disque : le composant dans un boitier de stockage ME, ou avec ses materiaux (verre de quartz, redstone, fer et un lingot du metal).",
+            "- Vide, accroupi, un clic droit le rend en boitier et composant.",
+            "Plus il est grand, plus il consomme a vide : de 3 AE/t (amethyste) a 4,5 AE/t (endium)."
+          ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Venu du ciel (une meteorite), Silicium et circuits (les trois processeurs), Premier reseau ME (une borne ouverte sur un reseau alimente), Plus grand que 256k et Archiviste d'endium (les disques Paladium).",
+            "Deux contrats du jour possibles : livrer 64 silicium, livrer 16 processeurs. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois."
+          ]
         }
       ],
       "see": [
@@ -6125,7 +6315,11 @@
         "create",
         "tiroirs",
         "shop",
-        "mineur"
+        "mineur",
+        "plans",
+        "succes",
+        "contrats",
+        "ntm"
       ],
       "discover": {
         "items": [
@@ -6133,7 +6327,10 @@
           "ae2:inscriber",
           "ae2:meteorite_compass"
         ]
-      }
+      },
+      "plans": [
+        "reseau_me"
+      ]
     },
     {
       "id": "lucky_blocks",

@@ -1,0 +1,59 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/ratelier"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_1"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_2"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_3"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_4"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_5"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_6"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_7"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_8"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_9"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_10"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_11"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "dohy:block/piscine/assemblage_12"
+      }
+    ]
+  }
+}
