@@ -28,13 +28,15 @@ import java.util.Map;
  *
  * <p>Sans le moteur (shaders refuses par la carte graphique), les images sont des
  * textures dynamiques, generees une fois et gardees : disques par rayon, halo radial,
- * rampes de degrade. La coche, la croix et la fleche restent des textures dans les deux cas.
+ * rampes de degrade. La coche, la croix, le chevron et la fleche restent des textures dans les
+ * deux cas.
  */
 public final class Paint {
 
     private static final Map<Integer, Identifier> DISCS = new HashMap<>();
     private static final Map<Integer, Identifier> CHECKS = new HashMap<>();
     private static final Map<Integer, Identifier> CROSSES = new HashMap<>();
+    private static final Map<Integer, Identifier> CHEVRONS = new HashMap<>();
     private static final Map<Long, Identifier> ARROWS = new HashMap<>();
     private static final Map<Integer, Identifier> RINGS = new HashMap<>();
     private static Identifier glow;
@@ -399,6 +401,21 @@ public final class Paint {
     }
 
     /**
+     * Un chevron de {@code size} unites de cote, centre sur (cx, cy) : vers le bas pour ce
+     * qui est deplie, vers la droite pour ce qui ne l'est pas (une rubrique de la barre).
+     */
+    public void chevron(float cx, float cy, float size, boolean down, int color) {
+        if (size <= 0 || (color >>> 24) == 0) {
+            return;
+        }
+        begin();
+        int s = Math.max(4, p(size));
+        graphics.blit(RenderPipelines.GUI_TEXTURED, chevron(s, down), p(cx) - s / 2, p(cy) - s / 2, 0.0f, 0.0f, s, s,
+                s, s, s, s, color);
+        end();
+    }
+
+    /**
      * Une fleche vers la droite (trait et pointe arrondis) dans le rectangle donne,
      * dont la hauteur fixe l'epaisseur du trait : les polices n'en ont pas non plus.
      */
@@ -708,6 +725,37 @@ public final class Paint {
                 }
             }
             return register("cross_" + value, image);
+        });
+    }
+
+    /** Un chevron blanc de {@code size} pixels, vers le bas ou vers la droite, au trait lisse. */
+    private static Identifier chevron(int size, boolean down) {
+        int key = Math.min(size, 128) * 2 + (down ? 1 : 0);
+        return CHEVRONS.computeIfAbsent(key, value -> {
+            int s = value / 2;
+            NativeImage image = new NativeImage(s, s, true);
+            double stroke = 0.085d;
+            for (int py = 0; py < s; py++) {
+                for (int px = 0; px < s; px++) {
+                    int inside = 0;
+                    for (int sy = 0; sy < 4; sy++) {
+                        for (int sx = 0; sx < 4; sx++) {
+                            double x = (px + (sx + 0.5d) / 4.0d) / s;
+                            double y = (py + (sy + 0.5d) / 4.0d) / s;
+                            double d = down
+                                    ? Math.min(segment(x, y, 0.24d, 0.37d, 0.5d, 0.63d),
+                                    segment(x, y, 0.5d, 0.63d, 0.76d, 0.37d))
+                                    : Math.min(segment(x, y, 0.37d, 0.24d, 0.63d, 0.5d),
+                                    segment(x, y, 0.63d, 0.5d, 0.37d, 0.76d));
+                            if (d <= stroke) {
+                                inside++;
+                            }
+                        }
+                    }
+                    image.setPixel(px, py, white(inside / 16.0f));
+                }
+            }
+            return register("chevron_" + (down ? "down_" : "right_") + s, image);
         });
     }
 

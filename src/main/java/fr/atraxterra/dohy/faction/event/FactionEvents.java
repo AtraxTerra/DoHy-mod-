@@ -9,6 +9,7 @@ import fr.atraxterra.dohy.palamod.boss.RivalFighter;
 import fr.atraxterra.dohy.palamod.boss.VolcaniaDragon;
 import fr.atraxterra.dohy.palamod.dungeon.ReturnPoint;
 import fr.atraxterra.dohy.util.RealClock;
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -400,7 +401,7 @@ public final class FactionEvents {
             return;
         }
         EventRun run = active();
-        event.getAffectedBlocks().removeIf(pos -> run == null || !run.breakable(pos));
+        ExplosionBlocks.remove(event, pos -> run == null || !run.breakable(pos));
     }
 
     /**

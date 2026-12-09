@@ -76,17 +76,31 @@ public final class ContractConfig {
      * facultatifs : sans eux, {@link ContractDisplay} derive un intitule depuis
      * la cible. Les renseigner evite les tournures approximatives — « miner
      * 2000 #minecraft:base_stone_overworld » n'est pas une phrase.
+     *
+     * <p>{@code requires} : les mods sans lesquels le contrat ne se tire pas (livrer du silicium
+     * d'AE2 n'a pas de sens sans AE2). Vide le plus souvent.
      */
     public record Entry(String id, String type, Optional<String> target, long amount,
-                        Optional<String> label, Optional<String> icon) {
+                        Optional<String> label, Optional<String> icon, List<String> requires) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("id").forGetter(Entry::id),
                 Codec.STRING.fieldOf("type").forGetter(Entry::type),
                 Codec.STRING.optionalFieldOf("target").forGetter(Entry::target),
                 Codec.LONG.fieldOf("amount").forGetter(Entry::amount),
                 Codec.STRING.optionalFieldOf("label").forGetter(Entry::label),
-                Codec.STRING.optionalFieldOf("icon").forGetter(Entry::icon)
+                Codec.STRING.optionalFieldOf("icon").forGetter(Entry::icon),
+                Codec.STRING.listOf().optionalFieldOf("requires", List.of()).forGetter(Entry::requires)
         ).apply(instance, Entry::new));
+
+        /** Vrai si tous les mods demandes sont la. */
+        public boolean available() {
+            for (String mod : requires) {
+                if (!net.neoforged.fml.ModList.get().isLoaded(mod)) {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     public record Pool(int count, double moneyPerLevel, long globalXp, List<Entry> pool) {

@@ -1,0 +1,142 @@
+{
+  "textures": {
+    "acier": "dohy:block/epr/acier",
+    "isolant": "dohy:block/epr/isolant",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        3
+      ],
+      "to": [
+        10,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "south": {
+          "texture": "#isolant"
+        },
+        "west": {
+          "texture": "#isolant"
+        },
+        "east": {
+          "texture": "#isolant"
+        },
+        "down": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        7
+      ],
+      "to": [
+        4,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "south": {
+          "texture": "#isolant"
+        },
+        "west": {
+          "texture": "#isolant"
+        },
+        "down": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        7
+      ],
+      "to": [
+        14,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "south": {
+          "texture": "#isolant"
+        },
+        "east": {
+          "texture": "#isolant"
+        },
+        "down": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        6,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "south": {
+          "texture": "#isolant"
+        },
+        "west": {
+          "texture": "#isolant"
+        },
+        "down": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        5
+      ],
+      "to": [
+        12,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#isolant"
+        },
+        "south": {
+          "texture": "#isolant"
+        },
+        "east": {
+          "texture": "#isolant"
+        },
+        "down": {
+          "texture": "#acier"
+        }
+      }
+    }
+  ]
+}

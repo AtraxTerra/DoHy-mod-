@@ -1,6 +1,5 @@
 package fr.atraxterra.dohy.client.ui.screen;
 
-import fr.atraxterra.dohy.client.ui.ContainerStyle;
 import fr.atraxterra.dohy.client.ui.Paint;
 import fr.atraxterra.dohy.client.ui.Ui;
 import fr.atraxterra.dohy.client.ui.UiContainerScreen;
@@ -10,44 +9,46 @@ import fr.atraxterra.dohy.ui.InventoryNav;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.List;
 
 /**
- * L'inventaire du joueur au style du kit, avec l'acces aux menus.
+ * L'inventaire du joueur sur le fond de Paladium, avec l'acces aux menus.
  *
  * <p>Il remplace l'ecran d'inventaire du jeu en survie ({@code InventoryClient}) ;
- * le mode creatif garde le sien. En haut a droite, le bouton rouge ouvre le menu
- * principal et le point d'interrogation l'encyclopedie ; a droite, les cinq cases
- * ouvrent le shop, les contrats, la banque, la faction et les metiers ; sous le
- * craft, le bouton rouge ouvre le pass du mois et le vert le Lucky Pass. Plus besoin de connaitre les
+ * le mode creatif garde le sien. Le fond est celui de PalaMod 10.3.0 (le bois, les
+ * lianes et le P), remis a la disposition de la 26.2 par
+ * {@code tools/paladium_containers.py} : c'est l'image de l'inventaire du jeu, que
+ * DoHy remplace. Au-dessus, a droite, le bouton rouge ouvre le menu principal et le
+ * point d'interrogation l'encyclopedie ; a droite, les cinq cases ouvrent le shop,
+ * les contrats, la banque, la faction et les metiers ; sous le craft, le bouton
+ * rouge ouvre le pass du mois et le vert le Lucky Pass. Plus besoin de connaitre les
  * commandes.
  *
  * <h2>Les cases sont celles du jeu</h2>
  *
  * <p>La position d'une case est fixee par le menu d'inventaire du jeu
- * ({@code Slot.x} et {@code Slot.y} sont finals) : le panneau se dessine donc
- * autour d'elles, et deborde au-dessus pour l'en-tete et a droite pour les
- * boutons. L'ecran est recentre sur ce panneau, et un clic dans le panneau
- * n'est jamais pris pour un lancer d'objet.
+ * ({@code Slot.x} et {@code Slot.y} sont finals) : le fond les a a leurs places, et
+ * les boutons debordent au-dessus et a droite. L'ecran est recentre sur l'ensemble,
+ * et un clic dedans n'est jamais pris pour un lancer d'objet.
  *
  * <p>Le livre de recettes et la liste des effets de l'ecran du jeu ne sont pas
  * repris : les effets restent affiches en haut a droite de l'ecran de jeu.
  */
 public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
 
-    /** Le panneau, en coordonnees des cases (l'origine est celle de l'inventaire du jeu). */
-    private static final int PANEL_X = -4;
-    private static final int PANEL_Y = -30;
-    private static final int PANEL_W = 232;
-    private static final int PANEL_H = 197;
+    /** Le fond de l'inventaire : l'image du jeu, que DoHy remplace par celle de PalaMod. */
+    private static final Identifier BACKGROUND =
+            Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
+    private static final int BACKGROUND_W = 176;
+    private static final int BACKGROUND_H = 166;
 
     /** La colonne de raccourcis. */
     private static final int COLUMN_X = 188;
@@ -55,13 +56,23 @@ public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
     private static final int BUTTON_GAP = 5;
     private static final int BUTTONS_Y = -2;
 
-    /** L'en-tete : la tuile et le titre, puis l'encyclopedie et le menu principal a droite. */
-    private static final int HEADER_Y = PANEL_Y + 5;
+    /** Au-dessus du fond, a droite : l'encyclopedie et le menu principal. */
     private static final int MENU_W = 40;
     private static final int MENU_H = 13;
     private static final int MENU_X = COLUMN_X + BUTTON - MENU_W;
-    private static final int MENU_Y = HEADER_Y + 2;
+    private static final int MENU_Y = -MENU_H - 4;
     private static final int HELP_X = MENU_X - 4 - MENU_H;
+
+    /** Le tout, en coordonnees des cases (l'origine est celle de l'inventaire du jeu). */
+    private static final int PANEL_X = 0;
+    private static final int PANEL_Y = MENU_Y;
+    private static final int PANEL_W = COLUMN_X + BUTTON;
+    private static final int PANEL_H = BACKGROUND_H - MENU_Y;
+
+    /** Le titre du jeu, « Fabrication », a sa place de la 26.2, et sa couleur. */
+    private static final int LABEL_X = 97;
+    private static final int LABEL_Y = 6;
+    private static final int LABEL_COLOR = 0xFF404040;
 
     /** Le bouton du pass, sous le craft, et celui du Lucky Pass a sa droite. */
     private static final int PASS_X = 97;
@@ -71,7 +82,7 @@ public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
     private static final int LUCKY_X = PASS_X + PASS_W + 3;
     private static final int LUCKY_W = 172 - LUCKY_X;
 
-    /** La zone du personnage, entre l'armure et la seconde main. */
+    /** La zone du personnage, entre l'armure et la seconde main (le cadre noir du fond). */
     private static final int MODEL_X = 26;
     private static final int MODEL_Y = 8;
     private static final int MODEL_W = 49;
@@ -88,10 +99,10 @@ public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
     private final ItemStack passIcon;
     private final ItemStack luckyIcon =
             fr.atraxterra.dohy.palamod.lucky.LuckyType.PALADIUM.stack(1);
-    private final ItemStack headerIcon = new ItemStack(Items.BUNDLE);
 
     public KitInventoryScreen(Player player) {
-        super(player.inventoryMenu, player.getInventory(), Component.translatable("container.inventory"), 176, 166);
+        super(player.inventoryMenu, player.getInventory(), Component.translatable("container.crafting"),
+                BACKGROUND_W, BACKGROUND_H);
         this.passIcon = new ItemStack(fr.atraxterra.dohy.pass.DoHyPass.relicItem(fr.atraxterra.dohy.pass.Relic.of(
                 fr.atraxterra.dohy.pass.PassSeason.month(fr.atraxterra.dohy.pass.PassSeason.current()))));
     }
@@ -99,8 +110,8 @@ public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
     @Override
     protected void init() {
         super.init();
-        // Recentre sur le panneau, qui deborde a droite et en haut des cases du
-        // jeu. Sur un petit ecran, l'en-tete ne sort jamais par le haut.
+        // Recentre sur le tout, qui deborde a droite et en haut du fond. Sur un
+        // petit ecran, les boutons du haut ne sortent jamais de l'ecran.
         leftPos = Math.max(-PANEL_X + 2, (width - PANEL_W) / 2 - PANEL_X);
         topPos = Math.max(-PANEL_Y + 2, (height - PANEL_H) / 2 - PANEL_Y);
     }
@@ -108,8 +119,9 @@ public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
     @Override
     protected void drawPanel(UiGraphics g, int mouseX, int mouseY) {
         Paint p = g.paint();
-        ContainerStyle.window(p, PANEL_X, PANEL_Y, PANEL_W, PANEL_H);
-        ContainerStyle.header(g, p, headerIcon, "Inventaire", 8, HEADER_Y, HELP_X - 12);
+        // Le fond de Paladium : les cases, le cadre du personnage, la fleche du craft.
+        g.raw().blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, 0.0f, 0.0f, BACKGROUND_W, BACKGROUND_H,
+                BACKGROUND_W, BACKGROUND_H, 256, 256);
 
         // L'encyclopedie : un point d'interrogation vert.
         boolean helpHovered = inside(mouseX, mouseY, HELP_X, MENU_Y, MENU_H, MENU_H);
@@ -132,24 +144,6 @@ public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
             p.round(MENU_X + 5.0f, MENU_Y + 3.8f + row * 2.2f, 6.0f, 1.2f, 0.6f, Ui.Theme.TEXT);
         }
         g.text(Ui.WIDE, "MENU", MENU_X + 14.0f, MENU_Y + 4.4f, 4.4f, Ui.Theme.TEXT);
-
-        // Armure et personnage.
-        ContainerStyle.labelAbove(g, menu.slots.get(InventoryMenu.ARMOR_SLOT_START), "ARMURE", "");
-        ContainerStyle.inset(p, MODEL_X, MODEL_Y - 0.5f, MODEL_W, MODEL_H + 1);
-
-        // Craft : la grille, la fleche et le resultat.
-        ContainerStyle.labelAbove(g, menu.slots.get(InventoryMenu.CRAFT_SLOT_START), "CRAFT", "");
-        boolean ready = menu.getSlot(InventoryMenu.RESULT_SLOT).hasItem();
-        p.arrow(137.5f, 33.2f, 11.0f, 5.6f, ready ? Ui.Theme.TEXT2 : 0xFF3A3C42);
-
-        for (int index = 0; index < menu.slots.size(); index++) {
-            Slot slot = menu.slots.get(index);
-            if (index == InventoryMenu.RESULT_SLOT) {
-                ContainerStyle.bigSlot(p, slot, Ui.Theme.GREEN);
-            } else {
-                ContainerStyle.slot(p, slot);
-            }
-        }
 
         // Le pass du mois.
         boolean passHovered = inside(mouseX, mouseY, PASS_X, PASS_Y, PASS_W, PASS_H);
@@ -188,6 +182,8 @@ public final class KitInventoryScreen extends UiContainerScreen<InventoryMenu> {
 
     @Override
     protected void drawForeground(UiGraphics g, int mouseX, int mouseY) {
+        // Le titre du jeu, comme dans son inventaire.
+        g.raw().text(font, title, LABEL_X, LABEL_Y, LABEL_COLOR, false);
         tip(g, mouseX, mouseY, MENU_X, MENU_Y, MENU_W, MENU_H, List.of("Menu principal", "Tous les menus"));
         tip(g, mouseX, mouseY, HELP_X, MENU_Y, MENU_H, MENU_H,
                 List.of("Encyclopedie", "Tout Berskar, fiche par fiche (touche J)"));
