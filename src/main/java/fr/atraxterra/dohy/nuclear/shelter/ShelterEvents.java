@@ -121,12 +121,26 @@ public final class ShelterEvents {
         }
         Map<BlockState, Double> table = DirectSources.build(event.getServer());
         Map<Block, Double> blocks = new LinkedHashMap<>();
-        table.forEach((state, strength) -> blocks.merge(state.getBlock(), strength, Math::max));
+        List<String> containers = new ArrayList<>();
+        table.forEach((state, strength) -> {
+            if (strength == DirectSources.CONTAINER) {
+                String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+                if (!containers.contains(id)) {
+                    containers.add(id);
+                }
+            } else {
+                blocks.merge(state.getBlock(), strength, Math::max);
+            }
+        });
         List<String> listed = new ArrayList<>();
         blocks.forEach((block, strength) -> listed.add(BuiltInRegistries.BLOCK.getKey(block).getPath() + " "
                 + String.format(Locale.ROOT, "%.3g", strength)));
         DoHy.LOGGER.info("Rayonnement direct : {} blocs sources (RAD/s a un bloc) : {}", blocks.size(),
                 String.join(", ", listed));
+        if (!containers.isEmpty()) {
+            DoHy.LOGGER.info("Rayonnement direct : conteneurs qui rayonnent leur contenu : {}",
+                    String.join(", ", containers));
+        }
         // Les blocs du tag sans force : ni danger radioactif d'objet ni regle de source. Avec NTM: Cursed,
         // ce sont les emetteurs alpha (uranium, plutonium, polonium...) : leur rayonnement ne porte pas.
         List<String> idle = new ArrayList<>();
