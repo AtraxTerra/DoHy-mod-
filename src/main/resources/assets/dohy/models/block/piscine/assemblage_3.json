@@ -1,0 +1,100 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "assemblage": "dohy:block/piscine/assemblage",
+    "assemblage_tete": "dohy:block/piscine/assemblage_tete",
+    "particle": "dohy:block/piscine/assemblage"
+  },
+  "elements": [
+    {
+      "from": [
+        4.75,
+        3,
+        8.75
+      ],
+      "to": [
+        7.25,
+        14,
+        11.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#assemblage"
+        },
+        "south": {
+          "texture": "#assemblage"
+        },
+        "east": {
+          "texture": "#assemblage"
+        },
+        "west": {
+          "texture": "#assemblage"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        14,
+        8.5
+      ],
+      "to": [
+        7.5,
+        15,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#assemblage_tete"
+        },
+        "south": {
+          "texture": "#assemblage_tete"
+        },
+        "east": {
+          "texture": "#assemblage_tete"
+        },
+        "west": {
+          "texture": "#assemblage_tete"
+        },
+        "up": {
+          "texture": "#assemblage_tete"
+        },
+        "down": {
+          "texture": "#assemblage_tete"
+        }
+      }
+    },
+    {
+      "from": [
+        4.75,
+        15,
+        9.75
+      ],
+      "to": [
+        7.25,
+        15.75,
+        10.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#assemblage_tete"
+        },
+        "south": {
+          "texture": "#assemblage_tete"
+        },
+        "east": {
+          "texture": "#assemblage_tete"
+        },
+        "west": {
+          "texture": "#assemblage_tete"
+        },
+        "up": {
+          "texture": "#assemblage_tete"
+        },
+        "down": {
+          "texture": "#assemblage_tete"
+        }
+      }
+    }
+  ]
+}

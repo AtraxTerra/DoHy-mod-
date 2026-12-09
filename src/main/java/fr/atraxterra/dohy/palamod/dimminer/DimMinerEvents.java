@@ -2,6 +2,7 @@ package fr.atraxterra.dohy.palamod.dimminer;
 
 import fr.atraxterra.dohy.world.PlacedBlocks;
 import fr.atraxterra.dohy.world.SpawnerBirth;
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -191,7 +192,7 @@ public final class DimMinerEvents {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (DimMinerManager.levelIs(event.getLevel())) {
-            event.getAffectedBlocks().clear();
+            ExplosionBlocks.clear(event);
         }
     }
 
