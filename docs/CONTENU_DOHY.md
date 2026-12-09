@@ -2285,6 +2285,18 @@ propres assets, chargés après ceux de NTM (dépendance `hbm` en `AFTER`).
   ratelier noyé a au moins une face d'eau.
 - **L'objet** montre le ratelier plein. En français, le bloc s'appelle « Ratelier de piscine ».
 
+### Le ratelier rayonne, l'eau protège
+
+- **Le ratelier rayonne ce qu'il contient**, en ligne droite, comme les blocs du rayonnement direct :
+  la force de chaque objet tenu en main, additionnée (un déchet d'uranium chaud de NTM : 750 mSv/s au
+  contact ; douze : 9 000 mSv/s). Avec NTM: Cursed, ses gamma, rayons X et neutrons ; les alpha et les
+  bêta restent dans le ratelier. Un déchet qui refroidit rayonne aussitôt moins (56 mSv/s refroidi).
+- **L'eau protège** comme un mur, à sa densité réelle : chaque bloc d'eau n'en laisse passer qu'environ
+  1 sur 27. Sous deux blocs d'eau, on se penche sur la piscine sans danger (1 mSv/s) ; sous trois, on
+  s'y baigne. À sec, un ratelier plein tue en une dizaine de secondes à 3 blocs.
+- `/abri` le compte parmi les sources proches. Le tag `dohy:sources_conteneurs` désigne les conteneurs
+  qui rayonnent leur contenu.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses
