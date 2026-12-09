@@ -1,5 +1,6 @@
 package fr.atraxterra.dohy.palamod.dungeon;
 
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.ChatFormatting;
@@ -177,7 +178,7 @@ public final class DungeonEvents {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (DungeonManager.levelIs(event.getLevel())) {
-            event.getAffectedBlocks().clear();
+            ExplosionBlocks.clear(event);
         }
     }
 

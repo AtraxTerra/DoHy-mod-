@@ -1,0 +1,31 @@
+{
+  "textures": {
+    "beton": "dohy:block/epr/beton",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#beton"
+        },
+        "west": {
+          "texture": "#beton"
+        },
+        "down": {
+          "texture": "#beton"
+        }
+      }
+    }
+  ]
+}

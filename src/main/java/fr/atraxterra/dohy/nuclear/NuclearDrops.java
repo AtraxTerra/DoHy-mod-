@@ -436,15 +436,16 @@ public final class NuclearDrops {
         }
     }
 
-    /** « 3,2 RAD/s au point de chute, combinaison conseillee » ; sans mesure, le conseil seul. */
+    /**
+     * « 32,00 mSv/s au point de chute, combinaison conseillee » (la dose de NTM, en RAD/s, affichee en
+     * millisieverts) ; sans mesure, le conseil seul.
+     */
     static String danger(double dose) {
         if (dose < 0.0d) {
             return "combinaison conseillee";
         }
-        String rad = dose < 10.0d ? String.format(java.util.Locale.ROOT, "%.1f", dose).replace('.', ',')
-                : String.valueOf(Math.round(dose));
-        return rad + " RAD/s au point de chute, combinaison " + (dose > DEADLY_DOSE ? "indispensable"
-                : "conseillee");
+        return fr.atraxterra.dohy.nuclear.units.RadUnits.rate(dose) + " au point de chute, combinaison "
+                + (dose > DEADLY_DOSE ? "indispensable" : "conseillee");
     }
 
     /**
