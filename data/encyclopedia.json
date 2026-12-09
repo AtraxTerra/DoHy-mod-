@@ -6030,11 +6030,20 @@
         {
           "title": "Demarrer",
           "text": [
-            "Accroupi, clic droit main vide : le bouton marche-arret.",
+            "Clic droit, main vide, sur n'importe quelle partie : la salle de commande. Bouton DEMARRER.",
             "- Les grappes d'arret sortent, puis le bore est dilue jusqu'a la criticite : la puissance monte seule.",
-            "- La regulation suit la consigne a 1 % par seconde : pleine puissance en 7 min 30 environ.",
-            "- Un clic droit main vide dit l'etat du reacteur : puissance, temperatures, pression, grappes, bore, xenon, vapeur.",
+            "- La regulation suit la consigne (boutons -10, -1, +1, +10) a 1 % par seconde : pleine puissance en 7 min 30 environ.",
+            "- Accroupi, clic droit main vide : l'etat du reacteur dans le chat.",
             "! Apres un arret, le xenon empoisonne le coeur pendant pres d'une heure : un coeur use peut ne pas redemarrer."
+          ]
+        },
+        {
+          "title": "La salle",
+          "text": [
+            "L'ecran du reacteur : la carte du coeur, la puissance et la consigne, les boutons, le primaire, les grappes, le bore, le xenon, la vapeur.",
+            "- Chaque assemblage de la carte prend la couleur de son usure : bleu neuf, vert, jaune, orange, brun epuise ; un point violet pour le plutonium.",
+            "- Une bulle sur un assemblage dit son combustible et son usure.",
+            "- Cuve ouverte (a l'arret), VIDER LA CUVE sort tous les assemblages : ceux qui ont servi sortent chauds, pour la piscine."
           ]
         },
         {

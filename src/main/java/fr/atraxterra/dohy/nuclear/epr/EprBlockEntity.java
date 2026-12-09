@@ -9,10 +9,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -78,6 +78,7 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
     private double vented;
     private int ventTicks;
     private long ticks;
+    private boolean unloadAll;
 
     public EprBlockEntity(BlockPos pos, BlockState state) {
         super(DoHyEpr.EPR_TYPE.get(), pos, state);
@@ -186,9 +187,14 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         if (time % 10L != 0L) {
             return;
         }
-        int spent = core.mostBurnt(0.999d);
+        int spent = core.mostBurnt(unloadAll ? 0.0d : 0.999d);
         if (spent >= 0) {
             discharge(spent);
+        } else {
+            unloadAll = false;
+        }
+        if (unloadAll) {
+            return;
         }
         if (next != null && core.load(next)) {
             fresh.shrink(1);
@@ -301,6 +307,108 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         updateState();
         setChanged();
         return said;
+    }
+
+    /** Les boutons de la salle de commande ({@link EprMenu}). */
+    public boolean button(int id, Player player) {
+        switch (id) {
+            case EprMenu.BUTTON_TOGGLE -> toggle();
+            case EprMenu.BUTTON_SCRAM -> core.scram(EprCore.Trip.MANUEL);
+            case EprMenu.BUTTON_MINUS_10 -> core.setSetpoint(core.setpoint() - 0.10d);
+            case EprMenu.BUTTON_MINUS_1 -> core.setSetpoint(core.setpoint() - 0.01d);
+            case EprMenu.BUTTON_PLUS_1 -> core.setSetpoint(core.setpoint() + 0.01d);
+            case EprMenu.BUTTON_PLUS_10 -> core.setSetpoint(core.setpoint() + 0.10d);
+            case EprMenu.BUTTON_UNLOAD -> unloadAll = core.canRefuel() && !unloadAll;
+            default -> {
+                return false;
+            }
+        }
+        updateState();
+        setChanged();
+        return true;
+    }
+
+    /** Tout sortir de la cuve ouverte, un assemblage tous les dix ticks. */
+    public boolean unloading() {
+        return unloadAll;
+    }
+
+    /** Les mesures pour la salle de commande, en entiers de 16 bits. */
+    public ContainerData data() {
+        return new ContainerData() {
+            @Override
+            public int get(int index) {
+                return measure(index);
+            }
+
+            @Override
+            public void set(int index, int value) {
+            }
+
+            @Override
+            public int getCount() {
+                return EprMenu.DATA_SIZE;
+            }
+        };
+    }
+
+    private static int clamp(double value) {
+        return (int) Math.max(-32_768.0d, Math.min(32_767.0d, Math.round(value)));
+    }
+
+    private int measure(int index) {
+        if (index >= EprMenu.MAP) {
+            int first = (index - EprMenu.MAP) * 2;
+            int packed = (assemblyByte(first) << 8) | assemblyByte(first + 1);
+            return (short) packed;
+        }
+        return switch (index) {
+            case EprMenu.MODE -> core.mode().ordinal();
+            case EprMenu.TRIP -> core.trip().ordinal();
+            case EprMenu.POWER -> clamp(core.power() * 1000.0d);
+            case EprMenu.SETPOINT -> clamp(core.setpoint() * 100.0d);
+            case EprMenu.TARGET -> clamp(core.target() * 1000.0d);
+            case EprMenu.CEILING -> clamp(core.ceiling() * 100.0d);
+            case EprMenu.T_AVG -> clamp(core.tAvg() * 10.0d);
+            case EprMenu.T_HOT -> clamp(core.tHot() * 10.0d);
+            case EprMenu.T_COLD -> clamp(core.tCold() * 10.0d);
+            case EprMenu.PRESSURE -> clamp(core.pressure() * 10.0d);
+            case EprMenu.T_FUEL -> clamp(core.tFuel());
+            case EprMenu.STOP -> clamp(core.stopBank() * 1000.0d);
+            case EprMenu.PILOT -> clamp(core.pilot() * 1000.0d);
+            case EprMenu.BORON -> clamp(core.boron());
+            case EprMenu.RESERVE -> clamp(core.reserve());
+            case EprMenu.XENON -> clamp(core.xenonPcm());
+            case EprMenu.RHO -> clamp(core.reactivity());
+            case EprMenu.PERIOD -> Double.isInfinite(core.period()) ? -1 : clamp(core.period() * 10.0d);
+            case EprMenu.HEAT -> clamp(core.heat() / 100.0d);
+            case EprMenu.DECAY -> clamp(core.decayHeat() / 10.0d);
+            case EprMenu.SG_LEVEL -> clamp(sgLevel() * 1000.0d);
+            case EprMenu.STEAM_RATE -> clamp(core.removed() / HEAT_PER_MB * STEAM_PER_MB);
+            case EprMenu.VENTED -> clamp(vented);
+            case EprMenu.STEAM_TANK -> clamp(steam() / 1000.0d);
+            case EprMenu.WATER -> clamp(water() / 1000.0d);
+            case EprMenu.LOADED -> core.loaded();
+            case EprMenu.SPENT -> core.spent();
+            case EprMenu.BURNUP -> clamp(core.averageBurnup() * 1000.0d);
+            case EprMenu.HOTTEST -> clamp(core.hottest());
+            case EprMenu.FLAGS -> (core.waitingForBoron() ? EprMenu.FLAG_BORON : 0)
+                    | (core.canRefuel() ? EprMenu.FLAG_REFUEL : 0) | (unloadAll ? EprMenu.FLAG_UNLOAD : 0);
+            default -> 0;
+        };
+    }
+
+    /** Un octet de la carte du coeur : le type (15 : vide) et l'epuisement en seize crans. */
+    private int assemblyByte(int index) {
+        if (index >= EprCore.CORE) {
+            return 0xF0;
+        }
+        EprFuel fuel = core.fuel(index);
+        if (fuel == null) {
+            return 0xF0;
+        }
+        int level = (int) Math.min(15, Math.floor(core.burnup(index) * 15.999d));
+        return (Math.min(14, fuel.ordinal()) << 4) | level;
     }
 
     /** Verse dans les cases ce que le joueur tient : assemblages neufs ou bore. Rend le nombre pris. */
@@ -436,9 +544,12 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer {
         setChanged();
     }
 
+    /** La salle de commande reste ouverte a 16 blocs de la porte : on l'ouvre de partout sur le reacteur. */
     @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        return level != null && level.getBlockEntity(worldPosition) == this
+                && player.distanceToSqr(worldPosition.getX() + 0.5d, worldPosition.getY() + 7.5d,
+                worldPosition.getZ() + 0.5d) <= 16.0d * 16.0d;
     }
 
     @Override

@@ -2482,10 +2482,10 @@ puissance d'un assemblage (2 860 TU/t), période (3 s), pression primaire (166 e
 moyenne (325 degrés), marge à l'ébullition (15 degrés), niveau des générateurs de vapeur (25 %). Les
 voyants de la porte, lumineux, disent arrêt (ambre), marche (vert) ou alarme (rouge).
 
-**À la main** : un clic sur n'importe quelle partie dit l'état du réacteur (puissance, températures,
-pression, grappes, bore, xénon, cœur, vapeur, cases) ; accroupi, c'est le bouton marche-arrêt (il
-réarme après un arrêt d'urgence) ; un assemblage neuf ou du bore en main, il le prend. Casser le
-réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds).
+**À la main** : un clic sur n'importe quelle partie ouvre la **salle de commande** (ci-dessous) ;
+accroupi, l'état du réacteur s'écrit dans le chat (puissance, températures, pression, grappes, bore,
+xénon, cœur, vapeur, cases) ; un assemblage neuf ou du bore en main, il le prend. Casser le réacteur
+rend ses cases et les assemblages de la cuve (neufs, ou chauds).
 
 | Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
 |---|---|
@@ -2501,6 +2501,39 @@ réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds).
 | 3 s après | puissance 5,2 %, chaleur résiduelle 20 564 TU/t, voyants rouges |
 | Cuve ouverte, assemblage à moitié usé | sort en `hbm:pwr_fuel_hot_meu` ; l'épuisé sort seul |
 | Casser un réacteur chargé de 30 | 1 EPR et 64 assemblages au sol |
+
+### La salle de commande
+
+L'écran du réacteur (`EprMenu`, `EprScreen`), au style du kit de DoHy, ouvert d'un clic sur n'importe
+quelle partie (il reste ouvert à 16 blocs de la porte) :
+
+- **la carte du cœur** : les 241 positions comme dans le vrai cœur (17 rangées, de 7 à 17 assemblages),
+  chaque assemblage coloré selon son usure, du bleu (neuf) au brun (épuisé) en passant par le vert, le
+  jaune et l'orange ; un point violet marque le plutonium ; la carte luit en bleu quand le réacteur
+  tourne ; une bulle donne le combustible et l'usure de chaque assemblage ;
+- **la puissance** (en % et en TU/t), sa jauge et la **consigne**, réglable de 1 en 1 ou de 10 en 10
+  (le plafond s'affiche s'il la limite) ;
+- les boutons **DÉMARRER / ARRÊTER / RÉARMER**, **ARRÊT D'URGENCE** (les grappes tombent), et, cuve
+  ouverte, **VIDER LA CUVE** (tous les assemblages sortent, un par demi-seconde : ceux qui ont servi
+  sortent chauds) ;
+- **le primaire** : température moyenne, branches chaude et froide, pression, combustible ;
+- **la conduite** : les grappes d'arrêt et de pilotage (jauges d'insertion), le bore et sa réserve, le
+  xénon, la réactivité, la période, la chaleur résiduelle ;
+- **la vapeur** : le niveau des générateurs, la vapeur produite (mB/t), la réserve, les soupapes ;
+- les trois cases (assemblages neufs, bore, assemblages sortis) et l'inventaire, avec le clic
+  majuscule ;
+- en tête, l'état (EN MARCHE, DÉMARRAGE, À L'ARRÊT, ARRÊT D'URGENCE) et l'alarme du moment (la cause
+  de l'arrêt d'urgence, le bore qui manque, les soupapes ouvertes, le niveau bas des GV).
+
+Les mesures passent par les données synchronisées du menu (des entiers de 16 bits, mis à l'échelle),
+la carte du cœur avec (un octet par assemblage) ; les boutons, par le clic de menu du jeu.
+
+| Vérifié en jeu | Résultat |
+|---|---|
+| Cœur en trois tiers d'usure et assemblages de MOX, démarrage, écran ouvert | 99,7 % ; carte en bleu, vert et jaune, points violets |
+| Consigne −10, −10, +1 | 81 %, la puissance la suit (80,7 %) |
+| Bouton d'arrêt d'urgence | arrêt d'urgence « manuel », grappes d'arrêt en bas |
+| Réarmer, attendre, vider la cuve | cuve ouverte, 241 assemblages sortis, 0 restant |
 
 ### La recette (NTM NEXT)
 

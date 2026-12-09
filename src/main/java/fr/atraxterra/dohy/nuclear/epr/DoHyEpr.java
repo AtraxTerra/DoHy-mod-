@@ -3,6 +3,8 @@ package fr.atraxterra.dohy.nuclear.epr;
 import fr.atraxterra.dohy.DoHy;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.SoundType;
@@ -30,6 +32,7 @@ public final class DoHyEpr {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(DoHy.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, DoHy.MOD_ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, DoHy.MOD_ID);
 
     /** La commande : la porte du sas. Le beton et l'acier d'une enceinte : dur, presque insensible au souffle. */
     public static final DeferredBlock<EprBlock> EPR = BLOCKS.registerBlock("epr", EprBlock::new,
@@ -42,6 +45,9 @@ public final class DoHyEpr {
             ITEMS.registerSimpleBlockItem(EPR, properties -> properties.rarity(Rarity.EPIC));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EprBlockEntity>> EPR_TYPE =
             TYPES.register("epr", () -> new BlockEntityType<>(EprBlockEntity::new, Set.of(EPR.get())));
+    /** La salle de commande. */
+    public static final DeferredHolder<MenuType<?>, MenuType<EprMenu>> MENU =
+            MENUS.register("epr", () -> new MenuType<>(EprMenu::new, FeatureFlags.VANILLA_SET));
 
     private DoHyEpr() {
     }
@@ -50,6 +56,7 @@ public final class DoHyEpr {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TYPES.register(modBus);
+        MENUS.register(modBus);
         modBus.addListener(DoHyEpr::onCapabilities);
     }
 

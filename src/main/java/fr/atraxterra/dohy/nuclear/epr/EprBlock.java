@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -43,8 +44,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * en objet, et ce qu'il contient avec. Les voyants de la porte ({@link #ETAT}) disent s'il
  * est a l'arret, en marche ou en alarme.
  *
- * <p>A la main : un clic dit l'etat du reacteur ; accroupi, le bouton marche-arret (il rearme
- * apres un arret d'urgence) ; un assemblage ou du bore en main, il le prend.
+ * <p>A la main : un clic ouvre la salle de commande ({@link EprMenu}) ; accroupi, l'etat du
+ * reacteur s'ecrit dans le chat ; un assemblage ou du bore en main, il le prend.
  */
 public class EprBlock extends BaseEntityBlock {
 
@@ -142,16 +143,17 @@ public class EprBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    /** Main vide : l'etat du reacteur ; accroupi, le bouton marche-arret. */
+    /** Main vide : la salle de commande ; accroupi, l'etat du reacteur dans le chat. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof EprBlockEntity reactor
                 && player instanceof ServerPlayer server) {
             if (player.isShiftKeyDown()) {
-                server.sendSystemMessage(Component.literal(reactor.toggle()).withStyle(ChatFormatting.GOLD), true);
-            } else {
                 EprReports.status(reactor).forEach(server::sendSystemMessage);
+            } else {
+                server.openMenu(new SimpleMenuProvider((id, inventory, who) -> new EprMenu(id, inventory, reactor),
+                        Component.translatable("block.dohy.epr")));
             }
         }
         return InteractionResult.SUCCESS;

@@ -212,6 +212,20 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — Le réacteur EPR : la salle de commande
+
+- **L'écran** (`EprMenu`, `EprScreen`, kit de DoHy), d'un clic sur n'importe quelle partie : carte du cœur
+  (241 positions, couleur d'usure, plutonium marqué, lueur bleue en marche), puissance et consigne,
+  marche-arrêt-réarmer, arrêt d'urgence, vider la cuve, primaire, grappes, bore, xénon, réactivité,
+  période, chaleur résiduelle, vapeur, alarmes ; les trois cases et l'inventaire.
+- Accroupi, l'état dans le chat (le bouton marche-arrêt passe à l'écran).
+
+| Vérifié en jeu | Résultat |
+|---|---|
+| Écran ouvert, cœur en trois tiers et MOX, en marche | 99,7 % ; carte en couleurs |
+| Consigne −10 −10 +1 | 81 %, puissance 80,7 % |
+| Arrêt d'urgence, vider la cuve | arrêt « manuel » ; 241 assemblages sortis |
+
 ### 2026-12-09 (suite) — Le réacteur EPR : le cœur et la vapeur
 
 - **Le cœur** (`EprCore`, sans rien de Minecraft, éprouvé hors du jeu puis en jeu) : 241 assemblages de
