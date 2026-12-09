@@ -1,60 +1,58 @@
 {
   "textures": {
-    "particle": "dohy:block/epr/acier",
-    "poutre": "dohy:block/epr/poutre"
+    "cuve_65": "dohy:block/epr/cuve_65",
+    "cuve_70": "dohy:block/epr/cuve_70",
+    "cuve_75": "dohy:block/epr/cuve_75",
+    "particle": "dohy:block/epr/acier"
   },
   "elements": [
     {
       "from": [
-        3,
         0,
-        0
+        13,
+        14
       ],
       "to": [
-        6,
+        4,
         16,
-        3
+        16
       ],
       "faces": {
         "north": {
-          "texture": "#poutre"
-        },
-        "south": {
-          "texture": "#poutre"
-        },
-        "west": {
-          "texture": "#poutre"
+          "texture": "#cuve_75"
         },
         "east": {
-          "texture": "#poutre"
+          "texture": "#cuve_75"
+        },
+        "down": {
+          "texture": "#cuve_70"
         }
-      }
+      },
+      "shade": false
     },
     {
       "from": [
-        11,
         0,
-        9
+        10,
+        15
       ],
       "to": [
-        14,
-        16,
-        12
+        4,
+        13,
+        16
       ],
       "faces": {
         "north": {
-          "texture": "#poutre"
-        },
-        "south": {
-          "texture": "#poutre"
-        },
-        "west": {
-          "texture": "#poutre"
+          "texture": "#cuve_70"
         },
         "east": {
-          "texture": "#poutre"
+          "texture": "#cuve_70"
+        },
+        "down": {
+          "texture": "#cuve_65"
         }
-      }
+      },
+      "shade": false
     }
   ]
 }

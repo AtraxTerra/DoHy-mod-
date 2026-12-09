@@ -1,387 +1,322 @@
 {
   "textures": {
-    "acier": "dohy:block/epr/acier",
-    "acier_clair": "dohy:block/epr/acier_clair",
+    "chaud": "dohy:block/epr/chaud",
+    "cuve": "dohy:block/epr/cuve",
+    "cuve_80": "dohy:block/epr/cuve_80",
+    "cuve_85": "dohy:block/epr/cuve_85",
+    "cuve_clair": "dohy:block/epr/cuve_clair",
     "particle": "dohy:block/epr/acier"
   },
   "elements": [
     {
       "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        3,
-        6,
-        8
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        }
-      }
-    },
-    {
-      "from": [
-        8,
-        0,
-        0
-      ],
-      "to": [
-        10,
-        6,
-        1
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        0,
-        0
-      ],
-      "to": [
-        8,
-        6,
-        4
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        }
-      }
-    },
-    {
-      "from": [
         3,
         0,
-        0
+        12
       ],
       "to": [
         6,
-        6,
-        6
+        16,
+        16
       ],
       "faces": {
-        "south": {
-          "texture": "#acier_clair"
+        "north": {
+          "texture": "#cuve_85"
         },
         "east": {
-          "texture": "#acier_clair"
+          "texture": "#cuve_80"
         }
-      }
+      },
+      "shade": false
     },
     {
       "from": [
         0,
-        6,
-        0
-      ],
-      "to": [
-        3,
-        10,
-        9
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        9,
-        6,
-        0
-      ],
-      "to": [
-        11,
-        10,
-        1
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        6,
-        0
-      ],
-      "to": [
-        9,
-        10,
-        5
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        6,
-        0
-      ],
-      "to": [
-        7,
-        10,
+        0,
         7
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        10,
-        0
-      ],
-      "to": [
-        3,
-        14,
-        10
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        10,
-        10,
-        0
-      ],
-      "to": [
-        12,
-        14,
-        1
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        10,
-        0
-      ],
-      "to": [
-        10,
-        14,
-        5
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        10,
-        0
-      ],
-      "to": [
-        7,
-        14,
-        8
-      ],
-      "faces": {
-        "south": {
-          "texture": "#acier_clair"
-        },
-        "east": {
-          "texture": "#acier_clair"
-        },
-        "up": {
-          "texture": "#acier_clair"
-        },
-        "down": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        14,
-        0
       ],
       "to": [
         3,
         16,
-        11
+        16
       ],
       "faces": {
-        "south": {
-          "texture": "#acier_clair"
+        "north": {
+          "texture": "#cuve_85"
         },
         "east": {
-          "texture": "#acier_clair"
+          "texture": "#cuve_85"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        3,
+        2,
+        0
+      ],
+      "to": [
+        7,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve"
+        },
+        "south": {
+          "texture": "#cuve"
+        },
+        "west": {
+          "texture": "#cuve"
+        },
+        "east": {
+          "texture": "#cuve"
+        },
+        "up": {
+          "texture": "#cuve"
         },
         "down": {
-          "texture": "#acier"
+          "texture": "#cuve"
         }
       }
     },
     {
       "from": [
-        11,
+        3,
         14,
-        0
+        2
+      ],
+      "to": [
+        7,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve"
+        },
+        "south": {
+          "texture": "#cuve"
+        },
+        "west": {
+          "texture": "#cuve"
+        },
+        "east": {
+          "texture": "#cuve"
+        },
+        "up": {
+          "texture": "#cuve"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        2
+      ],
+      "to": [
+        7,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve"
+        },
+        "south": {
+          "texture": "#cuve"
+        },
+        "west": {
+          "texture": "#cuve"
+        },
+        "east": {
+          "texture": "#cuve"
+        },
+        "down": {
+          "texture": "#cuve"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        4,
+        2
       ],
       "to": [
         13,
-        16,
-        1
+        12,
+        14
       ],
       "faces": {
+        "north": {
+          "texture": "#chaud"
+        },
         "south": {
-          "texture": "#acier_clair"
+          "texture": "#chaud"
+        },
+        "west": {
+          "texture": "#chaud"
         },
         "east": {
-          "texture": "#acier_clair"
+          "texture": "#chaud"
+        },
+        "up": {
+          "texture": "#chaud"
         },
         "down": {
-          "texture": "#acier"
+          "texture": "#chaud"
         }
       }
     },
     {
       "from": [
-        8,
-        14,
-        0
+        7,
+        12,
+        4
       ],
       "to": [
-        11,
-        16,
-        6
+        13,
+        14,
+        12
       ],
       "faces": {
+        "north": {
+          "texture": "#chaud"
+        },
         "south": {
-          "texture": "#acier_clair"
+          "texture": "#chaud"
+        },
+        "west": {
+          "texture": "#chaud"
         },
         "east": {
-          "texture": "#acier_clair"
+          "texture": "#chaud"
         },
-        "down": {
-          "texture": "#acier"
+        "up": {
+          "texture": "#chaud"
         }
       }
     },
     {
       "from": [
-        3,
-        14,
+        7,
+        2,
+        4
+      ],
+      "to": [
+        13,
+        4,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chaud"
+        },
+        "south": {
+          "texture": "#chaud"
+        },
+        "west": {
+          "texture": "#chaud"
+        },
+        "east": {
+          "texture": "#chaud"
+        },
+        "down": {
+          "texture": "#chaud"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        2,
         0
       ],
       "to": [
-        8,
         16,
-        9
+        14,
+        16
       ],
       "faces": {
+        "north": {
+          "texture": "#cuve_clair"
+        },
         "south": {
-          "texture": "#acier_clair"
+          "texture": "#cuve_clair"
+        },
+        "west": {
+          "texture": "#cuve_clair"
         },
         "east": {
-          "texture": "#acier_clair"
+          "texture": "#cuve_clair"
+        },
+        "up": {
+          "texture": "#cuve_clair"
         },
         "down": {
-          "texture": "#acier"
+          "texture": "#cuve_clair"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        14,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_clair"
+        },
+        "south": {
+          "texture": "#cuve_clair"
+        },
+        "west": {
+          "texture": "#cuve_clair"
+        },
+        "east": {
+          "texture": "#cuve_clair"
+        },
+        "up": {
+          "texture": "#cuve_clair"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuve_clair"
+        },
+        "south": {
+          "texture": "#cuve_clair"
+        },
+        "west": {
+          "texture": "#cuve_clair"
+        },
+        "east": {
+          "texture": "#cuve_clair"
+        },
+        "down": {
+          "texture": "#cuve_clair"
         }
       }
     }

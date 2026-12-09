@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Le reacteur EPR : un multibloc de 5 x 5 x 15 dans l'esprit des grosses machines de NTM.
+"""Le reacteur EPR : un multibloc de 5 x 5 x 15, la cuve du reacteur elle-meme.
 
     python3 -I tools/epr_assets.py                  ecrit les assets et le code genere
     python3 -I tools/epr_assets.py --check          verifie qu'ils sont a jour (CI)
@@ -7,28 +7,33 @@
                                                     ecrit aussi des apercus (textures, reacteur)
 
 L'EPR (Framatome, EDF, Siemens) est un reacteur a eau sous pression de troisieme generation :
-4590 MW thermiques, quatre boucles, 155 bar. DoHy le dessine en ecorche, comme une maquette de
-salle des machines : on voit tout le circuit primaire.
+4590 MW thermiques, quatre boucles, 155 bar. DoHy en montre la cuve, nue, comme a la sortie de
+l'usine, posee sur un socle de beton :
 
-  - le radier de beton (deux blocs) : le recuperateur de corium derriere ses hublots (ils
-    luisent quand le corium y est), la porte du sas (le bloc de commande), les piquages d'eau
-    alimentaire sur les flancs ;
-  - le puits de cuve, et la cuve qui en sort : ceinture des tubulures, bride et goujons,
-    couvercle, la foret des mecanismes de grappes, la dalle anti-missile et le palonnier ;
-  - quatre generateurs de vapeur aux coins, en ailes de moulin avec leurs quatre pompes
-    primaires : branche chaude (rouge, en diagonale), branche en U, branche froide (bleue) ;
-  - le pressuriseur, a l'arriere ;
-  - les lignes de vapeur principales, qui descendent aux quatre coins vers leurs vannes
-    d'isolement (les piquages de vapeur) ;
-  - quatre poteaux, quatre passerelles et, au sommet, le pont polaire jaune.
+  - le socle (deux blocs) : la porte du sas (le bloc de commande, son ecran d'etat) entre deux
+    hublots sur le recuperateur de corium (ils luisent quand le corium y est) ; un berceau jaune
+    sous le fond de cuve ;
+  - la cuve : le fond hemispherique (sans traversee, comme sur l'EPR), la virole et ses soudures,
+    la virole porte-tubulures ;
+  - huit tubulures, deux par face, en alternance tout autour (quatre boucles) : les froides en
+    bleu (l'eau alimentaire entre par leur bride ronde), les chaudes en rouge (la vapeur dense sort) ;
+  - les brides de la cuve et du couvercle, et leur joint ;
+  - le couvercle hemispherique, la foret des mecanismes de grappes et sa plaque antisismique ;
+  - le palonnier jaune du couvercle (trois jambes, un anneau, le crochet) et ses feux.
 
 Tout est decrit ici en boites (pixels, 16 par bloc), dans le repere de la machine : x vers la
 droite vue de face, y vers le haut, z vers l'arriere ; la face avant regarde le nord. Le script
 en tire un modele de bloc par case (5 x 15 x 5), les etats des blocs (commande et parties,
-tournes selon facing), le modele d'objet (la machine en miniature) et les boites de collision
-(EprShapes.java). Les textures sont dessinees ici, pixel par pixel, dans l'esprit de NTM NEXT,
-de NTM: Cursed et de NTM: Space (acier rivete, bandes orange, rayures jaune et noir) : rien
-n'est copie de ces mods.
+tournes selon facing), le modele d'objet (la machine en miniature, plus simple) et les boites de
+collision (EprShapes.java).
+
+La cuve est lisse : ses cylindres et ses fonds sont des tranches en marches fines, coupees en quatre
+quartiers, et chaque face porte l'eclairage d'une vraie surface ronde a cet endroit (une lumiere
+d'en haut, devant, a gauche), cuit dans une variante plus ou moins claire de sa texture ; le jeu ne
+les ombre plus lui-meme ("shade": false). Plus de facettes rayees : un acier qui tourne.
+
+Les textures (128 x 128, lisses) sont peintes ici, dans l'esprit de NTM NEXT : acier satine,
+peinture un peu usee, boulons en relief, rayures de danger. Rien n'est copie de NTM.
 """
 
 import hashlib
@@ -36,13 +41,17 @@ import io
 import json
 import math
 import os
-import random
 import sys
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageDraw, ImageFont
 except ImportError:  # la CI n'a pas Pillow : --check verifie alors le JSON et le Java, pas les images
-    Image = None
+    Image = ImageDraw = ImageFont = None
+
+try:
+    import numpy as np  # les textures et l'apercu en ont besoin
+except ImportError:
+    np = None
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 RES = os.path.join(ROOT, "src", "main", "resources")
@@ -56,591 +65,415 @@ W, H, D = (s * 16 for s in SIZE)
 CX, CZ = 40, 40  # l'axe de la cuve
 
 # --------------------------------------------------------------------------------------------
-# Les textures : 16 x 16, dessinees ici
+# Les textures : 128 x 128, peintes ici, lisses
 # --------------------------------------------------------------------------------------------
+#
+# Chaque texture se peint en unites de texture (0 a 16, comme les uv du jeu) sur une toile
+# surechantillonnee, puis reduite : les bords sont lisses. Le bruit est lisse et se raccorde sur
+# les bords (filtre passe-bas par transformee de Fourier) : les textures se repetent sans couture.
+
+TEX_RES = 128  # chaque texture : 128 x 128 pour 16 pixels de modele
+SS = 2  # peinte deux fois plus grand, puis reduite : des bords lisses
 
 
-def rgb(hex_color):
-    hex_color = hex_color.lstrip("#")
-    return tuple(int(hex_color[i:i + 2], 16) for i in (0, 2, 4))
+def hexc(h):
+    h = h.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)])
 
 
-def shade(color, f):
-    return tuple(max(0, min(255, int(round(c * f)))) for c in color[:3])
+class HD:
+    def __init__(self, name, res=TEX_RES):
+        self.res = res
+        self.n = res * SS
+        self.rgb = np.zeros((self.n, self.n, 3))
+        self.alpha = np.ones((self.n, self.n))
+        seed = int(hashlib.md5(name.encode()).hexdigest()[:8], 16)
+        self.rs = np.random.RandomState(seed)
+        g = (np.arange(self.n) + 0.5) / self.n * 16.0
+        self.U, self.V = np.meshgrid(g, g)
 
+    # -- les remplissages ---------------------------------------------------------------------
 
-def mix(a, b, t):
-    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+    def fill(self, color):
+        self.rgb[...] = hexc(color) if isinstance(color, str) else color
 
+    def vgrad(self, top, bottom, v0=0.0, v1=16.0, mask=None):
+        t = np.clip((self.V - v0) / max(1e-6, v1 - v0), 0, 1)[..., None]
+        col = hexc(top) * (1 - t) + hexc(bottom) * t
+        self.paint(mask if mask is not None else np.ones_like(self.U), col)
 
-# La palette : des gris d'acier un peu bleutes, le beton clair, l'orange et le jaune de NTM.
-CONCRETE = [rgb("a9a9a3"), rgb("b2b2ac"), rgb("a0a09a"), rgb("bbbbb5"), rgb("979791")]
-STEEL_HI = rgb("c9ced4")
-STEEL_LT = rgb("a7adb5")
-STEEL = rgb("8e949c")
-STEEL_MD = rgb("757b83")
-STEEL_DK = rgb("5d6269")
-DARK_HI = rgb("727880")
-DARK = rgb("50555c")
-DARK_MD = rgb("43474d")
-DARK_DK = rgb("33363b")
-SILVER_HI = rgb("eef0f2")
-SILVER = rgb("d3d7db")
-SILVER_MD = rgb("b9bec4")
-SILVER_DK = rgb("8f959c")
-ORANGE_HI = rgb("f29a3e")
-ORANGE = rgb("d8731f")
-ORANGE_DK = rgb("a65412")
-YELLOW_HI = rgb("f6d655")
-YELLOW = rgb("e2b624")
-YELLOW_DK = rgb("a98416")
-BLACK = rgb("1f2023")
-INK = rgb("17181a")
+    def smooth_noise(self, scale):
+        """Un bruit lisse de moyenne nulle, d'ecart type 1, qui se raccorde sur les bords."""
+        white = self.rs.standard_normal((self.n, self.n))
+        f = np.fft.fftfreq(self.n)
+        fx, fy = np.meshgrid(f, f)
+        sigma = 1.0 / max(1e-6, scale * self.n / 16.0)
+        low = np.exp(-(fx * fx + fy * fy) / (2 * sigma * sigma))
+        out = np.real(np.fft.ifft2(np.fft.fft2(white) * low))
+        return (out - out.mean()) / (out.std() + 1e-9)
 
-
-class Tex:
-    def __init__(self, name):
-        self.img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-        self.rng = random.Random(int(hashlib.md5(name.encode()).hexdigest()[:8], 16))
-
-    def px(self, x, y, color, jitter=0, alpha=255):
-        if not (0 <= x < 16 and 0 <= y < 16):
-            return
-        j = self.rng.randint(-jitter, jitter) if jitter else 0
-        self.img.putpixel((x, y), tuple(max(0, min(255, c + j)) for c in color[:3]) + (alpha,))
-
-    def get(self, x, y):
-        return self.img.getpixel((x % 16, y % 16))[:3]
-
-    def rect(self, x0, y0, x1, y1, color, jitter=0):
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                self.px(x, y, color, jitter)
-
-    def noise(self, palette, weights=None, jitter=0, region=(0, 0, 16, 16)):
-        x0, y0, x1, y1 = region
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                self.px(x, y, self.rng.choices(palette, weights=weights)[0], jitter)
-
-    def bevel(self, x0, y0, x1, y1, light, dark):
-        """Un cadre en relief : clair en haut et a gauche, sombre en bas et a droite."""
-        for x in range(x0, x1):
-            self.px(x, y0, light)
-            self.px(x, y1 - 1, dark)
-        for y in range(y0, y1):
-            self.px(x0, y, light)
-            self.px(x1 - 1, y, dark)
-
-    def rivet(self, x, y, light=STEEL_HI, dark=STEEL_DK):
-        self.px(x, y, light)
-        self.px(x + 1, y + 1, dark)
-        self.px(x + 1, y, mix(light, dark, 0.5))
-        self.px(x, y + 1, mix(light, dark, 0.5))
-
-    def glyph(self, x, y, rows, color):
-        for dy, row in enumerate(rows):
-            for dx, c in enumerate(row):
-                if c == "#":
-                    self.px(x + dx, y + dy, color)
-
-    def shade_region(self, region, f):
-        x0, y0, x1, y1 = region
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                r, g, b, a = self.img.getpixel((x, y))
-                self.img.putpixel((x, y), shade((r, g, b), f) + (a,))
-
-
-GLYPHS = {
-    "E": ["####", "#...", "###.", "#...", "#...", "####"],
-    "P": ["###.", "#..#", "###.", "#...", "#...", "#..."],
-    "R": ["###.", "#..#", "###.", "#.#.", "#..#", "#..#"],
-    "1": [".#.", "##.", ".#.", ".#.", ".#.", "###"],
-    "2": ["###", "..#", "###", "#..", "#..", "###"],
-    "3": ["###", "..#", "###", "..#", "..#", "###"],
-    "4": ["#.#", "#.#", "###", "..#", "..#", "..#"],
-}
-
-
-def concrete(t, holes=True):
-    """Le beton : un gris clair mouchete, deux trous de banche par dalle."""
-    t.noise(CONCRETE, [5, 3, 3, 1, 1], 2)
-    for _ in range(4):
-        x, y = t.rng.randrange(16), t.rng.randrange(16)
-        t.px(x, y, rgb("8c8c86"))
-    if holes:
-        for x, y in ((3, 4), (11, 12)):
-            t.px(x, y, rgb("6a6a65"))
-            t.px(x + 1, y, rgb("777772"))
-            t.px(x, y + 1, rgb("7d7d78"))
-            t.px(x + 1, y + 1, rgb("c4c4be"))
-
-
-def tex_beton(t):
-    concrete(t)
-
-
-def tex_dalle(t):
-    """Le dessus du radier : des dalles, joints sombres, une ligne de securite jaune."""
-    concrete(t, holes=False)
-    for i in range(16):
-        t.px(i, 15, rgb("8a8a84"), 3)
-        t.px(15, i, rgb("8a8a84"), 3)
-        t.px(i, 0, rgb("c0c0ba"), 2)
-        t.px(0, i, rgb("c0c0ba"), 2)
-
-
-def tex_rayures(t):
-    """Les rayures de danger, jaune et noir, en diagonale (periode 8)."""
-    for y in range(16):
-        for x in range(16):
-            on = ((x + y) // 4) % 2 == 0
-            t.px(x, y, YELLOW if on else BLACK, 6 if on else 3)
-    for x in range(16):
-        for y in range(16):
-            if ((x + y) % 4) == 0 and ((x + y) // 4) % 2 == 0:
-                t.px(x, y, YELLOW_HI, 4)
-
-
-def tex_isolant(t):
-    """Le calorifuge metallique de la cuve : des tolles d'inox, joints et rivets."""
-    t.noise([SILVER, SILVER, SILVER_MD, rgb("dde1e4")], None, 3)
-    for x in range(16):
-        t.px(x, 7, SILVER_DK, 3)
-        t.px(x, 8, SILVER_HI, 2)
-        t.px(x, 15, SILVER_DK, 3)
-        t.px(x, 0, SILVER_HI, 2)
-    for y in range(1, 7):
-        t.px(0, y, SILVER_HI, 2)
-        t.px(15, y, SILVER_DK, 3)
-    for y in range(9, 15):
-        t.px(7, y, SILVER_DK, 3)
-        t.px(8, y, SILVER_HI, 2)
-    for x, y in ((3, 2), (11, 2), (3, 12), (12, 12)):
-        t.rivet(x, y, SILVER_HI, SILVER_DK)
-
-
-def tex_acier(t):
-    """Une tole d'acier sombre : bord en relief, quatre rivets."""
-    t.noise([DARK, DARK, DARK_MD, rgb("565b62")], None, 3)
-    t.bevel(0, 0, 16, 16, DARK_HI, DARK_DK)
-    for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):
-        t.rivet(x, y, DARK_HI, DARK_DK)
-
-
-def tex_acier_clair(t):
-    """L'acier clair des enveloppes : viroles soudees, une ligne de rivets."""
-    t.noise([STEEL, STEEL, STEEL_LT, rgb("989ea6")], None, 3)
-    for x in range(16):
-        t.px(x, 0, STEEL_HI, 2)
-        t.px(x, 15, STEEL_DK, 3)
-        t.px(x, 14, STEEL_MD, 3)
-    for x in range(1, 16, 4):
-        t.rivet(x, 2, STEEL_HI, STEEL_DK)
-        t.rivet(x + 2, 11, STEEL_HI, STEEL_DK)
-    for y in range(4, 10):
-        t.px(9, y, STEEL_MD, 2)
-        t.px(10, y, STEEL_LT, 2)
-
-
-def tex_fonte(t):
-    """La volute des pompes : de la fonte sombre, granuleuse, une nervure."""
-    t.noise([DARK_MD, DARK, DARK_DK, rgb("4a4e54")], [3, 3, 1, 2], 4)
-    for x in range(16):
-        t.px(x, 4, DARK_HI, 3)
-        t.px(x, 5, DARK_DK, 2)
-        t.px(x, 11, DARK_HI, 3)
-        t.px(x, 12, DARK_DK, 2)
-    for x in (3, 11):
-        t.rivet(x, 7, DARK_HI, DARK_DK)
-
-
-def tex_goujons(t):
-    """La bride de cuve : des goujons et leurs ecrous, serres tout autour."""
-    t.noise([DARK_MD, DARK, DARK_DK], [3, 2, 1], 3)
-    for x0 in range(0, 16, 4):
-        for y in range(16):
-            t.px(x0 + 1, y, STEEL_LT, 3)
-            t.px(x0 + 2, y, STEEL_MD, 3)
-        for y0 in (3, 11):
-            t.rect(x0, y0, x0 + 4, y0 + 3, STEEL)
-            for x in range(x0, x0 + 4):
-                t.px(x, y0, STEEL_HI)
-                t.px(x, y0 + 2, STEEL_DK)
-            t.px(x0 + 3, y0 + 1, STEEL_MD)
-
-
-def tex_bande(t):
-    """La bande orange de NTM."""
-    t.noise([ORANGE, ORANGE, rgb("dd7b27"), rgb("cf6c1b")], None, 3)
-    for _ in range(3):
-        x, y = t.rng.randrange(16), t.rng.randrange(16)
-        t.px(x, y, ORANGE_DK)
-
-
-def tex_bande_n(n):
-    def draw(t):
-        tex_bande(t)
-        t.glyph(7 - (1 if n != "1" else 1), 1, GLYPHS[n], INK)
-        for y in range(16):
-            t.px(0, y, ORANGE_HI, 2)
-            t.px(15, y, ORANGE_DK, 2)
-    return draw
-
-
-def pipe(t, base, hi, dk, ring, horizontal):
-    """Un tuyau : la peinture et une bride tous les seize pixels, dans le sens du tuyau."""
-    t.noise([base, base, shade(base, 1.06), shade(base, 0.94)], None, 2)
-    for i in range(16):
-        if horizontal:  # le tuyau court selon u : la bride est une colonne
-            t.px(0, i, ring[0], 2)
-            t.px(1, i, ring[1], 2)
-            t.px(2, i, ring[2], 2)
-        else:  # le tuyau court selon v : la bride est une ligne
-            t.px(i, 0, ring[0], 2)
-            t.px(i, 1, ring[1], 2)
-            t.px(i, 2, ring[2], 2)
-    for k in range(5, 16, 5):
-        if horizontal:
-            t.px(k, 4, hi)
-            t.px(k + 1, 11, dk)
+    def noise(self, amount, scale=2.0, mask=None):
+        k = 1.0 + amount * self.smooth_noise(scale)
+        if mask is None:
+            self.rgb *= k[..., None]
         else:
-            t.px(4, k, hi)
-            t.px(11, k + 1, dk)
+            m = mask[..., None]
+            self.rgb = self.rgb * (1 - m) + self.rgb * k[..., None] * m
+        self.rgb = np.clip(self.rgb, 0, 1)
+
+    def streaks(self, amount, period=0.5, horizontal=True):
+        """Des stries d'usinage tres fines."""
+        coord = self.V if horizontal else self.U
+        jitter = self.smooth_noise(4.0) * 0.15
+        k = 1.0 + amount * np.sin((coord + jitter) * 2 * math.pi / period)
+        self.rgb = np.clip(self.rgb * k[..., None], 0, 1)
+
+    # -- les formes ---------------------------------------------------------------------------
+
+    def rect_mask(self, u0, v0, u1, v1):
+        return ((self.U >= u0) & (self.U < u1) & (self.V >= v0) & (self.V < v1)).astype(float)
+
+    def round_rect_mask(self, u0, v0, u1, v1, r):
+        cu = np.clip(self.U, u0 + r, u1 - r)
+        cv = np.clip(self.V, v0 + r, v1 - r)
+        inside = (self.U >= u0) & (self.U < u1) & (self.V >= v0) & (self.V < v1)
+        return (inside & ((self.U - cu) ** 2 + (self.V - cv) ** 2 <= r * r)).astype(float)
+
+    def circle_mask(self, cu, cv, r):
+        return (((self.U - cu) ** 2 + (self.V - cv) ** 2) <= r * r).astype(float)
+
+    def ring_mask(self, cu, cv, r0, r1):
+        d2 = (self.U - cu) ** 2 + (self.V - cv) ** 2
+        return ((d2 <= r1 * r1) & (d2 >= r0 * r0)).astype(float)
+
+    def paint(self, mask, color, opacity=1.0):
+        col = hexc(color) if isinstance(color, str) else np.asarray(color)
+        m = (mask * opacity)[..., None]
+        self.rgb = self.rgb * (1 - m) + col * m
+
+    def shade(self, mask, factor):
+        m = mask[..., None]
+        self.rgb = np.clip(self.rgb * (1 - m) + self.rgb * factor * m, 0, 1)
+
+    def rect(self, u0, v0, u1, v1, color, opacity=1.0):
+        self.paint(self.rect_mask(u0, v0, u1, v1), color, opacity)
+
+    def bevel(self, u0, v0, u1, v1, w=0.5, light=1.25, dark=0.65):
+        """Un relief : bords clairs en haut et a gauche, sombres en bas et a droite."""
+        top = self.rect_mask(u0, v0, u1, v0 + w)
+        left = self.rect_mask(u0, v0, u0 + w, v1)
+        bottom = self.rect_mask(u0, v1 - w, u1, v1)
+        right = self.rect_mask(u1 - w, v0, u1, v1)
+        self.shade(np.clip(top + left, 0, 1) * (1 - np.clip(bottom + right, 0, 1)), light)
+        self.shade(np.clip(bottom + right, 0, 1), dark)
+
+    def seam_h(self, v, w=0.25, dark=0.55, light=1.2):
+        self.shade(self.rect_mask(0, v - w, 16, v), dark)
+        self.shade(self.rect_mask(0, v, 16, v + w), light)
+
+    def seam_v(self, u, w=0.25, dark=0.55, light=1.2):
+        self.shade(self.rect_mask(u - w, 0, u, 16), dark)
+        self.shade(self.rect_mask(u, 0, u + w, 16), light)
+
+    def bolt(self, cu, cv, r=0.55, color="#8c949c"):
+        """Une tete de boulon : ombre portee, corps, reflet en haut a gauche."""
+        self.shade(self.circle_mask(cu + 0.15, cv + 0.15, r * 1.05), 0.55)
+        base = hexc(color)
+        d = np.sqrt((self.U - cu + r * 0.35) ** 2 + (self.V - cv + r * 0.35) ** 2) / (r * 1.6)
+        col = base[None, None, :] * (1.25 - 0.6 * np.clip(d, 0, 1))[..., None]
+        m = self.circle_mask(cu, cv, r)[..., None]
+        self.rgb = self.rgb * (1 - m) + np.clip(col, 0, 1) * m
+
+    def stripes(self, period, c0, c1, angle=45.0, mask=None, soft=0.12):
+        """Des bandes en biais (rayures de danger), aux bords adoucis."""
+        a = math.radians(angle)
+        s = (self.U * math.cos(a) + self.V * math.sin(a)) / period
+        frac = s - np.floor(s)
+        t = np.clip((np.abs(frac - 0.5) - 0.25) / soft + 0.5, 0, 1)
+        col = hexc(c0)[None, None, :] * t[..., None] + hexc(c1)[None, None, :] * (1 - t[..., None])
+        m = (mask if mask is not None else np.ones_like(self.U))[..., None]
+        self.rgb = self.rgb * (1 - m) + col * m
+
+    def glow(self, cu, cv, r, color, strength=1.0):
+        d = np.sqrt((self.U - cu) ** 2 + (self.V - cv) ** 2) / r
+        k = np.clip(1 - d, 0, 1) ** 2 * strength
+        self.rgb = np.clip(self.rgb + hexc(color)[None, None, :] * k[..., None], 0, 1)
+
+    def text(self, s, cu, cv, height, color, bold=True):
+        """Du texte centre, rasterise grand puis reduit."""
+        big = self.n * 2
+        img = Image.new("L", (big, big), 0)
+        d = ImageDraw.Draw(img)
+        px = int(height / 16.0 * big)
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", px)
+        box = d.textbbox((0, 0), s, font=font)
+        w, h = box[2] - box[0], box[3] - box[1]
+        x = cu / 16.0 * big - w / 2.0 - box[0]
+        y = cv / 16.0 * big - h / 2.0 - box[1]
+        d.text((x, y), s, fill=255, font=font)
+        mask = np.asarray(img.resize((self.n, self.n), Image.LANCZOS)).astype(float) / 255.0
+        self.paint(mask, color)
+
+    def polygon_mask(self, points):
+        big = self.n * 2
+        img = Image.new("L", (big, big), 0)
+        ImageDraw.Draw(img).polygon([(u / 16.0 * big, v / 16.0 * big) for u, v in points], fill=255)
+        return np.asarray(img.resize((self.n, self.n), Image.LANCZOS)).astype(float) / 255.0
+
+    def image(self):
+        r = self.res
+        rgb = np.clip(self.rgb, 0, 1).reshape(r, SS, r, SS, 3).mean(axis=(1, 3))
+        a = self.alpha.reshape(r, SS, r, SS).mean(axis=(1, 3))
+        out = np.concatenate([rgb, a[..., None]], axis=-1)
+        return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-RING = (STEEL_HI, STEEL, STEEL_DK)
+# ---------------------------------------------------------------------------------------------
+# Les metaux
+# ---------------------------------------------------------------------------------------------
 
 
-def tex_chaud(horizontal):
+def cuve(t):
+    """L'acier forge de la cuve : gris bleute, satine, de fines stries d'usinage."""
+    t.fill("#828b95")
+    t.noise(0.03, 3.0)
+    t.noise(0.015, 0.6)
+    t.streaks(0.022, 0.35)
+
+
+def soudure(t):
+    """Le cordon d'une soudure circonferentielle : ecailles claires, teinte de revenu."""
+    t.fill("#8d959e")
+    s = (t.U * 1.4 + np.abs(((t.V % 4.0) - 2.0)) * 0.9) % 1.0
+    k = 0.85 + 0.3 * np.abs(s - 0.5)
+    t.rgb *= k[..., None]
+    t.paint(np.ones_like(t.U), "#9a7f5a", 0.12)
+    t.noise(0.04, 0.8)
+
+
+def cuve_clair(t):
+    """L'acier usine des brides : clair, poli, stries de tournage."""
+    t.fill("#a5adb6")
+    t.noise(0.03, 3.0)
+    t.streaks(0.03, 0.3)
+
+
+def acier(t):
+    """La tole d'acier sombre : relief, quatre boulons."""
+    t.fill("#4c535b")
+    t.noise(0.04, 2.5)
+    t.noise(0.02, 0.5)
+    t.bevel(0, 0, 16, 16, 0.6, 1.3, 0.62)
+    for u, v in ((2.2, 2.2), (13.8, 2.2), (2.2, 13.8), (13.8, 13.8)):
+        t.bolt(u, v, 0.7, "#7f878f")
+
+
+def acier_clair(t):
+    """L'acier clair des ecrous et des pieces usinees."""
+    t.fill("#9aa2ab")
+    t.noise(0.03, 2.0)
+    t.bevel(0, 0, 16, 16, 0.8, 1.18, 0.7)
+
+
+def mecanisme(t):
+    """Le carter d'un mecanisme de grappe : un tube, ses bobines en anneaux."""
+    t.fill("#7c848d")
+    for v0 in (0.0, 8.0):
+        t.rect(0, v0 + 1.0, 16, v0 + 6.0, "#5c636b")
+        t.seam_h(v0 + 1.0, 0.35, 0.6, 1.25)
+        t.seam_h(v0 + 6.0, 0.35, 0.6, 1.25)
+    t.noise(0.03, 1.0)
+
+
+def jaune(t):
+    """L'acier peint en jaune de NTM : un peu use, relief, deux boulons."""
+    t.fill("#d6a32a")
+    t.noise(0.04, 2.5)
+    wear = t.smooth_noise(1.2)
+    t.shade(np.clip((wear - 1.4) * 2.0, 0, 1), 0.82)
+    t.bevel(0, 0, 16, 16, 0.6, 1.15, 0.68)
+    for u, v in ((3.0, 8.0), (13.0, 8.0)):
+        t.bolt(u, v, 0.6, "#9a7a24")
+
+
+def peinture(color):
     def draw(t):
-        pipe(t, rgb("a33b2e"), rgb("c95a49"), rgb("6f2219"), RING, horizontal)
+        t.fill(color)
+        t.noise(0.05, 2.5)
+        t.noise(0.025, 0.5)
+        wear = t.smooth_noise(1.2)
+        t.shade(np.clip((wear - 1.5) * 2.0, 0, 1), 1.1)
+        t.seam_v(0.6, 0.3, 0.65, 1.15)
+        t.seam_v(15.6, 0.3, 0.65, 1.15)
     return draw
 
 
-def tex_froid(horizontal):
+def feu(t):
+    """Un feu d'obstacle rouge, allume."""
+    t.fill("#7a0f0a")
+    t.glow(8, 8, 9.0, "#ff6b4a", 1.2)
+    t.glow(6.5, 6.0, 3.0, "#ffd6c8", 0.6)
+
+
+# ---------------------------------------------------------------------------------------------
+# Le radier
+# ---------------------------------------------------------------------------------------------
+
+
+def beton(t):
+    """Le beton du radier : lisse, des nuances douces, les trous des tiges de coffrage."""
+    t.fill("#b3b0a8")
+    t.noise(0.05, 4.0)
+    t.noise(0.03, 1.0)
+    t.noise(0.015, 0.25)
+    for u, v in ((4, 4), (12, 4), (4, 12), (12, 12)):
+        t.shade(t.circle_mask(u + 0.1, v + 0.1, 0.55), 0.8)
+        t.shade(t.circle_mask(u, v, 0.4), 0.55)
+    t.seam_h(15.9, 0.25, 0.8, 1.0)
+
+
+def dalle(t):
+    """Le dessus du radier : une dalle de beton par bloc, ses joints."""
+    t.fill("#a8a69f")
+    t.noise(0.05, 3.0)
+    t.noise(0.02, 0.4)
+    t.shade(t.rect_mask(0, 0, 16, 0.35), 0.62)
+    t.shade(t.rect_mask(0, 0, 0.35, 16), 0.62)
+    t.shade(t.rect_mask(0, 0.35, 16, 0.7), 1.12)
+    t.shade(t.rect_mask(0.35, 0, 0.7, 16), 1.12)
+
+
+def rayures(t):
+    """Les rayures de danger, jaune et noir, un peu salies."""
+    t.stripes(5.66, "#e3b326", "#1f2024", 45.0)
+    t.noise(0.06, 1.5)
+
+
+def porte(t):
+    """La porte du sas : cadre a rayures, vantail d'acier renforce, volant jaune, la place de l'ecran."""
+    t.fill("#3c434b")
+    t.stripes(2.8, "#e3b326", "#1f2024", 45.0, t.rect_mask(0, 0, 16, 16))
+    t.rect(1.2, 1.2, 14.8, 16, "#59636e")
+    t.noise(0.04, 2.0, t.rect_mask(1.2, 1.2, 14.8, 16))
+    t.bevel(1.2, 1.2, 14.8, 16, 0.5, 1.25, 0.6)
+    for v in (11.5, 14.0):
+        t.rect(1.7, v, 14.3, v + 0.9, "#4b545e")
+        t.seam_h(v, 0.2, 1.3, 1.0)
+    # l'ecran (u 9 a 13, v 4 a 9) dans son cadre
+    t.rect(8.4, 3.4, 13.6, 9.6, "#23272c")
+    t.bevel(8.4, 3.4, 13.6, 9.6, 0.35, 0.7, 1.3)
+    # le volant
+    t.shade(t.ring_mask(4.6, 7.0, 2.0, 2.7), 0.6)
+    t.paint(t.ring_mask(4.4, 6.8, 1.9, 2.5), "#d6a32a")
+    for ang in (0, 60, 120):
+        a = math.radians(ang)
+        pts = [(4.4 + 2.2 * math.cos(a) + 0.25 * math.sin(a), 6.8 + 2.2 * math.sin(a) - 0.25 * math.cos(a)),
+               (4.4 + 2.2 * math.cos(a) - 0.25 * math.sin(a), 6.8 + 2.2 * math.sin(a) + 0.25 * math.cos(a)),
+               (4.4 - 2.2 * math.cos(a) - 0.25 * math.sin(a), 6.8 - 2.2 * math.sin(a) + 0.25 * math.cos(a)),
+               (4.4 - 2.2 * math.cos(a) + 0.25 * math.sin(a), 6.8 - 2.2 * math.sin(a) - 0.25 * math.cos(a))]
+        t.paint(t.polygon_mask(pts), "#c39424")
+    t.bolt(4.4, 6.8, 0.6, "#8c949c")
+    for v in (3.0, 9.6):
+        t.rect(13.9, v, 14.8, v + 1.6, "#2b3036")
+
+
+def hublot_base(t):
+    t.fill("#3a4047")
+    t.noise(0.04, 2.0)
+    t.paint(t.round_rect_mask(1, 2, 15, 14, 2.2), "#4d555e")
+    t.bevel(1, 2, 15, 14, 0.5, 1.3, 0.6)
+    for u, v in ((2.3, 3.3), (8.0, 3.0), (13.7, 3.3), (2.3, 12.7), (8.0, 13.0), (13.7, 12.7)):
+        t.bolt(u, v, 0.45, "#8c949c")
+    return t.round_rect_mask(3.2, 4.2, 12.8, 11.8, 1.6)
+
+
+def hublot(t):
+    """Un hublot sur le recuperateur : verre epais, la chambre d'etalement dans l'ombre."""
+    glass = hublot_base(t)
+    t.paint(glass, "#152229")
+    t.vgrad("#1c3039", "#0c1418", 4.2, 11.8, glass)
+    floor = glass * t.rect_mask(0, 9.0, 16, 16)
+    t.paint(floor, "#2d2924", 0.8)
+    t.stripes(1.2, "#3a342d", "#26221d", 0.0, floor)
+    for k, w in ((0.0, 0.35), (1.2, 0.2)):
+        band = t.polygon_mask([(4.0 + k, 11.0), (4.6 + k, 11.0), (9.6 + k, 5.0), (9.0 + k, 5.0)])
+        t.paint(band * glass, "#9fc3cf", w)
+    # l'ombre du cadre sur le bord du verre
+    t.shade((glass - t.round_rect_mask(3.5, 4.5, 12.5, 11.5, 1.4)).clip(0, 1), 0.6)
+
+
+def hublot_corium(t):
+    """Le meme hublot, le corium dans le recuperateur : un bain d'oxydes qui luit, croute de noir."""
+    glass = hublot_base(t)
+    t.vgrad("#5a1608", "#ff8a24", 4.2, 8.4, glass)
+    pool = glass * t.rect_mask(0, 8.4, 16, 16)
+    t.vgrad("#ffe9a8", "#e2541a", 8.4, 11.8, pool)
+    crust = (t.smooth_noise(0.35) > 1.0).astype(float) * pool
+    t.paint(crust, "#4a170c", 0.85)
+    t.paint(glass * t.rect_mask(0, 8.2, 16, 8.7), "#fff2c4", 0.9)
+    band = t.polygon_mask([(4.0, 11.0), (4.6, 11.0), (9.6, 5.0), (9.0, 5.0)])
+    t.paint(band * glass, "#ffd9a8", 0.35)
+
+
+def ecran(etat):
+    """L'ecran de la porte (u 9 a 13, v 4 a 9) selon l'etat : arret, marche, alarme."""
     def draw(t):
-        pipe(t, rgb("3b5f8c"), rgb("5c84b3"), rgb("26405f"), RING, horizontal)
-    return draw
-
-
-def tex_vapeur(horizontal):
-    """Les lignes de vapeur : le calorifuge d'aluminium, ses joints, un liseré rouge fin."""
-    def draw(t):
-        pipe(t, rgb("d3d6d3"), SILVER_HI, SILVER_DK, (SILVER_MD, SILVER_DK, SILVER_HI), horizontal)
-        for i in range(16):
-            for k, c in ((8, SILVER_DK), (11, rgb("b5372a")), (12, rgb("8a2a20"))):
-                if horizontal:
-                    t.px(k, i, c, 2)
-                else:
-                    t.px(i, k, c, 2)
-    return draw
-
-
-def tex_moteur(t):
-    """Le moteur des pompes primaires : vert de gris, ailettes de refroidissement."""
-    base, hi, dk = rgb("5e6b5f"), rgb("7b8a78"), rgb("414b43")
-    for y in range(16):
-        for x in range(16):
-            k = x % 4
-            c = hi if k == 0 else dk if k == 3 else base
-            t.px(x, y, c, 3)
-    for x in range(16):
-        t.px(x, 5, dk, 2)
-        t.px(x, 6, hi, 2)
-
-
-def tex_mecanisme(t):
-    """Un mecanisme de grappe : le tube d'acier et les bobines empilees."""
-    for y in range(16):
-        c = STEEL_LT
-        if y % 4 == 0:
-            c = STEEL_DK
-        elif y % 4 == 1:
-            c = STEEL_HI
-        elif y % 4 == 3:
-            c = STEEL_MD
-        for x in range(16):
-            t.px(x, y, c, 2)
-
-
-def tex_grille(t):
-    """Le caillebotis des passerelles : des barreaux, des trous."""
-    for y in range(16):
-        for x in range(16):
-            bar_x = x % 4 == 0
-            bar_y = y % 4 == 0
-            if bar_x or bar_y:
-                c = DARK_HI if bar_y and not bar_x else DARK if bar_x and not bar_y else DARK_MD
-                t.px(x, y, c, 3)
-            elif x % 4 == 1 and y % 4 == 1:
-                t.px(x, y, DARK_DK, 0, 255)
-
-
-def tex_jaune(t):
-    """La peinture jaune du pont : boulons, une coulure, un peu d'usure."""
-    t.noise([YELLOW, YELLOW, rgb("dcae1f"), rgb("e6bd30")], None, 3)
-    for x in range(16):
-        t.px(x, 0, YELLOW_HI, 2)
-        t.px(x, 15, YELLOW_DK, 2)
-    for x in range(2, 16, 4):
-        t.px(x, 2, YELLOW_DK)
-        t.px(x, 13, YELLOW_DK)
-    for _ in range(3):
-        x, y = t.rng.randrange(1, 15), t.rng.randrange(3, 12)
-        t.px(x, y, rgb("9d9d8a"))
-
-
-def tex_poutre(t):
-    """Les poteaux : acier gris, rivets en colonne, joint tous les huit pixels."""
-    t.noise([STEEL_MD, STEEL_MD, STEEL, rgb("6e747c")], None, 3)
-    for x in range(16):
-        t.px(x, 7, STEEL_DK, 2)
-        t.px(x, 8, STEEL_LT, 2)
-    for y in (2, 12):
-        for x in range(0, 16, 2):
-            t.px(x, y, STEEL_HI)
-            t.px(x, y + 1, STEEL_DK)
-
-
-def tex_porte(t):
-    """La porte du sas : cadre a rayures, porte blindee, ecran, voyants, poignee."""
-    tex_rayures(t)
-    t.rect(2, 2, 14, 16, STEEL_MD, 3)
-    t.noise([STEEL_MD, STEEL, rgb("7c828a")], None, 3, (3, 3, 13, 16))
-    t.bevel(2, 2, 14, 16, STEEL_LT, STEEL_DK)
-    for y in range(3, 16):
-        t.px(7, y, STEEL_DK, 2)
-        t.px(8, y, STEEL_LT, 2)
-    # l'ecran et les voyants
-    t.rect(9, 4, 13, 7, rgb("0c1410"))
-    for x, y in ((9, 5), (10, 5), (11, 4), (12, 6)):
-        t.px(x, y, rgb("2fd25a"))
-    t.px(10, 8, rgb("33e05e"))
-    t.px(12, 8, rgb("e23a2a"))
-    # la poignee
-    t.rect(4, 9, 6, 13, YELLOW)
-    t.px(4, 9, YELLOW_HI)
-    t.px(5, 12, YELLOW_DK)
-    for x, y in ((3, 3), (11, 14), (3, 14)):
-        t.px(x, y, STEEL_HI)
-
-
-def tex_hublot(t):
-    """Un hublot sur le recuperateur de corium : cadre boulonne, verre epais, la chambre
-    d'etalement derriere (briques de zircone, beton sacrificiel)."""
-    t.rect(0, 0, 16, 16, DARK)
-    t.bevel(0, 0, 16, 16, DARK_HI, DARK_DK)
-    t.bevel(1, 1, 15, 15, DARK_DK, DARK_HI)
-    for x, y in ((1, 1), (13, 1), (1, 13), (13, 13), (7, 1), (7, 13)):
-        t.rivet(x, y, STEEL_LT, DARK_DK)
-    for y in range(3, 13):
-        for x in range(3, 13):
-            g = (y - 3) / 9.0
-            c = mix(rgb("1c3138"), rgb("0e1a1e"), g)
-            if y >= 9:
-                brick = ((x + (2 if (y // 2) % 2 else 0)) % 4 == 0) or y % 2 == 1
-                c = mix(rgb("6b5a4e"), rgb("3d332c"), 0.4 if brick else 0.0)
-                c = mix(c, rgb("10191c"), 0.45)
-            t.px(x, y, c, 2)
-    for k in range(4):
-        t.px(4 + k, 7 - k, rgb("6f9aa4"))
-    t.px(9, 5, rgb("4f7781"))
-    t.px(10, 4, rgb("4f7781"))
-
-
-def tex_hublot_corium(t):
-    """Le meme hublot, le corium dans le recuperateur : un bain d'oxydes fondus qui luit, croute de
-    noir par endroits, et la chambre au-dessus qui rougeoie (decor lumineux, devant le hublot)."""
-    t.rect(0, 0, 16, 16, DARK)
-    t.bevel(0, 0, 16, 16, DARK_HI, DARK_DK)
-    t.bevel(1, 1, 15, 15, DARK_DK, DARK_HI)
-    for x, y in ((1, 1), (13, 1), (1, 13), (13, 13), (7, 1), (7, 13)):
-        t.rivet(x, y, STEEL_LT, DARK_DK)
-    for y in range(3, 13):
-        for x in range(3, 13):
-            if y == 8:
-                c = rgb("ffe08a")
-            elif y > 8:
-                c = mix(rgb("ffb347"), rgb("d8461a"), (y - 9) / 3.0)
-                if (x * 7 + y * 3) % 11 == 0 or (x + 2 * y) % 13 == 0:
-                    c = mix(c, rgb("4a160b"), 0.75)
-            else:
-                c = mix(rgb("ff8a2a"), rgb("6e2410"), (7 - y) / 4.0)
-            t.px(x, y, c, 6)
-    for k in range(4):
-        t.px(4 + k, 7 - k, rgb("ffc58a"))
-    t.px(9, 5, rgb("ffa860"))
-    t.px(10, 4, rgb("ffa860"))
-
-
-def tex_logo(t):
-    """La plaque EPR : lettres jaunes sur tole sombre."""
-    t.rect(0, 3, 16, 13, DARK_MD)
-    t.bevel(0, 3, 16, 13, DARK_HI, DARK_DK)
-    x = 1
-    for ch in "EPR":
-        t.glyph(x, 5, GLYPHS[ch], YELLOW)
-        x += 5
-    for x0, y0 in ((1, 4), (14, 4), (1, 11), (14, 11)):
-        t.px(x0, y0, STEEL_LT)
-
-
-def tex_trefle(t):
-    """Le panneau de danger : trefle noir sur fond jaune, cadre noir."""
-    t.rect(2, 2, 14, 14, YELLOW)
-    t.bevel(2, 2, 14, 14, BLACK, BLACK)
-    t.bevel(3, 3, 13, 13, YELLOW_HI, YELLOW_DK)
-    cx, cy = 7.5, 7.5
-    for y in range(4, 12):
-        for x in range(4, 12):
-            dx, dy = x + 0.5 - (cx + 0.5), (cy + 0.5) - (y + 0.5)
-            r = math.hypot(dx, dy)
-            a = math.degrees(math.atan2(dy, dx)) % 360
-            blade = any(abs(((a - c + 180) % 360) - 180) <= 30 for c in (30, 150, 270))
-            if r <= 1.0 or (1.9 <= r <= 3.9 and blade):
-                t.px(x, y, BLACK)
-
-
-def tex_voyants(t):
-    """Le tableau des voyants au-dessus du sas : vert, jaune, rouge."""
-    t.rect(1, 4, 15, 12, DARK_MD)
-    t.bevel(1, 4, 15, 12, DARK_HI, DARK_DK)
-    for x, col in ((3, rgb("35d35f")), (7, rgb("f0c22c")), (11, rgb("e23b2b"))):
-        t.rect(x, 6, x + 2, 8, col)
-        t.px(x, 6, mix(col, (255, 255, 255), 0.5))
-        for k in range(2):
-            t.px(x + k, 10, STEEL_LT)
-
-
-def tex_vanne(t):
-    """Le corps des vannes d'isolement vapeur : fonte grise, boulons de couvercle."""
-    t.noise([STEEL_MD, STEEL_DK, rgb("686e76")], None, 4)
-    t.bevel(0, 0, 16, 16, STEEL, DARK)
-    for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):
-        t.rivet(x, y, STEEL_HI, DARK_DK)
-
-
-def port(t, ring_hi, ring, ring_dk):
-    """Un piquage : bride boulonnee, couronne de couleur, la bouche au centre (8 x 8 au centre)."""
-    tex_vanne(t)
-    t.rect(4, 4, 12, 12, STEEL)
-    t.bevel(4, 4, 12, 12, STEEL_HI, STEEL_DK)
-    for x, y in ((4, 4), (11, 4), (4, 11), (11, 11)):
-        t.px(x, y, DARK_DK)
-    t.rect(5, 5, 11, 11, ring)
-    t.bevel(5, 5, 11, 11, ring_hi, ring_dk)
-    t.rect(6, 6, 10, 10, DARK_DK)
-    t.px(6, 6, BLACK)
-    t.px(9, 9, DARK)
-
-
-def tex_port_eau(t):
-    port(t, rgb("74a6e0"), rgb("3d71b3"), rgb("244a7c"))
-
-
-def tex_port_vapeur(t):
-    port(t, rgb("e47a6a"), rgb("b8392b"), rgb("7d2219"))
-
-
-def tex_feu(t):
-    """Un feu d'obstacle : un verre rouge vif, plus clair au centre."""
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 7.5, y - 7.5) / 10.6
-            t.px(x, y, mix(rgb("ff6a50"), rgb("b3160c"), min(1.0, d)), 4)
-
-
-def tex_ecran(etat):
-    """L'ecran et les deux voyants de la porte, selon l'etat (en u 9 a 13, v 4 a 9)."""
-    def draw(t):
+        t.fill("#101316")
+        t.vgrad("#0f1a14" if etat == "marche" else "#1a1510" if etat == "arret" else "#220c0c", "#07090a",
+                4, 9)
         if etat == "marche":
-            t.rect(9, 4, 13, 7, rgb("0b1a10"))
-            for x, y in ((9, 5), (10, 5), (11, 4), (12, 6), (10, 6)):
-                t.px(x, y, rgb("3cf06a"))
-            t.px(10, 8, rgb("4dff78"))
-            t.px(12, 8, rgb("3a1512"))
-        elif etat == "alarme":
-            t.rect(9, 4, 13, 7, rgb("7a0f0b"))
-            t.px(10, 4, rgb("ffd7d0"))
-            t.px(10, 5, rgb("ffd7d0"))
-            t.px(10, 6, rgb("ff5a48"))
-            t.px(12, 5, rgb("ff8a7a"))
-            t.px(10, 8, rgb("123018"))
-            t.px(12, 8, rgb("ff3b2b"))
+            for i, h in enumerate((2.2, 3.0, 3.6, 3.9)):
+                t.rect(9.5 + i * 0.85, 8.4 - h, 10.1 + i * 0.85, 8.4, "#46e07a")
+            t.rect(9.4, 4.5, 12.6, 4.9, "#9af5b8")
+        elif etat == "arret":
+            t.rect(9.6, 6.1, 12.4, 6.9, "#f2b134")
+            t.rect(9.4, 4.5, 11.0, 4.9, "#f7d48a")
         else:
-            t.rect(9, 4, 13, 7, rgb("14181c"))
-            t.px(10, 5, rgb("c98a2b"))
-            t.px(11, 5, rgb("c98a2b"))
-            t.px(10, 8, rgb("123018"))
-            t.px(12, 8, rgb("3a1512"))
-        for x in range(9, 13):
-            t.px(x, 7, rgb("5a5f66"))
-        t.px(9, 8, rgb("5a5f66"))
-        t.px(11, 8, rgb("5a5f66"))
+            tri = t.polygon_mask([(11.0, 4.6), (12.6, 8.2), (9.4, 8.2)])
+            t.paint(tri, "#ef4b3c")
+            t.rect(10.85, 5.7, 11.15, 7.2, "#220c0c")
+            t.rect(10.85, 7.5, 11.15, 7.8, "#220c0c")
+        t.glow(11.0, 6.5, 3.5, "#ffffff", 0.08)
     return draw
-
-
-def tex_chauffage(t):
-    """Le fond du pressuriseur : les cannes chauffantes, cuivre sur acier sombre."""
-    t.noise([DARK, DARK_MD], None, 3)
-    for y in range(1, 16, 3):
-        for x in range(1, 16, 3):
-            t.px(x, y, rgb("c9773d"))
-            t.px(x + 1, y + 1, rgb("7c4320"))
 
 
 TEXTURES = {
-    "beton": tex_beton,
-    "dalle": tex_dalle,
-    "rayures": tex_rayures,
-    "isolant": tex_isolant,
-    "acier": tex_acier,
-    "acier_clair": tex_acier_clair,
-    "fonte": tex_fonte,
-    "goujons": tex_goujons,
-    "bande": tex_bande,
-    "bande_1": tex_bande_n("1"),
-    "bande_2": tex_bande_n("2"),
-    "bande_3": tex_bande_n("3"),
-    "bande_4": tex_bande_n("4"),
-    "chaud": tex_chaud(True),
-    "chaud_z": tex_chaud(False),
-    "froid": tex_froid(True),
-    "froid_z": tex_froid(False),
-    "vapeur": tex_vapeur(False),
-    "vapeur_x": tex_vapeur(True),
-    "moteur": tex_moteur,
-    "mecanisme": tex_mecanisme,
-    "grille": tex_grille,
-    "jaune": tex_jaune,
-    "poutre": tex_poutre,
-    "porte": tex_porte,
-    "hublot": tex_hublot,
-    "hublot_corium": tex_hublot_corium,
-    "logo": tex_logo,
-    "trefle": tex_trefle,
-    "voyants": tex_voyants,
-    "vanne": tex_vanne,
-    "port_eau": tex_port_eau,
-    "port_vapeur": tex_port_vapeur,
-    "chauffage": tex_chauffage,
-    "feu": tex_feu,
-    "ecran_arret": tex_ecran("arret"),
-    "ecran_marche": tex_ecran("marche"),
-    "ecran_alarme": tex_ecran("alarme"),
+    "cuve": cuve, "soudure": soudure, "cuve_clair": cuve_clair, "acier": acier, "acier_clair": acier_clair,
+    "mecanisme": mecanisme, "jaune": jaune, "chaud": peinture("#a8382c"), "froid": peinture("#2f619f"),
+    "feu": feu, "beton": beton, "dalle": dalle, "rayures": rayures, "porte": porte,
+    "hublot": hublot, "hublot_corium": hublot_corium,
+    "ecran_arret": ecran("arret"), "ecran_marche": ecran("marche"), "ecran_alarme": ecran("alarme"),
 }
 
-CUTOUT = {"grille", "logo", "trefle", "voyants"}
+
+CUTOUT = set()  # des textures a trous : aucune (les decors sont pleins)
 
 
-def texture_images():
-    images = {}
+def is_variant(name):
+    """Une variante eclairee d'une surface lisse : « cuve_75 »."""
+    base, _, level = name.rpartition("_")
+    return base in TEXTURES and level.isdigit()
+
+
+def texture_images(names):
+    """Les textures demandees : peintes, ou tirees de leur matiere (en 64 x 64, assombries)."""
+    painted = {}
     for name, draw in TEXTURES.items():
-        t = Tex(name)
+        t = HD(name)
         draw(t)
-        images[name] = t.img
+        painted[name] = t.image()
+    images = {}
+    for name in sorted(names):
+        if name in painted:
+            images[name] = painted[name]
+        elif is_variant(name):
+            base, _, level = name.rpartition("_")
+            img = painted[base].resize((TEX_RES // 2, TEX_RES // 2), Image.LANCZOS)
+            arr = np.asarray(img).astype(float)
+            arr[..., :3] *= int(level) / 100.0
+            images[name] = Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8), "RGBA")
+        else:
+            raise SystemExit(f"texture inconnue : {name}")
     return images
 
 
@@ -659,11 +492,12 @@ class Box:
     n'est pas coupee, elle va entiere dans la case de son centre ; uv : uv explicites par face
     (un decor : il ne doit pas etre coupe) ; mini : False la retire de la miniature ;
     solid : False la retire des boites de collision (rambardes, cables) ; light : la lumiere propre
-    de ses faces (0 a 15), rendues claires meme la nuit (voyants, feux d'obstacle).
+    de ses faces (0 a 15), rendues claires meme la nuit (feux d'obstacle) ; shade : False, le jeu ne
+    l'ombre pas (son eclairage est cuit dans ses textures).
     """
 
     def __init__(self, x0, y0, z0, x1, y1, z1, tex, faces=None, rot=None, uv=None, mini=True, solid=True,
-                 light=0):
+                 light=0, shade=True):
         self.a = (min(x0, x1), min(y0, y1), min(z0, z1))
         self.b = (max(x0, x1), max(y0, y1), max(z0, z1))
         self.tex = tex
@@ -673,6 +507,7 @@ class Box:
         self.mini = mini
         self.solid = solid
         self.light = light
+        self.shade = shade
 
     def face_tex(self, face):
         if face in self.faces:
@@ -703,7 +538,7 @@ def steps(r, n):
 def cyl(cx, cz, y0, y1, r, tex, n=None, faces=None, mini=True):
     """Un cylindre vertical en marches : des tranches disjointes, sans faces cachees en double."""
     if n is None:
-        n = 2 if r <= 4 else 3 if r <= 8 else 4
+        n = 2 if r <= 4 else 3 if r <= 8 else 5 if r <= 14 else max(6, r // 3)
     st = steps(r, n)
     boxes = []
     a_in, b_in = st[-1]
@@ -719,34 +554,175 @@ def cyl(cx, cz, y0, y1, r, tex, n=None, faces=None, mini=True):
     return boxes
 
 
-def pipe_x(x0, x1, cy, cz, r, tex, **kw):
-    """Un tuyau le long de x, de section presque ronde (deux boites en croix)."""
-    return [Box(x0, cy - r, cz - r + 1, x1, cy + r, cz + r - 1, tex, **kw),
-            Box(x0, cy - r + 1, cz - r, x1, cy + r - 1, cz + r, tex, **kw)]
+def round_x(x0, x1, cy, cz, r, tex):
+    """Un cylindre couche le long de x : une bande et deux epaulements, sans recouvrement (pas de
+    faces confondues qui scintillent)."""
+    a = max(1, int(round(r * 0.75)))
+    return [Box(x0, cy - a, cz - r, x1, cy + a, cz + r, tex),
+            Box(x0, cy + a, cz - a, x1, cy + r, cz + a, tex, faces={"down": None}),
+            Box(x0, cy - r, cz - a, x1, cy - a, cz + a, tex, faces={"up": None})]
 
 
-def pipe_z(z0, z1, cx, cy, r, tex, tex_top, **kw):
-    faces = {"up": tex_top, "down": tex_top}
-    return [Box(cx - r + 1, cy - r, z0, cx + r - 1, cy + r, z1, tex, faces=faces, **kw),
-            Box(cx - r, cy - r + 1, z0, cx + r, cy + r - 1, z1, tex, faces=faces, **kw)]
+def round_z(z0, z1, cx, cy, r, tex):
+    """Un cylindre couche le long de z, de meme."""
+    a = max(1, int(round(r * 0.75)))
+    return [Box(cx - r, cy - a, z0, cx + r, cy + a, z1, tex),
+            Box(cx - a, cy + a, z0, cx + a, cy + r, z1, tex, faces={"down": None}),
+            Box(cx - a, cy - r, z0, cx + a, cy - a, z1, tex, faces={"up": None})]
 
 
-def pipe_y(x0, z0, y0, y1, w, tex, **kw):
-    """Un tuyau vertical de section w x w, coins abattus."""
-    return [Box(x0, y0, z0 + 1, x0 + w, y1, z0 + w - 1, tex, **kw),
-            Box(x0 + 1, y0, z0, x0 + w - 1, y1, z0 + w, tex, **kw)]
+def slab(y0, y1, r, tex, faces=None, fine=True):
+    """Une tranche de cylindre sur l'axe de la cuve (en marches plus grossieres pour la miniature)."""
+    return cyl(CX, CZ, y0, y1, r, tex, n=None if fine else (3 if r <= 12 else 4), faces=faces)
 
 
-def pipe_diag(p0, p1, cy, r, tex, **kw):
-    """Un tuyau en diagonale (45 degres autour de y) entre deux points du plan (x, z)."""
-    (x0, z0), (x1, z1) = p0, p1
-    mx, mz = (x0 + x1) / 2.0, (z0 + z1) / 2.0
-    length = math.hypot(x1 - x0, z1 - z0)
-    # +45 tourne l'axe x vers -z : la diagonale x = -z ; -45 la diagonale x = z
-    angle = -45 if (x1 - x0) * (z1 - z0) > 0 else 45
-    half = length / 2.0
-    return [Box(mx - half, cy - r, mz - r + 1, mx + half, cy + r, mz + r - 1, tex, rot=angle, **kw),
-            Box(mx - half, cy - r + 1, mz - r, mx + half, cy + r - 1, mz + r, tex, rot=angle, **kw)]
+def dome(y_base, radius, tex, up=True, step=3, fine=True):
+    """Un fond hemispherique en tranches : vers le haut (couvercle) ou vers le bas (fond de cuve)."""
+    out = []
+    h = 0
+    step = step if fine else step * 2
+    while h < radius - 1:
+        h1 = min(radius, h + step)
+        mid = (h + h1) / 2.0
+        r = max(3, int(round(math.sqrt(max(0.0, radius * radius - mid * mid)))))
+        out += slab(y_base + h, y_base + h1, r, tex, fine=fine) if up else \
+            slab(y_base - h1, y_base - h, r, tex, fine=fine)
+        h = h1
+    return out
+
+
+def dome_height(radius, rho):
+    """La hauteur d'un fond hemispherique a la distance rho de l'axe."""
+    return math.sqrt(max(0.0, radius * radius - rho * rho))
+
+
+def subtract(boxes, region, cut_tex=None):
+    """Retire une region (x0, y0, z0, x1, y1, z1) des boites ; les faces nouvelles prennent cut_tex
+    (une texture, ou une fonction (boite, face) -> texture ; la texture de la boite sans rien de dit)."""
+    rx0, ry0, rz0, rx1, ry1, rz1 = region
+    out = []
+    for b in boxes:
+        a, c = list(b.a), list(b.b)
+        if b.rot is not None or a[0] >= rx1 or c[0] <= rx0 or a[1] >= ry1 or c[1] <= ry0 or a[2] >= rz1 \
+                or c[2] <= rz0:
+            out.append(b)
+            continue
+        lo, hi = list(a), list(c)
+        pieces = []
+        for axis, r0, r1, face_lo, face_hi in ((0, rx0, rx1, "east", "west"), (1, ry0, ry1, "up", "down"),
+                                               (2, rz0, rz1, "south", "north")):
+            if lo[axis] < r0:
+                p_lo, p_hi = list(lo), list(hi)
+                p_hi[axis] = r0
+                pieces.append((p_lo, p_hi, face_lo))
+                lo[axis] = r0
+            if hi[axis] > r1:
+                p_lo, p_hi = list(lo), list(hi)
+                p_lo[axis] = r1
+                pieces.append((p_lo, p_hi, face_hi))
+                hi[axis] = r1
+        for p_lo, p_hi, new_face in pieces:
+            faces = dict(b.faces)
+            faces[new_face] = cut_tex(b, new_face) if callable(cut_tex) else cut_tex if cut_tex is not None \
+                else b.tex
+            out.append(Box(p_lo[0], p_lo[1], p_lo[2], p_hi[0], p_hi[1], p_hi[2], b.tex, faces=faces,
+                           uv=dict(b.uv), mini=b.mini, solid=b.solid, light=b.light, shade=b.shade))
+    return out
+
+
+def ring(y0, y1, r_out, r_in, tex, fine=True):
+    """Un anneau sur l'axe de la cuve : une tranche, creusee."""
+    out = slab(y0, y1, r_out, tex, fine=fine)
+    for hole in slab(y0, y1, r_in, tex, fine=fine):
+        out = subtract(out, (hole.a[0], hole.a[1], hole.a[2], hole.b[0], hole.b[1], hole.b[2]))
+    return out
+
+
+# --------------------------------------------------------------------------------------------
+# Les surfaces lisses : l'eclairage cuit
+# --------------------------------------------------------------------------------------------
+
+# La lumiere cuite dans les surfaces rondes : d'en haut, de devant (le nord, z bas) et de la gauche
+# vue de face (x haut). Les variantes vont de 50 % (a l'ombre) a 100 % de la texture, par 5 %.
+LIGHT = (0.45, 0.75, -0.5)
+SHADED = ("cuve", "soudure", "cuve_clair", "jaune", "acier")
+FACE_NORMAL = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0),
+               "south": (0, 0, 1), "north": (0, 0, -1)}
+
+
+def lit(tex, normal):
+    """La variante eclairee d'une texture pour une surface de cette normale : « cuve_75 »."""
+    nx, ny, nz = normal
+    lx, ly, lz = LIGHT
+    dot = (nx * lx + ny * ly + nz * lz) / (math.sqrt(lx * lx + ly * ly + lz * lz)
+                                           * (math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0))
+    level = int(round(min(1.0, 0.5 + 0.55 * max(0.0, dot)) * 20)) * 5
+    return f"{tex}_{level}"
+
+
+def radial(phi, slope):
+    """La normale d'une surface de revolution : l'azimut phi, la pente (sinus de l'elevation)."""
+    c = math.sqrt(max(0.0, 1.0 - slope * slope))
+    return (c * math.cos(phi), slope, c * math.sin(phi))
+
+
+def lathe(y0, y1, r, tex, slope=0.0, top=None, bottom=None):
+    """Une tranche de revolution lisse sur l'axe de la cuve : quatre quartiers en marches fines,
+    chaque face eclairee comme la surface ronde a cet endroit. slope : la pente des parois (0
+    droite, le sinus de l'elevation pour un fond) ; top, bottom : la pente des faces du dessus et du
+    dessous quand on les voit (None : cachees)."""
+    n = 2 if r <= 4 else 3 if r <= 8 else 5 if r <= 14 else max(6, r // 3)
+    st = steps(r, n)
+    out = []
+    for sx in (1, -1):
+        for sz in (1, -1):
+            for i, (a, b) in enumerate(st):
+                x_in = st[i + 1][0] if i + 1 < len(st) else 0
+                if a <= x_in:
+                    continue
+                b_prev = st[i - 1][1] if i > 0 else 0
+                faces = {f: None for f in FACES}
+                faces["east" if sx > 0 else "west"] = lit(tex, radial(math.atan2(sz * (b_prev + b) / 2.0, sx * a),
+                                                                      slope))
+                faces["south" if sz > 0 else "north"] = lit(tex, radial(math.atan2(sz * b, sx * (x_in + a) / 2.0),
+                                                                        slope))
+                mid = math.atan2(sz * (b_prev + b) / 2.0, sx * (x_in + a) / 2.0)
+                if top is not None:
+                    faces["up"] = lit(tex, radial(mid, top))
+                if bottom is not None:
+                    faces["down"] = lit(tex, radial(mid, bottom))
+                xs = sorted((CX + sx * x_in, CX + sx * a))
+                zs = sorted((CZ, CZ + sz * b))
+                out.append(Box(xs[0], y0, zs[0], xs[1], y1, zs[1], tex, faces=faces, shade=False))
+    return out
+
+
+def lathe_dome(y_base, radius, tex, up=True, step=3):
+    """Un fond hemispherique lisse : vers le haut (couvercle) ou vers le bas (fond de cuve)."""
+    out = []
+    h = 0
+    sign = 1.0 if up else -1.0
+    while h < radius - 1:
+        h1 = min(radius, h + step)
+        mid = (h + h1) / 2.0
+        r = max(3, int(round(math.sqrt(max(0.0, radius * radius - mid * mid)))))
+        slope = sign * mid / radius
+        tread = sign * min(1.0, h1 / radius)
+        if up:
+            out += lathe(y_base + h, y_base + h1, r, tex, slope, top=tread)
+        else:
+            out += lathe(y_base - h1, y_base - h, r, tex, slope, bottom=tread)
+        h = h1
+    return out
+
+
+def lathe_ring(y0, y1, r_out, r_in, tex, top=1.0, bottom=-1.0):
+    """Un anneau lisse : une tranche creusee, les faces du trou eclairees selon leur direction."""
+    out = lathe(y0, y1, r_out, tex, top=top, bottom=bottom)
+    for hole in slab(y0, y1, r_in, tex):
+        out = subtract(out, (hole.a[0], hole.a[1], hole.a[2], hole.b[0], hole.b[1], hole.b[2]),
+                       lambda b, face: lit(tex, FACE_NORMAL[face]))
+    return out
 
 
 def decal(face, x0, y0, z0, x1, y1, z1, tex, uv=(0, 0, 16, 16), mini=False, light=0):
@@ -757,258 +733,182 @@ def decal(face, x0, y0, z0, x1, y1, z1, tex, uv=(0, 0, 16, 16), mini=False, ligh
 
 
 # --------------------------------------------------------------------------------------------
-# Le reacteur
+# Le reacteur : le socle et la cuve
 # --------------------------------------------------------------------------------------------
 
-# Les generateurs de vapeur, numerotes vus de face : 1 a l'avant gauche, 2 a l'avant droit, 3 a
-# l'arriere droit, 4 a l'arriere gauche (vu de face, la gauche est le cote des x hauts). Chacun a sa
-# pompe au milieu du cote suivant, en ailes de moulin.
-SG = [(65, 15), (15, 15), (15, 65), (65, 65)]
-PUMPS = [(40, 15), (15, 40), (40, 65), (65, 40)]
-LEG_Y = 93  # l'axe des branches du circuit primaire
-LEG_R = 3
 E = 0.15  # l'epaisseur d'un decor (assez pour ne pas scintiller)
 
+# Le profil de la cuve, en pixels (16 par bloc), de bas en haut
+SHELL_R = 30          # la virole
+NOZZLE_SHELL_R = 32   # la virole porte-tubulures, plus epaisse
+FLANGE_R = 36         # les brides de la cuve et du couvercle
+HEAD_R = 31           # le couvercle hemispherique
+BOTTOM_C = 70         # l'equateur du fond de cuve (le fond descend jusqu'a 40)
+SEAMS = (92, 116)     # les soudures circonferentielles de la virole
+SHELL_TOP = 138
+NOZZLE_TOP = 170
+FLANGE_SPLIT = 178    # le joint entre la bride de cuve et celle du couvercle
+HEAD_BASE = 186
+CRDM_TOP = 230
+RIG_TOP = 233
+NOZZLE_Y = 152        # l'axe des tubulures : leur bride tient dans la dixieme rangee de cases
+NOZZLE_R = 6
+NOZZLE_OFF = 16       # deux tubulures par face, a 16 pixels de part et d'autre du milieu
 
-def basemat():
-    """Le radier : deux blocs de beton, la porte du sas, hublots, plaques, piquages d'eau."""
+# Les huit tubulures, deux par face, froide puis chaude en tournant (vu de dessus) : les froides
+# prennent l'eau alimentaire, les chaudes rendent la vapeur dense (voir EprPorts).
+NOZZLES = (("north", CX + NOZZLE_OFF, "froid"), ("north", CX - NOZZLE_OFF, "chaud"),
+           ("west", CZ - NOZZLE_OFF, "froid"), ("west", CZ + NOZZLE_OFF, "chaud"),
+           ("south", CX - NOZZLE_OFF, "froid"), ("south", CX + NOZZLE_OFF, "chaud"),
+           ("east", CZ + NOZZLE_OFF, "froid"), ("east", CZ - NOZZLE_OFF, "chaud"))
+
+
+def pedestal():
+    """Le socle : deux blocs de beton, la porte du sas entre deux hublots sur le recuperateur de
+    corium ; une bande de rayures tout autour."""
     out = []
     out += box(0, 0, 0, W, 32, D, "beton", faces={"up": "dalle"})
-    # la bande de danger en haut du radier, sur les quatre flancs
     out += [Box(0, 28, -E, W, 32, 0, "rayures", faces={f: None for f in FACES if f != "north"}, mini=False),
             Box(0, 28, D, W, 32, D + E, "rayures", faces={f: None for f in FACES if f != "south"}, mini=False),
             Box(-E, 28, 0, 0, 32, D, "rayures", faces={f: None for f in FACES if f != "west"}, mini=False),
             Box(W, 28, 0, W + E, 32, D, "rayures", faces={f: None for f in FACES if f != "east"}, mini=False)]
-    # la face avant : la porte du sas (la commande), le tableau, les hublots, la plaque, le trefle
     out += decal("north", 32, 0, -E, 48, 16, 0, "porte")
-    out += decal("north", 34, 16, -E, 46, 26, 0, "voyants", uv=(2, 3, 14, 13), light=10)
     out += decal("north", 17, 16, -E, 31, 28, 0, "hublot", uv=(1, 2, 15, 14))
     out += decal("north", 49, 16, -E, 63, 28, 0, "hublot", uv=(1, 2, 15, 14))
-    out += decal("north", 65, 17, -E, 79, 27, 0, "logo", uv=(1, 3, 15, 13))
-    out += decal("north", 2, 16, -E, 14, 28, 0, "trefle", uv=(2, 2, 14, 14))
-    # les piquages d'eau alimentaire : gauche, droite, arriere (au milieu du flanc)
-    out += decal("west", -E, 18, 36, 0, 26, 44, "port_eau", uv=(4, 4, 12, 12))
-    out += decal("east", W, 18, 36, W + E, 26, 44, "port_eau", uv=(4, 4, 12, 12))
-    out += decal("south", 36, 18, D, 44, 26, D + E, "port_eau", uv=(4, 4, 12, 12))
     return out
 
 
-def vessel():
-    """Le puits de cuve, la cuve, son couvercle, les mecanismes de grappes et le palonnier."""
-    out = []
-    out += cyl(CX, CZ, 32, 84, 22, "beton", n=3, faces={"down": None})
-    out += decal("north", 35, 64, CZ - 21 - E, 45, 74, CZ - 21, "trefle", uv=(2, 2, 14, 14))
-    out += cyl(CX, CZ, 84, 136, 14, "isolant", faces={"down": None})
-    out += cyl(CX, CZ, 88, 98, 15, "acier", faces={"down": None, "up": None})  # la ceinture des tubulures
-    out += cyl(CX, CZ, 136, 144, 16, "goujons", faces={"up": "acier", "down": "acier"})
-    out += cyl(CX, CZ, 144, 148, 14, "acier", faces={"down": None})
-    out += cyl(CX, CZ, 148, 152, 12, "acier", faces={"down": None})
-    out += cyl(CX, CZ, 152, 155, 9, "acier", faces={"down": None})
-    # la foret des mecanismes de grappes
-    for dx in (-8, -4, 0, 4, 8):
-        for dz in (-8, -4, 0, 4, 8):
-            if dx * dx + dz * dz > 100:
-                continue
-            x, z = CX + dx, CZ + dz
-            out += box(x - 1, 152, z - 1, x + 1, 186, z + 1, "mecanisme", faces={"down": None}, mini=False)
-            out += box(x - 1, 186, z - 1, x + 1, 188, z + 1, "acier", faces={"down": None}, mini=False)
-    # le cadre de maintien des mecanismes
-    out += box(27, 170, 27, 53, 172, 29, "jaune", mini=False)
-    out += box(27, 170, 51, 53, 172, 53, "jaune", mini=False)
-    out += box(27, 170, 29, 29, 172, 51, "jaune", mini=False)
-    out += box(51, 170, 29, 53, 172, 51, "jaune", mini=False)
-    # la dalle anti-missile et le palonnier
-    out += box(28, 188, 28, 52, 192, 52, "acier", faces={"north": "rayures", "south": "rayures",
-                                                         "east": "rayures", "west": "rayures"})
-    for x, z in ((29, 29), (49, 29), (29, 49), (49, 49)):
-        out += box(x, 192, z, x + 2, 204, z + 2, "poutre", faces={"down": None})
-    out += box(28, 204, 38, 52, 207, 42, "jaune")
-    out += box(38, 204, 28, 42, 207, 38, "jaune")
-    out += box(38, 204, 42, 42, 207, 52, "jaune")
-    out += box(38, 207, 38, 42, 210, 42, "acier", faces={"down": None})
+def cradle(fine=True):
+    """Le berceau : un anneau d'acier peint sous le fond de cuve, quatre goussets."""
+    out = lathe(32, 42, 22, "jaune", top=1.0) if fine else slab(32, 42, 22, "jaune", faces={"down": None},
+                                                                 fine=False)
+    for dx, dz in ((-20, 0), (20, 0), (0, -20), (0, 20)):
+        x, z = CX + dx, CZ + dz
+        out.append(Box(x - 2, 32, z - 2, x + 2, 48, z + 2, "acier", faces={"down": None}))
     return out
 
 
-def steam_generator(i):
-    """Un generateur de vapeur : boite a eau, faisceau, cone, ballon, dome, sortie vapeur."""
-    cx, cz = SG[i]
+def vessel_body(fine=True):
+    """Le fond hemispherique (sans traversee, comme sur l'EPR), la virole et ses soudures, la virole
+    porte-tubulures : lisses, l'eclairage cuit."""
+    if not fine:
+        out = dome(BOTTOM_C, SHELL_R, "cuve", up=False, fine=False)
+        out += slab(BOTTOM_C, SHELL_TOP, SHELL_R, "cuve", fine=False)
+        out += slab(SHELL_TOP, NOZZLE_TOP, NOZZLE_SHELL_R, "cuve", fine=False)
+        return out
+    out = lathe_dome(BOTTOM_C, SHELL_R, "cuve", up=False)
+    y = BOTTOM_C
+    for seam in SEAMS:
+        out += lathe(y, seam, SHELL_R, "cuve")
+        out += lathe(seam, seam + 2, SHELL_R, "soudure")
+        y = seam + 2
+    out += lathe(y, SHELL_TOP, SHELL_R, "cuve")
+    out += lathe(SHELL_TOP, SHELL_TOP + 3, NOZZLE_SHELL_R - 1, "cuve", bottom=-1.0)
+    out += lathe(SHELL_TOP + 3, NOZZLE_TOP, NOZZLE_SHELL_R, "cuve", bottom=-1.0)
+    return out
+
+
+def nozzles():
+    """Les huit tubulures : un renfort contre la cuve, le tube peint (bleu froid, rouge chaud), et
+    au bout une bride ronde d'acier usine, ou se branche le tuyau ; elle tient dans sa case."""
     out = []
-    for dx, dz in ((-6, -6), (3, -6), (-6, 3), (3, 3)):  # les bequilles
-        out += box(cx + dx, 32, cz + dz, cx + dx + 3, 86, cz + dz + 3, "poutre", faces={"down": None})
-    out += cyl(cx, cz, 84, 88, 7, "acier")
-    out += cyl(cx, cz, 88, 100, 9, "acier", faces={"down": "fonte"})
-    out += cyl(cx, cz, 100, 150, 9, "acier_clair", faces={"down": None, "up": None})
-    out += cyl(cx, cz, 116, 124, 10, "bande")
-    out += cyl(cx, cz, 150, 154, 10, "acier_clair", faces={"down": "acier"})
-    out += cyl(cx, cz, 154, 158, 11, "acier_clair", faces={"down": "acier"})
-    out += cyl(cx, cz, 158, 200, 12, "acier_clair", faces={"down": "acier"})
-    out += cyl(cx, cz, 188, 192, 12.5, "rayures", faces={"up": None, "down": None})
-    out += cyl(cx, cz, 200, 204, 10, "acier", faces={"down": None})
-    out += cyl(cx, cz, 204, 207, 7, "acier", faces={"down": None})
-    # le numero, sur les deux faces qui regardent dehors
-    n = str(i + 1)
-    out_x = cx < CX
-    out_z = cz < CZ
-    # la face nord (ou sud) de la bande : la tranche du milieu va de cx - 3 a cx + 3
-    face_z = "north" if out_z else "south"
-    z_face = cz - 10 if out_z else cz + 10
-    zz = (z_face - E, z_face) if out_z else (z_face, z_face + E)
-    u0 = 11 if out_x else 1  # le chiffre au plus pres du coin, sans passer la limite de case
-    xs = (cx - 3, cx + 1) if out_x else (cx - 1, cx + 3)
-    out += decal(face_z, xs[0], 117, zz[0], xs[1], 123, zz[1], "bande_" + n, uv=(6, 1, 10, 7))
-    face_x = "west" if out_x else "east"
-    x_face = cx - 10 if out_x else cx + 10
-    xx = (x_face - E, x_face) if out_x else (x_face, x_face + E)
-    zs = (cz - 3, cz + 1) if out_z else (cz - 1, cz + 3)
-    out += decal(face_x, xx[0], 117, zs[0], xx[1], 123, zs[1], "bande_" + n, uv=(6, 1, 10, 7))
-    # la sortie vapeur et la ligne de vapeur principale, jusqu'au coin
-    out += cyl(cx, cz, 207, 211, 3, "acier", faces={"down": None})
-    kx = 1 if cx < CX else W - 6
-    kz = 1 if cz < CZ else D - 6
-    corner = (kx + 2.5, kz + 2.5)
-    out += pipe_diag((cx, cz), corner, 210, 2, "vapeur_x")
-    out += pipe_y(kx, kz, 44, 213, 5, "vapeur", faces={"down": None})
-    out += box(kx - 0.5, 210, kz - 0.5, kx + 5.5, 214, kz + 5.5, "acier")
-    # la vanne d'isolement vapeur au pied, sur le radier : ses deux faces dehors sont les piquages
-    vx0 = 0 if cx < CX else W - 8
-    vz0 = 0 if cz < CZ else D - 8
-    valve_faces = {"down": None, "up": "acier"}
-    port_uv = {}
-    if cx < CX:
-        valve_faces["west"] = "port_vapeur"
-        port_uv["west"] = [4, 4, 12, 12]
+    reach = int(math.sqrt(NOZZLE_SHELL_R * NOZZLE_SHELL_R - NOZZLE_OFF * NOZZLE_OFF))
+    cy, r = NOZZLE_Y, NOZZLE_R
+    for face, along, tex in NOZZLES:
+        if face in ("north", "south"):
+            inner = CZ - reach if face == "north" else CZ + reach
+            z0, z1 = (3, inner - 4) if face == "north" else (inner + 4, D - 3)
+            boss = (inner - 4, inner) if face == "north" else (inner, inner + 4)
+            out += round_z(boss[0], boss[1], along, cy, r + 2, "cuve")
+            out += round_z(z0, z1, along, cy, r, tex)
+            fz = (0, 3) if face == "north" else (D - 3, D)
+            out += round_z(fz[0], fz[1], along, cy, 8, "cuve_clair")
+        else:
+            inner = CX + reach if face == "east" else CX - reach
+            x0, x1 = (inner + 4, W - 3) if face == "east" else (3, inner - 4)
+            boss = (inner, inner + 4) if face == "east" else (inner - 4, inner)
+            out += round_x(boss[0], boss[1], cy, along, r + 2, "cuve")
+            out += round_x(x0, x1, cy, along, r, tex)
+            fx = (W - 3, W) if face == "east" else (0, 3)
+            out += round_x(fx[0], fx[1], cy, along, 8, "cuve_clair")
+    return out
+
+
+def flanges(fine=True):
+    """Les brides de la cuve et du couvercle, lisses, et le joint sombre entre les deux."""
+    if not fine:
+        return slab(NOZZLE_TOP, HEAD_BASE, FLANGE_R, "cuve_clair", fine=False)
+    out = lathe(NOZZLE_TOP, FLANGE_SPLIT - 1, FLANGE_R, "cuve_clair", bottom=-1.0)
+    out += lathe(FLANGE_SPLIT - 1, FLANGE_SPLIT, FLANGE_R - 1, "acier")
+    out += lathe(FLANGE_SPLIT, HEAD_BASE, FLANGE_R, "cuve_clair", top=1.0)
+    return out
+
+
+def crdm_positions(limit=20, pitch=5):
+    """Les mecanismes de grappes, en quadrillage sur le couvercle (89 sur l'EPR, 49 ici)."""
+    pts = []
+    for dx in range(-25, 26, pitch):
+        for dz in range(-25, 26, pitch):
+            if dx * dx + dz * dz <= limit * limit:
+                pts.append((dx, dz))
+    return pts
+
+
+def crdms():
+    """La foret des mecanismes : l'adaptateur, le carter et ses bobines, l'indicateur de position ;
+    a mi-hauteur, la plaque antisismique jaune qui les tient."""
+    out = []
+    for dx, dz in crdm_positions():
+        ys = int(HEAD_BASE + dome_height(HEAD_R, math.hypot(dx, dz))) - 2
+        x, z = CX + dx, CZ + dz
+        out.append(Box(x - 1, ys, z - 1, x + 2, ys + 5, z + 2, "cuve_clair", faces={"down": None}, mini=False))
+        out.append(Box(x - 1, ys + 5, z - 1, x + 1, CRDM_TOP, z + 1, "mecanisme", faces={"down": None},
+                       mini=False))
+        out.append(Box(x - 1, CRDM_TOP, z - 1, x + 2, CRDM_TOP + 3, z + 2, "acier", faces={"down": None},
+                       mini=False))
+    out += lathe_ring(212, 214, 23, 21, "jaune")
+    return out
+
+
+def lifting_rig(fine=True):
+    """Le palonnier du couvercle : trois jambes sur les oreilles de levage, un anneau, une croix, le
+    crochet, et un feu d'obstacle rouge en haut de chaque jambe."""
+    out = []
+    for deg in (90, 210, 330):
+        th = math.radians(deg)
+        x = int(round(CX + 31 * math.cos(th)))
+        z = int(round(CZ + 31 * math.sin(th)))
+        out.append(Box(x - 2, HEAD_BASE, z - 2, x + 2, RIG_TOP, z + 2, "jaune", faces={"down": None}))
+        out.append(Box(x - 3, HEAD_BASE, z - 3, x + 3, HEAD_BASE + 4, z + 3, "acier", faces={"down": None}))
+        if fine:
+            out.append(Box(x - 1, RIG_TOP + 3, z - 1, x + 1, RIG_TOP + 5, z + 1, "feu", light=15, mini=False))
+    out += lathe_ring(RIG_TOP, RIG_TOP + 3, 33, 29, "jaune") if fine else ring(RIG_TOP, RIG_TOP + 3, 33, 29,
+                                                                               "jaune", fine=False)
+    out.append(Box(CX - 29, RIG_TOP, CZ - 2, CX + 29, RIG_TOP + 3, CZ + 2, "jaune"))
+    out.append(Box(CX - 2, RIG_TOP, CZ - 29, CX + 2, RIG_TOP + 3, CZ - 2, "jaune"))
+    out.append(Box(CX - 2, RIG_TOP, CZ + 2, CX + 2, RIG_TOP + 3, CZ + 29, "jaune"))
+    out.append(Box(CX - 3, RIG_TOP + 3, CZ - 3, CX + 3, RIG_TOP + 7, CZ + 3, "acier"))
+    return out
+
+
+def reactor(fine=True):
+    """Le reacteur entier ; fine=False : la miniature de l'objet, en marches grossieres."""
+    out = pedestal() if fine else box(0, 0, 0, W, 32, D, "beton", faces={"up": "dalle"})
+    out += cradle(fine)
+    out += vessel_body(fine)
+    out += nozzles()
+    out += flanges(fine)
+    out += lathe_dome(HEAD_BASE, HEAD_R, "cuve") if fine else dome(HEAD_BASE, HEAD_R, "cuve", fine=False)
+    if fine:
+        out += crdms()
     else:
-        valve_faces["east"] = "port_vapeur"
-        port_uv["east"] = [4, 4, 12, 12]
-    if cz < CZ:
-        valve_faces["north"] = "port_vapeur"
-        port_uv["north"] = [4, 4, 12, 12]
-    else:
-        valve_faces["south"] = "port_vapeur"
-        port_uv["south"] = [4, 4, 12, 12]
-    out.append(Box(vx0, 32, vz0, vx0 + 8, 40, vz0 + 8, "vanne", faces=valve_faces, uv=port_uv))
-    out += box(vx0 + 2, 40, vz0 + 2, vx0 + 6, 44, vz0 + 6, "jaune", faces={"down": None})
-    return out
-
-
-def pump(i):
-    """Une pompe primaire : pieds, volute, accouplement, moteur a ailettes, chapeau."""
-    px, pz = PUMPS[i]
-    out = []
-    out += cyl(px, pz, 32, 80, 5, "beton", faces={"down": None, "up": None})  # le socle
-    out += cyl(px, pz, 80, 84, 7, "acier", faces={"down": "acier"})
-    out += cyl(px, pz, 84, 100, 8, "fonte")
-    out += cyl(px, pz, 100, 106, 4, "acier", faces={"down": None})
-    out += cyl(px, pz, 106, 108, 7, "acier", faces={"down": "acier"})
-    out += cyl(px, pz, 108, 126, 7, "moteur", faces={"down": None, "up": None})
-    out += cyl(px, pz, 126, 130, 7, "acier", faces={"down": None})
-    out += cyl(px, pz, 130, 133, 4, "acier", faces={"down": None})
-    return out
-
-
-def loops():
-    """Les quatre boucles : branche chaude (cuve -> GV), en U (GV -> pompe), froide (pompe -> cuve)."""
-    out = []
-    for i in range(4):
-        sx, sz = SG[i]
-        px, pz = PUMPS[i]
-        # la branche chaude, en diagonale, de la ceinture de la cuve a la boite a eau du GV
-        ux, uz = (sx - CX) / abs(sx - CX), (sz - CZ) / abs(sz - CZ)
-        a = (CX + ux * 9.0, CZ + uz * 9.0)
-        b = (sx - ux * 5.0, sz - uz * 5.0)
-        out += pipe_diag(a, b, LEG_Y, LEG_R, "chaud")
-        # la branche en U, le long du bord, du GV a la pompe
-        if sx == px:
-            z0, z1 = sorted((sz, pz))
-            out += pipe_z(z0 + 6, z1 - 6, sx, LEG_Y, LEG_R, "chaud_z", "chaud")
-        else:
-            x0, x1 = sorted((sx, px))
-            out += pipe_x(x0 + 6, x1 - 6, LEG_Y, sz, LEG_R, "chaud")
-        # la branche froide, de la pompe a la cuve
-        if px == CX:
-            z0, z1 = sorted((pz, CZ))
-            out += pipe_z(z0 + 6, z1 - 12, px, LEG_Y, LEG_R, "froid_z", "froid") if pz < CZ else \
-                pipe_z(z0 + 12, z1 - 6, px, LEG_Y, LEG_R, "froid_z", "froid")
-        else:
-            x0, x1 = sorted((px, CX))
-            out += pipe_x(x0 + 6, x1 - 12, LEG_Y, pz, LEG_R, "froid") if px < CX else \
-                pipe_x(x0 + 12, x1 - 6, LEG_Y, pz, LEG_R, "froid")
-    return out
-
-
-def pressurizer():
-    """Le pressuriseur, a l'arriere : deux pieds, cannes chauffantes, bande, ligne d'expansion."""
-    x, z = 40, 73
-    out = []
-    for dx in (-5, 3):
-        out += box(x + dx, 32, 77, x + dx + 2, 142, 79, "poutre", faces={"down": None})
-    out += box(x - 5, 138, 75, x + 5, 140, 79, "acier")
-    out += cyl(x, z, 140, 144, 4, "acier", faces={"down": "chauffage"})
-    out += cyl(x, z, 144, 206, 6, "isolant", faces={"down": "acier", "up": None})
-    out += cyl(x, z, 174, 180, 6.5, "bande", faces={"up": None, "down": None})
-    out += cyl(x, z, 206, 210, 4, "acier", faces={"down": None})
-    out += cyl(x, z, 210, 214, 1.5, "acier", faces={"down": None})
-    out += box(x - 1, 100, 72, x + 2, 140, 75, "chaud_z", faces={"down": None, "up": None}, mini=False)
-    return out
-
-
-COLUMNS = [(0, 26), (51, 0), (77, 51), (26, 77)]
-
-
-def frame():
-    """Les poteaux, les passerelles du plancher de service et le pont polaire."""
-    out = []
-    for x, z in COLUMNS:
-        out += box(x, 32, z, x + 3, 222, z + 3, "poutre", faces={"down": None})
-    walk = [(3, 24, 24, 32), (48, 3, 56, 24), (56, 48, 77, 56), (24, 56, 32, 77)]
-    floor = 134
-    for x0, z0, x1, z1 in walk:
-        out += box(x0, floor, z0, x1, floor + 2, z1, "grille", faces={"north": "acier", "south": "acier",
-                                                              "east": "acier", "west": "acier"}, mini=False)
-        along_x = (x1 - x0) > (z1 - z0)
-        if along_x:
-            for zz in (z0, z1 - 0.5):
-                out += box(x0, floor + 7, zz, x1, floor + 8, zz + 0.5, "jaune", mini=False, solid=False)
-            for xx in range(int(x0) + 2, int(x1), 7):
-                for zz in (z0, z1 - 0.5):
-                    out += box(xx, floor + 2, zz, xx + 0.5, floor + 7, zz + 0.5, "jaune", mini=False, solid=False)
-        else:
-            for xx in (x0, x1 - 0.5):
-                out += box(xx, floor + 7, z0, xx + 0.5, floor + 8, z1, "jaune", mini=False, solid=False)
-            for zz in range(int(z0) + 2, int(z1), 7):
-                for xx in (x0, x1 - 0.5):
-                    out += box(xx, floor + 2, zz, xx + 0.5, floor + 7, zz + 0.5, "jaune", mini=False, solid=False)
-    # la poutre de roulement, en couronne
-    out += box(0, 222, 0, W, 228, 4, "jaune", faces={"up": "rayures"})
-    out += box(0, 222, D - 4, W, 228, D, "jaune", faces={"up": "rayures"})
-    out += box(0, 222, 4, 4, 228, D - 4, "jaune", faces={"up": "rayures"})
-    out += box(W - 4, 222, 4, W, 228, D - 4, "jaune", faces={"up": "rayures"})
-    # les feux d'obstacle, rouges, aux quatre coins du chemin de roulement
-    for x, z in ((0.5, 0.5), (W - 2.5, 0.5), (0.5, D - 2.5), (W - 2.5, D - 2.5)):
-        out += box(x, 228, z, x + 2, 230, z + 2, "feu", faces={"down": None}, light=15, mini=False)
-    # le pont : deux poutres, deux sommiers, le chariot, le crochet
-    out += box(0, 228, 32, 6, 234, 48, "jaune", faces={"north": "rayures", "south": "rayures"})
-    out += box(W - 6, 228, 32, W, 234, 48, "jaune", faces={"north": "rayures", "south": "rayures"})
-    out += box(6, 229, 34, W - 6, 236, 37, "jaune")
-    out += box(6, 229, 43, W - 6, 236, 46, "jaune")
-    out += box(33, 236, 33, 47, 240, 47, "acier")
-    out += box(35, 233, 37, 45, 236, 43, "acier", faces={"up": None})
-    for x in (38.5, 41):
-        out += box(x, 221, 39.5, x + 0.5, 233, 40.5, "acier", mini=False, solid=False)
-    out += box(36, 215, 37, 44, 221, 43, "jaune", faces={"north": "rayures", "south": "rayures"})
-    out += box(39, 211, 39, 41, 215, 41, "acier")
-    return out
-
-
-def reactor():
-    out = basemat() + vessel() + loops() + pressurizer() + frame()
-    for i in range(4):
-        out += steam_generator(i)
-        out += pump(i)
+        out += slab(HEAD_BASE + 20, CRDM_TOP, 18, "mecanisme", fine=False)
+    out += lifting_rig(fine)
     return out
 
 
 BOXES = reactor()
+MINI_BOXES = reactor(fine=False)
 
 
 # --------------------------------------------------------------------------------------------
@@ -1110,6 +1010,8 @@ def cell_model(pieces):
             el["rotation"] = rot
         if bx.light:
             el["light_emission"] = bx.light
+        if not bx.shade:
+            el["shade"] = False
         for f in FACES:
             if f not in faces:
                 continue
@@ -1238,13 +1140,13 @@ MINI_SCALE = 0.1
 
 
 def miniature():
-    """L'objet : le reacteur entier, au dixieme (8 x 24 x 8 pixels)."""
+    """L'objet : le reacteur entier, au dixieme (8 x 24 x 8 pixels), en marches grossieres."""
     s = MINI_SCALE
     ox, oz = 8 - W * s / 2.0, 8 - D * s / 2.0
     oy = 8 - H * s / 2.0
     textures = {}
     elements = []
-    for bx in BOXES:
+    for bx in MINI_BOXES:
         if not bx.mini:
             continue
         frm = [ox + bx.a[0] * s, oy + bx.a[1] * s, oz + bx.a[2] * s]
@@ -1333,9 +1235,10 @@ def shapes_java(cells):
 # L'apercu : un rayon par pixel (numpy), vue de trois quarts
 # --------------------------------------------------------------------------------------------
 
-def preview(boxes, tex_images, scale=3, direction=(-1.0, -0.75, 1.0), crop=None):
-    import numpy as np
-
+def preview(boxes, tex_images, scale=3, direction=(-1.0, -0.75, 1.0)):
+    """Une image du modele : chaque boite ne lance des rayons que sur son ombre a l'ecran ; les faces
+    prennent l'ombrage du jeu (dessus 1, nord et sud 0,8, est et ouest 0,6, dessous 0,5), sauf les
+    faces lumineuses."""
     f = np.array(direction, dtype=float)
     f /= np.linalg.norm(f)
     right = np.cross(f, [0.0, 1.0, 0.0])
@@ -1344,17 +1247,34 @@ def preview(boxes, tex_images, scale=3, direction=(-1.0, -0.75, 1.0), crop=None)
     center = np.array([W / 2.0, H / 2.0, D / 2.0])
     radius = math.sqrt(W * W + H * H + D * D) / 2.0 + 4
     n = int(2 * radius * scale)
-    jj, ii = np.mgrid[0:n, 0:n]
-    sx = (ii - n / 2.0) / scale
-    sy = (n / 2.0 - jj) / scale
-    origin = center[None, None, :] + sx[..., None] * right + sy[..., None] * up - f * (radius * 3)
     best_t = np.full((n, n), np.inf)
     out = np.zeros((n, n, 4), dtype=np.uint8)
     out[...] = (52, 54, 60, 255)
     light = {"north": 0.8, "south": 0.8, "east": 0.6, "west": 0.6, "up": 1.0, "down": 0.5}
+    tiles = {k: np.array(v.convert("RGBA")).astype(float) for k, v in tex_images.items()}
     for bx in boxes:
         a_ = np.array(bx.a, dtype=float)
         b_ = np.array(bx.b, dtype=float)
+        corners = np.array([[x, y, z] for x in (a_[0], b_[0]) for y in (a_[1], b_[1]) for z in (a_[2], b_[2])])
+        if bx.rot is not None:
+            c = np.array(bx.center())
+            th = math.radians(bx.rot)
+            rel = corners - c
+            turned = np.stack([rel[:, 0] * math.cos(th) + rel[:, 2] * math.sin(th), rel[:, 1],
+                               -rel[:, 0] * math.sin(th) + rel[:, 2] * math.cos(th)], axis=-1) + c
+            corners = np.concatenate([corners, turned])
+        sx_c = (corners - center) @ right
+        sy_c = (corners - center) @ up
+        i0 = max(0, int(math.floor(sx_c.min() * scale + n / 2.0)) - 2)
+        i1 = min(n, int(math.ceil(sx_c.max() * scale + n / 2.0)) + 2)
+        j0 = max(0, int(math.floor(n / 2.0 - sy_c.max() * scale)) - 2)
+        j1 = min(n, int(math.ceil(n / 2.0 - sy_c.min() * scale)) + 2)
+        if i0 >= i1 or j0 >= j1:
+            continue
+        jj, ii = np.mgrid[j0:j1, i0:i1]
+        sx = (ii - n / 2.0) / scale
+        sy = (n / 2.0 - jj) / scale
+        origin = center[None, None, :] + sx[..., None] * right + sy[..., None] * up - f * (radius * 3)
         o = origin
         d = np.broadcast_to(f, origin.shape)
         if bx.rot is not None:
@@ -1375,16 +1295,19 @@ def preview(boxes, tex_images, scale=3, direction=(-1.0, -0.75, 1.0), crop=None)
         tn = tmin.max(axis=2)
         tf = tmax.min(axis=2)
         axis = tmin.argmax(axis=2)
-        hit = (tn <= tf) & (tf > 0) & (tn < best_t)
+        sub_best = best_t[j0:j1, i0:i1]
+        hit = (tn <= tf) & (tf > 0) & (tn < sub_best)
         if not hit.any():
             continue
         p = o + tn[..., None] * d
+        sub_out = out[j0:j1, i0:i1]
         for ax in range(3):
             sel = hit & (axis == ax)
             if not sel.any():
                 continue
             dsel = d[sel][:, ax]
-            for sign, face in ((1, {0: "west", 1: "down", 2: "north"}[ax]), (-1, {0: "east", 1: "up", 2: "south"}[ax])):
+            for sign, face in ((1, {0: "west", 1: "down", 2: "north"}[ax]),
+                               (-1, {0: "east", 1: "up", 2: "south"}[ax])):
                 fs = sel.copy()
                 fs[sel] = (dsel > 0) if sign > 0 else (dsel <= 0)
                 if not fs.any():
@@ -1392,15 +1315,15 @@ def preview(boxes, tex_images, scale=3, direction=(-1.0, -0.75, 1.0), crop=None)
                 key = bx.face_tex(face)
                 if key is None:
                     continue
-                tile = np.array(tex_images[key]).astype(float)
+                tile = tiles[key]
+                size = tile.shape[0]
                 u, v = auto_uv(p, face, bx)
-                ui = np.clip(u.astype(int), 0, 15)
-                vi = np.clip(v.astype(int), 0, 15)
-                alpha = tile[vi, ui, 3]
-                ok = fs & (alpha >= 128)
-                col = tile[vi, ui, :3] * light[face]
-                out[ok, :3] = np.clip(col[ok], 0, 255).astype(np.uint8)
-                best_t = np.where(ok, tn, best_t)
+                ui = np.clip((u * size / 16.0).astype(int), 0, size - 1)
+                vi = np.clip((v * size / 16.0).astype(int), 0, size - 1)
+                ok = fs & (tile[vi, ui, 3] >= 128)
+                col = tile[vi, ui, :3] * (1.0 if bx.light or not bx.shade else light[face])
+                sub_out[ok, :3] = np.clip(col[ok], 0, 255).astype(np.uint8)
+                sub_best[ok] = tn[ok]
     img = Image.fromarray(out, "RGBA")
     mask = Image.fromarray((np.isfinite(best_t) * 255).astype(np.uint8))
     bbox = mask.getbbox()
@@ -1444,12 +1367,6 @@ def auto_uv(p, face, bx):
     return x % 16, (16 - (z % 16)) % 16
 
 
-try:
-    import numpy as np  # l'apercu seul en a besoin
-except ImportError:
-    np = None
-
-
 # --------------------------------------------------------------------------------------------
 # L'ecriture
 # --------------------------------------------------------------------------------------------
@@ -1464,10 +1381,21 @@ def json_bytes(data):
     return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def used_textures():
+    """Les textures que les modeles emploient (les cases, l'objet, la porte, la particule)."""
+    names = {"acier", "hublot_corium"} | {"ecran_" + etat for etat in ETATS}
+    for bx in BOXES + MINI_BOXES:
+        for f in FACES:
+            key = bx.face_tex(f)
+            if key:
+                names.add(key)
+    return names
+
+
 def outputs(images=True):
     """Tous les fichiers ecrits par ce script : {chemin: octets ou image}."""
     files = {}
-    tex_images = texture_images() if images else {}
+    tex_images = texture_images(used_textures()) if images else {}
     for name, img in tex_images.items():
         files[os.path.join(ASSETS, "textures", DIR, name + ".png")] = img
     files[os.path.join(ASSETS, "models", DIR, "empty.json")] = json_bytes(
@@ -1503,19 +1431,30 @@ def same(path, data):
     return on_disk.size == data.size and on_disk.tobytes() == data.convert("RGBA").tobytes()
 
 
+def orphans():
+    """Les textures du dossier que le script ne peint plus."""
+    folder = os.path.join(ASSETS, "textures", DIR)
+    if not os.path.isdir(folder):
+        return []
+    used = used_textures()
+    return sorted(os.path.join(folder, name) for name in os.listdir(folder)
+                  if name.endswith(".png") and name[:-4] not in used)
+
+
 def main():
     args = sys.argv[1:]
-    images = Image is not None
+    images = Image is not None and np is not None
     if not images and "--check" not in args:
-        raise SystemExit("Pillow manque : il faut 'pip install pillow' pour ecrire les textures.")
+        raise SystemExit("Pillow et numpy manquent : 'pip install pillow numpy' pour peindre les textures.")
     files, tex_images, cells = outputs(images)
     if "--check" in args:
         stale = [os.path.relpath(path, ROOT) for path, data in files.items() if not same(path, data)]
+        stale += [os.path.relpath(path, ROOT) + " (orpheline)" for path in orphans()]
         if stale:
             for path in stale:
                 print(f"::error file={path}::pas a jour : relancer 'python3 -I tools/epr_assets.py'")
             sys.exit(1)
-        note = "" if images else " (sans Pillow : JSON et Java seulement, pas les textures)"
+        note = "" if images else " (sans Pillow ni numpy : JSON et Java seulement, pas les textures)"
         print(f"reacteur EPR : {len(files)} fichiers a jour{note}")
         return
     for path, data in files.items():
@@ -1523,6 +1462,9 @@ def main():
         if not same(path, data):
             with open(path, "wb") as fh:
                 fh.write(data if isinstance(data, bytes) else png_bytes(data))
+    for path in orphans():
+        os.remove(path)
+        print("texture retiree :", os.path.relpath(path, ROOT))
     used = sum(1 for c in cells if cells[c])
     print(f"reacteur EPR : {len(files)} fichiers ecrits, {used} cases dessinees sur "
           f"{SIZE[0] * SIZE[1] * SIZE[2]}, {len(BOXES)} boites")
@@ -1531,10 +1473,11 @@ def main():
         os.makedirs(folder, exist_ok=True)
         sheet = Image.new("RGBA", (16 * 8 * 6, 16 * 8 * ((len(tex_images) + 5) // 6)), (40, 40, 40, 255))
         for k, (name, img) in enumerate(tex_images.items()):
-            sheet.paste(img.resize((112, 112), Image.NEAREST), ((k % 6) * 128 + 8, (k // 6) * 128 + 8))
+            sheet.paste(img.resize((112, 112), Image.LANCZOS), ((k % 6) * 128 + 8, (k // 6) * 128 + 8))
         sheet.save(os.path.join(folder, "epr_textures.png"))
         preview(BOXES, tex_images).save(os.path.join(folder, "epr_avant_gauche.png"))
         preview(BOXES, tex_images, direction=(1.0, -0.75, -1.0)).save(os.path.join(folder, "epr_arriere.png"))
+        preview(BOXES, tex_images, direction=(0.0, -0.3, 1.0)).save(os.path.join(folder, "epr_face.png"))
         print("apercus :", folder)
 
 

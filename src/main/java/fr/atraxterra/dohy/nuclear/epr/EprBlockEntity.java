@@ -33,16 +33,16 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
- * Le reacteur EPR en marche : son coeur ({@link EprCore}), ses generateurs de vapeur, son
- * combustible et son bore.
+ * Le reacteur EPR en marche : son coeur ({@link EprCore}), ses generateurs de vapeur (dans la
+ * machine, on ne les dessine pas : on voit la cuve), son combustible et son bore.
  *
  * <h2>L'eau et la vapeur</h2>
  *
- * <p>L'eau alimentaire ({@code minecraft:water}, l'eau de NTM) entre par les piquages bleus des
- * flancs du radier et remplit les generateurs de vapeur (4 millions de mB, le niveau). La chaleur
+ * <p>L'eau alimentaire ({@code minecraft:water}, l'eau de NTM) entre par les brides des tubulures
+ * bleues et remplit les generateurs de vapeur (4 millions de mB, le niveau). La chaleur
  * qu'ils reprennent au primaire la vaporise en vapeur dense de NTM ({@code hbm:hotsteam}, 300
  * degres) : 220 TU par mB d'eau, qui donne 10 mB de vapeur dense, comme chez NTM (l'eau en vapeur,
- * puis la vapeur en vapeur dense). La vapeur sort par les vannes d'isolement des quatre coins, vers
+ * puis la vapeur en vapeur dense). La vapeur sort par les brides des tubulures rouges, vers
  * les turbines de NTM (1 million de mB en reserve) ; si personne ne la prend, les soupapes de
  * decharge a l'atmosphere la rejettent, et l'eau est perdue.
  *
@@ -430,21 +430,21 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
         return id.equals(BORAX) ? 20.0d : 0.0d;
     }
 
-    /** Les soupapes de decharge a l'atmosphere : de la vapeur aux quatre coins, un sifflement. */
+    /** Les soupapes de decharge a l'atmosphere : de la vapeur devant les brides des tubulures chaudes. */
     private void vent(ServerLevel server) {
         ventTicks++;
         if (ventTicks % 4 != 1) {
             return;
         }
         Direction facing = getBlockState().getValue(EprBlock.FACING);
-        int[][] corners = {{0, 0}, {4, 0}, {0, 4}, {4, 4}};
-        for (int[] corner : corners) {
-            BlockPos top = Epr.toWorld(worldPosition, facing, corner[0], 13, corner[1]);
-            server.sendParticles(ParticleTypes.CLOUD, top.getX() + 0.5d, top.getY() + 1.2d, top.getZ() + 0.5d, 3,
-                    0.2d, 0.3d, 0.2d, 0.05d);
+        for (EprPorts.Port port : EprPorts.STEAM) {
+            BlockPos cell = Epr.toWorld(worldPosition, facing, port.x(), port.y(), port.z());
+            Direction out = EprPorts.toWorld(facing, port.side());
+            server.sendParticles(ParticleTypes.CLOUD, cell.getX() + 0.5d + out.getStepX() * 0.9d,
+                    cell.getY() + 0.5d, cell.getZ() + 0.5d + out.getStepZ() * 0.9d, 3, 0.15d, 0.15d, 0.15d, 0.05d);
         }
         if (ventTicks % 40 == 1) {
-            server.playSound(null, worldPosition.above(13), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.5f,
+            server.playSound(null, worldPosition.above(9), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.5f,
                     0.6f);
         }
     }

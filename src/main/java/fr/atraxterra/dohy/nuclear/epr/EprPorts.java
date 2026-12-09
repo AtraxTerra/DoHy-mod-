@@ -11,14 +11,16 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /**
  * Les piquages du reacteur EPR, la ou les tuyaux de NTM NEXT (et de tout mod qui parle la capacite
- * de fluide de NeoForge) se branchent :
+ * de fluide de NeoForge) se branchent : les brides des huit tubulures de la cuve, dans la dixieme
+ * rangee de cases (y = 9), deux par face, en alternance tout autour comme les quatre boucles.
  *
  * <ul>
- *   <li>l'eau alimentaire, par les couronnes bleues au milieu des flancs gauche, droit et arriere du
- *       radier (cases (0, 1, 2), (4, 1, 2) et (2, 1, 4), face dehors) ;</li>
- *   <li>la vapeur dense, par les vannes d'isolement des quatre coins, posees sur le radier (cases
- *       (0, 2, 0), (4, 2, 0), (0, 2, 4) et (4, 2, 4), leurs deux faces dehors).</li>
+ *   <li>l'eau alimentaire, par les quatre tubulures froides (bleues) : cases (3, 9, 0) au nord,
+ *       (0, 9, 1) a l'ouest, (1, 9, 4) au sud et (4, 9, 3) a l'est, face dehors ;</li>
+ *   <li>la vapeur dense, par les quatre tubulures chaudes (rouges) : cases (1, 9, 0) au nord,
+ *       (0, 9, 3) a l'ouest, (3, 9, 4) au sud et (4, 9, 1) a l'est, face dehors.</li>
  * </ul>
+ * Vu de face, sur la face avant : la tubulure froide a gauche, la chaude a droite.
  *
  * <p>Les objets (assemblages, bore) entrent et sortent par la porte et par tout le radier (les deux
  * premiers etages) : un entonnoir ou un convoyeur branche dessus atteint les cases du reacteur.
@@ -30,12 +32,11 @@ public final class EprPorts {
     }
 
     public static final Port[] WATER = {
-        new Port(0, 1, 2, Direction.WEST), new Port(4, 1, 2, Direction.EAST), new Port(2, 1, 4, Direction.SOUTH)};
+        new Port(3, 9, 0, Direction.NORTH), new Port(0, 9, 1, Direction.WEST),
+        new Port(1, 9, 4, Direction.SOUTH), new Port(4, 9, 3, Direction.EAST)};
     public static final Port[] STEAM = {
-        new Port(0, 2, 0, Direction.NORTH), new Port(0, 2, 0, Direction.WEST),
-        new Port(4, 2, 0, Direction.NORTH), new Port(4, 2, 0, Direction.EAST),
-        new Port(0, 2, 4, Direction.SOUTH), new Port(0, 2, 4, Direction.WEST),
-        new Port(4, 2, 4, Direction.SOUTH), new Port(4, 2, 4, Direction.EAST)};
+        new Port(1, 9, 0, Direction.NORTH), new Port(0, 9, 3, Direction.WEST),
+        new Port(3, 9, 4, Direction.SOUTH), new Port(4, 9, 1, Direction.EAST)};
 
     private EprPorts() {
     }

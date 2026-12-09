@@ -1,34 +1,6 @@
 {
   "textures": {
-    "particle": "dohy:block/epr/acier",
-    "poutre": "dohy:block/epr/poutre"
+    "particle": "dohy:block/epr/acier"
   },
-  "elements": [
-    {
-      "from": [
-        9,
-        0,
-        11
-      ],
-      "to": [
-        12,
-        16,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#poutre"
-        },
-        "south": {
-          "texture": "#poutre"
-        },
-        "west": {
-          "texture": "#poutre"
-        },
-        "east": {
-          "texture": "#poutre"
-        }
-      }
-    }
-  ]
+  "elements": []
 }

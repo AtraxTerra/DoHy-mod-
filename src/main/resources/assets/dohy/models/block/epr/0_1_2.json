@@ -2,8 +2,7 @@
   "textures": {
     "beton": "dohy:block/epr/beton",
     "dalle": "dohy:block/epr/dalle",
-    "particle": "dohy:block/epr/acier",
-    "port_eau": "dohy:block/epr/port_eau"
+    "particle": "dohy:block/epr/acier"
   },
   "elements": [
     {
@@ -23,29 +22,6 @@
         },
         "up": {
           "texture": "#dalle"
-        }
-      }
-    },
-    {
-      "from": [
-        -0.15,
-        2,
-        4
-      ],
-      "to": [
-        0,
-        10,
-        12
-      ],
-      "faces": {
-        "west": {
-          "texture": "#port_eau",
-          "uv": [
-            4,
-            4,
-            12,
-            12
-          ]
         }
       }
     }

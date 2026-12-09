@@ -1,6 +1,5 @@
 {
   "textures": {
-    "acier": "dohy:block/epr/acier",
     "jaune": "dohy:block/epr/jaune",
     "particle": "dohy:block/epr/acier"
   },
@@ -13,118 +12,8 @@
       ],
       "to": [
         10,
-        2,
-        13
-      ],
-      "faces": {
-        "north": {
-          "texture": "#acier"
-        },
-        "south": {
-          "texture": "#acier"
-        },
-        "west": {
-          "texture": "#acier"
-        },
-        "east": {
-          "texture": "#acier"
-        },
-        "up": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        0,
-        7
-      ],
-      "to": [
-        6,
-        2,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#acier"
-        },
-        "south": {
-          "texture": "#acier"
-        },
-        "west": {
-          "texture": "#acier"
-        },
-        "up": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        10,
-        0,
-        7
-      ],
-      "to": [
-        12,
-        2,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#acier"
-        },
-        "south": {
-          "texture": "#acier"
-        },
-        "east": {
-          "texture": "#acier"
-        },
-        "up": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        2,
-        8
-      ],
-      "to": [
-        9,
-        6,
-        10
-      ],
-      "faces": {
-        "north": {
-          "texture": "#acier"
-        },
-        "south": {
-          "texture": "#acier"
-        },
-        "west": {
-          "texture": "#acier"
-        },
-        "east": {
-          "texture": "#acier"
-        },
-        "up": {
-          "texture": "#acier"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        14,
-        12
-      ],
-      "to": [
         16,
-        16,
-        16
+        9
       ],
       "faces": {
         "north": {
@@ -133,7 +22,10 @@
         "south": {
           "texture": "#jaune"
         },
-        "down": {
+        "west": {
+          "texture": "#jaune"
+        },
+        "east": {
           "texture": "#jaune"
         }
       }

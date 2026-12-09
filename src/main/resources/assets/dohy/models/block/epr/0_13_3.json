@@ -1,58 +1,6 @@
 {
   "textures": {
-    "acier": "dohy:block/epr/acier",
-    "jaune": "dohy:block/epr/jaune",
     "particle": "dohy:block/epr/acier"
   },
-  "elements": [
-    {
-      "from": [
-        0,
-        14,
-        0
-      ],
-      "to": [
-        4,
-        16,
-        16
-      ],
-      "faces": {
-        "west": {
-          "texture": "#jaune"
-        },
-        "east": {
-          "texture": "#jaune"
-        },
-        "down": {
-          "texture": "#jaune"
-        }
-      }
-    },
-    {
-      "from": [
-        14,
-        0,
-        14
-      ],
-      "to": [
-        16,
-        3,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#acier"
-        },
-        "west": {
-          "texture": "#acier"
-        },
-        "east": {
-          "texture": "#acier"
-        },
-        "up": {
-          "texture": "#acier"
-        }
-      }
-    }
-  ]
+  "elements": []
 }

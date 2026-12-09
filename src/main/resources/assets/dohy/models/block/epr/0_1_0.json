@@ -1,10 +1,8 @@
 {
-  "render_type": "minecraft:cutout",
   "textures": {
     "beton": "dohy:block/epr/beton",
     "dalle": "dohy:block/epr/dalle",
-    "particle": "dohy:block/epr/acier",
-    "trefle": "dohy:block/epr/trefle"
+    "particle": "dohy:block/epr/acier"
   },
   "elements": [
     {
@@ -27,29 +25,6 @@
         },
         "up": {
           "texture": "#dalle"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        0,
-        -0.15
-      ],
-      "to": [
-        14,
-        12,
-        0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#trefle",
-          "uv": [
-            2,
-            2,
-            14,
-            14
-          ]
         }
       }
     }
