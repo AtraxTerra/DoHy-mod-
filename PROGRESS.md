@@ -223,6 +223,8 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
 - **Le ratelier en 3D** : seize tubes d'acier, quatre capots de levage, douze alvéoles qui montrent un
   assemblage par case pleine (propriété `fill`), noyable (`waterlogged`), transparent à la lumière.
   Un voisin noyé compte comme une face d'eau pour NTM.
+- **Le ratelier rayonne son contenu** (rayonnement direct, tag `dohy:sources_conteneurs`) : la somme
+  des objets tenus en main (NTM, et les gamma, X et neutrons de Cursed) ; l'eau l'arrête à 1 g/cm³.
 
 | Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
 |---|---|
@@ -230,6 +232,9 @@ DoHy chargés après NTM), avec les crédits à l'équipe de NTM NEXT.
 | Bassin de 3 x 3 rateliers sous 2 blocs d'eau | les 9 rateliers noyés tout seuls, leurs `fill` justes (12, 6, 3, 12, 12, 9, 1, 0, 12) |
 | Faces d'eau comptées par NTM | 5 au milieu du bassin et dans un coin (1 et 3 avant), 0 à sec |
 | Rendu | ratelier sous l'eau sans bulle d'air, objet en 3D dans l'inventaire |
+| Force : 12 / 5 / 1 déchets d'uranium chauds, 1 refroidi | 9 000 / 3 750 / 750 / 56 mSv/s au contact |
+| Ratelier plein à 4,07 blocs, à sec | 543 mSv/s (force / distance² : 543) |
+| Sous 2 blocs d'eau, 3 blocs au-dessus | 1,40 mSv/s contre 741 à l'air : 1 sur 530 |
 
 ### 2026-12-09 (suite) — Les doses en millisieverts
 

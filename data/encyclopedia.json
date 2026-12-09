@@ -5927,6 +5927,15 @@
             "- Il refroidit les dechets chauds d'autant plus vite qu'il a d'eau autour. Un ratelier voisin noye compte comme de l'eau : range-les cote a cote.",
             "- Le fut et son fonctionnement sont de l'equipe de NTM NEXT ; Berskar en a refait le dessin."
           ]
+        },
+        {
+          "title": "L'eau protege",
+          "text": [
+            "Le ratelier rayonne ce qu'il contient : un dechet d'uranium encore chaud donne 750 mSv/s au contact, douze en donnent 9 000.",
+            "- Chaque bloc d'eau n'en laisse passer qu'environ 1 sur 27.",
+            "- Sous deux blocs d'eau, on peut se pencher sur la piscine ; sous trois, s'y baigner.",
+            "! A sec, un ratelier plein tue en une dizaine de secondes a 3 blocs."
+          ]
         }
       ]
     },

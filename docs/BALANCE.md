@@ -2581,6 +2581,39 @@ toute source.
 
 Le Geiger lit la somme : le rayonnement direct du bloc de déchets et l'air chargé de son radon.
 
+## 6 quattuorquinquagesies. La piscine de combustible — rayonnement, chaleur, accident (2026-12-09)
+
+Le fût de piscine de NTM NEXT, redessiné en ratelier (voir `docs/CONTENU_DOHY.md`, « La piscine de
+combustible »). Les valeurs internes restent en RAD, comme le reste de DoHy (1 RAD = 10 mSv).
+
+### Le ratelier rayonne son contenu, l'eau le protège
+
+Le ratelier est une source du rayonnement direct (§ 6 tresquinquagesies), de la force de son contenu :
+la somme de ce que donne chaque objet tenu en main, chez NTM (`getRawRadsFromStack`), plus, si NTM:
+Cursed classe la radiation, ses gamma (× 0,05), rayons X (× 0,2) et neutrons (× 1,3), ses propres
+facteurs de dose ; les alpha et les bêta ne sortent pas du ratelier. Elle se relit à chaque passage :
+un déchet qui refroidit rayonne aussitôt moins. NTM ne fait pas rayonner le fût : rien n'est compté deux
+fois. Le tag `dohy:sources_conteneurs` désigne les conteneurs concernés.
+
+L'eau arrête le rayonnement comme un mur, à sa densité réelle (1 g/cm³) : un facteur 10 tous les 70 cm,
+1 sur 27 par bloc d'eau traversé. Douze déchets d'uranium encore chauds (900 RAD/s au contact) :
+
+| Eau au-dessus du ratelier | À 3 ou 4 blocs du ratelier |
+|---|---|
+| aucune | ~75 RAD/s (750 mSv/s) : la mort en une dizaine de secondes |
+| 1 bloc | ~2,8 RAD/s (28 mSv/s) |
+| 2 blocs | ~0,1 RAD/s (1 mSv/s) : on peut se pencher sur la piscine |
+| 3 blocs | ~0,004 RAD/s (0,04 mSv/s) : on peut s'y baigner |
+
+Un ratelier voisin, plein (densité des déchets, 3 g/cm³), arrête presque tout : les rateliers d'une
+rangée se protègent l'un l'autre.
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
+|---|---|
+| Force d'un ratelier : 12 / 5 / 1 déchets d'uranium chauds, 1 refroidi | 900 / 375 / 75 / 5,6 RAD/s |
+| Ratelier plein à sec, à 4,07 blocs | 54,32 RAD/s (force / distance² : 54,27) |
+| Ratelier plein sous 2 blocs d'eau, 3 blocs au-dessus | 0,140 RAD/s (189 g/cm² d'eau) contre 74,1 RAD/s à l'air : 1 sur 530 |
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
