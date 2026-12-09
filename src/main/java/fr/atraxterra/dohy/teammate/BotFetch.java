@@ -293,6 +293,8 @@ final class BotFetch extends BotErrand {
         bag.setChanged();
         BotGear.holdWeapon(bot);
         bot.swing(InteractionHand.MAIN_HAND, true);
+        // ce qu'il vient de donner, il ne l'a plus : « mets-le dans le coffre » ne le designe plus
+        brain.recent(Map.of());
         if (given <= 0) {
             brain.say("Je n'ai plus rien a te donner : on me l'a pris en chemin ?", true);
             return;

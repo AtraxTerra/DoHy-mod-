@@ -271,6 +271,46 @@
         "_note": "machine a pain, a la main ou en automate",
         "label": "Cuire des pains",
         "icon": "dohy:corn_bread"
+      },
+      {
+        "id": "deliver_silicon",
+        "type": "DELIVER",
+        "target": "ae2:silicon",
+        "amount": 64,
+        "requires": ["ae2"],
+        "_note": "AE2 : poudre de quartz certus cuite au four ou au palafurnace. Se livre depuis l'ecran des contrats.",
+        "label": "Livrer du silicium",
+        "icon": "ae2:silicon"
+      },
+      {
+        "id": "deliver_processors",
+        "type": "DELIVER",
+        "target": "#dohy:ae2_processors",
+        "amount": 16,
+        "requires": ["ae2"],
+        "_note": "AE2 : logique, calcul ou ingenierie, a l'inscripteur (presses de meteorite). Se livre depuis l'ecran des contrats.",
+        "label": "Livrer des processeurs",
+        "icon": "ae2:logic_processor"
+      },
+      {
+        "id": "deliver_steel",
+        "type": "DELIVER",
+        "target": "hbm:ingot_steel",
+        "amount": 64,
+        "requires": ["hbm"],
+        "_note": "NTM NEXT : fer et charbon au haut fourneau (etape 5 du parcours NTM). L'acier ne s'achete pas au shop. Se livre depuis l'ecran des contrats.",
+        "label": "Livrer de l'acier",
+        "icon": "hbm:ingot_steel"
+      },
+      {
+        "id": "deliver_polymer",
+        "type": "DELIVER",
+        "target": "hbm:ingot_polymer",
+        "amount": 16,
+        "requires": ["hbm"],
+        "_note": "NTM NEXT : petrole raffine, puis usine chimique (chapitre Petrole du parcours NTM). Ne s'achete pas au shop. Se livre depuis l'ecran des contrats.",
+        "label": "Livrer du polymere",
+        "icon": "hbm:ingot_polymer"
       }
     ]
   },

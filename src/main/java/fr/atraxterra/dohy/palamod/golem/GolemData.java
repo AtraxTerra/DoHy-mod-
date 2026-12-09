@@ -20,12 +20,13 @@ import java.util.UUID;
  *
  * <p>Le stockage du golem n'y est pas, comme dans l'original : il tombe a sa
  * mort. <b>Ecart</b> : les choix et la liste blanche y sont, quand
- * GuardianGolem les perdait en passant par la pierre.
+ * GuardianGolem les perdait en passant par la pierre ; le nom donne au golem
+ * aussi (vide : le nom du jeu).
  */
 public record GolemData(Optional<UUID> owner, String ownerName, int level, int subXp, int points,
                         List<GolemUpgrade> upgrades, Map<GolemChoice, Integer> choices,
                         List<String> whitelist, int feedCooldown, int durability,
-                        Optional<Death> death) {
+                        Optional<Death> death, String name) {
 
     /** {@code setMaxDamage(144)} : 144 productions dans une boite a golem. */
     public static final int MINI_GOLEM_DURABILITY = 144;
@@ -55,7 +56,8 @@ public record GolemData(Optional<UUID> owner, String ownerName, int level, int s
             Codec.STRING.listOf().optionalFieldOf("whitelist", List.of()).forGetter(GolemData::whitelist),
             Codec.INT.optionalFieldOf("feed_cooldown", 0).forGetter(GolemData::feedCooldown),
             Codec.INT.optionalFieldOf("durability", MINI_GOLEM_DURABILITY).forGetter(GolemData::durability),
-            Death.CODEC.optionalFieldOf("death").forGetter(GolemData::death)
+            Death.CODEC.optionalFieldOf("death").forGetter(GolemData::death),
+            Codec.STRING.optionalFieldOf("name", "").forGetter(GolemData::name)
     ).apply(instance, GolemData::new));
 
     public static final StreamCodec<ByteBuf, GolemData> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
@@ -66,19 +68,27 @@ public record GolemData(Optional<UUID> owner, String ownerName, int level, int s
         whitelist = List.copyOf(whitelist);
     }
 
+    /** Un golem sans nom donne. */
+    public GolemData(Optional<UUID> owner, String ownerName, int level, int subXp, int points,
+                     List<GolemUpgrade> upgrades, Map<GolemChoice, Integer> choices, List<String> whitelist,
+                     int feedCooldown, int durability, Optional<Death> death) {
+        this(owner, ownerName, level, subXp, points, upgrades, choices, whitelist, feedCooldown, durability, death,
+                "");
+    }
+
     public GolemData withDurability(int value) {
         return new GolemData(owner, ownerName, level, subXp, points, upgrades, choices, whitelist, feedCooldown,
-                value, death);
+                value, death, name);
     }
 
     public GolemData withDeath(Optional<Death> value) {
         return new GolemData(owner, ownerName, level, subXp, points, upgrades, choices, whitelist, feedCooldown,
-                durability, value);
+                durability, value, name);
     }
 
     public GolemData withWhitelist(List<String> value) {
         return new GolemData(owner, ownerName, level, subXp, points, upgrades, choices, value, feedCooldown,
-                durability, death);
+                durability, death, name);
     }
 
     public boolean has(GolemUpgrade upgrade) {

@@ -8,19 +8,25 @@ import fr.atraxterra.dohy.client.ui.UiGraphics;
 import fr.atraxterra.dohy.client.ui.UiScreen;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * La coque des menus : la fenetre, la barre laterale (un seul niveau de navigation),
- * le fil d'Ariane, le titre, les chiffres et la rangee d'onglets.
+ * La coque des menus : la fenetre, la barre laterale (des rubriques, et les pages de la
+ * rubrique ouverte), le fil d'Ariane, le titre, les chiffres et la rangee d'onglets.
+ *
+ * <p>Une rangee dont chaque onglet mene a une page de la rubrique (le commerce, la
+ * nation) monte dans la barre : elle y est deja, en liste, avec ses compteurs. La rangee
+ * en haut de la page ne sert plus qu'aux filtres (categories, ailes, metiers).
  *
  * <p>Les cotes sont celles des maquettes validees, divisees par trois : la maquette
  * fait 1920 x 1080 points et la fenetre 1824 x 1000, soit 608 x 334 unites. A
@@ -38,12 +44,21 @@ public final class Shell {
     private static final float PANEL_LEFT = 60.0f;
     private static final float PANEL_WIDTH = 488.0f;
     private static final float TOP = 9.0f;
-    private static final float ITEM_HEIGHT = 11.33f;
-    private static final float GROUP_HEIGHT = 9.6f;
+    private static final float SECTION_HEIGHT = 13.3f;
+    private static final float PAGE_HEIGHT = 10.4f;
+    private static final float SECTION_GAP = 1.4f;
+    /** Sous les pages de la rubrique ouverte, avant la rubrique suivante. */
+    private static final float PAGES_BOTTOM = 2.7f;
     private static final float CLOSE = 17.3f;
 
     private final Identifier view;
-    private final Nav.Item active;
+    /** La page de la vue d'apres son nom ; {@code null} pour un panneau (machine, enclos). */
+    private final Nav.Item base;
+    private final Nav.Section section;
+    /** La page allumee : celle de l'onglet allume quand la rangee est montee dans la barre. */
+    private Nav.Item active;
+    /** Les onglets montes dans la barre, par action ({@code tab:chemin}) ; vide si la rangee reste. */
+    private Map<String, MenuView.Tab> lifted = Map.of();
     private String title;
     private String subtitle;
     private List<MenuView.Stat> stats;
@@ -62,7 +77,9 @@ public final class Shell {
 
     public Shell(Identifier view) {
         this.view = view;
-        this.active = Nav.of(view);
+        this.base = Nav.of(view);
+        this.section = base == null ? null : Nav.sectionOf(base);
+        this.active = base;
     }
 
     /** Le contenu de l'en-tete, a chaque nouvelle vue. */
@@ -71,12 +88,51 @@ public final class Shell {
         this.title = title;
         this.subtitle = subtitle;
         this.stats = stats;
-        this.tabs = tabs;
+        this.lifted = lift(tabs);
+        this.tabs = lifted.isEmpty() ? tabs : List.of();
         this.back = back;
+        this.active = base;
+        for (MenuView.Tab tab : lifted.values()) {
+            if (tab.active()) {
+                active = Nav.byTab(section, tab.action());
+            }
+        }
+    }
+
+    /**
+     * La rangee montee dans la barre : quand chacun de ses onglets mene a une page de la
+     * rubrique, la barre la montre deja. Une rangee de filtres reste en haut de la page.
+     */
+    private Map<String, MenuView.Tab> lift(List<MenuView.Tab> row) {
+        if (section == null || row == null || row.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, MenuView.Tab> out = new LinkedHashMap<>();
+        for (MenuView.Tab tab : row) {
+            if (Nav.byTab(section, tab.action()) == null) {
+                return Map.of();
+            }
+            out.put(tab.action(), tab);
+        }
+        return out;
     }
 
     public boolean hasSidebar() {
-        return active != null;
+        return section != null;
+    }
+
+    /** Le joueur a-t-il une nation ? Le serveur le dit ; les onglets de la nation aussi. */
+    private boolean member() {
+        if (Nav.flag("nation")) {
+            return true;
+        }
+        for (String action : lifted.keySet()) {
+            Nav.Item item = Nav.byTab(section, action);
+            if (item != null && item.nation()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // -- Geometrie -------------------------------------------------------------------
@@ -142,52 +198,147 @@ public final class Shell {
         p.rect(SIDE, 1, RADIUS + 1, HEIGHT - 2, Ui.Theme.BG2);
         p.rect(SIDE - 0.34f, 1, 0.34f, HEIGHT - 2, 0xFF26282C);
         g.textShaded(Ui.TITLE, "BERSKAR", 9.3f, 8.5f, 13.3f, Ui.Theme.RED, Ui.Theme.RED_DD, 1.33f);
+        boolean member = member();
+        float x = 5.3f;
+        float width = SIDE - 10.6f;
         float y = 28.0f;
-        for (Nav.Group group : Nav.GROUPS) {
-            if (!group.label().isEmpty()) {
-                g.text(Ui.CAPTION, group.label(), 10.0f, y + 4.0f, Ui.CAPTION_SIZE, Ui.Theme.HINT);
-                y += GROUP_HEIGHT;
+        for (Nav.Section each : Nav.SECTIONS) {
+            List<Nav.Item> pages = each == section && !each.single() ? Nav.visible(each, member) : List.of();
+            if (!pages.isEmpty()) {
+                // La rubrique ouverte : un cadre tient ensemble son nom et ses pages.
+                float height = SECTION_HEIGHT + pages.size() * PAGE_HEIGHT + PAGES_BOTTOM;
+                p.framed(x - 1.3f, y - 0.7f, width + 2.6f, height + 1.4f, 4.0f, 0xFF16171A, 0xFF24262A, 1);
             }
-            for (Nav.Item item : group.items()) {
-                navItem(g, p, item, 5.3f, y, SIDE - 10.6f, mouseX, mouseY);
-                y += ITEM_HEIGHT;
+            sectionRow(g, p, each, pages, member, x, y, width, mouseX, mouseY);
+            y += SECTION_HEIGHT;
+            if (!pages.isEmpty()) {
+                pages(g, p, pages, member, x, y, width, mouseX, mouseY);
+                y += pages.size() * PAGE_HEIGHT + PAGES_BOTTOM;
             }
+            y += SECTION_GAP;
         }
         footer(g, p);
     }
 
-    private void navItem(UiGraphics g, Paint p, Nav.Item item, float x, float y, float width, double mouseX,
-                         double mouseY) {
-        boolean on = item == active;
-        boolean over = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + ITEM_HEIGHT;
-        float hover = hovers.computeIfAbsent(item.key(), key -> new Anim.Value(0.0f, 16.0f)).toward(over ? 1.0f : 0.0f);
-        if (on) {
-            p.round(x, y, width, ITEM_HEIGHT, 3.0f, Paint.alpha(Ui.Theme.RED, 0.17f));
-            p.gradientH(x + 3.0f, y, width * 0.55f, ITEM_HEIGHT, Paint.alpha(Ui.Theme.RED, 0.14f), 0x00EF3926);
-            p.glow(1.0f, y + ITEM_HEIGHT / 2.0f, 7.0f, Paint.alpha(Ui.Theme.RED, 0.55f));
-            p.round(0.0f, y + 2.0f, 1.34f, ITEM_HEIGHT - 4.0f, 0.67f, Ui.Theme.RED);
+    /**
+     * Une rubrique : son icone et son nom ; fermee, la pastille de la premiere de ses pages
+     * qui attend le joueur, sinon un chevron. Un clic ouvre sa premiere page.
+     */
+    private void sectionRow(UiGraphics g, Paint p, Nav.Section each, List<Nav.Item> pages, boolean member,
+                            float x, float y, float width, double mouseX, double mouseY) {
+        boolean open = each == section;
+        boolean over = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + SECTION_HEIGHT;
+        float hover = hover("section:" + each.key(), over);
+        if (open && pages.isEmpty()) {
+            // Une entree simple allumee (l'accueil) : la marque rouge d'une page.
+            p.round(x, y, width, SECTION_HEIGHT, 3.0f, Paint.alpha(Ui.Theme.RED, 0.17f));
+            p.gradientH(x + 3.0f, y, width * 0.55f, SECTION_HEIGHT, Paint.alpha(Ui.Theme.RED, 0.14f), 0x00EF3926);
+            p.glow(1.0f, y + SECTION_HEIGHT / 2.0f, 7.0f, Paint.alpha(Ui.Theme.RED, 0.55f));
+            p.round(0.0f, y + 2.0f, 1.34f, SECTION_HEIGHT - 4.0f, 0.67f, Ui.Theme.RED);
         } else if (hover > 0.01f) {
-            p.round(x, y, width, ITEM_HEIGHT, 3.0f, Paint.alpha(0xFFFFFFFF, 0.05f * hover));
+            p.round(x, y, width, SECTION_HEIGHT, 3.0f, Paint.alpha(0xFFFFFFFF, 0.05f * hover));
         }
-        if (item.key().equals("accueil")) {
-            g.texture(Ui.HOME, Math.round(x + 3.6f), Math.round(y + 2.2f), 9, 7, 40, 32,
-                    on || over ? 0xFFFFFFFF : 0xFFC9C9CC);
+        if (each.key().equals("accueil")) {
+            g.texture(Ui.HOME, Math.round(x + 3.6f), Math.round(y + 3.2f), 9, 7, 40, 32,
+                    open || over ? 0xFFFFFFFF : 0xFFC9C9CC);
         } else {
-            ItemStack icon = item.icon().get();
-            g.item(icon, x + 4.0f, y + 2.0f, 7.33f, false);
+            g.item(each.icon().get(), x + 4.0f, y + 3.0f, 7.33f, false);
         }
-        int color = on ? Ui.Theme.TEXT : Paint.mix(Ui.Theme.TEXT2, Ui.Theme.TEXT, hover);
-        g.text(Ui.BODY, item.label(), x + 15.3f, y + 3.2f, 5.33f, color);
-        String badge = Nav.badge(item.key());
-        if (!badge.isEmpty()) {
-            pill(g, p, badge, x + width - 2.7f, y + 1.67f, Nav.badgeColor(item.key()), true);
+        int color = open ? Ui.Theme.TEXT : Paint.mix(Ui.Theme.TEXT2, Ui.Theme.TEXT, hover);
+        g.text(open ? Ui.BOLD : Ui.BODY, each.label(), x + 15.3f, y + 4.2f, 5.33f, color);
+        Nav.Item waiting = pages.isEmpty() ? waiting(each, member) : null;
+        if (waiting != null) {
+            pill(g, p, Nav.badge(waiting.key()), x + width - 2.7f, y + 2.65f, Nav.badgeColor(waiting.key()), true);
+        } else if (!each.single()) {
+            boolean down = !pages.isEmpty();
+            p.chevron(x + width - 6.0f, y + SECTION_HEIGHT / 2.0f, 4.0f, down,
+                    down ? Ui.Theme.TEXT2 : Paint.mix(Ui.Theme.DIM, Ui.Theme.TEXT2, hover));
         }
-        hits.add(new Hit(x, y, width, ITEM_HEIGHT, () -> {
-            if (!on) {
+        Nav.Item first = Nav.visible(each, member).get(0);
+        hits.add(new Hit(x, y, width, SECTION_HEIGHT, () -> {
+            if (first != active) {
                 UiScreen.click(1.0f);
-                UiClient.send(view, "nav", item.target(), 0);
+                UiClient.send(view, "nav", first.target(), 0);
             }
         }));
+    }
+
+    /** La premiere page d'une rubrique qui attend le joueur (elle a une pastille), ou {@code null}. */
+    private static Nav.Item waiting(Nav.Section each, boolean member) {
+        for (Nav.Item item : Nav.visible(each, member)) {
+            if (!Nav.badge(item.key()).isEmpty()) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Les pages de la rubrique ouverte, le long d'un filet : la page allumee en rouge,
+     * chacune avec sa pastille (ce qui attend le joueur) ou, a defaut, le compteur de
+     * l'onglet qu'elle remplace.
+     */
+    private void pages(UiGraphics g, Paint p, List<Nav.Item> pages, boolean member, float x, float y,
+                       float width, double mouseX, double mouseY) {
+        float lineX = x + 7.6f;
+        p.rect(lineX, y + 1.0f, 0.34f, pages.size() * PAGE_HEIGHT - 2.0f, 0xFF2E3035);
+        float left = x + 11.3f;
+        float rowWidth = x + width - 1.3f - left;
+        for (int index = 0; index < pages.size(); index++) {
+            Nav.Item item = pages.get(index);
+            float rowY = y + index * PAGE_HEIGHT;
+            boolean on = item == active;
+            boolean over = mouseX >= left && mouseY >= rowY && mouseX < left + rowWidth
+                    && mouseY < rowY + PAGE_HEIGHT;
+            float hover = hover("page:" + item.key(), over);
+            if (on) {
+                p.round(left, rowY + 0.6f, rowWidth, PAGE_HEIGHT - 1.2f, 2.7f, Paint.alpha(Ui.Theme.RED, 0.17f));
+                p.gradientH(left + 2.7f, rowY + 0.6f, rowWidth * 0.55f, PAGE_HEIGHT - 1.2f,
+                        Paint.alpha(Ui.Theme.RED, 0.12f), 0x00EF3926);
+                p.glow(lineX + 0.17f, rowY + PAGE_HEIGHT / 2.0f, 5.0f, Paint.alpha(Ui.Theme.RED, 0.5f));
+                p.round(lineX - 0.5f, rowY + 2.2f, 1.34f, PAGE_HEIGHT - 4.4f, 0.67f, Ui.Theme.RED);
+            } else if (hover > 0.01f) {
+                p.round(left, rowY + 0.6f, rowWidth, PAGE_HEIGHT - 1.2f, 2.7f,
+                        Paint.alpha(0xFFFFFFFF, 0.05f * hover));
+            }
+            float right = left + rowWidth - 2.0f;
+            float room = rowWidth - 6.0f;
+            String badge = Nav.badge(item.key());
+            MenuView.Tab tab = lifted.get(item.tab());
+            String count = tab == null ? "" : tab.count();
+            if (!badge.isEmpty()) {
+                room -= pill(g, p, badge, right, rowY + 1.2f, Nav.badgeColor(item.key()), true) + 2.0f;
+            } else if (!count.isEmpty()) {
+                String shown = shorten(g, count, room * 0.45f);
+                if (!shown.isEmpty()) {
+                    g.right(Ui.CAPTION, shown, right, rowY + 3.7f, Ui.CAPTION_SIZE, on ? 0xCCFFFFFF : Ui.Theme.MUTED);
+                    room -= g.width(Ui.CAPTION, shown, Ui.CAPTION_SIZE) + 2.7f;
+                }
+            }
+            FontDescription face = on ? Ui.BOLD : Ui.BODY;
+            int color = on ? Ui.Theme.TEXT : Paint.mix(Ui.Theme.TEXT2, Ui.Theme.TEXT, hover);
+            g.text(face, g.fit(face, Nav.label(item, member), 5.0f, room), left + 4.0f, rowY + 2.9f, 5.0f, color);
+            hits.add(new Hit(left, rowY, rowWidth, PAGE_HEIGHT, () -> {
+                if (!on) {
+                    UiScreen.click(1.0f);
+                    UiClient.send(view, "nav", item.target(), 0);
+                }
+            }));
+        }
+    }
+
+    /** Un compteur qui tient dans {@code room} : entier, sinon son premier mot, sinon rien. */
+    private static String shorten(UiGraphics g, String count, float room) {
+        if (g.width(Ui.CAPTION, count, Ui.CAPTION_SIZE) <= room) {
+            return count;
+        }
+        int space = count.indexOf(' ');
+        String first = space > 0 ? count.substring(0, space) : count;
+        return g.width(Ui.CAPTION, first, Ui.CAPTION_SIZE) <= room ? first : "";
+    }
+
+    private float hover(String key, boolean over) {
+        return hovers.computeIfAbsent(key, name -> new Anim.Value(0.0f, 16.0f)).toward(over ? 1.0f : 0.0f);
     }
 
     private void footer(UiGraphics g, Paint p) {
@@ -206,22 +357,19 @@ public final class Shell {
         g.right(Ui.CAPTION, "FERMER", x + width - 4.0f, y + 10.5f, 3.7f, Ui.Theme.HINT);
     }
 
-    /** Le fil d'Ariane : Accueil, le groupe, l'entree. */
+    /** Le fil d'Ariane : Accueil, la rubrique, la page. */
     private List<String> crumbs() {
         List<String> out = new ArrayList<>();
-        if (active == null) {
+        if (active == null || section == null) {
             return out;
         }
-        if (active.key().equals("accueil")) {
+        if (section.single()) {
             out.add("Berskar");
             return out;
         }
         out.add("Accueil");
-        String group = Nav.groupOf(active);
-        if (!group.isEmpty() && !group.equalsIgnoreCase(active.label())) {
-            out.add(group);
-        }
-        out.add(active.label());
+        out.add(section.label());
+        out.add(Nav.label(active, member()));
         return out;
     }
 

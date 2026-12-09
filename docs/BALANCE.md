@@ -2375,6 +2375,245 @@ cadeau du calendrier de l'Avent (une clé Saharia chacun). Sept événements par
 clés Saharia à l'année d'un joueur assidu ; un joueur qui ne fait que 25 % de son objectif touche
 deux paliers personnels et les deux premiers paliers communs (~106 000 $ et 4 lucky blocks).
 
+## 6 novoquadragesies. AE2 dans la progression — succès et contrats à livrer (2026-12-06)
+
+Description : `docs/CONTENU_DOHY.md`, AE2, « AE2 dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 26 (trois par jour) et seulement avec AE2.
+  - **64 silicium** : 64 cristaux de quartz certus broyés à l'inscripteur, puis cuits au four ou au
+    palafurnace ; une demi-heure avec une petite ferme de quartz, comme les autres contrats du
+    jour. Au pire, acheté au shop : 64 cristaux coûtent 3 840 $ (60 $ pièce), 5 160 $ de marge, une
+    fois par jour au plus — l'écart de « cuire 200 objets », qui s'achètent aussi.
+  - **16 processeurs** : 48 passages à l'inscripteur (16 silicium imprimés, 16 circuits, puis
+    l'assemblage avec 16 redstone), et les presses d'une météorite. Le moins cher, le processeur de
+    calcul : 32 cristaux de quartz certus (1 920 $ au shop) et 16 redstone.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les cinq succès** : 1 200 000 $ en tout. Quatre à 50 000 $ (R2, comme le grinder ou le marteau
+  de fortune : une étape d'AE2 franchie). Le dernier, 1 000 000 $ (R4), demande le disque en
+  endium : son composant prend 3 composants en paladium, 9 en titane, 27 en améthyste et 81
+  composants 256k d'AE2, avec 40 processeurs d'ingénierie et 160 lingots (4 d'endium, 12 de
+  paladium, 36 de titane, 108 d'améthyste). La prime est un trophée, très en dessous de ce que
+  vaut la matière.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ae2`.
+
+## 6 quinquagesies. NTM NEXT dans la progression — succès et contrats à livrer (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « NTM NEXT dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 28 (trois par jour) et seulement avec NTM NEXT.
+  - **64 lingots d'acier** : du fer et du charbon au haut fourneau, l'étape 5 du parcours. L'acier
+    est un alliage : le shop de NTM ne le vend ni ne le rachète (`data/tag_prices.json` : « ni
+    alliage, ni plastique ») ; pas d'écart d'achat possible.
+  - **16 barres de polymère** : le pétrole foré, raffiné, puis l'usine chimique (le chapitre
+    Pétrole du parcours). Un plastique : hors du shop, lui aussi.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les six succès** : 1 450 000 $ avec NTM Space, 1 200 000 $ sans, comme les cinq d'AE2. Quatre à
+  50 000 $ (R2 : une marche de NTM franchie), Vers la Mun à 250 000 $ (R3 : une fusée orbitale et
+  le voyage), Soleil artificiel à 1 000 000 $ (R4 : la fusion, la dernière marche du parcours). Le
+  parcours NTM paie déjà ses 64 étapes (environ 1 700 000 $) ; les succès y ajoutent des trophées
+  aux mêmes marches, loin de ce que coûte la fusion en matière et en temps.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ntm`.
+
+## 6 unquinquagesies. Le cadeau du Nouvel An (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « Le Nouvel An au spawn ».
+
+- **20 270 $ une fois par an** (dix dollars par an du millésime), avec deux fusées du nouvel an,
+  seize fusées et un gâteau, qui n'ont pas de prix de revente. Un peu plus d'une case moyenne du
+  calendrier de l'Avent (~18 k par jour, § 6 duotrigesies), moins d'une journée de contrats au
+  niveau 0 (~27 k, § 6 novovicies) : un clin d'œil, pas un revenu.
+- **Une fois par joueur** (l'année est gardée sur le joueur, même à la mort) ; les bots
+  coéquipiers n'en reçoivent pas. Du 1er au 6 janvier : qui ne passe pas cette semaine-là ne le
+  reçoit pas.
+
+Levier : `NewYear.money` (le montant), `NewYear.presents` (le contenu).
+
+## 6 duoquinquagesies. Les abris anti-radiation — ce qui traverse un bloc (2026-12-08)
+
+**La règle** : le rayonnement des retombées perd un facteur 10 tous les **70 g/cm²** de matière
+traversée. Le chiffre vient des épaisseurs qui divisent par 10 le rayonnement gamma des retombées
+(OTA, *The Effects of Nuclear War*, chap. III) : acier 3,7 po, béton 12 po, terre 18 po, eau 26 po,
+bois 50 po. Rapportées à la densité, elles donnent toutes 66 à 74 g/cm² : c'est la masse qui fait
+écran, presque indépendamment du matériau (l'effet Compton domine vers 1 MeV). Avec un bloc de
+1 m, il passe `10^(-densité × 100 / 70)` à travers un bloc plein ; un rayon qui traverse plusieurs
+blocs additionne leurs g/cm². Rien ne donne exactement zéro, mais NTM NEXT tient pour nulle une
+radiation sous 10⁻⁵ RAD/s.
+
+| Bloc | Densité réelle (g/cm³) | Ce qui traverse un bloc |
+|---|---|---|
+| Laine | 0,25 | 1 sur 2 |
+| Bois (planches, bûches) | 0,55 | 1 sur 6 |
+| Glace | 0,92 | 1 sur 21 |
+| Eau | 1,0 | 1 sur 27 |
+| Terre | 1,5 | 1 sur 140 |
+| Sable, sacs de sable | 1,6 | 1 sur 190 |
+| Brique | 1,9 | 1 sur 520 |
+| Terre cuite | 2,0 | 1 sur 720 |
+| Béton | 2,3 | 1 sur 1 900 |
+| Obsidienne | 2,4 | 1 sur 2 700 |
+| Verre (bloc entier) | 2,5 | 1 sur 3 700 |
+| Pierre taillée, quartz, améthyste | 2,65 | 1 sur 6 100 |
+| Ardoise des abîmes | 2,8 | 1 sur 10 000 |
+| Titane ; endium, findium, trixium | 4,51 | 10⁻⁶ |
+| Ducrete (béton à l'uranium appauvri) | 6,0 | 10⁻⁹ |
+| Fer | 7,87 | 10⁻¹¹ |
+| Cinabre (sulfure de mercure) | 8,1 | 10⁻¹² |
+| Cuivre | 8,96 | 10⁻¹³ |
+| Plomb | 11,34 | 10⁻¹⁶ |
+| Paladium (palladium) | 12,02 | 10⁻¹⁷ |
+| Or, tungstène | 19,3 | 10⁻²⁸ |
+
+Les blocs incomplets comptent pour leur forme : une vitre (12,5 cm de verre) laisse passer 1 sur 2,8,
+une porte en chêne (18,75 cm) 1 sur 1,4, une porte en fer 1 sur 130, une dalle de pierre (50 cm)
+1 sur 78. Les matériaux inventés prennent un équivalent réel : le paladium est le palladium, le titane
+le titane, l'améthyste du quartz ; l'endium, le findium et le trixium n'en ont pas et suivent le
+titane ; le schrabidium de NTM est mis à 25, plus lourd que tout métal réel. Les blocs des autres mods
+sans nom parlant prennent la densité de leur son (métal 7,8, pierre 2,5, bois 0,55, laine 0,25...).
+
+**Avant** (NTM NEXT seul) : seuls quelques blocs de NTM fermaient une pièce ; une maison en fer, en
+pierre taillée ou en paladium avait la radiation du dehors. **Après** : une pièce fermée reçoit la
+radiation de derrière ses murs multipliée par ce qui passe, en moyenne sur 96 directions. Pour une
+pièce de 3 × 3 × 3 aux murs d'un bloc, sous 3,9 RAD/s dehors (mesuré en CI, journal du
+2026-12-08) : laine 1,43 RAD/s, bois 0,44 (0,51 avec une porte en chêne fermée), verre 3 × 10⁻⁴,
+pierre taillée 1,7 × 10⁻⁴ (5,7 × 10⁻³ avec deux vitres), fer et plomb 0 (2 × 10⁻¹² et 2 × 10⁻¹⁷
+calculés, sous le seuil de NTM). En moyenne sur toutes les directions, il passe moins qu'à travers
+un mur pris de face : les rayons en biais traversent plus de matière (bois : 1 sur 9 au lieu de 1
+sur 6). Le calcul coûte 0,17 ms par joueur et par seconde.
+
+## 6 tresquinquagesies. Le rayonnement direct — la distance (2026-12-09)
+
+*Unités : ce paragraphe compte en RAD, l'unité interne de NTM. En jeu, tout s'affiche en
+millisieverts depuis le 2026-12-09 : 1 RAD = 10 mSv (voir `docs/CONTENU_DOHY.md`, « Les doses en
+millisieverts »). 425 RAD/s s'affichent 4 250 mSv/s.*
+
+**La règle** : une source compacte donne `force × T / max(1, d)²` RAD/s, où `d` est la distance (en
+blocs) entre le centre de la source et le point du corps, et `T = 10^(-masse / 70)` ce qui passe à
+travers la matière d'entre les deux (la règle du § 6 duoquinquagesies, sans compter la source
+elle-même ni la case du point). La dose d'une créature est la moyenne de deux points : à 30 % et à
+80 % de sa hauteur (le torse et la tête). Au-delà de 48 blocs, ou sous 10⁻⁴ RAD/s par source, rien
+n'est compté.
+
+**La force** est la dose au contact, la plus grande de deux valeurs : le danger d'objet de NTM, ce
+que le bloc donne tenu dans l'inventaire (NTM : `matière × 10` pour un bloc de stockage, `matière`
+étant le danger d'un lingot) ; et la radiation que sa règle `rad_source` (de NTM ou d'un addon)
+entretiendrait seule dans une section d'air, `émission / (décroissance + émission / saturation)`, la
+décroissance étant de 0,000 29 par tick (demi-vie de 120 s). Pour les blocs de stockage, la règle de NTM
+donne 0,95 fois le danger d'objet : c'est le danger d'objet qui compte, et poser le bloc pour s'y
+coller ou le porter, c'est pareil.
+
+| Source | Force (RAD/s au contact) | À 4 blocs | À 16 blocs |
+|---|---|---|---|
+| Thorium, trinitite | 1 | 0,06 | 0,004 |
+| Uranium 238 / naturel | 2,5 / 3,5 | 0,16 / 0,22 | 0,01 / 0,014 |
+| Combustible à l'uranium | 5 | 0,31 | 0,02 |
+| Uranium 235 | 10 | 0,63 | 0,04 |
+| Schrabidate, schraranium | 15 | 0,94 | 0,06 |
+| Minerai de schrabidium (sa règle : 0,005 / 0,000 29) | 17,3 | 1,1 | 0,07 |
+| Combustible au thorium / MOX / au plutonium / au schrabidium | 17,5 / 25 / 42,5 / 58,5 | 1,1 à 3,7 | 0,07 à 0,23 |
+| Neptunium | 25 | 1,6 | 0,1 |
+| Baril de déchets vitrifiés | 46 | 2,9 | 0,18 |
+| Uranium 233, plutonium 239 | 50 | 3,1 | 0,2 |
+| Plutonium de qualité réacteur | 62,5 | 3,9 | 0,24 |
+| Plutonium, plutonium 240, radium 226, déchets vitrifiés | 75 | 4,7 | 0,29 |
+| Plutonium 238 | 100 | 6,3 | 0,39 |
+| Corium solide (bloc et pavés), schrabidium, déchets | 150 | 9,4 | 0,59 |
+| Bloc de corium solide avec NTM: Cursed (sa règle : 2,25 / (0,000 29 + 2,25 / 450)) | 425 | 27 | 1,7 |
+| Solinium | 175 | 11 | 0,68 |
+| Actinium 227 | 300 | 19 | 1,2 |
+| Polonium 210 | 750 | 47 | 2,9 |
+
+(Distances mesurées du centre de la source, à hauteur du corps ; sans rien entre.) Le baril de déchets
+vitrifiés n'a pas de danger d'objet : sa force est celle de sa règle (0,025 / (0,000 29 + 0,000 25) =
+46). NTM laisse le corium solide inerte une fois posé ; NTM: Cursed (installé sur le serveur) lui donne
+une règle bien plus forte que son danger d'objet : 425 RAD/s au contact au lieu de 150, et les pavés de
+corium, sans règle, restent à 150. Si plusieurs règles visent un bloc, la plus forte compte.
+
+**Avec NTM: Cursed** (sur le serveur), la radioactivité est classée par type (alpha, bêta, gamma,
+neutrons, rayons X, radon) et l'« activation », la seule part que NTM appelle radiation, est nulle pour
+les émetteurs alpha. Force nulle, donc pas de rayonnement à distance, pour les blocs d'uranium (naturel,
+233, 235, 238), de thorium, de plutonium (et 238, 239, 240, de réacteur), de neptunium, de polonium, de
+radium, d'actinium, de schrabidium, de solinium, de schrabidate, de schraranium, et pour les pavés de
+corium : l'alpha s'arrête dans quelques centimètres d'air. NTM ne les faisait déjà plus émettre dans
+l'air (sa règle de source lit la même valeur). Gardent leur force : le bloc de corium solide (425), les
+combustibles, les déchets, les déchets vitrifiés et leur baril, la trinitite et le minerai de
+schrabidium (sa règle ne dépend pas du danger d'objet).
+
+**Avant / après** (sans NTM: Cursed) : avec NTM seul, un bloc d'uranium à l'air libre mettait environ 3,3 RAD/s dans
+toute sa section de 16 blocs (1,74 mesuré à deux blocs le 2026-12-08, avant l'équilibre), et un bloc de
+polonium environ 700 RAD/s : la mort en une à deux secondes n'importe où dans la section. Désormais, le
+polonium tue en 1,3 s au contact (750 RAD/s), en 21 s à 4 blocs, en 6 minutes à 16 blocs ; derrière un
+bloc de béton à 8 blocs, il faut près de deux jours. Un tas se protège lui-même : un cube de 3 × 3 × 3
+blocs d'uranium donne 8,8 fois un bloc seul à 8 blocs de sa face, pas 27 fois (le bloc du cœur est
+laissé de côté, ceux de derrière sont arrêtés par ceux de devant).
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, 2026-12-09) | Calculé par DoHy | Compteur Geiger |
+|---|---|---|
+| Polonium à 1 / 2 / 4 / 8 / 16 blocs (centre à centre) | 573 / 170 / 45,6 / 11,6 / 2,92 RAD/s | identique |
+| Rapport 8 blocs / 16 blocs | 3,98 (4 attendu) | — |
+| Polonium à 8 blocs, derrière un bloc de béton | 5,9 × 10⁻³ RAD/s (231 g/cm², 1 sur 1 982) | identique |
+| Idem, derrière des planches de chêne | 1,90 RAD/s (55 g/cm², 1 sur 6) | identique |
+| Deux blocs de polonium à 8 blocs de part et d'autre | 23,3 RAD/s (2,000 fois un seul) | identique |
+| Vache à 7,2 blocs du polonium | 57 RAD accumulés en 4 s (elle devient une champimeuh) | 14,4 RAD/s |
+| Air à côté du polonium (poche de NTM) | 0 (NTM n'émet plus) | — |
+| Air à côté d'un bloc de yellowcake (resté à NTM) | 9,9 RAD/s (NTM émet toujours) | — |
+| Herbe morte autour du polonium après 70 secondes | 195 blocs à moins de 13 blocs, aucun au-delà | — |
+| Cube 3 × 3 × 3 d'uranium / bloc seul, à 8 blocs | 0,479 / 0,054 RAD/s (26 sources lues, 9 atteignent) | — |
+| Coût : une seconde complète (2 sections, 1 joueur) / un `/abri` | 2,0 ms / 0,54 ms | — |
+
+Le coût mesuré inclut le démarrage à froid de la JVM (cinq secondes rejouées d'affilée) ; il ne dépend
+que des sections qui contiennent des sources et des créatures autour, pas du nombre de joueurs loin de
+toute source.
+
+| Vérifié en jeu avec Space 1.0.2 et Cursed 1.0.1 (les jars du serveur, 2026-12-09) | Résultat |
+|---|---|
+| Démarrage | 47 sources de NTM (dont la règle du corium de Cursed), 30 confiées au rayonnement direct ; 12 blocs sources, 19 sans rayonnement pénétrant |
+| Forces | corium 425,4 ; pavés de corium, uranium, polonium : 0 ; minerai de schrabidium 17,3 ; déchets 150 ; combustible à l'uranium 5 ; baril 46,4 |
+| Bloc de déchets à 4 / 8 blocs | 9,13 / 2,33 RAD/s calculés (rapport 3,92), le Geiger identique à 4 blocs |
+| Idem à 8 blocs derrière un bloc de béton | 1,2 × 10⁻³ RAD/s (231 g/cm²) |
+| Bloc de corium solide à 4 blocs | 25,9 RAD/s, le Geiger identique ; air à côté : 0 |
+| Air de la section du bloc de déchets | monte à 18,5 RAD/s en 30 s puis redescend : le radon et les retombées que le bloc relâche (NTM) |
+
+Le Geiger lit la somme : le rayonnement direct du bloc de déchets et l'air chargé de son radon.
+
+## 6 quattuorquinquagesies. La piscine de combustible — rayonnement, chaleur, accident (2026-12-09)
+
+Le fût de piscine de NTM NEXT, redessiné en ratelier (voir `docs/CONTENU_DOHY.md`, « La piscine de
+combustible »). Les valeurs internes restent en RAD, comme le reste de DoHy (1 RAD = 10 mSv).
+
+### Le ratelier rayonne son contenu, l'eau le protège
+
+Le ratelier est une source du rayonnement direct (§ 6 tresquinquagesies), de la force de son contenu :
+la somme de ce que donne chaque objet tenu en main, chez NTM (`getRawRadsFromStack`), plus, si NTM:
+Cursed classe la radiation, ses gamma (× 0,05), rayons X (× 0,2) et neutrons (× 1,3), ses propres
+facteurs de dose ; les alpha et les bêta ne sortent pas du ratelier. Elle se relit à chaque passage :
+un déchet qui refroidit rayonne aussitôt moins. NTM ne fait pas rayonner le fût : rien n'est compté deux
+fois. Le tag `dohy:sources_conteneurs` désigne les conteneurs concernés.
+
+L'eau arrête le rayonnement comme un mur, à sa densité réelle (1 g/cm³) : un facteur 10 tous les 70 cm,
+1 sur 27 par bloc d'eau traversé. Douze déchets d'uranium encore chauds (900 RAD/s au contact) :
+
+| Eau au-dessus du ratelier | À 3 ou 4 blocs du ratelier |
+|---|---|
+| aucune | ~75 RAD/s (750 mSv/s) : la mort en une dizaine de secondes |
+| 1 bloc | ~2,8 RAD/s (28 mSv/s) |
+| 2 blocs | ~0,1 RAD/s (1 mSv/s) : on peut se pencher sur la piscine |
+| 3 blocs | ~0,004 RAD/s (0,04 mSv/s) : on peut s'y baigner |
+
+Un ratelier voisin, plein (densité des déchets, 3 g/cm³), arrête presque tout : les rateliers d'une
+rangée se protègent l'un l'autre.
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
+|---|---|
+| Force d'un ratelier : 12 / 5 / 1 déchets d'uranium chauds, 1 refroidi | 900 / 375 / 75 / 5,6 RAD/s |
+| Ratelier plein à sec, à 4,07 blocs | 54,32 RAD/s (force / distance² : 54,27) |
+| Ratelier plein sous 2 blocs d'eau, 3 blocs au-dessus | 0,140 RAD/s (189 g/cm² d'eau) contre 74,1 RAD/s à l'air : 1 sur 530 |
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
