@@ -3,6 +3,10 @@
   "minVersion": "0.8",
   "package": "fr.atraxterra.dohy.mixin.ntm",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpentFuelCoolingMixin",
+    "WasteDrumBlockMixin"
+  ],
   "client": [
     "HevHudMixin",
     "RadiationHudMixin"
