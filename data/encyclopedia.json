@@ -6009,12 +6009,11 @@
         {
           "title": "Ce qu'on y voit",
           "text": [
-            "Le reacteur est montre en ecorche, tout le circuit primaire a l'air :",
-            "- le radier de beton et, derriere ses hublots, le recuperateur de corium (ils rougeoient quand il y est) ;",
-            "- la cuve, sa bride et la foret des mecanismes de grappes ;",
-            "- quatre generateurs de vapeur numerotes et leurs quatre pompes ;",
-            "- branches chaudes en rouge, froides en bleu, le pressuriseur a l'arriere ;",
-            "- les lignes de vapeur aux quatre coins et, au sommet, le pont polaire jaune."
+            "La cuve du reacteur elle-meme, lisse, sur son socle de beton :",
+            "- au socle, la porte du sas entre deux hublots sur le recuperateur de corium (ils rougeoient quand il y est) ;",
+            "- le fond hemispherique, la virole et ses soudures, les brides, le couvercle ;",
+            "- huit tubulures, deux par face : bleues pour l'eau, rouges pour la vapeur ;",
+            "- sur le couvercle, la foret des mecanismes de grappes et le palonnier jaune, ses feux rouges la nuit."
           ]
         },
         {
@@ -6101,11 +6100,11 @@
         {
           "title": "Les piquages",
           "text": [
-            "Les couronnes bleues, au milieu des flancs gauche, droit et arriere du radier, prennent l'eau ; les vannes rouges des quatre coins rendent la vapeur dense de NTM.",
-            "- Branche-leur les tuyaux de NTM : l'eau entre, la vapeur sort vers les turbines.",
+            "Les brides des tubulures, a la dixieme rangee de blocs, deux par face : vu de face, la bleue a gauche, la rouge a droite, puis la meme alternance tout autour.",
+            "- Les bleues prennent l'eau, les rouges rendent la vapeur dense de NTM : branche-leur les tuyaux de NTM.",
             "- A pleine puissance : 2 086 mB d'eau et 20 860 mB de vapeur dense par tick.",
-            "- La vapeur que personne ne prend part a l'air par les soupapes, et l'eau avec.",
-            "- Le dessin s'inspire de NTM NEXT, de NTM: Cursed et de NTM: Space ; rien n'en est copie."
+            "- La vapeur que personne ne prend part a l'air devant les tubulures rouges, et l'eau avec.",
+            "- Le dessin s'inspire de NTM NEXT ; rien n'en est copie."
           ]
         }
       ]

@@ -212,6 +212,30 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — Le réacteur EPR : la cuve, lisse
+
+Demandé : « je ne suis pas satisfait du modèle de bloc, j'aimerais qu'il ressemble à une vraie cuve de
+réacteur, propose-moi des modèles ». Trois propositions rendues (A, la cuve nue ; B, la cuve en coupe ;
+C, la cuve en service) ; choisie : « A, refais les textures, dans le thème de NTM NEXT, pas de
+pixels », puis « je veux moins d'icônes, et que la cuve soit lisse ».
+
+- **Le modèle** (`tools/epr_assets.py`) : la cuve sur son socle — porte du sas entre les deux hublots du
+  récupérateur, berceau, fond hémisphérique, virole et soudures, huit tubulures (bleues l'eau, rouges la
+  vapeur), brides, couvercle, forêt des mécanismes, palonnier et feux. Plus de voyants, de plaque, de
+  trèfle ni de brides à pictogramme.
+- **Lisse** : tranches en marches fines en quatre quartiers, l'éclairage d'une vraie surface ronde cuit
+  dans des variantes de texture, `"shade": false`.
+- **Textures** peintes en 128 × 128, lisses, dans l'esprit de NTM NEXT.
+- **Les piquages** passent aux brides des tubulures (y = 9) ; les soupapes crachent devant les rouges.
+
+| Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Pose | 375 cases, la cuve entière, lisse (captures de jour, de face, de dos, de haut) |
+| Piquages | 1 000 mB d'eau par chacune des 4 brides bleues, 1 500 mB de vapeur par chacune des 4 rouges ; anciens piquages fermés |
+| Vapeur que personne ne prend | 20 710 mB/t rejetés, nuages devant les tubulures rouges |
+| Corium dans le récupérateur | `corium=true`, les deux hublots rougeoient la nuit |
+| Objet | la miniature de la cuve, en main et dans la barre |
+
 ### 2026-12-09 (suite) — Le réacteur EPR : la sûreté
 
 - **Quatre trains de sauvegarde**, chacun suffisant seul : sa bâche ASG (400 000 mB) nourrit les GV sous

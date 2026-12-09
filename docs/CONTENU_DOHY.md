@@ -2378,33 +2378,41 @@ Olkiluoto 3, Flamanville 3 (pleine puissance en décembre 2025) ; Hinkley Point 
 
 ### Le modèle
 
-Décrit en boîtes par `tools/epr_assets.py` (pixels, 16 par bloc), coupé case par case et tourné selon
-`facing`. Le réacteur est montré en écorché, tout le circuit primaire à l'air ; de bas en haut :
+Le réacteur est **la cuve elle-même**, nue, comme à la sortie de l'usine, posée sur son socle (refait
+le 2026-12-09 à la demande : « qu'il ressemble à une vraie cuve de réacteur », puis « moins d'icônes,
+et que la cuve soit lisse »). Décrit en boîtes par `tools/epr_assets.py` (pixels, 16 par bloc), coupé
+case par case et tourné selon `facing` ; de bas en haut :
 
-- **le radier de béton** (2 blocs) : la porte du sas (la commande), le tableau de voyants, deux
-  hublots sur le récupérateur de corium, la plaque EPR, le trèfle ; une bande jaune et noire tout
-  autour ; les **piquages d'eau** (couronne bleue) au milieu des flancs gauche, droit et arrière ;
-- **le puits de cuve** en béton et **la cuve** sous son calorifuge d'inox : la ceinture des tubulures,
-  la bride et ses goujons, le couvercle, la **forêt des mécanismes de grappes** (21 tubes), leur cadre
-  de maintien, la dalle anti-missile et le palonnier ;
-- **quatre générateurs de vapeur** aux coins (boîte à eau, faisceau, bande orange numérotée de 1 à 4,
-  cône, ballon, dôme), en ailes de moulin avec **quatre pompes primaires** au milieu des côtés (volute,
-  moteur vert à ailettes) : la branche chaude en rouge, en diagonale de la cuve au générateur ; la
-  branche en U le long du bord ; la branche froide en bleu, de la pompe à la cuve ;
-- **le pressuriseur** à l'arrière, sur deux pieds, ses cannes chauffantes et sa ligne d'expansion ;
-- **les quatre lignes de vapeur**, qui descendent aux coins jusqu'à leurs **vannes d'isolement**, posées
-  sur le radier, couronne rouge vers l'extérieur (les piquages vapeur) ;
-- quatre poteaux, quatre passerelles au plancher de service et, au sommet, **le pont polaire** jaune
-  (chemin de roulement, deux poutres, chariot et crochet), avec un **feu d'obstacle** rouge à chaque coin.
+- **le socle de béton** (2 blocs), une bande jaune et noire tout autour ; sur la face avant, **la porte
+  du sas** (la commande, son écran d'état) entre **deux hublots** sur le récupérateur de corium ;
+- **le berceau** jaune sous le fond de cuve, ses quatre goussets ;
+- **la cuve** : le fond hémisphérique (sans traversée, comme sur l'EPR), la virole et ses deux soudures,
+  la virole porte-tubulures, plus épaisse ;
+- **huit tubulures**, deux par face, froide et chaude en alternance tout autour (les quatre boucles) :
+  un renfort contre la cuve, le tube peint — **bleu, froid : l'eau alimentaire entre** ; **rouge, chaud :
+  la vapeur dense sort** — et une bride ronde d'acier usiné, où se branche le tuyau ;
+- **les brides** de la cuve et du couvercle, le joint sombre entre les deux ;
+- **le couvercle** hémisphérique, la **forêt des mécanismes de grappes** (49 carters et leurs bobines, sur
+  leurs adaptateurs) et la **plaque antisismique** jaune qui les tient ;
+- **le palonnier** jaune du couvercle (trois jambes sur les oreilles de levage, un anneau, une croix, le
+  crochet), un **feu d'obstacle** rouge en haut de chaque jambe.
 
-Les feux d'obstacle et le tableau de voyants luisent (`light_emission`) : on les voit la nuit. Quand le
-corium est dans le récupérateur, **les deux hublots du radier rougeoient** : un bain d'oxydes fondus,
-croûté de noir, éclairé même la nuit (la commande prend l'état `corium=true`, et son modèle déborde sur
-les deux cases voisines pour poser ses hublots lumineux).
+**La cuve est lisse.** Ses surfaces de révolution (fond, virole, brides, couvercle, berceau, anneaux)
+sont des tranches en marches fines, coupées en quatre quartiers ; chaque face porte l'éclairage qu'aurait
+une vraie surface ronde à cet endroit (une lumière d'en haut, de devant et de la gauche), cuit dans une
+variante plus ou moins claire de sa texture (de 50 à 100 %, par 5 %), et le jeu ne l'ombre plus face par
+face (`"shade": false`) : plus de facettes rayées, un acier qui tourne.
 
-Les textures (`textures/block/epr`, 38) sont dessinées pixel par pixel dans l'esprit de NTM NEXT, de
-NTM: Cursed et de NTM: Space — acier riveté, bandes orange, rayures jaune et noir, voyants, hublots —
-et rien n'est copié de ces mods. L'objet est le réacteur en miniature, au dixième.
+Les feux d'obstacle luisent (`light_emission`) : on les voit la nuit. Quand le corium est dans le
+récupérateur, **les deux hublots du socle rougeoient** : un bain d'oxydes fondus, croûté de noir, éclairé
+même la nuit (la commande prend l'état `corium=true`, et son modèle déborde sur les deux cases voisines
+pour poser ses hublots lumineux).
+
+Les textures (`textures/block/epr`) sont **peintes en 128 × 128**, lisses (sur une toile deux fois plus
+grande, puis réduite ; bruit lisse qui se raccorde sur les bords) dans l'esprit de NTM NEXT : acier
+satiné et ses stries d'usinage, peinture un peu usée, boulons en relief, rayures de danger, verre épais.
+Treize sont peintes ; les autres sont leurs variantes éclairées (en 64 × 64). Rien n'est copié de NTM.
+L'objet est le réacteur en miniature, au dixième, en marches plus grossières.
 
 ### Le cœur et la vapeur
 
@@ -2449,15 +2457,19 @@ de vapeur la reprennent tant qu'ils ont de l'eau, d'autant plus que le primaire 
 nulle, **295,2 → 319,8 degrés à pleine puissance** (Wikipédia : 295,2 et 320). La pression suit les
 variations rapides de température, le pressuriseur la ramène à 155 bar.
 
-**La vapeur.** L'eau alimentaire (l'eau de NTM, `minecraft:water`) entre par les **piquages bleus**
-(milieu des flancs gauche, droit et arrière du radier) dans les générateurs de vapeur (4 millions de
-mB). La chaleur la vaporise en **vapeur dense de NTM (`hbm:hotsteam`, 300 degrés)** : 220 TU par mB
+**La vapeur.** L'eau alimentaire (l'eau de NTM, `minecraft:water`) entre par les brides des **quatre
+tubulures bleues** dans les générateurs de vapeur (4 millions de mB ; on ne les dessine pas, on voit la
+cuve). La chaleur la vaporise en **vapeur dense de NTM (`hbm:hotsteam`, 300 degrés)** : 220 TU par mB
 d'eau, qui donne 10 mB de vapeur dense — comme chez NTM, l'eau en vapeur puis la vapeur en vapeur
 dense. À pleine puissance : **20 860 mB/t de vapeur dense** pour 2 086 mB/t d'eau. Elle sort par les
-**vannes d'isolement des quatre coins** (1 million de mB de réserve) vers les turbines de NTM, qui la
+brides des **quatre tubulures rouges** (1 million de mB de réserve) vers les turbines de NTM, qui la
 détendent en vapeur puis en vapeur basse pression (un condenseur rend l'eau) : 22 HE par mB de vapeur
 dense, soit environ 459 000 HE/t. Si personne ne la prend, les **soupapes de décharge** la rejettent à
-l'atmosphère (nuages au sommet, sifflement) et l'eau est perdue.
+l'atmosphère (nuages devant les tubulures rouges, sifflement) et l'eau est perdue.
+
+**Les piquages** sont les brides des huit tubulures, à la dixième rangée de blocs (9 au-dessus du
+socle), deux par face : vu de face, la bleue à gauche, la rouge à droite ; puis, en tournant, la même
+alternance sur chaque face. Un tuyau se branche sur la face extérieure de la bride.
 
 **Le bore.** Le primaire est rempli à 2 500 ppm (eau de rechargement). La dilution est gratuite ; monter
 le bore puise dans une réserve, qu'on remplit de **poudre ou de lingots de bore de NTM** (50 ppm) ou de
@@ -2498,10 +2510,10 @@ réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds) — sa
 | 10 poudres de bore | réserve de 500 ppm |
 | Démarrage, 10 min, eau pleine, turbine qui prend tout | 99,9 %, 307,3 degrés (295,2 → 319,5), 155,0 bar, bore 1 538 ppm, pilotage à 14 % |
 | Un tick à pleine puissance | 20 640 mB de vapeur dense (`hbm:hotsteam`) |
-| Piquage vapeur (vanne du coin, face dehors) | 3 000 mB pris ; rien par le dessus |
-| Piquage d'eau (flanc) | 4 000 mB d'eau entrés, la lave refusée |
+| Piquages de vapeur (brides des quatre tubulures rouges, face dehors) | 1 500 mB pris à chacune ; rien par le dessus ni par les anciennes vannes des coins |
+| Piquages d'eau (brides des quatre tubulures bleues) | 1 000 mB entrés par chacune ; les anciens piquages du radier sont fermés ; la lave refusée |
 | Objets par le radier | 2 assemblages `mox` dans la case des neufs |
-| Vapeur que personne ne prend | réserve pleine, 20 670 mB/t rejetés, nuages au sommet |
+| Vapeur que personne ne prend | réserve pleine, 20 710 mB/t rejetés, nuages devant les tubulures rouges |
 | Eau coupée à pleine puissance | arrêt d'urgence « niveau bas des GV » après 1 450 ticks, à 25 % |
 | 3 s après | puissance 5,2 %, chaleur résiduelle 20 564 TU/t, voyants rouges |
 | Cuve ouverte, assemblage à moitié usé | sort en `hbm:pwr_fuel_hot_meu` ; l'épuisé sort seul |
