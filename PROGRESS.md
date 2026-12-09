@@ -212,6 +212,31 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — Le réacteur EPR : la sûreté
+
+- **Quatre trains de sauvegarde**, chacun suffisant seul : sa bâche ASG (400 000 mB) nourrit les GV sous
+  30 %, sa part de l'injection de sécurité (250 mB/t) puise dans l'IRWST (2 000 000 mB) ; l'eau
+  alimentaire au-dessus de 50 % les remplit ; un train s'isole à la salle, deux pour démarrer.
+- **Le gavé-ouvert** : soupapes du pressuriseur à 176 bar, l'injection remplace l'eau qui bout.
+- **L'accident grave** (`EprCore`, `EprAccident`) : cœur découvert sous 35 % d'eau, gaines oxydées à
+  1 200 degrés, fusion à 2 800 ; la cuve cède 5 min plus tard, le corium coule dans le récupérateur noyé
+  par l'IRWST (les hublots du radier rougeoient) ; à sec, le radier cède en 10 min (corium de NTM dessous,
+  radon, retombées, tout le serveur prévenu). Un cœur dégradé renoyé à temps se vide pour repartir.
+- **Le rayonnement par la porte** (interface `DirectSource` des sources directes) : assemblages sortis,
+  cœur abîmé (200 à 30 000 mSv/s au contact selon le stade). Le réacteur fondu cassé ne rend rien.
+- **L'onglet SÛRETÉ** de la salle de commande ; la raison d'un démarrage refusé.
+
+| Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Un train, DÉMARRER ; puis quatre | refusé ; puis 99,8 % |
+| Eau coupée | AU à 1 338 ticks, l'ASG tient les GV (au plus bas 22 %) |
+| ASG vides | soupapes puis injection : primaire au plus bas 90 % |
+| IRWST vide | fusion ; la cuve cède 5 min plus tard ; corium noyé, hublots lumineux |
+| Récupérateur à sec | radier percé en 10 min, 15 blocs de corium dessous |
+| Casser le réacteur fondu | rien au sol, 9 blocs de corium, radon |
+| Porte | 4 assemblages chauds : 200 mSv/s ; cœur dégradé à 50 % : +100 |
+| TMI | dégradé à 10 %, renoyé, cuve vidée (241 chauds), réparé |
+
 ### 2026-12-09 (suite) — Le réacteur EPR : la salle de commande
 
 - **L'écran** (`EprMenu`, `EprScreen`, kit de DoHy), d'un clic sur n'importe quelle partie : carte du cœur

@@ -5992,7 +5992,7 @@
           "title": "Le poser",
           "text": [
             "Il se pose d'un bloc, la porte du sas tournee vers soi, et se deploie derriere elle : il lui faut 5 x 5 au sol et 15 de haut, libres.",
-            "- Casser n'importe quelle partie rend le reacteur entier en objet.",
+            "- Casser n'importe quelle partie rend le reacteur entier en objet, sauf s'il a fondu : rien ne revient, son corium reste la.",
             "- Il est dans l'onglet des machines de Berskar."
           ]
         },
@@ -6010,7 +6010,7 @@
           "title": "Ce qu'on y voit",
           "text": [
             "Le reacteur est montre en ecorche, tout le circuit primaire a l'air :",
-            "- le radier de beton et, derriere ses hublots, le recuperateur de corium ;",
+            "- le radier de beton et, derriere ses hublots, le recuperateur de corium (ils rougeoient quand il y est) ;",
             "- la cuve, sa bride et la foret des mecanismes de grappes ;",
             "- quatre generateurs de vapeur numerotes et leurs quatre pompes ;",
             "- branches chaudes en rouge, froides en bleu, le pressuriseur a l'arriere ;",
@@ -6043,7 +6043,9 @@
             "L'ecran du reacteur : la carte du coeur, la puissance et la consigne, les boutons, le primaire, les grappes, le bore, le xenon, la vapeur.",
             "- Chaque assemblage de la carte prend la couleur de son usure : bleu neuf, vert, jaune, orange, brun epuise ; un point violet pour le plutonium.",
             "- Une bulle sur un assemblage dit son combustible et son usure.",
-            "- Cuve ouverte (a l'arret), VIDER LA CUVE sort tous les assemblages : ceux qui ont servi sortent chauds, pour la piscine."
+            "- Cuve ouverte (a l'arret), VIDER LA CUVE sort tous les assemblages : ceux qui ont servi sortent chauds, pour la piscine.",
+            "- L'onglet SURETE : les quatre trains, l'enceinte, l'accident grave. Il rougit quand la surete demande l'attention.",
+            "- Un demarrage refuse dit pourquoi : coeur fondu ou endommage, primaire a remplir, deux trains requis, cuve vide."
           ]
         },
         {
@@ -6060,8 +6062,40 @@
             "L'arret d'urgence fait tomber toutes les grappes en deux secondes, sur :",
             "- puissance trop haute (109 %), assemblage trop charge, periode trop courte ;",
             "- pression primaire haute ou basse (166, 131 bar), temperature haute (325 degres), ebullition proche ;",
-            "- niveau bas des generateurs de vapeur (25 %) : sans eau, ils tiennent 72 s a pleine puissance.",
+            "- niveau bas des generateurs de vapeur (25 %) : sans eau, ils tiennent 72 s a pleine puissance ;",
+            "- coeur decouvert (le primaire a moins de la moitie de son eau).",
             "! Apres l'arret, la chaleur residuelle (6,5 % de la puissance) demande encore de l'eau."
+          ]
+        },
+        {
+          "title": "Les 4 trains",
+          "text": [
+            "Quatre trains de sauvegarde independants, chacun suffisant seul, comme sur le vrai :",
+            "- sa bache ASG (400 000 mB) nourrit les generateurs de vapeur quand ils passent sous 30 % ;",
+            "- sa part de l'injection de securite remplace l'eau du primaire, depuis la bache de l'enceinte (IRWST, 2 000 000 mB d'eau boree) ;",
+            "- l'eau alimentaire au-dessus de 50 % remplit les baches ; un reacteur neuf les a pleines ;",
+            "- isole un train a la salle de commande (entretien) : il en faut deux en service pour demarrer.",
+            "! Eau alimentaire perdue, l'ASG tient environ une heure, puis l'injection des heures : le temps de reparer."
+          ]
+        },
+        {
+          "title": "Accident grave",
+          "text": [
+            "Sans eau alimentaire et les quatre trains isoles, l'enchainement prend environ une heure :",
+            "- les generateurs de vapeur a sec, le primaire chauffe ; a 176 bar, les soupapes du pressuriseur s'ouvrent et son eau bout ;",
+            "- le coeur se decouvre, ses gaines s'oxydent a 1 200 degres, il fond a 2 800 ;",
+            "- cinq minutes plus tard la cuve cede : le corium coule dans le recuperateur, noye par la bache, et luit derriere les hublots du radier ;",
+            "- tant que la bache a de l'eau, il y reste ; a sec, il ronge le radier et le perce en dix minutes : corium sous le reacteur, radon, retombees.",
+            "! Renoye a temps, un coeur degrade ne fond pas ; il faut vider la cuve (les assemblages sortent chauds) pour repartir."
+          ]
+        },
+        {
+          "title": "Rayonnement",
+          "text": [
+            "La double enceinte arrete tout tant que le coeur est intact. Le reacteur rayonne par sa porte, a un bloc :",
+            "- les assemblages sortis, chauds, de la case des sortis : a mener a la piscine ;",
+            "- son coeur abime : 200 mSv/s degrade, 300 fondu dans l'enceinte, 3 000 le recuperateur a sec, 30 000 le radier perce.",
+            "- La dose baisse avec le carre de la distance ; le beton du radier l'arrete derriere."
           ]
         },
         {

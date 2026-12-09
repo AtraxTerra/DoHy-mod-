@@ -2397,9 +2397,12 @@ Décrit en boîtes par `tools/epr_assets.py` (pixels, 16 par bloc), coupé case 
 - quatre poteaux, quatre passerelles au plancher de service et, au sommet, **le pont polaire** jaune
   (chemin de roulement, deux poutres, chariot et crochet), avec un **feu d'obstacle** rouge à chaque coin.
 
-Les feux d'obstacle et le tableau de voyants luisent (`light_emission`) : on les voit la nuit.
+Les feux d'obstacle et le tableau de voyants luisent (`light_emission`) : on les voit la nuit. Quand le
+corium est dans le récupérateur, **les deux hublots du radier rougeoient** : un bain d'oxydes fondus,
+croûté de noir, éclairé même la nuit (la commande prend l'état `corium=true`, et son modèle déborde sur
+les deux cases voisines pour poser ses hublots lumineux).
 
-Les textures (`textures/block/epr`, 33) sont dessinées pixel par pixel dans l'esprit de NTM NEXT, de
+Les textures (`textures/block/epr`, 38) sont dessinées pixel par pixel dans l'esprit de NTM NEXT, de
 NTM: Cursed et de NTM: Space — acier riveté, bandes orange, rayures jaune et noir, voyants, hublots —
 et rien n'est copié de ces mods. L'objet est le réacteur en miniature, au dixième.
 
@@ -2479,13 +2482,15 @@ porte et par tout le radier.
 
 **Les protections** : arrêt d'urgence (les grappes tombent en 2 s) sur puissance neutronique (109 %),
 puissance d'un assemblage (2 860 TU/t), période (3 s), pression primaire (166 et 131 bar), température
-moyenne (325 degrés), marge à l'ébullition (15 degrés), niveau des générateurs de vapeur (25 %). Les
-voyants de la porte, lumineux, disent arrêt (ambre), marche (vert) ou alarme (rouge).
+moyenne (325 degrés), marge à l'ébullition (15 degrés), niveau des générateurs de vapeur (25 %), cœur
+découvert (le primaire à moins de la moitié de son eau). Les voyants de la porte, lumineux, disent arrêt
+(ambre), marche (vert) ou alarme (rouge, aussi tant que le cœur est abîmé).
 
 **À la main** : un clic sur n'importe quelle partie ouvre la **salle de commande** (ci-dessous) ;
 accroupi, l'état du réacteur s'écrit dans le chat (puissance, températures, pression, grappes, bore,
-xénon, cœur, vapeur, cases) ; un assemblage neuf ou du bore en main, il le prend. Casser le réacteur
-rend ses cases et les assemblages de la cuve (neufs, ou chauds).
+xénon, cœur, vapeur, sûreté, cases) ; un assemblage neuf ou du bore en main, il le prend. Casser le
+réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds) — sauf le cœur fondu (voir
+« La sûreté »).
 
 | Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
 |---|---|
@@ -2505,7 +2510,8 @@ rend ses cases et les assemblages de la cuve (neufs, ou chauds).
 ### La salle de commande
 
 L'écran du réacteur (`EprMenu`, `EprScreen`), au style du kit de DoHy, ouvert d'un clic sur n'importe
-quelle partie (il reste ouvert à 16 blocs de la porte) :
+quelle partie (il reste ouvert à 16 blocs de la porte). Deux onglets après le titre : **CONDUITE**
+(ci-dessous) et **SÛRETÉ** (voir « La sûreté ») ; l'écran rouvre le dernier. Onglet CONDUITE :
 
 - **la carte du cœur** : les 241 positions comme dans le vrai cœur (17 rangées, de 7 à 17 assemblages),
   chaque assemblage coloré selon son usure, du bleu (neuf) au brun (épuisé) en passant par le vert, le
@@ -2522,8 +2528,11 @@ quelle partie (il reste ouvert à 16 blocs de la porte) :
 - **la vapeur** : le niveau des générateurs, la vapeur produite (mB/t), la réserve, les soupapes ;
 - les trois cases (assemblages neufs, bore, assemblages sortis) et l'inventaire, avec le clic
   majuscule ;
-- en tête, l'état (EN MARCHE, DÉMARRAGE, À L'ARRÊT, ARRÊT D'URGENCE) et l'alarme du moment (la cause
-  de l'arrêt d'urgence, le bore qui manque, les soupapes ouvertes, le niveau bas des GV).
+- en tête, l'état (EN MARCHE, DÉMARRAGE, À L'ARRÊT, ARRÊT D'URGENCE, FUSION DU CŒUR) et l'alarme du
+  moment (le stade de l'accident grave, le cœur découvert ou endommagé, la cause de l'arrêt d'urgence, le
+  bore qui manque, les soupapes du pressuriseur ou des GV, le niveau bas des GV, moins de deux trains) ;
+- un démarrage refusé dit pourquoi, quelques secondes sous les boutons (cœur fondu, endommagé, primaire à
+  remplir, deux trains requis, cuve vide), et en clair dans le chat.
 
 Les mesures passent par les données synchronisées du menu (des entiers de 16 bits, mis à l'échelle),
 la carte du cœur avec (un octet par assemblage) ; les boutons, par le clic de menu du jeu.
@@ -2534,6 +2543,105 @@ la carte du cœur avec (un octet par assemblage) ; les boutons, par le clic de m
 | Consigne −10, −10, +1 | 81 %, la puissance la suit (80,7 %) |
 | Bouton d'arrêt d'urgence | arrêt d'urgence « manuel », grappes d'arrêt en bas |
 | Réarmer, attendre, vider la cuve | cuve ouverte, 241 assemblages sortis, 0 restant |
+
+### La sûreté
+
+L'EPR est un réacteur « évolutionnaire » : quatre trains de sauvegarde indépendants, une double
+enceinte (deux parois de béton, 2,6 m en tout), un récupérateur de corium (une chambre d'étalement
+d'environ 170 m², noyée sans pompe). DoHy reprend les trois (`EprCore`, `EprBlockEntity`,
+`EprAccident`), d'après Wikipédia et l'IRSN.
+
+**Quatre trains de sauvegarde**, chacun suffisant seul (4 × 100 %) :
+
+- sa **bâche ASG** (alimentation de secours des générateurs de vapeur, 400 000 mB) : sous 30 % d'eau
+  dans les GV, chaque train en service y verse 150 mB/t ;
+- sa part de l'**injection de sécurité** (250 mB/t) : l'eau borée (2 500 ppm, 50 degrés) de la **bâche
+  de l'enceinte** (l'IRWST, 2 000 000 mB) entre dans le primaire quand il manque d'eau (sous 90 %) ou de
+  pression (sous 131 bar) ;
+- l'eau alimentaire au-dessus de 50 % des GV remplit les bâches ASG (100 mB/t chacune), puis l'IRWST
+  (500 mB/t). Un réacteur neuf les a pleines ;
+- un train s'**isole** à la salle de commande (l'entretien : l'EPR est fait pour en avoir un en
+  maintenance en marche). **Il en faut deux en service pour démarrer.**
+
+**Le gavé-ouvert.** Le primaire garde 300 000 mB d'eau. Les GV à sec (eau alimentaire et ASG perdues),
+il chauffe ; à 176 bar (355 degrés) les **soupapes du pressuriseur** s'ouvrent et son eau part en vapeur
+dans l'enceinte (220 TU par mB) ; l'injection de sécurité la remplace par l'eau de l'IRWST. Il tient tant
+que l'IRWST a de l'eau : des heures.
+
+**L'accident grave**, quand plus rien ne remplace l'eau du primaire (l'IRWST vide, ou aucun train en
+service) :
+
+1. sous 35 % d'eau, **le cœur se découvre** : la chaleur résiduelle chauffe les gaines à nu ; au-delà de
+   **1 200 degrés**, leur zirconium s'oxyde et chauffe trois fois plus vite (l'hydrogène, que les
+   recombineurs de l'enceinte brûlent : pas d'explosion) ; le cœur se dégrade (arrêt d'urgence « cœur
+   découvert », sous la moitié de l'eau) ;
+2. à **2 800 degrés, le cœur fond** dans la cuve ;
+3. **cinq minutes plus tard, la cuve cède** : le corium coule dans le **récupérateur** (la chambre
+   d'étalement du radier, briques de zircone et béton sacrificiel), que l'IRWST noie d'elle-même, sans
+   pompe ; **les hublots du radier rougeoient**. Noyé, le corium y reste et refroidit en faisant bouillir
+   l'eau de la bâche : tant que l'eau alimentaire la remplit, il y reste pour toujours ;
+4. le récupérateur **à sec** (l'IRWST vide), le corium ronge le radier ; l'enceinte fume à son pied. De
+   l'eau revenue dans la bâche le noie de nouveau ;
+5. **dix minutes à sec, le radier cède** : le corium de NTM (`hbm:block_corium`, `hbm:block_corium_cobble`)
+   passe sous le réacteur (3 × 3, puis une croix, puis un bloc : 15 blocs, ni la roche du fond ni les
+   blocs à inventaire), du **radon dense de NTM** s'échappe au pied de l'enceinte et des **retombées**
+   tombent à 16 blocs alentour pendant vingt minutes (si NTM abîme le monde) ; tout le serveur l'apprend.
+
+Les joueurs à moins de 64 blocs sont prévenus dans le chat à chaque stade (cœur découvert, fusion, cuve
+cédée, récupérateur à sec ou de nouveau noyé), ceux à moins de 32 quand les soupapes s'ouvrent. Le cœur
+fondu ne diverge plus, ne se recharge plus, ne redémarre plus ; après la cuve cédée, le primaire est
+ouvert sur l'enceinte (1 bar).
+
+**La chronologie** (simulée, cœur à l'équilibre après des jours à pleine puissance) :
+
+| Perte de l'eau alimentaire à pleine puissance | Ce qui se passe |
+|---|---|
+| Les quatre trains en service | arrêt d'urgence à 72 s ; l'ASG tient les GV une heure ; puis gavé-ouvert : soupapes à 1 h 36, injection, l'IRWST baisse d'environ 80 000 mB par heure ; plus de 24 h de marge |
+| Les quatre trains isolés | GV à sec à 18 min ; soupapes à 41 min ; le primaire bout en une dizaine de minutes ; gaines oxydées à 53 min ; fusion à 56 min ; cuve cédée à 61 min ; le corium reste noyé (l'IRWST pleine en a pour des heures) |
+| Les trains isolés et l'IRWST vide d'un accident précédent | la même chose, puis le récupérateur à sec et le radier percé dix minutes plus tard |
+
+**Un cœur dégradé mais renoyé à temps** (comme à Three Mile Island) ne fond pas, mais ne redémarre plus :
+il faut **vider la cuve** ; ses assemblages sortent chauds, même neufs. La cuve vide, le cœur est réparé.
+
+**La double enceinte et le rayonnement.** Le cœur intact, l'enceinte (béton précontraint et liner d'acier,
+coque de béton armé) arrête tout. Le réacteur est une source du **rayonnement direct** de DoHy (tag
+`dohy:sources_conteneurs`, comme le ratelier de piscine) : il rayonne par sa porte, en ligne droite, ce
+qu'il donne lui-même (`DirectSource`) :
+
+- les **assemblages sortis**, chauds, de la case des sortis : le danger de NTM de chacun, à mener à la
+  piscine ;
+- son **cœur abîmé**, au contact : 200 mSv/s pour un cœur entièrement dégradé, **300 mSv/s** fondu dans
+  l'enceinte, **3 000** le récupérateur à sec, **30 000** le radier percé. La dose baisse avec le carré de
+  la distance, et le béton et l'acier du réacteur l'arrêtent derrière lui.
+
+**Casser un réacteur fondu** : il ne rend rien, ni le réacteur ni ses assemblages ; son corium reste sur
+place, au fond du récupérateur (3 × 3 blocs de corium de NTM), et du radon s'échappe. Cassé, un cœur
+dégradé rend ses assemblages, chauds, et relâche un peu de radon.
+
+**L'onglet SÛRETÉ de la salle de commande** :
+
+- **les quatre trains** : la bâche ASG de chacun (jauge et %), ce qui coule (voyants ASG et RIS), le
+  bouton ACTIF / ISOLÉ, le nombre en service ;
+- **l'enceinte** : l'IRWST, l'eau du primaire, l'injection (mB/t), les soupapes, le **rayonnement à la
+  porte** (mSv/s à un bloc), la double enceinte (étanche, ou contournée une fois le radier percé) ;
+- **l'accident grave** : la température des gaines, le cœur dégradé (%), les quatre stades en voyants
+  (FUSION EN CUVE, RÉCUPÉRATEUR NOYÉ, RÉCUPÉRATEUR À SEC, RADIER PERCÉ), le temps avant que la cuve cède,
+  l'érosion du radier ;
+- l'onglet passe à l'orange quand les secours travaillent (ASG, injection, soupapes) ou qu'il reste moins
+  de deux trains, et clignote en rouge quand le cœur est abîmé.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, accéléré) | Résultat |
+|---|---|
+| Un seul train en service, DÉMARRER | refusé (« deux trains requis » sous les boutons et dans le chat) ; le réacteur reste à l'arrêt |
+| Les quatre trains en service | démarrage, 99,8 % ; IRWST 2 000 000 mB, ASG 1 600 000 mB |
+| Eau alimentaire coupée à pleine puissance, cœur à l'équilibre | arrêt d'urgence « niveau bas des GV » à 1 338 ticks ; l'ASG verse 811 800 mB en 5 min, les GV ne descendent pas sous 22 % ; soupapes fermées, primaire plein |
+| Bâches ASG vides, GV à sec | soupapes du pressuriseur à 33 208 ticks, injection à 34 398 (1 000 mB/t) ; le primaire ne descend pas sous 90 %, gaines à 354 degrés |
+| IRWST vide, primaire à 30 % | gaines oxydées à 6 356 ticks, fusion à 9 431 ; voyants rouges ; démarrage refusé (« le cœur a fondu ») ; 300 mSv/s à la porte |
+| IRWST remplie | la cuve cède 5 878 ticks plus tard ; corium dans le récupérateur, `corium=true` (hublots lumineux, vus de nuit) ; primaire à 1 bar |
+| IRWST vidée | radier percé 12 002 ticks plus tard (10 min) : 15 blocs de corium de NTM dessous, 30 000 mSv/s à la porte, radon, retombées, message à tout le serveur |
+| Casser le réacteur percé | aucun EPR au sol ; 9 blocs de corium au fond du récupérateur, 24 bouffées de radon |
+| Rayonnement à la porte | intact et vide : 0 ; 4 assemblages `hbm:pwr_fuel_hot_meu` sortis : 200 mSv/s (50 chacun) ; cœur dégradé à 50 % : 100 de plus |
+| Cœur dégradé à 10 %, puis renoyé (Three Mile Island) | pas de fusion, gaines à 87 degrés ; démarrage refusé (« endommagé ») ; cuve vidée : 241 assemblages, tous chauds ; le cœur est réparé |
 
 ### La recette (NTM NEXT)
 
@@ -2556,7 +2664,9 @@ Sans NTM NEXT, pas de recette : le réacteur reste dans l'onglet créatif des ma
 
 La direction artistique dont s'inspire le dessin est celle de NTM NEXT (HBM pour le mod d'origine,
 movblock et les contributeurs de Warfactory pour le portage), de NTM: Cursed (Leafia) et de NTM: Space
-(JamesH_2, Mellow). Les blocs de la recette sont ceux de NTM NEXT.
+(JamesH_2, Mellow). Les blocs de la recette, le combustible, la vapeur dense, le corium, le radon et les
+retombées sont ceux de NTM NEXT. Les chiffres du réacteur viennent de Wikipédia (EPR) ; ceux du
+récupérateur de corium, de l'IRSN.
 
 ## Les palettes d'armement (2026-11-13)
 

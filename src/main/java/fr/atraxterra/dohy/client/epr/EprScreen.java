@@ -409,7 +409,7 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
             boolean on = (bits & (1 << i)) != 0;
             boolean pouring = (bits & (1 << (4 + i))) != 0;
             float level = menu.get(EprMenu.ASG_1 + i) / 1000.0f;
-            g.centered(Ui.PIXEL, "TRAIN " + (i + 1), x + 13, 44, 4.0f, on ? Ui.WHITE : Ui.MUTED);
+            g.centered(Ui.PIXEL, "TRAIN " + (i + 1), x + 13, 44, 3.5f, on ? Ui.WHITE : Ui.MUTED);
             g.gauge(x + 8, 52, 10, 44, level, !on ? Ui.DISABLED : level < 0.25f ? ORANGE : CYAN);
             g.centered(Ui.PIXEL, f0(level * 100.0f) + " %", x + 13, 99, 3.5f, on ? Ui.TEXT : Ui.MUTED);
             light(g, x + 2, 106, pouring, CYAN);
@@ -448,7 +448,7 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         g.right(Ui.PIXEL, f0(irwst * 100.0f) + " %", x + 78, 44, 4.0f, Ui.TEXT);
         bar(g, x, 51, 78, 6, irwst, irwst < 0.25f ? ORANGE : CYAN);
         float inventory = menu.get(EprMenu.INVENTORY) / 1000.0f;
-        g.text(Ui.PIXEL, "EAU DU PRIMAIRE", x, 63, 4.0f, Ui.MUTED);
+        g.text(Ui.PIXEL, "EAU PRIMAIRE", x, 63, 4.0f, Ui.MUTED);
         g.right(Ui.PIXEL, f0(inventory * 100.0f) + " %", x + 78, 63, 4.0f, Ui.TEXT);
         bar(g, x, 70, 78, 6, inventory, inventory < 0.35f ? RED : inventory < 0.9f ? ORANGE : CYAN);
         int injected = menu.get(EprMenu.INJECTED);
@@ -458,7 +458,7 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         g.text(Ui.PIXEL, relief ? "SOUPAPES OUVERTES" : "SOUPAPES FERMEES", x, 91, 4.0f, relief ? ORANGE : Ui.MUTED);
         int dose = menu.unsigned(EprMenu.DOSE);
         g.text(Ui.PIXEL, "A LA PORTE", x, 104, 4.0f, Ui.MUTED);
-        g.text(Ui.TITLE, big(dose), x, 111, 9.0f, dose <= 0 ? Ui.GREEN : dose < 1000 ? ORANGE : RED);
+        g.text(Ui.PIXEL, big(dose), x, 111, 7.0f, dose <= 0 ? Ui.GREEN : dose < 1000 ? ORANGE : RED);
         g.text(Ui.PIXEL, "MSV/S A UN BLOC", x, 122, 3.5f, Ui.MUTED);
         boolean breached = melt() == EprCore.Melt.PERCEE;
         g.text(Ui.PIXEL, "DOUBLE ENCEINTE", x, 134, 4.0f, Ui.MUTED);

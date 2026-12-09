@@ -2662,7 +2662,7 @@ Un ratelier plein (12 déchets chauds, 96 TU/t) :
 | Ratelier plein de déchets chauds, à sec depuis 169 s | 3 feux autour, 10 couches de retombées à moins de 7 blocs (le radon, gaz, s'était dissipé), herbe morte alentour |
 | Ratelier posé à sec il y a 43 s | compteur à 44 s |
 
-## 6 quinquinquagesies. Le réacteur EPR — recette, cœur, vapeur (2026-12-09)
+## 6 quinquinquagesies. Le réacteur EPR — recette, cœur, vapeur, sûreté (2026-12-09)
 
 Le réacteur EPR (voir `docs/CONTENU_DOHY.md`, « Le réacteur EPR ») se pose d'un bloc et se déploie en
 5 × 5 × 15. Sa recette, à l'établi et seulement avec NTM NEXT, réunit les pièces du PWR de NTM qui
@@ -2732,6 +2732,53 @@ criticité, 2 min pour monter de la source à quelques pour cent, puis la rampe 
 | Cœur neuf de 241 `meu`, 10 min | 99,9 % ; 295,2 → 319,5 degrés ; bore 1 538 ppm |
 | Eau coupée à pleine puissance | arrêt d'urgence sur niveau bas après 1 450 ticks |
 | 3 s après l'arrêt | puissance 5,2 % ; chaleur résiduelle 20 564 TU/t (4,5 %) |
+
+### La sûreté
+
+| Grandeur | EPR réel | Dans DoHy |
+|---|---|---|
+| Trains de sauvegarde | 4 systèmes de refroidissement de secours indépendants, « 300 % de redondance » (Wikipédia) | 4, chacun suffit seul ; 2 en service pour démarrer |
+| Eau de secours des GV (ASG) | un train par générateur de vapeur | 4 × 400 000 mB, 150 mB/t par train sous 30 % d'eau dans les GV |
+| Injection de sécurité | l'eau borée de l'IRWST (NRC, U.S. EPR) | 250 mB/t par train (1 000 avec les 4), eau à 2 500 ppm et 50 degrés, sous 90 % d'eau ou 131 bar |
+| Bâche de l'enceinte (IRWST) | dans l'enceinte, sous le cœur | 2 000 000 mB |
+| Remplissage | — | l'eau alimentaire au-dessus de 50 % des GV : 100 mB/t par bâche ASG, puis 500 mB/t pour l'IRWST |
+| Eau du primaire | environ 300 t | 300 000 mB ; chaleur 3,3 millions de TU par degré, au prorata de l'eau restante |
+| Soupapes du pressuriseur | décharge dans l'enceinte | 176 bar (355 degrés) ; 220 TU par mB qui bout |
+| Cœur découvert | — | sous 35 % d'eau : 10 000 TU par degré pour les gaines à nu ; arrêt d'urgence sous 50 % |
+| Oxydation du zirconium | au-delà de 1 200 degrés | la chaleur résiduelle chauffe trois fois plus vite |
+| Fusion | 2 800 degrés environ | 2 800 degrés ; la cuve cède 300 s plus tard |
+| Récupérateur | chambre d'étalement d'environ 170 m², noyée sans pompe (IRSN) | noyé par l'IRWST, qui bout de la chaleur résiduelle (220 TU par mB) |
+| Radier | béton sacrificiel, canal de décharge en zircone | 600 s de corium à sec pour le percer |
+
+Le rayonnement à la porte, au contact (un bloc), en RAD/s comme le rayonnement direct de DoHy :
+
+| État du cœur | RAD/s | mSv/s | Pourquoi |
+|---|---|---|---|
+| Intact | 0 | 0 | la double enceinte arrête tout |
+| Dégradé (par % de dégradation) | jusqu'à 20 | jusqu'à 200 | des produits de fission dans le primaire, que l'enceinte retient mal à la porte |
+| Fondu, cuve ou récupérateur noyé | 30 | 300 | retenu par l'enceinte : dangereux de près, rien au loin (0,3 RAD/s à 10 blocs) |
+| Récupérateur à sec | 300 | 3 000 | le corium à nu chauffe et fume |
+| Radier percé | 3 000 | 30 000 | le corium hors de l'enceinte, plus celui de NTM posé dessous (425 RAD/s le bloc avec Cursed) |
+| Assemblages sortis | le danger de NTM de chacun | | le combustible chaud hors de l'eau |
+
+La dose baisse avec le carré de la distance et passe à travers la matière comme pour toute source
+directe : le réacteur, d'acier (7,8 g/cm³), arrête tout ce qui part vers l'arrière ou le haut ; la porte
+est le point faible.
+
+Pourquoi ces durées : sans eau alimentaire, l'ASG tient environ une heure (les quatre pompes primaires,
+3 600 TU/t, chauffent plus que la chaleur résiduelle au bout de quelques minutes), le gavé-ouvert plus
+de 24 heures ; il faut isoler les quatre trains pour faire fondre le cœur, en une heure, comme dans les
+études de sûreté (une heure à trois après la perte totale de l'eau). Le récupérateur noyé tient
+indéfiniment ; le percer demande l'IRWST vide, d'un accident précédent jamais réparé. L'EPR pardonne,
+mais il ne pardonne pas tout.
+
+| Vérifié en jeu (simulé en accéléré dans le monde de test) | Résultat |
+|---|---|
+| Eau alimentaire coupée, cœur à l'équilibre | arrêt d'urgence à 1 338 ticks ; l'ASG verse 811 800 mB en 5 min ; GV au plus bas 22 % |
+| ASG vides, GV à sec | soupapes à 33 208 ticks ; injection 1 000 mB/t ; primaire au plus bas 90 % |
+| IRWST vide, primaire à 30 % | gaines oxydées à 6 356 ticks, fusion à 9 431 |
+| Fusion, IRWST pleine | la cuve cède 5 min plus tard ; le corium reste noyé |
+| Récupérateur à sec | radier percé en 12 002 ticks (10 min) ; 15 blocs de corium dessous |
 
 ## 7. Ce qui n'est pas encore chiffré
 
