@@ -24,6 +24,19 @@ repositories {
             includeGroup 'net.mezzdev.config'
         }
     }
+    // Applied Energistics 2 : ses classes, a la compilation, pour les cellules Paladium
+    // (compat/ae2). Le jeu tourne sans AE2.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 neoForge {
@@ -67,6 +80,9 @@ dependencies {
     // L'API de JEI, pour le plugin de recettes : rien n'en part dans le jar.
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+
+    // AE2, celui du serveur : rien n'en part dans le jar (compat/ae2, charge s'il est la).
+    compileOnly "maven.modrinth:ae2:${ae2_version}"
 }
 
 tasks.withType(JavaCompile).configureEach {

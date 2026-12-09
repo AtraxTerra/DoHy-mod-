@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.arrakis;
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.spawn.DoHySpawn;
 import fr.atraxterra.dohy.spawn.HologramBlockEntity;
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import it.unimi.dsi.fastutil.longs.LongArrays;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -411,7 +412,7 @@ public final class Sietches {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel() instanceof ServerLevel level && level.dimension() == DoHyArrakis.DIMENSION) {
-            event.getAffectedBlocks().removeIf(pos -> inside(level, pos));
+            ExplosionBlocks.remove(event, pos -> inside(level, pos));
         }
     }
 

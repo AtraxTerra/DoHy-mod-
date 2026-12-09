@@ -390,6 +390,11 @@ final class BotMemory {
             say(line(owner, new BotMind.Place("le point de depart du monde", GlobalPos.of(Level.OVERWORLD, spawn))));
             return true;
         }
+        // « ou sont les diamants ? » : ce qu'il a vu en passant
+        BotRecord record = bot.brain().record();
+        if (!here && record != null && BotSights.where(bot.brain(), owner, record, BotTalk.clean(wanted))) {
+            return true;
+        }
         if (!named || NOT_PLACE.matcher(wanted).matches()) {
             return false;
         }
@@ -435,6 +440,11 @@ final class BotMemory {
         }
         if (found.size() > 1) {
             say("Lequel ? " + names(found) + ".");
+            return true;
+        }
+        // « oublie les diamants » : ce qu'il a vu en passant
+        BotRecord record = bot.brain().record();
+        if (record != null && BotSights.forget(bot.brain(), bot, record, BotTalk.clean(name))) {
             return true;
         }
         if (!named || NOT_PLACE.matcher(name).matches() || !ARTICLED.matcher(name).matches()) {

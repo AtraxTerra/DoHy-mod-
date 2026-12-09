@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dohy:item/endium_storage_cell",
+    "layer1": "dohy:item/storage_cell_led"
+  }
+}
