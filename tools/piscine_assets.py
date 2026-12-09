@@ -13,6 +13,9 @@ case de son inventaire. Chaque alveole pleine montre
 un assemblage de combustible (crayons, grilles, tete et anse) ; la propriete `fill` (0 a 12),
 ajoutee au bloc de NTM par DoHy, dit combien il y en a.
 
+Sous l'eau, du combustible chaud luit en bleu (la lueur de Tcherenkov) : la propriete `glow` (0 a 3)
+allume un voile bleu translucide et lumineux dans chaque alveole pleine.
+
 Tout est decrit ici en boites (pixels, 16 par bloc), avec les uv automatiques du jeu. Le script
 ecrit les textures (dessinees pixel par pixel, rien n'est copie de NTM), les modeles du ratelier
 et des douze assemblages, l'etat du bloc (multipart, sous assets/hbm : il remplace celui de NTM)
@@ -236,6 +239,22 @@ def tex_echangeur_haut(t):
         t.px(x, 3, COLD_BLUE if x < 8 else HOT_RED)
 
 
+def tex_tcherenkov(level):
+    """La lueur bleue de Tcherenkov dans l'eau autour des assemblages chauds : un bleu translucide,
+    plus dense en bas (ou est le combustible), en voiles verticaux ; trois intensites."""
+    base = {1: (64, 140, 255), 2: (84, 164, 255), 3: (118, 192, 255)}[level]
+    low, high = {1: (26, 70), 2: (44, 118), 3: (66, 170)}[level]
+
+    def draw(t):
+        for y in range(16):
+            ramp = low + (high - low) * (y / 15.0)
+            for x in range(16):
+                veil = 1.0 + 0.18 * math.sin((x + 0.5) * 1.3 + y * 0.15)
+                alpha = int(max(0, min(255, ramp * veil + t.rng.randint(-6, 6))))
+                t.px(x, y, base, 4, alpha)
+    return draw
+
+
 TEXTURES = {
     "acier": tex_acier,
     "paroi": tex_paroi,
@@ -246,6 +265,9 @@ TEXTURES = {
     "assemblage_tete": tex_assemblage_tete,
     "echangeur_cote": tex_echangeur_cote,
     "echangeur_haut": tex_echangeur_haut,
+    "tcherenkov_1": tex_tcherenkov(1),
+    "tcherenkov_2": tex_tcherenkov(2),
+    "tcherenkov_3": tex_tcherenkov(3),
 }
 
 
@@ -268,11 +290,13 @@ FACES = ("north", "south", "east", "west", "up", "down")
 class Box:
     """Une boite (pixels) et la texture de chacune de ses faces (None : pas de face)."""
 
-    def __init__(self, a, b, faces, cull=True):
+    def __init__(self, a, b, faces, cull=True, uv=None, light=0):
         self.a = tuple(float(v) for v in a)
         self.b = tuple(float(v) for v in b)
         self.faces = faces
         self.cull = cull
+        self.uv = uv or {}
+        self.light = light
 
     def face_tex(self, face):
         return self.faces.get(face)
@@ -284,11 +308,18 @@ class Box:
             if key is None:
                 continue
             entry = {"texture": "#" + key}
+            if face in self.uv:
+                entry["uv"] = [num(v) for v in self.uv[face]]
             border = self.on_border(face)
             if self.cull and border:
                 entry["cullface"] = face
             faces[face] = entry
-        return {"from": [num(v) for v in self.a], "to": [num(v) for v in self.b], "faces": faces}
+        element = {"from": [num(v) for v in self.a], "to": [num(v) for v in self.b], "faces": faces}
+        if self.light:
+            # Une lumiere propre (0 a 15), sans l'ombre du bloc : la lueur se voit dans le noir.
+            element["light_emission"] = self.light
+            element["shade"] = False
+        return element
 
     def on_border(self, face):
         return {"north": self.a[2] == 0, "south": self.b[2] == 16, "west": self.a[0] == 0,
@@ -373,6 +404,24 @@ def assembly_boxes(cell):
     return [body, head, bail]
 
 
+# La lueur de Tcherenkov : un voile bleu dans l'alveole, du fond jusqu'au-dessus de la tete de
+# l'assemblage ; sa lumiere est propre (le bloc entier en donne aussi, selon glow).
+GLOW_TOP = 15.5
+GLOW_LIGHT = {1: 9, 2: 12, 3: 15}
+
+
+def glow_boxes(cell, level):
+    (x0, x1), (z0, z1) = OPENINGS[cell[0]], OPENINGS[cell[1]]
+    inset = 0.05
+    key = f"tcherenkov_{level}"
+    faces = sides(key)
+    faces["up"] = key
+    # Le dessus lit une ligne a mi-hauteur de la texture : un voile egal, ni trop clair ni trop dense.
+    uv = {"up": (0, 7, 16, 8)}
+    return [Box((x0 + inset, FLOOR[1] + 0.01, z0 + inset), (x1 - inset, GLOW_TOP, z1 - inset), faces,
+                cull=False, uv=uv, light=GLOW_LIGHT[level])]
+
+
 # --------------------------------------------------------------------------------------------
 # Les fichiers
 # --------------------------------------------------------------------------------------------
@@ -381,12 +430,15 @@ def tex_ref(key):
     return f"dohy:{DIR}/{key}"
 
 
-def model(boxes, particle="acier"):
+def model(boxes, particle="acier", render=None):
     used = sorted({key for bx in boxes for key in bx.faces.values() if key})
     textures = {key: tex_ref(key) for key in used}
     textures["particle"] = tex_ref(particle)
-    return {"parent": "minecraft:block/block", "textures": textures,
+    data = {"parent": "minecraft:block/block", "textures": textures,
             "elements": [bx.element() for bx in boxes]}
+    if render:
+        data = {"render_type": render, **data}
+    return data
 
 
 def blockstate():
@@ -394,6 +446,11 @@ def blockstate():
     for index in range(1, len(CELLS) + 1):
         values = "|".join(str(n) for n in range(index, len(CELLS) + 1))
         parts.append({"when": {"fill": values}, "apply": {"model": f"dohy:{DIR}/assemblage_{index}"}})
+    for level in (1, 2, 3):
+        for index in range(1, len(CELLS) + 1):
+            values = "|".join(str(n) for n in range(index, len(CELLS) + 1))
+            parts.append({"when": {"glow": str(level), "fill": values},
+                          "apply": {"model": f"dohy:{DIR}/tcherenkov_{level}_{index}"}})
     return {"multipart": parts}
 
 
@@ -425,6 +482,9 @@ def outputs(images=True):
     for index, cell in enumerate(CELLS, 1):
         files[os.path.join(models_dir, f"assemblage_{index}.json")] = json_bytes(
             model(assembly_boxes(cell), particle="assemblage"))
+        for level in (1, 2, 3):
+            files[os.path.join(models_dir, f"tcherenkov_{level}_{index}.json")] = json_bytes(
+                model(glow_boxes(cell, level), particle="tcherenkov_1", render="minecraft:translucent"))
     files[os.path.join(models_dir, "echangeur.json")] = json_bytes({
         "parent": "minecraft:block/cube_bottom_top",
         "textures": {"side": tex_ref("echangeur_cote"), "top": tex_ref("echangeur_haut"),

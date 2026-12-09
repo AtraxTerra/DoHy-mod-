@@ -1,0 +1,47 @@
+{
+  "render_type": "minecraft:translucent",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "tcherenkov_2": "dohy:block/piscine/tcherenkov_2",
+    "particle": "dohy:block/piscine/tcherenkov_1"
+  },
+  "elements": [
+    {
+      "from": [
+        8.3,
+        3.01,
+        12.3
+      ],
+      "to": [
+        11.7,
+        15.5,
+        15.45
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tcherenkov_2"
+        },
+        "south": {
+          "texture": "#tcherenkov_2"
+        },
+        "east": {
+          "texture": "#tcherenkov_2"
+        },
+        "west": {
+          "texture": "#tcherenkov_2"
+        },
+        "up": {
+          "texture": "#tcherenkov_2",
+          "uv": [
+            0,
+            7,
+            16,
+            8
+          ]
+        }
+      },
+      "light_emission": 12,
+      "shade": false
+    }
+  ]
+}
