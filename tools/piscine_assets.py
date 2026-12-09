@@ -173,7 +173,7 @@ def tex_assemblage(t):
 
 def tex_assemblage_tete(t):
     """La tete d'un assemblage, vue de dessus (un motif tous les 4 pixels, centre sur chaque
-    alveole) et de cote : une plaque claire, un lisere sombre, quatre trous de passage d'eau ; c'est
+    alveole) et de cote : une plaque claire, un lisere sombre, deux trous de passage d'eau ; c'est
     elle qu'on voit du bord de la piscine, au fond de chaque alveole pleine."""
     for y in range(16):
         for x in range(16):
