@@ -60,14 +60,14 @@ public final class SpawnChristmas {
             31, new BlockPos(0, SpawnBuilder.FLOOR + 8, SpawnBuilder.PAD_Z - 9), 0, -6, 54.0d, 44.0d);
 
     /**
-     * La place du village : le sapin au sud-est, entre le Grand cristal et les etals de la
-     * carriere ; le Pere Noel a cote de l'arrivee, tourne vers elle ; les guirlandes sur les
-     * reverberes de l'allee ; la neige sur le pre, de la taverne au bois.
+     * La place ronde du village : le sapin dans le jardin du sud-est, a cote du debarcadere ; le Pere
+     * Noel entre le debarcadere et le sapin, tourne vers l'arrivee ; les guirlandes sur les reverberes
+     * de l'allee du sud ; la neige sur le pre, de la taverne au bois.
      */
-    static final Spot VILLAGE = new Spot(100, 66, SpawnBuilder.SQUARE, new BlockPos(92, SpawnBuilder.SQUARE + 1, 66),
-            90.0f, SpawnBuilder.ALLEY_X, new int[] {40, 46, 52}, 43, 55,
-            new BlockPos(SpawnBuilder.ALLEY_X, SpawnBuilder.SQUARE + 8, SpawnBuilder.ARRIVAL_Z - 9), 84, 40, 66.0d,
-            62.0d);
+    static final Spot VILLAGE = new Spot(SpawnBuilder.GARDEN_X + 1, SpawnBuilder.GARDEN_Z + 1, SpawnBuilder.SQUARE,
+            new BlockPos(93, SpawnBuilder.SQUARE + 1, 83), 90.0f, SpawnBuilder.ALLEY_X, new int[] {64, 70, 76}, 63,
+            75, new BlockPos(SpawnBuilder.ALLEY_X, SpawnBuilder.SQUARE + 8, SpawnBuilder.ARRIVAL_Z - 9),
+            SpawnBuilder.ALLEY_X, SpawnBuilder.PLAZA_Z, 66.0d, 62.0d);
 
     /** Le lieu du decor de ce serveur, fixe a chaque verification. */
     private static Spot spot = PARVIS;
