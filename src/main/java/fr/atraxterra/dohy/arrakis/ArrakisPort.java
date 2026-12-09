@@ -6,6 +6,7 @@ import fr.atraxterra.dohy.spawn.DoHySpawn;
 import fr.atraxterra.dohy.spawn.HologramBlockEntity;
 import fr.atraxterra.dohy.spawn.SpawnApi;
 import fr.atraxterra.dohy.util.MoneyFormat;
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import it.unimi.dsi.fastutil.longs.LongArrays;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -219,7 +220,7 @@ public final class ArrakisPort {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel().dimension() == DoHyArrakis.DIMENSION) {
-            event.getAffectedBlocks().removeIf(ArrakisPort::isProtected);
+            ExplosionBlocks.remove(event, ArrakisPort::isProtected);
         }
     }
 

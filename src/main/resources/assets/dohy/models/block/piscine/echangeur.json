@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "dohy:block/piscine/echangeur_cote",
+    "top": "dohy:block/piscine/echangeur_haut",
+    "bottom": "dohy:block/piscine/dessous",
+    "particle": "dohy:block/piscine/echangeur_cote"
+  }
+}

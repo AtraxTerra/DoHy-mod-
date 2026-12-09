@@ -185,14 +185,15 @@ public class MachineMenu extends AbstractContainerMenu {
     }
 
     private void addPlayerInventory(Inventory playerInventory) {
+        MachineLayout.PlayerGrid grid = layout.player();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(playerInventory, column + row * 9 + 9,
-                        PLAYER_X + column * 18, PLAYER_Y + row * 18));
+                        grid.x() + column * grid.pitch(), grid.y() + row * grid.pitch()));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(playerInventory, column, PLAYER_X + column * 18, HOTBAR_Y));
+            addSlot(new Slot(playerInventory, column, grid.x() + column * grid.pitch(), grid.hotbarY()));
         }
     }
 
