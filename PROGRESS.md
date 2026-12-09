@@ -213,6 +213,42 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — Le spawn : la place ronde du Grand cristal
+
+Demandé : « met à jour le spawn, je voudrais cet agencement » (une capture : le Grand cristal au
+milieu d'une place ronde, au-dessus d'un bassin, huit stands bleus autour), puis « toute la place »
+et « fais du terraforming ».
+
+- **Relevé d'abord** : la carte de Gendry's Tavern téléchargée en CI, le terrain autour de la place
+  lu colonne par colonne (hauteurs, blocs, arbres) : la colline monte à l'est (jusqu'à 216), le pré
+  descend à l'ouest et au sud-ouest (jusqu'à 196), la taverne et son chemin au nord, la route pavée
+  de l'est, celle de l'ouest et le bord de l'île (x 134 au droit de la place).
+- **La place ronde** (`SpawnBuilder.roundPlaza`) : 61 blocs de diamètre au niveau 205 ; le cristal
+  sur un socle au milieu d'un bassin à deux paliers, ses ancres sur des socles (les chaînes du
+  modèle à 0,5 descendent à neuf blocs, aux points cardinaux : relevé dans le modèle du jar), un
+  disque de pierre en anneaux, un liseré, les huit Ateliers des maîtrises sur estrades à tapis bleu
+  (deux avant), un anneau de pavé de boue ; les étals du commerce à l'ouest, de la carrière à l'est.
+- **Le terraforming** (`SpawnBuilder.terrain`) : des replats au niveau de la place (la place, le
+  débarcadère, la cour de la halle et celle de l'autel, le jardin, le bastion, le chemin de la
+  taverne), tenus par des murs de pierre de taille coiffés d'un muret là où le pré est plus bas ; la
+  colline rabattue ailleurs (un mur de trois, puis un talus à un pour un sur dix blocs, des
+  épicéas). Maisons, routes pavées, eau et deux blocs autour intouchés, rien près du bord de l'île.
+- **Les services autour** : la halle des box au nord-est (21 blocs de large au lieu de 25), l'autel
+  au nord devant la taverne, la Fonderie sur un bastion au sud-ouest, le jardin du sud-est
+  (l'ascenseur ; en décembre le sapin et le Père Noël), l'arrivée sur un débarcadère au sud, la
+  planque du receleur sous l'anneau au sud-ouest. Le PNJ des événements est à l'ouest de l'arrivée.
+- **Village version 3** : le spawn du serveur se reconstruit à la prochaine visite (l'île est
+  recopiée, puis la place se tire sur le terrain neuf).
+
+| Vérifié en jeu (carte de Gendry's Tavern, captures CI, décembre) | Résultat |
+|---|---|
+| Construction | version 1010031 ; la place : 38 481 blocs, 58 enseignes, 14 guichetiers ; aucun PNJ dans un bloc ni sans sol |
+| Le cristal | sur son socle (y 207) au milieu de l'eau, les quatre ancres sur leurs socles |
+| Les huit Ateliers, les étals | les ateliers sur leurs estrades (y 207) ; le commerce à l'ouest, la carrière à l'est contre le mur de la pente |
+| Halle, autel, fonderie, jardin | la halle au nord-est (faîte y 217), la prêtresse sur l'autel, la forge sur le bastion, l'ascenseur dans le jardin |
+| Terraforming | la pente de l'est rabattue (y 209 à x 116, 212 à x 120), l'escalier de l'ouest jusqu'au pré (y 200 à x 50), celui du nord-est jusqu'au chemin (y 209 à x 118), le chemin de la taverne en terre battue |
+| Décembre | décor de Noël posé (888 blocs) : le sapin dans le jardin, la neige ; la Lutine à l'ouest de l'arrivée |
+
 ### 2026-12-09 (suite) — Le plantage des bannières sous Flywheel
 
 Demandé : « pourquoi mon jeu crash ? », puis « corrige ».

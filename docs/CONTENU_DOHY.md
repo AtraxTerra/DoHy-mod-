@@ -960,8 +960,8 @@ Un lieu à part, comme le spawn des serveurs dont le mod s'inspire : on y vient 
 passer aux guichets. Thème **brutaliste et industriel** : béton brut, acier, cheminées, tuyaux.
 
 **Depuis le 2026-11-30, deux lieux possibles** : si la carte *Gendry's Tavern* est posée dans le
-monde, le spawn est son **village médiéval**, en île flottante, avec une place du marché qui
-rassemble les mêmes services (voir « Le village de Gendry's Tavern ») ; sinon, c'est le dessin
+monde, le spawn est son **village médiéval**, en île flottante, avec une place ronde autour du
+Grand cristal qui rassemble les mêmes services (voir « Le village de Gendry's Tavern ») ; sinon, c'est le dessin
 brutaliste décrit ci-dessous.
 
 ### Y aller, en revenir
@@ -1080,31 +1080,50 @@ massif.
 - **Le biome du spawn** prend l'herbe et les feuilles des plaines (humidité 0,4) : le village garde
   ses couleurs.
 
-**La place du marché**, posée sur le pré au sud-est de la taverne, mise de niveau (y 205) : un
-remblai tenu par un mur de pierre à l'ouest, une tranchée parementée de pierre à l'est, des
-galets, de la pierre taillée et de la mousse, une allée de pierre taillée au milieu, des
-réverbères de bois. On y arrive au sud de l'allée, tourné vers la halle (et la taverne derrière).
+**La place ronde** (refaite le 2026-12-09, « je voudrais cet agencement », « fais du terraforming »),
+posée sur le pré au sud-est de la taverne, au niveau y 205 : un cercle de 61 blocs de diamètre, comme
+la place du jeu dont le mod s'inspire. On y arrive au sud, sur le débarcadère, tourné vers le cristal.
+
+- **Au milieu**, le **Grand cristal d'arcanium** sur un socle de pierre ciselée, au-dessus d'un
+  **bassin** à deux paliers (trois blocs d'eau au centre, deux au bord) bordé de bleu clair puis de
+  bleu ; ses **quatre ancres** sur des socles de pierre à neuf blocs du pied, aux points cardinaux.
+- Un **disque de pierre** grise en anneaux (andésite polie autour du bassin, puis tuf, tuf poli,
+  briques de tuf, andésite et pierre, deux cercles plus sombres), un **liseré** de pierre lisse.
+- Les **huit Ateliers des maîtrises** en cercle (à 24 blocs, entre les points cardinaux), chacun sur
+  une estrade de chêne noir de cinq sur cinq à tapis bleu, tourné vers le cristal.
+- Un **anneau de pavé** de briques et de boue tassée, bordé de pierre taillée, des réverbères de
+  pierre noire.
 
 | Où | Quoi |
 |---|---|
-| Au fond (nord) | **La halle des box** : une halle à pans de bois, toit d'ardoise sombre, ouverte sur la place ; les six box le long des murets (trois de chaque côté), chacune devant un pan de laine à sa couleur ; au fond, les deux tableaux (concours de trixium, profil) |
+| Au milieu | le **Grand cristal**, son bassin, ses ancres ; les huit **Ateliers des maîtrises** autour |
+| À l'ouest de l'anneau | trois étals rayés (COMMERCE) : le Marchand, la Boutiquière, le Commissaire-priseur, tournés vers le cristal |
+| À l'est de l'anneau | trois étals rayés (CARRIÈRE) : le Banquier, l'Agent des contrats, la Conservatrice, adossés au mur de la pente |
+| Au nord-est | **La halle des box**, taillée dans la pente, ouverte au sud sur sa cour : les six box le long des murets (trois de chaque côté), chacune devant un pan de laine à sa couleur ; au fond, les deux tableaux (concours de trixium, profil) |
 | Devant la halle | l'Hôtesse (RÉCOMPENSE) et le Gardien des donjons (DONJONS) |
-| À l'ouest de l'allée | l'**autel des offrandes** et la **Fonderie ancestrale**, tournés vers l'allée |
-| À l'est de l'allée | le **Grand cristal d'arcanium** et ses deux Ateliers des maîtrises |
-| Au sud-ouest | trois étals rayés (COMMERCE) : le Marchand, la Boutiquière, le Commissaire-priseur |
-| Au sud-est | trois étals rayés (CARRIÈRE) : le Banquier, l'Agent des contrats, la Conservatrice |
-| À l'arrivée, devant | l'Intendant (KITS) à gauche, le Contremaître (MINE) à droite |
-| À l'est du contremaître | l'**ascenseur** des grottes : une cage ouverte, vers les Grottes de Fallendor |
-| À l'arrivée, derrière | le Passeur (RETOUR) et le Pilote (NAVETTE, Arrakis) |
-| Sous la place | la planque du **Receleur** (MARCHÉ NOIR), par une trappe dans le pavé, au sud-ouest |
-| Au sud | un **ponton** de bois à travers le bois, jusqu'au bord de l'île puis au-dessus du vide : la **carte du monde** et son puits de saut |
+| Au nord, devant la taverne | l'**autel des offrandes**, la prêtresse tournée vers le cristal |
+| Au sud-ouest | un **bastion** au-dessus des champs : la **Fonderie ancestrale** |
+| Au sud-est | un **jardin** taillé dans la pente : l'**ascenseur** des grottes (une cage ouverte, vers les Grottes de Fallendor) |
+| Au sud, le débarcadère | à l'arrivée, devant : l'Intendant (KITS) à gauche, le Contremaître (MINE) à droite ; derrière : le Passeur (RETOUR) et le Pilote (NAVETTE, Arrakis) |
+| Sous l'anneau | la planque du **Receleur** (MARCHÉ NOIR), par une trappe dans le pavé, au sud-ouest |
+| Au sud | le **ponton** de bois à travers le bois, jusqu'au bord de l'île puis au-dessus du vide : la **carte du monde** et son puits de saut |
 
-- Des escaliers de pierre mènent hors de la place : vers la taverne (nord-ouest), vers le chemin de
-  l'est (il monte dans la colline), vers les champs et la rivière (ouest). Le reste du village se
-  visite : la taverne, les maisons, le moulin, les champs.
-- **En décembre**, le sapin, ses cadeaux, le Père Noël et son calendrier de l'Avent se posent au
-  sud-est de la place (entre le cristal et les étals de la carrière), les guirlandes sur les
-  réverbères de l'allée, et la neige couvre le pré autour, jusqu'à la taverne.
+- **Le terraforming** : le terrain est lu dans le monde, colonne par colonne, à 58 blocs autour du
+  cristal. Les replats (la place, le débarcadère, la cour de la halle et celle de l'autel, le jardin,
+  le bastion, le chemin de la taverne) sont mis au niveau de la place ; là où le pré était plus bas,
+  ils se tiennent par un **mur de pierre de taille** (moussue, fendue, quelques moellons) coiffé d'un
+  muret ; là où la colline est plus haute (à l'est, au nord-est, au sud-est), elle est rabattue : un
+  mur de trois blocs au pied, puis un **talus** d'herbe qui remonte à un pour un sur dix blocs, avec
+  des épicéas. Les maisons, les routes pavées, l'eau et deux blocs autour ne bougent pas, ni rien à
+  moins de trois blocs du bord de l'île ; les arbres dont le feuillage pendrait au-dessus des
+  travaux sont abattus.
+- **Les sorties** : à l'ouest, un escalier descend du palier de l'ouest vers la route et les champs ;
+  au nord-est, un escalier monte de la cour de la halle au chemin de l'est ; au nord-ouest, le
+  chemin de la taverne est de plain-pied ; au sud, le ponton. Le reste du village se visite : la
+  taverne, les maisons, le moulin, les champs.
+- **En décembre**, le sapin, ses cadeaux et le Père Noël avec son calendrier de l'Avent se posent
+  dans le jardin du sud-est, à côté du débarcadère ; les guirlandes sur les réverbères de l'allée du
+  sud ; la neige couvre le pré autour, jusqu'à la taverne.
 - **Les règles du village** : en plus de l'habituel (rien ne se casse ni ne se pose), le décor ne
   se prend ni ne se change. Les blocs du jeu de base ne s'ouvrent pas (coffres, tonneaux, pupitres,
   pots, panneaux, lits…), sauf les portes, trappes, portillons, boutons, leviers, cloches et les
