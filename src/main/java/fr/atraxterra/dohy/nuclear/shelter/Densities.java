@@ -45,9 +45,13 @@ final class Densities {
         metal(4.51d, "titanium", "titane");
         metal(8.5d, "brass");
         metal(8.8d, "bronze");
-        metal(19.1d, "uranium");
-        metal(19.8d, "plutonium");
+        metal(19.1d, "uranium", "u233", "u235", "u238");
+        metal(19.8d, "plutonium", "pu", "pu238", "pu239", "pu240", "pu241");
         metal(11.7d, "thorium");
+        metal(20.45d, "neptunium");
+        metal(9.2d, "polonium");
+        metal(10.07d, "actinium");
+        metal(13.7d, "americium");
         metal(1.85d, "beryllium");
         metal(2.34d, "boron");
         metal(0.53d, "lithium");
@@ -62,14 +66,15 @@ final class Densities {
         metal(7.01d, "neodymium");
         metal(7.19d, "chromium");
         metal(9.78d, "bismuth");
-        metal(5.5d, "radium");
+        metal(5.5d, "radium", "ra226");
         metal(8.0d, "cmb", "desh");
         // Les metaux inventes : le schrabidium de NTM est donne plus lourd que tout ; l'australium
         // ressemble a l'or ; l'endium, le findium et le trixium du PalaMod suivent le titane.
         metal(7.85d, "platemetal");
         metal(30.0d, "dineutronium");
         metal(10.0d, "starmetal");
-        metal(25.0d, "schrabidium");
+        metal(25.0d, "schrabidium", "solinium");
+        metal(15.0d, "schrabidate");
         metal(20.0d, "schraranium", "euphemium");
         metal(19.3d, "australium");
         metal(4.51d, "endium", "findium", "trixium");
@@ -107,6 +112,14 @@ final class Densities {
         word(2.5d, "lightstone", "limestone", "asbestos");
         word(2.6d, "asurine", "crimsite", "ochrum", "scorchia", "veridium");
         word(1.5d, "scoria");
+        // Les matieres radioactives de NTM : le corium (combustible fondu, fer et beton melanges), la
+        // trinitite (sable vitrifie), les dechets vitrifies, le sol vitrifie des crateres, les retombees.
+        word(8.0d, "corium");
+        word(2.5d, "trinitite");
+        word(2.75d, "vitrified", "sellafield");
+        word(2.0d, "yellowcake");
+        word(1.6d, "fallout");
+        word(1.5d, "earth");
         word(2.2d, "seared", "scorched", "graphite");
         word(2.0d, "brimstone", "sulfur", "hazmat");
         word(2.1d, "saltpeter", "niter");
@@ -135,6 +148,9 @@ final class Densities {
         word(0.1d, "leaves", "sponge", "scaffolding");
         word(0.01d, "cobweb");
         word(0.55d, "planks", "log", "wood", "stem", "hyphae", "bamboo", "bookshelf", "barrel", "chest", "ladder");
+        // En dernier : un bloc de dechets nucleaires (waste_earth, waste_leaves, waste_log sont la terre,
+        // les feuilles et le bois morts des zones irradiees, trouves plus haut).
+        word(3.0d, "waste");
 
         sound(7.8d, SoundType.METAL, SoundType.ANVIL, SoundType.CHAIN, SoundType.COPPER, SoundType.NETHERITE_BLOCK);
         sound(2.5d, SoundType.STONE, SoundType.DEEPSLATE, SoundType.BASALT, SoundType.TUFF, SoundType.CALCITE,
@@ -191,12 +207,19 @@ final class Densities {
         return known;
     }
 
-    /** La densite d'un fluide : l'eau 1,0, la lave (roche fondue) 2,6, les autres comme l'eau. */
+    /**
+     * La densite d'un fluide : l'eau 1,0, la lave (roche fondue) 2,6, le mercure 13,5, le corium fondu
+     * 8,0, les autres comme l'eau.
+     */
     static double fluid(FluidState fluid) {
         if (fluid.isEmpty()) {
             return 0.0d;
         }
-        return fluid.is(FluidTags.LAVA) ? 2.6d : 1.0d;
+        if (fluid.is(FluidTags.LAVA)) {
+            return 2.6d;
+        }
+        String path = BuiltInRegistries.FLUID.getKey(fluid.getType()).getPath();
+        return path.contains("mercury") ? 13.53d : path.contains("corium") ? 8.0d : 1.0d;
     }
 
     static double compute(Block block, BlockState state) {
@@ -236,6 +259,10 @@ final class Densities {
         }
         if (has(words, "grass") && has(words, "block")) {
             return 1.5d;
+        }
+        if (has(words, "fuel") && has(words, "block")) {
+            // Un bloc de combustible : des pastilles d'oxyde (UO2, 11 g/cm3), pas du metal.
+            return 11.0d;
         }
         for (String word : words) {
             Double metal = METALS.get(word);

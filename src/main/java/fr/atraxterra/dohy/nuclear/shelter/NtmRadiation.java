@@ -8,6 +8,7 @@ import java.lang.invoke.MethodType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -25,10 +26,20 @@ final class NtmRadiation {
 
     private static final String CONTAMINATION = "com.hbm.util.ContaminationUtil";
 
+    private static final String HAZARDS = "com.hbm.hazard.HazardSystem";
+
+    private static final String SETTINGS = "com.hbm.handler.radiation.RadiationSettings";
+
+    private static final String CONFIG = "com.hbm.config.RadiationConfig";
+
+    /** La demi-vie de la radiation de l'air chez NTM, faute de mieux (120 s). */
+    private static final double HALF_LIFE = 120.0d;
+
     private static MethodHandle field;
     private static MethodHandle set;
     private static MethodHandle sealed;
     private static MethodHandle contaminate;
+    private static MethodHandle rawRads;
     private static Object radiation;
     private static Object creative;
     private static boolean looked;
@@ -60,6 +71,13 @@ final class NtmRadiation {
                             MethodType.methodType(boolean.class, LivingEntity.class, hazard, type, double.class))
                             .asType(MethodType.methodType(void.class, LivingEntity.class, Object.class,
                                     Object.class, double.class));
+                    try {
+                        rawRads = lookup.findStatic(Class.forName(HAZARDS), "getRawRadsFromBlock",
+                                MethodType.methodType(double.class, Block.class));
+                    } catch (ReflectiveOperationException | LinkageError error) {
+                        DoHy.LOGGER.warn("Rayonnement direct : danger des blocs de NTM illisible ({})",
+                                error.toString());
+                    }
                     ready = true;
                 } catch (ReflectiveOperationException | LinkageError error) {
                     DoHy.LOGGER.warn("Abris : radiation de NTM NEXT indisponible ({})", error.toString());
@@ -110,8 +128,9 @@ final class NtmRadiation {
 
     /**
      * Irradie comme NTM le fait chaque seconde pour la radiation des poches ({@code CREATIVE} : la
-     * tenue protege, le mode creatif aussi). Sert quand le joueur a les pieds dans un bloc etanche
-     * incomplet (une dalle, une marche, une trappe) : NTM y lit 0.
+     * tenue protege, le mode creatif aussi ; le compteur Geiger le compte). Sert quand le joueur a les
+     * pieds dans un bloc etanche incomplet (une dalle, une marche, une trappe), ou NTM lit 0, et pour le
+     * rayonnement direct des sources compactes ({@link DirectRadiation}).
      */
     static void irradiate(LivingEntity entity, double amount) {
         if (!ready) {
@@ -121,6 +140,55 @@ final class NtmRadiation {
             contaminate.invokeExact(entity, radiation, creative, amount);
         } catch (Throwable error) {
             fail(error);
+        }
+    }
+
+    /**
+     * Le danger radioactif du bloc chez NTM, en RAD/s : ce qu'il donne quand on le tient dans son
+     * inventaire (3,5 pour un bloc d'uranium, 750 pour un bloc de polonium) ; 0 s'il n'en a pas.
+     */
+    static double rawRads(Block block) {
+        if (!ready || rawRads == null) {
+            return 0.0d;
+        }
+        try {
+            double value = (double) rawRads.invokeExact(block);
+            return Double.isFinite(value) ? Math.max(0.0d, value) : 0.0d;
+        } catch (Throwable error) {
+            DoHy.LOGGER.warn("Rayonnement direct : danger du bloc {} illisible ({})", block, error.toString());
+            return 0.0d;
+        }
+    }
+
+    /**
+     * La part de radiation que l'air perd a chaque pas de calcul de NTM (sa demi-vie, 120 s par defaut,
+     * et son pas, chaque tick par defaut) : environ 0,000 29.
+     */
+    static double decayPerStep(ServerLevel level) {
+        double halfLife = HALF_LIFE;
+        int ticks = 1;
+        try {
+            Object settings = Class.forName(SETTINGS).getMethod("forLevel", ServerLevel.class).invoke(null, level);
+            halfLife = ((Number) settings.getClass().getMethod("halfLifeSecondsOrDefault").invoke(settings))
+                    .doubleValue();
+            ticks = Class.forName(CONFIG).getField("radTickRate").getInt(null);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            DoHy.LOGGER.debug("Rayonnement direct : reglages de NTM illisibles ({})", error.toString());
+        }
+        if (!(halfLife > 0.0d) || ticks <= 0) {
+            halfLife = HALF_LIFE;
+            ticks = 1;
+        }
+        return Math.log(2.0d) * (ticks / 20.0d) / halfLife;
+    }
+
+    /** NTM abime le monde la ou la radiation est forte (l'herbe meurt, les feuilles fanent). */
+    static boolean worldEffects(ServerLevel level) {
+        try {
+            Object settings = Class.forName(SETTINGS).getMethod("forLevel", ServerLevel.class).invoke(null, level);
+            return (boolean) settings.getClass().getMethod("worldRadEffectsOrDefault").invoke(settings);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            return true;
         }
     }
 
