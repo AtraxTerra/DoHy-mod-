@@ -2488,6 +2488,10 @@ sur 6). Le calcul coûte 0,17 ms par joueur et par seconde.
 
 ## 6 tresquinquagesies. Le rayonnement direct — la distance (2026-12-09)
 
+*Unités : ce paragraphe compte en RAD, l'unité interne de NTM. En jeu, tout s'affiche en
+millisieverts depuis le 2026-12-09 : 1 RAD = 10 mSv (voir `docs/CONTENU_DOHY.md`, « Les doses en
+millisieverts »). 425 RAD/s s'affichent 4 250 mSv/s.*
+
 **La règle** : une source compacte donne `force × T / max(1, d)²` RAD/s, où `d` est la distance (en
 blocs) entre le centre de la source et le point du corps, et `T = 10^(-masse / 70)` ce qui passe à
 travers la matière d'entre les deux (la règle du § 6 duoquinquagesies, sans compter la source

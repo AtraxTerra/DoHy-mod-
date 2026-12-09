@@ -2227,6 +2227,33 @@ vie dans le jeu ? », puis « La distance ». Rien de cela n'existe sans NTM NEX
   18 RAD/s dans la section d'un bloc de déchets, mesuré en jeu). Le bloc lui-même rayonne en direct.
 - **Pour couper** : un datapack qui vide le tag `dohy:sources_directes` rend ces blocs à NTM.
 
+## Les doses en millisieverts (2026-12-09)
+
+Demande du joueur : « Pourrais-tu modifier les valeur RAD/s par mSv/s ».
+
+- **La conversion** : le RAD de NTM est le rad, 0,01 gray. Pour les rayons gamma (facteur de
+  pondération 1), un rad fait 10 millisieverts : **1 RAD = 10 mSv**, 1 RAD/s = 10 mSv/s. C'est aussi
+  celle de NTM: Cursed, dont le compteur Geiger divise les RAD par 100 pour donner des sieverts. Les
+  seuils de NTM tombent juste : le mal des rayons commence à 200 RAD, soit 2 000 mSv, et 1 000 RAD,
+  soit 10 000 mSv (10 Sv), tuent.
+- **Seul l'affichage change** : NTM compte toujours en RAD (ses réglages, ses règles, `/hbmrad`),
+  DoHy aussi en interne (`nuclear/units/RadUnits`).
+- **Les textes de DoHy** sont écrits en mSv : `/abri` (« 259 mSv/s »), l'annonce des largages
+  (« 150 mSv/s au point de chute »), l'encyclopédie (une ligne dans « Mesurer » sur l'unité et les
+  seuils).
+- **Les textes des autres mods** sont convertis à l'affichage, côté client : un nombre suivi de RAD/s,
+  RAD, Sv/s ou Sv devient des mSv/s ou des mSv, la couleur de chaque morceau gardée.
+  - le chat : le compteur Geiger et le dosimètre de NTM, le compteur Geiger de Cursed (il écrit
+    lui-même dans le chat, d'où un crochet sur le chat, `ChatUnitsMixin`, en plus de l'événement), les
+    commandes ;
+  - les infobulles des objets radioactifs (NTM, Cursed, Space), en dernier après eux ;
+  - la barre de radiation de NTM (en bas à gauche avec un compteur Geiger) et l'affichage de la
+    combinaison HEV : deux crochets `@Pseudo` dans NTM (`mixin/ntm`, configuration
+    `dohy-ntm.mixins.json`, facultative : sans NTM, ou si NTM change ces classes, rien ne casse).
+- **Les nombres** : un entier reste un entier (« 35 RAD/s » donne « 350 mSv/s »), sinon trois
+  chiffres utiles (« 3.500 RAD/s » donne « 35.0 mSv/s »), la virgule ou le point du texte d'origine.
+  Un texte déjà en mSv n'est pas reconverti.
+
 ## Les palettes d'armement (2026-11-13)
 
 Une palette de bois (`dohy:palette`) où l'on range obus, munitions et missiles, montrés en **caisses

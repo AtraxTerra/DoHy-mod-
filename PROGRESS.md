@@ -212,6 +212,28 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-09 (suite) — Les doses en millisieverts
+
+Demandé : « Pourrais-tu modifier les valeur RAD/s par mSv/s ».
+
+- **1 RAD = 10 mSv** : le RAD de NTM est le rad (0,01 gray), 10 millisieverts pour les gamma, la
+  conversion de NTM: Cursed. Le mal des rayons commence à 2 000 mSv, 10 000 mSv (10 Sv) tuent. Seul
+  l'affichage change, NTM compte toujours en RAD.
+- **DoHy écrit en mSv** : `/abri`, l'annonce des largages, l'encyclopédie (l'unité et les seuils dans
+  « Mesurer »).
+- **Le reste est converti à l'affichage**, côté client (`nuclear/units/RadUnits`) : le chat (compteurs
+  Geiger de NTM et de Cursed, dosimètre, commandes), les infobulles des objets radioactifs (NTM,
+  Cursed, Space) et la barre de radiation de NTM (crochets `@Pseudo` facultatifs,
+  `dohy-ntm.mixins.json`), en gardant les couleurs.
+
+| Vérifié en jeu (NTM NEXT, Space et Cursed) | Résultat |
+|---|---|
+| Compteur Geiger de Cursed, à 2 blocs d'un bloc de combustible | 11,0 mSv/s reçus, contamination 125 mSv, plus aucun RAD |
+| Dosimètre | 11,4 mSv/s |
+| `/abri` | « Rayonnement direct : 11,37 mSv/s » (1,137 RAD/s) |
+| Infobulles de 7 objets (uranium, déchets, RadAway, plutonium, corium, polonium...) | 22 lignes en mSv, aucune en RAD (« Retire 1400 mSv » pour le RadAway) |
+| Barre de radiation de NTM | « 10 mSv/s » (308 textes convertis) |
+
 ### 2026-12-09 — Le rayonnement direct : la distance
 
 Demandé : « Selon toi serait il possible d'avoir le même système de radiation dans la
