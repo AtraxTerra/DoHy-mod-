@@ -23,6 +23,15 @@ versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
 
+# NTM NEXT : Berskar charge apres lui et passe devant ses assets (le ratelier de piscine remplace
+# l'etat et l'objet du fut de piscine, voir tools/piscine_assets.py).
+[[dependencies.${mod_id}]]
+modId = "hbm"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
 # Arrakis reprend la planete Duna de NTM NEXT Space : charge apres lui, Berskar passe devant ses
 # donnees (reglages de bruit de Duna, noms, texture de la planete).
 [[dependencies.${mod_id}]]

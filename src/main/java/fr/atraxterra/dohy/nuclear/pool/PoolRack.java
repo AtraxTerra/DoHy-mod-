@@ -1,0 +1,139 @@
+package fr.atraxterra.dohy.nuclear.pool;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+
+/**
+ * Le ratelier de piscine : le fut de piscine de combustible use de NTM NEXT
+ * ({@code hbm:machine_waste_drum}, l'oeuvre de l'equipe de NTM NEXT), redessine en 3D par DoHy.
+ *
+ * <p>Le bloc de NTM est un cube plein ; DoHy le dessine en ratelier de stockage (un caisson de seize
+ * tubes, douze alveoles, voir {@code tools/piscine_assets.py}). Pour que ce modele ouvert se voie et
+ * se noie comme il faut, deux crochets ({@code mixin/ntm/WasteDrumBlockMixin} et
+ * {@code SpentFuelCoolingMixin}) lui ajoutent ce qui suit, sans rien retirer de NTM :
+ * <ul>
+ *   <li>il laisse passer la lumiere et ne cache plus les faces de ses voisins (comme une vitre) ;</li>
+ *   <li>il se noie comme un escalier ({@code waterlogged}) : pose dans l'eau, au seau, ou tout seul
+ *       quand l'eau le recouvre ;</li>
+ *   <li>la propriete {@code fill} (0 a 12) compte les cases pleines de son inventaire : chaque
+ *       alveole pleine montre un assemblage de combustible ;</li>
+ *   <li>pour NTM, un voisin noye compte comme une face d'eau (un ratelier au milieu d'une rangee
+ *       noyee refroidit comme s'il etait entoure d'eau), et un ratelier noye seul en a au moins une.</li>
+ * </ul>
+ */
+public final class PoolRack {
+
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 12);
+    /** Le ratelier relit son inventaire et l'eau qui le recouvre tous les 10 ticks. */
+    private static final int PERIOD = 10;
+
+    private PoolRack() {
+    }
+
+    /** Pendant la construction du bloc, avant ses etats : il ne cache plus ses voisins. */
+    public static void prepare(BlockBehaviour.Properties properties) {
+        properties.noOcclusion();
+    }
+
+    /** L'etat par defaut : vide, a sec. */
+    public static BlockState defaults(BlockState state) {
+        return ours(state) ? state.setValue(WATERLOGGED, false).setValue(FILL, 0) : state;
+    }
+
+    /** Pose : noye s'il est pose dans de l'eau de source. */
+    public static BlockState placement(BlockState state, BlockPlaceContext context) {
+        if (!ours(state)) {
+            return state;
+        }
+        boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
+        return state.setValue(WATERLOGGED, water);
+    }
+
+    /** L'eau qu'il contient. */
+    public static FluidState fluid(BlockState state) {
+        return flooded(state) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
+    }
+
+    /** Un voisin a change : l'eau d'un ratelier noye coule comme celle d'une source. */
+    public static void shapeUpdate(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos) {
+        if (flooded(state)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+    }
+
+    /** Ce ratelier est noye. */
+    public static boolean flooded(BlockState state) {
+        return ours(state) && state.getValue(WATERLOGGED);
+    }
+
+    /**
+     * Pour NTM, qui compte les faces d'eau du ratelier : un bloc d'eau, ou un bloc noye d'eau de
+     * source (un ratelier voisin, un escalier...).
+     */
+    public static boolean water(BlockState neighbour, Block wanted) {
+        return neighbour.is(wanted)
+                || wanted == Blocks.WATER && neighbour.getFluidState().getType() == Fluids.WATER;
+    }
+
+    /**
+     * Le tick du ratelier (serveur), avant celui de NTM : tous les 10 ticks, il montre autant
+     * d'assemblages que son inventaire a de cases pleines, et se noie si l'eau de source le
+     * recouvre.
+     */
+    public static void tick(BlockEntity drum) {
+        if (!(drum.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        BlockPos pos = drum.getBlockPos();
+        if (Math.floorMod(level.getGameTime() + pos.hashCode(), PERIOD) != 0) {
+            return;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (!ours(state) || !(drum instanceof Container inventory)) {
+            return;
+        }
+        BlockState next = state.setValue(FILL, Math.min(12, filled(inventory)));
+        boolean flood = !state.getValue(WATERLOGGED)
+                && level.getFluidState(pos.above()).getType() == Fluids.WATER;
+        if (flood) {
+            next = next.setValue(WATERLOGGED, true);
+        }
+        if (next != state) {
+            level.setBlock(pos, next, flood ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS);
+            if (flood) {
+                level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            }
+        }
+    }
+
+    /** Les cases pleines de l'inventaire. */
+    public static int filled(Container inventory) {
+        int count = 0;
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (!inventory.getItem(slot).isEmpty()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** L'etat a bien les proprietes de DoHy (le crochet s'est applique). */
+    private static boolean ours(BlockState state) {
+        return state.hasProperty(FILL) && state.hasProperty(WATERLOGGED);
+    }
+}
