@@ -9,6 +9,9 @@ import net.minecraft.world.level.Level;
 /**
  * {@code MiniGolemRepair} : la cle, le mini golem, un bloc de paladium, en
  * colonne. Le mini golem redevient une pierre de gardien, usure remise a 144.
+ *
+ * <p>Les mini golems ne s'usent plus (2026-12-06) : il n'y a plus rien a reparer,
+ * mais la recette reste le moyen de rendre un mini golem en pierre de gardien.
  */
 public class MiniGolemRepairRecipe extends CustomRecipe {
 

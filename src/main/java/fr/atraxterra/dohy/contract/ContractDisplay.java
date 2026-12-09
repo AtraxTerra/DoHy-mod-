@@ -145,6 +145,7 @@ public final class ContractDisplay {
             case JOB_LEVELS -> Items.EXPERIENCE_BOTTLE;
             case PRODUCE -> Items.CRAFTING_TABLE;
             case PLAYTIME -> Items.CLOCK;
+            case DELIVER -> Items.BARREL;
             case UNKNOWN -> Items.PAPER;
         };
     }
@@ -163,6 +164,7 @@ public final class ContractDisplay {
             case JOB_LEVELS -> "Gagner des niveaux de metier";
             case PRODUCE -> "Produire a la machine";
             case PLAYTIME -> "Jouer (minutes)";
+            case DELIVER -> "Livrer";
             case UNKNOWN -> "Contrat inconnu";
         };
     }
