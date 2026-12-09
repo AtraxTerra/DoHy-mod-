@@ -8,6 +8,7 @@ import java.lang.invoke.MethodType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -32,6 +33,16 @@ final class NtmRadiation {
 
     private static final String CONFIG = "com.hbm.config.RadiationConfig";
 
+    private static final String KIND = "com.hbm.hazard.type.HazardKind";
+
+    /** Les rayonnements penetrants de NTM: Cursed (gamma, X, neutrons), quand il les classe. */
+    private static final String CURSED = "com.leafia.hazard.type.CursedRadiationHazard";
+
+    private static final String[] PENETRATING = {"GAMMA", "XRAY", "NEUTRONS"};
+
+    /** Ce que Cursed compte de chacun quand on tient l'objet (sa propre dose : 0,05, 0,2 et 1,3). */
+    private static final double[] PENETRATING_DOSE = {0.05d, 0.2d, 1.3d};
+
     /** La demi-vie de la radiation de l'air chez NTM, faute de mieux (120 s). */
     private static final double HALF_LIFE = 120.0d;
 
@@ -40,6 +51,9 @@ final class NtmRadiation {
     private static MethodHandle sealed;
     private static MethodHandle contaminate;
     private static MethodHandle rawRads;
+    private static MethodHandle stackRads;
+    private static MethodHandle stackLevel;
+    private static Object[] spectral;
     private static Object radiation;
     private static Object creative;
     private static boolean looked;
@@ -78,6 +92,7 @@ final class NtmRadiation {
                         DoHy.LOGGER.warn("Rayonnement direct : danger des blocs de NTM illisible ({})",
                                 error.toString());
                     }
+                    items(lookup);
                     ready = true;
                 } catch (ReflectiveOperationException | LinkageError error) {
                     DoHy.LOGGER.warn("Abris : radiation de NTM NEXT indisponible ({})", error.toString());
@@ -156,6 +171,57 @@ final class NtmRadiation {
             return Double.isFinite(value) ? Math.max(0.0d, value) : 0.0d;
         } catch (Throwable error) {
             DoHy.LOGGER.warn("Rayonnement direct : danger du bloc {} illisible ({})", block, error.toString());
+            return 0.0d;
+        }
+    }
+
+    /**
+     * Le danger des objets : celui de NTM ({@code getRawRadsFromStack}) et, si NTM: Cursed classe la
+     * radiation, ses rayonnements penetrants (gamma, X, neutrons).
+     */
+    private static void items(MethodHandles.Lookup lookup) {
+        try {
+            Class<?> hazards = Class.forName(HAZARDS);
+            stackRads = lookup.findStatic(hazards, "getRawRadsFromStack",
+                    MethodType.methodType(double.class, ItemStack.class));
+            stackLevel = lookup.findStatic(hazards, "getHazardLevelFromStack",
+                    MethodType.methodType(double.class, ItemStack.class, Class.forName(KIND)))
+                    .asType(MethodType.methodType(double.class, ItemStack.class, Object.class));
+        } catch (ReflectiveOperationException | LinkageError error) {
+            DoHy.LOGGER.warn("Rayonnement direct : danger des objets de NTM illisible ({})", error.toString());
+            return;
+        }
+        try {
+            Class<?> cursed = Class.forName(CURSED);
+            Object[] found = new Object[PENETRATING.length];
+            for (int i = 0; i < PENETRATING.length; i++) {
+                found[i] = constant(cursed, PENETRATING[i]);
+            }
+            spectral = found;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            DoHy.LOGGER.debug("Rayonnement direct : pas de spectre de NTM: Cursed ({})", error.toString());
+        }
+    }
+
+    /**
+     * Le rayonnement penetrant d'un objet, en RAD/s par unite : ce que NTM donne quand on le tient
+     * (75 pour un dechet d'uranium encore chaud, 5,6 une fois refroidi) ; avec NTM: Cursed, s'il le
+     * classe, ses gamma, rayons X et neutrons (les alpha et beta ne sortent pas du conteneur).
+     */
+    static double itemRads(ItemStack stack) {
+        if (!ready || stackRads == null || stack.isEmpty()) {
+            return 0.0d;
+        }
+        try {
+            double rads = (double) stackRads.invokeExact(stack);
+            if (spectral != null) {
+                for (int i = 0; i < spectral.length; i++) {
+                    rads += PENETRATING_DOSE[i] * (double) stackLevel.invokeExact(stack, spectral[i]);
+                }
+            }
+            return Double.isFinite(rads) ? Math.max(0.0d, rads) : 0.0d;
+        } catch (Throwable error) {
+            DoHy.LOGGER.warn("Rayonnement direct : danger de l'objet {} illisible ({})", stack, error.toString());
             return 0.0d;
         }
     }

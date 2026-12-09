@@ -55,6 +55,10 @@ import net.minecraft.world.phys.Vec3;
  * tete), la dose moyenne des deux. NTM compte la dose comme la sienne : la tenue protege, le mode
  * creatif aussi, le compteur Geiger l'affiche. Les sources tres fortes (au-dela de 5 RAD/s) font aussi
  * mourir la vegetation autour d'elles, comme NTM le fait dans l'air irradie.
+ *
+ * <p>Le ratelier de piscine (le fut de piscine de NTM) est une source comme les autres, de la force de
+ * son contenu : l'eau de la piscine l'arrete comme un mur (1 g/cm3, un facteur 10 tous les 70 cm),
+ * d'ou les deux ou trois blocs d'eau qu'il faut au-dessus du combustible chaud.
  */
 public final class DirectRadiation {
 
@@ -234,6 +238,9 @@ public final class DirectRadiation {
                 for (int x = 0; x < 16; x++) {
                     BlockState state = section.getBlockState(x, y, z);
                     double strength = DirectSources.strength(state);
+                    if (strength == DirectSources.CONTAINER) {
+                        strength = DirectSources.contents(level, new BlockPos(x0 + x, y0 + y, z0 + z));
+                    }
                     if (strength > 0.0d && !buried(level, x0 + x, y0 + y, z0 + z, strength)) {
                         found.add(new Source(x0 + x, y0 + y, z0 + z, strength, state));
                     }
@@ -241,6 +248,18 @@ public final class DirectRadiation {
             }
         }
         return found;
+    }
+
+    /**
+     * La force d'un conteneur pose (le ratelier de piscine), en RAD/s a un bloc : ce que rayonne son
+     * contenu ; 0 si ce n'est pas un conteneur source ou sans NTM.
+     */
+    public static double containerStrength(ServerLevel level, BlockPos pos) {
+        if (DirectSources.build(level.getServer()).isEmpty()
+                || DirectSources.strength(level.getBlockState(pos)) != DirectSources.CONTAINER) {
+            return 0.0d;
+        }
+        return DirectSources.contents(level, pos);
     }
 
     /** Toutes les sources a portee de ce point, section par section (pour {@code /abri}). */

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -13,8 +14,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -34,11 +39,22 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>Ces blocs sont declares etanches ({@code data/dohy/hbm/rad_resistance/sources_directes.json}) : NTM
  * n'emet rien depuis un bloc etanche, il ne remplit donc plus l'air autour d'eux, et c'est DoHy qui
  * rayonne a leur place, en ligne droite ({@link DirectRadiation}). Sans compter deux fois.
+ *
+ * <p>Les conteneurs du tag {@code dohy:sources_conteneurs} (le ratelier de piscine de NTM) rayonnent
+ * ce qu'ils contiennent : leur force est la somme de ce que donne chaque objet tenu en main, relue a
+ * chaque passage ({@link #contents}). NTM ne les fait pas rayonner : rien n'est compte deux fois.
  */
 final class DirectSources {
 
     static final TagKey<Block> TAG = TagKey.create(Registries.BLOCK,
             Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "sources_directes"));
+
+    /** Les conteneurs qui rayonnent leur contenu. */
+    static final TagKey<Block> CONTAINERS = TagKey.create(Registries.BLOCK,
+            Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "sources_conteneurs"));
+
+    /** La force d'un conteneur dans la table : elle se lit dans son contenu ({@link #contents}). */
+    static final double CONTAINER = -1.0d;
 
     /** Les regles {@code rad_source} de NTM et de ses addons (leurs sources radioactives). */
     static final ResourceKey<Registry<Object>> RULES = ResourceKey.createRegistryKey(
@@ -54,7 +70,10 @@ final class DirectSources {
         table = null;
     }
 
-    /** La force de cet etat de bloc, en RAD/s a un bloc ; 0 si ce n'est pas une source directe. */
+    /**
+     * La force de cet etat de bloc, en RAD/s a un bloc ; 0 si ce n'est pas une source directe,
+     * {@link #CONTAINER} si elle se lit dans son contenu.
+     */
     static double strength(BlockState state) {
         Map<BlockState, Double> known = table;
         if (known == null) {
@@ -75,6 +94,30 @@ final class DirectSources {
         return block.builtInRegistryHolder().is(TAG);
     }
 
+    /** Le bloc est un conteneur qui rayonne son contenu. */
+    static boolean container(Block block) {
+        return block.builtInRegistryHolder().is(CONTAINERS);
+    }
+
+    /**
+     * La force d'un conteneur pose, en RAD/s a un bloc : la somme de ce que donnerait chacun de ses
+     * objets tenu en main, tant il y en a (0 s'il n'a pas d'inventaire).
+     */
+    static double contents(ServerLevel level, BlockPos pos) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        if (!(entity instanceof Container inventory)) {
+            return 0.0d;
+        }
+        double total = 0.0d;
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty()) {
+                total += NtmRadiation.itemRads(stack) * stack.getCount();
+            }
+        }
+        return total;
+    }
+
     /** La table des forces, faite au premier appel apres le demarrage ou un rechargement. */
     static synchronized Map<BlockState, Double> build(MinecraftServer server) {
         Map<BlockState, Double> known = table;
@@ -86,6 +129,12 @@ final class DirectSources {
             List<Object> rules = rules(server);
             double decay = NtmRadiation.decayPerStep(server.overworld());
             for (Block block : BuiltInRegistries.BLOCK) {
+                if (container(block) && !listed(block)) {
+                    for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                        built.put(state, CONTAINER);
+                    }
+                    continue;
+                }
                 if (!listed(block)) {
                     continue;
                 }
