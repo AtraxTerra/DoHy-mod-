@@ -5761,13 +5761,13 @@
         {
           "title": "La distance",
           "text": [
-            "Les blocs radioactifs compacts (uranium, plutonium, combustible, corium solide, dechets vitrifies) rayonnent en ligne droite, comme dans la vraie vie.",
-            "- Deux fois plus loin, quatre fois moins : a 2 blocs d'un bloc d'uranium on recoit 4 fois moins qu'au contact, a 10 blocs 100 fois moins.",
-            "- Au contact, un bloc donne autant que s'il etait dans ton inventaire.",
+            "Les blocs qui emettent des rayons penetrants (gamma, neutrons) rayonnent en ligne droite, comme dans la vraie vie : corium solide, combustible, dechets, dechets vitrifies.",
+            "- Deux fois plus loin, quatre fois moins : a 2 blocs on recoit 4 fois moins qu'a 1 bloc, a 10 blocs 100 fois moins.",
             "- Un mur entre la source et toi en arrete sa part, comme pour les abris : un bloc de beton en laisse passer 1 sur 2 000.",
             "- Un tas de blocs se protege lui-meme : seuls ceux du bord rayonnent.",
-            "- Ils ne rendent pas l'air radioactif ; les retombees, les poussieres, le sol vitrifie, le corium fondu et les fuites, si.",
-            "! Un bloc de polonium tue en quelques secondes au contact, et l'herbe meurt jusqu'a 12 blocs autour."
+            "- L'uranium, le thorium, le plutonium ou le polonium emettent surtout des particules alpha, que quelques centimetres d'air arretent : poses, ils ne rayonnent pas a distance, mais restent dangereux a manipuler.",
+            "- Ces blocs ne rendent pas l'air radioactif ; les retombees, les poussieres, le sol vitrifie, le corium fondu et les fuites, si.",
+            "! Un bloc de corium solide tue en quelques secondes au contact, et l'herbe meurt jusqu'a 9 blocs autour."
           ]
         },
         {

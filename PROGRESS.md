@@ -247,6 +247,25 @@ vraie vie dans le jeu ? », puis « La distance ».
 Détails : `docs/CONTENU_DOHY.md` (« Le rayonnement direct : la distance »), `docs/BALANCE.md`
 (§ 6 tresquinquagesies).
 
+**Suite : Space et Cursed** (« Pourrais-tu fixer ces petits problèmes »)
+
+- **Les tests en jeu** chargent maintenant NTM NEXT 1.0.5, Space 1.0.2 et Cursed 1.0.1, les jars du
+  serveur (CurseForge, mêmes tailles), en plus de CrankShaft.
+- **La force d'une source** est la plus grande entre son danger d'objet et sa règle de source (de NTM
+  ou d'un addon) : le bloc de corium solide prend celle de Cursed, 425 RAD/s au contact au lieu de 150.
+- **Découvert** : Cursed classe la radioactivité par type. L'uranium, le thorium, le plutonium, le
+  polonium, le schrabidium... n'émettent plus que de l'alpha et du radon : posés, ils ne rayonnent pas
+  à distance, comme en vrai (NTM ne les faisait déjà plus émettre dans l'air avec Cursed). Le journal
+  du démarrage nomme ces 19 blocs ; l'encyclopédie le dit.
+- **Le radon des déchets** : un bloc de déchets nucléaires relâche du radon et des retombées (NTM), qui
+  chargent l'air de sa section (jusqu'à 18,5 RAD/s) en plus de son rayonnement direct.
+
+| Vérifié en jeu (NTM NEXT, Space et Cursed) | Résultat |
+|---|---|
+| Forces | corium 425,4 ; uranium, polonium, pavés de corium 0 ; déchets 150 ; minerai de schrabidium 17,3 |
+| Bloc de déchets à 4 / 8 blocs, derrière du béton | 9,13 / 2,33 / 1,2 × 10⁻³ RAD/s |
+| Bloc de corium solide à 4 blocs | 25,9 RAD/s, le Geiger identique, l'air à côté à 0 |
+
 ### 2026-12-08 (suite) — Abris : les bétons et les blocs de protection
 
 Demandé le 2026-12-08 : « Ajoute aussi les autres blocs, béton de ntm et vanilla, et autres blocs
