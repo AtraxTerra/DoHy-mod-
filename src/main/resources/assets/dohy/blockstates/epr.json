@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dohy:block/epr/2_0_0"
+    },
+    "facing=east": {
+      "model": "dohy:block/epr/2_0_0",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dohy:block/epr/2_0_0",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dohy:block/epr/2_0_0",
+      "y": 270
+    }
+  }
+}

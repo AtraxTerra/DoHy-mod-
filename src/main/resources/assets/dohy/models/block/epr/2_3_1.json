@@ -1,0 +1,128 @@
+{
+  "textures": {
+    "beton": "dohy:block/epr/beton",
+    "particle": "dohy:block/epr/acier"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beton"
+        },
+        "west": {
+          "texture": "#beton"
+        },
+        "east": {
+          "texture": "#beton"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beton"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beton"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        0
+      ],
+      "to": [
+        9,
+        16,
+        4
+      ],
+      "faces": {
+        "south": {
+          "texture": "#beton"
+        },
+        "west": {
+          "texture": "#beton"
+        },
+        "east": {
+          "texture": "#beton"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        0
+      ],
+      "to": [
+        7,
+        16,
+        3
+      ],
+      "faces": {
+        "south": {
+          "texture": "#beton"
+        },
+        "west": {
+          "texture": "#beton"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        0
+      ],
+      "to": [
+        12,
+        16,
+        3
+      ],
+      "faces": {
+        "south": {
+          "texture": "#beton"
+        },
+        "east": {
+          "texture": "#beton"
+        }
+      }
+    }
+  ]
+}

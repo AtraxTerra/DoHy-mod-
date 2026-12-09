@@ -8,6 +8,8 @@
     "dohy:fuel_pump",
     "dohy:gmo_machine",
     "dohy:pool_exchanger",
+    "dohy:epr",
+    "dohy:epr_part",
     "dohy:research_lab",
     "dohy:silo",
     "dohy:terminal",

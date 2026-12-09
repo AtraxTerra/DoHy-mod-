@@ -341,5 +341,7 @@
   "item.dohy.paladium_storage_component": "Paladium ME Storage Component (16M)",
   "item.dohy.endium_storage_cell": "Endium ME Storage Cell (64M)",
   "item.dohy.endium_storage_component": "Endium ME Storage Component (64M)",
-  "block.dohy.pool_exchanger": "Pool Heat Exchanger"
+  "block.dohy.pool_exchanger": "Pool Heat Exchanger",
+  "block.dohy.epr": "EPR Reactor",
+  "block.dohy.epr_part": "EPR Reactor"
 }

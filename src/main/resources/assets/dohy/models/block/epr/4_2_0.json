@@ -1,0 +1,161 @@
+{
+  "textures": {
+    "acier": "dohy:block/epr/acier",
+    "jaune": "dohy:block/epr/jaune",
+    "particle": "dohy:block/epr/acier",
+    "port_vapeur": "dohy:block/epr/port_vapeur",
+    "poutre": "dohy:block/epr/poutre",
+    "vanne": "dohy:block/epr/vanne",
+    "vapeur": "dohy:block/epr/vapeur"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        9
+      ],
+      "to": [
+        7,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#poutre"
+        },
+        "south": {
+          "texture": "#poutre"
+        },
+        "west": {
+          "texture": "#poutre"
+        },
+        "east": {
+          "texture": "#poutre"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        12,
+        2
+      ],
+      "to": [
+        15,
+        16,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vapeur"
+        },
+        "south": {
+          "texture": "#vapeur"
+        },
+        "west": {
+          "texture": "#vapeur"
+        },
+        "east": {
+          "texture": "#vapeur"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        12,
+        1
+      ],
+      "to": [
+        14,
+        16,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vapeur"
+        },
+        "south": {
+          "texture": "#vapeur"
+        },
+        "west": {
+          "texture": "#vapeur"
+        },
+        "east": {
+          "texture": "#vapeur"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#port_vapeur",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#vanne"
+        },
+        "west": {
+          "texture": "#vanne"
+        },
+        "east": {
+          "texture": "#port_vapeur",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#acier"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        8,
+        2
+      ],
+      "to": [
+        14,
+        12,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#jaune"
+        },
+        "south": {
+          "texture": "#jaune"
+        },
+        "west": {
+          "texture": "#jaune"
+        },
+        "east": {
+          "texture": "#jaune"
+        },
+        "up": {
+          "texture": "#jaune"
+        }
+      }
+    }
+  ]
+}

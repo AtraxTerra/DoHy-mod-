@@ -1,0 +1,141 @@
+{
+  "textures": {
+    "acier_clair": "dohy:block/epr/acier_clair",
+    "particle": "dohy:block/epr/acier",
+    "vapeur": "dohy:block/epr/vapeur"
+  },
+  "elements": [
+    {
+      "from": [
+        13,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier_clair"
+        },
+        "west": {
+          "texture": "#acier_clair"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        5,
+        16,
+        3
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier_clair"
+        },
+        "west": {
+          "texture": "#acier_clair"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        0
+      ],
+      "to": [
+        8,
+        16,
+        8
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier_clair"
+        },
+        "west": {
+          "texture": "#acier_clair"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        0
+      ],
+      "to": [
+        13,
+        16,
+        11
+      ],
+      "faces": {
+        "south": {
+          "texture": "#acier_clair"
+        },
+        "west": {
+          "texture": "#acier_clair"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        11
+      ],
+      "to": [
+        6,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vapeur"
+        },
+        "south": {
+          "texture": "#vapeur"
+        },
+        "west": {
+          "texture": "#vapeur"
+        },
+        "east": {
+          "texture": "#vapeur"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        10
+      ],
+      "to": [
+        5,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vapeur"
+        },
+        "south": {
+          "texture": "#vapeur"
+        },
+        "west": {
+          "texture": "#vapeur"
+        },
+        "east": {
+          "texture": "#vapeur"
+        }
+      }
+    }
+  ]
+}

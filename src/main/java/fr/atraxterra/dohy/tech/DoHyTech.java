@@ -68,6 +68,7 @@ public final class DoHyTech {
                         fr.atraxterra.dohy.casino.DoHyCasino.items().forEach(output::accept);
                         output.accept(fr.atraxterra.dohy.faction.unesco.DoHyUnesco.PLAQUE_ITEM.get());
                         output.accept(fr.atraxterra.dohy.nuclear.pool.DoHyPool.EXCHANGER_ITEM.get());
+                        output.accept(fr.atraxterra.dohy.nuclear.epr.DoHyEpr.EPR_ITEM.get());
                     })
                     .build());
 
