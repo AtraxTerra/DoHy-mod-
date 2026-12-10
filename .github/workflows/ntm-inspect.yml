@@ -1,5 +1,5 @@
 name: ntm-inspect
-# Temporaire : la palette des blocs de NTM NEXT (les couleurs seulement, aucune image n'est gardee).
+# Temporaire : comment NTM NEXT fait fondre ses reacteurs (lecture seule : noms, membres, appels ; rien n'est garde).
 on:
   push:
     branches: [tmp/ntm-inspect]
@@ -7,6 +7,10 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
       - name: NTM NEXT 1.0.5
         run: |
           mkdir -p /tmp/ntm
@@ -26,61 +30,56 @@ jobs:
           curl -sS -L -A "$UA" -o /tmp/ntm/hbm.jar -w "NTM HTTP %{http_code}\n" \
             "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
           ls -la /tmp/ntm
-      - name: Palette
+      - name: Les fontes
         run: |
-          pip install --quiet pillow numpy
-          cd /tmp/ntm && mkdir x && cd x && unzip -q ../hbm.jar 'assets/hbm/textures/*' 'assets/hbm/models/block/*' 'assets/hbm/blockstates/*' 2>/dev/null || true
-          echo "== dossiers de textures"
-          find assets/hbm/textures -type d | sed 's#assets/hbm/textures/##' | sort | head -60
-          echo "== nombre de textures par dossier"
-          for d in $(find assets/hbm/textures -maxdepth 2 -type d); do echo "$(find $d -maxdepth 1 -name '*.png' | wc -l) $d"; done | sort -rn | head -20
+          cd /tmp/ntm
+          echo "== entrees du jar (corium, debris, detruit, fonte)"
+          unzip -l hbm.jar | awk '{print $4}' | grep -iE "corium|debris|pribris|destroyed|meltdown|melt|ruin|broken|wreck" | grep -v "textures/item" | head -150
+          mkdir x && cd x && unzip -q ../hbm.jar
+          echo "== traductions"
           python3 - <<'PY'
-          import os, re
-          import numpy as np
-          from PIL import Image
-          root = 'assets/hbm/textures'
-          want = re.compile(r'(pwr|reactor|vessel|steel|concrete|ducrete|casing|rbmk|zirnox|lead|tungsten|deco|struct|'
-                            r'hazard|machine_|block_|cmb|pipe|duct|tank|coil|watz|fusion|icf|dfc|bricks|brick|plate|'
-                            r'frame|beam|control|rod|turbine|chungus|tower|condenser|battery|redd|fensu)', re.I)
-          paths = []
-          for dirpath, _, files in os.walk(root):
+          import json, re
+          lang = json.load(open('assets/hbm/lang/en_us.json'))
+          for k, v in sorted(lang.items()):
+              if re.search(r'corium|pribris|debris|destroyed|meltdown|melt', k, re.I):
+                  print(k, '=', str(v)[:160])
+          PY
+          echo "== etats et modeles des blocs de corium et de debris"
+          for f in $(ls assets/hbm/blockstates | grep -iE "corium|pribris|debris|destroyed"); do echo "-- $f"; head -c 600 assets/hbm/blockstates/$f; echo; done
+          echo "== classes"
+          find . -name '*.class' | sed 's#^\./##' | grep -iE "corium|pribris|debris|destroyed|meltdown|zirnox|PWR|rbmkbase|RBMKBase|TileEntityRBMK|reactor" | head -120
+      - name: Les appels
+        run: |
+          cd /tmp/ntm/x
+          python3 - <<'PY'
+          import os, re, subprocess
+          classes = []
+          for root, _, files in os.walk('.'):
               for f in files:
-                  if f.endswith('.png') and want.search(f):
-                      paths.append(os.path.join(dirpath, f))
-          paths.sort()
-          print('== textures retenues :', len(paths))
-          def hexc(c):
-              return '#%02x%02x%02x' % tuple(int(round(v)) for v in c[:3])
-          def kmeans(px, k=5, it=12):
-              rng = np.random.default_rng(1)
-              c = px[rng.choice(len(px), min(k, len(px)), replace=False)].astype(float)
-              for _ in range(it):
-                  d = ((px[:, None, :] - c[None, :, :]) ** 2).sum(-1)
-                  lab = d.argmin(1)
-                  for j in range(len(c)):
-                      sel = px[lab == j]
-                      if len(sel):
-                          c[j] = sel.mean(0)
-              d = ((px[:, None, :] - c[None, :, :]) ** 2).sum(-1)
-              lab = d.argmin(1)
-              share = np.bincount(lab, minlength=len(c)) / len(px)
-              order = np.argsort(-share)
-              return [(c[j], share[j]) for j in order]
-          for p in paths[:900]:
-              try:
-                  im = Image.open(p).convert('RGBA')
-              except Exception as e:
-                  continue
-              a = np.asarray(im).reshape(-1, 4)
-              a = a[a[:, 3] > 200][:, :3].astype(float)
-              if len(a) < 16:
-                  continue
-              if len(a) > 4096:
-                  a = a[np.random.default_rng(2).choice(len(a), 4096, replace=False)]
-              lum = (0.2126 * a[:, 0] + 0.7152 * a[:, 1] + 0.0722 * a[:, 2])
-              pal = kmeans(a)
-              rel = os.path.relpath(p, root)
-              print('%-70s %4dx%-4d moy %s lum %3.0f..%3.0f | %s' % (rel, im.width, im.height, hexc(a.mean(0)),
-                    np.percentile(lum, 5), np.percentile(lum, 95),
-                    ' '.join('%s %2.0f%%' % (hexc(c), 100 * s) for c, s in pal)))
+                  if f.endswith('.class') and re.search(r'(?i)(corium|pribris|debris|destroyed|zirnox|pwrcontroller|'
+                                                       r'controllerpwr|rbmkbase)', f) and '$' not in f:
+                      classes.append(os.path.join(root, f)[2:-6])
+          classes.sort()
+          print('== classes lues :', len(classes))
+          want = re.compile(r'(?i)(melt|explode|destroy|animatetick|randomtick|corium|debris|spawn|onremove|tick|'
+                            r'blow|rupture|breach|leak|spread|flow|solidif)')
+          for c in classes[:40]:
+              out = subprocess.run(['javap', '-p', '-c', '-cp', '.', c.replace('/', '.')], capture_output=True,
+                                   text=True).stdout.splitlines()
+              print('\n==============', c)
+              keep = False
+              shown = 0
+              for line in out:
+                  s = line.strip()
+                  if line.startswith('  ') and not line.startswith('    ') and s.endswith((';', '{')) and '(' in s:
+                      keep = bool(want.search(s.split('(')[0]))
+                      print('  ' + s[:200])
+                      shown = 0
+                      continue
+                  if line.startswith('  ') and not line.startswith('    ') and s.endswith(';'):
+                      print('  ' + s[:200])
+                      continue
+                  if keep and shown < 140 and ('invoke' in s or 'getstatic' in s or 'ldc' in s or 'new ' in s):
+                      print('      ' + re.sub(r'^\d+: ', '', s)[:180])
+                      shown += 1
           PY
