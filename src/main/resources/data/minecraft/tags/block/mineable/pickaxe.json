@@ -10,6 +10,8 @@
     "dohy:pool_exchanger",
     "dohy:epr",
     "dohy:epr_part",
+    "dohy:epr_console",
+    "dohy:epr_console_part",
     "dohy:research_lab",
     "dohy:silo",
     "dohy:terminal",

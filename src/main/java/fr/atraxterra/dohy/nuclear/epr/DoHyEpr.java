@@ -24,7 +24,8 @@ import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 /**
  * Le reacteur EPR (European Pressurized Reactor, Framatome, EDF et Siemens) : un reacteur
  * a eau sous pression de troisieme generation, pour NTM NEXT. Un bloc qui se deploie en
- * 5 x 5 x 15 ({@link Epr}) ; ses parties ({@link EprPartBlock}) portent le modele.
+ * 5 x 5 x 15 ({@link Epr}) ; ses parties ({@link EprPartBlock}) portent le modele. Et son pupitre de
+ * conduite ({@link EprConsoleBlock}), un second multibloc, a la maniere du pupitre du RBMK de NTM.
  */
 public final class DoHyEpr {
 
@@ -48,6 +49,21 @@ public final class DoHyEpr {
     /** La salle de commande. */
     public static final DeferredHolder<MenuType<?>, MenuType<EprMenu>> MENU =
             MENUS.register("epr", () -> new MenuType<>(EprMenu::new, FeatureFlags.VANILLA_SET));
+
+    /** Le pupitre de conduite : sa commande (le module de l'arret d'urgence), ses parties, son menu. */
+    public static final DeferredBlock<EprConsoleBlock> CONSOLE = BLOCKS.registerBlock("epr_console",
+            EprConsoleBlock::new, properties -> properties.mapColor(MapColor.METAL).strength(5.0f, 12.0f)
+                    .sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredBlock<EprConsolePartBlock> CONSOLE_PART = BLOCKS.registerBlock("epr_console_part",
+            EprConsolePartBlock::new, properties -> properties.mapColor(MapColor.METAL).strength(5.0f, 12.0f)
+                    .sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> CONSOLE_ITEM =
+            ITEMS.registerSimpleBlockItem(CONSOLE, properties -> properties.rarity(Rarity.RARE));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EprConsoleBlockEntity>> CONSOLE_TYPE =
+            TYPES.register("epr_console", () -> new BlockEntityType<>(EprConsoleBlockEntity::new,
+                    Set.of(CONSOLE.get())));
+    public static final DeferredHolder<MenuType<?>, MenuType<EprConsoleMenu>> CONSOLE_MENU =
+            MENUS.register("epr_console", () -> new MenuType<>(EprConsoleMenu::new, FeatureFlags.VANILLA_SET));
 
     private DoHyEpr() {
     }

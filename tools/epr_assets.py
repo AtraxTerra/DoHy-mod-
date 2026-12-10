@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Le reacteur EPR : un multibloc de 5 x 5 x 15, la cuve du reacteur, en maillage lisse.
+"""Le reacteur EPR : un multibloc de 5 x 5 x 15, la cuve du reacteur, en maillage lisse ; et son
+pupitre de conduite, un second multibloc de 5 x 3 x 2.
 
     python3 -I tools/epr_assets.py                  ecrit les assets et le code genere
     python3 -I tools/epr_assets.py --check          verifie qu'ils sont a jour (CI)
@@ -7,8 +8,8 @@
                                                     ecrit aussi des apercus (textures, reacteur)
 
 L'EPR (Framatome, EDF, Siemens) est un reacteur a eau sous pression de troisieme generation :
-4590 MW thermiques, quatre boucles, 155 bar. DoHy en montre la cuve, nue, comme sur les planches
-de l'IRSN et les images de synthese d'EDF, ronde et lisse :
+4590 MW thermiques, quatre boucles, 155 bar. DoHy en montre la cuve, nue, ronde et lisse, comme sur
+les deux images donnees par le joueur (une planche en coupe, une image de synthese) :
 
   - le puits de cuve : un socle rond de beton, son collier d'acier a rayures, la porte du sas (le
     bloc de commande, son ecran d'etat) entre deux hublots ronds sur le recuperateur de corium (ils
@@ -36,7 +37,12 @@ l'autre l'eclairage glisse sans marche, reflet compris, et le jeu ne l'ombre plu
 ("shade_quads": false). La lumiere vient d'en haut, devant, a gauche ; elle tourne avec la machine.
 
 Les decors (la porte, ses ecrans, les hublots, les rayures, le bain de corium) sont peints ici,
-dans l'esprit de NTM NEXT. Rien n'est copie de NTM ni des images d'EDF.
+dans l'esprit de NTM NEXT. Rien n'est copie de NTM ni des images donnees.
+
+Le pupitre de conduite (voir plus bas) est fait de meme : un pupitre incline de cinq modules,
+l'arret d'urgence au milieu, devant un mur d'ecrans ; ses cases, ses ecrans peints par etat (eteint,
+arret, marche, alarme), son objet, et EprConsoleShapes.java (ses boites de collision, la place de ses
+ecrans pour le rendu vivant du jeu).
 """
 
 import hashlib
@@ -341,10 +347,155 @@ def puits(t):
     t.glow(8, 8, 9.0, "#2a2f36", 0.35)
 
 
+# -- Le pupitre de conduite : ses deux modules, le grand ecran et les six petits ----------------
+
+P_ETATS = ("eteint", "arret", "marche", "alarme")
+# le fond de l'ecran, un assemblage, le centre du coeur, l'accent
+P_COLORS = {
+    "eteint": ("#06080a", "#0b0f13", "#0d1217", "#0d1217"),
+    "arret": ("#08121a", "#223c54", "#3c6a8c", "#f2b134"),
+    "marche": ("#06141c", "#1c7c9c", "#c4f4ff", "#46e07a"),
+    "alarme": ("#1a0707", "#9c2a21", "#ffb49e", "#ef4b3c"),
+}
+
+
+def tableau_fond(t):
+    t.fill("#2a2e34")
+    t.noise(0.03, 2.5)
+    t.bevel(0, 0, 16, 16, 0.35, 1.35, 0.6)
+
+
+def petit_ecran(t, u0, v0, u1, v1, bars):
+    t.rect(u0, v0, u1, v1, "#0b1013")
+    t.bevel(u0, v0, u1, v1, 0.25, 0.6, 1.5)
+    for k, (w, c) in enumerate(bars):
+        t.rect(u0 + 0.6, v0 + 0.7 + k * 0.9, u0 + 0.6 + w, v0 + 1.1 + k * 0.9, c, 0.85)
+
+
+def touche(t, u, v, size, color):
+    t.rect(u - 0.15, v - 0.15, u + size + 0.15, v + size + 0.15, "#14171a")
+    t.rect(u, v, u + size, v + size, color)
+    t.bevel(u, v, u + size, v + size, 0.3, 1.2, 0.6)
+
+
+def tableau(t):
+    """Un module du pupitre : un petit ecran, la place d'un cadran, deux rangees de touches, deux
+    curseurs."""
+    tableau_fond(t)
+    petit_ecran(t, 1.3, 1.5, 8.6, 6.0, ((5.2, "#3fd8ec"), (3.6, "#46e07a"), (4.4, "#3fd8ec"), (2.2, "#f2b134")))
+    t.paint(t.circle_mask(12.2, 3.8, 2.5), "#16191d")
+    t.paint(t.ring_mask(12.2, 3.8, 2.2, 2.5), "#7d858e")
+    caps = ("#46e07a", "#e9edf0", "#e9edf0", "#f2b134", "#e9edf0", "#ef4b3c")
+    for row, v in enumerate((7.6, 10.2)):
+        for i in range(6):
+            touche(t, 1.5 + i * 2.25, v, 1.6, caps[(i + 2 * row) % 6])
+    for v, at in ((13.2, 5.0), (14.5, 10.5)):
+        t.rect(1.6, v, 14.4, v + 0.35, "#0b0c0e")
+        t.rect(at, v - 0.35, at + 1.0, v + 0.7, "#aab2ba")
+        t.bevel(at, v - 0.35, at + 1.0, v + 0.7, 0.2, 1.25, 0.6)
+
+
+def tableau_au(t):
+    """Le module du milieu : la place de l'arret d'urgence dans son carre raye, deux ecrans, deux cles,
+    une rangee de touches."""
+    tableau_fond(t)
+    t.stripes(1.6, "#e3b326", "#1f2024", 45.0, t.round_rect_mask(4.5, 4.4, 11.5, 11.4, 0.9))
+    t.paint(t.circle_mask(8.0, 7.9, 2.7), "#1b1d21")
+    petit_ecran(t, 1.2, 1.2, 6.6, 3.6, ((3.8, "#46e07a"), (2.6, "#3fd8ec")))
+    petit_ecran(t, 9.4, 1.2, 14.8, 3.6, ((3.2, "#f2b134"), (4.0, "#3fd8ec")))
+    for u in (2.6, 13.4):
+        t.shade(t.circle_mask(u + 0.15, 8.05, 1.2), 0.55)
+        t.paint(t.circle_mask(u, 7.9, 1.1), "#8c949c")
+        t.rect(u - 0.15, 7.1, u + 0.15, 8.7, "#1b1d21")
+    caps = ("#e9edf0", "#46e07a", "#e9edf0", "#f2b134", "#e9edf0", "#ef4b3c", "#e9edf0")
+    for i, c in enumerate(caps):
+        touche(t, 1.4 + i * 1.95, 12.8, 1.5, c)
+
+
+def carte(etat):
+    """Le grand ecran du mur (34 x 25 pixels de modele) : la carte du coeur, ses 241 assemblages, un
+    point sur ceux qui portent une grappe, et deux colonnes de jauges."""
+    bg, cell, hot, accent = P_COLORS[etat]
+
+    def draw(t):
+        sx, sy = 16.0 / 34.0, 16.0 / 25.0
+
+        def r(x0, y0, x1, y1, color, opacity=1.0):
+            t.rect(x0 * sx, y0 * sy, x1 * sx, y1 * sy, color, opacity)
+
+        t.fill(bg)
+        pitch = 1.3
+        x_map, y_map = (34.0 - 17 * pitch) / 2.0, (25.0 - 17 * pitch) / 2.0 + 0.35
+        rods = set(RODS)
+        for row, count in enumerate(CORE_ROWS):
+            off = (17 - count) // 2
+            for i in range(count):
+                col = off + i
+                d = min(1.0, math.hypot(row - 8, col - 8) / 9.0 * 1.15)
+                color = hexc(hot) * (1 - d) + hexc(cell) * d
+                x, y = x_map + col * pitch, y_map + row * pitch
+                r(x, y, x + pitch - 0.3, y + pitch - 0.3, color)
+                if (row - 8, col - 8) in rods and etat != "eteint":
+                    r(x + 0.3, y + 0.3, x + pitch - 0.6, y + pitch - 0.6, bg, 0.55)
+        for k in range(5):
+            w = (2.6, 1.6, 3.0, 2.2, 1.2)[k]
+            r(1.0, 4.0 + k * 4.0, 4.6, 6.6 + k * 4.0, cell, 0.35)
+            r(1.3, 4.5 + k * 4.0, 1.3 + w, 5.2 + k * 4.0, accent)
+            r(1.3, 5.6 + k * 4.0, 1.3 + w * 0.6, 6.0 + k * 4.0, hot, 0.7)
+            h = (1.6, 2.4, 1.1, 2.0, 2.8)[k]
+            r(29.4, 4.0 + k * 4.0, 33.0, 6.6 + k * 4.0, cell, 0.35)
+            for j in range(4):
+                hj = h * (0.5 + 0.5 * ((j * 7 + k * 3) % 5) / 4.0) * 0.8
+                r(29.8 + j * 0.8, 6.3 + k * 4.0 - hj, 30.3 + j * 0.8, 6.3 + k * 4.0, accent)
+        r(1.0, 1.2, 10.0, 2.0, accent)
+        r(24.0, 1.2, 33.0, 2.0, cell)
+        if etat != "eteint":
+            t.glow(8.0, 8.3, 7.5, hot, 0.10)
+    return draw
+
+
+def ecrans(etat):
+    """Les six petits ecrans du mur, deux colonnes de trois (17 x 8 pixels de modele chacun) : une
+    courbe, des barres, des jauges."""
+    bg, cell, hot, accent = P_COLORS[etat]
+
+    def draw(t):
+        t.fill(bg)
+        for col in range(2):
+            for row in range(3):
+                u0, v0 = col * 8.0, row * 16.0 / 3.0
+                kind = col * 3 + row
+                t.rect(u0 + 0.35, v0 + 0.35, u0 + 3.6, v0 + 0.85, accent if kind % 2 == 0 else cell)
+                if kind in (0, 4):
+                    for j in range(14):
+                        x = u0 + 0.5 + j * 0.5
+                        y = v0 + 4.6 - 3.0 * (1.0 - math.exp(-j / 4.0)) * (1.0 if kind == 0 else 0.6) \
+                            - 0.25 * math.sin(j * 1.7 + kind)
+                        t.rect(x, y, x + 0.42, y + 0.3, hot)
+                        t.rect(x, y + 0.3, x + 0.42, v0 + 4.9, cell, 0.5)
+                elif kind in (1, 5):
+                    for j in range(4):
+                        w = (5.6, 3.4, 4.6, 2.2)[(j + kind) % 4]
+                        t.rect(u0 + 0.5, v0 + 1.4 + j * 0.9, u0 + 0.5 + w, v0 + 1.9 + j * 0.9,
+                               accent if j == 0 else cell)
+                else:
+                    for j in range(6):
+                        h = (2.6, 1.4, 3.2, 2.0, 2.9, 1.1)[(j + kind) % 6]
+                        t.rect(u0 + 0.6 + j * 1.2, v0 + 4.8 - h, u0 + 1.4 + j * 1.2, v0 + 4.8,
+                               hot if j == 2 else cell)
+    return draw
+
+
 DECORS = {
     "porte": porte, "hublot": hublot, "hublot_corium": hublot_corium, "corium": corium, "puits": puits,
     "ecran_arret": ecran("arret"), "ecran_marche": ecran("marche"), "ecran_alarme": ecran("alarme"),
+    "tableau": tableau, "tableau_au": tableau_au,
 }
+for _etat in P_ETATS:
+    DECORS["carte_" + _etat] = carte(_etat)
+    DECORS["ecrans_" + _etat] = ecrans(_etat)
+# les ecrans du mur sont grands : deux fois plus de points
+DECOR_RES = {name: 256 for name in DECORS if name.startswith(("carte_", "ecrans_"))}
 
 # --------------------------------------------------------------------------------------------
 # Les matieres : la couleur sous la lumiere, rangee par direction
@@ -373,6 +524,8 @@ MATIERES = {
     "chaud": ("#bf3a2c", 0.30, 18.0),         # celle des tubulures chaudes
     "beton": ("#a3a29b", 0.00, 8.0),          # le beton du puits
     "noir": ("#131518", 0.05, 8.0),           # l'ombre d'un alesage
+    "pupitre": ("#39414b", 0.20, 14.0),       # la tole peinte du pupitre de conduite
+    "jaune": ("#d6a32a", 0.25, 16.0),         # le socle de son arret d'urgence
 }
 
 RAYURES_W, RAYURES_H = 1024, 16
@@ -440,7 +593,7 @@ def texture_images(names):
         elif name == "rayures":
             images[name] = rayures_image()
         elif name in DECORS:
-            t = HD(name)
+            t = HD(name, DECOR_RES.get(name, TEX_RES))
             DECORS[name](t)
             images[name] = t.image()
         else:
@@ -1000,20 +1153,20 @@ def r6(v):
     return int(v) if v == int(v) else v
 
 
-def cell_of(point):
+def cell_of(point, size=SIZE):
     """La case d'un point (une facette peut deborder d'un rien hors de la machine)."""
     c = []
     for i in range(3):
         k = int(math.floor(point[i] / 16.0))
-        c.append(min(max(k, 0), SIZE[i] - 1))
+        c.append(min(max(k, 0), size[i] - 1))
     return tuple(c)
 
 
-def cut(faces):
+def cut(faces, size=SIZE):
     """Les facettes de chaque case : celle de leur centre. {(cx, cy, cz): [Face, ...]}"""
     cells = {}
     for f in faces:
-        cells.setdefault(cell_of(f.centroid()), []).append(f)
+        cells.setdefault(cell_of(f.centroid(), size), []).append(f)
     return cells
 
 
@@ -1060,7 +1213,8 @@ def all_materials():
     """Toutes les matieres des maillages : {nom dans le .mtl: (texture, lumiere)}."""
     found = {}
     extras = [f for etat in ETATS for f in controller_extras(etat, True)]
-    for f in FACES + MINI_FACES + extras:
+    extras += [f for etat in P_ETATS for f in console_screens(etat)]
+    for f in FACES + MINI_FACES + P_FACES + P_MINI_FACES + extras:
         found[material_name(f)] = (f.mat, f.light)
     return found
 
@@ -1229,6 +1383,418 @@ def shapes_java(solid_boxes):
 
 
 # --------------------------------------------------------------------------------------------
+# Le pupitre de conduite
+# --------------------------------------------------------------------------------------------
+#
+# 5 x 3 x 2 cases : devant, un pupitre incline de cinq modules (au milieu, l'arret d'urgence) ;
+# derriere, un mur d'ecrans (le grand, la carte du coeur, entre deux colonnes de trois petits).
+# Le meme repere que le reacteur : x vers la droite de la machine, z vers l'arriere, la face avant
+# en z = 0 ; vu de face, la gauche est donc du cote des grands x.
+
+P_SIZE = (5, 3, 2)
+P_CONTROLLER = (2, 0, 0)
+P_W = P_SIZE[0] * 16.0
+P_BACK = 19.0             # ou le pupitre rejoint le mur
+P_DESK = (10.8, 15.6)     # la hauteur du plan incline : devant (z = 1), au mur
+P_TOP = 48.0
+P_SCREEN = (23.0, 20.0, 57.0, 45.0)       # le grand ecran : x0, y0, x1, y1
+P_SIDE_X = ((60.5, 77.5), (2.5, 19.5))    # les petits : la colonne de gauche (vu de face), celle de droite
+P_SIDE_Y = ((37.0, 45.0), (28.5, 36.5), (20.0, 28.0))
+P_LIGHT = 11              # la lumiere des ecrans allumes
+P_MODULE = (3.4, 18.4)    # les modules du plan incline, de z a z
+
+
+def desk_y(z):
+    return P_DESK[0] + (z - 1.0) * (P_DESK[1] - P_DESK[0]) / (P_BACK - 1.0)
+
+
+def fillet(a, corner, b, radius, steps=5):
+    """Un coin arrondi d'un profil : les points de l'arc tangent aux cotes corner-a et corner-b."""
+    ua = (a[0] - corner[0], a[1] - corner[1])
+    ub = (b[0] - corner[0], b[1] - corner[1])
+    la, lb = math.hypot(*ua), math.hypot(*ub)
+    ua, ub = (ua[0] / la, ua[1] / la), (ub[0] / lb, ub[1] / lb)
+    half = math.acos(max(-1.0, min(1.0, ua[0] * ub[0] + ua[1] * ub[1]))) / 2.0
+    reach = radius / math.tan(half)
+    bis = (ua[0] + ub[0], ua[1] + ub[1])
+    lbis = math.hypot(*bis)
+    center = (corner[0] + bis[0] / lbis * radius / math.sin(half), corner[1] + bis[1] / lbis * radius / math.sin(half))
+    p0 = (corner[0] + ua[0] * reach, corner[1] + ua[1] * reach)
+    p1 = (corner[0] + ub[0] * reach, corner[1] + ub[1] * reach)
+    a0 = math.atan2(p0[1] - center[1], p0[0] - center[0])
+    a1 = math.atan2(p1[1] - center[1], p1[0] - center[0])
+    while a1 - a0 > math.pi:
+        a1 -= 2.0 * math.pi
+    while a1 - a0 < -math.pi:
+        a1 += 2.0 * math.pi
+    return [(center[0] + radius * math.cos(a0 + (a1 - a0) * k / steps),
+             center[1] + radius * math.sin(a0 + (a1 - a0) * k / steps)) for k in range(steps + 1)]
+
+
+def grid_cuts(lo, hi):
+    """Les limites de cases strictement entre lo et hi."""
+    found = []
+    k = math.floor(lo / 16.0) + 1
+    while k * 16.0 < hi - 1e-6:
+        if k * 16.0 > lo + 1e-6:
+            found.append(k * 16.0)
+        k += 1
+    return found
+
+
+def subdivide(poly):
+    """Un polygone (deux coordonnees) dont les cotes sont coupes aux limites des cases."""
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        out.append(p)
+        ts = set()
+        for axis in (0, 1):
+            if abs(q[axis] - p[axis]) > 1e-9:
+                for edge in grid_cuts(min(p[axis], q[axis]), max(p[axis], q[axis])):
+                    ts.add(round((edge - p[axis]) / (q[axis] - p[axis]), 9))
+        for t in sorted(ts):
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def clip_half(poly, axis, limit, keep_low):
+    """Un polygone coupe par une droite : ce qui reste du cote demande (Sutherland-Hodgman)."""
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        inside_p = p[axis] <= limit + 1e-9 if keep_low else p[axis] >= limit - 1e-9
+        inside_q = q[axis] <= limit + 1e-9 if keep_low else q[axis] >= limit - 1e-9
+        if inside_p:
+            out.append(p)
+        if inside_p != inside_q:
+            t = (limit - p[axis]) / (q[axis] - p[axis])
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def extrude_x(out, profile, x0, x1, mat, smooth=40.0):
+    """Un profil ferme (z, y) tire le long de x, de x0 a x1, ses deux bouts fermes. Deux cotes qui
+    font moins de `smooth` degres sont lisses l'un dans l'autre ; les autres aretes restent vives. Tout
+    est coupe aux limites des cases ; rien n'est pose a plat sur le sol."""
+    pts = subdivide(profile)
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    sign = 1.0 if area > 0 else -1.0
+    normals = []
+    for i in range(n):
+        p, q = pts[i], pts[(i + 1) % n]
+        dz, dy = q[0] - p[0], q[1] - p[1]
+        length = math.hypot(dz, dy)
+        normals.append((sign * dy / length, -sign * dz / length))
+    limit = math.cos(math.radians(smooth))
+
+    def at(vertex, edge):
+        prev, cur = normals[(vertex - 1) % n], normals[vertex % n]
+        if prev[0] * cur[0] + prev[1] * cur[1] >= limit:
+            sz, sy = prev[0] + cur[0], prev[1] + cur[1]
+            length = math.hypot(sz, sy)
+            return (0.0, sy / length, sz / length)
+        return (0.0, normals[edge][1], normals[edge][0])
+
+    xs = [x0] + grid_cuts(x0, x1) + [x1]
+    for xa, xb in zip(xs, xs[1:]):
+        for i in range(n):
+            p, q = pts[i], pts[(i + 1) % n]
+            if p[1] < 1e-9 and q[1] < 1e-9:
+                continue
+            na, nb = at(i, i), at(i + 1, i)
+            add_face(out, [(xa, p[1], p[0]), (xb, p[1], p[0]), (xb, q[1], q[0]), (xa, q[1], q[0])],
+                     [na, na, nb, nb], mat)
+    zs = [min(p[0] for p in pts)] + grid_cuts(min(p[0] for p in pts), max(p[0] for p in pts)) \
+        + [max(p[0] for p in pts)]
+    ys = [min(p[1] for p in pts)] + grid_cuts(min(p[1] for p in pts), max(p[1] for p in pts)) \
+        + [max(p[1] for p in pts)]
+    for x, nx in ((x0, -1.0), (x1, 1.0)):
+        for za, zb in zip(zs, zs[1:]):
+            for ya, yb in zip(ys, ys[1:]):
+                piece = clip_half(clip_half(clip_half(clip_half(pts, 0, za, False), 0, zb, True), 1, ya, False),
+                                  1, yb, True)
+                if len(piece) < 3:
+                    continue
+                cz = sum(q[0] for q in piece) / len(piece)
+                cy = sum(q[1] for q in piece) / len(piece)
+                for i, a in enumerate(piece):
+                    b = piece[(i + 1) % len(piece)]
+                    if abs((a[0] - cz) * (b[1] - cy) - (b[0] - cz) * (a[1] - cy)) < 1e-9:
+                        continue
+                    add_face(out, [(x, cy, cz), (x, a[1], a[0]), (x, b[1], b[0])], [(nx, 0.0, 0.0)] * 3, mat)
+
+
+def add_split(out, corners, normal, mat, uv=None, light=0):
+    """Un rectangle plat (ses quatre coins dans l'ordre, les uv de meme), coupe aux limites des
+    cases. Ses deux cotes ne doivent pas avancer le long d'un meme axe."""
+    c0, c1, _, c3 = corners
+    es, et = vsub(c1, c0), vsub(c3, c0)
+
+    def cuts(edge):
+        found = {0.0, 1.0}
+        for axis in range(3):
+            if abs(edge[axis]) < 1e-9:
+                continue
+            for limit in grid_cuts(min(c0[axis], c0[axis] + edge[axis]), max(c0[axis], c0[axis] + edge[axis])):
+                found.add((limit - c0[axis]) / edge[axis])
+        return sorted(found)
+
+    if any(abs(es[axis]) > 1e-9 and abs(et[axis]) > 1e-9 for axis in range(3)):
+        raise SystemExit("add_split : un rectangle de travers")
+
+    def point(a, b):
+        return vadd(c0, vadd(vmul(es, a), vmul(et, b)))
+
+    def tex(a, b):
+        top = (uv[0][0] + (uv[1][0] - uv[0][0]) * a, uv[0][1] + (uv[1][1] - uv[0][1]) * a)
+        low = (uv[3][0] + (uv[2][0] - uv[3][0]) * a, uv[3][1] + (uv[2][1] - uv[3][1]) * a)
+        return (top[0] + (low[0] - top[0]) * b, top[1] + (low[1] - top[1]) * b)
+
+    sa, ta = cuts(es), cuts(et)
+    for a0, a1 in zip(sa, sa[1:]):
+        for b0, b1 in zip(ta, ta[1:]):
+            quad = ((a0, b0), (a1, b0), (a1, b1), (a0, b1))
+            add_face(out, [point(a, b) for a, b in quad], [normal] * 4, mat,
+                     [tex(a, b) for a, b in quad] if uv is not None else None, light)
+
+
+def box_split(out, x0, y0, z0, x1, y1, z1, mat, skip=()):
+    """Une boite a faces plates, coupee aux limites des cases (skip : les faces a ne pas faire)."""
+    quads = {
+        "north": ([(x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0)], (0.0, 0.0, -1.0)),
+        "south": ([(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)], (0.0, 0.0, 1.0)),
+        "west": ([(x0, y1, z0), (x0, y1, z1), (x0, y0, z1), (x0, y0, z0)], (-1.0, 0.0, 0.0)),
+        "east": ([(x1, y1, z1), (x1, y1, z0), (x1, y0, z0), (x1, y0, z1)], (1.0, 0.0, 0.0)),
+        "up": ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0.0, 1.0, 0.0)),
+        "down": ([(x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0)], (0.0, -1.0, 0.0)),
+    }
+    for name, (corners, normal) in quads.items():
+        if name not in skip:
+            add_split(out, corners, normal, mat)
+
+
+def slope_point(x, z, lift=0.0):
+    """Un point du plan incline, souleve de `lift` le long de sa normale."""
+    n = slope_normal()
+    return (x, desk_y(z) + n[1] * lift, z + n[2] * lift)
+
+
+def slope_normal():
+    dz, dy = P_BACK - 1.0, P_DESK[1] - P_DESK[0]
+    length = math.hypot(dz, dy)
+    return (0.0, dz / length, -dy / length)
+
+
+def module_point(k, u, v, lift=0.0):
+    """Un point du module k du pupitre, donne dans sa texture (u, v de 0 a 16)."""
+    x1 = k * 16.0 + 15.0
+    return slope_point(x1 - u / 16.0 * 14.0, P_MODULE[1] - v / 16.0 * (P_MODULE[1] - P_MODULE[0]), lift)
+
+
+def console(detail=2):
+    """Le pupitre, sans ses ecrans. detail 2 : le modele du jeu ; 1 : l'objet."""
+    out = []
+    steps = 5 if detail == 2 else 2
+    nose = fillet((1.0, 2.2), (1.0, P_DESK[0]), (P_BACK, P_DESK[1]), 1.6, steps)
+    desk = [(3.0, 0.0), (3.0, 2.2), (1.0, 2.2)] + nose + [(P_BACK, P_DESK[1]), (P_BACK, 0.0)]
+    extrude_x(out, desk, 0.0, P_W, "pupitre")
+    wall = [(P_BACK, 0.0)] + fillet((P_BACK, 0.0), (P_BACK, P_TOP), (32.0, P_TOP), 3.0, steps) \
+        + fillet((P_BACK, P_TOP), (32.0, P_TOP), (32.0, 0.0), 2.0, steps) + [(32.0, 0.0)]
+    extrude_x(out, wall, 0.0, P_W, "pupitre")
+    normal = slope_normal()
+    for k in range(P_SIZE[0]):
+        tex = "tableau_au" if k == P_CONTROLLER[0] else "tableau"
+        corners = [module_point(k, 0.0, 0.0, 0.06), module_point(k, 16.0, 0.0, 0.06),
+                   module_point(k, 16.0, 16.0, 0.06), module_point(k, 0.0, 16.0, 0.06)]
+        add_split(out, corners, normal, tex, [(0.0, 0.0), (16.0, 0.0), (16.0, 16.0), (0.0, 16.0)])
+        n = 12 if detail == 2 else 6
+        if k == P_CONTROLLER[0]:
+            # l'arret d'urgence : un socle jaune, un champignon rouge
+            dome = arc(0.0, 0.6, 1.84, 22.4, 90.0, 4 if detail == 2 else 2)
+            lathe(out, [(2.1, 0.0, "jaune"), (2.1, 0.45), (1.0, 0.45, "acier_sombre"), (1.0, 0.9),
+                        (1.7, 0.9, "chaud"), (1.7, 1.3)] + dome, n, "chaud", module_point(k, 8.0, 7.9),
+                  axis=normal, split=False)
+        elif detail == 2:
+            # le cadran : un bouton rond
+            lathe(out, [(1.5, 0.0), (1.5, 0.5), (1.15, 0.95), (0.0, 0.95)], n, "acier",
+                  module_point(k, 12.2, 3.8), axis=normal, split=False)
+    # les cadres des ecrans, en saillie du mur
+    box_split(out, P_SCREEN[0] - 1.0, P_SCREEN[1] - 1.0, P_BACK - 0.7, P_SCREEN[2] + 1.0, P_SCREEN[3] + 0.8,
+              P_BACK + 0.2, "acier_sombre", skip=("south",))
+    for x0, x1 in P_SIDE_X:
+        for y0, y1 in P_SIDE_Y:
+            box_split(out, x0 - 0.6, y0 - 0.6, P_BACK - 0.5, x1 + 0.6, y1 + 0.6, P_BACK + 0.2, "acier_sombre",
+                      skip=("south",))
+    return out
+
+
+def console_screens(etat):
+    """Les sept ecrans du mur, selon l'etat : eteints tant que le pupitre n'a pas de reacteur."""
+    out = []
+    light = 0 if etat == "eteint" else P_LIGHT
+    front = (0.0, 0.0, -1.0)
+    x0, y0, x1, y1 = P_SCREEN
+    z = P_BACK - 0.7 - 0.05
+    add_split(out, [(x1, y1, z), (x0, y1, z), (x0, y0, z), (x1, y0, z)], front, "carte_" + etat,
+              [(0.0, 0.0), (16.0, 0.0), (16.0, 16.0), (0.0, 16.0)], light)
+    z = P_BACK - 0.5 - 0.05
+    for col, (x0, x1) in enumerate(P_SIDE_X):
+        for row, (y0, y1) in enumerate(P_SIDE_Y):
+            u0, v0 = col * 8.0, row * 16.0 / 3.0
+            u1, v1 = u0 + 8.0, v0 + 16.0 / 3.0
+            add_split(out, [(x1, y1, z), (x0, y1, z), (x0, y0, z), (x1, y0, z)], front, "ecrans_" + etat,
+                      [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], light)
+    return out
+
+
+def console_exists(cell):
+    """Les cases du pupitre : la rangee de devant n'a qu'un etage."""
+    return cell[2] == 1 or cell[1] == 0
+
+
+P_FACES = console()
+P_MINI_FACES = console(detail=1) + console_screens("marche")
+P_MINI_SCALE = 0.19
+P_SOLIDS = ((0.0, 0.0, 1.0, P_W, 11.0, 8.0), (0.0, 0.0, 8.0, P_W, 15.5, P_BACK),
+            (0.0, 0.0, P_BACK, P_W, P_TOP, 32.0))
+P_DISPLAY = {
+    "gui": {"rotation": [25, 215, 0], "translation": [0, 0, 0], "scale": [0.95, 0.95, 0.95]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.4, 0.4, 0.4]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]},
+    "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.3, 0.3, 0.3]},
+    "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.3, 0.3, 0.3]},
+    "firstperson_righthand": {"rotation": [0, 215, 0], "translation": [1, 2, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_lefthand": {"rotation": [0, 215, 0], "translation": [1, 2, 0], "scale": [0.4, 0.4, 0.4]},
+}
+
+
+def console_cells():
+    """Les facettes du pupitre par case, et celles de ses ecrans par etat et par case."""
+    cells = cut(P_FACES, P_SIZE)
+    screens = {etat: cut(console_screens(etat), P_SIZE) for etat in P_ETATS}
+    for cell in list(cells) + [c for by_cell in screens.values() for c in by_cell]:
+        if not console_exists(cell):
+            raise SystemExit(f"pupitre : des facettes hors de ses cases, en {cell}")
+    return cells, screens
+
+
+def console_name(cell, etat=None):
+    return "pupitre_%d_%d_%d" % cell + (f"_{etat}" if etat else "")
+
+
+def console_blockstates(cells, screens):
+    """La commande (sa case, tournee) et les parties : une case d'ecran change de modele avec l'etat."""
+    lit = {cell for by_cell in screens.values() for cell in by_cell}
+    controller = {}
+    part = {}
+    for facing, yrot in FACING_Y.items():
+        v = {"model": f"dohy:{DIR}/{console_name(P_CONTROLLER)}"}
+        if yrot:
+            v["y"] = yrot
+        controller[f"facing={facing}"] = v
+        for etat in P_ETATS:
+            for x in range(P_SIZE[0]):
+                for y in range(P_SIZE[1]):
+                    for z in range(P_SIZE[2]):
+                        cell = (x, y, z)
+                        if cell == P_CONTROLLER or not (cells.get(cell) or cell in lit):
+                            v = {"model": f"dohy:{DIR}/empty"}
+                        else:
+                            v = {"model": f"dohy:{DIR}/{console_name(cell, etat if cell in lit else None)}"}
+                            if yrot:
+                                v["y"] = yrot
+                        part[f"etat={etat},facing={facing},x={x},y={y},z={z}"] = v
+    return {"variants": controller}, {"variants": part}
+
+
+def console_java():
+    out = []
+    out.append("package fr.atraxterra.dohy.nuclear.epr;")
+    out.append("")
+    out.append("/**")
+    out.append(" * GENERE par tools/epr_assets.py. Ne pas modifier a la main : relancer le script.")
+    out.append(" *")
+    out.append(" * <p>Les cases du pupitre de conduite de l'EPR, dans le repere de la machine (x vers sa droite,")
+    out.append(" * y vers le haut, z vers l'arriere, la face avant au nord) : pour chacune, x, y, z de la case")
+    out.append(" * puis ses boites de collision en pixels, six nombres par boite. Une case absente de la liste")
+    out.append(" * n'est pas au pupitre : la rangee de devant n'a qu'un etage.")
+    out.append(" */")
+    out.append("public final class EprConsoleShapes {")
+    out.append("")
+    out.append("    /** La taille en cases (largeur, hauteur, profondeur) puis la case de commande. */")
+    out.append(f"    public static final int[] SIZE = {{{P_SIZE[0]}, {P_SIZE[1]}, {P_SIZE[2]}, "
+               f"{P_CONTROLLER[0]}, {P_CONTROLLER[1]}, {P_CONTROLLER[2]}}};")
+    out.append("")
+    side = [v for x0, x1 in P_SIDE_X for y0, y1 in P_SIDE_Y for v in (x0, y0, x1, y1)]
+
+    def floats(values):
+        return ", ".join(f"{r6(v)}f" for v in values)
+
+    out.append("    /** Le grand ecran du mur, en pixels du repere de la machine : x0, y0, x1, y1, puis z. */")
+    out.append(f"    public static final float[] SCREEN = {{{floats(list(P_SCREEN) + [P_BACK - 0.75])}}};")
+    out.append("")
+    out.append("    /**")
+    out.append("     * Les six petits ecrans, quatre nombres chacun (x0, y0, x1, y1) : la colonne de gauche vue de face,")
+    out.append("     * de haut en bas, puis celle de droite ; {@link #SIDE_Z} : leur z.")
+    out.append("     */")
+    out.append("    public static final float[] SIDE_SCREENS = {")
+    for k in range(0, len(side), 8):
+        out.append("        " + floats(side[k:k + 8]) + ("," if k + 8 < len(side) else ""))
+    out.append("    };")
+    out.append(f"    public static final float SIDE_Z = {r6(P_BACK - 0.55)}f;")
+    out.append("")
+    out.append("    /**")
+    out.append("     * Le plan incline du pupitre : z et y de son bord avant, z et y au mur, puis ou commencent et")
+    out.append("     * finissent ses modules (z). Un module fait 14 pixels de large, a un pixel du bord de sa case.")
+    out.append("     */")
+    out.append(f"    public static final float[] DESK = {{{floats([1.0, P_DESK[0], P_BACK, P_DESK[1], P_MODULE[0], P_MODULE[1]])}}};")
+    out.append("")
+    out.append("    public static final String[] CELLS = {")
+    for x in range(P_SIZE[0]):
+        for y in range(P_SIZE[1]):
+            for z in range(P_SIZE[2]):
+                if not console_exists((x, y, z)):
+                    continue
+                boxes = clip_boxes(P_SOLIDS, (x, y, z))
+                vals = [x, y, z] + [r6(v) for b in boxes for v in b]
+                out.append('            "' + " ".join(str(v) for v in vals) + '",')
+    out.append("    };")
+    out.append("")
+    out.append("    private EprConsoleShapes() {")
+    out.append("    }")
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
+def console_outputs(files):
+    """Les fichiers du pupitre : ses cases, ses ecrans par etat, ses etats de bloc, son objet."""
+    models = os.path.join(ASSETS, "models", DIR)
+    cells, screens = console_cells()
+    lit = {cell for by_cell in screens.values() for cell in by_cell}
+    for cell in sorted(set(cells) | lit):
+        origin = tuple(c * 16.0 for c in cell)
+        variants = [(etat, cells.get(cell, []) + screens[etat].get(cell, [])) for etat in P_ETATS] \
+            if cell in lit else [(None, cells[cell])]
+        for etat, faces in variants:
+            name = console_name(cell, etat)
+            files[os.path.join(models, name + ".obj")] = obj_text(faces, origin).encode("utf-8")
+            files[os.path.join(models, name + ".json")] = json_bytes(obj_model(name, faces))
+    controller, part = console_blockstates(cells, screens)
+    files[os.path.join(ASSETS, "blockstates", "epr_console.json")] = json_bytes(controller)
+    files[os.path.join(ASSETS, "blockstates", "epr_console_part.json")] = json_bytes(part)
+    files[os.path.join(models, "pupitre_objet.obj")] = obj_text(
+        P_MINI_FACES, (P_W / 2.0, P_TOP / 2.0, 16.0), P_MINI_SCALE / 16.0, (0.5, 0.5, 0.5)).encode("utf-8")
+    files[os.path.join(ASSETS, "models", "item", "epr_console.json")] = json_bytes(
+        obj_model("pupitre_objet", P_MINI_FACES, gui_light="front", display=P_DISPLAY))
+    files[os.path.join(ASSETS, "items", "epr_console.json")] = json_bytes(
+        {"model": {"type": "minecraft:model", "model": "dohy:item/epr_console"}})
+    files[os.path.join(JAVA, "EprConsoleShapes.java")] = console_java().encode("utf-8")
+    return cells, screens
+
+
+# --------------------------------------------------------------------------------------------
 # L'apercu : un tampon de profondeur (numpy), vue en projection parallele
 # --------------------------------------------------------------------------------------------
 
@@ -1352,6 +1918,7 @@ def outputs(images=True):
     files[os.path.join(ASSETS, "items", "epr.json")] = json_bytes(
         {"model": {"type": "minecraft:model", "model": "dohy:item/epr"}})
     files[os.path.join(JAVA, "EprShapes.java")] = shapes_java(solids()).encode("utf-8")
+    console_outputs(files)
     return files, tex_images, cells
 
 
@@ -1420,6 +1987,17 @@ def main():
         preview(FACES + controller_extras("alarme", True), tex_images, direction=(-0.6, -1.4, 1.0)).save(
             os.path.join(folder, "epr_corium.png"))
         preview(MINI_FACES, tex_images, scale=3).save(os.path.join(folder, "epr_objet.png"))
+        for etat in P_ETATS:
+            desk = P_FACES + console_screens(etat)
+            preview(desk, tex_images, direction=(-0.55, -0.55, 1.0), scale=8).save(
+                os.path.join(folder, f"pupitre_{etat}.png"))
+        desk = P_FACES + console_screens("marche")
+        preview(desk, tex_images, direction=(0.0, -0.25, 1.0), scale=8).save(os.path.join(folder, "pupitre_face.png"))
+        preview(desk, tex_images, direction=(0.8, -0.6, -1.0), scale=8).save(os.path.join(folder, "pupitre_dos.png"))
+        preview(desk, tex_images, direction=(0.0, -1.0, 0.35), scale=8).save(
+            os.path.join(folder, "pupitre_dessus.png"))
+        preview(P_MINI_FACES, tex_images, direction=(-0.55, -0.55, 1.0), scale=8).save(
+            os.path.join(folder, "pupitre_objet.png"))
         print("apercus :", folder)
 
 

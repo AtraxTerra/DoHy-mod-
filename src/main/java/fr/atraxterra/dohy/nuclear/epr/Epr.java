@@ -70,8 +70,11 @@ public final class Epr {
 
     /** Une case de la machine, en monde, depuis la position de la commande. */
     public static BlockPos toWorld(BlockPos controller, Direction facing, int x, int y, int z) {
-        int dx = x - CONTROLLER_X;
-        int dz = z - CONTROLLER_Z;
+        return turned(controller, facing, x - CONTROLLER_X, y - CONTROLLER_Y, z - CONTROLLER_Z);
+    }
+
+    /** Un decalage du repere d'une machine (dx vers sa droite, dz vers l'arriere), tourne selon facing. */
+    static BlockPos turned(BlockPos origin, Direction facing, int dx, int dy, int dz) {
         int wx;
         int wz;
         switch (facing) {
@@ -92,7 +95,7 @@ public final class Epr {
                 wz = dz;
             }
         }
-        return controller.offset(wx, y - CONTROLLER_Y, wz);
+        return origin.offset(wx, dy, wz);
     }
 
     /** La commande d'une partie, depuis sa position et sa case. */
@@ -184,7 +187,7 @@ public final class Epr {
     }
 
     /** Une boite en pixels du repere de la machine, tournee autour du centre de sa case. */
-    private static VoxelShape rotated(double[] b, int k, Direction facing) {
+    static VoxelShape rotated(double[] b, int k, Direction facing) {
         double x0 = b[k];
         double z0 = b[k + 2];
         double x1 = b[k + 3];

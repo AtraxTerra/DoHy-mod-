@@ -18,6 +18,26 @@ Ka 0 0 0
 Kd 1 1 1
 map_Kd bobine
 
+newmtl carte_alarme_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd carte_alarme
+
+newmtl carte_arret_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd carte_arret
+
+newmtl carte_eteint
+Ka 0 0 0
+Kd 1 1 1
+map_Kd carte_eteint
+
+newmtl carte_marche_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd carte_marche
+
 newmtl chaud
 Ka 0 0 0
 Kd 1 1 1
@@ -48,6 +68,26 @@ Ka 0.8333 0.8333 0.8333
 Kd 1 1 1
 map_Kd ecran_marche
 
+newmtl ecrans_alarme_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd ecrans_alarme
+
+newmtl ecrans_arret_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd ecrans_arret
+
+newmtl ecrans_eteint
+Ka 0 0 0
+Kd 1 1 1
+map_Kd ecrans_eteint
+
+newmtl ecrans_marche_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd ecrans_marche
+
 newmtl fond
 Ka 0 0 0
 Kd 1 1 1
@@ -73,6 +113,11 @@ Ka 1.0333 1.0333 1.0333
 Kd 1 1 1
 map_Kd hublot_corium
 
+newmtl jaune
+Ka 0 0 0
+Kd 1 1 1
+map_Kd jaune
+
 newmtl mecanisme
 Ka 0 0 0
 Kd 1 1 1
@@ -93,6 +138,11 @@ Ka 0 0 0
 Kd 1 1 1
 map_Kd puits
 
+newmtl pupitre
+Ka 0 0 0
+Kd 1 1 1
+map_Kd pupitre
+
 newmtl rayures
 Ka 0 0 0
 Kd 1 1 1
@@ -102,3 +152,13 @@ newmtl soudure
 Ka 0 0 0
 Kd 1 1 1
 map_Kd soudure
+
+newmtl tableau
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tableau
+
+newmtl tableau_au
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tableau_au

@@ -343,5 +343,7 @@
   "item.dohy.endium_storage_component": "Composant de stockage en endium (64M)",
   "block.dohy.pool_exchanger": "Echangeur de piscine",
   "block.dohy.epr": "Reacteur EPR",
-  "block.dohy.epr_part": "Reacteur EPR"
+  "block.dohy.epr_part": "Reacteur EPR",
+  "block.dohy.epr_console": "Pupitre de conduite EPR",
+  "block.dohy.epr_console_part": "Pupitre de conduite EPR"
 }

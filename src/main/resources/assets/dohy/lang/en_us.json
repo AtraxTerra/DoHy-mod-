@@ -343,5 +343,7 @@
   "item.dohy.endium_storage_component": "Endium ME Storage Component (64M)",
   "block.dohy.pool_exchanger": "Pool Heat Exchanger",
   "block.dohy.epr": "EPR Reactor",
-  "block.dohy.epr_part": "EPR Reactor"
+  "block.dohy.epr_part": "EPR Reactor",
+  "block.dohy.epr_console": "EPR Control Console",
+  "block.dohy.epr_console_part": "EPR Control Console"
 }

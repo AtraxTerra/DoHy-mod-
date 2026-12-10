@@ -69,6 +69,7 @@ public final class DoHyTech {
                         output.accept(fr.atraxterra.dohy.faction.unesco.DoHyUnesco.PLAQUE_ITEM.get());
                         output.accept(fr.atraxterra.dohy.nuclear.pool.DoHyPool.EXCHANGER_ITEM.get());
                         output.accept(fr.atraxterra.dohy.nuclear.epr.DoHyEpr.EPR_ITEM.get());
+                        output.accept(fr.atraxterra.dohy.nuclear.epr.DoHyEpr.CONSOLE_ITEM.get());
                     })
                     .build());
 
