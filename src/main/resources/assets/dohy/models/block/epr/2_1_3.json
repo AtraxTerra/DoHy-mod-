@@ -1,25 +1,14 @@
 {
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/2_1_3.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
   "textures": {
-    "dalle": "dohy:block/epr/dalle",
-    "particle": "dohy:block/epr/acier"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#dalle"
-        }
-      }
-    }
-  ]
+    "acier_sombre": "dohy:block/epr/acier_sombre",
+    "particle": "dohy:block/epr/acier_sombre",
+    "puits": "dohy:block/epr/puits"
+  }
 }

@@ -1,28 +1,15 @@
 {
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/1_0_0.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
   "textures": {
+    "acier_sombre": "dohy:block/epr/acier_sombre",
     "beton": "dohy:block/epr/beton",
-    "particle": "dohy:block/epr/acier"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#beton"
-        },
-        "down": {
-          "texture": "#beton"
-        }
-      }
-    }
-  ]
+    "hublot": "dohy:block/epr/hublot",
+    "particle": "dohy:block/epr/acier_sombre"
+  }
 }

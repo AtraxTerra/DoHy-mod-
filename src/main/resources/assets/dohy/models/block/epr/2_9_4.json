@@ -1,128 +1,13 @@
 {
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/2_9_4.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
   "textures": {
-    "cuve_50": "dohy:block/epr/cuve_50",
-    "particle": "dohy:block/epr/acier"
-  },
-  "elements": [
-    {
-      "from": [
-        15,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        6
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        11,
-        0,
-        0
-      ],
-      "to": [
-        15,
-        16,
-        7
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "east": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        8,
-        0,
-        0
-      ],
-      "to": [
-        11,
-        16,
-        8
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "east": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        1,
-        16,
-        6
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        1,
-        0,
-        0
-      ],
-      "to": [
-        5,
-        16,
-        7
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        5,
-        0,
-        0
-      ],
-      "to": [
-        8,
-        16,
-        8
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    }
-  ]
+    "cuve": "dohy:block/epr/cuve",
+    "particle": "dohy:block/epr/acier_sombre"
+  }
 }

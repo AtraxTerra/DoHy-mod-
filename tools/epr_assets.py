@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Le reacteur EPR : un multibloc de 5 x 5 x 15, la cuve du reacteur elle-meme.
+"""Le reacteur EPR : un multibloc de 5 x 5 x 15, la cuve du reacteur, en maillage lisse.
 
     python3 -I tools/epr_assets.py                  ecrit les assets et le code genere
     python3 -I tools/epr_assets.py --check          verifie qu'ils sont a jour (CI)
@@ -7,33 +7,36 @@
                                                     ecrit aussi des apercus (textures, reacteur)
 
 L'EPR (Framatome, EDF, Siemens) est un reacteur a eau sous pression de troisieme generation :
-4590 MW thermiques, quatre boucles, 155 bar. DoHy en montre la cuve, nue, comme a la sortie de
-l'usine, posee sur un socle de beton :
+4590 MW thermiques, quatre boucles, 155 bar. DoHy en montre la cuve, nue, comme sur les planches
+de l'IRSN et les images de synthese d'EDF, ronde et lisse :
 
-  - le socle (deux blocs) : la porte du sas (le bloc de commande, son ecran d'etat) entre deux
-    hublots sur le recuperateur de corium (ils luisent quand le corium y est) ; un berceau jaune
-    sous le fond de cuve ;
-  - la cuve : le fond hemispherique (sans traversee, comme sur l'EPR), la virole et ses soudures,
-    la virole porte-tubulures ;
-  - huit tubulures, deux par face, en alternance tout autour (quatre boucles) : les froides en
-    bleu (l'eau alimentaire entre par leur bride ronde), les chaudes en rouge (la vapeur dense sort) ;
-  - les brides de la cuve et du couvercle, et leur joint ;
-  - le couvercle hemispherique, la foret des mecanismes de grappes et sa plaque antisismique ;
-  - le palonnier jaune du couvercle (trois jambes, un anneau, le crochet) et ses feux.
+  - le puits de cuve : un socle rond de beton, son collier d'acier a rayures, la porte du sas (le
+    bloc de commande, son ecran d'etat) entre deux hublots ronds sur le recuperateur de corium (ils
+    luisent quand le corium y est, et le fond du puits avec eux) ;
+  - quatre colonnes et une ceinture d'appui, qui laissent voir le fond de cuve ;
+  - la cuve : le fond hemispherique (sans traversee, comme sur l'EPR), la virole et ses deux
+    soudures, la virole porte-tubulures, plus epaisse ;
+  - huit tubulures forgees, deux par face (quatre boucles) : leur bride est bleue pour les froides
+    (l'eau alimentaire y entre), rouge pour les chaudes (la vapeur dense en sort) ;
+  - les brides de la cuve et du couvercle, leur joint, la couronne de goujons ;
+  - le couvercle bombe, ses oreilles de levage et la foret des 89 mecanismes de grappes, ranges
+    comme les 89 grappes du coeur (voir EprRods) : adaptateur, bobines, tube de course.
 
-Tout est decrit ici en boites (pixels, 16 par bloc), dans le repere de la machine : x vers la
-droite vue de face, y vers le haut, z vers l'arriere ; la face avant regarde le nord. Le script
-en tire un modele de bloc par case (5 x 15 x 5), les etats des blocs (commande et parties,
-tournes selon facing), le modele d'objet (la machine en miniature, plus simple) et les boites de
-collision (EprShapes.java).
+Tout est decrit ici en surfaces de revolution (pixels, 16 par bloc), dans le repere de la machine :
+x vers la droite vue de face, y vers le haut, z vers l'arriere ; la face avant regarde le nord. Le
+script en tire un maillage par case (5 x 15 x 5), au format OBJ que charge NeoForge
+("loader": "neoforge:obj"), les etats des blocs (commande et parties, tournes selon facing), le
+modele d'objet (la machine au dixieme, moins de facettes) et les boites de collision
+(EprShapes.java).
 
-La cuve est lisse : ses cylindres et ses fonds sont des tranches en marches fines, coupees en quatre
-quartiers, et chaque face porte l'eclairage d'une vraie surface ronde a cet endroit (une lumiere
-d'en haut, devant, a gauche), cuit dans une variante plus ou moins claire de sa texture ; le jeu ne
-les ombre plus lui-meme ("shade": false). Plus de facettes rayees : un acier qui tourne.
+La cuve est ronde : 48 facettes par tour, des fonds en vraies calottes. Elle est lisse : chaque
+matiere est une image de sa couleur sous la lumiere, rangee par direction (la longitude et la
+latitude de la normale), et chaque sommet y prend le point de sa normale lissee ; d'une facette a
+l'autre l'eclairage glisse sans marche, reflet compris, et le jeu ne l'ombre plus lui-meme
+("shade_quads": false). La lumiere vient d'en haut, devant, a gauche ; elle tourne avec la machine.
 
-Les textures (128 x 128, lisses) sont peintes ici, dans l'esprit de NTM NEXT : acier satine,
-peinture un peu usee, boulons en relief, rayures de danger. Rien n'est copie de NTM.
+Les decors (la porte, ses ecrans, les hublots, les rayures, le bain de corium) sont peints ici,
+dans l'esprit de NTM NEXT. Rien n'est copie de NTM ni des images d'EDF.
 """
 
 import hashlib
@@ -45,7 +48,7 @@ import sys
 
 try:
     from PIL import Image, ImageDraw, ImageFont
-except ImportError:  # la CI n'a pas Pillow : --check verifie alors le JSON et le Java, pas les images
+except ImportError:  # la CI n'a pas Pillow : --check verifie alors le JSON, l'OBJ et le Java, pas les images
     Image = ImageDraw = ImageFont = None
 
 try:
@@ -65,15 +68,14 @@ W, H, D = (s * 16 for s in SIZE)
 CX, CZ = 40, 40  # l'axe de la cuve
 
 # --------------------------------------------------------------------------------------------
-# Les textures : 128 x 128, peintes ici, lisses
+# Les decors : 128 x 128, peints ici, lisses
 # --------------------------------------------------------------------------------------------
 #
-# Chaque texture se peint en unites de texture (0 a 16, comme les uv du jeu) sur une toile
-# surechantillonnee, puis reduite : les bords sont lisses. Le bruit est lisse et se raccorde sur
-# les bords (filtre passe-bas par transformee de Fourier) : les textures se repetent sans couture.
+# Chaque decor se peint en unites de texture (0 a 16, comme les uv du jeu) sur une toile
+# surechantillonnee, puis reduite : les bords sont lisses.
 
-TEX_RES = 128  # chaque texture : 128 x 128 pour 16 pixels de modele
-SS = 2  # peinte deux fois plus grand, puis reduite : des bords lisses
+TEX_RES = 128  # chaque decor : 128 x 128 pour 16 pixels de modele
+SS = 2  # peint deux fois plus grand, puis reduit : des bords lisses
 
 
 def hexc(h):
@@ -228,127 +230,6 @@ class HD:
         return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-# ---------------------------------------------------------------------------------------------
-# Les metaux
-# ---------------------------------------------------------------------------------------------
-
-
-def cuve(t):
-    """L'acier forge de la cuve : gris bleute, satine, de fines stries d'usinage."""
-    t.fill("#828b95")
-    t.noise(0.03, 3.0)
-    t.noise(0.015, 0.6)
-    t.streaks(0.022, 0.35)
-
-
-def soudure(t):
-    """Le cordon d'une soudure circonferentielle : ecailles claires, teinte de revenu."""
-    t.fill("#8d959e")
-    s = (t.U * 1.4 + np.abs(((t.V % 4.0) - 2.0)) * 0.9) % 1.0
-    k = 0.85 + 0.3 * np.abs(s - 0.5)
-    t.rgb *= k[..., None]
-    t.paint(np.ones_like(t.U), "#9a7f5a", 0.12)
-    t.noise(0.04, 0.8)
-
-
-def cuve_clair(t):
-    """L'acier usine des brides : clair, poli, stries de tournage."""
-    t.fill("#a5adb6")
-    t.noise(0.03, 3.0)
-    t.streaks(0.03, 0.3)
-
-
-def acier(t):
-    """La tole d'acier sombre : relief, quatre boulons."""
-    t.fill("#4c535b")
-    t.noise(0.04, 2.5)
-    t.noise(0.02, 0.5)
-    t.bevel(0, 0, 16, 16, 0.6, 1.3, 0.62)
-    for u, v in ((2.2, 2.2), (13.8, 2.2), (2.2, 13.8), (13.8, 13.8)):
-        t.bolt(u, v, 0.7, "#7f878f")
-
-
-def acier_clair(t):
-    """L'acier clair des ecrous et des pieces usinees."""
-    t.fill("#9aa2ab")
-    t.noise(0.03, 2.0)
-    t.bevel(0, 0, 16, 16, 0.8, 1.18, 0.7)
-
-
-def mecanisme(t):
-    """Le carter d'un mecanisme de grappe : un tube, ses bobines en anneaux."""
-    t.fill("#7c848d")
-    for v0 in (0.0, 8.0):
-        t.rect(0, v0 + 1.0, 16, v0 + 6.0, "#5c636b")
-        t.seam_h(v0 + 1.0, 0.35, 0.6, 1.25)
-        t.seam_h(v0 + 6.0, 0.35, 0.6, 1.25)
-    t.noise(0.03, 1.0)
-
-
-def jaune(t):
-    """L'acier peint en jaune de NTM : un peu use, relief, deux boulons."""
-    t.fill("#d6a32a")
-    t.noise(0.04, 2.5)
-    wear = t.smooth_noise(1.2)
-    t.shade(np.clip((wear - 1.4) * 2.0, 0, 1), 0.82)
-    t.bevel(0, 0, 16, 16, 0.6, 1.15, 0.68)
-    for u, v in ((3.0, 8.0), (13.0, 8.0)):
-        t.bolt(u, v, 0.6, "#9a7a24")
-
-
-def peinture(color):
-    def draw(t):
-        t.fill(color)
-        t.noise(0.05, 2.5)
-        t.noise(0.025, 0.5)
-        wear = t.smooth_noise(1.2)
-        t.shade(np.clip((wear - 1.5) * 2.0, 0, 1), 1.1)
-        t.seam_v(0.6, 0.3, 0.65, 1.15)
-        t.seam_v(15.6, 0.3, 0.65, 1.15)
-    return draw
-
-
-def feu(t):
-    """Un feu d'obstacle rouge, allume."""
-    t.fill("#7a0f0a")
-    t.glow(8, 8, 9.0, "#ff6b4a", 1.2)
-    t.glow(6.5, 6.0, 3.0, "#ffd6c8", 0.6)
-
-
-# ---------------------------------------------------------------------------------------------
-# Le radier
-# ---------------------------------------------------------------------------------------------
-
-
-def beton(t):
-    """Le beton du radier : lisse, des nuances douces, les trous des tiges de coffrage."""
-    t.fill("#b3b0a8")
-    t.noise(0.05, 4.0)
-    t.noise(0.03, 1.0)
-    t.noise(0.015, 0.25)
-    for u, v in ((4, 4), (12, 4), (4, 12), (12, 12)):
-        t.shade(t.circle_mask(u + 0.1, v + 0.1, 0.55), 0.8)
-        t.shade(t.circle_mask(u, v, 0.4), 0.55)
-    t.seam_h(15.9, 0.25, 0.8, 1.0)
-
-
-def dalle(t):
-    """Le dessus du radier : une dalle de beton par bloc, ses joints."""
-    t.fill("#a8a69f")
-    t.noise(0.05, 3.0)
-    t.noise(0.02, 0.4)
-    t.shade(t.rect_mask(0, 0, 16, 0.35), 0.62)
-    t.shade(t.rect_mask(0, 0, 0.35, 16), 0.62)
-    t.shade(t.rect_mask(0, 0.35, 16, 0.7), 1.12)
-    t.shade(t.rect_mask(0.35, 0, 0.7, 16), 1.12)
-
-
-def rayures(t):
-    """Les rayures de danger, jaune et noir, un peu salies."""
-    t.stripes(5.66, "#e3b326", "#1f2024", 45.0)
-    t.noise(0.06, 1.5)
-
-
 def porte(t):
     """La porte du sas : cadre a rayures, vantail d'acier renforce, volant jaune, la place de l'ecran."""
     t.fill("#3c434b")
@@ -377,43 +258,6 @@ def porte(t):
         t.rect(13.9, v, 14.8, v + 1.6, "#2b3036")
 
 
-def hublot_base(t):
-    t.fill("#3a4047")
-    t.noise(0.04, 2.0)
-    t.paint(t.round_rect_mask(1, 2, 15, 14, 2.2), "#4d555e")
-    t.bevel(1, 2, 15, 14, 0.5, 1.3, 0.6)
-    for u, v in ((2.3, 3.3), (8.0, 3.0), (13.7, 3.3), (2.3, 12.7), (8.0, 13.0), (13.7, 12.7)):
-        t.bolt(u, v, 0.45, "#8c949c")
-    return t.round_rect_mask(3.2, 4.2, 12.8, 11.8, 1.6)
-
-
-def hublot(t):
-    """Un hublot sur le recuperateur : verre epais, la chambre d'etalement dans l'ombre."""
-    glass = hublot_base(t)
-    t.paint(glass, "#152229")
-    t.vgrad("#1c3039", "#0c1418", 4.2, 11.8, glass)
-    floor = glass * t.rect_mask(0, 9.0, 16, 16)
-    t.paint(floor, "#2d2924", 0.8)
-    t.stripes(1.2, "#3a342d", "#26221d", 0.0, floor)
-    for k, w in ((0.0, 0.35), (1.2, 0.2)):
-        band = t.polygon_mask([(4.0 + k, 11.0), (4.6 + k, 11.0), (9.6 + k, 5.0), (9.0 + k, 5.0)])
-        t.paint(band * glass, "#9fc3cf", w)
-    # l'ombre du cadre sur le bord du verre
-    t.shade((glass - t.round_rect_mask(3.5, 4.5, 12.5, 11.5, 1.4)).clip(0, 1), 0.6)
-
-
-def hublot_corium(t):
-    """Le meme hublot, le corium dans le recuperateur : un bain d'oxydes qui luit, croute de noir."""
-    glass = hublot_base(t)
-    t.vgrad("#5a1608", "#ff8a24", 4.2, 8.4, glass)
-    pool = glass * t.rect_mask(0, 8.4, 16, 16)
-    t.vgrad("#ffe9a8", "#e2541a", 8.4, 11.8, pool)
-    crust = (t.smooth_noise(0.35) > 1.0).astype(float) * pool
-    t.paint(crust, "#4a170c", 0.85)
-    t.paint(glass * t.rect_mask(0, 8.2, 16, 8.7), "#fff2c4", 0.9)
-    band = t.polygon_mask([(4.0, 11.0), (4.6, 11.0), (9.6, 5.0), (9.0, 5.0)])
-    t.paint(band * glass, "#ffd9a8", 0.35)
-
 
 def ecran(etat):
     """L'ecran de la porte (u 9 a 13, v 4 a 9) selon l'etat : arret, marche, alarme."""
@@ -437,323 +281,438 @@ def ecran(etat):
     return draw
 
 
-TEXTURES = {
-    "cuve": cuve, "soudure": soudure, "cuve_clair": cuve_clair, "acier": acier, "acier_clair": acier_clair,
-    "mecanisme": mecanisme, "jaune": jaune, "chaud": peinture("#a8382c"), "froid": peinture("#2f619f"),
-    "feu": feu, "beton": beton, "dalle": dalle, "rayures": rayures, "porte": porte,
-    "hublot": hublot, "hublot_corium": hublot_corium,
+def hublot_base(t):
+    """Un hublot rond : sa couronne d'acier boulonnee ; rend la vitre (rayon 6,2 sur 8)."""
+    t.fill("#40464e")
+    d = np.sqrt((t.U - 8.0) ** 2 + (t.V - 8.0) ** 2)
+    # la couronne, bombee : claire en haut a gauche, sombre en bas a droite
+    lit = np.clip(0.5 - ((t.U - 8.0) + (t.V - 8.0)) / 16.0, 0.0, 1.0)
+    crown = hexc("#5d6670")[None, None, :] * (0.72 + 0.5 * lit)[..., None]
+    t.paint(t.ring_mask(8, 8, 6.2, 8.2), np.clip(crown, 0, 1))
+    t.shade(t.ring_mask(8, 8, 7.7, 8.2), 0.72)
+    t.shade(t.ring_mask(8, 8, 6.2, 6.6), 0.6)
+    for k in range(8):
+        a = math.radians(22.5 + 45.0 * k)
+        t.bolt(8 + 7.15 * math.cos(a), 8 + 7.15 * math.sin(a), 0.42, "#9aa2aa")
+    return (d <= 6.2).astype(float)
+
+
+def hublot(t):
+    """Un hublot sur le recuperateur : verre epais, la chambre d'etalement dans l'ombre."""
+    glass = hublot_base(t)
+    t.vgrad("#1d323b", "#0b1317", 2.0, 14.0, glass)
+    floor = glass * t.rect_mask(0, 10.0, 16, 16)
+    t.paint(floor, "#2b2722", 0.85)
+    for k, w in ((0.0, 0.32), (1.3, 0.18)):
+        band = t.polygon_mask([(3.6 + k, 12.2), (4.3 + k, 12.2), (10.4 + k, 3.4), (9.7 + k, 3.4)])
+        t.paint(band * glass, "#9fc3cf", w)
+    t.shade((glass - t.circle_mask(8, 8, 5.8)).clip(0, 1), 0.6)
+
+
+def hublot_corium(t):
+    """Le meme hublot, le corium dans le recuperateur : un bain d'oxydes qui luit, croute de noir."""
+    glass = hublot_base(t)
+    t.vgrad("#5a1608", "#ff8a24", 2.0, 9.0, glass)
+    pool = glass * t.rect_mask(0, 9.0, 16, 16)
+    t.vgrad("#ffe9a8", "#e2541a", 9.0, 14.2, pool)
+    crust = (t.smooth_noise(0.35) > 1.0).astype(float) * pool
+    t.paint(crust, "#4a170c", 0.85)
+    t.paint(glass * t.rect_mask(0, 8.8, 16, 9.3), "#fff2c4", 0.9)
+    band = t.polygon_mask([(3.6, 12.2), (4.3, 12.2), (10.4, 3.4), (9.7, 3.4)])
+    t.paint(band * glass, "#ffd9a8", 0.3)
+
+
+def corium(t):
+    """Le bain de corium au fond du puits : un metal en fusion, sa croute noire qui se fend."""
+    t.fill("#ff9a2e")
+    hot = t.smooth_noise(1.6)
+    t.paint(np.clip(0.5 + 0.5 * hot, 0, 1), "#ffe08a", 0.75)
+    t.paint(np.clip(-0.35 - 0.6 * hot, 0, 1), "#c9340f", 0.9)
+    crust = t.smooth_noise(0.7)
+    t.paint((crust > 0.55).astype(float), "#3a120a", 0.9)
+    t.paint(((crust > 0.42) & (crust <= 0.55)).astype(float), "#8a2a10", 0.8)
+
+
+def puits(t):
+    """Le fond du puits de cuve, sans corium : du beton refractaire dans l'ombre, sa rigole."""
+    t.fill("#15171a")
+    t.noise(0.10, 1.2)
+    t.paint(t.ring_mask(8, 8, 5.2, 5.5), "#0b0c0e", 0.8)
+    t.glow(8, 8, 9.0, "#2a2f36", 0.35)
+
+
+DECORS = {
+    "porte": porte, "hublot": hublot, "hublot_corium": hublot_corium, "corium": corium, "puits": puits,
     "ecran_arret": ecran("arret"), "ecran_marche": ecran("marche"), "ecran_alarme": ecran("alarme"),
 }
 
+# --------------------------------------------------------------------------------------------
+# Les matieres : la couleur sous la lumiere, rangee par direction
+# --------------------------------------------------------------------------------------------
+#
+# Une image par matiere : en travers la longitude de la normale (de -180 a 270 degres, un tour et
+# un quart, pour qu'une facette a cheval sur la couture trouve sa place), de haut en bas sa
+# latitude (de 90 a -90). Longitude 0 : la normale regarde le nord (devant) ; 90 : l'est.
 
-CUTOUT = set()  # des textures a trous : aucune (les decors sont pleins)
+LIGHT = (0.45, 0.75, -0.50)   # la lumiere : d'en haut, devant, a gauche (vue de face)
+FILL = (-0.60, 0.15, 0.78)    # un contre-jour faible, pour que le dos ne soit pas plat
+LON0, LON_SPAN = -180.0, 450.0
+MAT_W, MAT_H = 512, 256
+
+# nom : (couleur, brillant, largeur du reflet)
+MATIERES = {
+    "cuve": ("#8a939d", 0.22, 14.0),          # l'acier de cuve, satine
+    "fond": ("#7f97b3", 0.26, 14.0),          # le fond de cuve, bleute comme sur les images
+    "forge": ("#a7afb7", 0.30, 20.0),         # les pieces forgees usinees : brides, tubulures
+    "soudure": ("#6b737c", 0.10, 10.0),       # les cordons de soudure
+    "acier": ("#bcc3ca", 0.45, 28.0),         # l'acier poli : goujons, tiges
+    "acier_sombre": ("#4d535b", 0.22, 16.0),  # l'acier brut : appuis, ecrous, cadres
+    "mecanisme": ("#c5cbd1", 0.45, 28.0),     # les tubes des mecanismes de grappes
+    "bobine": ("#41474f", 0.18, 12.0),        # leurs bobines
+    "froid": ("#2f69bd", 0.30, 18.0),         # la bride des tubulures froides
+    "chaud": ("#bf3a2c", 0.30, 18.0),         # celle des tubulures chaudes
+    "beton": ("#a3a29b", 0.00, 8.0),          # le beton du puits
+    "noir": ("#131518", 0.05, 8.0),           # l'ombre d'un alesage
+}
+
+RAYURES_W, RAYURES_H = 1024, 16
+RAYURES_TURN = 40  # paires de rayures par tour
 
 
-def is_variant(name):
-    """Une variante eclairee d'une surface lisse : « cuve_75 »."""
-    base, _, level = name.rpartition("_")
-    return base in TEXTURES and level.isdigit()
+def unit(v):
+    n = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+    return (v[0] / n, v[1] / n, v[2] / n)
+
+
+def shade_np(n):
+    """La lumiere recue par des normales (tableau ... x 3) : le ciel, la lampe, le contre-jour."""
+    light = np.array(unit(LIGHT))
+    fill = np.array(unit(FILL))
+    sky = 0.5 + 0.5 * n[..., 1]
+    return 0.40 + 0.15 * sky + 0.52 * np.clip(n @ light, 0, 1) + 0.10 * np.clip(n @ fill, 0, 1)
+
+
+def gloss_np(n, strength, power):
+    """Le reflet de la lampe : une tache douce, tiree vers l'horizon."""
+    lx, ly, lz = unit(LIGHT)
+    flat = unit((lx, 0.0, lz))
+    half = np.array(unit((lx + flat[0], ly, lz + flat[2])))
+    return strength * np.clip(n @ half, 0, 1) ** power
+
+
+def normals_grid(w, h, lat=None):
+    lon = np.radians(LON0 + LON_SPAN * (np.arange(w) + 0.5) / w)
+    la = np.radians(90.0 - 180.0 * (np.arange(h) + 0.5) / h) if lat is None else np.full(h, math.radians(lat))
+    lo, la = np.meshgrid(lon, la)
+    return np.stack([np.cos(la) * np.sin(lo), np.sin(la), -np.cos(la) * np.cos(lo)], axis=-1)
+
+
+def matiere_image(name):
+    color, strength, power = MATIERES[name]
+    n = normals_grid(MAT_W, MAT_H)
+    rgb = hexc(color)[None, None, :] * shade_np(n)[..., None] + gloss_np(n, strength, power)[..., None]
+    out = np.concatenate([np.clip(rgb, 0, 1), np.ones((MAT_H, MAT_W, 1))], axis=-1)
+    return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
+
+
+def rayures_image():
+    """Le collier de rayures du puits : en travers le tour (comme les matieres), de haut en bas ses
+    cinq pixels ; l'eclairage d'un cylindre debout y est cuit."""
+    w, h = RAYURES_W * SS, RAYURES_H * SS
+    n = normals_grid(w, h, lat=0.0)
+    lon = (LON0 + LON_SPAN * (np.arange(w) + 0.5) / w)[None, :]
+    v = ((np.arange(h) + 0.5) / h)[:, None]
+    s = lon / 360.0 * RAYURES_TURN + v * 0.8
+    frac = s - np.floor(s)
+    t = np.clip((np.abs(frac - 0.5) - 0.25) / 0.06 + 0.5, 0, 1)[..., None]
+    rgb = hexc("#e3b326")[None, None, :] * t + hexc("#1f2024")[None, None, :] * (1 - t)
+    rgb = rgb * shade_np(n)[..., None] + gloss_np(n, 0.15, 14.0)[..., None]
+    rgb = np.clip(rgb, 0, 1).reshape(RAYURES_H, SS, RAYURES_W, SS, 3).mean(axis=(1, 3))
+    out = np.concatenate([rgb, np.ones((RAYURES_H, RAYURES_W, 1))], axis=-1)
+    return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
 def texture_images(names):
-    """Les textures demandees : peintes, ou tirees de leur matiere (en 64 x 64, assombries)."""
-    painted = {}
-    for name, draw in TEXTURES.items():
-        t = HD(name)
-        draw(t)
-        painted[name] = t.image()
     images = {}
     for name in sorted(names):
-        if name in painted:
-            images[name] = painted[name]
-        elif is_variant(name):
-            base, _, level = name.rpartition("_")
-            img = painted[base].resize((TEX_RES // 2, TEX_RES // 2), Image.LANCZOS)
-            arr = np.asarray(img).astype(float)
-            arr[..., :3] *= int(level) / 100.0
-            images[name] = Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8), "RGBA")
+        if name in MATIERES:
+            images[name] = matiere_image(name)
+        elif name == "rayures":
+            images[name] = rayures_image()
+        elif name in DECORS:
+            t = HD(name)
+            DECORS[name](t)
+            images[name] = t.image()
         else:
             raise SystemExit(f"texture inconnue : {name}")
     return images
 
 
 # --------------------------------------------------------------------------------------------
-# Les boites
+# Le maillage
 # --------------------------------------------------------------------------------------------
 
-FACES = ("north", "south", "west", "east", "up", "down")
+def vadd(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
 
 
-class Box:
-    """Une boite du modele, en pixels du repere de la machine.
+def vsub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
-    tex : la texture de toutes les faces ; faces : texture par face (None retire la face) ;
-    rot : angle autour de y (-45 ou 45), autour du centre de la boite : une boite tournee
-    n'est pas coupee, elle va entiere dans la case de son centre ; uv : uv explicites par face
-    (un decor : il ne doit pas etre coupe) ; mini : False la retire de la miniature ;
-    solid : False la retire des boites de collision (rambardes, cables) ; light : la lumiere propre
-    de ses faces (0 a 15), rendues claires meme la nuit (feux d'obstacle) ; shade : False, le jeu ne
-    l'ombre pas (son eclairage est cuit dans ses textures).
-    """
 
-    def __init__(self, x0, y0, z0, x1, y1, z1, tex, faces=None, rot=None, uv=None, mini=True, solid=True,
-                 light=0, shade=True):
-        self.a = (min(x0, x1), min(y0, y1), min(z0, z1))
-        self.b = (max(x0, x1), max(y0, y1), max(z0, z1))
-        self.tex = tex
-        self.faces = faces or {}
-        self.rot = rot
-        self.uv = uv or {}
-        self.mini = mini
-        self.solid = solid
+def vmul(a, s):
+    return (a[0] * s, a[1] * s, a[2] * s)
+
+
+def vdot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def vcross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def vnorm(a, fallback=(0.0, 1.0, 0.0)):
+    n = math.sqrt(vdot(a, a))
+    return (a[0] / n, a[1] / n, a[2] / n) if n > 1e-12 else fallback
+
+
+class Face:
+    """Une facette : trois ou quatre sommets (pixels, repere de la machine), vus de dehors dans le
+    sens inverse des aiguilles ; une normale lissee par sommet ; sa matiere. uv : None pour une
+    matiere (les uv se tirent des normales), sinon un uv par sommet (0 a 16) pour un decor ; light :
+    sa lumiere propre (0 a 15)."""
+
+    __slots__ = ("v", "n", "mat", "uv", "light")
+
+    def __init__(self, v, n, mat, uv=None, light=0):
+        self.v = v
+        self.n = n
+        self.mat = mat
+        self.uv = uv
         self.light = light
-        self.shade = shade
 
-    def face_tex(self, face):
-        if face in self.faces:
-            return self.faces[face]
-        return self.tex
-
-    def center(self):
-        return tuple((self.a[i] + self.b[i]) / 2.0 for i in range(3))
+    def centroid(self):
+        k = float(len(self.v))
+        return (sum(p[0] for p in self.v) / k, sum(p[1] for p in self.v) / k, sum(p[2] for p in self.v) / k)
 
 
-def box(x0, y0, z0, x1, y1, z1, tex, **kw):
-    return [Box(x0, y0, z0, x1, y1, z1, tex, **kw)]
+def add_face(out, v, n, mat, uv=None, light=0):
+    """Ajoute une facette, retournee s'il le faut pour que sa face visible soit celle de ses normales."""
+    v = list(v)
+    n = list(n)
+    uv = list(uv) if uv is not None else None
+    g = vcross(vsub(v[1], v[0]), vsub(v[2], v[0]))
+    if len(v) == 4:
+        g = vadd(g, vcross(vsub(v[2], v[0]), vsub(v[3], v[0])))
+    avg = (sum(q[0] for q in n), sum(q[1] for q in n), sum(q[2] for q in n))
+    if vdot(g, avg) < 0.0:
+        v.reverse()
+        n.reverse()
+        if uv is not None:
+            uv.reverse()
+    out.append(Face(v, n, mat, uv, light))
 
 
-def steps(r, n):
-    """Les demi-largeurs d'un cercle en marches : n paires (a, b), a decroissant."""
-    out = []
-    for i in range(n):
-        th = math.radians((i + 0.5) * 90.0 / n)
-        a = max(1, int(round(r * math.cos(th))))
-        b = max(1, int(round(r * math.sin(th))))
-        if out and (a, b) == out[-1]:
+def frame(axis):
+    """Deux vecteurs u, v perpendiculaires a l'axe, avec u x v = axe."""
+    a = vnorm(axis)
+    helper = (0.0, 0.0, 1.0) if abs(a[2]) < 0.9 else (1.0, 0.0, 0.0)
+    u = vnorm(vsub(helper, vmul(a, vdot(helper, a))))
+    return a, u, vcross(a, u)
+
+
+def lathe(out, profile, n, mat, origin, axis=(0.0, 1.0, 0.0), phase=0.0, smooth=40.0, split=True, uv=None,
+          light=0):
+    """Une surface de revolution autour d'un axe passant par origin.
+
+    profile : des points (r, t) ou (r, t, matiere) ; r le rayon, t la cote le long de l'axe ; une
+    matiere vaut a partir de son point. Le profil se parcourt la matiere a main gauche : de bas en
+    haut pour un dehors, de haut en bas pour un alesage ; r = 0 ferme un bout. Deux segments qui font
+    moins de {@code smooth} degres sont lisses l'un dans l'autre, sinon l'arete est vive. split : coupe
+    les segments aux limites des cases le long de l'axe. uv : None (matiere), ou une fonction
+    (point, r, t, angle) -> (u, v) pour un decor.
+    """
+    a, u, w = frame(axis)
+    base = vdot(origin, a)
+    pts = []
+    mats = []
+    current = mat
+    for p in profile:
+        if len(p) > 2:
+            current = p[2]
+        if pts and abs(p[0] - pts[-1][0]) < 1e-9 and abs(p[1] - pts[-1][1]) < 1e-9:
+            mats[-1] = current
             continue
-        out.append((a, b))
-    return out
+        pts.append((float(p[0]), float(p[1])))
+        mats.append(current)
+    segs = []
+    for k in range(len(pts) - 1):
+        dr, dt = pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]
+        length = math.hypot(dr, dt)
+        segs.append((dt / length, -dr / length))
+    limit = math.cos(math.radians(smooth))
+    starts = list(segs)
+    ends = list(segs)
+    for k in range(1, len(segs)):
+        p, q = segs[k - 1], segs[k]
+        if p[0] * q[0] + p[1] * q[1] >= limit:
+            s = (p[0] + q[0], p[1] + q[1])
+            length = math.hypot(s[0], s[1])
+            ends[k - 1] = starts[k] = (s[0] / length, s[1] / length)
+    # un pole lisse : la normale y suit l'axe
+    if pts[0][0] < 1e-9 and abs(segs[0][1]) >= limit:
+        starts[0] = (0.0, 1.0 if segs[0][1] > 0 else -1.0)
+    if pts[-1][0] < 1e-9 and abs(segs[-1][1]) >= limit:
+        ends[-1] = (0.0, 1.0 if segs[-1][1] > 0 else -1.0)
 
+    def point(r, t, ang):
+        c, s = math.cos(ang), math.sin(ang)
+        return (origin[0] + a[0] * t + (u[0] * c + w[0] * s) * r,
+                origin[1] + a[1] * t + (u[1] * c + w[1] * s) * r,
+                origin[2] + a[2] * t + (u[2] * c + w[2] * s) * r)
 
-def cyl(cx, cz, y0, y1, r, tex, n=None, faces=None, mini=True):
-    """Un cylindre vertical en marches : des tranches disjointes, sans faces cachees en double."""
-    if n is None:
-        n = 2 if r <= 4 else 3 if r <= 8 else 5 if r <= 14 else max(6, r // 3)
-    st = steps(r, n)
-    boxes = []
-    a_in, b_in = st[-1]
-    boxes.append(Box(cx - a_in, y0, cz - b_in, cx + a_in, y1, cz + b_in, tex, faces=faces, mini=mini))
-    for i in range(len(st) - 1):
-        a, b = st[i]
-        a_next = st[i + 1][0]
-        for sgn in (-1, 1):
-            xa, xb = (cx + a_next, cx + a) if sgn > 0 else (cx - a, cx - a_next)
-            f = dict(faces or {})
-            f["west" if sgn > 0 else "east"] = None  # contre la tranche interieure : cachee
-            boxes.append(Box(xa, y0, cz - b, xb, y1, cz + b, tex, faces=f, mini=mini))
-    return boxes
+    def normal(nr, nt, ang):
+        c, s = math.cos(ang), math.sin(ang)
+        return vnorm((a[0] * nt + (u[0] * c + w[0] * s) * nr,
+                      a[1] * nt + (u[1] * c + w[1] * s) * nr,
+                      a[2] * nt + (u[2] * c + w[2] * s) * nr))
 
-
-def round_x(x0, x1, cy, cz, r, tex):
-    """Un cylindre couche le long de x : une bande et deux epaulements, sans recouvrement (pas de
-    faces confondues qui scintillent)."""
-    a = max(1, int(round(r * 0.75)))
-    return [Box(x0, cy - a, cz - r, x1, cy + a, cz + r, tex),
-            Box(x0, cy + a, cz - a, x1, cy + r, cz + a, tex, faces={"down": None}),
-            Box(x0, cy - r, cz - a, x1, cy - a, cz + a, tex, faces={"up": None})]
-
-
-def round_z(z0, z1, cx, cy, r, tex):
-    """Un cylindre couche le long de z, de meme."""
-    a = max(1, int(round(r * 0.75)))
-    return [Box(cx - r, cy - a, z0, cx + r, cy + a, z1, tex),
-            Box(cx - a, cy + a, z0, cx + a, cy + r, z1, tex, faces={"down": None}),
-            Box(cx - a, cy - r, z0, cx + a, cy - a, z1, tex, faces={"up": None})]
-
-
-def slab(y0, y1, r, tex, faces=None, fine=True):
-    """Une tranche de cylindre sur l'axe de la cuve (en marches plus grossieres pour la miniature)."""
-    return cyl(CX, CZ, y0, y1, r, tex, n=None if fine else (3 if r <= 12 else 4), faces=faces)
-
-
-def dome(y_base, radius, tex, up=True, step=3, fine=True):
-    """Un fond hemispherique en tranches : vers le haut (couvercle) ou vers le bas (fond de cuve)."""
-    out = []
-    h = 0
-    step = step if fine else step * 2
-    while h < radius - 1:
-        h1 = min(radius, h + step)
-        mid = (h + h1) / 2.0
-        r = max(3, int(round(math.sqrt(max(0.0, radius * radius - mid * mid)))))
-        out += slab(y_base + h, y_base + h1, r, tex, fine=fine) if up else \
-            slab(y_base - h1, y_base - h, r, tex, fine=fine)
-        h = h1
-    return out
-
-
-def dome_height(radius, rho):
-    """La hauteur d'un fond hemispherique a la distance rho de l'axe."""
-    return math.sqrt(max(0.0, radius * radius - rho * rho))
-
-
-def subtract(boxes, region, cut_tex=None):
-    """Retire une region (x0, y0, z0, x1, y1, z1) des boites ; les faces nouvelles prennent cut_tex
-    (une texture, ou une fonction (boite, face) -> texture ; la texture de la boite sans rien de dit)."""
-    rx0, ry0, rz0, rx1, ry1, rz1 = region
-    out = []
-    for b in boxes:
-        a, c = list(b.a), list(b.b)
-        if b.rot is not None or a[0] >= rx1 or c[0] <= rx0 or a[1] >= ry1 or c[1] <= ry0 or a[2] >= rz1 \
-                or c[2] <= rz0:
-            out.append(b)
-            continue
-        lo, hi = list(a), list(c)
-        pieces = []
-        for axis, r0, r1, face_lo, face_hi in ((0, rx0, rx1, "east", "west"), (1, ry0, ry1, "up", "down"),
-                                               (2, rz0, rz1, "south", "north")):
-            if lo[axis] < r0:
-                p_lo, p_hi = list(lo), list(hi)
-                p_hi[axis] = r0
-                pieces.append((p_lo, p_hi, face_lo))
-                lo[axis] = r0
-            if hi[axis] > r1:
-                p_lo, p_hi = list(lo), list(hi)
-                p_lo[axis] = r1
-                pieces.append((p_lo, p_hi, face_hi))
-                hi[axis] = r1
-        for p_lo, p_hi, new_face in pieces:
-            faces = dict(b.faces)
-            faces[new_face] = cut_tex(b, new_face) if callable(cut_tex) else cut_tex if cut_tex is not None \
-                else b.tex
-            out.append(Box(p_lo[0], p_lo[1], p_lo[2], p_hi[0], p_hi[1], p_hi[2], b.tex, faces=faces,
-                           uv=dict(b.uv), mini=b.mini, solid=b.solid, light=b.light, shade=b.shade))
-    return out
-
-
-def ring(y0, y1, r_out, r_in, tex, fine=True):
-    """Un anneau sur l'axe de la cuve : une tranche, creusee."""
-    out = slab(y0, y1, r_out, tex, fine=fine)
-    for hole in slab(y0, y1, r_in, tex, fine=fine):
-        out = subtract(out, (hole.a[0], hole.a[1], hole.a[2], hole.b[0], hole.b[1], hole.b[2]))
-    return out
-
-
-# --------------------------------------------------------------------------------------------
-# Les surfaces lisses : l'eclairage cuit
-# --------------------------------------------------------------------------------------------
-
-# La lumiere cuite dans les surfaces rondes : d'en haut, de devant (le nord, z bas) et de la gauche
-# vue de face (x haut). Les variantes vont de 50 % (a l'ombre) a 100 % de la texture, par 5 %.
-LIGHT = (0.45, 0.75, -0.5)
-SHADED = ("cuve", "soudure", "cuve_clair", "jaune", "acier")
-FACE_NORMAL = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0),
-               "south": (0, 0, 1), "north": (0, 0, -1)}
-
-
-def lit(tex, normal):
-    """La variante eclairee d'une texture pour une surface de cette normale : « cuve_75 »."""
-    nx, ny, nz = normal
-    lx, ly, lz = LIGHT
-    dot = (nx * lx + ny * ly + nz * lz) / (math.sqrt(lx * lx + ly * ly + lz * lz)
-                                           * (math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0))
-    level = int(round(min(1.0, 0.5 + 0.55 * max(0.0, dot)) * 20)) * 5
-    return f"{tex}_{level}"
-
-
-def radial(phi, slope):
-    """La normale d'une surface de revolution : l'azimut phi, la pente (sinus de l'elevation)."""
-    c = math.sqrt(max(0.0, 1.0 - slope * slope))
-    return (c * math.cos(phi), slope, c * math.sin(phi))
-
-
-def lathe(y0, y1, r, tex, slope=0.0, top=None, bottom=None):
-    """Une tranche de revolution lisse sur l'axe de la cuve : quatre quartiers en marches fines,
-    chaque face eclairee comme la surface ronde a cet endroit. slope : la pente des parois (0
-    droite, le sinus de l'elevation pour un fond) ; top, bottom : la pente des faces du dessus et du
-    dessous quand on les voit (None : cachees)."""
-    n = 2 if r <= 4 else 3 if r <= 8 else 5 if r <= 14 else max(6, r // 3)
-    st = steps(r, n)
-    out = []
-    for sx in (1, -1):
-        for sz in (1, -1):
-            for i, (a, b) in enumerate(st):
-                x_in = st[i + 1][0] if i + 1 < len(st) else 0
-                if a <= x_in:
+    for k, seg in enumerate(segs):
+        (r0, t0), (r1, t1) = pts[k], pts[k + 1]
+        cuts = [0.0, 1.0]
+        if split and abs(t1 - t0) > 1e-9:
+            lo, hi = sorted((base + t0, base + t1))
+            edge = math.floor(lo / 16.0) * 16.0 + 16.0
+            while edge < hi - 1e-6:
+                if edge > lo + 1e-6:
+                    cuts.append((edge - base - t0) / (t1 - t0))
+                edge += 16.0
+            cuts.sort()
+        for c0, c1 in zip(cuts, cuts[1:]):
+            ra, ta = r0 + (r1 - r0) * c0, t0 + (t1 - t0) * c0
+            rb, tb = r0 + (r1 - r0) * c1, t0 + (t1 - t0) * c1
+            na = (starts[k][0] + (ends[k][0] - starts[k][0]) * c0, starts[k][1] + (ends[k][1] - starts[k][1]) * c0)
+            nb = (starts[k][0] + (ends[k][0] - starts[k][0]) * c1, starts[k][1] + (ends[k][1] - starts[k][1]) * c1)
+            for j in range(n):
+                a0 = phase + 2.0 * math.pi * j / n
+                a1 = phase + 2.0 * math.pi * (j + 1) / n
+                am = (a0 + a1) / 2.0
+                if ra < 1e-9 and rb < 1e-9:
                     continue
-                b_prev = st[i - 1][1] if i > 0 else 0
-                faces = {f: None for f in FACES}
-                faces["east" if sx > 0 else "west"] = lit(tex, radial(math.atan2(sz * (b_prev + b) / 2.0, sx * a),
-                                                                      slope))
-                faces["south" if sz > 0 else "north"] = lit(tex, radial(math.atan2(sz * b, sx * (x_in + a) / 2.0),
-                                                                        slope))
-                mid = math.atan2(sz * (b_prev + b) / 2.0, sx * (x_in + a) / 2.0)
-                if top is not None:
-                    faces["up"] = lit(tex, radial(mid, top))
-                if bottom is not None:
-                    faces["down"] = lit(tex, radial(mid, bottom))
-                xs = sorted((CX + sx * x_in, CX + sx * a))
-                zs = sorted((CZ, CZ + sz * b))
-                out.append(Box(xs[0], y0, zs[0], xs[1], y1, zs[1], tex, faces=faces, shade=False))
-    return out
+                if ra < 1e-9:
+                    corners = [(ra, ta, am, na), (rb, tb, a1, nb), (rb, tb, a0, nb)]
+                elif rb < 1e-9:
+                    corners = [(ra, ta, a0, na), (ra, ta, a1, na), (rb, tb, am, nb)]
+                else:
+                    corners = [(ra, ta, a0, na), (ra, ta, a1, na), (rb, tb, a1, nb), (rb, tb, a0, nb)]
+                vs = [point(r, t, ang) for r, t, ang, _ in corners]
+                ns = [normal(nn[0], nn[1], ang) for _, _, ang, nn in corners]
+                uvs = [uv(vs[i], corners[i][0], corners[i][1], corners[i][2]) for i in range(len(vs))] \
+                    if uv else None
+                add_face(out, vs, ns, mats[k], uvs, light)
 
 
-def lathe_dome(y_base, radius, tex, up=True, step=3):
-    """Un fond hemispherique lisse : vers le haut (couvercle) ou vers le bas (fond de cuve)."""
-    out = []
-    h = 0
-    sign = 1.0 if up else -1.0
-    while h < radius - 1:
-        h1 = min(radius, h + step)
-        mid = (h + h1) / 2.0
-        r = max(3, int(round(math.sqrt(max(0.0, radius * radius - mid * mid)))))
-        slope = sign * mid / radius
-        tread = sign * min(1.0, h1 / radius)
-        if up:
-            out += lathe(y_base + h, y_base + h1, r, tex, slope, top=tread)
-        else:
-            out += lathe(y_base - h1, y_base - h, r, tex, slope, bottom=tread)
-        h = h1
-    return out
+def panel(out, corners, tex, uv, normal, light=0):
+    """Un decor plat : quatre coins dans l'ordre haut-gauche, haut-droite, bas-droite, bas-gauche (vu
+    de face), et le rectangle (u0, v0, u1, v1) de sa texture."""
+    u0, v0, u1, v1 = uv
+    add_face(out, corners, [normal] * 4, tex, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], light)
 
 
-def lathe_ring(y0, y1, r_out, r_in, tex, top=1.0, bottom=-1.0):
-    """Un anneau lisse : une tranche creusee, les faces du trou eclairees selon leur direction."""
-    out = lathe(y0, y1, r_out, tex, top=top, bottom=bottom)
-    for hole in slab(y0, y1, r_in, tex):
-        out = subtract(out, (hole.a[0], hole.a[1], hole.a[2], hole.b[0], hole.b[1], hole.b[2]),
-                       lambda b, face: lit(tex, FACE_NORMAL[face]))
-    return out
+def slab_box(out, x0, y0, z0, x1, y1, z1, mat, skip=()):
+    """Une boite a faces plates, d'une matiere (skip : les faces a ne pas faire)."""
+    quads = {
+        "north": ([(x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0)], (0.0, 0.0, -1.0)),
+        "south": ([(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)], (0.0, 0.0, 1.0)),
+        "west": ([(x0, y1, z0), (x0, y1, z1), (x0, y0, z1), (x0, y0, z0)], (-1.0, 0.0, 0.0)),
+        "east": ([(x1, y1, z1), (x1, y1, z0), (x1, y0, z0), (x1, y0, z1)], (1.0, 0.0, 0.0)),
+        "up": ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0.0, 1.0, 0.0)),
+        "down": ([(x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0)], (0.0, -1.0, 0.0)),
+    }
+    for name, (corners, normal) in quads.items():
+        if name not in skip:
+            add_face(out, corners, [normal] * 4, mat)
 
 
-def decal(face, x0, y0, z0, x1, y1, z1, tex, uv=(0, 0, 16, 16), mini=False, light=0):
-    """Un decor plaque sur une face : une boite fine, une seule face, uv explicites."""
-    faces = {f: None for f in FACES}
-    faces[face] = tex
-    return [Box(x0, y0, z0, x1, y1, z1, tex, faces=faces, uv={face: list(uv)}, mini=mini, light=light)]
+def lonlat(n):
+    """La longitude (None au pole) et la latitude d'une normale, en degres."""
+    lat = math.degrees(math.asin(max(-1.0, min(1.0, n[1]))))
+    if math.hypot(n[0], n[2]) < 1e-4:
+        return None, lat
+    return math.degrees(math.atan2(n[0], -n[2])), lat
+
+
+def face_uv(face):
+    """Les uv d'une facette, de 0 a 1, v vers le bas : ceux de son decor, ou le point de chaque
+    normale dans l'image de sa matiere. Les longitudes d'une facette se suivent sans sauter la couture."""
+    if face.uv is not None:
+        return [(p[0] / 16.0, p[1] / 16.0) for p in face.uv]
+    pairs = [lonlat(n) for n in face.n]
+    known = [lon for lon, _ in pairs if lon is not None]
+    if not known:
+        lons = [0.0] * len(pairs)
+    else:
+        ref = known[0]
+        fixed = []
+        for lon in known:
+            while lon - ref > 180.0:
+                lon -= 360.0
+            while lon - ref < -180.0:
+                lon += 360.0
+            fixed.append(lon)
+        mean = sum(fixed) / len(fixed)
+        it = iter(fixed)
+        lons = [next(it) if lon is not None else mean for lon, _ in pairs]
+        if min(lons) < LON0:
+            lons = [lon + 360.0 for lon in lons]
+        elif max(lons) > LON0 + LON_SPAN:
+            lons = [lon - 360.0 for lon in lons]
+    uvs = [((lon - LON0) / LON_SPAN, (90.0 - lat) / 180.0) for lon, (_, lat) in zip(lons, pairs)]
+    if all(abs(p[0] - uvs[0][0]) < 1e-7 and abs(p[1] - uvs[0][1]) < 1e-7 for p in uvs):
+        # une face plate : un seul point de l'image ; un rien d'etendue, pour qu'elle garde une aire
+        e = 0.25 / MAT_W
+        spread = ((-e, -e), (e, -e), (e, e), (-e, e))
+        uvs = [(min(1.0, max(0.0, p[0] + spread[i][0])), min(1.0, max(0.0, p[1] + spread[i][1])))
+               for i, p in enumerate(uvs)]
+    return uvs
 
 
 # --------------------------------------------------------------------------------------------
-# Le reacteur : le socle et la cuve
+# Le reacteur
 # --------------------------------------------------------------------------------------------
 
-E = 0.15  # l'epaisseur d'un decor (assez pour ne pas scintiller)
-
-# Le profil de la cuve, en pixels (16 par bloc), de bas en haut
+BASE_R = 38.5         # le puits de cuve : un socle rond de beton
+BASE_TOP = 26
+COLLAR = (19.5, 24.5)  # son collier d'acier, a rayures
+PIT_R = 21            # l'ouverture du puits, sous le fond de cuve
+PIT_FLOOR = 21
+LEG_RHO = 31.5        # les quatre colonnes d'appui, sur les diagonales
+LEG_R = 3.0
+GIRDLE = (64, 70)     # la ceinture d'appui, au pied de la virole
 SHELL_R = 30          # la virole
-NOZZLE_SHELL_R = 32   # la virole porte-tubulures, plus epaisse
-FLANGE_R = 36         # les brides de la cuve et du couvercle
-HEAD_R = 31           # le couvercle hemispherique
-BOTTOM_C = 70         # l'equateur du fond de cuve (le fond descend jusqu'a 40)
-SEAMS = (92, 116)     # les soudures circonferentielles de la virole
-SHELL_TOP = 138
-NOZZLE_TOP = 170
-FLANGE_SPLIT = 178    # le joint entre la bride de cuve et celle du couvercle
-HEAD_BASE = 186
-CRDM_TOP = 230
-RIG_TOP = 233
+DOME_C = 64           # l'equateur du fond de cuve (le fond descend jusqu'a 34)
+SEAMS = (88, 112)     # les soudures circonferentielles de la virole
+SHELL_TOP = 136
+BELT_R = 33           # la virole porte-tubulures, plus epaisse
+BELT_Y = (141, 164)
+FLANGE_R = 37         # les brides de la cuve et du couvercle
+FLANGE_JOINT = 176    # leur joint
+FLANGE_TOP = 186
+STUDS = 44            # les goujons du couvercle
+STUD_RHO = 33.6
+HEAD_R = 31           # le couvercle : une calotte de rayon 31, bombee de 19
+HEAD_RISE = 19
+HEAD_SPHERE = (HEAD_R * HEAD_R + HEAD_RISE * HEAD_RISE) / (2.0 * HEAD_RISE)
+HEAD_CENTER = FLANGE_TOP + HEAD_RISE - HEAD_SPHERE
+CRDM_PITCH = 2.7      # le pas des mecanismes : celui des assemblages
+CRDM_COILS = (207.5, 219.0)
+CRDM_TOP = 233.5
 NOZZLE_Y = 152        # l'axe des tubulures : leur bride tient dans la dixieme rangee de cases
-NOZZLE_R = 6
 NOZZLE_OFF = 16       # deux tubulures par face, a 16 pixels de part et d'autre du milieu
+PORTHOLES = ((24.0, 13.0), (56.0, 13.0))  # les hublots du recuperateur, sous les tubulures de devant
+PORTHOLE_R = 5.6
+PORTHOLE_Z = 3.2
 
 # Les huit tubulures, deux par face, froide puis chaude en tournant (vu de dessus) : les froides
 # prennent l'eau alimentaire, les chaudes rendent la vapeur dense (voir EprPorts).
@@ -762,157 +721,277 @@ NOZZLES = (("north", CX + NOZZLE_OFF, "froid"), ("north", CX - NOZZLE_OFF, "chau
            ("south", CX - NOZZLE_OFF, "froid"), ("south", CX + NOZZLE_OFF, "chaud"),
            ("east", CZ + NOZZLE_OFF, "froid"), ("east", CZ - NOZZLE_OFF, "chaud"))
 
-
-def pedestal():
-    """Le socle : deux blocs de beton, la porte du sas entre deux hublots sur le recuperateur de
-    corium ; une bande de rayures tout autour."""
-    out = []
-    out += box(0, 0, 0, W, 32, D, "beton", faces={"up": "dalle"})
-    out += [Box(0, 28, -E, W, 32, 0, "rayures", faces={f: None for f in FACES if f != "north"}, mini=False),
-            Box(0, 28, D, W, 32, D + E, "rayures", faces={f: None for f in FACES if f != "south"}, mini=False),
-            Box(-E, 28, 0, 0, 32, D, "rayures", faces={f: None for f in FACES if f != "west"}, mini=False),
-            Box(W, 28, 0, W + E, 32, D, "rayures", faces={f: None for f in FACES if f != "east"}, mini=False)]
-    out += decal("north", 32, 0, -E, 48, 16, 0, "porte")
-    out += decal("north", 17, 16, -E, 31, 28, 0, "hublot", uv=(1, 2, 15, 14))
-    out += decal("north", 49, 16, -E, 63, 28, 0, "hublot", uv=(1, 2, 15, 14))
-    return out
+# Les rangees du coeur : 241 assemblages en 17 rangees (comme EprScreen.ROWS).
+CORE_ROWS = (7, 11, 13, 15, 15, 17, 17, 17, 17, 17, 17, 17, 15, 15, 13, 11, 7)
+AXIS = (CX, 0.0, CZ)
 
 
-def cradle(fine=True):
-    """Le berceau : un anneau d'acier peint sous le fond de cuve, quatre goussets."""
-    out = lathe(32, 42, 22, "jaune", top=1.0) if fine else slab(32, 42, 22, "jaune", faces={"down": None},
-                                                                 fine=False)
-    for dx, dz in ((-20, 0), (20, 0), (0, -20), (0, 20)):
-        x, z = CX + dx, CZ + dz
-        out.append(Box(x - 2, 32, z - 2, x + 2, 48, z + 2, "acier", faces={"down": None}))
-    return out
+def rod_cells():
+    """Les 89 grappes de commande, en (rangee, colonne) comptees du centre (-8 a 8) : une case sur
+    deux dans les deux sens (61), plus 28 cases impaires pres du centre. Le meme rangement que
+    EprRods, qui le verifie contre EprShapes.RODS."""
+    cells = []
+    for i in range(-8, 9):
+        half = (CORE_ROWS[i + 8] - 1) // 2
+        for j in range(-half, half + 1):
+            even = i % 2 == 0 and j % 2 == 0
+            odd = (abs(i), abs(j)) in ((1, 1), (1, 3), (3, 1), (3, 3), (1, 5), (5, 1), (5, 5))
+            if even or odd:
+                cells.append((i, j))
+    return cells
 
 
-def vessel_body(fine=True):
-    """Le fond hemispherique (sans traversee, comme sur l'EPR), la virole et ses soudures, la virole
-    porte-tubulures : lisses, l'eclairage cuit."""
-    if not fine:
-        out = dome(BOTTOM_C, SHELL_R, "cuve", up=False, fine=False)
-        out += slab(BOTTOM_C, SHELL_TOP, SHELL_R, "cuve", fine=False)
-        out += slab(SHELL_TOP, NOZZLE_TOP, NOZZLE_SHELL_R, "cuve", fine=False)
-        return out
-    out = lathe_dome(BOTTOM_C, SHELL_R, "cuve", up=False)
-    y = BOTTOM_C
+RODS = rod_cells()
+
+
+def arc(cx, cy, radius, a0, a1, steps):
+    """Des points (r, t) sur un arc de cercle du profil, de l'angle a0 a a1 (degres, 0 vers r)."""
+    return [(cx + radius * math.cos(math.radians(a0 + (a1 - a0) * k / steps)),
+             cy + radius * math.sin(math.radians(a0 + (a1 - a0) * k / steps))) for k in range(steps + 1)]
+
+
+def head_height(rho):
+    """La hauteur du couvercle a la distance rho de l'axe."""
+    return HEAD_CENTER + math.sqrt(max(0.0, HEAD_SPHERE * HEAD_SPHERE - rho * rho))
+
+
+def pit(out, n):
+    """Le puits de cuve : le socle rond, son collier a rayures, la dalle, l'ouverture et son fond."""
+    def band(point, r, t, ang):
+        lon, _ = lonlat(vsub((point[0], 0.0, point[2]), (CX, 0.0, CZ)))
+        return (lon, 16.0 * (COLLAR[1] - t) / (COLLAR[1] - COLLAR[0]))
+
+    lathe(out, [(BASE_R + 1.0, 0, "beton"), (BASE_R + 1.0, 2.5), (BASE_R, 3.5), (BASE_R, COLLAR[0] - 0.6),
+                (BASE_R + 1.0, COLLAR[0], "acier_sombre")], n, "beton", AXIS)
+    faces = []
+    lathe(faces, [(BASE_R + 1.0, COLLAR[0]), (BASE_R + 1.0, COLLAR[1])], n, "rayures", AXIS, uv=band)
+    for f in faces:
+        # la longitude de chaque coin, sans sauter la couture, puis son u dans la bande
+        lons = [p[0] for p in f.uv]
+        ref = lons[0]
+        fixed = []
+        for lon in lons:
+            while lon - ref > 180.0:
+                lon -= 360.0
+            while lon - ref < -180.0:
+                lon += 360.0
+            fixed.append(lon)
+        if min(fixed) < LON0:
+            fixed = [lon + 360.0 for lon in fixed]
+        f.uv = [(16.0 * (lon - LON0) / LON_SPAN, p[1]) for lon, p in zip(fixed, f.uv)]
+    out += faces
+    lathe(out, [(BASE_R + 1.0, COLLAR[1], "acier_sombre"), (BASE_R - 0.4, BASE_TOP), (BASE_R - 1.5, BASE_TOP, "beton"),
+                (PIT_R + 1.6, BASE_TOP, "acier_sombre"), (PIT_R, BASE_TOP), (PIT_R, PIT_FLOOR)], n, "beton", AXIS)
+
+    def floor(point, r, t, ang):
+        return (8.0 + (point[0] - CX) * 8.0 / PIT_R, 8.0 + (point[2] - CZ) * 8.0 / PIT_R)
+
+    lathe(out, [(PIT_R, PIT_FLOOR), (0.0, PIT_FLOOR)], n, "puits", AXIS, uv=floor)
+
+
+def supports(out, n):
+    """Quatre colonnes sur les diagonales et la ceinture d'appui au pied de la virole."""
+    for k in range(4):
+        ang = math.radians(45.0 + 90.0 * k)
+        foot = (CX + LEG_RHO * math.cos(ang), 0.0, CZ + LEG_RHO * math.sin(ang))
+        lathe(out, [(LEG_R + 2.0, BASE_TOP), (LEG_R + 2.0, BASE_TOP + 1.5), (LEG_R, BASE_TOP + 3.0),
+                    (LEG_R, GIRDLE[0] - 3.0), (LEG_R + 1.5, GIRDLE[0] + 0.5)], max(8, n // 4), "acier_sombre", foot)
+    lathe(out, [(SHELL_R - 0.5, GIRDLE[0] - 2.5), (LEG_RHO + LEG_R + 0.5, GIRDLE[0]),
+                (LEG_RHO + LEG_R + 0.5, GIRDLE[1] - 1.0), (LEG_RHO + LEG_R - 0.5, GIRDLE[1]),
+                (SHELL_R - 0.5, GIRDLE[1])], n, "acier_sombre", AXIS)
+
+
+def vessel(out, n, dome_steps=12):
+    """Le fond hemispherique, la virole et ses soudures, la virole porte-tubulures, les brides et
+    leur joint, le couvercle bombe : un seul profil, de pole a pole."""
+    profile = [(p[0], p[1], "fond") for p in arc(0.0, DOME_C, SHELL_R, -90.0, 0.0, dome_steps)]
+    profile[0] = (0.0, DOME_C - SHELL_R, "fond")
+    profile.append((SHELL_R, DOME_C, "cuve"))
     for seam in SEAMS:
-        out += lathe(y, seam, SHELL_R, "cuve")
-        out += lathe(seam, seam + 2, SHELL_R, "soudure")
-        y = seam + 2
-    out += lathe(y, SHELL_TOP, SHELL_R, "cuve")
-    out += lathe(SHELL_TOP, SHELL_TOP + 3, NOZZLE_SHELL_R - 1, "cuve", bottom=-1.0)
-    out += lathe(SHELL_TOP + 3, NOZZLE_TOP, NOZZLE_SHELL_R, "cuve", bottom=-1.0)
-    return out
+        profile += [(SHELL_R, seam - 1.0, "soudure"), (SHELL_R + 0.45, seam - 0.5), (SHELL_R + 0.45, seam + 0.5),
+                    (SHELL_R, seam + 1.0, "cuve")]
+    profile += [(SHELL_R, SHELL_TOP), (BELT_R, BELT_Y[0]), (BELT_R, BELT_Y[1], "forge"),
+                (FLANGE_R - 1.0, BELT_Y[1] + 1.5), (FLANGE_R, BELT_Y[1] + 2.5),
+                (FLANGE_R, FLANGE_JOINT - 1.0, "acier_sombre"), (FLANGE_R - 0.8, FLANGE_JOINT - 0.7),
+                (FLANGE_R - 0.8, FLANGE_JOINT + 0.7), (FLANGE_R, FLANGE_JOINT + 1.0, "forge"),
+                (FLANGE_R, FLANGE_TOP - 1.0), (FLANGE_R - 1.0, FLANGE_TOP), (HEAD_R, FLANGE_TOP, "cuve")]
+    rim = math.degrees(math.asin(HEAD_R / HEAD_SPHERE))
+    cap = arc(0.0, HEAD_CENTER, HEAD_SPHERE, 90.0 - rim, 90.0, dome_steps - 2)
+    cap[-1] = (0.0, HEAD_CENTER + HEAD_SPHERE)
+    profile += cap[1:]
+    lathe(out, profile, n, "cuve", AXIS)
 
 
-def nozzles():
-    """Les huit tubulures : un renfort contre la cuve, le tube peint (bleu froid, rouge chaud), et
-    au bout une bride ronde d'acier usine, ou se branche le tuyau ; elle tient dans sa case."""
+def studs(out):
+    """La couronne de goujons : un ecrou a six pans et le bout du goujon."""
+    for k in range(STUDS):
+        ang = 2.0 * math.pi * (k + 0.5) / STUDS
+        foot = (CX + STUD_RHO * math.cos(ang), 0.0, CZ + STUD_RHO * math.sin(ang))
+        lathe(out, [(1.3, FLANGE_TOP, "acier_sombre"), (1.3, FLANGE_TOP + 2.2), (0.75, FLANGE_TOP + 2.2, "acier"),
+                    (0.75, FLANGE_TOP + 3.8), (0.0, FLANGE_TOP + 3.8)], 6, "acier_sombre", foot, phase=ang,
+              split=False)
+
+
+def lugs(out):
+    """Quatre oreilles de levage, sur les diagonales du couvercle."""
+    for k in range(4):
+        ang = math.radians(45.0 + 90.0 * k)
+        rho = 25.5
+        radial = (math.cos(ang), 0.0, math.sin(ang))
+        tangent = (-math.sin(ang), 0.0, math.cos(ang))
+        center = vadd((CX + rho * radial[0], head_height(rho) + 1.2, CZ + rho * radial[2]), vmul(tangent, -0.9))
+        lathe(out, [(0.0, 0.0), (2.9, 0.0), (2.9, 1.8), (0.0, 1.8)], 12, "forge", center, axis=tangent,
+              split=False)
+
+
+def crdms(out, tubes=None, n=6):
+    """La foret des mecanismes de grappes, un par grappe du coeur : l'adaptateur soude au couvercle,
+    le tube, les bobines (toutes a la meme hauteur), le tube de course et son bouchon."""
+    for i, j in (RODS if tubes is None else tubes):
+        x, z = CX + j * CRDM_PITCH, CZ + i * CRDM_PITCH
+        ys = head_height(math.hypot(x - CX, z - CZ))
+        lathe(out, [(1.05, ys - 1.0, "forge"), (1.05, ys + 3.0), (0.7, ys + 3.0, "mecanisme"),
+                    (0.7, CRDM_COILS[0]), (1.15, CRDM_COILS[0], "bobine"), (1.15, CRDM_COILS[1]),
+                    (0.7, CRDM_COILS[1], "mecanisme"), (0.7, CRDM_TOP - 2.5), (0.95, CRDM_TOP - 2.5, "acier_sombre"),
+                    (0.95, CRDM_TOP), (0.0, CRDM_TOP)], n, "mecanisme", (x, 0.0, z), phase=math.pi / n,
+              split=False)
+
+
+def nozzle_frame(face, along):
+    """L'origine (le centre de la bride, sur la face de la machine) et l'axe (vers la cuve) d'une tubulure."""
+    if face == "north":
+        return (along, NOZZLE_Y, 0.0), (0.0, 0.0, 1.0)
+    if face == "south":
+        return (along, NOZZLE_Y, D), (0.0, 0.0, -1.0)
+    if face == "west":
+        return (0.0, NOZZLE_Y, along), (1.0, 0.0, 0.0)
+    return (W, NOZZLE_Y, along), (-1.0, 0.0, 0.0)
+
+
+def nozzles(out, n=20):
+    """Les huit tubulures : l'alesage dans l'ombre, la bride peinte (bleue ou rouge) ou se branche le
+    tuyau, le tube forge, et son conge contre la virole."""
+    for face, along, color in NOZZLES:
+        origin, axis = nozzle_frame(face, along)
+        profile = [(0.0, 1.6, "noir"), (4.4, 1.6), (4.4, 0.0, color), (7.5, 0.0), (8.0, 0.5), (8.0, 3.0),
+                   (6.4, 3.0, "forge"), (6.4, 6.5)]
+        profile += arc(10.4, 6.5, 4.0, 180.0, 140.0, 4)[1:]
+        profile += [(7.4, 24.0)]
+        lathe(out, profile, n, "forge", origin, axis=axis, split=False)
+
+
+def door(out):
+    """La porte du sas : un cadre d'acier en saillie du socle, la porte peinte sur sa face."""
+    x0, x1 = CONTROLLER[0] * 16.0, CONTROLLER[0] * 16.0 + 16.0
+    z = 0.5
+    slab_box(out, x0 - 1.0, 0.0, z, x1 + 1.0, 17.0, 4.5, "acier_sombre", skip=("down", "south"))
+    panel(out, [(x1, 16.0, z - 0.05), (x0, 16.0, z - 0.05), (x0, 0.0, z - 0.05), (x1, 0.0, z - 0.05)], "porte",
+          (0.0, 0.0, 16.0, 16.0), (0.0, 0.0, -1.0))
+
+
+def porthole_uv(center, scale=8.0 / PORTHOLE_R):
+    def uv(point, r, t, ang):
+        return (8.0 - (point[0] - center[0]) * scale, 8.0 - (point[1] - center[1]) * scale)
+    return uv
+
+
+def portholes(out, n=20):
+    """Les deux hublots ronds du recuperateur : une couronne en saillie du socle, la vitre peinte."""
+    for cx, cy in PORTHOLES:
+        origin = (cx, cy, 0.0)
+        lathe(out, [(0.0, PORTHOLE_Z), (PORTHOLE_R, PORTHOLE_Z)], n, "hublot", origin, axis=(0.0, 0.0, 1.0),
+              uv=porthole_uv((cx, cy)), split=False)
+        lathe(out, [(PORTHOLE_R, PORTHOLE_Z), (PORTHOLE_R, 8.5)], n, "acier_sombre", origin, axis=(0.0, 0.0, 1.0),
+              split=False)
+
+
+def reactor(detail=2):
+    """Le reacteur entier. detail 2 : le modele du jeu ; 1 : l'objet (moins de facettes, sans goujons,
+    une grappe sur quatre)."""
     out = []
-    reach = int(math.sqrt(NOZZLE_SHELL_R * NOZZLE_SHELL_R - NOZZLE_OFF * NOZZLE_OFF))
-    cy, r = NOZZLE_Y, NOZZLE_R
-    for face, along, tex in NOZZLES:
-        if face in ("north", "south"):
-            inner = CZ - reach if face == "north" else CZ + reach
-            z0, z1 = (3, inner - 4) if face == "north" else (inner + 4, D - 3)
-            boss = (inner - 4, inner) if face == "north" else (inner, inner + 4)
-            out += round_z(boss[0], boss[1], along, cy, r + 2, "cuve")
-            out += round_z(z0, z1, along, cy, r, tex)
-            fz = (0, 3) if face == "north" else (D - 3, D)
-            out += round_z(fz[0], fz[1], along, cy, 8, "cuve_clair")
-        else:
-            inner = CX + reach if face == "east" else CX - reach
-            x0, x1 = (inner + 4, W - 3) if face == "east" else (3, inner - 4)
-            boss = (inner, inner + 4) if face == "east" else (inner - 4, inner)
-            out += round_x(boss[0], boss[1], cy, along, r + 2, "cuve")
-            out += round_x(x0, x1, cy, along, r, tex)
-            fx = (W - 3, W) if face == "east" else (0, 3)
-            out += round_x(fx[0], fx[1], cy, along, 8, "cuve_clair")
-    return out
-
-
-def flanges(fine=True):
-    """Les brides de la cuve et du couvercle, lisses, et le joint sombre entre les deux."""
-    if not fine:
-        return slab(NOZZLE_TOP, HEAD_BASE, FLANGE_R, "cuve_clair", fine=False)
-    out = lathe(NOZZLE_TOP, FLANGE_SPLIT - 1, FLANGE_R, "cuve_clair", bottom=-1.0)
-    out += lathe(FLANGE_SPLIT - 1, FLANGE_SPLIT, FLANGE_R - 1, "acier")
-    out += lathe(FLANGE_SPLIT, HEAD_BASE, FLANGE_R, "cuve_clair", top=1.0)
-    return out
-
-
-def crdm_positions(limit=20, pitch=5):
-    """Les mecanismes de grappes, en quadrillage sur le couvercle (89 sur l'EPR, 49 ici)."""
-    pts = []
-    for dx in range(-25, 26, pitch):
-        for dz in range(-25, 26, pitch):
-            if dx * dx + dz * dz <= limit * limit:
-                pts.append((dx, dz))
-    return pts
-
-
-def crdms():
-    """La foret des mecanismes : l'adaptateur, le carter et ses bobines, l'indicateur de position ;
-    a mi-hauteur, la plaque antisismique jaune qui les tient."""
-    out = []
-    for dx, dz in crdm_positions():
-        ys = int(HEAD_BASE + dome_height(HEAD_R, math.hypot(dx, dz))) - 2
-        x, z = CX + dx, CZ + dz
-        out.append(Box(x - 1, ys, z - 1, x + 2, ys + 5, z + 2, "cuve_clair", faces={"down": None}, mini=False))
-        out.append(Box(x - 1, ys + 5, z - 1, x + 1, CRDM_TOP, z + 1, "mecanisme", faces={"down": None},
-                       mini=False))
-        out.append(Box(x - 1, CRDM_TOP, z - 1, x + 2, CRDM_TOP + 3, z + 2, "acier", faces={"down": None},
-                       mini=False))
-    out += lathe_ring(212, 214, 23, 21, "jaune")
-    return out
-
-
-def lifting_rig(fine=True):
-    """Le palonnier du couvercle : trois jambes sur les oreilles de levage, un anneau, une croix, le
-    crochet, et un feu d'obstacle rouge en haut de chaque jambe."""
-    out = []
-    for deg in (90, 210, 330):
-        th = math.radians(deg)
-        x = int(round(CX + 31 * math.cos(th)))
-        z = int(round(CZ + 31 * math.sin(th)))
-        out.append(Box(x - 2, HEAD_BASE, z - 2, x + 2, RIG_TOP, z + 2, "jaune", faces={"down": None}))
-        out.append(Box(x - 3, HEAD_BASE, z - 3, x + 3, HEAD_BASE + 4, z + 3, "acier", faces={"down": None}))
-        if fine:
-            out.append(Box(x - 1, RIG_TOP + 3, z - 1, x + 1, RIG_TOP + 5, z + 1, "feu", light=15, mini=False))
-    out += lathe_ring(RIG_TOP, RIG_TOP + 3, 33, 29, "jaune") if fine else ring(RIG_TOP, RIG_TOP + 3, 33, 29,
-                                                                               "jaune", fine=False)
-    out.append(Box(CX - 29, RIG_TOP, CZ - 2, CX + 29, RIG_TOP + 3, CZ + 2, "jaune"))
-    out.append(Box(CX - 2, RIG_TOP, CZ - 29, CX + 2, RIG_TOP + 3, CZ - 2, "jaune"))
-    out.append(Box(CX - 2, RIG_TOP, CZ + 2, CX + 2, RIG_TOP + 3, CZ + 29, "jaune"))
-    out.append(Box(CX - 3, RIG_TOP + 3, CZ - 3, CX + 3, RIG_TOP + 7, CZ + 3, "acier"))
-    return out
-
-
-def reactor(fine=True):
-    """Le reacteur entier ; fine=False : la miniature de l'objet, en marches grossieres."""
-    out = pedestal() if fine else box(0, 0, 0, W, 32, D, "beton", faces={"up": "dalle"})
-    out += cradle(fine)
-    out += vessel_body(fine)
-    out += nozzles()
-    out += flanges(fine)
-    out += lathe_dome(HEAD_BASE, HEAD_R, "cuve") if fine else dome(HEAD_BASE, HEAD_R, "cuve", fine=False)
-    if fine:
-        out += crdms()
+    n = 48 if detail == 2 else 20
+    pit(out, n)
+    supports(out, n)
+    vessel(out, n, 12 if detail == 2 else 7)
+    nozzles(out, 20 if detail == 2 else 10)
+    door(out)
+    portholes(out, 20 if detail == 2 else 10)
+    if detail == 2:
+        studs(out)
+        lugs(out)
+        crdms(out)
     else:
-        out += slab(HEAD_BASE + 20, CRDM_TOP, 18, "mecanisme", fine=False)
-    out += lifting_rig(fine)
+        crdms(out, [c for c in RODS if c[0] % 4 == 0 and c[1] % 4 == 0], n=4)
     return out
 
 
-BOXES = reactor()
-MINI_BOXES = reactor(fine=False)
+def controller_extras(etat, corium):
+    """Ce que le bloc de commande ajoute a sa case : l'ecran de la porte, lumineux, selon l'etat ; le
+    corium dans le recuperateur, la vitre des deux hublots et le fond du puits luisent."""
+    out = []
+    x1 = CONTROLLER[0] * 16.0 + 16.0
+    z = 0.5 - 0.2
+    panel(out, [(x1 - 9.0, 12.0, z), (x1 - 13.0, 12.0, z), (x1 - 13.0, 7.0, z), (x1 - 9.0, 7.0, z)],
+          "ecran_" + etat, (9.0, 4.0, 13.0, 9.0), (0.0, 0.0, -1.0), light=12)
+    if corium:
+        glass = PORTHOLE_R * 6.2 / 8.0
+        for cx, cy in PORTHOLES:
+            lathe(out, [(0.0, PORTHOLE_Z - 0.15), (glass, PORTHOLE_Z - 0.15)], 20, "hublot_corium", (cx, cy, 0.0),
+                  axis=(0.0, 0.0, 1.0), uv=porthole_uv((cx, cy)), light=15, split=False)
+
+        def bath(point, r, t, ang):
+            return (8.0 + (point[0] - CX) * 8.0 / PIT_R, 8.0 + (point[2] - CZ) * 8.0 / PIT_R)
+
+        lathe(out, [(PIT_R - 0.3, PIT_FLOOR + 0.3), (0.0, PIT_FLOOR + 0.3)], 32, "corium", AXIS, uv=bath, light=15,
+              split=False)
+    return out
+
+
+FACES = reactor()
+MINI_FACES = reactor(detail=1)
+ETATS = ("arret", "marche", "alarme")
+
+
+def solids():
+    """Les volumes pleins, en gros, pour les boites de collision : (x0, y0, z0, x1, y1, z1)."""
+    out = []
+
+    def disc(y0, y1, r, cx=CX, cz=CZ):
+        b, c = r * 0.38, r * 0.71
+        out.append((cx - r, y0, cz - b, cx + r, y1, cz + b))
+        out.append((cx - b, y0, cz - r, cx + b, y1, cz + r))
+        out.append((cx - c, y0, cz - c, cx + c, y1, cz + c))
+
+    disc(0, BASE_TOP, BASE_R + 1.0)
+    for k in range(4):
+        ang = math.radians(45.0 + 90.0 * k)
+        x, z = CX + LEG_RHO * math.cos(ang), CZ + LEG_RHO * math.sin(ang)
+        out.append((x - LEG_R, BASE_TOP, z - LEG_R, x + LEG_R, GIRDLE[0], z + LEG_R))
+    for y0, y1 in ((34, 40), (40, 48), (48, 56), (56, 64)):
+        mid = (y0 + y1) / 2.0
+        disc(y0, y1, math.sqrt(SHELL_R * SHELL_R - (DOME_C - mid) ** 2))
+    disc(GIRDLE[0], GIRDLE[1], LEG_RHO + LEG_R)
+    disc(GIRDLE[1], SHELL_TOP, SHELL_R)
+    disc(SHELL_TOP, BELT_Y[1], BELT_R)
+    disc(BELT_Y[1], FLANGE_TOP, FLANGE_R)
+    for y0, y1 in ((186, 192), (192, 198), (198, 205)):
+        mid = (y0 + y1) / 2.0
+        disc(y0, y1, math.sqrt(max(1.0, HEAD_SPHERE * HEAD_SPHERE - (mid - HEAD_CENTER) ** 2)))
+    disc(192, CRDM_TOP, 8 * CRDM_PITCH + 1.5)
+    for face, along, _ in NOZZLES:
+        if face == "north":
+            out.append((along - 7, NOZZLE_Y - 7, 0, along + 7, NOZZLE_Y + 7, 14))
+        elif face == "south":
+            out.append((along - 7, NOZZLE_Y - 7, D - 14, along + 7, NOZZLE_Y + 7, D))
+        elif face == "west":
+            out.append((0, NOZZLE_Y - 7, along - 7, 14, NOZZLE_Y + 7, along + 7))
+        else:
+            out.append((W - 14, NOZZLE_Y - 7, along - 7, W, NOZZLE_Y + 7, along + 7))
+    return out
 
 
 # --------------------------------------------------------------------------------------------
-# La coupe en cases
+# La coupe en cases, les fichiers OBJ
 # --------------------------------------------------------------------------------------------
 
 def r6(v):
@@ -922,7 +1001,7 @@ def r6(v):
 
 
 def cell_of(point):
-    """La case d'un point (un decor peut deborder d'un rien hors de la machine)."""
+    """La case d'un point (une facette peut deborder d'un rien hors de la machine)."""
     c = []
     for i in range(3):
         k = int(math.floor(point[i] / 16.0))
@@ -930,127 +1009,103 @@ def cell_of(point):
     return tuple(c)
 
 
-def cut(boxes):
-    """Les morceaux de chaque case : {(cx, cy, cz): [(from, to, faces, rot, mini), ...]}."""
+def cut(faces):
+    """Les facettes de chaque case : celle de leur centre. {(cx, cy, cz): [Face, ...]}"""
     cells = {}
-    for bx in boxes:
-        whole = bx.rot is not None or bool(bx.uv)
-        if whole:
-            # une boite tournee ou un decor : entier, dans la case de son centre
-            cell = cell_of(bx.center())
-            origin = [cell[i] * 16 for i in range(3)]
-            frm = [bx.a[i] - origin[i] for i in range(3)]
-            to = [bx.b[i] - origin[i] for i in range(3)]
-            for v in frm + to:
-                if v < -16 or v > 32:
-                    raise SystemExit(f"une boite tournee ou un decor sort de la portee de sa case {cell}")
-            if bx.uv and bx.rot is None:
-                for i in range(3):
-                    lo, hi = math.floor(bx.a[i] / 16.0), math.ceil(bx.b[i] / 16.0) - 1
-                    inside = (bx.a[i] >= origin[i] - 0.5) and (bx.b[i] <= origin[i] + 16.5)
-                    if not inside and lo != hi:
-                        raise SystemExit(f"un decor a uv explicites est coupe ({bx.a} {bx.b})")
-            faces = {f: (bx.face_tex(f), bx.uv.get(f)) for f in FACES if bx.face_tex(f)}
-            rot = None
-            if bx.rot is not None:
-                c = bx.center()
-                rot = {"angle": bx.rot, "axis": "y", "origin": [r6(c[i] - origin[i]) for i in range(3)]}
-            cells.setdefault(cell, []).append((frm, to, faces, rot, bx))
-            continue
-        lo = [int(math.floor(bx.a[i] / 16.0)) for i in range(3)]
-        hi = [int(math.ceil(bx.b[i] / 16.0)) - 1 for i in range(3)]
-        for i in range(3):
-            if bx.a[i] == bx.b[i]:
-                lo[i] = hi[i] = min(int(math.floor(bx.a[i] / 16.0)), SIZE[i] - 1)
-            lo[i] = max(lo[i], 0)
-            hi[i] = min(hi[i], SIZE[i] - 1)
-        for cx in range(lo[0], hi[0] + 1):
-            for cy in range(lo[1], hi[1] + 1):
-                for cz in range(lo[2], hi[2] + 1):
-                    c0 = (cx * 16, cy * 16, cz * 16)
-                    c1 = (c0[0] + 16, c0[1] + 16, c0[2] + 16)
-                    # une boite qui deborde d'un rien hors de la machine garde son debord
-                    a = [bx.a[i] if (bx.a[i] < c0[i] and (cx, cy, cz)[i] == 0) else max(bx.a[i], c0[i])
-                         for i in range(3)]
-                    b = [bx.b[i] if (bx.b[i] > c1[i] and (cx, cy, cz)[i] == SIZE[i] - 1) else min(bx.b[i], c1[i])
-                         for i in range(3)]
-                    if any(b[i] < a[i] for i in range(3)):
-                        continue
-                    if any(b[i] == a[i] and bx.a[i] != bx.b[i] for i in range(3)):
-                        continue
-                    exterior = {
-                        "west": a[0] == bx.a[0], "east": b[0] == bx.b[0],
-                        "down": a[1] == bx.a[1], "up": b[1] == bx.b[1],
-                        "north": a[2] == bx.a[2], "south": b[2] == bx.b[2],
-                    }
-                    faces = {f: (bx.face_tex(f), None) for f in FACES if exterior[f] and bx.face_tex(f)}
-                    if not faces:
-                        continue
-                    frm = [a[i] - c0[i] for i in range(3)]
-                    to = [b[i] - c0[i] for i in range(3)]
-                    cells.setdefault((cx, cy, cz), []).append((frm, to, faces, None, bx))
-    for cell in cells:
-        for i in range(3):
-            if not 0 <= cell[i] < SIZE[i]:
-                raise SystemExit(f"une boite deborde de la machine (case {cell})")
+    for f in faces:
+        cells.setdefault(cell_of(f.centroid()), []).append(f)
     return cells
+
+
+def material_name(face):
+    return face.mat if not face.light else f"{face.mat}_l{face.light}"
+
+
+def num(v, digits=5):
+    s = f"{v:.{digits}f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def obj_text(faces, origin=(0.0, 0.0, 0.0), scale=1.0 / 16.0, offset=(0.0, 0.0, 0.0)):
+    """Un maillage au format OBJ, en blocs : chaque sommet est (point - origin) * scale + offset. Les
+    sommets, uv et normales egaux sont mis en commun ; les facettes sont rangees par matiere."""
+    vs, vts, vns = {}, {}, {}
+    groups = {}
+
+    def index(table, key):
+        if key not in table:
+            table[key] = len(table) + 1
+        return table[key]
+
+    for f in faces:
+        uvs = face_uv(f)
+        corners = []
+        for p, n, t in zip(f.v, f.n, uvs):
+            pos = tuple(num((p[i] - origin[i]) * scale + offset[i]) for i in range(3))
+            nrm = tuple(num(c, 4) for c in n)
+            tex = (num(t[0]), num(1.0 - t[1]))
+            corners.append(f"{index(vs, pos)}/{index(vts, tex)}/{index(vns, nrm)}")
+        groups.setdefault(material_name(f), []).append("f " + " ".join(corners))
+    lines = ["mtllib epr.mtl", "o epr"]
+    lines += ["v " + " ".join(k) for k in vs]
+    lines += ["vt " + " ".join(k) for k in vts]
+    lines += ["vn " + " ".join(k) for k in vns]
+    for name in sorted(groups):
+        lines.append("usemtl " + name)
+        lines += groups[name]
+    return "\n".join(lines) + "\n"
+
+
+def all_materials():
+    """Toutes les matieres des maillages : {nom dans le .mtl: (texture, lumiere)}."""
+    found = {}
+    extras = [f for etat in ETATS for f in controller_extras(etat, True)]
+    for f in FACES + MINI_FACES + extras:
+        found[material_name(f)] = (f.mat, f.light)
+    return found
+
+
+def mtl_text():
+    """Les matieres : chacune lit sa texture dans le modele (map_Kd nomme une entree de "textures") ;
+    Ka, la lumiere propre (NeoForge en tire light_emission : la moyenne des trois, fois 15)."""
+    lines = []
+    for name, (tex, light) in sorted(all_materials().items()):
+        ka = num((light + 0.5) / 15.0, 4) if light else "0"
+        lines += [f"newmtl {name}", f"Ka {ka} {ka} {ka}", "Kd 1 1 1", f"map_Kd {tex}", ""]
+    return "\n".join(lines)
 
 
 def tex_ref(key):
     return f"dohy:{DIR}/{key}"
 
 
-def cell_model(pieces):
-    textures = {}
-    elements = []
-    cutout = False
-    for frm, to, faces, rot, bx in pieces:
-        el = {"from": [r6(v) for v in frm], "to": [r6(v) for v in to], "faces": {}}
-        if rot:
-            el["rotation"] = rot
-        if bx.light:
-            el["light_emission"] = bx.light
-        if not bx.shade:
-            el["shade"] = False
-        for f in FACES:
-            if f not in faces:
-                continue
-            key, uv = faces[f]
-            textures[key] = tex_ref(key)
-            face = {"texture": "#" + key}
-            if uv:
-                face["uv"] = [r6(v) for v in uv]
-            el["faces"][f] = face
-            if key in CUTOUT:
-                cutout = True
-        elements.append(el)
-    textures["particle"] = tex_ref("acier")
-    model = {"textures": dict(sorted(textures.items())), "elements": elements}
-    if cutout:
-        model = {"render_type": "minecraft:cutout", **model}
+def obj_model(name, faces, **extra):
+    """Le modele d'un maillage : le chargeur OBJ de NeoForge, sans ombrage du jeu ni occlusion ambiante."""
+    textures = {f.mat: tex_ref(f.mat) for f in faces}
+    textures["particle"] = tex_ref("acier_sombre")
+    model = {"loader": "neoforge:obj", "model": f"dohy:models/{DIR}/{name}.obj", "flip_v": True,
+             "shade_quads": False, "automatic_culling": False, "emissive_ambient": True,
+             "ambientocclusion": False, "textures": dict(sorted(textures.items()))}
+    model.update(extra)
     return model
 
 
-def cell_boxes(pieces, limit=10):
-    """Les boites de collision d'une case : celles de ses morceaux (les tournees par leur
-    enveloppe), bornees a la case ; les decors (trop fins) et les fils n'en ont pas."""
+def clip_boxes(boxes, cell, limit=10):
+    """Les boites de collision d'une case : les volumes pleins bornes a la case, les plus gros d'abord.
+    Jamais le cube entier : une case pleine arreterait la lumiere du ciel, et les cases du dessous
+    seraient plus sombres que leurs voisines."""
+    c0 = [cell[i] * 16.0 for i in range(3)]
     found = []
-    for frm, to, faces, rot, bx in pieces:
-        if not bx.solid:
-            continue
-        lo = list(frm)
-        hi = list(to)
-        if rot:
-            c = [(frm[i] + to[i]) / 2.0 for i in range(3)]
-            hx, hz = (to[0] - frm[0]) / 2.0, (to[2] - frm[2]) / 2.0
-            ext = (hx + hz) * math.sqrt(0.5)
-            lo[0], hi[0] = c[0] - ext, c[0] + ext
-            lo[2], hi[2] = c[2] - ext, c[2] + ext
-        lo = [max(0.0, v) for v in lo]
-        hi = [min(16.0, v) for v in hi]
+    for b in boxes:
+        lo = [max(b[i], c0[i]) - c0[i] for i in range(3)]
+        hi = [min(b[i + 3], c0[i] + 16.0) - c0[i] for i in range(3)]
+        lo = [round(v * 2) / 2.0 for v in lo]
+        hi = [round(v * 2) / 2.0 for v in hi]
         if any(hi[i] - lo[i] < 0.5 for i in range(3)):
             continue
-        found.append([round(v * 2) / 2.0 for v in lo] + [round(v * 2) / 2.0 for v in hi])
+        if lo == [0.0, 0.0, 0.0] and hi == [16.0, 16.0, 16.0]:
+            hi[1] = 15.5
+        found.append(lo + hi)
     found.sort(key=lambda b: -(b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2]))
     merged = []
     for b in found:
@@ -1067,14 +1122,14 @@ def cell_boxes(pieces, limit=10):
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}
 
 
-def part_blockstate():
+def part_blockstate(cells):
     variants = {}
     for facing, yrot in FACING_Y.items():
         for x in range(SIZE[0]):
             for y in range(SIZE[1]):
                 for z in range(SIZE[2]):
                     key = f"facing={facing},x={x},y={y},z={z}"
-                    if (x, y, z) == CONTROLLER:
+                    if (x, y, z) == CONTROLLER or not cells.get((x, y, z)):
                         v = {"model": f"dohy:{DIR}/empty"}
                     else:
                         v = {"model": f"dohy:{DIR}/{x}_{y}_{z}"}
@@ -1084,18 +1139,13 @@ def part_blockstate():
     return {"variants": variants}
 
 
-ETATS = ("arret", "marche", "alarme")
-# Les hublots du recuperateur, de part et d'autre de la porte (voir basemat)
-HUBLOTS = ((17, 16, 31, 28), (49, 16, 63, 28))
-
-
 def door_name(etat, corium):
     return f"porte_{etat}_corium" if corium else f"porte_{etat}"
 
 
 def controller_blockstate():
-    """La commande : sa case, l'ecran de la porte selon l'etat (arret, marche, alarme), et les
-    hublots du radier quand le corium est dans le recuperateur."""
+    """La commande : sa case, l'ecran de la porte selon l'etat (arret, marche, alarme), et le corium
+    derriere les hublots et au fond du puits quand il est dans le recuperateur."""
     variants = {}
     for corium in (False, True):
         for etat in ETATS:
@@ -1107,83 +1157,20 @@ def controller_blockstate():
     return {"variants": variants}
 
 
-def door_model(pieces, etat, corium=False):
-    """La case de la commande, et par-dessus l'ecran et les voyants de la porte, lumineux ; le
-    corium dans le recuperateur, ses deux hublots luisent (dans les cases voisines, le modele de la
-    commande peut deborder d'une case)."""
-    extra = [Box(35, 7, -2 * E, 39, 12, -E, "ecran_" + etat, light=12)]
-    faces = [{"north": ("ecran_" + etat, [9, 4, 13, 9])}]
-    if corium:
-        for x0, y0, x1, y1 in HUBLOTS:
-            extra.append(Box(x0, y0, -2 * E, x1, y1, -E, "hublot_corium", light=15))
-            faces.append({"north": ("hublot_corium", [1, 2, 15, 14])})
-    origin = [CONTROLLER[i] * 16 for i in range(3)]
-    out = list(pieces)
-    for bx, face in zip(extra, faces):
-        frm = [bx.a[i] - origin[i] for i in range(3)]
-        to = [bx.b[i] - origin[i] for i in range(3)]
-        out.append((frm, to, face, None, bx))
-    return cell_model(out)
-
-
-def mini_uv(face, a, b):
-    if face in ("north", "south"):
-        du, dv = b[0] - a[0], b[1] - a[1]
-    elif face in ("east", "west"):
-        du, dv = b[2] - a[2], b[1] - a[1]
-    else:
-        du, dv = b[0] - a[0], b[2] - a[2]
-    return [0, 0, r6(max(1, min(16, du))), r6(max(1, min(16, dv)))]
-
-
 MINI_SCALE = 0.1
 
-
-def miniature():
-    """L'objet : le reacteur entier, au dixieme (8 x 24 x 8 pixels), en marches grossieres."""
-    s = MINI_SCALE
-    ox, oz = 8 - W * s / 2.0, 8 - D * s / 2.0
-    oy = 8 - H * s / 2.0
-    textures = {}
-    elements = []
-    for bx in MINI_BOXES:
-        if not bx.mini:
-            continue
-        frm = [ox + bx.a[0] * s, oy + bx.a[1] * s, oz + bx.a[2] * s]
-        to = [ox + bx.b[0] * s, oy + bx.b[1] * s, oz + bx.b[2] * s]
-        el = {"from": [r6(v) for v in frm], "to": [r6(v) for v in to], "faces": {}}
-        if bx.rot is not None:
-            c = bx.center()
-            el["rotation"] = {"angle": bx.rot, "axis": "y",
-                              "origin": [r6(ox + c[0] * s), r6(oy + c[1] * s), r6(oz + c[2] * s)]}
-        for f in FACES:
-            key = bx.face_tex(f)
-            if not key:
-                continue
-            textures[key] = tex_ref(key)
-            el["faces"][f] = {"texture": "#" + key, "uv": bx.uv.get(f) or mini_uv(f, bx.a, bx.b)}
-        if el["faces"]:
-            elements.append(el)
-    textures["particle"] = tex_ref("acier")
-    model = {"textures": dict(sorted(textures.items())), "elements": elements,
-             "display": {
-                 "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.85, 0.62, 0.85]},
-                 "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.25, 0.25, 0.25]},
-                 "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.45, 0.45, 0.45]},
-                 "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0],
-                                           "scale": [0.22, 0.22, 0.22]},
-                 "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0],
-                                          "scale": [0.22, 0.22, 0.22]},
-                 "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [1, 2, 0],
-                                           "scale": [0.24, 0.24, 0.24]},
-                 "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [1, 2, 0],
-                                          "scale": [0.24, 0.24, 0.24]}}}
-    if any(k in CUTOUT for k in textures):
-        model = {"render_type": "minecraft:cutout", **model}
-    return model
+MINI_DISPLAY = {
+    "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.85, 0.62, 0.85]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.25, 0.25, 0.25]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.45, 0.45, 0.45]},
+    "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.22, 0.22, 0.22]},
+    "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.22, 0.22, 0.22]},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [1, 2, 0], "scale": [0.24, 0.24, 0.24]},
+    "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [1, 2, 0], "scale": [0.24, 0.24, 0.24]},
+}
 
 
-def shapes_java(cells):
+def shapes_java(solid_boxes):
     out = []
     out.append("package fr.atraxterra.dohy.nuclear.epr;")
     out.append("")
@@ -1203,11 +1190,21 @@ def shapes_java(cells):
     out.append(f"    public static final int[] SIZE = {{{SIZE[0]}, {SIZE[1]}, {SIZE[2]}, "
                f"{CONTROLLER[0]}, {CONTROLLER[1]}, {CONTROLLER[2]}}};")
     out.append("")
+    out.append("    /**")
+    out.append("     * Les 89 grappes de commande, deux nombres par grappe : sa rangee et sa colonne dans le coeur,")
+    out.append("     * comptees du centre (-8 a 8). Un mecanisme du couvercle par grappe, dans le meme ordre.")
+    out.append("     */")
+    out.append("    public static final int[] RODS = {")
+    flat = [str(v) for cell in RODS for v in cell]
+    for k in range(0, len(flat), 24):
+        out.append("        " + ", ".join(flat[k:k + 24]) + ("," if k + 24 < len(flat) else ""))
+    out.append("    };")
+    out.append("")
     out.append("    public static final String[] CELLS = {")
     for x in range(SIZE[0]):
         for y in range(SIZE[1]):
             for z in range(SIZE[2]):
-                boxes = cell_boxes(cells.get((x, y, z), []))
+                boxes = clip_boxes(solid_boxes, (x, y, z))
                 vals = [x, y, z] + [r6(v) for b in boxes for v in b]
                 text = " ".join(str(v) for v in vals)
                 pieces = []
@@ -1232,143 +1229,75 @@ def shapes_java(cells):
 
 
 # --------------------------------------------------------------------------------------------
-# L'apercu : un rayon par pixel (numpy), vue de trois quarts
+# L'apercu : un tampon de profondeur (numpy), vue en projection parallele
 # --------------------------------------------------------------------------------------------
 
-def preview(boxes, tex_images, scale=3, direction=(-1.0, -0.75, 1.0)):
-    """Une image du modele : chaque boite ne lance des rayons que sur son ombre a l'ecran ; les faces
-    prennent l'ombrage du jeu (dessus 1, nord et sud 0,8, est et ouest 0,6, dessous 0,5), sauf les
-    faces lumineuses."""
-    f = np.array(direction, dtype=float)
-    f /= np.linalg.norm(f)
-    right = np.cross(f, [0.0, 1.0, 0.0])
+def preview(faces, tex_images, direction=(-1.0, -0.75, 1.0), scale=4, ss=2, background=(34, 36, 42),
+            bounds=None):
+    """Une image du maillage vu dans la direction donnee (du regard vers la scene) : chaque facette
+    prend sa texture par ses uv, comme dans le jeu sans ombrage ; les faces vues de dos sont ecartees."""
+    d = np.array(vnorm(direction))
+    right = np.cross(d, np.array([0.0, 1.0, 0.0]))
     right /= np.linalg.norm(right)
-    up = np.cross(right, f)
-    center = np.array([W / 2.0, H / 2.0, D / 2.0])
-    radius = math.sqrt(W * W + H * H + D * D) / 2.0 + 4
-    n = int(2 * radius * scale)
-    best_t = np.full((n, n), np.inf)
-    out = np.zeros((n, n, 4), dtype=np.uint8)
-    out[...] = (52, 54, 60, 255)
-    light = {"north": 0.8, "south": 0.8, "east": 0.6, "west": 0.6, "up": 1.0, "down": 0.5}
-    tiles = {k: np.array(v.convert("RGBA")).astype(float) for k, v in tex_images.items()}
-    for bx in boxes:
-        a_ = np.array(bx.a, dtype=float)
-        b_ = np.array(bx.b, dtype=float)
-        corners = np.array([[x, y, z] for x in (a_[0], b_[0]) for y in (a_[1], b_[1]) for z in (a_[2], b_[2])])
-        if bx.rot is not None:
-            c = np.array(bx.center())
-            th = math.radians(bx.rot)
-            rel = corners - c
-            turned = np.stack([rel[:, 0] * math.cos(th) + rel[:, 2] * math.sin(th), rel[:, 1],
-                               -rel[:, 0] * math.sin(th) + rel[:, 2] * math.cos(th)], axis=-1) + c
-            corners = np.concatenate([corners, turned])
-        sx_c = (corners - center) @ right
-        sy_c = (corners - center) @ up
-        i0 = max(0, int(math.floor(sx_c.min() * scale + n / 2.0)) - 2)
-        i1 = min(n, int(math.ceil(sx_c.max() * scale + n / 2.0)) + 2)
-        j0 = max(0, int(math.floor(n / 2.0 - sy_c.max() * scale)) - 2)
-        j1 = min(n, int(math.ceil(n / 2.0 - sy_c.min() * scale)) + 2)
-        if i0 >= i1 or j0 >= j1:
+    up = np.cross(right, d)
+    textures = {name: np.asarray(img.convert("RGB")).astype(np.float32) for name, img in tex_images.items()}
+    tris = []
+    for f in faces:
+        uvs = face_uv(f)
+        order = ((0, 1, 2),) if len(f.v) == 3 else ((0, 1, 2), (0, 2, 3))
+        for a, b, c in order:
+            tris.append((f.v[a], f.v[b], f.v[c], uvs[a], uvs[b], uvs[c], f.mat))
+    pts = np.array([p for t in tris for p in t[:3]], dtype=np.float64)
+    k = scale * ss
+    sx = pts @ right * k
+    sy = -(pts @ up) * k
+    sz = pts @ d
+    if bounds is None:
+        bounds = (sx.min() - 4 * ss, sy.min() - 4 * ss, sx.max() + 4 * ss, sy.max() + 4 * ss)
+    x_min, y_min, x_max, y_max = bounds
+    width, height = int(math.ceil(x_max - x_min)), int(math.ceil(y_max - y_min))
+    color = np.empty((height, width, 3), dtype=np.float32)
+    color[...] = np.array(background, dtype=np.float32)
+    depth = np.full((height, width), np.inf, dtype=np.float64)
+    sx -= x_min
+    sy -= y_min
+    for i, tri in enumerate(tris):
+        x0, x1, x2 = sx[3 * i], sx[3 * i + 1], sx[3 * i + 2]
+        y0, y1, y2 = sy[3 * i], sy[3 * i + 1], sy[3 * i + 2]
+        area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+        if area >= -1e-9:
+            continue  # vue de dos (l'ecran a y vers le bas), ou sans aire
+        bx0, bx1 = max(0, int(math.floor(min(x0, x1, x2)))), min(width - 1, int(math.ceil(max(x0, x1, x2))))
+        by0, by1 = max(0, int(math.floor(min(y0, y1, y2)))), min(height - 1, int(math.ceil(max(y0, y1, y2))))
+        if bx1 < bx0 or by1 < by0:
             continue
-        jj, ii = np.mgrid[j0:j1, i0:i1]
-        sx = (ii - n / 2.0) / scale
-        sy = (n / 2.0 - jj) / scale
-        origin = center[None, None, :] + sx[..., None] * right + sy[..., None] * up - f * (radius * 3)
-        o = origin
-        d = np.broadcast_to(f, origin.shape)
-        if bx.rot is not None:
-            c = np.array(bx.center())
-            th = math.radians(-bx.rot)  # dans le repere de la boite
-            ct, st = math.cos(th), math.sin(th)
-
-            def rot(v):
-                x, y, z = v[..., 0], v[..., 1], v[..., 2]
-                return np.stack([x * ct + z * st, y, -x * st + z * ct], axis=-1)
-            o = rot(origin - c) + c
-            d = rot(np.broadcast_to(f, origin.shape))
-        inv = 1.0 / np.where(np.abs(d) < 1e-9, 1e-9, d)
-        t1 = (a_ - o) * inv
-        t2 = (b_ - o) * inv
-        tmin = np.minimum(t1, t2)
-        tmax = np.maximum(t1, t2)
-        tn = tmin.max(axis=2)
-        tf = tmax.min(axis=2)
-        axis = tmin.argmax(axis=2)
-        sub_best = best_t[j0:j1, i0:i1]
-        hit = (tn <= tf) & (tf > 0) & (tn < sub_best)
+        gx, gy = np.meshgrid(np.arange(bx0, bx1 + 1) + 0.5, np.arange(by0, by1 + 1) + 0.5)
+        w0 = ((x1 - gx) * (y2 - gy) - (x2 - gx) * (y1 - gy)) / area
+        w1 = ((x2 - gx) * (y0 - gy) - (x0 - gx) * (y2 - gy)) / area
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
+        if not inside.any():
+            continue
+        z = w0 * sz[3 * i] + w1 * sz[3 * i + 1] + w2 * sz[3 * i + 2]
+        view = depth[by0:by1 + 1, bx0:bx1 + 1]
+        hit = inside & (z < view)
         if not hit.any():
             continue
-        p = o + tn[..., None] * d
-        sub_out = out[j0:j1, i0:i1]
-        for ax in range(3):
-            sel = hit & (axis == ax)
-            if not sel.any():
-                continue
-            dsel = d[sel][:, ax]
-            for sign, face in ((1, {0: "west", 1: "down", 2: "north"}[ax]),
-                               (-1, {0: "east", 1: "up", 2: "south"}[ax])):
-                fs = sel.copy()
-                fs[sel] = (dsel > 0) if sign > 0 else (dsel <= 0)
-                if not fs.any():
-                    continue
-                key = bx.face_tex(face)
-                if key is None:
-                    continue
-                tile = tiles[key]
-                size = tile.shape[0]
-                u, v = auto_uv(p, face, bx)
-                ui = np.clip((u * size / 16.0).astype(int), 0, size - 1)
-                vi = np.clip((v * size / 16.0).astype(int), 0, size - 1)
-                ok = fs & (tile[vi, ui, 3] >= 128)
-                col = tile[vi, ui, :3] * (1.0 if bx.light or not bx.shade else light[face])
-                sub_out[ok, :3] = np.clip(col[ok], 0, 255).astype(np.uint8)
-                sub_best[ok] = tn[ok]
-    img = Image.fromarray(out, "RGBA")
-    mask = Image.fromarray((np.isfinite(best_t) * 255).astype(np.uint8))
-    bbox = mask.getbbox()
-    if bbox:
-        img = img.crop((max(0, bbox[0] - 8), max(0, bbox[1] - 8), min(n, bbox[2] + 8), min(n, bbox[3] + 8)))
-    return img
-
-
-def auto_uv(p, face, bx):
-    """Les uv d'un point d'une face, comme le jeu : explicites (decor) ou calees sur la grille."""
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    explicit = bx.uv.get(face)
-    if explicit:
-        u0, v0, u1, v1 = explicit
-        w = max(1e-9, bx.b[0] - bx.a[0])
-        h = max(1e-9, bx.b[1] - bx.a[1])
-        dz = max(1e-9, bx.b[2] - bx.a[2])
-        if face == "north":
-            fu, fv = (bx.b[0] - x) / w, (bx.b[1] - y) / h
-        elif face == "south":
-            fu, fv = (x - bx.a[0]) / w, (bx.b[1] - y) / h
-        elif face == "east":
-            fu, fv = (bx.b[2] - z) / dz, (bx.b[1] - y) / h
-        elif face == "west":
-            fu, fv = (z - bx.a[2]) / dz, (bx.b[1] - y) / h
-        elif face == "up":
-            fu, fv = (x - bx.a[0]) / w, (z - bx.a[2]) / dz
-        else:
-            fu, fv = (x - bx.a[0]) / w, (bx.b[2] - z) / dz
-        return u0 + np.clip(fu, 0, 0.999) * (u1 - u0), v0 + np.clip(fv, 0, 0.999) * (v1 - v0)
-    if face == "north":
-        return (16 - (x % 16)) % 16, (16 - (y % 16)) % 16
-    if face == "south":
-        return x % 16, (16 - (y % 16)) % 16
-    if face == "east":
-        return (16 - (z % 16)) % 16, (16 - (y % 16)) % 16
-    if face == "west":
-        return z % 16, (16 - (y % 16)) % 16
-    if face == "up":
-        return x % 16, z % 16
-    return x % 16, (16 - (z % 16)) % 16
+        tex = textures[tri[6]]
+        th, tw = tex.shape[0], tex.shape[1]
+        (ua, va), (ub, vb), (uc, vc) = tri[3], tri[4], tri[5]
+        u = np.clip(((w0 * ua + w1 * ub + w2 * uc) * tw).astype(np.int64), 0, tw - 1)
+        v = np.clip(((w0 * va + w1 * vb + w2 * vc) * th).astype(np.int64), 0, th - 1)
+        view[hit] = z[hit]
+        color[by0:by1 + 1, bx0:bx1 + 1][hit] = tex[v[hit], u[hit]]
+    height -= height % ss
+    width -= width % ss
+    small = color[:height, :width].reshape(height // ss, ss, width // ss, ss, 3).mean(axis=(1, 3))
+    return Image.fromarray(np.clip(small + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
 # --------------------------------------------------------------------------------------------
-# L'ecriture
+# Les fichiers
 # --------------------------------------------------------------------------------------------
 
 def png_bytes(img):
@@ -1382,14 +1311,8 @@ def json_bytes(data):
 
 
 def used_textures():
-    """Les textures que les modeles emploient (les cases, l'objet, la porte, la particule)."""
-    names = {"acier", "hublot_corium"} | {"ecran_" + etat for etat in ETATS}
-    for bx in BOXES + MINI_BOXES:
-        for f in FACES:
-            key = bx.face_tex(f)
-            if key:
-                names.add(key)
-    return names
+    """Les textures que les maillages emploient (les cases, l'objet, la commande, la particule)."""
+    return {tex for tex, _ in all_materials().values()} | {"acier_sombre"}
 
 
 def outputs(images=True):
@@ -1398,26 +1321,37 @@ def outputs(images=True):
     tex_images = texture_images(used_textures()) if images else {}
     for name, img in tex_images.items():
         files[os.path.join(ASSETS, "textures", DIR, name + ".png")] = img
-    files[os.path.join(ASSETS, "models", DIR, "empty.json")] = json_bytes(
-        {"textures": {"particle": tex_ref("acier")}, "elements": []})
-    cells = cut(BOXES)
+    models = os.path.join(ASSETS, "models", DIR)
+    files[os.path.join(models, "empty.json")] = json_bytes(
+        {"textures": {"particle": tex_ref("acier_sombre")}, "elements": []})
+    files[os.path.join(models, "epr.mtl")] = mtl_text().encode("utf-8")
+    cells = cut(FACES)
     if CONTROLLER not in cells:
         raise SystemExit(f"la case de commande {CONTROLLER} est vide")
-    for x in range(SIZE[0]):
-        for y in range(SIZE[1]):
-            for z in range(SIZE[2]):
-                path = os.path.join(ASSETS, "models", DIR, f"{x}_{y}_{z}.json")
-                files[path] = json_bytes(cell_model(cells.get((x, y, z), [])))
+    for cell, faces in sorted(cells.items()):
+        if cell == CONTROLLER:
+            continue
+        name = "%d_%d_%d" % cell
+        origin = tuple(c * 16.0 for c in cell)
+        files[os.path.join(models, name + ".obj")] = obj_text(faces, origin).encode("utf-8")
+        files[os.path.join(models, name + ".json")] = json_bytes(obj_model(name, faces))
+    origin = tuple(c * 16.0 for c in CONTROLLER)
     for etat in ETATS:
         for corium in (False, True):
-            files[os.path.join(ASSETS, "models", DIR, door_name(etat, corium) + ".json")] = json_bytes(
-                door_model(cells[CONTROLLER], etat, corium))
-    files[os.path.join(ASSETS, "blockstates", "epr_part.json")] = json_bytes(part_blockstate())
+            name = door_name(etat, corium)
+            faces = cells[CONTROLLER] + controller_extras(etat, corium)
+            files[os.path.join(models, name + ".obj")] = obj_text(faces, origin).encode("utf-8")
+            files[os.path.join(models, name + ".json")] = json_bytes(obj_model(name, faces))
+    files[os.path.join(ASSETS, "blockstates", "epr_part.json")] = json_bytes(part_blockstate(cells))
     files[os.path.join(ASSETS, "blockstates", "epr.json")] = json_bytes(controller_blockstate())
-    files[os.path.join(ASSETS, "models", "item", "epr.json")] = json_bytes(miniature())
+    # l'objet : la machine au dixieme, centree dans son bloc
+    files[os.path.join(models, "objet.obj")] = obj_text(
+        MINI_FACES, (W / 2.0, H / 2.0, D / 2.0), MINI_SCALE / 16.0, (0.5, 0.5, 0.5)).encode("utf-8")
+    files[os.path.join(ASSETS, "models", "item", "epr.json")] = json_bytes(
+        obj_model("objet", MINI_FACES, gui_light="front", display=MINI_DISPLAY))
     files[os.path.join(ASSETS, "items", "epr.json")] = json_bytes(
         {"model": {"type": "minecraft:model", "model": "dohy:item/epr"}})
-    files[os.path.join(JAVA, "EprShapes.java")] = shapes_java(cells).encode("utf-8")
+    files[os.path.join(JAVA, "EprShapes.java")] = shapes_java(solids()).encode("utf-8")
     return files, tex_images, cells
 
 
@@ -1431,14 +1365,17 @@ def same(path, data):
     return on_disk.size == data.size and on_disk.tobytes() == data.convert("RGBA").tobytes()
 
 
-def orphans():
-    """Les textures du dossier que le script ne peint plus."""
-    folder = os.path.join(ASSETS, "textures", DIR)
-    if not os.path.isdir(folder):
-        return []
-    used = used_textures()
-    return sorted(os.path.join(folder, name) for name in os.listdir(folder)
-                  if name.endswith(".png") and name[:-4] not in used)
+def orphans(files):
+    """Les fichiers des dossiers du reacteur que le script n'ecrit plus (textures, modeles, maillages)."""
+    found = []
+    for folder in (os.path.join(ASSETS, "textures", DIR), os.path.join(ASSETS, "models", DIR)):
+        if not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
+            path = os.path.join(folder, name)
+            if path not in files:
+                found.append(path)
+    return found
 
 
 def main():
@@ -1447,14 +1384,19 @@ def main():
     if not images and "--check" not in args:
         raise SystemExit("Pillow et numpy manquent : 'pip install pillow numpy' pour peindre les textures.")
     files, tex_images, cells = outputs(images)
+    if not images:
+        # sans Pillow, les textures ne sont pas verifiees : elles ne sont pas orphelines pour autant
+        for name in used_textures():
+            files.setdefault(os.path.join(ASSETS, "textures", DIR, name + ".png"), None)
     if "--check" in args:
-        stale = [os.path.relpath(path, ROOT) for path, data in files.items() if not same(path, data)]
-        stale += [os.path.relpath(path, ROOT) + " (orpheline)" for path in orphans()]
+        stale = [os.path.relpath(path, ROOT) for path, data in files.items()
+                 if data is not None and not same(path, data)]
+        stale += [os.path.relpath(path, ROOT) + " (en trop)" for path in orphans(files)]
         if stale:
             for path in stale:
                 print(f"::error file={path}::pas a jour : relancer 'python3 -I tools/epr_assets.py'")
             sys.exit(1)
-        note = "" if images else " (sans Pillow ni numpy : JSON et Java seulement, pas les textures)"
+        note = "" if images else " (sans Pillow ni numpy : JSON, OBJ et Java seulement, pas les textures)"
         print(f"reacteur EPR : {len(files)} fichiers a jour{note}")
         return
     for path, data in files.items():
@@ -1462,22 +1404,22 @@ def main():
         if not same(path, data):
             with open(path, "wb") as fh:
                 fh.write(data if isinstance(data, bytes) else png_bytes(data))
-    for path in orphans():
+    for path in orphans(files):
         os.remove(path)
-        print("texture retiree :", os.path.relpath(path, ROOT))
+        print("retire :", os.path.relpath(path, ROOT))
     used = sum(1 for c in cells if cells[c])
     print(f"reacteur EPR : {len(files)} fichiers ecrits, {used} cases dessinees sur "
-          f"{SIZE[0] * SIZE[1] * SIZE[2]}, {len(BOXES)} boites")
+          f"{SIZE[0] * SIZE[1] * SIZE[2]}, {len(FACES)} facettes ({len(MINI_FACES)} pour l'objet)")
     if "--preview" in args:
         folder = args[args.index("--preview") + 1]
         os.makedirs(folder, exist_ok=True)
-        sheet = Image.new("RGBA", (16 * 8 * 6, 16 * 8 * ((len(tex_images) + 5) // 6)), (40, 40, 40, 255))
-        for k, (name, img) in enumerate(tex_images.items()):
-            sheet.paste(img.resize((112, 112), Image.LANCZOS), ((k % 6) * 128 + 8, (k // 6) * 128 + 8))
-        sheet.save(os.path.join(folder, "epr_textures.png"))
-        preview(BOXES, tex_images).save(os.path.join(folder, "epr_avant_gauche.png"))
-        preview(BOXES, tex_images, direction=(1.0, -0.75, -1.0)).save(os.path.join(folder, "epr_arriere.png"))
-        preview(BOXES, tex_images, direction=(0.0, -0.3, 1.0)).save(os.path.join(folder, "epr_face.png"))
+        full = FACES + controller_extras("marche", False)
+        preview(full, tex_images).save(os.path.join(folder, "epr_avant_gauche.png"))
+        preview(full, tex_images, direction=(1.0, -0.75, -1.0)).save(os.path.join(folder, "epr_arriere.png"))
+        preview(full, tex_images, direction=(0.0, -0.3, 1.0)).save(os.path.join(folder, "epr_face.png"))
+        preview(FACES + controller_extras("alarme", True), tex_images, direction=(-0.6, -1.4, 1.0)).save(
+            os.path.join(folder, "epr_corium.png"))
+        preview(MINI_FACES, tex_images, scale=3).save(os.path.join(folder, "epr_objet.png"))
         print("apercus :", folder)
 
 

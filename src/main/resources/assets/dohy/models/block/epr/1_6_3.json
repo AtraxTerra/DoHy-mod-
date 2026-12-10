@@ -1,104 +1,14 @@
 {
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/1_6_3.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
   "textures": {
-    "cuve_50": "dohy:block/epr/cuve_50",
-    "particle": "dohy:block/epr/acier"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        1,
-        16,
-        8
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        1,
-        0,
-        0
-      ],
-      "to": [
-        5,
-        16,
-        11
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        5,
-        0,
-        0
-      ],
-      "to": [
-        8,
-        16,
-        15
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        8,
-        0,
-        0
-      ],
-      "to": [
-        13,
-        16,
-        16
-      ],
-      "faces": {
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        13,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
-      "faces": {
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    }
-  ]
+    "cuve": "dohy:block/epr/cuve",
+    "particle": "dohy:block/epr/acier_sombre",
+    "soudure": "dohy:block/epr/soudure"
+  }
 }
