@@ -22,6 +22,7 @@
     "BiomeColorsMixin",
     "CameraMixin",
     "ChatComponentMixin",
+    "ChatUnitsMixin",
     "ClientClockManagerMixin",
     "EntityTurnMixin",
     "FriendToastMixin",
@@ -30,6 +31,7 @@
     "NowPlayingToastMixin",
     "RecipeToastEntryAccessor",
     "RecipeToastMixin",
+    "SheetsMixin",
     "SystemToastMixin",
     "TutorialToastMixin"
   ],
