@@ -1,5 +1,5 @@
 name: ntm-inspect
-# Temporaire : ce que NTM NEXT appelle sa console RBMK (noms, textes), pour s'y accorder.
+# Temporaire : les turbines, tours, condenseurs, batteries, tuyaux et cables de NTM NEXT.
 on:
   push:
     branches: [tmp/ntm-inspect]
@@ -33,35 +33,46 @@ jobs:
       - name: Noms
         run: |
           cd /tmp/ntm
-          echo "== fichiers console"
-          unzip -l hbm.jar | awk '{print $4}' | grep -i -E "console" | head -80
-          echo "== classes rbmk"
-          unzip -l hbm.jar | awk '{print $4}' | grep -i -E "rbmk" | grep "\.class$" | grep -v '\$' | head -150
-          echo "== actifs rbmk (hors classes)"
-          unzip -l hbm.jar | awk '{print $4}' | grep -i -E "rbmk" | grep -v "\.class$" | head -150
-      - name: Textes
+          python3 - <<'PY'
+          import json, re, zipfile
+          z = zipfile.ZipFile('hbm.jar')
+          names = z.namelist()
+          keys = re.compile(r'turbine|tower|condens|battery|fensu|duct|pipe|cable|pump|boiler|chungus|capacitor|heatex|steam', re.I)
+          states = sorted(n.split('/')[-1][:-5] for n in names if n.startswith('assets/hbm/blockstates/') and keys.search(n.split('/')[-1]))
+          print('== etats de bloc (%d)' % len(states))
+          print(' '.join(states))
+          data = json.loads(z.read('assets/hbm/lang/en_us.json').decode('utf-8'))
+          print('== noms')
+          for k, v in sorted(data.items()):
+              if (k.startswith('block.hbm.') or k.startswith('item.hbm.')) and keys.search(k) and len(str(v)) < 90:
+                  print('  %s = %s' % (k, v))
+          print('== fluides')
+          for k, v in sorted(data.items()):
+              if re.search(r'fluid', k, re.I) and re.search(r'steam|water|coolant', k, re.I):
+                  print('  %s = %s' % (k, str(v)[:90]))
+          print('== descriptions')
+          for k, v in sorted(data.items()):
+              if re.search(r'turbine|tower|condens', k, re.I) and re.search(r'desc|tooltip|info', k, re.I):
+                  print('  %s = %s' % (k, str(v).replace('\n', ' / ')[:260]))
+          print('== classes')
+          cl = sorted(n[:-6] for n in names if n.endswith('.class') and '$' not in n and re.search(
+              r'Turbine|Tower|Condenser|Battery|FENSU|FluidDuct|FluidPipe|PipeNet|FluidNet|FluidNode|PowerNet|Cable|Multiblock|Dummy|Chungus|UniNode|FluidTank|FT_Cool|FT_Heat|Capabilit|Compat|Fluids$|EnergyStorage|ForgeEnergy|IEnergy|IFluid', n.split('/')[-1]))
+          print('\n'.join(cl))
+          PY
+      - name: Capacites de NeoForge
         run: |
           cd /tmp/ntm
-          python3 - <<'PY'
-          import json, zipfile
-          z = zipfile.ZipFile('hbm.jar')
-          for lang in ('en_us', 'fr_fr'):
-              name = 'assets/hbm/lang/%s.json' % lang
-              if name not in z.namelist():
-                  print('pas de', name)
-                  continue
-              data = json.loads(z.read(name).decode('utf-8'))
-              print('==', name, len(data), 'cles')
-              for k, v in sorted(data.items()):
-                  kl = k.lower()
-                  if 'rbmk' in kl and ('console' in kl or 'control' in kl or 'gui' in kl or 'screen' in kl
-                                       or 'az5' in kl or 'tool' in kl or 'link' in kl or 'crane' in kl):
-                      print('  %s = %s' % (k, str(v).replace('\n', ' / ')[:200]))
-          PY
+          mkdir x && cd x && unzip -q ../hbm.jar 'com/*' 'api/*' 2>/dev/null || true
+          echo "== classes qui parlent des capacites de NeoForge"
+          grep -r -l -a "neoforged/neoforge/capabilities/Capabilities" . | sed 's#^\./##' | head -80
+          echo "== classes qui parlent du transfert de fluides de NeoForge"
+          grep -r -l -a "neoforged/neoforge/transfer" . | sed 's#^\./##' | head -80
+          echo "== donnees de fluides"
+          unzip -l ../hbm.jar | awk '{print $4}' | grep -i -E "fluid|trait" | grep -v "\.class$" | grep -v "textures/\|models/\|blockstates/" | head -40
       - name: Membres
         run: |
           cd /tmp/ntm
-          for c in $(unzip -l hbm.jar | awk '{print $4}' | grep -i -E "rbmk" | grep -i -E "console|ControlManual|ControlAuto|RBMKTool|ItemRBMKTool" | grep "\.class$" | grep -v '\$' | sed 's/\.class$//' | head -24); do
+          for c in $(unzip -l hbm.jar | awk '{print $4}' | grep "\.class$" | grep -v '\$' | grep -E "MachineTurbine|MachineLargeTurbine|IndustrialTurbine|Chungus|TowerSmall|TowerLarge|CondenserPowered|MachineCondenser|MultiblockCoreBlock|BlockDummyable|FT_Coolable|FluidDuct|BatterySocket|MachineBattery|FluidTankNTM|/FluidTank\.class|CompatExternal|TileEntityLoadedBase|TileEntityMachineBase|IFluidStandard|IFluidConnector|IEnergyReceiver|IEnergyProvider|PipeBlock|CableBlock" | sed 's/\.class$//' | head -60); do
             echo "=================== $c"
-            javap -p -cp hbm.jar "$(echo "$c" | tr '/' '.')" 2>&1 | grep -v "^Compiled" | cut -c1-240 | head -90
+            javap -p -cp hbm.jar "$(echo "$c" | tr '/' '.')" 2>&1 | grep -v "^Compiled" | cut -c1-230 | head -110
           done
