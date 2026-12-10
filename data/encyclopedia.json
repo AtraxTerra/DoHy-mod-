@@ -6086,8 +6086,9 @@
             "Sans eau alimentaire et les quatre trains isoles, l'enchainement prend environ une heure :",
             "- les generateurs de vapeur a sec, le primaire chauffe ; a 176 bar, les soupapes du pressuriseur s'ouvrent et son eau bout ;",
             "- le coeur se decouvre, ses gaines s'oxydent a 1 200 degres, il fond a 2 800 ;",
-            "- cinq minutes plus tard la cuve cede : le corium coule dans le recuperateur, noye par la bache, et luit derriere les hublots du radier ;",
-            "- tant que la bache a de l'eau, il y reste ; a sec, il ronge le radier et le perce en dix minutes : corium sous le reacteur, radon, retombees.",
+            "- cinq minutes plus tard la cuve cede : son fond se dechire, le corium coule par la breche dans le recuperateur, noye par la bache, et luit derriere les hublots du radier ;",
+            "- pendant la coulee, le corium de NTM se repand sous le reacteur, deborde autour du socle et fige, comme sous un RBMK fondu ;",
+            "- tant que la bache a de l'eau, il y reste ; a sec, il ronge le radier et le perce en dix minutes : le corium descend plus bas, radon, retombees.",
             "! Renoye a temps, un coeur degrade ne fond pas ; il faut vider la cuve (les assemblages sortent chauds) pour repartir."
           ]
         },

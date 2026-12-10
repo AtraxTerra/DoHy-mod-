@@ -69,8 +69,8 @@ public class EprRenderer implements BlockEntityRenderer<EprBlockEntity, EprRende
             "textures/block/epr/coulee.png");
     private static final int FULL_BRIGHT = 0xF000F0;
     /** Le jet au plus fort (rayon, pixels) ; les filets des dechirures, a leur pied. */
-    private static final float POUR_R = 2.4f;
-    private static final float TRICKLE_R = 0.8f;
+    private static final float POUR_R = 3.0f;
+    private static final float TRICKLE_R = 1.0f;
     /** La longueur de jet que couvre une image de sa texture (pixels), et sa vitesse (images par seconde). */
     private static final float POUR_TILE = 10.0f;
     private static final float POUR_SPEED = 1.8f;

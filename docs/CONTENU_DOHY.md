@@ -2924,16 +2924,40 @@ service) :
    recombineurs de l'enceinte brûlent : pas d'explosion) ; le cœur se dégrade (arrêt d'urgence « cœur
    découvert », sous la moitié de l'eau) ;
 2. à **2 800 degrés, le cœur fond** dans la cuve ;
-3. **cinq minutes plus tard, la cuve cède** : le corium coule dans le **récupérateur** (la chambre
+3. **cinq minutes plus tard, la cuve cède** : **son fond se déchire** (un fracas sourd, fumée et vapeur
+   jaillissent du puits) et **le corium coule par le fond percé** dans le **récupérateur** (la chambre
    d'étalement du radier, briques de zircone et béton sacrificiel), que l'IRWST noie d'elle-même, sans
-   pompe ; **les hublots du radier rougeoient**. Noyé, le corium y reste et refroidit en faisant bouillir
-   l'eau de la bâche : tant que l'eau alimentaire la remplit, il y reste pour toujours ;
+   pompe ; **les hublots du radier rougeoient**. Comme sous un RBMK de NTM fondu, **le corium se répand
+   sous le réacteur** pendant la coulée : le corium coulant de NTM (`hbm:corium_block`) fond le sol sous
+   le socle, du puits vers les bords, déborde d'un bloc tout autour et descend d'un bloc sous le puits
+   (46 blocs en deux minutes et demie, ni la roche du fond ni les blocs à inventaire) ; il s'étale où il
+   trouve de la place et fige peu à peu en corium de NTM (`hbm:block_corium`, `hbm:block_corium_cobble`),
+   comme celui de NTM. Noyé, le corium du récupérateur refroidit en faisant bouillir l'eau de la bâche :
+   tant que l'eau alimentaire la remplit, il y reste pour toujours ;
 4. le récupérateur **à sec** (l'IRWST vide), le corium ronge le radier ; l'enceinte fume à son pied. De
    l'eau revenue dans la bâche le noie de nouveau ;
-5. **dix minutes à sec, le radier cède** : le corium de NTM (`hbm:block_corium`, `hbm:block_corium_cobble`)
-   passe sous le réacteur (3 × 3, puis une croix, puis un bloc : 15 blocs, ni la roche du fond ni les
-   blocs à inventaire), du **radon dense de NTM** s'échappe au pied de l'enceinte et des **retombées**
-   tombent à 16 blocs alentour pendant vingt minutes (si NTM abîme le monde) ; tout le serveur l'apprend.
+5. **dix minutes à sec, le radier cède** : le corium descend plus bas sous le réacteur (de trois à cinq
+   blocs sous le socle : 3 × 3, puis une croix, puis un bloc), du **radon dense de NTM** s'échappe au pied
+   de l'enceinte et des **retombées** tombent à 16 blocs alentour pendant vingt minutes (si NTM abîme le
+   monde) ; tout le serveur l'apprend.
+
+**Ce qu'on voit quand la cuve cède** (demandé le 2026-12-10 : « en cas d'accident le fond de la cuve doit
+s'ouvrir (genre cassé) et le corium doit couler par le dessous, aide-toi des autres meltdowns des
+réacteurs de NTM », puis « il doit répandre en dessous des blocs de corium comme les RBMK ») :
+
+- **le fond de cuve percé** : un trou déchiqueté autour du pôle, trois déchirures qui remontent le fond,
+  des lèvres chauffées à blanc, l'acier rouge puis roussi tout autour, des lambeaux arrachés qui pendent
+  vers le puits ; par la brèche, l'intérieur de la cuve et le bain de corium luisent. Les parties que la
+  brèche touche (33 cases) prennent un second modèle, `percee=true` ;
+- **la coulée** : un jet de corium qui luit et défile vers le bas, de la brèche au bain du puits, deux
+  filets aux déchirures, un remous où il tombe ; plein les 20 premières secondes, il s'amincit (un quart à
+  5 min) et s'arrête à 6 min. Les lèvres gouttent encore ensuite, le bain crache ; noyé, le puits fume de
+  vapeur ; à sec, de fumée et de flammes ;
+- **le corium répandu dessous**, qu'on voit affleurer et grésiller tout autour du socle.
+
+Comme les réacteurs de NTM, c'est le corium coulant de NTM qui s'étale puis fige (lu dans NTM NEXT : sa
+REP fondue laisse ce corium à la place du combustible ; celui d'un RBMK coule sous lui) ; rien n'est
+copié. Le réacteur garde son socle et son enceinte : pas d'explosion, la double enceinte tient.
 
 Les joueurs à moins de 64 blocs sont prévenus dans le chat à chaque stade (cœur découvert, fusion, cuve
 cédée, récupérateur à sec ou de nouveau noyé), ceux à moins de 32 quand les soupapes s'ouvrent. Le cœur
@@ -2946,7 +2970,7 @@ ouvert sur l'enceinte (1 bar).
 |---|---|
 | Les quatre trains en service | arrêt d'urgence à 72 s ; l'ASG tient les GV une heure ; puis gavé-ouvert : soupapes à 1 h 36, injection, l'IRWST baisse d'environ 80 000 mB par heure ; plus de 24 h de marge |
 | Les quatre trains isolés | GV à sec à 18 min ; soupapes à 41 min ; le primaire bout en une dizaine de minutes ; gaines oxydées à 53 min ; fusion à 56 min ; cuve cédée à 61 min ; le corium reste noyé (l'IRWST pleine en a pour des heures) |
-| Les trains isolés et l'IRWST vide d'un accident précédent | la même chose, puis le récupérateur à sec et le radier percé dix minutes plus tard |
+| Les trains isolés et l'IRWST vide d'un accident précédent | la même chose, puis le récupérateur à sec et le radier percé dix minutes plus tard (le corium descend de trois à cinq blocs sous le socle) |
 
 **Un cœur dégradé mais renoyé à temps** (comme à Three Mile Island) ne fond pas, mais ne redémarre plus :
 il faut **vider la cuve** ; ses assemblages sortent chauds, même neufs. La cuve vide, le cœur est réparé.

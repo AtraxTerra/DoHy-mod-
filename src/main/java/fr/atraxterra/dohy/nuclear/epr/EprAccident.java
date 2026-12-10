@@ -24,6 +24,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -239,7 +241,7 @@ final class EprAccident {
         if (target <= done) {
             return done;
         }
-        Optional<BlockState> flow = ntm(CORIUM_FLOW).or(() -> corium(true));
+        Optional<BlockState> flow = flowing().or(() -> corium(true));
         for (int i = done; i < target && flow.isPresent(); i++) {
             BlockPos at = cells.get(i);
             if (!level.isLoaded(at) || !meltable(level, at)) {
@@ -319,7 +321,7 @@ final class EprAccident {
                     if (!meltable(level, at)) {
                         continue;
                     }
-                    Optional<BlockState> corium = ntm(CORIUM_FLOW).or(() -> corium(cross));
+                    Optional<BlockState> corium = flowing().or(() -> corium(cross));
                     if (corium.isPresent()) {
                         level.setBlock(at, corium.get(), Block.UPDATE_ALL);
                         placed++;
@@ -328,6 +330,21 @@ final class EprAccident {
             }
         }
         return placed;
+    }
+
+    /**
+     * Le corium coulant de NTM, plein (son niveau le plus haut) : il tient la place qu'il a fondue au lieu
+     * de se rassembler ailleurs, et ne coule que la ou il y a du vide.
+     */
+    private static Optional<BlockState> flowing() {
+        return ntm(CORIUM_FLOW).map(state -> {
+            Property<?> level = state.getBlock().getStateDefinition().getProperty("level");
+            if (level instanceof IntegerProperty integer) {
+                int full = integer.getPossibleValues().stream().max(Integer::compare).orElse(0);
+                return state.setValue(integer, full);
+            }
+            return state;
+        });
     }
 
     /** Le corium de NTM : le bloc plein au centre et en croix, le corium concasse aux coins. */
