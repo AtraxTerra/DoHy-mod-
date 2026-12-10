@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "a": "palamod:titane_ingot",
+    "b": "ae2:engineering_processor",
+    "c": "dohy:amethyst_storage_component",
+    "d": "ae2:quartz_glass"
+  },
+  "pattern": [
+    "aba",
+    "cdc",
+    "aca"
+  ],
+  "result": {
+    "id": "dohy:titane_storage_component"
+  }
+}

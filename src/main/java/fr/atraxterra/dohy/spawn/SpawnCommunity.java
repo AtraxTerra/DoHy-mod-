@@ -40,7 +40,7 @@ public final class SpawnCommunity {
             270.0f);
 
     /** Le village : a l'ouest de l'arrivee, en face du Pere Noel, tourne vers elle. */
-    static final Spot VILLAGE = new Spot(new BlockPos(76, SpawnBuilder.SQUARE + 1, SpawnBuilder.ARRIVAL_Z), 270.0f);
+    static final Spot VILLAGE = new Spot(new BlockPos(77, SpawnBuilder.SQUARE + 1, SpawnBuilder.ARRIVAL_Z), 270.0f);
 
     /**
      * Le PNJ pose : l'edition de son evenement ({@code galette:2027}), vide sans PNJ, et ce que le

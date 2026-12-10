@@ -185,28 +185,6 @@ public final class MachineDesigns {
             4, List.of("Outil a ameliorer", "Outil, pioche des dieux, gantelet ou armure de donjon"),
             5, List.of("Paladium", "Remplit le reservoir")));
 
-    // -- Machine a croquettes --------------------------------------------------
-
-    public static final Design FOOD_MACHINE = new Design(Set.of(), (g, menu, mouseX, mouseY) -> {
-        g.section(16, 38, "section_fuel", "LAVE", 48);
-        g.gauge(27, 52, 10, 46, ratio(menu.tank(), menu.tankGoal()), 0xFFFF7A1A);
-        g.section(72, 38, "section_resources", "INGREDIENTS", 104);
-        small(g, "Fibres", 106, 61, Ui.TEXT);
-        small(g, "Mineraux", 106, 85, Ui.TEXT);
-        small(g, "Proteines", 106, 109, Ui.TEXT);
-        g.arrow(156, 83, 32, menu.progress());
-        g.section(190, 38, "section_craft", "SORTIE", 56);
-        tip(g, mouseX, mouseY, 27, 52, 10, 46, List.of("Lave", menu.tank() + " / " + menu.tankGoal()
-                + " mB"));
-    }, Map.of(
-            0, List.of("Lave", "Un seau de lave"),
-            1, List.of("Fibres", "Snack : pasteque, citrouille, canne a sucre",
-                    "The : verrue du Nether, pomme de terre, carotte", "Repas : pomme, ble"),
-            2, List.of("Mineraux", "Snack : pierre ou cobblestone", "The : gravier",
-                    "Repas : cobblestone moussue"),
-            3, List.of("Proteines", "Snack : chair putrefiee", "The : boeuf, poulet, porc ou oeuf",
-                    "Repas : morue ou saumon")));
-
     // -- Totem fleuri ----------------------------------------------------------
 
     private static final String[] RING_NAMES = {"Buisson a XP", "Coquelicot", "Pissenlit", "Orchidee bleue",
@@ -252,25 +230,6 @@ public final class MachineDesigns {
             3, List.of("Ingredient"),
             4, List.of("Ingredient"),
             5, List.of("Resultat")));
-
-    // -- Boite a golem ---------------------------------------------------------
-
-    public static final Design GOLEM_BOX = new Design(Set.of(), (g, menu, mouseX, mouseY) -> {
-        g.section(16, 38, "section_resources", "GOLEMS", 80);
-        g.section(16, 86, "section_fuel", "CROQUETTES", 80);
-        g.arrow(98, 80, 44, menu.progress());
-        if (menu.duration() > 0) {
-            int left = Math.max(0, menu.duration() - menu.work()) / 20;
-            note(g, String.format(Locale.ROOT, "%d:%02d", left / 60, left % 60), 120, 94);
-        }
-        g.section(152, 38, "section_craft", "RECOLTE", 94);
-    }, Map.of(
-            0, List.of("Mini golem", "Le tien, avec la competence Golem en boite"),
-            1, List.of("Mini golem", "Le tien, avec la competence Golem en boite"),
-            2, List.of("Mini golem", "Le tien, avec la competence Golem en boite"),
-            3, List.of("Croquettes"),
-            4, List.of("Croquettes"),
-            5, List.of("Croquettes")));
 
     // -- Controleur de spawners -------------------------------------------------
 

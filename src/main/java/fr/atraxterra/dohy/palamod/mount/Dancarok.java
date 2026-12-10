@@ -156,6 +156,14 @@ public class Dancarok extends PathfinderMob implements PlayerRideableJumping, Ha
         return entityData.get(HORN);
     }
 
+    /**
+     * Le portrait des ecrans de la monture, jamais ajoute au monde : la corne posee dans la case
+     * ({@code setHornType} de {@code UIMountInventory}).
+     */
+    public void showHorn(int type) {
+        entityData.set(HORN, type);
+    }
+
     /** Le niveau de la monture invoquee (0 pour un sauvage). */
     public int mountLevel() {
         return entityData.get(LEVEL);
