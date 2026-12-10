@@ -18,6 +18,11 @@ Ka 0 0 0
 Kd 1 1 1
 map_Kd bobine
 
+newmtl brule
+Ka 0 0 0
+Kd 1 1 1
+map_Kd brule
+
 newmtl carte_alarme_l11
 Ka 0.7667 0.7667 0.7667
 Kd 1 1 1
@@ -42,6 +47,11 @@ newmtl chaud
 Ka 0 0 0
 Kd 1 1 1
 map_Kd chaud
+
+newmtl corium_l12
+Ka 0.8333 0.8333 0.8333
+Kd 1 1 1
+map_Kd corium
 
 newmtl corium_l15
 Ka 1.0333 1.0333 1.0333
@@ -113,6 +123,16 @@ Ka 1.0333 1.0333 1.0333
 Kd 1 1 1
 map_Kd hublot_corium
 
+newmtl incandescent_l12
+Ka 0.8333 0.8333 0.8333
+Kd 1 1 1
+map_Kd incandescent
+
+newmtl incandescent_l15
+Ka 1.0333 1.0333 1.0333
+Kd 1 1 1
+map_Kd incandescent
+
 newmtl jaune
 Ka 0 0 0
 Kd 1 1 1
@@ -147,6 +167,11 @@ newmtl rayures
 Ka 0 0 0
 Kd 1 1 1
 map_Kd rayures
+
+newmtl rougi_l8
+Ka 0.5667 0.5667 0.5667
+Kd 1 1 1
+map_Kd rougi
 
 newmtl soudure
 Ka 0 0 0

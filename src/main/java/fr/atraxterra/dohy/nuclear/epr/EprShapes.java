@@ -30,6 +30,30 @@ public final class EprShapes {
         6, 4, 6, 6, 8, -2, 8, 0, 8, 2
     };
 
+    /**
+     * Les cases que change le fond de cuve perce (x, y, z de chacune) : leurs parties passent a
+     * percee=true quand la cuve cede.
+     */
+    public static final int[] BROKEN = {
+        0, 2, 2, 0, 3, 1, 0, 3, 2, 0, 3, 3, 1, 2, 1, 1, 2, 2, 1, 2, 3, 1, 3, 0,
+        1, 3, 1, 1, 3, 2, 1, 3, 3, 1, 3, 4, 2, 2, 0, 2, 2, 1, 2, 2, 2, 2, 2, 3,
+        2, 2, 4, 2, 3, 0, 2, 3, 1, 2, 3, 3, 2, 3, 4, 3, 2, 1, 3, 2, 2, 3, 2, 3,
+        3, 3, 0, 3, 3, 1, 3, 3, 2, 3, 3, 3, 3, 3, 4, 4, 2, 2, 4, 3, 1, 4, 3, 2,
+        4, 3, 3
+    };
+
+    /**
+     * La coulee du corium par le fond perce (pixels) : d'ou elle part, dans la cuve ; le bain du puits ou
+     * elle tombe ; le rayon et la hauteur moyens des levres de la breche, d'ou tombent les gouttes.
+     */
+    public static final float POUR_TOP = 44.0f;
+    public static final float BATH_Y = 21.3f;
+    public static final float HOLE_R = 15.1f;
+    public static final float HOLE_Y = 38.1f;
+
+    /** Les dechirures du fond (angles en radians : x = sin, z = cos), ou tombent des filets. */
+    public static final float[] CRACKS = {0.6f, 2.75f, 4.45f};
+
     /** L'axe de la cuve, le pas des mecanismes de grappes (pixels du repere de la machine). */
     public static final float AXIS_X = 40.0f;
     public static final float AXIS_Z = 40.0f;

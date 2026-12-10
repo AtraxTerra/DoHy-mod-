@@ -1,7 +1,10 @@
 package fr.atraxterra.dohy.nuclear.epr;
 
 import fr.atraxterra.dohy.nuclear.shelter.DirectRadiation;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -30,11 +33,15 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <ul>
  *   <li>Le coeur decouvert, puis fondu dans la cuve : les joueurs a moins de 64 blocs sont prevenus ;
  *       la double enceinte retient tout.</li>
- *   <li>Le corium dans le recuperateur : il luit derriere les hublots du radier ({@link EprBlock#CORIUM}),
- *       noye par la bache.</li>
+ *   <li>La cuve cede : son fond se dechire dans un fracas de vapeur et de fumee (le fond perce,
+ *       {@link EprPartBlock#PERCEE}), le corium s'en ecoule dans le puits et luit derriere les hublots
+ *       du radier ({@link EprBlock#CORIUM}), noye par la bache, qui bout. Pendant la coulee, il se
+ *       repand sous le reacteur ({@link #spread}) : le corium coulant de NTM ({@code hbm:corium_block})
+ *       fond le sol sous le socle et deborde tout autour, puis fige en corium de NTM, comme sous un RBMK
+ *       fondu.</li>
  *   <li>Le recuperateur a sec : le corium ronge le radier, l'enceinte fume a son pied.</li>
- *   <li>Le radier perce : le corium de NTM ({@code hbm:block_corium}) passe sous le reacteur, du radon
- *       dense de NTM et des retombees s'echappent pendant vingt minutes ; tout le serveur l'apprend.</li>
+ *   <li>Le radier perce : le corium descend plus bas sous le reacteur ; du radon dense de NTM et des
+ *       retombees s'echappent pendant vingt minutes ; tout le serveur l'apprend.</li>
  *   <li>Un reacteur casse le coeur fondu laisse son corium sur place, et du radon.</li>
  * </ul>
  */
@@ -44,7 +51,15 @@ final class EprAccident {
     static final double RELEASE_SECONDS = 1_200.0d;
     /** Les joueurs prevenus : a moins de 64 blocs. */
     static final int WARN_RADIUS = 64;
+    /** Le corium se repand sous le reacteur pendant les deux premieres minutes et demie de la coulee. */
+    static final double SPREAD_SECONDS = 150.0d;
+    /** Jusqu'ou (blocs, depuis l'axe de la cuve) : sous tout le socle, et un bloc au-dela de ses bords. */
+    static final double SPREAD_RADIUS = 3.6d;
+    /** Plus bas, sous le puits seulement. */
+    static final double SPREAD_DEEP = 1.6d;
 
+    /** Le corium coulant de NTM : celui que laissent ses propres reacteurs en fondant ; il fige seul. */
+    private static final Identifier CORIUM_FLOW = Identifier.fromNamespaceAndPath("hbm", "corium_block");
     private static final Identifier CORIUM = Identifier.fromNamespaceAndPath("hbm", "block_corium");
     private static final Identifier CORIUM_COBBLE = Identifier.fromNamespaceAndPath("hbm", "block_corium_cobble");
     private static final Identifier RADON = Identifier.fromNamespaceAndPath("hbm", "gas_radon_dense");
@@ -65,9 +80,15 @@ final class EprAccident {
     static void stage(ServerLevel level, BlockPos pos, Direction facing, EprCore.Melt from, EprCore.Melt to) {
         switch (to) {
             case CUVE -> warn(level, pos, "EPR : le coeur fond ! La cuve tient encore cinq minutes.");
-            case RECUPERATEUR -> warn(level, pos, from == EprCore.Melt.A_SEC
-                    ? "EPR : le recuperateur est de nouveau noye, le corium refroidit."
-                    : "EPR : la cuve a cede, le corium s'etale dans le recuperateur. La bache le noie.");
+            case RECUPERATEUR -> {
+                if (from != EprCore.Melt.A_SEC) {
+                    rupture(level, pos, facing);
+                }
+                warn(level, pos, from == EprCore.Melt.A_SEC
+                        ? "EPR : le recuperateur est de nouveau noye, le corium refroidit."
+                        : "EPR : la cuve a cede ! Le corium coule par le fond perce dans le recuperateur."
+                        + " La bache le noie.");
+            }
             case A_SEC -> warn(level, pos, "EPR : le recuperateur est a sec, le corium ronge le radier !"
                     + " Il faut de l'eau dans la bache.");
             case PERCEE -> {
@@ -86,6 +107,23 @@ final class EprAccident {
         }
     }
 
+    /**
+     * Le fond de cuve se dechire : un fracas sourd, et le puits crache fumee, vapeur et gouttes de
+     * corium. L'enceinte tient : rien n'est detruit.
+     */
+    static void rupture(ServerLevel level, BlockPos pos, Direction facing) {
+        BlockPos pit = Epr.toWorld(pos, facing, Epr.WIDTH / 2, 1, Epr.DEPTH / 2);
+        double x = pit.getX() + 0.5d;
+        double y = pit.getY() + 0.6d;
+        double z = pit.getZ() + 0.5d;
+        level.playSound(null, pit, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.5f, 0.55f);
+        level.playSound(null, pit, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 2.0f, 0.5f);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 40, 0.8d, 0.4d, 0.8d, 0.06d);
+        level.sendParticles(ParticleTypes.CLOUD, x, y + 0.5d, z, 30, 0.8d, 0.4d, 0.8d, 0.08d);
+        level.sendParticles(ParticleTypes.LAVA, x, y, z, 24, 0.6d, 0.2d, 0.6d, 0.0d);
+        level.sendParticles(ParticleTypes.FLAME, x, y, z, 20, 0.7d, 0.3d, 0.7d, 0.03d);
+    }
+
     /** Le coeur se decouvre : les gaines chauffent et s'oxydent. */
     static void uncovered(ServerLevel level, BlockPos pos) {
         warn(level, pos, "EPR : le coeur est decouvert, les gaines s'oxydent ! Remettez de l'eau au primaire.");
@@ -101,8 +139,12 @@ final class EprAccident {
         }
     }
 
-    /** Une fois par seconde : le sifflement des soupapes, la fumee a sec, les rejets apres la percee. */
-    static void effects(ServerLevel level, BlockPos pos, Direction facing, EprCore core) {
+    /**
+     * Une fois par seconde : le sifflement des soupapes, le corium qui coule (pour : son debit, 0 a 1)
+     * et la bache qui bout dessus, la fumee a sec, les rejets apres la percee. Gouttes, vapeur et fumee
+     * du puits sont dessinees par le client ({@code EprRenderer}).
+     */
+    static void effects(ServerLevel level, BlockPos pos, Direction facing, EprCore core, double pour) {
         RandomSource random = level.getRandom();
         long second = level.getGameTime() / 20L;
         if (core.reliefOpen() && second % 2L == 0L) {
@@ -110,6 +152,16 @@ final class EprAccident {
                     SoundSource.BLOCKS, 0.8f, 0.4f);
         }
         EprCore.Melt melt = core.melt();
+        BlockPos pit = Epr.toWorld(pos, facing, Epr.WIDTH / 2, 1, Epr.DEPTH / 2);
+        if (pour > 0.0d) {
+            level.playSound(null, pit, SoundEvents.LAVA_AMBIENT, SoundSource.BLOCKS, 0.6f + (float) pour, 0.6f);
+            if (random.nextDouble() < pour) {
+                level.playSound(null, pit, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.0f, 0.5f);
+            }
+        }
+        if (melt == EprCore.Melt.RECUPERATEUR && second % 3L == 0L) {
+            level.playSound(null, pit, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.7f, 0.6f);
+        }
         if (melt == EprCore.Melt.A_SEC || melt == EprCore.Melt.PERCEE) {
             // l'enceinte fume a son pied, aux quatre coins
             int[][] corners = {{0, 0}, {4, 0}, {0, 4}, {4, 4}};
@@ -172,29 +224,102 @@ final class EprAccident {
                 : "Le reacteur EPR casse relache le radon de son coeur abime.");
     }
 
+    // -- Le corium sous le reacteur ------------------------------------------------------------------
+
+    /**
+     * Le corium se repand sous le reacteur, {@code seconds} apres que la cuve a cede : les cases d'un
+     * disque sous le socle (un peu au-dela de ses bords), puis plus bas sous le puits, du centre vers le
+     * bord, au fil de la coulee. C'est le corium coulant de NTM : il descend et s'etale ou il trouve de la
+     * place, puis fige en corium de NTM (ou en corium concasse), comme celui d'un RBMK fondu ; sans NTM,
+     * du corium solide. {@code done} : les cases deja faites ; rend le nouveau compte.
+     */
+    static int spread(ServerLevel level, BlockPos pos, Direction facing, int done, double seconds) {
+        List<BlockPos> cells = spreadCells(pos, facing);
+        int target = (int) Math.min(cells.size(), Math.ceil(cells.size() * seconds / SPREAD_SECONDS));
+        if (target <= done) {
+            return done;
+        }
+        Optional<BlockState> flow = ntm(CORIUM_FLOW).or(() -> corium(true));
+        for (int i = done; i < target && flow.isPresent(); i++) {
+            BlockPos at = cells.get(i);
+            if (!level.isLoaded(at) || !meltable(level, at)) {
+                continue;
+            }
+            level.setBlock(at, flow.get(), Block.UPDATE_ALL);
+            if (level.getBlockState(at.above()).isAir()) {
+                // il affleure : le sol gresille
+                level.sendParticles(ParticleTypes.LAVA, at.getX() + 0.5d, at.getY() + 1.0d, at.getZ() + 0.5d, 4,
+                        0.3d, 0.05d, 0.3d, 0.0d);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, at.getX() + 0.5d, at.getY() + 1.1d, at.getZ() + 0.5d,
+                        2, 0.3d, 0.1d, 0.3d, 0.01d);
+                level.playSound(null, at, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.8f, 0.6f);
+            }
+        }
+        return target;
+    }
+
+    /**
+     * Les cases ou le corium se repand, dans l'ordre : sous le puits d'abord, puis vers le bord, un peu au
+     * hasard (toujours le meme pour un reacteur donne).
+     */
+    static List<BlockPos> spreadCells(BlockPos pos, Direction facing) {
+        BlockPos center = Epr.toWorld(pos, facing, Epr.WIDTH / 2, -1, Epr.DEPTH / 2);
+        RandomSource random = RandomSource.create(pos.asLong());
+        List<BlockPos> cells = new ArrayList<>();
+        Map<BlockPos, Double> order = new HashMap<>();
+        int reach = (int) Math.ceil(SPREAD_RADIUS);
+        for (int depth = 0; depth < 2; depth++) {
+            double radius = depth == 0 ? SPREAD_RADIUS : SPREAD_DEEP;
+            for (int dx = -reach; dx <= reach; dx++) {
+                for (int dz = -reach; dz <= reach; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    if (d > radius) {
+                        continue;
+                    }
+                    BlockPos at = center.offset(dx, -depth, dz);
+                    cells.add(at);
+                    order.put(at, d + depth * 1.5d + random.nextDouble() * 0.9d);
+                }
+            }
+        }
+        cells.sort(Comparator.comparingDouble(order::get));
+        return cells;
+    }
+
+    /** Le corium fond-il cette case ? Le terrain, l'air, l'eau : pas la roche du fond, ni une machine. */
+    private static boolean meltable(ServerLevel level, BlockPos at) {
+        BlockState here = level.getBlockState(at);
+        if (level.isOutsideBuildHeight(at) || here.hasBlockEntity() || here.is(DoHyEpr.PART.get())
+                || here.is(DoHyEpr.CONSOLE_PART.get()) || here.getDestroySpeed(level, at) < 0.0f) {
+            return false;
+        }
+        Identifier id = BuiltInRegistries.BLOCK.getKey(here.getBlock());
+        return !id.equals(CORIUM_FLOW) && !id.equals(CORIUM) && !id.equals(CORIUM_COBBLE);
+    }
+
     // -- Le monde ----------------------------------------------------------------------------------
 
     /**
-     * Le corium passe sous le radier : 3 x 3 sous le recuperateur, puis une croix, puis une case,
-     * a la place du terrain (ni la roche du fond ni les blocs a inventaire). Rend le nombre pose.
+     * Le corium passe sous le radier, sous ce qu'il a deja fondu : 3 x 3 sous le recuperateur, puis une
+     * croix, puis une case, de trois a cinq blocs sous le socle, a la place du terrain (ni la roche du
+     * fond ni les blocs a inventaire). C'est le corium coulant de NTM : il descend et s'etale ou il
+     * trouve de la place, puis fige en corium de NTM. Rend le nombre pose.
      */
     static int meltThrough(ServerLevel level, BlockPos pos, Direction facing) {
         int placed = 0;
-        for (int depth = 1; depth <= 3; depth++) {
+        for (int depth = 3; depth <= 5; depth++) {
             for (int x = 1; x <= 3; x++) {
                 for (int z = 1; z <= 3; z++) {
                     boolean cross = x == 2 || z == 2;
                     boolean center = x == 2 && z == 2;
-                    if ((depth == 2 && !cross) || (depth == 3 && !center)) {
+                    if ((depth == 4 && !cross) || (depth == 5 && !center)) {
                         continue;
                     }
                     BlockPos at = Epr.toWorld(pos, facing, x, -depth, z);
-                    BlockState here = level.getBlockState(at);
-                    if (level.isOutsideBuildHeight(at) || here.hasBlockEntity() || here.is(DoHyEpr.PART.get())
-                            || here.getDestroySpeed(level, at) < 0.0f) {
+                    if (!meltable(level, at)) {
                         continue;
                     }
-                    Optional<BlockState> corium = corium(cross);
+                    Optional<BlockState> corium = ntm(CORIUM_FLOW).or(() -> corium(cross));
                     if (corium.isPresent()) {
                         level.setBlock(at, corium.get(), Block.UPDATE_ALL);
                         placed++;

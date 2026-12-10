@@ -339,6 +339,24 @@ def corium(t):
     t.paint(((crust > 0.42) & (crust <= 0.55)).astype(float), "#8a2a10", 0.8)
 
 
+def coulee(t):
+    """La coulee du corium qui tombe du fond perce : un metal en fusion etire de haut en bas, plus clair
+    en ses filets, quelques grumeaux de croute ; elle se raccorde en haut et en bas (le jeu la fait
+    defiler vers le bas)."""
+    t.fill("#ff8a24")
+
+    def stretched(scale, reach):
+        n = t.smooth_noise(scale)
+        out = sum(np.roll(n, k, axis=0) for k in range(-reach, reach + 1)) / (2.0 * reach + 1.0)
+        return (out - out.mean()) / (out.std() + 1e-9)
+
+    flow = stretched(0.5, 18)
+    t.paint(np.clip(0.35 + 0.55 * flow, 0, 1), "#ffe9a0", 0.85)
+    t.paint(np.clip(-0.55 - 0.5 * flow, 0, 1), "#c4360e", 0.85)
+    lumps = stretched(0.35, 5)
+    t.paint((lumps > 1.35).astype(float), "#5a1a0a", 0.8)
+
+
 def puits(t):
     """Le fond du puits de cuve, sans corium : du beton refractaire dans l'ombre, sa rigole."""
     t.fill("#15171a")
@@ -487,7 +505,8 @@ def ecrans(etat):
 
 
 DECORS = {
-    "porte": porte, "hublot": hublot, "hublot_corium": hublot_corium, "corium": corium, "puits": puits,
+    "porte": porte, "hublot": hublot, "hublot_corium": hublot_corium, "corium": corium, "coulee": coulee,
+    "puits": puits,
     "ecran_arret": ecran("arret"), "ecran_marche": ecran("marche"), "ecran_alarme": ecran("alarme"),
     "tableau": tableau, "tableau_au": tableau_au,
 }
@@ -530,6 +549,9 @@ MATIERES = {
     "pupitre": ("#39414b", 0.20, 14.0),       # la tole peinte du pupitre de conduite
     "jaune": ("#d6a32a", 0.25, 16.0),         # le socle de son arret d'urgence
     "tige": ("#ffffff", 0.30, 24.0),          # les tiges des grappes, dessinees par le jeu (teintees)
+    "brule": ("#4d3f3b", 0.06, 8.0),          # l'acier roussi autour de la breche du fond de cuve
+    "rougi": ("#8c3a1e", 0.08, 10.0),         # au bord de la breche, l'acier encore rouge
+    "incandescent": ("#ff7a22", 0.10, 10.0),  # ses levres, chauffees a blanc par le corium
 }
 
 # Les couleurs de danger de NTM (concrete_ext_hazard) : la bande du socle, le cadre de la porte.
@@ -1133,12 +1155,19 @@ def supports(out, n):
                 (SHELL_R - 0.5, GIRDLE[1])], n, "acier_sombre", AXIS)
 
 
-def vessel(out, n, dome_steps=12):
+def vessel(out, n, dome_steps=12, broken=False):
     """Le fond hemispherique, la virole et ses soudures, la virole porte-tubulures, les brides et
-    leur joint, le couvercle bombe : un seul profil, de pole a pole."""
-    profile = [(p[0], p[1], "fond") for p in arc(0.0, DOME_C, SHELL_R, -90.0, 0.0, dome_steps)]
-    profile[0] = (0.0, DOME_C - SHELL_R, "fond")
-    profile.append((SHELL_R, DOME_C, "cuve"))
+    leur joint, le couvercle bombe : un seul profil, de pole a pole. broken : le fond est perce
+    (broken_dome), le profil part de l'equateur."""
+    if broken:
+        # le dernier rang du fond reste au profil : la virole s'y raccorde comme sur la cuve entiere
+        broken_dome(out, n, dome_steps)
+        last = arc(0.0, DOME_C, SHELL_R, -90.0, 0.0, dome_steps)[dome_steps - 1]
+        profile = [(last[0], last[1], "fond"), (SHELL_R, DOME_C, "cuve")]
+    else:
+        profile = [(p[0], p[1], "fond") for p in arc(0.0, DOME_C, SHELL_R, -90.0, 0.0, dome_steps)]
+        profile[0] = (0.0, DOME_C - SHELL_R, "fond")
+        profile.append((SHELL_R, DOME_C, "cuve"))
     for seam in SEAMS:
         profile += [(SHELL_R, seam - 1.0, "soudure"), (SHELL_R + 0.45, seam - 0.5), (SHELL_R + 0.45, seam + 0.5),
                     (SHELL_R, seam + 1.0, "cuve")]
@@ -1152,6 +1181,109 @@ def vessel(out, n, dome_steps=12):
     cap[-1] = (0.0, HEAD_CENTER + HEAD_SPHERE)
     profile += cap[1:]
     lathe(out, profile, n, "cuve", AXIS)
+
+
+SHELL_T = 1.5          # l'epaisseur de la cuve, qu'on ne voit qu'a la breche
+CEILING_Y = DOME_C - 0.2  # au-dessus de la breche, le bain de corium reste dans la cuve
+PETALS = ((3, 5.5), (12, 6.5), (21, 4.5), (30, 6.0), (40, 5.0))  # les lambeaux : secteur de depart, longueur
+CRACK_ANGLES = (0.6, 2.75, 4.45)  # les dechirures qui remontent le fond (radians, comme lathe : x = sin, z = cos)
+
+
+def hole_steps(n, steps):
+    """La breche du fond, secteur par secteur : le nombre de pas de l'arc (depuis le pole) qui ont
+    fondu. Un trou dechiquete d'une trentaine de degres autour du pole, et trois dechirures qui
+    remontent le long de la cuve."""
+    out = []
+    for j in range(n):
+        theta = 2.0 * math.pi * (j + 0.5) / n
+        psi = 28.0 + 5.0 * math.sin(3.0 * theta + 0.7) + 3.5 * math.sin(5.0 * theta + 2.1) \
+            + 2.5 * math.sin(11.0 * theta + 0.4)
+        for crack in CRACK_ANGLES:
+            gap = abs((theta - crack + math.pi) % (2.0 * math.pi) - math.pi)
+            psi += 24.0 * max(0.0, 1.0 - gap / 0.12)
+        out.append(max(2, min(steps - 2, int(round(psi / (90.0 / steps))))))
+    return out
+
+
+def broken_dome(out, n, steps):
+    """Le fond de cuve perce par le corium : ce qui reste du fond (roussi au bord de la breche), les
+    levres et les flancs des dechirures, chauffes a blanc, l'interieur qui luit, le bain de corium
+    au-dessus, et des lambeaux d'acier arraches qui pendent."""
+    holes = hole_steps(n, steps)
+    inner = SHELL_R - SHELL_T
+
+    def lat(k):
+        return math.radians(-90.0 + 90.0 * k / steps)
+
+    def ang(j):
+        return 2.0 * math.pi * j / n
+
+    def radial(phi, a):
+        return (math.cos(phi) * math.sin(a), math.sin(phi), math.cos(phi) * math.cos(a))
+
+    def point(r, phi, a):
+        u = radial(phi, a)
+        return (CX + r * u[0], DOME_C + r * u[1], CZ + r * u[2])
+
+    def meridian(phi, a):
+        """La tangente au meridien, vers l'equateur."""
+        return (-math.sin(phi) * math.sin(a), math.cos(phi), -math.sin(phi) * math.cos(a))
+
+    def planar(p):
+        return (8.0 + (p[0] - CX) * 8.0 / SHELL_R, 8.0 + (p[2] - CZ) * 8.0 / SHELL_R)
+
+    for j in range(n):
+        a0, a1 = ang(j), ang(j + 1)
+        h = holes[j]
+        for k in range(h, steps):
+            p0, p1 = lat(k), lat(k + 1)
+            corners = [(p0, a0), (p0, a1), (p1, a1), (p1, a0)]
+            # dehors : l'acier du fond, rouge puis roussi au bord de la breche (le dernier rang est celui
+            # du profil)
+            if k < steps - 1:
+                add_face(out, [point(SHELL_R, f, a) for f, a in corners], [radial(f, a) for f, a in corners],
+                         "rougi" if k == h else "brule" if k == h + 1 else "fond", light=8 if k == h else 0)
+            # dedans : la paroi qui luit
+            vs = [point(inner, f, a) for f, a in corners]
+            add_face(out, vs, [vmul(radial(f, a), -1.0) for f, a in corners], "corium", [planar(v) for v in vs],
+                     light=12)
+        # la levre de la breche
+        ph = lat(h)
+        down = vmul(meridian(ph, (a0 + a1) / 2.0), -1.0)
+        add_face(out, [point(SHELL_R, ph, a0), point(SHELL_R, ph, a1), point(inner, ph, a1), point(inner, ph, a0)],
+                 [down] * 4, "incandescent", light=15)
+        # le flanc d'une dechirure, entre ce secteur et le suivant
+        nxt = holes[(j + 1) % n]
+        if nxt != h:
+            lo, hi = min(h, nxt), max(h, nxt)
+            side = (math.cos(a1), 0.0, -math.sin(a1))
+            facing = side if h < nxt else vmul(side, -1.0)
+            for k in range(lo, hi):
+                add_face(out, [point(SHELL_R, lat(k), a1), point(SHELL_R, lat(k + 1), a1),
+                               point(inner, lat(k + 1), a1), point(inner, lat(k), a1)], [facing] * 4,
+                         "incandescent", light=15)
+    # le bain de corium, au-dessus de la breche
+    lathe(out, [(0.0, CEILING_Y), (inner, CEILING_Y)], n, "corium", AXIS, light=15, split=False,
+          uv=lambda pt, r, t, a: planar(pt))
+    # les lambeaux arraches : trois secteurs chacun, qui pendent vers le puits
+    for start, length in PETALS:
+        if n != 48:
+            break
+        for j in range(start, start + 3):
+            a0, a1 = ang(j), ang(j + 1)
+            ph = lat(holes[j])
+            mid = (a0 + a1) / 2.0
+            out_dir = (math.sin(mid), 0.0, math.cos(mid))
+            reach = length * (1.0 - 0.25 * abs(j - start - 1))
+            drop = vmul(vnorm(vadd((0.0, -1.0, 0.0), vmul(out_dir, 0.35))), reach)
+            top = [point(SHELL_R - SHELL_T / 2.0, ph, a0), point(SHELL_R - SHELL_T / 2.0, ph, a1)]
+            tip = [vadd(top[1], vmul(drop, 0.9)), vadd(top[0], drop)]
+            normal = vnorm(vcross(vsub(top[1], top[0]), drop))
+            if vdot(normal, out_dir) < 0.0:
+                normal = vmul(normal, -1.0)
+            quad = [top[0], top[1], tip[0], tip[1]]
+            add_face(out, quad, [normal] * 4, "rougi", light=8)
+            add_face(out, quad, [vmul(normal, -1.0)] * 4, "incandescent", light=12)
 
 
 def studs(out):
@@ -1238,14 +1370,14 @@ def portholes(out, n=20):
               axis=(0.0, 0.0, 1.0), split=False)
 
 
-def reactor(detail=2):
+def reactor(detail=2, broken=False):
     """Le reacteur entier. detail 2 : le modele du jeu ; 1 : l'objet (moins de facettes, sans goujons,
-    une grappe sur quatre)."""
+    une grappe sur quatre). broken : le fond de cuve perce par le corium (le modele seulement)."""
     out = []
     n = 48 if detail == 2 else 20
     pit(out, n)
     supports(out, n)
-    vessel(out, n, 12 if detail == 2 else 7)
+    vessel(out, n, 12 if detail == 2 else 7, broken)
     nozzles(out, 20 if detail == 2 else 10)
     door(out)
     portholes(out, 20 if detail == 2 else 10)
@@ -1281,6 +1413,7 @@ def controller_extras(etat, corium):
 
 
 FACES = reactor()
+BROKEN_FACES = reactor(broken=True)
 MINI_FACES = reactor(detail=1)
 ETATS = ("arret", "marche", "alarme")
 
@@ -1394,7 +1527,7 @@ def all_materials():
     found = {}
     extras = [f for etat in ETATS for f in controller_extras(etat, True)]
     extras += [f for etat in P_ETATS for f in console_screens(etat)]
-    for f in FACES + MINI_FACES + P_FACES + P_MINI_FACES + extras:
+    for f in FACES + BROKEN_FACES + MINI_FACES + P_FACES + P_MINI_FACES + extras:
         found[material_name(f)] = (f.mat, f.light)
     return found
 
@@ -1456,20 +1589,25 @@ def clip_boxes(boxes, cell, limit=10):
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}
 
 
-def part_blockstate(cells):
+def part_blockstate(cells, broken_cells, changed):
+    """Les parties : le modele de leur case, tourne selon facing ; percee=true, celui de leur case une
+    fois le fond de cuve perce (le meme, pour les cases que la breche ne touche pas)."""
     variants = {}
     for facing, yrot in FACING_Y.items():
-        for x in range(SIZE[0]):
-            for y in range(SIZE[1]):
-                for z in range(SIZE[2]):
-                    key = f"facing={facing},x={x},y={y},z={z}"
-                    if (x, y, z) == CONTROLLER or not cells.get((x, y, z)):
-                        v = {"model": f"dohy:{DIR}/empty"}
-                    else:
-                        v = {"model": f"dohy:{DIR}/{x}_{y}_{z}"}
-                        if yrot:
-                            v["y"] = yrot
-                    variants[key] = v
+        for percee in (False, True):
+            for x in range(SIZE[0]):
+                for y in range(SIZE[1]):
+                    for z in range(SIZE[2]):
+                        key = f"facing={facing},percee={'true' if percee else 'false'},x={x},y={y},z={z}"
+                        cell = (x, y, z)
+                        broken = percee and cell in changed
+                        if cell == CONTROLLER or not (broken_cells if broken else cells).get(cell):
+                            v = {"model": f"dohy:{DIR}/empty"}
+                        else:
+                            v = {"model": f"dohy:{DIR}/{x}_{y}_{z}" + ("_percee" if broken else "")}
+                            if yrot:
+                                v["y"] = yrot
+                        variants[key] = v
     return {"variants": variants}
 
 
@@ -1504,7 +1642,7 @@ MINI_DISPLAY = {
 }
 
 
-def shapes_java(solid_boxes):
+def shapes_java(solid_boxes, changed=()):
     out = []
     out.append("package fr.atraxterra.dohy.nuclear.epr;")
     out.append("")
@@ -1533,6 +1671,32 @@ def shapes_java(solid_boxes):
     for k in range(0, len(flat), 24):
         out.append("        " + ", ".join(flat[k:k + 24]) + ("," if k + 24 < len(flat) else ""))
     out.append("    };")
+    out.append("")
+    out.append("    /**")
+    out.append("     * Les cases que change le fond de cuve perce (x, y, z de chacune) : leurs parties passent a")
+    out.append("     * percee=true quand la cuve cede.")
+    out.append("     */")
+    out.append("    public static final int[] BROKEN = {")
+    flat = [str(v) for cell in changed for v in cell]
+    for k in range(0, len(flat), 24):
+        out.append("        " + ", ".join(flat[k:k + 24]) + ("," if k + 24 < len(flat) else ""))
+    out.append("    };")
+    out.append("")
+    holes = hole_steps(48, 12)
+    psi = sum(holes) / len(holes) * 90.0 / 12  # les levres : en moyenne, tant de degres du pole
+    hole_r = SHELL_R * math.sin(math.radians(psi))
+    hole_y = DOME_C - SHELL_R * math.cos(math.radians(psi))
+    out.append("    /**")
+    out.append("     * La coulee du corium par le fond perce (pixels) : d'ou elle part, dans la cuve ; le bain du puits ou")
+    out.append("     * elle tombe ; le rayon et la hauteur moyens des levres de la breche, d'ou tombent les gouttes.")
+    out.append("     */")
+    out.append(f"    public static final float POUR_TOP = {DOME_C - 20:.1f}f;")
+    out.append(f"    public static final float BATH_Y = {PIT_FLOOR + 0.3:.1f}f;")
+    out.append(f"    public static final float HOLE_R = {hole_r:.1f}f;")
+    out.append(f"    public static final float HOLE_Y = {hole_y:.1f}f;")
+    out.append("")
+    out.append("    /** Les dechirures du fond (angles en radians : x = sin, z = cos), ou tombent des filets. */")
+    out.append("    public static final float[] CRACKS = {" + ", ".join(f"{c}f" for c in CRACK_ANGLES) + "};")
     out.append("")
     out.append("    /** L'axe de la cuve, le pas des mecanismes de grappes (pixels du repere de la machine). */")
     out.append(f"    public static final float AXIS_X = {CX:.1f}f;")
@@ -1992,8 +2156,8 @@ def json_bytes(data):
 
 def used_textures():
     """Les textures que les maillages emploient (les cases, l'objet, la commande, la particule), et
-    celle des tiges de grappes, que le jeu dessine."""
-    return {tex for tex, _ in all_materials().values()} | {"acier_sombre", "tige"}
+    celles que le jeu dessine lui-meme : les tiges des grappes, la coulee du corium."""
+    return {tex for tex, _ in all_materials().values()} | {"acier_sombre", "tige", "coulee"}
 
 
 def outputs(images=True):
@@ -2016,6 +2180,16 @@ def outputs(images=True):
         origin = tuple(c * 16.0 for c in cell)
         files[os.path.join(models, name + ".obj")] = obj_text(faces, origin).encode("utf-8")
         files[os.path.join(models, name + ".json")] = json_bytes(obj_model(name, faces))
+    # le fond de cuve perce : les cases qu'il change ont un second modele
+    broken_cells, changed = broken_cut(cells)
+    for cell in changed:
+        faces = broken_cells.get(cell)
+        if not faces:
+            continue
+        name = "%d_%d_%d_percee" % cell
+        origin = tuple(c * 16.0 for c in cell)
+        files[os.path.join(models, name + ".obj")] = obj_text(faces, origin).encode("utf-8")
+        files[os.path.join(models, name + ".json")] = json_bytes(obj_model(name, faces))
     origin = tuple(c * 16.0 for c in CONTROLLER)
     for etat in ETATS:
         for corium in (False, True):
@@ -2023,7 +2197,8 @@ def outputs(images=True):
             faces = cells[CONTROLLER] + controller_extras(etat, corium)
             files[os.path.join(models, name + ".obj")] = obj_text(faces, origin).encode("utf-8")
             files[os.path.join(models, name + ".json")] = json_bytes(obj_model(name, faces))
-    files[os.path.join(ASSETS, "blockstates", "epr_part.json")] = json_bytes(part_blockstate(cells))
+    files[os.path.join(ASSETS, "blockstates", "epr_part.json")] = json_bytes(
+        part_blockstate(cells, broken_cells, changed))
     files[os.path.join(ASSETS, "blockstates", "epr.json")] = json_bytes(controller_blockstate())
     # l'objet : la machine au dixieme, centree dans son bloc
     files[os.path.join(models, "objet.obj")] = obj_text(
@@ -2032,9 +2207,22 @@ def outputs(images=True):
         obj_model("objet", MINI_FACES, gui_light="front", display=MINI_DISPLAY))
     files[os.path.join(ASSETS, "items", "epr.json")] = json_bytes(
         {"model": {"type": "minecraft:model", "model": "dohy:item/epr"}})
-    files[os.path.join(JAVA, "EprShapes.java")] = shapes_java(solids()).encode("utf-8")
+    files[os.path.join(JAVA, "EprShapes.java")] = shapes_java(solids(), changed).encode("utf-8")
     console_outputs(files)
     return files, tex_images, cells
+
+
+def broken_cut(cells):
+    """Les facettes du reacteur au fond perce, case par case, et les cases qu'il change."""
+    broken_cells = cut(BROKEN_FACES)
+    changed = []
+    for cell in sorted(set(cells) | set(broken_cells)):
+        origin = tuple(c * 16.0 for c in cell)
+        if obj_text(cells.get(cell, []), origin) != obj_text(broken_cells.get(cell, []), origin):
+            changed.append(cell)
+    if CONTROLLER in changed:
+        raise SystemExit("la breche du fond de cuve touche la case de commande")
+    return broken_cells, changed
 
 
 def same(path, data):

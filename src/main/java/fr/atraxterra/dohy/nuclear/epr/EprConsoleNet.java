@@ -76,11 +76,12 @@ public final class EprConsoleNet {
 
     /**
      * Les 89 grappes d'un reacteur, pour les tiges de son couvercle : leur insertion (0 sortie a 200
-     * inseree, une par grappe, octet sans signe), puis leur groupe. Envoye aux joueurs proches quand
-     * elles bougent (voir {@link EprBlockEntity#broadcastRods}).
+     * inseree, une par grappe, octet sans signe), puis leur groupe ; et l'accident grave, pour le fond
+     * de cuve : le debit de la coulee du corium (0 a 255) et le stade ({@code EprCore.Melt}). Envoye aux
+     * joueurs proches quand cela change (voir {@link EprBlockEntity#broadcastRods}).
      */
     public record Rods(BlockPos pos, byte[] data) implements CustomPacketPayload {
-        public static final int SIZE = 2 * EprRods.COUNT;
+        public static final int SIZE = 2 * EprRods.COUNT + 2;
         public static final Type<Rods> TYPE = new Type<>(Identifier.fromNamespaceAndPath(DoHy.MOD_ID,
                 "epr_rods"));
         public static final StreamCodec<FriendlyByteBuf, Rods> STREAM_CODEC = StreamCodec.of(

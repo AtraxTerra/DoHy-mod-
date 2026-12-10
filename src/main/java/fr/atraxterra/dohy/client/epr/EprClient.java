@@ -67,14 +67,19 @@ public final class EprClient {
         });
     }
 
-    /** Les images des ecrans se peignent ici, au tick, jamais pendant le rendu. */
+    /**
+     * Les images des ecrans se peignent ici, au tick, jamais pendant le rendu ; les gouttes et la vapeur
+     * du corium aussi.
+     */
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         EprConsoleRenderer.tick();
+        EprRenderer.tick();
     }
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         EprConsoleRenderer.clear();
+        EprRenderer.clear();
     }
 }

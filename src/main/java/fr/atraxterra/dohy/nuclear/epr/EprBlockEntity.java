@@ -102,6 +102,15 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * insertion et leur groupe ({@code EprConsoleNet.Rods}) aux joueurs a moins de {@value #ROD_WATCH}
  * blocs, tous les deux ticks quand elles bougent, toutes les deux secondes sinon ; le client glisse de
  * l'une a l'autre ({@link #rodShown}) et le rendu du jeu les dessine ({@code EprRenderer}).
+ *
+ * <h2>La cuve qui cede</h2>
+ *
+ * <p>Quand le corium perce le fond de cuve ({@link EprCore#vesselFailed}), les parties que la breche
+ * touche passent a {@link EprPartBlock#PERCEE} : un trou dechiquete aux levres incandescentes, des
+ * lambeaux d'acier qui pendent. Le corium s'en ecoule dans le puits : une coulee pleine les
+ * {@value #POUR_FULL} premieres secondes, qui s'amincit et s'arrete a {@value #POUR_END} s
+ * ({@link #pour}) ; son debit part avec les grappes, le rendu du jeu la dessine. Pendant ce temps, le
+ * corium se repand sous le reacteur, comme sous un RBMK fondu ({@code EprAccident.spread}).
  */
 public class EprBlockEntity extends BlockEntity implements WorldlyContainer, DirectSource {
 
@@ -143,6 +152,12 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
     public static final int ROD_WATCH = 64;
     /** L'insertion d'une grappe, sur un octet : 0 sortie, {@value} inseree. */
     public static final int ROD_STEPS = 200;
+    /** La coulee du corium par le fond perce : pleine tant de secondes, puis elle s'amincit. */
+    public static final double POUR_FULL = 20.0d;
+    /** Ou elle n'est plus qu'un filet (un quart). */
+    public static final double POUR_THIN = 300.0d;
+    /** Ou elle s'arrete : il ne reste que des gouttes. */
+    public static final double POUR_END = 360.0d;
 
     public static final int SLOT_FUEL = 0;
     public static final int SLOT_BORON = 1;
@@ -178,6 +193,10 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
     private int historyAt;
     /** Les grappes envoyees la derniere fois aux joueurs proches (vide : personne a portee). */
     private byte[] rodsSent = new byte[0];
+    /** Depuis combien de secondes la cuve a cede ; -1 tant qu'elle tient. */
+    private double vesselSeconds = -1.0d;
+    /** Les cases deja fondues sous le reacteur par le corium ({@code EprAccident.spread}) ; -1 : rien. */
+    private int coriumSpread = -1;
 
     // Les grappes vues du client : chacune glisse de rodFrom a rodTo, de rodStart a rodStart + rodSpan.
     private float[] rodFrom;
@@ -186,6 +205,9 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
     private double rodStart;
     private double rodSpan = 1.0d;
     private long rodLast;
+    // L'accident grave vu du client : le debit de la coulee (0 a 1), le stade.
+    private float pourSeen;
+    private int meltSeen;
 
     /** Les reacteurs charges, par monde : c'est la que les pupitres cherchent le leur. */
     private static final Map<ResourceKey<Level>, Set<BlockPos>> LOADED = new ConcurrentHashMap<>();
@@ -345,13 +367,18 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
 
     // -- Les grappes, vues de dehors -----------------------------------------------------------------
 
-    /** Les grappes a envoyer : leur insertion (0 a {@link #ROD_STEPS}), puis leur groupe. */
+    /**
+     * Les grappes a envoyer : leur insertion (0 a {@link #ROD_STEPS}), puis leur groupe ; enfin le
+     * debit de la coulee du corium (0 a 255) et le stade de l'accident grave.
+     */
     public byte[] rodsSnapshot() {
         byte[] out = new byte[EprConsoleNet.Rods.SIZE];
         for (int k = 0; k < EprRods.COUNT; k++) {
             out[k] = (byte) Math.round(core.rod(k) * ROD_STEPS);
             out[EprRods.COUNT + k] = (byte) core.group(k);
         }
+        out[2 * EprRods.COUNT] = (byte) Math.round(pour(vesselSeconds) * 255.0d);
+        out[2 * EprRods.COUNT + 1] = (byte) core.melt().ordinal();
         return out;
     }
 
@@ -411,8 +438,21 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             rodSpan = Math.max(2.0d, Math.min(10.0d, now - rodLast));
         }
         System.arraycopy(data, count, rodGroups, 0, count);
+        pourSeen = (data[2 * count] & 0xFF) / 255.0f;
+        meltSeen = data[2 * count + 1];
         rodStart = now;
         rodLast = now;
+    }
+
+    /** Cote client : le debit de la coulee du corium par le fond perce (0 a 1). */
+    public float pourShown() {
+        return pourSeen;
+    }
+
+    /** Cote client : le stade de l'accident grave ({@code EprCore.Melt}), tel que le serveur l'a dit. */
+    public EprCore.Melt meltShown() {
+        EprCore.Melt[] all = EprCore.Melt.values();
+        return meltSeen >= 0 && meltSeen < all.length ? all[meltSeen] : EprCore.Melt.NONE;
     }
 
     /** Cote client : on connait les grappes (le serveur les a envoyees). */
@@ -513,7 +553,62 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             EprAccident.relief(server, worldPosition);
         }
         lastRelief = relief;
-        EprAccident.effects(server, worldPosition, facing, core);
+        if (core.vesselFailed()) {
+            if (vesselSeconds < 0.0d) {
+                // la cuve cede maintenant, ou avait cede dans une sauvegarde d'avant la coulee : alors son
+                // corium n'est pas repandu apres coup
+                boolean now = melt == EprCore.Melt.RECUPERATEUR;
+                vesselSeconds = now ? core.meltSeconds() : POUR_END;
+                if (coriumSpread < 0) {
+                    coriumSpread = now ? 0 : Integer.MAX_VALUE;
+                }
+            } else {
+                vesselSeconds += 1.0d;
+            }
+            breakVessel(server, facing);
+            if (coriumSpread >= 0 && coriumSpread < Integer.MAX_VALUE) {
+                coriumSpread = EprAccident.spread(server, worldPosition, facing, coriumSpread, vesselSeconds);
+            }
+        } else {
+            vesselSeconds = -1.0d;
+            coriumSpread = -1;
+        }
+        EprAccident.effects(server, worldPosition, facing, core, pour(vesselSeconds));
+    }
+
+    /**
+     * Le debit de la coulee du corium (0 a 1), {@code seconds} apres que la cuve a cede : plein, puis
+     * un quart a {@value #POUR_THIN} s, puis plus rien a {@value #POUR_END} s.
+     */
+    public static double pour(double seconds) {
+        if (seconds < 0.0d) {
+            return 0.0d;
+        }
+        if (seconds < POUR_FULL) {
+            return 1.0d;
+        }
+        if (seconds < POUR_THIN) {
+            return 1.0d - 0.75d * (seconds - POUR_FULL) / (POUR_THIN - POUR_FULL);
+        }
+        return Math.max(0.0d, 0.25d * (POUR_END - seconds) / (POUR_END - POUR_THIN));
+    }
+
+    /** Depuis combien de secondes la cuve a cede (-1 : elle tient). */
+    public double vesselSeconds() {
+        return vesselSeconds;
+    }
+
+    /** La cuve a cede : les parties que la breche du fond touche prennent leur modele perce. */
+    private void breakVessel(ServerLevel server, Direction facing) {
+        int[] cells = EprShapes.BROKEN;
+        for (int i = 0; i + 2 < cells.length; i += 3) {
+            BlockPos at = Epr.toWorld(worldPosition, facing, cells[i], cells[i + 1], cells[i + 2]);
+            BlockState state = server.getBlockState(at);
+            if (state.is(DoHyEpr.PART.get()) && state.getValue(EprPartBlock.FACING) == facing
+                    && !state.getValue(EprPartBlock.PERCEE)) {
+                server.setBlock(at, state.setValue(EprPartBlock.PERCEE, true), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     /**
@@ -975,6 +1070,8 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             off |= trains[i] ? 0 : 1 << i;
         }
         output.putInt("trains_off", off);
+        output.putDouble("cuve_cedee", vesselSeconds);
+        output.putInt("corium_etale", coriumSpread);
     }
 
     @Override
@@ -1010,6 +1107,8 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
         for (int i = 0; i < TRAINS; i++) {
             trains[i] = (off & (1 << i)) == 0;
         }
+        vesselSeconds = input.getDoubleOr("cuve_cedee", -1.0d);
+        coriumSpread = input.getIntOr("corium_etale", -1);
     }
 
     /** Une quantite du secondaire (mB) sauvegardee a un autre rendement, ramenee a celui-ci et bornee. */

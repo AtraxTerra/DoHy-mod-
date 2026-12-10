@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -40,11 +41,16 @@ public class EprPartBlock extends Block {
     public static final IntegerProperty X = IntegerProperty.create("x", 0, Epr.WIDTH - 1);
     public static final IntegerProperty Y = IntegerProperty.create("y", 0, Epr.HEIGHT - 1);
     public static final IntegerProperty Z = IntegerProperty.create("z", 0, Epr.DEPTH - 1);
+    /**
+     * Le fond de cuve perce par le corium : les cases que la breche touche ({@link EprShapes#BROKEN})
+     * prennent un autre modele quand la cuve cede ({@code EprBlockEntity}).
+     */
+    public static final BooleanProperty PERCEE = BooleanProperty.create("percee");
 
     public EprPartBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
-                .setValue(X, 0).setValue(Y, 0).setValue(Z, 0));
+                .setValue(X, 0).setValue(Y, 0).setValue(Z, 0).setValue(PERCEE, false));
     }
 
     @Override
@@ -54,7 +60,7 @@ public class EprPartBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, X, Y, Z);
+        builder.add(FACING, X, Y, Z, PERCEE);
     }
 
     @Override
