@@ -23,7 +23,8 @@ public final class EprReports {
             default -> ChatFormatting.GOLD;
         };
         String head = switch (core.mode()) {
-            case MARCHE -> core.stopBank() > 0.0d ? "demarrage (grappes d'arret)" : "en marche";
+            case MARCHE -> core.manual() ? "en marche, pilotage manuel"
+                    : core.stopBank() > 0.0d ? "demarrage (grappes d'arret)" : "en marche";
             case AU -> "ARRET D'URGENCE : " + core.trip().label;
             default -> core.stopBank() < 0.999d || core.pilot() < 0.999d ? "arret en cours" : "a l'arret";
         };
@@ -38,8 +39,9 @@ public final class EprReports {
                 core.tAvg(), core.tCold(), core.tHot(), core.pressure(), core.tFuel())).withStyle(ChatFormatting.GRAY));
         lines.add(Component.literal(String.format(Locale.FRANCE,
                 "Grappes : arret %.0f %%, pilotage %.0f %% inserees ; bore %.0f ppm (reserve %.0f) ; xenon %.0f pcm",
-                core.stopBank() * 100.0d, core.pilot() * 100.0d, core.boron(), core.reserve(), -core.xenonPcm()))
-                .withStyle(ChatFormatting.GRAY));
+                core.stopBank() * 100.0d, core.pilot() * 100.0d, core.boron(), core.reserve(), -core.xenonPcm())
+                + (core.rodsAligned() ? "" : " ; GRAPPES DESALIGNEES"))
+                .withStyle(core.rodsAligned() ? ChatFormatting.GRAY : ChatFormatting.GOLD));
         String period = Double.isInfinite(core.period()) ? "stable"
                 : String.format(Locale.FRANCE, "periode %.0f s", core.period());
         lines.add(Component.literal(String.format(Locale.FRANCE,

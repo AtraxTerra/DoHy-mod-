@@ -42,6 +42,16 @@ import java.util.Arrays;
  * l'approche de la criticite se fait par dilution, a periode stable. Les protections declenchent
  * l'arret d'urgence (les grappes tombent en 2 s).
  *
+ * <h2>Les grappes, une par une</h2>
+ *
+ * <p>Les deux familles sont 89 grappes ({@link EprRods}) : 36 de pilotage, 53 d'arret, chacune avec
+ * sa position. En automatique elles vont ensemble, et rien ne change. En pilotage manuel (le
+ * pupitre), chaque grappe suit la demande de l'operateur, a la meme vitesse, et le bore suit la
+ * cible qu'il donne (10 ppm par seconde, la boration puise dans la reserve) ; les protections
+ * restent. Une grappe desalignee de sa famille deforme la carte de puissance : plus enfoncee, elle
+ * fait de l'ombre a son assemblage (jusqu'a -50 %) et a ses quatre voisins ; moins enfoncee, elle
+ * tire la puissance a elle (jusqu'a +50 %). Grappes alignees, la carte reste celle de l'usure.
+ *
  * <h2>La surete</h2>
  *
  * <p>Le primaire garde 300 tonnes d'eau. S'il surchauffe (les generateurs de vapeur a sec), les
@@ -95,6 +105,11 @@ public final class EprCore {
     public static final double BORON_WORTH = 9.0d;
     static final double ROD_SPEED = 0.02d;
     static final double DROP_SPEED = 0.5d;
+    /** L'ombre d'une grappe desalignee sur son assemblage, et sur chacun de ses quatre voisins. */
+    static final double SHADOW = 0.5d;
+    static final double SHADOW_NEAR = 0.125d;
+    /** Le bore en pilotage manuel : il suit sa cible a 10 ppm par seconde. */
+    static final double BORON_MANUAL = 10.0d;
     public static final double BORON_REFUEL = 2_500.0d;
     public static final double BORON_MAX = 3_000.0d;
     static final double DILUTE_FAST = 10.0d;
@@ -197,7 +212,13 @@ public final class EprCore {
     private double pressure = P_PRIMARY;
     private double pilot = 1.0d;
     private double stop = 1.0d;
+    /** Chaque grappe : son insertion (1 : en bas), ce que l'operateur lui demande, son groupe. */
+    private final double[] rods = new double[EprRods.COUNT];
+    private final double[] demand = new double[EprRods.COUNT];
+    private final byte[] groups = EprRods.defaultGroups();
+    private boolean manual;
     private double boron = BORON_REFUEL;
+    private double boronTarget = BORON_REFUEL;
     private double reserve;
     private double setpoint = 1.0d;
     private double target;
@@ -220,9 +241,28 @@ public final class EprCore {
     private double rho;
     private double hottest;
     private boolean waiting;
+    /** La puissance de chaque assemblage au dernier tick (TU/t). */
+    private final double[] shares = new double[CORE];
+
+    // -- Ce que les grappes valent depuis leur dernier mouvement -----------------------------------
+
+    /** La part inseree de chaque famille, en valeur ({@link #sCurve}) et en position. */
+    private double pilotS;
+    private double stopS;
+    private double pilotMean = 1.0d;
+    private double stopMean = 1.0d;
+    private double lowest = 1.0d;
+    /** Chaque famille d'un bloc : aucune ombre, et la carte de puissance ne depend que de l'usure. */
+    private boolean aligned = true;
+    private final double[] shade = new double[CORE];
+    private final double[] curve = new double[EprRods.COUNT];
 
     public EprCore() {
         Arrays.fill(types, -1);
+        Arrays.fill(rods, 1.0d);
+        Arrays.fill(demand, 1.0d);
+        Arrays.fill(shade, 1.0d);
+        refreshRods();
     }
 
     // -- Le combustible ----------------------------------------------------------------------------
@@ -270,7 +310,7 @@ public final class EprCore {
 
     /** On peut ouvrir la cuve : a l'arret, grappes en bas, puissance nulle. */
     public boolean canRefuel() {
-        return mode != Mode.MARCHE && pilot >= 0.999d && stop >= 0.999d && n < 1.0e-3d && melt == Melt.NONE;
+        return mode != Mode.MARCHE && rodsIn() && n < 1.0e-3d && melt == Melt.NONE;
     }
 
     /** La reactivite du coeur avec un assemblage de plus, toutes grappes inserees. */
@@ -339,6 +379,8 @@ public final class EprCore {
         }
         mode = Mode.MARCHE;
         target = Math.min(target, n);
+        System.arraycopy(rods, 0, demand, 0, rods.length);
+        boronTarget = boron;
         return true;
     }
 
@@ -358,7 +400,7 @@ public final class EprCore {
 
     /** Rearmer apres un arret d'urgence : possible une fois les grappes en bas. */
     public boolean rearm() {
-        if (mode != Mode.AU || pilot < 0.999d || stop < 0.999d) {
+        if (mode != Mode.AU || !rodsIn()) {
             return false;
         }
         mode = Mode.ARRET;
@@ -372,6 +414,95 @@ public final class EprCore {
 
     public double setpoint() {
         return setpoint;
+    }
+
+    // -- Le pilotage manuel (le pupitre) -------------------------------------------------------------
+
+    public boolean manual() {
+        return manual;
+    }
+
+    /**
+     * Passe du pilotage automatique au manuel, ou l'inverse, sans a-coup : en manuel, les grappes
+     * restent ou elles sont et le bore ou il est ; en automatique, la regulation reprend chaque
+     * famille a sa position moyenne et la rampe de consigne repart de la puissance du moment.
+     */
+    public void setManual(boolean on) {
+        if (manual == on) {
+            return;
+        }
+        manual = on;
+        if (on) {
+            System.arraycopy(rods, 0, demand, 0, rods.length);
+            boronTarget = boron;
+        } else {
+            pilot = pilotMean;
+            stop = stopMean;
+            target = Math.min(target, n);
+        }
+    }
+
+    /** L'insertion d'une grappe (0 : sortie, 1 : en bas). */
+    public double rod(int index) {
+        return rods[index];
+    }
+
+    /** L'insertion demandee a une grappe par l'operateur. */
+    public double rodDemand(int index) {
+        return demand[index];
+    }
+
+    /**
+     * Demande une insertion a une grappe : en marche et en pilotage manuel seulement (a l'arret,
+     * toutes les grappes descendent). Rend vrai si la demande est prise.
+     */
+    public boolean demand(int index, double insertion) {
+        if (!manual || mode != Mode.MARCHE || index < 0 || index >= rods.length) {
+            return false;
+        }
+        demand[index] = Math.max(0.0d, Math.min(1.0d, insertion));
+        return true;
+    }
+
+    public int group(int index) {
+        return groups[index];
+    }
+
+    public void setGroup(int index, int group) {
+        if (index >= 0 && index < groups.length && group >= 0 && group < EprRods.GROUPS) {
+            groups[index] = (byte) group;
+        }
+    }
+
+    /** La cible de bore du pilotage manuel (ppm). */
+    public double boronTarget() {
+        return boronTarget;
+    }
+
+    public void setBoronTarget(double ppm) {
+        if (manual && mode == Mode.MARCHE) {
+            boronTarget = Math.max(0.0d, Math.min(BORON_MAX, ppm));
+        }
+    }
+
+    /** Toutes les grappes sont en bas. */
+    public boolean rodsIn() {
+        return lowest >= 0.999d;
+    }
+
+    /** Chaque famille va d'un bloc : aucune grappe desalignee. */
+    public boolean rodsAligned() {
+        return aligned;
+    }
+
+    /** La marge d'arret : l'antireactivite du coeur si toutes les grappes tombaient maintenant (pcm). */
+    public double margin() {
+        return -reactivity(1.0d, 1.0d);
+    }
+
+    /** La puissance d'un assemblage au dernier tick (TU/t). */
+    public double assemblyPower(int index) {
+        return shares[index];
     }
 
     /** Ajoute du bore a la reserve (en ppm du primaire). */
@@ -559,7 +690,7 @@ public final class EprCore {
      */
     public double tick(double sgLevel, double waterHeat) {
         control();
-        rho = reactivity(pilot, stop);
+        rho = reactivityOf(pilotS, stopS);
         double beta = beta();
         double r = Math.min(rho, 0.99d * beta);
         c *= Math.exp(LAMBDA * r / (beta - r) * DT);
@@ -706,14 +837,133 @@ public final class EprCore {
             pilot = Math.min(1.0d, pilot + DROP_SPEED * DT);
             stop = Math.min(1.0d, stop + DROP_SPEED * DT);
             target = 0.0d;
+            insert(DROP_SPEED * DT);
             return;
         }
         if (mode == Mode.ARRET) {
             pilot = Math.min(1.0d, pilot + ROD_SPEED * DT);
             stop = Math.min(1.0d, stop + ROD_SPEED * DT);
             target = 0.0d;
+            insert(ROD_SPEED * DT);
             return;
         }
+        if (manual) {
+            byHand();
+            return;
+        }
+        regulate();
+        // les grappes suivent leur famille (alignees, elles ne la quittent pas)
+        double step = ROD_SPEED * DT;
+        for (int k = 0; k < rods.length; k++) {
+            rods[k] = approach(rods[k], EprRods.pilot(k) ? pilot : stop, step);
+        }
+        refreshRods();
+    }
+
+    /** A l'arret : toutes les grappes descendent, et plus rien n'est demande. */
+    private void insert(double step) {
+        for (int k = 0; k < rods.length; k++) {
+            rods[k] = Math.min(1.0d, rods[k] + step);
+            demand[k] = 1.0d;
+        }
+        boronTarget = boron;
+        refreshRods();
+        if (!aligned) {
+            pilot = pilotMean;
+            stop = stopMean;
+        }
+    }
+
+    /** Le pilotage manuel : chaque grappe suit sa demande, le bore suit sa cible. */
+    private void byHand() {
+        double step = ROD_SPEED * DT;
+        for (int k = 0; k < rods.length; k++) {
+            rods[k] = approach(rods[k], demand[k], step);
+        }
+        refreshRods();
+        pilot = pilotMean;
+        stop = stopMean;
+        target = n;
+        double gap = boronTarget - boron;
+        if (gap < 0.0d) {
+            boron = Math.max(boronTarget, boron - BORON_MANUAL * DT);
+        } else if (gap > 0.0d) {
+            waiting = !borate(Math.min(BORON_MANUAL, gap / DT));
+        }
+    }
+
+    private static double approach(double from, double to, double step) {
+        double gap = to - from;
+        if (Math.abs(gap) <= step + 1.0e-12d) {
+            return to;
+        }
+        return gap > 0.0d ? from + step : from - step;
+    }
+
+    /**
+     * Apres un mouvement des grappes : ce que vaut chaque famille, et l'ombre des desalignees. Une
+     * famille d'un bloc vaut exactement ce que valait la grappe unique d'avant ; l'ombre d'une grappe
+     * est sa valeur inseree moins celle de sa famille, de -1 a 1.
+     */
+    private void refreshRods() {
+        double pilotMin = 1.0d;
+        double pilotMax = 0.0d;
+        double stopMin = 1.0d;
+        double stopMax = 0.0d;
+        double pilotSum = 0.0d;
+        double stopSum = 0.0d;
+        for (int k = 0; k < rods.length; k++) {
+            double x = rods[k];
+            if (EprRods.pilot(k)) {
+                pilotMin = Math.min(pilotMin, x);
+                pilotMax = Math.max(pilotMax, x);
+                pilotSum += x;
+            } else {
+                stopMin = Math.min(stopMin, x);
+                stopMax = Math.max(stopMax, x);
+                stopSum += x;
+            }
+        }
+        lowest = Math.min(pilotMin, stopMin);
+        pilotMean = pilotMin == pilotMax ? pilotMin : pilotSum / EprRods.PILOT_COUNT;
+        stopMean = stopMin == stopMax ? stopMin : stopSum / EprRods.STOP_COUNT;
+        if (pilotMin == pilotMax && stopMin == stopMax) {
+            pilotS = sCurve(pilotMin);
+            stopS = sCurve(stopMin);
+            if (!aligned) {
+                Arrays.fill(shade, 1.0d);
+                aligned = true;
+            }
+            return;
+        }
+        aligned = false;
+        pilotSum = 0.0d;
+        stopSum = 0.0d;
+        for (int k = 0; k < rods.length; k++) {
+            curve[k] = sCurve(rods[k]);
+            if (EprRods.pilot(k)) {
+                pilotSum += curve[k];
+            } else {
+                stopSum += curve[k];
+            }
+        }
+        pilotS = pilotMin == pilotMax ? sCurve(pilotMin) : pilotSum / EprRods.PILOT_COUNT;
+        stopS = stopMin == stopMax ? sCurve(stopMin) : stopSum / EprRods.STOP_COUNT;
+        Arrays.fill(shade, 1.0d);
+        for (int k = 0; k < rods.length; k++) {
+            double over = curve[k] - (EprRods.pilot(k) ? pilotS : stopS);
+            if (over == 0.0d) {
+                continue;
+            }
+            shade[EprRods.assemblyOf(k)] *= 1.0d - SHADOW * over;
+            for (int near : EprRods.neighbours(k)) {
+                shade[near] *= 1.0d - SHADOW_NEAR * over;
+            }
+        }
+    }
+
+    /** La regulation automatique : les deux familles, la rampe de consigne, le bore. */
+    private void regulate() {
         if (stop > 0.0d) {
             // avant de sortir les grappes d'arret : la marge d'arret, grappes de pilotage en bas
             if (-reactivity(1.0d, 0.0d) < MARGIN_START) {
@@ -723,7 +973,7 @@ public final class EprCore {
             stop = Math.max(0.0d, stop - ROD_SPEED * DT);
             return;
         }
-        double r = reactivity(pilot, stop);
+        double r = reactivityOf(pilotS, stopS);
         double per = periodOf(r);
         double goal = Math.min(Math.min(setpoint, ceiling()), n + 0.05d);
         double step = 0.01d * DT;
@@ -771,26 +1021,32 @@ public final class EprCore {
         }
         hottest = 0.0d;
         if (sum <= 0.0d) {
+            Arrays.fill(shares, 0.0d);
             return;
         }
         for (int i = 0; i < CORE; i++) {
             if (types[i] < 0) {
+                shares[i] = 0.0d;
                 continue;
             }
             double share = fission * weight(i) / sum;
+            shares[i] = share;
             hottest = Math.max(hottest, share);
             EprFuel fuel = EprFuel.byOrdinal(types[i]);
             burnup[i] = Math.min(1.0d, burnup[i] + share / fuel.energy);
         }
     }
 
-    /** La part de puissance d'un assemblage : un neuf en donne plus, un epuise plus du tout. */
+    /**
+     * La part de puissance d'un assemblage : un neuf en donne plus, un epuise plus du tout ; une
+     * grappe desalignee lui fait de l'ombre, ou tire la puissance a lui.
+     */
     private double weight(int index) {
-        return burnup[index] >= 1.0d ? 0.0d : Math.max(0.2d, 1.3d - burnup[index]);
+        return (burnup[index] >= 1.0d ? 0.0d : Math.max(0.2d, 1.3d - burnup[index])) * shade[index];
     }
 
     private void protect(double sgLevel) {
-        if (mode == Mode.AU || (mode == Mode.ARRET && stop >= 0.999d && pilot >= 0.999d)) {
+        if (mode == Mode.AU || (mode == Mode.ARRET && rodsIn())) {
             return;
         }
         Trip reason = Trip.NONE;
@@ -820,8 +1076,14 @@ public final class EprCore {
 
     // -- La reactivite -----------------------------------------------------------------------------
 
+    /** La reactivite si chaque famille etait d'un bloc a cette insertion. */
     private double reactivity(double pilotIn, double stopIn) {
-        return rhoFuel(null) - PILOT_WORTH * sCurve(pilotIn) - STOP_WORTH * sCurve(stopIn)
+        return reactivityOf(sCurve(pilotIn), sCurve(stopIn));
+    }
+
+    /** La reactivite, pour une part inseree de chaque famille (en valeur, de 0 a 1). */
+    private double reactivityOf(double pilotPart, double stopPart) {
+        return rhoFuel(null) - PILOT_WORTH * pilotPart - STOP_WORTH * stopPart
                 - boronWorth(null) * boron - XE_WORTH * xenon + feedback();
     }
 
@@ -897,13 +1159,14 @@ public final class EprCore {
 
     // -- La sauvegarde -----------------------------------------------------------------------------
 
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
 
     /** L'etat en nombres (la version d'abord). */
     public double[] saveState() {
         return new double[] {VERSION, mode.ordinal(), trip.ordinal(), n, c, decay[0], decay[1], decay[2], decay[3],
             iodine, xenon, tAvg, tFuel, tLag, pressure, pilot, stop, boron, reserve, setpoint, target,
-            inventory, irwst, tCore, damage, melt.ordinal(), meltSeconds, erosion};
+            inventory, irwst, tCore, damage, melt.ordinal(), meltSeconds, erosion, manual ? 1.0d : 0.0d,
+            boronTarget};
     }
 
     public void loadState(double[] s) {
@@ -938,6 +1201,50 @@ public final class EprCore {
             meltSeconds = s[26];
             erosion = s[27];
         }
+        manual = false;
+        boronTarget = boron;
+        if ((int) s[0] >= 3 && s.length >= 30) {
+            manual = s[28] > 0.5d;
+            boronTarget = Math.max(0.0d, Math.min(BORON_MAX, s[29]));
+        }
+        loadRods(null);
+    }
+
+    /** Les grappes : pour chacune son insertion et sa demande en millioniemes, puis son groupe. */
+    public int[] saveRods() {
+        int count = rods.length;
+        int[] out = new int[3 * count];
+        for (int k = 0; k < count; k++) {
+            out[k] = (int) Math.round(rods[k] * 1_000_000.0d);
+            out[count + k] = (int) Math.round(demand[k] * 1_000_000.0d);
+            out[2 * count + k] = groups[k];
+        }
+        return out;
+    }
+
+    /**
+     * Relit les grappes, apres {@link #loadState}. Sans elles (une sauvegarde d'avant le pupitre),
+     * chaque famille est d'un bloc, a la position enregistree, et les groupes sont ceux d'origine.
+     */
+    public void loadRods(int[] saved) {
+        int count = rods.length;
+        if (saved == null || saved.length < 3 * count) {
+            for (int k = 0; k < count; k++) {
+                rods[k] = EprRods.pilot(k) ? pilot : stop;
+                demand[k] = rods[k];
+            }
+        } else {
+            for (int k = 0; k < count; k++) {
+                // au millionieme pres, la grappe est avec sa famille : elle y est exactement
+                double family = EprRods.pilot(k) ? pilot : stop;
+                double at = Math.max(0.0d, Math.min(1.0d, saved[k] / 1_000_000.0d));
+                rods[k] = Math.abs(at - family) <= 1.0e-6d ? family : at;
+                demand[k] = Math.max(0.0d, Math.min(1.0d, saved[count + k] / 1_000_000.0d));
+                int group = saved[2 * count + k];
+                groups[k] = (byte) (group >= 0 && group < EprRods.GROUPS ? group : groups[k]);
+            }
+        }
+        refreshRods();
     }
 
     /** Les assemblages : le type de chacun (-1 : vide). */

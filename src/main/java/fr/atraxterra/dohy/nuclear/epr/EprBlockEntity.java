@@ -2,6 +2,12 @@ package fr.atraxterra.dohy.nuclear.epr;
 
 import fr.atraxterra.dohy.nuclear.shelter.DirectRadiation;
 import fr.atraxterra.dohy.nuclear.shelter.DirectSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,6 +16,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +28,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -97,6 +105,9 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
     public static final double DRY_RADS = 300.0d;
     public static final double BREACH_RADS = 3_000.0d;
 
+    /** Le pupitre garde deux minutes et demie de puissance, une mesure par seconde. */
+    public static final int HISTORY = EprConsoleState.HISTORY;
+
     public static final int SLOT_FUEL = 0;
     public static final int SLOT_BORON = 1;
     public static final int SLOT_SPENT = 2;
@@ -126,9 +137,44 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
     private boolean lastRelief;
     private int refused;
     private int refusedTicks;
+    /** La puissance des dernieres minutes, une mesure par seconde, en pour mille (le pupitre). */
+    private final short[] history = new short[HISTORY];
+    private int historyAt;
+
+    /** Les reacteurs charges, par monde : c'est la que les pupitres cherchent le leur. */
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> LOADED = new ConcurrentHashMap<>();
 
     public EprBlockEntity(BlockPos pos, BlockState state) {
         super(DoHyEpr.EPR_TYPE.get(), pos, state);
+    }
+
+    /** Les commandes des reacteurs charges a portee, du plus proche au plus lointain. */
+    public static List<BlockPos> near(Level level, BlockPos from, int range) {
+        Set<BlockPos> known = LOADED.get(level.dimension());
+        List<BlockPos> found = new ArrayList<>();
+        if (known == null) {
+            return found;
+        }
+        for (BlockPos pos : known) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof EprBlockEntity)) {
+                known.remove(pos);
+            } else if (pos.distSqr(from) <= (double) range * range) {
+                found.add(pos);
+            }
+        }
+        found.sort(Comparator.comparingDouble(pos -> pos.distSqr(from)));
+        return found;
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level != null && !level.isClientSide()) {
+            Set<BlockPos> known = LOADED.get(level.dimension());
+            if (known != null) {
+                known.remove(worldPosition);
+            }
+        }
+        super.setRemoved();
     }
 
     public EprCore core() {
@@ -198,6 +244,10 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             return;
         }
         ticks++;
+        if (ticks % 20L == 1L) {
+            LOADED.computeIfAbsent(server.dimension(), key -> ConcurrentHashMap.newKeySet())
+                    .add(worldPosition.immutable());
+        }
         if (refusedTicks > 0) {
             refusedTicks--;
         }
@@ -237,9 +287,16 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
         refill();
         if (ticks % 20L == 0L) {
             second(server);
+            history[historyAt] = (short) clamp(core.power() * 1000.0d);
+            historyAt = (historyAt + 1) % HISTORY;
             setChanged();
             updateState();
         }
+    }
+
+    /** La puissance d'il y a {@code back} secondes (0 : la derniere mesure), en pour mille. */
+    public int history(int back) {
+        return history[Math.floorMod(historyAt - 1 - back, HISTORY)];
     }
 
     /** Les baches ASG : sous 30 % d'eau dans les generateurs de vapeur, chaque train en service y verse la sienne. */
@@ -569,6 +626,54 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
         return unloadAll;
     }
 
+    // -- Les commandes du pupitre --------------------------------------------------------------------
+
+    /** Pilotage manuel ou automatique. */
+    public void setManual(boolean on) {
+        core.setManual(on);
+        updateState();
+        setChanged();
+    }
+
+    /**
+     * Demande une extraction (0 a 100 %) aux grappes des assemblages choisis ; rend le nombre de
+     * grappes qui l'ont prise (aucune hors du pilotage manuel, ou a l'arret).
+     */
+    public int extract(boolean[] assemblies, int percent) {
+        double insertion = 1.0d - Math.max(0, Math.min(100, percent)) / 100.0d;
+        int taken = 0;
+        for (int k = 0; k < EprRods.COUNT; k++) {
+            if (assemblies[EprRods.assemblyOf(k)] && core.demand(k, insertion)) {
+                taken++;
+            }
+        }
+        if (taken > 0) {
+            setChanged();
+        }
+        return taken;
+    }
+
+    /** Range les grappes des assemblages choisis dans un groupe de couleur ; rend leur nombre. */
+    public int assign(boolean[] assemblies, int group) {
+        int moved = 0;
+        for (int k = 0; k < EprRods.COUNT; k++) {
+            if (assemblies[EprRods.assemblyOf(k)] && group >= 0 && group < EprRods.GROUPS) {
+                core.setGroup(k, group);
+                moved++;
+            }
+        }
+        if (moved > 0) {
+            setChanged();
+        }
+        return moved;
+    }
+
+    /** La cible de bore du pilotage manuel (ppm). */
+    public void boronTarget(double ppm) {
+        core.setBoronTarget(ppm);
+        setChanged();
+    }
+
     /** Les mesures pour la salle de commande, en entiers de 16 bits. */
     public ContainerData data() {
         return new ContainerData() {
@@ -629,7 +734,8 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             case EprMenu.BURNUP -> clamp(core.averageBurnup() * 1000.0d);
             case EprMenu.HOTTEST -> clamp(core.hottest());
             case EprMenu.FLAGS -> (core.waitingForBoron() ? EprMenu.FLAG_BORON : 0)
-                    | (core.canRefuel() ? EprMenu.FLAG_REFUEL : 0) | (unloadAll ? EprMenu.FLAG_UNLOAD : 0);
+                    | (core.canRefuel() ? EprMenu.FLAG_REFUEL : 0) | (unloadAll ? EprMenu.FLAG_UNLOAD : 0)
+                    | (core.manual() ? EprMenu.FLAG_MANUAL : 0) | (core.rodsAligned() ? 0 : EprMenu.FLAG_SKEWED);
             case EprMenu.ASG_1, EprMenu.ASG_2, EprMenu.ASG_3, EprMenu.ASG_4 ->
                     clamp(asg[index - EprMenu.ASG_1] * 1000.0d / ASG_MB);
             case EprMenu.SAFETY -> safetyBits();
@@ -713,6 +819,7 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
         }
         output.putIntArray("types", core.saveTypes());
         output.putIntArray("burnup", core.saveBurnup());
+        output.putIntArray("rods", core.saveRods());
         output.putIntArray("asg", asg.clone());
         int off = 0;
         for (int i = 0; i < TRAINS; i++) {
@@ -742,6 +849,7 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             core.loadState(state);
         }
         core.loadAssemblies(input.getIntArray("types").orElse(null), input.getIntArray("burnup").orElse(null));
+        core.loadRods(input.getIntArray("rods").orElse(null));
         int[] savedAsg = input.getIntArray("asg").orElse(null);
         for (int i = 0; i < TRAINS; i++) {
             asg[i] = savedAsg != null && i < savedAsg.length ? Math.max(0, Math.min(ASG_MB, savedAsg[i])) : ASG_MB;

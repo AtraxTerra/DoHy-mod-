@@ -225,7 +225,8 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
             text = "ARRET D'URGENCE";
             color = RED;
         } else if (mode == EprCore.Mode.MARCHE) {
-            text = menu.get(EprMenu.STOP) > 0 ? "DEMARRAGE" : "EN MARCHE";
+            text = flag(EprMenu.FLAG_MANUAL) ? "MARCHE MANUELLE"
+                    : menu.get(EprMenu.STOP) > 0 ? "DEMARRAGE" : "EN MARCHE";
             color = Ui.GREEN;
         } else {
             text = menu.get(EprMenu.STOP) < 1000 || menu.get(EprMenu.PILOT) < 1000 ? "ARRET EN COURS" : "A L'ARRET";
@@ -248,6 +249,8 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
             alarm = trip().label.toUpperCase(Locale.ROOT);
         } else if (flag(EprMenu.FLAG_BORON)) {
             alarm = "BORE INSUFFISANT";
+        } else if (flag(EprMenu.FLAG_SKEWED) && mode == EprCore.Mode.MARCHE) {
+            alarm = "GRAPPES DESALIGNEES";
         } else if (relief) {
             alarm = "SOUPAPES DU PRESSURISEUR";
         } else if (menu.get(EprMenu.VENTED) > 0) {
@@ -314,8 +317,13 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         p.round(MID_X, 67, Math.max(2.0f, barW * fill), 6, 2.0f, power > 105.0d ? RED : CYAN);
         float set = menu.get(EprMenu.SETPOINT) / 110.0f;
         g.rect(MID_X + Math.round(barW * set), 65, 1, 10, Ui.WHITE);
-        g.text(Ui.PIXEL, "CONSIGNE " + menu.get(EprMenu.SETPOINT) + " %", MID_X, 78, 4.0f, Ui.TEXT);
-        if (menu.get(EprMenu.CEILING) < menu.get(EprMenu.SETPOINT)) {
+        if (flag(EprMenu.FLAG_MANUAL)) {
+            // le pupitre a pris la main : la consigne attend le retour en automatique
+            g.text(Ui.PIXEL, "MANUEL : AU PUPITRE", MID_X, 78, 4.0f, ORANGE);
+        } else {
+            g.text(Ui.PIXEL, "CONSIGNE " + menu.get(EprMenu.SETPOINT) + " %", MID_X, 78, 4.0f, Ui.TEXT);
+        }
+        if (!flag(EprMenu.FLAG_MANUAL) && menu.get(EprMenu.CEILING) < menu.get(EprMenu.SETPOINT)) {
             g.right(Ui.PIXEL, "MAX " + menu.get(EprMenu.CEILING) + " %", MID_X + 78, 78, 4.0f, ORANGE);
         }
         button(g, MINUS_10, "-10", 0xFF4A4955, 0xFF2B2A33, mouseX, mouseY);
@@ -562,6 +570,7 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
                 "Toutes les grappes tombent en deux secondes"));
         tip(g, mouseX, mouseY, MID_X, 64, 78, 20, List.of("Puissance et consigne",
                 "La regulation suit la consigne a 1 % par seconde",
+                "En pilotage manuel (le pupitre), elle attend",
                 "Plafond : 2 500 TU/t par assemblage charge, ici " + menu.get(EprMenu.CEILING) + " %"));
         tip(g, mouseX, mouseY, RIGHT_X, 100, 18, 40, List.of("Grappes inserees",
                 "AR : grappes d'arret (7 500 pcm)", "PI : grappes de pilotage (2 500 pcm)"));

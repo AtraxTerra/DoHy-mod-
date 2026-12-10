@@ -81,6 +81,9 @@ public class EprMenu extends AbstractContainerMenu {
     public static final int FLAG_BORON = 1;
     public static final int FLAG_REFUEL = 2;
     public static final int FLAG_UNLOAD = 4;
+    /** Le pilotage manuel (le pupitre) ; des grappes desalignees de leur famille. */
+    public static final int FLAG_MANUAL = 8;
+    public static final int FLAG_SKEWED = 16;
 
     /** Les bits de {@link #SAFETY} au-dela des trains (0 a 3) et de leurs ASG (4 a 7). */
     public static final int SAFETY_INJECTING = 1 << 8;
