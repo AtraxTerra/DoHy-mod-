@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.spawn;
 import fr.atraxterra.dohy.earth.EarthData;
 import fr.atraxterra.dohy.palamod.dungeon.ReturnPoint;
 import fr.atraxterra.dohy.earth.EarthJump;
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -107,7 +108,7 @@ public final class SpawnEvents {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel().dimension() == DoHySpawn.DIMENSION) {
-            event.getAffectedBlocks().clear();
+            ExplosionBlocks.clear(event);
         }
     }
 

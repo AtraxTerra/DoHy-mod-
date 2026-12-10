@@ -23,6 +23,11 @@ public enum ContractType {
     PRODUCE,
     /** Jouer : une unite par minute de jeu, serveur en marche. */
     PLAYTIME,
+    /**
+     * Livrer des objets, depuis l'ecran des contrats : ce que le joueur porte part au contrat.
+     * La cible est l'objet, ou son tag. Seul type qui ne se remplit pas en jouant.
+     */
+    DELIVER,
     UNKNOWN;
 
     public static ContractType byName(String raw) {
