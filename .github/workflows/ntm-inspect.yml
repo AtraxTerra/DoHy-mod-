@@ -1,0 +1,67 @@
+name: ntm-inspect
+# Temporaire : ce que NTM NEXT appelle sa console RBMK (noms, textes), pour s'y accorder.
+on:
+  push:
+    branches: [tmp/ntm-inspect]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: NTM NEXT 1.0.5
+        run: |
+          mkdir -p /tmp/ntm
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          curl -sS -L -A "$UA" -H "Accept: application/json" -o /tmp/ntm/files.json -w "liste HTTP %{http_code}\n" \
+            "https://www.curseforge.com/api/v1/mods/1699386/files?pageIndex=0&pageSize=50&sort=dateCreated&sortDescending=true&removeAlphas=false" || true
+          python3 - <<'PY'
+          import json, re
+          files = json.load(open('/tmp/ntm/files.json')).get('data', [])
+          pick = next((f for f in files if re.match(r'hbm-neoforge-1\.0\.5', f.get('fileName', ''))
+                       and '26.2' in (f.get('gameVersions') or [])), None)
+          if pick is None:
+              raise SystemExit('pas de NTM NEXT 1.0.5 pour 26.2')
+          open('/tmp/ntm/pick', 'w').write('%s %s\n' % (pick['id'], pick['fileName']))
+          PY
+          read ID NAME < /tmp/ntm/pick
+          curl -sS -L -A "$UA" -o /tmp/ntm/hbm.jar -w "NTM HTTP %{http_code}\n" \
+            "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
+          ls -la /tmp/ntm
+      - name: Noms
+        run: |
+          cd /tmp/ntm
+          echo "== fichiers console"
+          unzip -l hbm.jar | awk '{print $4}' | grep -i -E "console" | head -80
+          echo "== classes rbmk"
+          unzip -l hbm.jar | awk '{print $4}' | grep -i -E "rbmk" | grep "\.class$" | grep -v '\$' | head -150
+          echo "== actifs rbmk (hors classes)"
+          unzip -l hbm.jar | awk '{print $4}' | grep -i -E "rbmk" | grep -v "\.class$" | head -150
+      - name: Textes
+        run: |
+          cd /tmp/ntm
+          python3 - <<'PY'
+          import json, zipfile
+          z = zipfile.ZipFile('hbm.jar')
+          for lang in ('en_us', 'fr_fr'):
+              name = 'assets/hbm/lang/%s.json' % lang
+              if name not in z.namelist():
+                  print('pas de', name)
+                  continue
+              data = json.loads(z.read(name).decode('utf-8'))
+              print('==', name, len(data), 'cles')
+              for k, v in sorted(data.items()):
+                  kl = k.lower()
+                  if 'rbmk' in kl and ('console' in kl or 'control' in kl or 'gui' in kl or 'screen' in kl
+                                       or 'az5' in kl or 'tool' in kl or 'link' in kl or 'crane' in kl):
+                      print('  %s = %s' % (k, str(v).replace('\n', ' / ')[:200]))
+          PY
+      - name: Membres
+        run: |
+          cd /tmp/ntm
+          for c in $(unzip -l hbm.jar | awk '{print $4}' | grep -i -E "rbmk" | grep -i -E "console|ControlManual|ControlAuto|RBMKTool|ItemRBMKTool" | grep "\.class$" | grep -v '\$' | sed 's/\.class$//' | head -24); do
+            echo "=================== $c"
+            javap -p -cp hbm.jar "$(echo "$c" | tr '/' '.')" 2>&1 | grep -v "^Compiled" | cut -c1-240 | head -90
+          done
