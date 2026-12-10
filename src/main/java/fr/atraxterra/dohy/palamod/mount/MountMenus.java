@@ -8,7 +8,6 @@ import fr.atraxterra.dohy.ui.view.UiNet;
 import fr.atraxterra.dohy.util.Plural;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -20,7 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Les ecrans de la monture, dans le kit d'interface : l'accueil, l'enclos et
- * les soins. L'inventaire de la monture reste un vrai conteneur.
+ * les soins. L'inventaire de la monture reste un vrai conteneur
+ * ({@link MountInventoryMenu}), avec l'ecran de Paladium.
  */
 public final class MountMenus {
 
@@ -47,8 +47,7 @@ public final class MountMenus {
             return;
         }
         UiNet.forget(player);
-        player.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new MountInventoryMenu(id, inventory, player),
-                Component.literal("Inventaire de " + MountManager.data(player).name())));
+        MountInventoryMenu.open(player);
     }
 
     public static void openBarn(ServerPlayer player, BarnControllerBlockEntity barn) {
@@ -77,7 +76,11 @@ public final class MountMenus {
 
     /** Les competences de l'espece ({@code Skill}), la derniere ligne de la fiche. */
     private static List<Card> skills(MountData data) {
-        return switch (data.species()) {
+        return skills(data.species(), data.level());
+    }
+
+    private static List<Card> skills(MountSpecies species, int level) {
+        return switch (species) {
             case DANCAROK -> List.of(Card.of(new ItemStack(Items.IRON_PICKAXE), "Miner", List.of(
                     "Capacite de miner des blocs", "Monte, clic droit maintenu, avec une corne")));
             case RAVIROK -> List.of(Card.of(new ItemStack(Items.FEATHER), "Voler", List.of(
@@ -86,7 +89,7 @@ public final class MountMenus {
                     Card.of(new ItemStack(Items.SUGAR), "Courir", List.of("Touche de course : x1,9",
                             "Saut automatique : 5 blocs")),
                     Card.of(new ItemStack(Items.WATER_BUCKET), "Marcher sur l'eau", List.of(
-                            "Des le niveau 1", data.level() >= MountSpecies.WATER_RUN_LEVEL
+                            "Des le niveau 1", level >= MountSpecies.WATER_RUN_LEVEL
                                     ? "Course sur l'eau : oui" : "Course sur l'eau : niveau "
                                     + MountSpecies.WATER_RUN_LEVEL)));
         };
@@ -94,11 +97,99 @@ public final class MountMenus {
 
     // -- Accueil -------------------------------------------------------------------
 
+    /**
+     * L'accueil de Paladium ({@code UIMountHome}) : ce que montrait la page du kit, pour
+     * {@code MountHomeScreen}. La page du kit reste pour les onglets et les retours, qui ouvrent
+     * celle-ci ({@link Home#open}).
+     */
+    static MountHomeView homeView(ServerPlayer player) {
+        MountData data = MountManager.data(player);
+        return new MountHomeView(data.name(), data.species().id(), data.level(), xpPercent(data.xp(), data.level()),
+                hpPercent(data.maxHealth(), data.damage()), data.food(),
+                MountData.MAX_FOOD, data.sharedXp(), MountManager.summoned(player) != null,
+                data.level() >= MountLevels.SUMMON_LEVEL,
+                MountManager.count(player.getInventory(), PalaGolem.CROQUETTE.get().getDefaultInstance()),
+                sheet(data.species(), data.name(), data.level(), data.xp(), data.damage(), data.food(),
+                        data.sharedXp()), skillsOf(data.species(), data.level()));
+    }
+
+    /** L'XP vers le niveau suivant, en pour cent (100 au niveau maximum). */
+    private static int xpPercent(float xp, int level) {
+        double next = MountLevels.nextThreshold(level);
+        double floor = MountLevels.minXp(level);
+        return level >= MountLevels.MAX_LEVEL || next <= floor ? 100
+                : (int) Math.clamp(Math.round((xp - floor) * 100.0d / (next - floor)), 0, 100);
+    }
+
+    private static int hpPercent(float max, float damage) {
+        return max <= 0 ? 0 : Math.clamp(Math.round(Math.max(0.0f, max - damage) * 100.0f / max), 0, 100);
+    }
+
+    /** Les competences de l'espece, pour les ecrans de Paladium : leur nom et ce qu'elles font. */
+    private static List<MountHomeView.Skill> skillsOf(MountSpecies species, int level) {
+        List<MountHomeView.Skill> skills = new ArrayList<>();
+        for (Card card : skills(species, level)) {
+            skills.add(new MountHomeView.Skill(card.title(), String.join(" · ", card.lines())));
+        }
+        return skills;
+    }
+
+    /** Les actions de l'accueil de Paladium : les memes que la page du kit, plus le nom et la part d'XP. */
+    public static void handleHome(ServerPlayer player, UiNet.Action action) {
+        MountData data = MountManager.data(player);
+        if (!data.isEquipped()) {
+            UiNet.close(player);
+            return;
+        }
+        switch (action.verb()) {
+            case "summon" -> {
+                UiNet.close(player);
+                MountManager.requestSummon(player);
+                return;
+            }
+            case "feed" -> MountManager.feed(player, action.amount() == 1);
+            case "inventory" -> {
+                openInventory(player);
+                return;
+            }
+            case "xp" -> data.setSharedXp(action.amount());
+            case "name" -> {
+                // {@code CSMountName} : 4 a 16 caracteres, comme /mount nom.
+                String name = action.argument().strip();
+                if (name.length() < 4 || name.length() > 16) {
+                    MountTexts.error(player, "name_length");
+                } else {
+                    data.setName(name);
+                    MountTexts.success(player, "renamed", name);
+                }
+            }
+            default -> {
+                return;
+            }
+        }
+        if (UiNet.isOpen(player, MountHomeView.ID)) {
+            UiNet.show(player, homeView(player));
+        }
+    }
+
     public static final class Home extends MenuController {
         public static final Home INSTANCE = new Home();
 
         private Home() {
             super("mount_home");
+        }
+
+        /** L'ecran de Paladium, avec sa monture ; sans monture, la page du kit le dit. */
+        @Override
+        public void open(ServerPlayer player) {
+            if (!MountManager.data(player).isEquipped()) {
+                super.open(player);
+                return;
+            }
+            if (player.containerMenu != player.inventoryMenu) {
+                player.closeContainer();
+            }
+            UiNet.show(player, homeView(player));
         }
 
         @Override
@@ -182,12 +273,111 @@ public final class MountMenus {
 
     // -- Enclos --------------------------------------------------------------------
 
+    /**
+     * L'enclos de Paladium ({@code UIBarn}) : ses montures, l'equipee, et ce qu'il faut pour les
+     * soins, pour {@code MountBarnScreen}. La page du kit reste pour les retours, qui ouvrent
+     * celle-ci ({@link Barn#open}).
+     */
+    static MountBarnView barnView(ServerPlayer player, BarnControllerBlockEntity barn) {
+        long now = System.currentTimeMillis();
+        List<MountBarnView.Mount> mounts = new ArrayList<>();
+        List<MountGem> gems = barn.gems();
+        for (int index = 0; index < gems.size(); index++) {
+            MountGem gem = gems.get(index);
+            mounts.add(barnMount(index, gem.mountId().toString(), gem.name(), gem.species(), gem.xp(), gem.damage(),
+                    gem.food(), gem.sharedXp(), gem.ownedBy(player.getUUID()),
+                    gem.inCare() ? Math.max(0L, gem.healEnd() - now) : -1L, gem.isDead(), gem.isExpired(now)));
+        }
+        MountData data = MountManager.data(player);
+        List<MountBarnView.Mount> equipped = data.isEquipped()
+                ? List.of(barnMount(-1, "", data.name(), data.species(), data.xp(), data.damage(), data.food(),
+                        data.sharedXp(), true, -1L, data.isDead(), false))
+                : List.of();
+        return new MountBarnView(barn.capacity(), barn.hasIncubator(), barn.inCare(),
+                BarnControllerBlockEntity.MAX_IN_CARE, BarnControllerBlockEntity.CARE_MS,
+                MountManager.count(player.getInventory(), PalaMount.BANDAGE.get().getDefaultInstance()), mounts,
+                equipped);
+    }
+
+    private static MountBarnView.Mount barnMount(int index, String id, String name, MountSpecies species, float xp,
+                                                 float damage, int food, int shared, boolean owned, long careLeft,
+                                                 boolean dead, boolean expired) {
+        int level = MountLevels.level(xp);
+        float max = MountLevels.maxHealth(species, level);
+        return new MountBarnView.Mount(index, id, name, species.id(), level, xpPercent(xp, level),
+                hpPercent(max, damage), Math.round(Math.max(0.0f, max - damage)), Math.round(max), owned, careLeft,
+                dead, expired, sheet(species, name, level, xp, damage, food, shared), skillsOf(species, level));
+    }
+
+    /**
+     * Les actions de l'enclos de Paladium : equiper, recuperer, soigner une monture de l'enclos ;
+     * desequiper la sienne ; deposer une gemme. Les memes que la page du kit, que l'enclos verifie.
+     */
+    public static void handleBarn(ServerPlayer player, UiNet.Action action) {
+        BarnControllerBlockEntity barn = Barn.INSTANCE.barns.get(player.getUUID());
+        if (barn == null || !barn.inRange(player)) {
+            UiNet.close(player);
+            return;
+        }
+        int index = action.amount();
+        boolean known = index >= 0 && index < barn.gems().size();
+        switch (action.verb()) {
+            case "equip" -> {
+                if (known) {
+                    barn.equip(player, index);
+                }
+            }
+            case "withdraw" -> {
+                if (known) {
+                    barn.withdraw(player, index);
+                }
+            }
+            case "heal" -> {
+                // L'indice de la monture dans l'argument, les bandages en quantite.
+                int gem = parseIndex(action.argument());
+                if (gem >= 0 && gem < barn.gems().size()) {
+                    barn.heal(player, gem, action.amount());
+                }
+            }
+            case "unequip" -> barn.unequip(player);
+            case "deposit" -> barn.deposit(player);
+            default -> {
+                return;
+            }
+        }
+        if (UiNet.isOpen(player, MountBarnView.ID)) {
+            UiNet.show(player, barnView(player, barn));
+        }
+    }
+
+    private static int parseIndex(String value) {
+        try {
+            return Integer.parseInt(value.strip());
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
+    }
+
     public static final class Barn extends MenuController {
         public static final Barn INSTANCE = new Barn();
         final Map<UUID, BarnControllerBlockEntity> barns = new ConcurrentHashMap<>();
 
         private Barn() {
             super("mount_barn");
+        }
+
+        /** L'ecran de Paladium ; sans enclos connu, la page du kit le dit. */
+        @Override
+        public void open(ServerPlayer player) {
+            BarnControllerBlockEntity barn = barns.get(player.getUUID());
+            if (barn == null) {
+                super.open(player);
+                return;
+            }
+            if (player.containerMenu != player.inventoryMenu) {
+                player.closeContainer();
+            }
+            UiNet.show(player, barnView(player, barn));
         }
 
         @Override

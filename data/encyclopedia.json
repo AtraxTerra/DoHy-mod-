@@ -291,7 +291,7 @@
         {
           "title": "Les structures",
           "text": [
-            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers)."
+            "Grinder, chaudron de l'alchimiste, jardin du totem fleuri, boite a golem, enclos (cinq tailles), spawners (quatre paliers), portail du Mineur, reserve d'or (trois paliers), reseau ME de depart (avec AE2, deux sources d'energie), centrale NTM de depart (avec NTM NEXT)."
           ]
         }
       ],
@@ -307,7 +307,9 @@
         "monture",
         "spawners",
         "dimension_mineur",
-        "reserve_or"
+        "reserve_or",
+        "ae2",
+        "ntm_courant"
       ],
       "plans": [
         "grinder",
@@ -317,7 +319,9 @@
         "enclos",
         "spawners",
         "portail_mineur",
-        "reserve"
+        "reserve",
+        "reseau_me",
+        "centrale_ntm"
       ],
       "discover": {
         "always": true,
@@ -459,6 +463,14 @@
           ]
         },
         {
+          "title": "Les contrats a livrer",
+          "text": [
+            "Certains contrats se livrent : un clic sur leur carte prend dans ton sac ce qu'ils demandent, en une ou plusieurs fois.",
+            "Ceux d'AE2 (silicium, processeurs) ne sortent que si AE2 est installe.",
+            "Ceux de NTM NEXT (acier, polymere) ne sortent que si NTM NEXT est installe."
+          ]
+        },
+        {
           "title": "Le niveau global",
           "text": [
             "500 XP par niveau ; chaque niveau ajoute 35 % aux recompenses des contrats, avec une prime tous les cinq niveaux.",
@@ -475,7 +487,8 @@
         "shop",
         "metiers",
         "pass",
-        "exploration"
+        "exploration",
+        "ntm"
       ],
       "progress": "contrats",
       "discover": {
@@ -2103,15 +2116,26 @@
           "text": [
             "- Mange des croquettes (machine a croquettes).",
             "- Voies : utilitaire, guerriere ou farmeur ; les deux dernieres s'excluent.",
-            "- Attaque les soldats des nations qui t'assiegent."
+            "- Attaque les soldats des nations qui t'assiegent.",
+            "- Son ecran (clic droit) : niveau, vie, degats, stockage et arbre. Une liste blanche ou une etiquette renommee tenue a la souris, cliquee sur sa case, lui donne ses noms ou son nom."
           ]
         },
         {
           "title": "La boite a golem",
           "text": [
-            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes.",
+            "Cube de 3 x 3 x 3 : 25 cadres, la boite au milieu d'une face, eau angelique au centre. Trois mini golems y produisent du metal contre des croquettes, sans jamais s'user.",
             "Ton coequipier (/bot) peut s'en occuper : il range le metal au coffre le plus proche et remet des croquettes, meme quand tu es deconnecte.",
             "! Le plan de construction montre la boite."
+          ]
+        },
+        {
+          "title": "Les croquettes",
+          "text": [
+            "La machine a croquettes : un seau de lave (40 fournees), puis un ingredient par case, fibres, mineraux et proteines.",
+            "- En-cas, 5 croquettes : pasteque, citrouille ou canne a sucre ; pierre ou cobblestone ; chair putrefiee.",
+            "- Gouter, 8 : deux ingredients de gouter (verrue du Nether, pomme de terre ou carotte ; gravier ; boeuf, poulet, porc ou oeuf crus).",
+            "- Gros repas, 16 : un ingredient de repas (pomme ou ble ; cobblestone moussue ; morue ou saumon) et un autre de gouter ou de repas.",
+            "Le troisieme ingredient est libre. L'ecran dit ce que tu vas obtenir, et ce qui manque."
           ]
         }
       ],
@@ -4184,9 +4208,9 @@
             "- Surtout du brut : uranium, thorium, plutonium et lithium bruts, yellowcake, beryllium.",
             "- Un peu de raffine : lingots, uranium 235, plutonium 239, radium, polonium, parfois du schrabidium.",
             "- Des soins : RadAway, Rad-X, iode.",
-            "- L'annonce donne la radiation au point de chute : au-dela de 15 RAD/s, combinaison obligatoire.",
+            "- L'annonce donne la radiation au point de chute : au-dela de 150 mSv/s, combinaison obligatoire.",
             "- Nucleaire II et premier a l'ouvrir : une pile de plus.",
-            "! Une caisse entiere irradie souvent plus de 15 RAD/s (1 000 RAD tuent). Elle disparait au bout d'1 heure."
+            "! Une caisse entiere irradie souvent plus de 150 mSv/s (10 000 mSv, soit 10 Sv, tuent). Elle disparait au bout d'1 heure."
           ]
         },
         {
@@ -4958,7 +4982,7 @@
         "Du 1er au 24 decembre"
       ],
       "summary": [
-        "Du 1er decembre au 6 janvier : sapin, neige et guirlandes au spawn. Le Pere Noel tient le calendrier de l'Avent, une case par jour du 1er au 24 decembre."
+        "Du 1er decembre au 6 janvier : sapin, neige et guirlandes au spawn. Le Pere Noel tient le calendrier de l'Avent, une case par jour du 1er au 24 decembre. Le 31 decembre, le compte a rebours et le feu d'artifice du Nouvel An."
       ],
       "sections": [
         {
@@ -4980,6 +5004,15 @@
           "title": "Le decor",
           "text": [
             "Il arrive le 1er decembre et repart apres le 6 janvier. La neige ne tient pas pres des lampes."
+          ]
+        },
+        {
+          "title": "Le Nouvel An",
+          "text": [
+            "- Le 31 decembre des 18 h, une barre en haut de l'ecran au spawn compte les heures jusqu'a minuit ; dans la derniere heure, partout.",
+            "- A minuit, les dix dernieres secondes s'affichent en grand, puis le feu d'artifice part autour du grand sapin, jusqu'a minuit et demie. Le 1er janvier, il revient une minute a chaque heure pleine.",
+            "- Le cadeau, une fois, du 1er au 6 janvier : a minuit si tu es la, sinon a la connexion. 20 270 $, deux fusees du nouvel an, seize fusees et un gateau.",
+            "! Le 1er janvier, le redemarrage automatique du serveur passe de minuit a 1 h : la fete n'est pas coupee."
           ]
         }
       ],
@@ -5318,6 +5351,14 @@
             "Le parcours NTM : 64 etapes (58 sans NTM Space), chacune avec son mode d'emploi et sa recompense.",
             "- Fiches Premiers pas, Courant, Industrie, Petrole, Radiation et Reacteurs NTM ; puis RBMK, Espace et Fusion NTM."
           ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Premiere centrale, L'or noir (derrick, raffinerie, polymere), Pile de Chicago (un barreau de plutonium 239), Le RBMK (colonne, console, turbine) et Soleil artificiel (la fusion). Avec NTM Space, un sixieme : Vers la Mun.",
+            "Deux contrats du jour possibles : livrer 64 lingots d'acier, livrer 16 barres de polymere. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois.",
+            "Le plan de la centrale de depart est dans la fiche Courant NTM."
+          ]
         }
       ],
       "commands": [
@@ -5337,7 +5378,10 @@
         "shop",
         "serveur_trading",
         "palettes",
-        "zones_irradiees"
+        "zones_irradiees",
+        "succes",
+        "contrats",
+        "plans"
       ],
       "progress": "parcours_ntm"
     },
@@ -5510,6 +5554,16 @@
             "- La premiere batterie : 4 plaques de fer, 3 blocs de redstone et 2 isolateurs.",
             "! Le courant qu'aucune machine ni batterie ne prend est perdu."
           ]
+        },
+        {
+          "title": "La centrale de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan centrale_ntm) : le generateur a bois, quatre cables en cuivre rouge, le socle de batterie, en ligne.",
+            "- Les deux machines prennent 2 x 2 x 2 cases. Pose-les sur la case marquee en regardant dans le sens du plan : elles s'etendent vers l'avant et vers la gauche.",
+            "- Le courant sort au dos du generateur : les cables partent de la et touchent le socle.",
+            "- Allume le generateur dans son ecran (il est eteint quand on le pose), donne-lui du bois ou du charbon, et mets une batterie dans le socle.",
+            "! Les cases d'une machine doivent rester libres : l'hologramme marque en rouge ce qui les gene."
+          ]
         }
       ],
       "commands": [
@@ -5519,13 +5573,17 @@
         "parcours_ntm",
         "ntm_debuts",
         "ntm_industrie",
-        "ntm"
+        "ntm",
+        "plans"
       ],
       "discover": {
         "views": [
           "dohy:parcours_ntm"
         ]
-      }
+      },
+      "plans": [
+        "centrale_ntm"
+      ]
     },
     {
       "id": "ntm_industrie",
@@ -5677,7 +5735,8 @@
           "title": "Mesurer",
           "text": [
             "- Le dosimetre : des planches, une vitre, un tube a vide et un lingot de beryllium.",
-            "- Le compteur Geiger, plus precis : de l'or, du caoutchouc, des fils fins d'or, un circuit integre, une plaque d'acier et du beryllium."
+            "- Le compteur Geiger, plus precis : de l'or, du caoutchouc, des fils fins d'or, un circuit integre, une plaque d'acier et du beryllium.",
+            "- Les doses s'affichent en millisieverts : mSv/s pour ce que tu recois chaque seconde, mSv pour ce que tu as accumule. On tombe malade a partir de 2 000 mSv ; 10 000 mSv (10 Sv) tuent."
           ]
         },
         {
@@ -5689,6 +5748,30 @@
           ]
         },
         {
+          "title": "Les abris",
+          "text": [
+            "Les murs freinent la radiation selon leur densite reelle : rien ne l'arrete tout a fait, mais un bloc fait 1 m.",
+            "- A travers un bloc, il passe environ : laine 1 sur 2, bois 1 sur 6, eau 1 sur 30, terre 1 sur 150, brique 1 sur 500, beton 1 sur 2 000, pierre 1 sur 6 000. Le fer, le plomb ou le paladium ne laissent passer presque rien.",
+            "- Une piece fermee par des blocs de construction (planches, buches, pierre taillee, briques, beton de NTM ou vanilla, terre cuite, verre, metal, laine, sacs de sable, dalles, marches, vitres, portes et trappes fermees) garde l'air irradie dehors : il n'y entre que ce qui traverse les murs.",
+            "- La roche et la terre naturelles laissent la radiation s'infiltrer lentement : pour un abri sous terre, garnis les murs.",
+            "- Un reacteur ou une fuite dans la piece l'irradie toute entiere : les murs ne protegent que de ce qui vient du dehors.",
+            "- Une piece qui se ferme garde l'air qu'elle contenait : sa radiation baisse de moitie toutes les deux minutes.",
+            "! Une porte ouverte laisse entrer l'air du dehors."
+          ]
+        },
+        {
+          "title": "La distance",
+          "text": [
+            "Les blocs qui emettent des rayons penetrants (gamma, neutrons) rayonnent en ligne droite, comme dans la vraie vie : corium solide, combustible, dechets, dechets vitrifies.",
+            "- Deux fois plus loin, quatre fois moins : a 2 blocs on recoit 4 fois moins qu'a 1 bloc, a 10 blocs 100 fois moins.",
+            "- Un mur entre la source et toi en arrete sa part, comme pour les abris : un bloc de beton en laisse passer 1 sur 2 000.",
+            "- Un tas de blocs se protege lui-meme : seuls ceux du bord rayonnent.",
+            "- L'uranium, le thorium, le plutonium ou le polonium emettent surtout des particules alpha, que quelques centimetres d'air arretent : poses, ils ne rayonnent pas a distance, mais restent dangereux a manipuler.",
+            "- Ces blocs ne rendent pas l'air radioactif ; les retombees, les poussieres, le sol vitrifie, le corium fondu et les fuites, si.",
+            "! Un bloc de corium solide tue en quelques secondes au contact, et l'herbe meurt jusqu'a 9 blocs autour."
+          ]
+        },
+        {
           "title": "Se soigner",
           "text": [
             "- Le RadAway fait baisser la radiation accumulee ; le Rad-X protege un moment.",
@@ -5697,6 +5780,7 @@
         }
       ],
       "commands": [
+        "/abri : ce qui traverse les murs, et les sources proches",
         "/parcours : le parcours NTM, etape par etape"
       ],
       "see": [
@@ -5820,6 +5904,415 @@
           "dohy:parcours_ntm"
         ]
       }
+    },
+    {
+      "id": "ntm_piscine",
+      "category": "technique",
+      "order": 9,
+      "icon": "minecraft:water_bucket",
+      "title": "Piscine NTM",
+      "card": [
+        "Le ratelier de piscine",
+        "Chaleur et refroidissement"
+      ],
+      "summary": [
+        "Le combustible use sort chaud et radioactif des reacteurs : il refroidit dans des rateliers, au fond d'une piscine."
+      ],
+      "sections": [
+        {
+          "title": "Le ratelier",
+          "text": [
+            "Le fut de piscine de NTM NEXT devient un ratelier : seize tubes d'acier, dont douze alveoles, une par case. Chaque alveole pleine montre son assemblage.",
+            "- Pose-le au fond d'une piscine : il se noie tout seul quand l'eau le recouvre (ou au seau).",
+            "- Il refroidit les dechets chauds d'autant plus vite qu'il a d'eau autour. Un ratelier voisin noye compte comme de l'eau : range-les cote a cote.",
+            "- Le fut et son fonctionnement sont de l'equipe de NTM NEXT ; Berskar en a refait le dessin."
+          ]
+        },
+        {
+          "title": "L'eau protege",
+          "text": [
+            "Le ratelier rayonne ce qu'il contient : un dechet d'uranium encore chaud donne 750 mSv/s au contact, douze en donnent 9 000.",
+            "- Chaque bloc d'eau n'en laisse passer qu'environ 1 sur 27.",
+            "- Sous deux blocs d'eau, on peut se pencher sur la piscine ; sous trois, s'y baigner.",
+            "! A sec, un ratelier plein tue en une dizaine de secondes a 3 blocs."
+          ]
+        },
+        {
+          "title": "La lueur bleue",
+          "text": [
+            "Sous l'eau, le combustible chaud luit en bleu : la lueur de Tcherenkov. Plus elle est vive, plus il est chaud ou radioactif.",
+            "- Elle eclaire la piscine ; un ratelier a sec ou refroidi ne luit pas."
+          ]
+        },
+        {
+          "title": "La chaleur",
+          "text": [
+            "Le combustible chaud chauffe l'eau de sa piscine : un ratelier plein de dechets chauds fait bouillir une piscine de 3 x 3 x 3 en une dizaine de minutes.",
+            "- Une grande piscine reste tiede : NTM refroidit les dechets avant.",
+            "- A 100 degres l'eau bout et s'evapore, une couche apres l'autre.",
+            "- Les crayons RBMK ne refroidissent que jusqu'a la temperature de l'eau.",
+            "- Clic droit accroupi, main vide, sur un ratelier : ce qu'il contient, sa chaleur et l'eau de la piscine."
+          ]
+        },
+        {
+          "title": "Refroidir",
+          "text": [
+            "L'echangeur de piscine (onglet machines de Berskar) se pose contre l'eau. Branche-lui deux tuyaux de NTM : le caloporteur froid entre, le chaud sort.",
+            "- Chaque mB de caloporteur emporte 300 TU ; un echangeur retire jusqu'a 1 500 TU/t, de quoi tenir quinze rateliers pleins.",
+            "- Le rechauffeur a echange de chaleur de NTM rend le caloporteur froid ; sa chaleur peut faire bouillir une chaudiere.",
+            "- Recette : 4 plaques d'acier, 2 tuyaux d'acier, 2 bobines de cuivre et un seau.",
+            "- Clic droit sur l'echangeur : l'eau, ce qu'il retire, ses cuves."
+          ]
+        },
+        {
+          "title": "A sec",
+          "text": [
+            "Un ratelier de combustible chaud sans eau autour chauffe comme une gaine de zirconium denoyee.",
+            "- Au bout de 30 s il fume : remets de l'eau, ou sors son combustible.",
+            "! Au bout de 2 minutes il prend feu et relache du radon et des retombees ; son rayonnement tue alentour."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ntm_epr",
+      "category": "technique",
+      "order": 9,
+      "icon": "dohy:epr",
+      "title": "Reacteur EPR",
+      "card": [
+        "Le geant de 5 x 5 x 15",
+        "459 000 TU/t, 155 bar"
+      ],
+      "summary": [
+        "L'EPR est un reacteur a eau sous pression de troisieme generation (Framatome, EDF, Siemens) : 4 590 MW thermiques, quatre boucles, 155 bar. Berskar en fait un multibloc pour NTM NEXT."
+      ],
+      "sections": [
+        {
+          "title": "Le poser",
+          "text": [
+            "Il se pose d'un bloc, la porte du sas tournee vers soi, et se deploie derriere elle : il lui faut 5 x 5 au sol et 15 de haut, libres.",
+            "- Casser n'importe quelle partie rend le reacteur entier en objet, sauf s'il a fondu : rien ne revient, son corium reste la.",
+            "- Il est dans l'onglet des machines de Berskar."
+          ]
+        },
+        {
+          "title": "La recette",
+          "text": [
+            "Avec NTM NEXT, a l'etabli :",
+            "- aux quatre coins, une chaudiere industrielle : les generateurs de vapeur ;",
+            "- en haut, le controleur PWR ; au centre, la cuve PWR ;",
+            "- a gauche et a droite, un ducrete renforce : la double enceinte ;",
+            "- en bas, un bloc de zirconium : les gaines et le recuperateur de corium."
+          ]
+        },
+        {
+          "title": "Ce qu'on y voit",
+          "text": [
+            "La cuve du reacteur elle-meme, ronde et lisse, sur son puits de beton :",
+            "- au puits, la porte du sas entre deux hublots ronds sur le recuperateur de corium (ils rougeoient quand il y est) ;",
+            "- quatre colonnes et une ceinture portent la cuve : on voit tout le fond hemispherique, bleute ;",
+            "- la virole et ses soudures, les brides et leur couronne de 44 goujons ;",
+            "- huit tubulures forgees, deux par face : bride bleue pour l'eau, rouge pour la vapeur ;",
+            "- sur le couvercle bombe, la foret des 89 mecanismes de grappes, un par grappe du coeur."
+          ]
+        },
+        {
+          "title": "Le combustible",
+          "text": [
+            "Les assemblages de REP de NTM NEXT (pwr_fuel), un objet par assemblage : 241 places.",
+            "- Mets-les dans la case des neufs (a la main, par un entonnoir, un convoyeur) ; ils entrent cuve ouverte, a l'arret.",
+            "- Un assemblage d'uranium tient 36 h a pleine puissance ; il sort tout seul, epuise, chaud : a refroidir en piscine.",
+            "- Il faut environ 70 assemblages d'uranium pour diverger ; la puissance plafonne a 2 500 TU/t par assemblage.",
+            "- Plutonium, uranium 233, schrabidium : plus d'energie, mais un coeur plus nerveux."
+          ]
+        },
+        {
+          "title": "Demarrer",
+          "text": [
+            "Clic droit, main vide, sur n'importe quelle partie : la salle de commande. Bouton DEMARRER.",
+            "- Les grappes d'arret sortent, puis le bore est dilue jusqu'a la criticite : la puissance monte seule.",
+            "- La regulation suit la consigne (boutons -10, -1, +1, +10) a 1 % par seconde : pleine puissance en 7 min 30 environ.",
+            "- Accroupi, clic droit main vide : l'etat du reacteur dans le chat.",
+            "! Apres un arret, le xenon empoisonne le coeur pendant pres d'une heure : un coeur use peut ne pas redemarrer.",
+            "- Le pupitre de conduite (sa fiche) pilote les grappes une par une, a la main."
+          ]
+        },
+        {
+          "title": "La salle",
+          "text": [
+            "L'ecran du reacteur : la carte du coeur, la puissance et la consigne, les boutons, le primaire, les grappes, le bore, le xenon, la vapeur.",
+            "- Chaque assemblage de la carte prend la couleur de son usure : bleu neuf, vert, jaune, orange, brun epuise ; un point violet pour le plutonium.",
+            "- Une bulle sur un assemblage dit son combustible et son usure.",
+            "- Cuve ouverte (a l'arret), VIDER LA CUVE sort tous les assemblages : ceux qui ont servi sortent chauds, pour la piscine.",
+            "- L'onglet SURETE : les quatre trains, l'enceinte, l'accident grave. Il rougit quand la surete demande l'attention.",
+            "- Un demarrage refuse dit pourquoi : coeur fondu ou endommage, primaire a remplir, deux trains requis, cuve vide."
+          ]
+        },
+        {
+          "title": "Le bore",
+          "text": [
+            "Le primaire est rempli a 2 500 ppm de bore. La dilution est gratuite ; monter le bore puise dans une reserve.",
+            "- Remplis-la avec la poudre ou les lingots de bore de NTM (50 ppm) ou le borax (20 ppm), par la case de bore.",
+            "- Il en faut pour recharger un coeur neuf et pour redemarrer avec une petite marge."
+          ]
+        },
+        {
+          "title": "Les protections",
+          "text": [
+            "L'arret d'urgence fait tomber toutes les grappes en deux secondes, sur :",
+            "- puissance trop haute (109 %), assemblage trop charge, periode trop courte ;",
+            "- pression primaire haute ou basse (166, 131 bar), temperature haute (325 degres), ebullition proche ;",
+            "- niveau bas des generateurs de vapeur (25 %) : sans eau, ils tiennent 72 s a pleine puissance ;",
+            "- coeur decouvert (le primaire a moins de la moitie de son eau).",
+            "! Apres l'arret, la chaleur residuelle (6,5 % de la puissance) demande encore de l'eau."
+          ]
+        },
+        {
+          "title": "Les 4 trains",
+          "text": [
+            "Quatre trains de sauvegarde independants, chacun suffisant seul, comme sur le vrai :",
+            "- sa bache ASG (3 600 000 mB) nourrit les generateurs de vapeur quand ils passent sous 30 % ;",
+            "- sa part de l'injection de securite remplace l'eau du primaire, depuis la bache de l'enceinte (IRWST, 2 000 000 mB d'eau boree) ;",
+            "- l'eau alimentaire au-dessus de 50 % remplit les baches ; un reacteur neuf les a pleines ;",
+            "- isole un train a la salle de commande (entretien) : il en faut deux en service pour demarrer.",
+            "! Eau alimentaire perdue, l'ASG tient environ une heure, puis l'injection des heures : le temps de reparer."
+          ]
+        },
+        {
+          "title": "Accident grave",
+          "text": [
+            "Sans eau alimentaire et les quatre trains isoles, l'enchainement prend environ une heure :",
+            "- les generateurs de vapeur a sec, le primaire chauffe ; a 176 bar, les soupapes du pressuriseur s'ouvrent et son eau bout ;",
+            "- le coeur se decouvre, ses gaines s'oxydent a 1 200 degres, il fond a 2 800 ;",
+            "- cinq minutes plus tard la cuve cede : le corium coule dans le recuperateur, noye par la bache, et luit derriere les hublots du radier ;",
+            "- tant que la bache a de l'eau, il y reste ; a sec, il ronge le radier et le perce en dix minutes : corium sous le reacteur, radon, retombees.",
+            "! Renoye a temps, un coeur degrade ne fond pas ; il faut vider la cuve (les assemblages sortent chauds) pour repartir."
+          ]
+        },
+        {
+          "title": "Rayonnement",
+          "text": [
+            "La double enceinte arrete tout tant que le coeur est intact. Le reacteur rayonne par sa porte, a un bloc :",
+            "- les assemblages sortis, chauds, de la case des sortis : a mener a la piscine ;",
+            "- son coeur abime : 200 mSv/s degrade, 300 fondu dans l'enceinte, 3 000 le recuperateur a sec, 30 000 le radier perce.",
+            "- La dose baisse avec le carre de la distance ; le beton du radier l'arrete derriere."
+          ]
+        },
+        {
+          "title": "Les piquages",
+          "text": [
+            "Les brides des tubulures, a la dixieme rangee de blocs, deux par face : vu de face, la bleue a gauche, la rouge a droite, puis la meme alternance tout autour.",
+            "- Les bleues prennent l'eau, les rouges rendent la vapeur dense de NTM : branche-leur les tuyaux de NTM.",
+            "- A pleine puissance : 18 777 mB d'eau et 187 770 mB de vapeur dense par tick, neuf fois plus que NTM pour la meme chaleur.",
+            "- Seules les turbines Leviathan avalent ce debit : voir la fiche Centrale EPR.",
+            "- La vapeur que personne ne prend part a l'air devant les tubulures rouges, et l'eau avec.",
+            "- Le dessin s'inspire de NTM NEXT ; rien n'en est copie."
+          ]
+        }
+      ],
+      "see": [
+        "ntm_epr_pupitre",
+        "ntm_epr_centrale"
+      ]
+    },
+    {
+      "id": "ntm_epr_pupitre",
+      "category": "technique",
+      "order": 9,
+      "icon": "dohy:epr_console",
+      "title": "Pupitre EPR",
+      "card": [
+        "Le pupitre de conduite",
+        "89 grappes, une par une"
+      ],
+      "summary": [
+        "Le pupitre de conduite du reacteur EPR, a la maniere de la console du RBMK de NTM NEXT : un multibloc de 5 x 3 x 2, ses ecrans vivants, et les 89 grappes de commande a la main."
+      ],
+      "sections": [
+        {
+          "title": "Le poser",
+          "text": [
+            "Il se pose d'un bloc, tourne vers soi : il lui faut 5 de large, 2 de profondeur et 3 de haut, libres.",
+            "- Devant, le pupitre incline et son arret d'urgence ; derriere, le mur d'ecrans.",
+            "- Casser n'importe quelle partie rend le pupitre entier.",
+            "- Il est dans l'onglet des machines de Berskar."
+          ]
+        },
+        {
+          "title": "La recette",
+          "text": [
+            "Avec NTM NEXT, a l'etabli :",
+            "- en haut, trois vitres : les ecrans ;",
+            "- au milieu, le controleur PWR entre deux circuits analogiques ;",
+            "- en bas, un lingot de bore entre deux plaques d'acier."
+          ]
+        },
+        {
+          "title": "Le lier",
+          "text": [
+            "Pose, il se lie au reacteur EPR le plus proche, a 48 blocs au plus.",
+            "- Le bouton LIER de son ecran passe au reacteur suivant.",
+            "- L'outil de liaison du RBMK de NTM marche aussi : clic droit sur le reacteur, puis sur le pupitre.",
+            "- Accroupi, clic droit main vide : il dit a quel reacteur il est lie.",
+            "- Plusieurs pupitres peuvent commander le meme reacteur."
+          ]
+        },
+        {
+          "title": "Ses ecrans",
+          "text": [
+            "A moins de 32 blocs, les ecrans du mur montrent le reacteur en direct :",
+            "- le grand : la carte du coeur, chaque assemblage a la couleur de sa puissance, une barre par grappe ; l'etat, la puissance, le bore, le xenon, l'alarme ;",
+            "- les six petits : les six mesures du pupitre ; celui de la puissance trace sa courbe ;",
+            "- les touches : vertes en marche, ambre a l'arret, rouges en alarme.",
+            "Sans reacteur, tout reste eteint."
+          ]
+        },
+        {
+          "title": "La carte",
+          "text": [
+            "Clic droit, main vide, sur le pupitre : son ecran. A gauche, la carte du coeur.",
+            "- Un clic choisit un assemblage ; un glisser en choisit plusieurs.",
+            "- La barre d'un assemblage est sa grappe : sa couleur dit son groupe, sa longueur son insertion ; un point blanc : une grappe de pilotage.",
+            "- Le bouton sous la carte passe de la puissance a l'usure.",
+            "- Une bulle dit le combustible, l'usure, la puissance, la grappe."
+          ]
+        },
+        {
+          "title": "Les grappes",
+          "text": [
+            "89 grappes : 36 de pilotage (2 500 pcm en tout), 53 d'arret (7 500 pcm).",
+            "- TOUTES, AUCUNE, PILOTAGE, ARRET : choisir d'un clic.",
+            "- Cinq groupes de couleur : clic, choisir ses grappes ; clic droit, y ranger les grappes choisies.",
+            "- Rouge, jaune, vert : l'arret, entrelaces dans tout le coeur. Bleu, violet : le pilotage, le centre et le tour."
+          ]
+        },
+        {
+          "title": "A la main",
+          "text": [
+            "MANUEL : les grappes et le bore sont a toi, la regulation se tait.",
+            "- Regle le niveau d'extraction (la barre, les boutons, ou les chiffres du clavier) puis APPLIQUER : 0 %, la grappe en bas ; 100 %, sortie. Elles vont a 2 % par seconde.",
+            "- BORE CIBLE : le bore le suit a 10 ppm par seconde ; monter le bore puise dans la reserve.",
+            "- Pour demarrer : DEMARRER, sortir les grappes d'arret, placer le pilotage, puis diluer peu a peu.",
+            "! Les protections restent : 109 %, periode courte, assemblage trop charge. Cinq ppm d'un coup, c'est deja beaucoup."
+          ]
+        },
+        {
+          "title": "Desalignees",
+          "text": [
+            "Une grappe qui n'est pas avec sa famille deforme la carte de puissance.",
+            "- Plus enfoncee : elle fait de l'ombre a son assemblage (jusqu'a -50 %) et a ses quatre voisins.",
+            "- Moins enfoncee : elle tire la puissance a elle (jusqu'a +50 %).",
+            "! Une seule grappe sortie quand les autres sont en bas : un point chaud, et l'arret d'urgence.",
+            "AUTO realigne tout et reprend la consigne."
+          ]
+        },
+        {
+          "title": "Arret d'urgence",
+          "text": [
+            "Le bouton AU est sous un capot : un clic l'ouvre, un second fait tomber toutes les grappes en deux secondes.",
+            "- REARMER une fois les grappes en bas, puis DEMARRER.",
+            "- L'arret efface les demandes : tout repart grappes en bas."
+          ]
+        },
+        {
+          "title": "Les mesures",
+          "text": [
+            "Six ecrans de mesure, en bas de l'ecran et sur le mur du pupitre.",
+            "- Clic : changer de mesure (puissance, usure, xenon, combustible, extraction).",
+            "- Clic droit : mesurer les assemblages choisis ; rien de choisi, tout le coeur.",
+            "- La marge d'arret dit de combien le coeur serait sous-critique, toutes grappes en bas."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ntm_epr_centrale",
+      "category": "technique",
+      "order": 9,
+      "icon": "dohy:epr",
+      "title": "Centrale EPR",
+      "card": [
+        "Deux Leviathan, deux tours",
+        "3,5 MHE par tick"
+      ],
+      "summary": [
+        "L'EPR donne neuf fois plus de vapeur que NTM pour la meme chaleur : 187 000 mB de vapeur dense par tick a pleine puissance. Seules les turbines Leviathan de NTM NEXT avalent ce debit."
+      ],
+      "sections": [
+        {
+          "title": "Ce qu'il faut",
+          "text": [
+            "Pour un EPR a pleine puissance, avec les machines de NTM NEXT :",
+            "- un Leviathan sur la vapeur dense, levier tire une fois : 318 000 HE par tick ;",
+            "- un Leviathan derriere lui, sur la vapeur qu'il rend : 3 178 000 HE par tick ;",
+            "- deux grandes tours de refroidissement, qui rendent l'eau (10 000 mB par tick chacune) ;",
+            "- un stockage a sa mesure, un FEnSU : 70 MHE par seconde."
+          ]
+        },
+        {
+          "title": "Le montage",
+          "text": [
+            "Un conduit universel de NTM par fluide, regle sur ce fluide :",
+            "- vapeur dense : d'une bride rouge de l'EPR au flanc du premier Leviathan ;",
+            "- vapeur : du gros bout du premier au gros bout du second ;",
+            "- vapeur basse pression : du flanc du second aux tours ;",
+            "- eau : des tours a une bride bleue de l'EPR ;",
+            "- un cable, de la sortie de courant des deux Leviathan (au sol, au petit bout) au stockage."
+          ]
+        },
+        {
+          "title": "Le Leviathan",
+          "text": [
+            "Couche, 5 x 5 x 15, un gros bout et un petit. Trois piquages de fluide, qui prennent ou rendent selon le conduit :",
+            "- un de chaque cote, au sol, sur la partie large, du cote du corps etroit ;",
+            "- un au milieu du gros bout, a deux blocs du sol.",
+            "Son levier est sur le flanc de la partie large, a cote du piquage, a un bloc du sol.",
+            "- Un clic, main vide, sans s'accroupir : il passe de la vapeur a la vapeur dense.",
+            "- Un clic de trop : le levier fait le tour de quatre vapeurs, trois clics de plus y ramenent.",
+            "! Le conduit de vapeur dense ne se raccorde au Leviathan qu'une fois le levier tire."
+          ]
+        },
+        {
+          "title": "L'eau",
+          "text": [
+            "L'eau tourne en boucle : les tours rendent aux generateurs de vapeur ce que les turbines ont pris.",
+            "- Il faut la premiere eau, par une bride bleue : les generateurs de vapeur en tiennent 36 millions de mB.",
+            "- Sous 30 % les baches de secours s'y versent ; sous 25 %, arret d'urgence."
+          ]
+        },
+        {
+          "title": "Sans Leviathan",
+          "text": [
+            "Une turbine industrielle de NTM prend au plus 15 000 mB de vapeur dense par tick : il en faudrait treize, et treize autres derriere.",
+            "- La vapeur que les turbines ne prennent pas part aux soupapes, et l'eau avec.",
+            "- Sans eau qui revient, le reacteur s'arrete sur niveau bas en une minute environ.",
+            "- A consigne reduite (16 %), deux turbines industrielles et deux derriere suffisent encore."
+          ]
+        },
+        {
+          "title": "Turbine Cursed",
+          "text": [
+            "La turbine modulaire de NTM: Cursed marche aussi : ses piquages prennent la vapeur dense par les tuyaux de NTM, toute la vapeur.",
+            "- Regle chaque piquage d'un clic droit avec l'identifiant de fluide de NTM, puis assemble-la d'un clic droit, main vide, sur son coeur.",
+            "- Un piquage recoit la vapeur de son etage et rend la suivante, par ses deux cotes.",
+            "- Son courant depend de ses generateurs : 28 400 HE par tick chacun, a 60 tours par seconde.",
+            "- Au plus 98 generateurs sur ses 300 blocs : 2,8 MHE par tick, contre 3,5 pour deux Leviathan.",
+            "- Avec l'Overdrive III de NTM sur son coeur : pres de 9 MHE par tick."
+          ]
+        },
+        {
+          "title": "A l'arret",
+          "text": [
+            "Les pompes primaires chauffent le primaire : meme a l'arret, meme sans combustible, l'EPR donne un filet de vapeur tant qu'il a de l'eau.",
+            "- Environ 27 500 HE par tick avec les deux Leviathan."
+          ]
+        }
+      ],
+      "see": [
+        "ntm_epr",
+        "ntm_epr_pupitre"
+      ]
     },
     {
       "id": "ntm_espace",
@@ -6073,7 +6566,7 @@
         "Avec PalaMod et DoHy"
       ],
       "summary": [
-        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, et comment le brancher aux machines du PalaMod."
+        "Applied Energistics 2 range des milliers d'objets dans un reseau et les fabrique seul. Ou trouver ses matieres sur le serveur, comment le brancher aux machines du PalaMod, ses disques Paladium, un plan de reseau de depart, ses succes et ses contrats."
       ],
       "sections": [
         {
@@ -6100,6 +6593,15 @@
           ]
         },
         {
+          "title": "Reseau ME de depart",
+          "text": [
+            "Un plan (ci-dessous, ou /plan reseau_me) : une source d'energie, une cellule d'energie et un lecteur ME cote a cote. Les blocs d'AE2 se branchent par leurs faces.",
+            "- Chambre a vibrations : elle brule du combustible, rien d'autre a brancher.",
+            "- Biogenerateur DoHy : il brule du fourrage et pousse son energie dans l'accepteur pose contre lui. Ses 3 x 3 x 3 cases restent libres.",
+            "Ensuite, un cable contre le lecteur et la borne ME sur ce cable (l'hologramme ne montre pas les cables). Des disques dans le lecteur : le reseau range tout."
+          ]
+        },
+        {
           "title": "Shop et Mineur",
           "text": [
             "- Au shop, onglet Fermes auto : le cristal de quartz certus (prix de base 15 $, 60 $ a l'achat).",
@@ -6116,6 +6618,34 @@
             "Le broyeur, la palaforge et la palamachine se travaillent a la main : rien ne s'y branche.",
             "L'entonnoir en paladium remplit et vide aussi les blocs d'AE2 (coffre en pierre celeste, interface, inscripteur, chargeur) et des autres mods."
           ]
+        },
+        {
+          "title": "Avec NTM NEXT",
+          "text": [
+            "NTM NEXT est fait pour AE2 : son courant, ses caisses, son stockage de masse, ses barils et ses fluides passent dans un reseau ME.",
+            "- Courant : un cable de NTM jusqu'a l'accepteur d'energie, 10 HE pour 1 AE. NTM sert d'abord ses propres machines : AE2 recoit son surplus.",
+            "- Bus de stockage sur une caisse ou un stockage de masse de NTM : le reseau voit tout leur contenu.",
+            "- Baril de NTM : en reception (son reglage de depart), AE2 le remplit sans le voir. En tampon ou en envoi, il le lit et y puise.",
+            "- Les fluides de NTM se rangent dans les cellules de fluide, et l'autocraft d'AE2 marche comme sans NTM.",
+            "- Sur le serveur, les lecteurs ME et les cellules portables pleins de matieres radioactives ne contaminent pas (reglage de NTM)."
+          ]
+        },
+        {
+          "title": "Disques Paladium",
+          "text": [
+            "Au-dessus du disque 256k d'AE2, quatre disques aux metaux de Paladium : amethyste 1M, titane 4M, paladium 16M, endium 64M. 63 types chacun, comme ceux d'AE2.",
+            "- Le composant : trois composants du palier d'en dessous (le 256k d'AE2 pour l'amethyste), quatre lingots du metal, un processeur d'ingenierie et du verre de quartz.",
+            "- Le disque : le composant dans un boitier de stockage ME, ou avec ses materiaux (verre de quartz, redstone, fer et un lingot du metal).",
+            "- Vide, accroupi, un clic droit le rend en boitier et composant.",
+            "Plus il est grand, plus il consomme a vide : de 3 AE/t (amethyste) a 4,5 AE/t (endium)."
+          ]
+        },
+        {
+          "title": "Succes et contrats",
+          "text": [
+            "Cinq succes, onglet Autres : Venu du ciel (une meteorite), Silicium et circuits (les trois processeurs), Premier reseau ME (une borne ouverte sur un reseau alimente), Plus grand que 256k et Archiviste d'endium (les disques Paladium).",
+            "Deux contrats du jour possibles : livrer 64 silicium, livrer 16 processeurs. Un clic sur la carte du contrat prend ce que tu portes, en une ou plusieurs fois."
+          ]
         }
       ],
       "see": [
@@ -6125,7 +6655,11 @@
         "create",
         "tiroirs",
         "shop",
-        "mineur"
+        "mineur",
+        "plans",
+        "succes",
+        "contrats",
+        "ntm"
       ],
       "discover": {
         "items": [
@@ -6133,7 +6667,10 @@
           "ae2:inscriber",
           "ae2:meteorite_compass"
         ]
-      }
+      },
+      "plans": [
+        "reseau_me"
+      ]
     },
     {
       "id": "lucky_blocks",

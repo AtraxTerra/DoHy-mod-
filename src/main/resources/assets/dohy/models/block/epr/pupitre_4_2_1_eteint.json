@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/pupitre_4_2_1_eteint.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "textures": {
+    "acier_sombre": "dohy:block/epr/acier_sombre",
+    "ecrans_eteint": "dohy:block/epr/ecrans_eteint",
+    "particle": "dohy:block/epr/acier_sombre",
+    "pupitre": "dohy:block/epr/pupitre"
+  }
+}

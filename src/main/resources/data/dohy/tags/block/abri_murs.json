@@ -1,0 +1,2589 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:planks",
+      "required": false
+    },
+    {
+      "id": "#minecraft:logs",
+      "required": false
+    },
+    {
+      "id": "#minecraft:bamboo_blocks",
+      "required": false
+    },
+    {
+      "id": "#minecraft:wool",
+      "required": false
+    },
+    {
+      "id": "#minecraft:stone_bricks",
+      "required": false
+    },
+    {
+      "id": "#minecraft:slabs",
+      "required": false
+    },
+    {
+      "id": "#minecraft:stairs",
+      "required": false
+    },
+    {
+      "id": "#minecraft:walls",
+      "required": false
+    },
+    {
+      "id": "#minecraft:terracotta",
+      "required": false
+    },
+    {
+      "id": "#c:glass_blocks",
+      "required": false
+    },
+    {
+      "id": "#c:glass_panes",
+      "required": false
+    },
+    {
+      "id": "#c:cobblestones",
+      "required": false
+    },
+    {
+      "id": "#c:obsidians",
+      "required": false
+    },
+    {
+      "id": "#c:concretes",
+      "required": false
+    },
+    {
+      "id": "#c:glazed_terracottas",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/iron",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/gold",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/copper",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/coal",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/amethyst",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_iron",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_gold",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_copper",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/bone_meal",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/dried_kelp",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/wheat",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/slime",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/resin",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/lead",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/tungsten",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/magnetized_tungsten",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/steel",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/aluminum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/aluminium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/cobalt",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/niobium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/tantalum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/beryllium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/boron",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/lithium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/bismuth",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/cadmium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/cd_alloy",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/tc_alloy",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/dura_steel",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/cmbsteel",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/starmetal",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/graphite",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/fiberglass",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/rubber",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/polymer",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/bakelite",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/asbestos",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/lanthanum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/fluorite",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/saltpeter",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/sulfur",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/slag",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/coke",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/lignite_coke",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/pet_coke",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/carbon",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/coltan",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/mingrade",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/australium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/desh",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/zinc",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/brass",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/bronze",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/tin",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/silver",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/nickel",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/platinum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/osmium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/electrum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/invar",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/constantan",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/andesite_alloy",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/industrial_iron",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/zirconium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/paladium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/green_paladium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/titane",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/endium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/findium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/trixium",
+      "required": false
+    },
+    {
+      "id": "minecraft:white_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:orange_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:magenta_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:light_blue_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:yellow_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:lime_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:pink_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:gray_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:light_gray_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:cyan_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:purple_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:blue_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:brown_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:green_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:red_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:black_concrete",
+      "required": false
+    },
+    {
+      "id": "minecraft:white_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:orange_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:magenta_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:light_blue_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:yellow_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:lime_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:pink_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:gray_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:light_gray_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:cyan_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:purple_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:blue_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:brown_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:green_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:red_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:black_terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:terracotta",
+      "required": false
+    },
+    {
+      "id": "minecraft:bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:mud_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:packed_mud",
+      "required": false
+    },
+    {
+      "id": "minecraft:nether_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:red_nether_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:cracked_nether_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_nether_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:smooth_stone",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_andesite",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_diorite",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_granite",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_deepslate",
+      "required": false
+    },
+    {
+      "id": "minecraft:deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:cracked_deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:deepslate_tiles",
+      "required": false
+    },
+    {
+      "id": "minecraft:cracked_deepslate_tiles",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_deepslate",
+      "required": false
+    },
+    {
+      "id": "minecraft:reinforced_deepslate",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_blackstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_blackstone_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:cracked_polished_blackstone_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_polished_blackstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_basalt",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_tuff",
+      "required": false
+    },
+    {
+      "id": "minecraft:tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_tuff",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:quartz_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:quartz_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:quartz_pillar",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_quartz_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:smooth_quartz",
+      "required": false
+    },
+    {
+      "id": "minecraft:purpur_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:purpur_pillar",
+      "required": false
+    },
+    {
+      "id": "minecraft:prismarine",
+      "required": false
+    },
+    {
+      "id": "minecraft:prismarine_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:dark_prismarine",
+      "required": false
+    },
+    {
+      "id": "minecraft:end_stone_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:smooth_sandstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:cut_sandstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_sandstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:smooth_red_sandstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:cut_red_sandstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_red_sandstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:bookshelf",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_bookshelf",
+      "required": false
+    },
+    {
+      "id": "minecraft:honeycomb_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:lodestone",
+      "required": false
+    },
+    {
+      "id": "minecraft:bamboo_mosaic",
+      "required": false
+    },
+    {
+      "id": "minecraft:resin_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_resin_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:glowstone",
+      "required": false
+    },
+    {
+      "id": "minecraft:sea_lantern",
+      "required": false
+    },
+    {
+      "id": "minecraft:shroomlight",
+      "required": false
+    },
+    {
+      "id": "minecraft:redstone_lamp",
+      "required": false
+    },
+    {
+      "id": "minecraft:ochre_froglight",
+      "required": false
+    },
+    {
+      "id": "minecraft:verdant_froglight",
+      "required": false
+    },
+    {
+      "id": "minecraft:pearlescent_froglight",
+      "required": false
+    },
+    {
+      "id": "minecraft:iron_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:gold_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:copper_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:netherite_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:diamond_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:emerald_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:lapis_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_copper_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:exposed_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_exposed_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:weathered_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_weathered_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_sulfur",
+      "required": false
+    },
+    {
+      "id": "minecraft:sulfur_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_sulfur",
+      "required": false
+    },
+    {
+      "id": "minecraft:polished_cinnabar",
+      "required": false
+    },
+    {
+      "id": "minecraft:cinnabar_bricks",
+      "required": false
+    },
+    {
+      "id": "minecraft:chiseled_cinnabar",
+      "required": false
+    },
+    {
+      "id": "minecraft:copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:exposed_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_exposed_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:weathered_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_weathered_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:oxidized_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_oxidized_copper_bulb",
+      "required": false
+    },
+    {
+      "id": "palamod:erable_planks",
+      "required": false
+    },
+    {
+      "id": "palamod:jacaranda_planks",
+      "required": false
+    },
+    {
+      "id": "palamod:judeecercis_planks",
+      "required": false
+    },
+    {
+      "id": "palamod:ostrya_planks",
+      "required": false
+    },
+    {
+      "id": "palamod:root_planks",
+      "required": false
+    },
+    {
+      "id": "palamod:dead_wood_planks",
+      "required": false
+    },
+    {
+      "id": "palamod:paladium_block",
+      "required": false
+    },
+    {
+      "id": "palamod:green_paladium_block",
+      "required": false
+    },
+    {
+      "id": "palamod:titane_block",
+      "required": false
+    },
+    {
+      "id": "palamod:amethyst_block",
+      "required": false
+    },
+    {
+      "id": "palamod:endium_block",
+      "required": false
+    },
+    {
+      "id": "palamod:findium_block",
+      "required": false
+    },
+    {
+      "id": "palamod:trixium_block",
+      "required": false
+    },
+    {
+      "id": "palamod:lead_block",
+      "required": false
+    },
+    {
+      "id": "palamod:vault_glass",
+      "required": false
+    },
+    {
+      "id": "palamod:hardened_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:big_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:frozen_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:boom_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:mega_boom_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:anti_aggro_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:knockback_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:lava_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:observer_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:poison_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:redstone_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:slime_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:sulfuric_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:wither_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:withered_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:amethyst_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:diamond_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:gold_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:iron_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:paladium_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:titane_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:wood_spike_obsidian",
+      "required": false
+    },
+    {
+      "id": "palamod:compressed_quartz",
+      "required": false
+    },
+    {
+      "id": "palamod:empowered_quartz",
+      "required": false
+    },
+    {
+      "id": "palamod:colored_lamp",
+      "required": false
+    },
+    {
+      "id": "palamod:mystical_bookshelf",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_jacaranda_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_judeecercis_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_erable_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:shiny_ostrya_wood",
+      "required": false
+    },
+    {
+      "id": "palamod:banana_log",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_smooth",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_asbestos",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_rebar",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_super",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_super_broken",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_pillar",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_smooth_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_smooth_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_asbestos_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_asbestos_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_white",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_orange",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_magenta",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_light_blue",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_yellow",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_lime",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_pink",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_gray",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_silver",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_cyan",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_purple",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_blue",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_brown",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_green",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_red",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_black",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_bronze",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_hazard",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_indigo",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_machine",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_machine_stripe",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_pink",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_purple",
+      "required": false
+    },
+    {
+      "id": "hbm:concrete_ext_sand",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_broken",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_broken_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_broken_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_cracked",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_cracked_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_cracked_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_mossy",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_mossy_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_mossy_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_concrete_marked",
+      "required": false
+    },
+    {
+      "id": "hbm:ducrete",
+      "required": false
+    },
+    {
+      "id": "hbm:ducrete_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:ducrete_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:ducrete_smooth",
+      "required": false
+    },
+    {
+      "id": "hbm:ducrete_smooth_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:ducrete_smooth_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_ducrete",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_ducrete_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_ducrete_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_ducrete",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_brick_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_stone",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_stone_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_stone_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_sand",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_glass",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_glass_pane",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_laminate",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_laminate_pane",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_lamp",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_lamp_on",
+      "required": false
+    },
+    {
+      "id": "hbm:reinforced_light",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_asbestos",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_asbestos_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_asbestos_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_compound",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_compound_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_compound_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_fire",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_fire_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_fire_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_light",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_light_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_light_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_obsidian",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_obsidian_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_obsidian_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_red",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_dungeon",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_dungeon_circle",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_dungeon_flat",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_dungeon_tile",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_forgotten",
+      "required": false
+    },
+    {
+      "id": "hbm:chimney_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:cmb_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:cmb_brick_reinforced",
+      "required": false
+    },
+    {
+      "id": "hbm:depth_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:depth_tiles",
+      "required": false
+    },
+    {
+      "id": "hbm:depth_nether_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:depth_nether_tiles",
+      "required": false
+    },
+    {
+      "id": "hbm:depth_dnt",
+      "required": false
+    },
+    {
+      "id": "hbm:meteor_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:meteor_brick_chiseled",
+      "required": false
+    },
+    {
+      "id": "hbm:meteor_brick_cracked",
+      "required": false
+    },
+    {
+      "id": "hbm:meteor_brick_mossy",
+      "required": false
+    },
+    {
+      "id": "hbm:meteor_pillar",
+      "required": false
+    },
+    {
+      "id": "hbm:meteor_polished",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_bricks",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_bricks_chiseled",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_bricks_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_bricks_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_chiseled",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_tile",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_tile_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:lightstone_tile_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:gneiss_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:gneiss_chiseled",
+      "required": false
+    },
+    {
+      "id": "hbm:gneiss_tile",
+      "required": false
+    },
+    {
+      "id": "hbm:basalt_brick",
+      "required": false
+    },
+    {
+      "id": "hbm:basalt_polished",
+      "required": false
+    },
+    {
+      "id": "hbm:basalt_smooth",
+      "required": false
+    },
+    {
+      "id": "hbm:basalt_tiles",
+      "required": false
+    },
+    {
+      "id": "hbm:tile_lab",
+      "required": false
+    },
+    {
+      "id": "hbm:tile_lab_broken",
+      "required": false
+    },
+    {
+      "id": "hbm:tile_lab_cracked",
+      "required": false
+    },
+    {
+      "id": "hbm:vinyl_tile_large",
+      "required": false
+    },
+    {
+      "id": "hbm:vinyl_tile_small",
+      "required": false
+    },
+    {
+      "id": "hbm:asphalt",
+      "required": false
+    },
+    {
+      "id": "hbm:asphalt_light",
+      "required": false
+    },
+    {
+      "id": "hbm:asphalt_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:asphalt_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:pink_slab",
+      "required": false
+    },
+    {
+      "id": "hbm:pink_stairs",
+      "required": false
+    },
+    {
+      "id": "hbm:steel_wall",
+      "required": false
+    },
+    {
+      "id": "hbm:steel_roof",
+      "required": false
+    },
+    {
+      "id": "hbm:steel_corner",
+      "required": false
+    },
+    {
+      "id": "hbm:platemetal",
+      "required": false
+    },
+    {
+      "id": "hbm:sandbags",
+      "required": false
+    },
+    {
+      "id": "hbm:hazmat",
+      "required": false
+    },
+    {
+      "id": "hbm:crate_lead",
+      "required": false
+    },
+    {
+      "id": "hbm:crate_tungsten",
+      "required": false
+    },
+    {
+      "id": "hbm:glass_boron",
+      "required": false
+    },
+    {
+      "id": "hbm:glass_lead",
+      "required": false
+    },
+    {
+      "id": "hbm:glass_quartz",
+      "required": false
+    },
+    {
+      "id": "hbm:glass_polarized",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_aluminium",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_asbestos",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_beryllium",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_lead",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_red_copper",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_rusty_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_titanium",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_tungsten",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_rbmk",
+      "required": false
+    },
+    {
+      "id": "hbm:deco_rbmk_smooth",
+      "required": false
+    },
+    {
+      "id": "hbm:cm_block_alloy",
+      "required": false
+    },
+    {
+      "id": "hbm:cm_block_desh",
+      "required": false
+    },
+    {
+      "id": "hbm:cm_block_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:cm_block_tcalloy",
+      "required": false
+    },
+    {
+      "id": "hbm:block_aluminium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_asbestos",
+      "required": false
+    },
+    {
+      "id": "hbm:block_bakelite",
+      "required": false
+    },
+    {
+      "id": "hbm:block_beryllium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_bismuth",
+      "required": false
+    },
+    {
+      "id": "hbm:block_boron",
+      "required": false
+    },
+    {
+      "id": "hbm:block_cadmium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_cdalloy",
+      "required": false
+    },
+    {
+      "id": "hbm:block_cobalt",
+      "required": false
+    },
+    {
+      "id": "hbm:block_coke_coal",
+      "required": false
+    },
+    {
+      "id": "hbm:block_coke_lignite",
+      "required": false
+    },
+    {
+      "id": "hbm:block_coke_petroleum",
+      "required": false
+    },
+    {
+      "id": "hbm:block_coltan",
+      "required": false
+    },
+    {
+      "id": "hbm:block_combine_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_copper",
+      "required": false
+    },
+    {
+      "id": "hbm:block_desh",
+      "required": false
+    },
+    {
+      "id": "hbm:block_dineutronium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_dura_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_fiberglass",
+      "required": false
+    },
+    {
+      "id": "hbm:block_fluorite",
+      "required": false
+    },
+    {
+      "id": "hbm:block_insulator",
+      "required": false
+    },
+    {
+      "id": "hbm:block_lanthanium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_lead",
+      "required": false
+    },
+    {
+      "id": "hbm:block_lithium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_magnetized_tungsten",
+      "required": false
+    },
+    {
+      "id": "hbm:block_niobium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_niter",
+      "required": false
+    },
+    {
+      "id": "hbm:block_niter_reinforced",
+      "required": false
+    },
+    {
+      "id": "hbm:block_polymer",
+      "required": false
+    },
+    {
+      "id": "hbm:block_red_copper",
+      "required": false
+    },
+    {
+      "id": "hbm:block_rubber",
+      "required": false
+    },
+    {
+      "id": "hbm:block_slag",
+      "required": false
+    },
+    {
+      "id": "hbm:block_starmetal",
+      "required": false
+    },
+    {
+      "id": "hbm:block_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_sulfur",
+      "required": false
+    },
+    {
+      "id": "hbm:block_tantalium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_tcalloy",
+      "required": false
+    },
+    {
+      "id": "hbm:block_titanium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_tungsten",
+      "required": false
+    },
+    {
+      "id": "hbm:block_zirconium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_australium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_scrap",
+      "required": false
+    },
+    {
+      "id": "hbm:block_electrical_scrap",
+      "required": false
+    },
+    {
+      "id": "hbm:pink_planks",
+      "required": false
+    },
+    {
+      "id": "hbm:frozen_planks",
+      "required": false
+    },
+    {
+      "id": "hbm:frozen_log",
+      "required": false
+    },
+    {
+      "id": "hbm:waste_planks",
+      "required": false
+    },
+    {
+      "id": "hbm:waste_log",
+      "required": false
+    },
+    {
+      "id": "hbm:glass_ash",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_cracked",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_circle",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_mystic",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_0",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_1",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_2",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_3",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_4",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_5",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_6",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_7",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_8",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_9",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_10",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_11",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_12",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_13",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_14",
+      "required": false
+    },
+    {
+      "id": "hbm:brick_jungle_glyph_15",
+      "required": false
+    },
+    {
+      "id": "create:cut_granite",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_granite",
+      "required": false
+    },
+    {
+      "id": "create:layered_granite",
+      "required": false
+    },
+    {
+      "id": "create:small_granite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_diorite",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_diorite",
+      "required": false
+    },
+    {
+      "id": "create:layered_diorite",
+      "required": false
+    },
+    {
+      "id": "create:small_diorite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_andesite",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_andesite",
+      "required": false
+    },
+    {
+      "id": "create:layered_andesite",
+      "required": false
+    },
+    {
+      "id": "create:small_andesite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_calcite",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_calcite",
+      "required": false
+    },
+    {
+      "id": "create:layered_calcite",
+      "required": false
+    },
+    {
+      "id": "create:small_calcite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_dripstone",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_dripstone",
+      "required": false
+    },
+    {
+      "id": "create:layered_dripstone",
+      "required": false
+    },
+    {
+      "id": "create:small_dripstone_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_deepslate",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_deepslate",
+      "required": false
+    },
+    {
+      "id": "create:layered_deepslate",
+      "required": false
+    },
+    {
+      "id": "create:small_deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_tuff",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_tuff",
+      "required": false
+    },
+    {
+      "id": "create:layered_tuff",
+      "required": false
+    },
+    {
+      "id": "create:small_tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_asurine",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_asurine",
+      "required": false
+    },
+    {
+      "id": "create:layered_asurine",
+      "required": false
+    },
+    {
+      "id": "create:small_asurine_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_crimsite",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_crimsite",
+      "required": false
+    },
+    {
+      "id": "create:layered_crimsite",
+      "required": false
+    },
+    {
+      "id": "create:small_crimsite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_limestone",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_limestone",
+      "required": false
+    },
+    {
+      "id": "create:layered_limestone",
+      "required": false
+    },
+    {
+      "id": "create:small_limestone_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_ochrum",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_ochrum",
+      "required": false
+    },
+    {
+      "id": "create:layered_ochrum",
+      "required": false
+    },
+    {
+      "id": "create:small_ochrum_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_scorchia",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_scorchia",
+      "required": false
+    },
+    {
+      "id": "create:layered_scorchia",
+      "required": false
+    },
+    {
+      "id": "create:small_scorchia_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_scoria",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_scoria",
+      "required": false
+    },
+    {
+      "id": "create:layered_scoria",
+      "required": false
+    },
+    {
+      "id": "create:small_scoria_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_veridium",
+      "required": false
+    },
+    {
+      "id": "create:polished_cut_veridium",
+      "required": false
+    },
+    {
+      "id": "create:layered_veridium",
+      "required": false
+    },
+    {
+      "id": "create:small_veridium_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_granite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_diorite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_andesite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_calcite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_dripstone_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_asurine_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_crimsite_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_limestone_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_ochrum_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_scorchia_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_scoria_bricks",
+      "required": false
+    },
+    {
+      "id": "create:cut_veridium_bricks",
+      "required": false
+    },
+    {
+      "id": "create:granite_pillar",
+      "required": false
+    },
+    {
+      "id": "create:diorite_pillar",
+      "required": false
+    },
+    {
+      "id": "create:andesite_pillar",
+      "required": false
+    },
+    {
+      "id": "create:calcite_pillar",
+      "required": false
+    },
+    {
+      "id": "create:dripstone_pillar",
+      "required": false
+    },
+    {
+      "id": "create:deepslate_pillar",
+      "required": false
+    },
+    {
+      "id": "create:tuff_pillar",
+      "required": false
+    },
+    {
+      "id": "create:asurine_pillar",
+      "required": false
+    },
+    {
+      "id": "create:crimsite_pillar",
+      "required": false
+    },
+    {
+      "id": "create:limestone_pillar",
+      "required": false
+    },
+    {
+      "id": "create:ochrum_pillar",
+      "required": false
+    },
+    {
+      "id": "create:scorchia_pillar",
+      "required": false
+    },
+    {
+      "id": "create:scoria_pillar",
+      "required": false
+    },
+    {
+      "id": "create:veridium_pillar",
+      "required": false
+    },
+    {
+      "id": "create:andesite_casing",
+      "required": false
+    },
+    {
+      "id": "create:brass_casing",
+      "required": false
+    },
+    {
+      "id": "create:copper_casing",
+      "required": false
+    },
+    {
+      "id": "create:railway_casing",
+      "required": false
+    },
+    {
+      "id": "create:industrial_iron_block",
+      "required": false
+    },
+    {
+      "id": "create:weathered_iron_block",
+      "required": false
+    },
+    {
+      "id": "create:zinc_block",
+      "required": false
+    },
+    {
+      "id": "create:brass_block",
+      "required": false
+    },
+    {
+      "id": "create:andesite_alloy_block",
+      "required": false
+    },
+    {
+      "id": "create:framed_glass",
+      "required": false
+    },
+    {
+      "id": "create:tiled_glass",
+      "required": false
+    },
+    {
+      "id": "create:horizontal_framed_glass",
+      "required": false
+    },
+    {
+      "id": "create:vertical_framed_glass",
+      "required": false
+    },
+    {
+      "id": "create:framed_glass_pane",
+      "required": false
+    },
+    {
+      "id": "create:tiled_glass_pane",
+      "required": false
+    },
+    {
+      "id": "create:horizontal_framed_glass_pane",
+      "required": false
+    },
+    {
+      "id": "create:vertical_framed_glass_pane",
+      "required": false
+    },
+    {
+      "id": "ae2:sky_stone_brick",
+      "required": false
+    },
+    {
+      "id": "ae2:sky_stone_small_brick",
+      "required": false
+    },
+    {
+      "id": "ae2:smooth_sky_stone_block",
+      "required": false
+    },
+    {
+      "id": "ae2:quartz_block",
+      "required": false
+    },
+    {
+      "id": "ae2:cut_quartz_block",
+      "required": false
+    },
+    {
+      "id": "ae2:smooth_quartz_block",
+      "required": false
+    },
+    {
+      "id": "ae2:quartz_bricks",
+      "required": false
+    },
+    {
+      "id": "ae2:quartz_pillar",
+      "required": false
+    },
+    {
+      "id": "ae2:chiseled_quartz_block",
+      "required": false
+    },
+    {
+      "id": "ae2:fluix_block",
+      "required": false
+    },
+    {
+      "id": "ae2:quartz_glass",
+      "required": false
+    },
+    {
+      "id": "ae2:quartz_vibrant_glass",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_stone",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_cobble",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_paver",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_bricks",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_cracked_bricks",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_fancy_bricks",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_triangle_bricks",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_glass",
+      "required": false
+    },
+    {
+      "id": "tconstruct:scorched_stone",
+      "required": false
+    },
+    {
+      "id": "tconstruct:polished_scorched_stone",
+      "required": false
+    },
+    {
+      "id": "tconstruct:scorched_bricks",
+      "required": false
+    },
+    {
+      "id": "tconstruct:scorched_road",
+      "required": false
+    },
+    {
+      "id": "tconstruct:chiseled_scorched_bricks",
+      "required": false
+    },
+    {
+      "id": "tconstruct:scorched_glass",
+      "required": false
+    },
+    {
+      "id": "tconstruct:clear_glass",
+      "required": false
+    },
+    {
+      "id": "tconstruct:soul_glass",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:brimstone_bricks",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:chiseled_brimstone_bricks",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:smooth_white_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:cut_white_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:chiseled_white_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:smooth_orange_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:cut_orange_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:chiseled_orange_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:smooth_black_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:cut_black_sandstone",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:chiseled_black_sandstone",
+      "required": false
+    }
+  ]
+}

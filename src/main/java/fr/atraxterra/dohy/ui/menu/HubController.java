@@ -402,18 +402,51 @@ public final class HubController extends MenuController {
                     "rpg", "plans", "lucky", "grades", "kits", "pet", "teammate");
 
     /**
-     * Ouvre le menu demande par un bouton de l'inventaire ({@code InventoryNav}).
+     * Ouvre le menu demande par un bouton de l'inventaire ({@code InventoryNav}) ou par
+     * la barre laterale (verbe {@code nav}).
      *
-     * <p>{@code hub} ouvre ce menu-ci ; les autres passent par les memes cartes
-     * que le menu principal, donc par les memes regles. Un nom hors de la liste
-     * ne fait rien : il vient du client.
+     * <p>{@code hub} ouvre ce menu-ci ; une page de la nation passe par ses onglets ; les
+     * autres passent par les memes cartes que le menu principal, donc par les memes
+     * regles. Un nom hors de la liste ne fait rien : il vient du client.
      */
     public static void openTarget(ServerPlayer player, String target) {
         if ("hub".equals(target)) {
             INSTANCE.open(player);
+        } else if (NATION_PAGES.contains(target)) {
+            openNationPage(player, target);
         } else if (INVENTORY_TARGETS.contains(target)) {
             INSTANCE.card(player, target, 0);
         }
+    }
+
+    /** Les pages de la nation que la barre laterale ouvre : celles de sa rangee d'onglets. */
+    private static final java.util.Set<String> NATION_PAGES = java.util.Set.of(
+            fr.atraxterra.dohy.faction.FactionMenus.TERRITORY, fr.atraxterra.dohy.faction.FactionMenus.ORGANISATION,
+            fr.atraxterra.dohy.faction.FactionMenus.DIPLOMACY, fr.atraxterra.dohy.faction.FactionMenus.TECHNOLOGY,
+            fr.atraxterra.dohy.faction.FactionMenus.ENTERPRISES, fr.atraxterra.dohy.faction.FactionMenus.ECONOMY,
+            fr.atraxterra.dohy.faction.FactionMenus.EVENTS, fr.atraxterra.dohy.faction.FactionMenus.RANKING);
+
+    /**
+     * Une page de la nation, depuis la barre laterale : comme un clic sur son onglet, elle
+     * ne s'ouvre que si la nation du joueur la lui propose ; sinon la page de la nation, qui
+     * mene a sa fondation.
+     */
+    private static void openNationPage(ServerPlayer player, String path) {
+        if (fr.atraxterra.dohy.faction.FactionApi.has(player)) {
+            for (MenuView.Tab tab : fr.atraxterra.dohy.faction.FactionMenus.tabs(player, path)) {
+                if (!tab.action().equals("tab:" + path)) {
+                    continue;
+                }
+                net.minecraft.resources.Identifier id = UiNet.id(path);
+                for (MenuController menu : Menus.all()) {
+                    if (menu.id().equals(id)) {
+                        menu.open(player);
+                        return;
+                    }
+                }
+            }
+        }
+        fr.atraxterra.dohy.faction.FactionMenus.Overview.INSTANCE.open(player);
     }
 
     @Override

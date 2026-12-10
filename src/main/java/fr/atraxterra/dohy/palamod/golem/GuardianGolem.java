@@ -160,6 +160,12 @@ public class GuardianGolem extends PathfinderMob {
         return List.copyOf(whitelist);
     }
 
+    /** Les noms d'une liste blanche presentee au golem ou posee dans sa case. */
+    public void setWhitelist(List<String> names) {
+        whitelist.clear();
+        whitelist.addAll(names);
+    }
+
     public GolemStorage storage() {
         return storage;
     }
@@ -277,7 +283,8 @@ public class GuardianGolem extends PathfinderMob {
 
     public GolemData toData() {
         return new GolemData(owner(), ownerName, level, subXp, points, List.copyOf(upgrades), Map.copyOf(choices),
-                List.copyOf(whitelist), feedCooldown, durability, Optional.empty());
+                List.copyOf(whitelist), feedCooldown, durability, Optional.empty(),
+                hasCustomName() ? getCustomName().getString() : "");
     }
 
     public void load(GolemData data) {
@@ -294,6 +301,9 @@ public class GuardianGolem extends PathfinderMob {
         whitelist.addAll(data.whitelist());
         feedCooldown = data.feedCooldown();
         durability = data.durability();
+        if (!data.name().isEmpty()) {
+            setCustomName(Component.literal(data.name()));
+        }
         updateAttributes();
         setHealth(getMaxHealth());
     }
@@ -563,8 +573,7 @@ public class GuardianGolem extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
         if (held.is(PalaGolem.WHITELIST.get())) {
-            whitelist.clear();
-            whitelist.addAll(held.getOrDefault(PalaGolem.WHITELIST_NAMES.get(), List.of()));
+            setWhitelist(held.getOrDefault(PalaGolem.WHITELIST_NAMES.get(), List.of()));
             server.sendSystemMessage(Component.translatable("message.palamod.golem.whitelist", whitelist.size())
                     .withStyle(ChatFormatting.GREEN));
             return InteractionResult.SUCCESS;
