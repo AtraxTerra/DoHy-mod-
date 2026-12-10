@@ -39,10 +39,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Le reacteur EPR : le bloc qu'on pose, la porte du sas au pied de la face avant. Il se
- * deploie en 5 x 5 x 15 ({@link Epr}) : la cuve du reacteur, lisse, sur son socle de beton
- * (la porte entre les deux hublots du recuperateur de corium), ses huit tubulures (l'eau par
- * les bleues, la vapeur par les rouges), ses brides, son couvercle, la foret des mecanismes de
- * grappes et le palonnier.
+ * deploie en 5 x 5 x 15 ({@link Epr}) : la cuve du reacteur, ronde et lisse, sur son puits de
+ * beton (la porte entre les deux hublots du recuperateur de corium), ses quatre colonnes, ses
+ * huit tubulures (l'eau par les bleues, la vapeur par les rouges), ses brides et leurs goujons,
+ * son couvercle et la foret des mecanismes de grappes, un par grappe du coeur.
  *
  * <p>Ce bloc est la commande : il porte le coeur ({@link EprBlockEntity}) et les parties lui
  * renvoient les clics. Le casser, ou casser n'importe quelle partie, rend le reacteur entier

@@ -2397,41 +2397,48 @@ Olkiluoto 3, Flamanville 3 (pleine puissance en décembre 2025) ; Hinkley Point 
 
 ### Le modèle
 
-Le réacteur est **la cuve elle-même**, nue, comme à la sortie de l'usine, posée sur son socle (refait
-le 2026-12-09 à la demande : « qu'il ressemble à une vraie cuve de réacteur », puis « moins d'icônes,
-et que la cuve soit lisse »). Décrit en boîtes par `tools/epr_assets.py` (pixels, 16 par bloc), coupé
-case par case et tourné selon `facing` ; de bas en haut :
+Le réacteur est **la cuve elle-même**, nue, ronde et lisse, comme sur les deux images données par le
+joueur : une planche en coupe d'une cuve de réacteur à eau sous pression et une image de synthèse d'une
+cuve d'EPR (refait le 2026-12-10 à la demande : « refais le modèle et les textures, je veux qu'elles
+soient lisses et rondes comme sur les images »). C'est un **vrai maillage**, plus des
+boîtes : `tools/epr_assets.py` décrit la machine en surfaces de révolution (pixels, 16 par bloc), en
+tire 12 097 facettes, les range case par case et écrit un fichier OBJ par case, que charge NeoForge
+(`"loader": "neoforge:obj"`) ; les états de bloc le tournent selon `facing`. De bas en haut :
 
-- **le socle de béton** (2 blocs), une bande jaune et noire tout autour ; sur la face avant, **la porte
-  du sas** (la commande, son écran d'état) entre **deux hublots** sur le récupérateur de corium ;
-- **le berceau** jaune sous le fond de cuve, ses quatre goussets ;
-- **la cuve** : le fond hémisphérique (sans traversée, comme sur l'EPR), la virole et ses deux soudures,
-  la virole porte-tubulures, plus épaisse ;
-- **huit tubulures**, deux par face, froide et chaude en alternance tout autour (les quatre boucles) :
-  un renfort contre la cuve, le tube peint — **bleu, froid : l'eau alimentaire entre** ; **rouge, chaud :
-  la vapeur dense sort** — et une bride ronde d'acier usiné, où se branche le tuyau ;
-- **les brides** de la cuve et du couvercle, le joint sombre entre les deux ;
-- **le couvercle** hémisphérique, la **forêt des mécanismes de grappes** (49 carters et leurs bobines, sur
-  leurs adaptateurs) et la **plaque antisismique** jaune qui les tient ;
-- **le palonnier** jaune du couvercle (trois jambes sur les oreilles de levage, un anneau, une croix, le
-  crochet), un **feu d'obstacle** rouge en haut de chaque jambe.
+- **le puits de cuve** : un socle rond de béton, son collier d'acier à rayures jaunes et noires ; sur la
+  face avant, **la porte du sas** (la commande, son écran d'état) entre **deux hublots ronds** sur le
+  récupérateur de corium ; au milieu, l'ouverture du puits, sous le fond de cuve ;
+- **quatre colonnes** sur les diagonales et **une ceinture d'appui** au pied de la virole : elles
+  portent la cuve et laissent voir tout le fond ;
+- **la cuve** : le **fond hémisphérique**, bleuté (sans traversée, comme sur l'EPR), la virole et ses
+  deux cordons de soudure, la virole porte-tubulures, plus épaisse ;
+- **huit tubulures forgées**, deux par face (les quatre boucles), leur congé contre la virole, leur
+  alésage dans l'ombre : **bride bleue, froide : l'eau alimentaire entre** ; **bride rouge, chaude : la
+  vapeur dense sort** ;
+- **les brides** de la cuve et du couvercle, leur joint, la **couronne de 44 goujons** ;
+- **le couvercle bombé**, ses quatre oreilles de levage et la **forêt des 89 mécanismes de grappes** :
+  un par grappe de commande du cœur, rangés comme elles (adaptateur, tube, bobines toutes à la même
+  hauteur, tube de course et son bouchon).
 
-**La cuve est lisse.** Ses surfaces de révolution (fond, virole, brides, couvercle, berceau, anneaux)
-sont des tranches en marches fines, coupées en quatre quartiers ; chaque face porte l'éclairage qu'aurait
-une vraie surface ronde à cet endroit (une lumière d'en haut, de devant et de la gauche), cuit dans une
-variante plus ou moins claire de sa texture (de 50 à 100 %, par 5 %), et le jeu ne l'ombre plus face par
-face (`"shade": false`) : plus de facettes rayées, un acier qui tourne.
+**La cuve est ronde** : 48 facettes par tour (20 pour les tubulures, 6 pour les mécanismes), des fonds
+en vraies calottes, de pôle à pôle. **Elle est lisse** : chaque matière (acier de cuve, fond, pièces
+forgées, soudure, acier poli, acier brut, tubes, bobines, bleu, rouge, béton, ombre) est une image de
+sa couleur sous la lumière, rangée par direction — la longitude et la latitude de la normale — et
+chaque sommet y prend le point de sa normale lissée. D'une facette à l'autre l'éclairage glisse sans
+marche, reflet compris, et le jeu n'ombre plus rien lui-même (`"shade_quads": false`, sans occlusion
+ambiante). La lumière vient d'en haut, de devant et de la gauche ; elle tourne avec la machine.
 
-Les feux d'obstacle luisent (`light_emission`) : on les voit la nuit. Quand le corium est dans le
-récupérateur, **les deux hublots du socle rougeoient** : un bain d'oxydes fondus, croûté de noir, éclairé
-même la nuit (la commande prend l'état `corium=true`, et son modèle déborde sur les deux cases voisines
-pour poser ses hublots lumineux).
+Les décors sont peints (128 × 128, lisses), dans l'esprit de NTM NEXT : la porte et ses trois écrans
+(arrêt, marche, alarme), les hublots, le fond du puits, le bain de corium, et le collier de rayures
+(une bande qui fait le tour, l'éclairage d'un cylindre cuit dedans). L'écran de la porte luit. Quand
+le corium est dans le récupérateur, **les deux hublots rougeoient et le fond du puits s'emplit d'un
+bain d'oxydes fondus**, croûté de noir, éclairés même la nuit (la commande prend l'état `corium=true`,
+et son maillage porte ces trois lumières). Rien n'est copié de NTM ni des images données.
 
-Les textures (`textures/block/epr`) sont **peintes en 128 × 128**, lisses (sur une toile deux fois plus
-grande, puis réduite ; bruit lisse qui se raccorde sur les bords) dans l'esprit de NTM NEXT : acier
-satiné et ses stries d'usinage, peinture un peu usée, boulons en relief, rayures de danger, verre épais.
-Treize sont peintes ; les autres sont leurs variantes éclairées (en 64 × 64). Rien n'est copié de NTM.
-L'objet est le réacteur en miniature, au dixième, en marches plus grossières.
+Les boîtes de collision viennent des mêmes cotes, en gros (jamais un cube entier : une case pleine
+arrêterait la lumière du ciel au-dessus de ses voisines). L'objet est le réacteur au dixième, le même
+maillage à 20 facettes par tour. Retirés de l'ancien modèle : le socle carré, le berceau et le
+palonnier jaunes, la plaque antisismique, les feux d'obstacle.
 
 ### Le cœur et la vapeur
 

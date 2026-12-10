@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-09
+Dernière mise à jour : 2026-12-10
 
 ---
 
@@ -212,6 +212,49 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-10 — Le réacteur EPR : la cuve en maillage, ronde et lisse
+
+Demandé : « pour le réacteur EPR refais le modèle et les textures, je veux qu'elles soient lisses et
+rondes comme sur les images à ta disposition » (deux images : une planche en coupe d'une cuve de
+réacteur à eau sous pression, une image de synthèse d'une cuve d'EPR), « je voudrais aussi le même
+système de contrôle que le RBMK avec un multibloc station console (NTM NEXT) » — le pupitre est le lot
+suivant.
+
+- **Un vrai maillage, plus des boîtes.** La sonde (`api-probe.yml`) a montré que NeoForge 26.2 garde
+  son chargeur OBJ (`"loader": "neoforge:obj"`, clés `model`, `flip_v`, `shade_quads`,
+  `automatic_culling`, `emissive_ambient`, `mtl_override`) ; `map_Kd` y nomme une entrée des
+  `textures` du modèle. `tools/epr_assets.py` est réécrit : des surfaces de révolution (48 facettes
+  par tour pour la cuve, 20 pour les tubulures, 6 pour les mécanismes), 12 097 facettes rangées case
+  par case, un OBJ par case (260 cases dessinées sur 375), tourné par l'état de bloc.
+- **Lisse** : une image par matière (512 × 256), rangée par la direction de la normale (longitude,
+  latitude), l'éclairage et le reflet cuits dedans ; chaque sommet y prend le point de sa normale
+  lissée. `"shade_quads": false`, sans occlusion ambiante : plus aucune marche d'une facette à l'autre.
+- **La machine** : le puits rond de béton et son collier rayé (la porte et ses trois écrans, deux
+  hublots ronds), quatre colonnes et une ceinture d'appui, le fond hémisphérique bleuté, la virole et
+  ses soudures, huit tubulures forgées (bride bleue l'eau, rouge la vapeur), les brides et leurs 44
+  goujons, le couvercle bombé, ses oreilles et **89 mécanismes de grappes**, un par grappe du cœur
+  (`EprShapes.RODS` : leurs places dans les 17 rangées, pour le pupitre à venir).
+- **Retirés** de l'ancien modèle, qui ne sont pas sur les images : le socle carré, le berceau et le
+  palonnier jaunes, la plaque antisismique, les feux d'obstacle. Rien d'autre ne change : structure
+  5 × 5 × 15, piquages, états `etat` et `corium`, collisions (aux mêmes cotes, jamais un cube entier).
+- **Le corium** : les deux hublots et le fond du puits luisent (`emissive_ambient`), l'écran de la
+  porte aussi.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, CrankShaft 1.7.1, rendu du jeu) | Résultat |
+|---|---|
+| Chargement | 559 fichiers, aucun modèle ni texture manquant, aucune erreur OBJ dans le journal du client |
+| Pose | 375 cases, la cuve ronde et lisse (captures de jour : face, dos, tubulures, couvercle, fond, de loin) |
+| Piquages | 1 000 mB d'eau par chacune des 4 brides bleues, 1 500 mB de vapeur par chacune des 4 rouges ; anciens piquages fermés |
+| Vapeur que personne ne prend | 20 710 mB/t rejetés devant les tubulures rouges, à pleine puissance (n = 0,999) |
+| Corium dans le récupérateur | `corium=true`, les hublots et l'écran d'alarme luisent la nuit |
+| Objet | la miniature de la cuve, en main et dans la barre |
+
+**Sodium : pas vérifiable.** Deux essais avec Sodium 0.9.4 (le seul publié pour 26.2) : avec
+CrankShaft 1.7.1, le client s'arrête au premier rendu (`NoSuchMethodError` dans le mixin de CrankShaft
+sur `SodiumWorldRenderer`) ; avec CrankShaft 1.7.2, c'est le mixin de NTM NEXT 1.0.5 sur le rendu des
+blocs de Sodium qui casse chaque tronçon (`BakedQuad.hasAO()` introuvable). Aucun des deux ne passe par
+DoHy : les mods du serveur ne tournent pas avec Sodium sur 26.2, la question ne se pose pas.
 
 ### 2026-12-09 (suite) — Le spawn : la place ronde du Grand cristal
 
