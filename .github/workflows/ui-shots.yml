@@ -2,7 +2,7 @@ name: ui-shots
 # Temporaire : les captures en jeu, avec NTM NEXT, Space et Cursed aux versions du serveur.
 on:
   push:
-    branches: [tmp/epr-maillage]
+    branches: [tmp/epr-sodium]
 permissions:
   contents: write
 jobs:
@@ -60,6 +60,18 @@ jobs:
           PY
           read URL CNAME < /tmp/ntm/crank
           curl -sS -L -o "run/mods/$CNAME" -w "CrankShaft HTTP %{http_code}\n" "$URL"
+          curl -sS -o /tmp/ntm/sodium.json "https://api.modrinth.com/v2/project/sodium/version"
+          python3 - <<'PY'
+          import json
+          versions = json.load(open('/tmp/ntm/sodium.json'))
+          for v in versions[:14]:
+              print(v['version_number'], v['loaders'], v['game_versions'][:4], [f['filename'] for f in v['files']])
+          pick = next(v for v in versions if 'neoforge' in v['loaders'] and '26.2' in v['game_versions'])
+          f = next((f for f in pick['files'] if f.get('primary')), pick['files'][0])
+          open('/tmp/ntm/sodium', 'w').write('%s %s\n' % (f['url'], f['filename']))
+          PY
+          read SURL SNAME < /tmp/ntm/sodium
+          curl -sS -L -o "run/mods/$SNAME" -w "Sodium HTTP %{http_code}\n" "$SURL"
           ls -la run/mods
           sha256sum run/mods/*.jar
           for jar in run/mods/hbm-*.jar run/mods/crankshaft*.jar; do unzip -tq "$jar" > /dev/null && echo "ok $jar"; done
