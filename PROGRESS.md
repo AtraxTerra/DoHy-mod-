@@ -213,6 +213,44 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-10 (suite) — Le réacteur EPR : la cuve qui cède, le corium qui coule et se répand
+
+Demandé : « Mettons a jour la partie accident, en cas d'accident le fond de la cuve doit s'ouvrir (genre
+cassé) et le corium doit couler par le dessous, aide toi des autres meltown des réacteurs de ntm », puis
+« Et il doit répendre en dessous des bloc de corium comme les rbmk ».
+
+- **Lu dans NTM NEXT 1.0.5** (en CI, `tmp/ntm-inspect` : noms, membres et appels seulement, rien de
+  copié) : sa REP fondue détruit ses blocs, met son corium coulant (`hbm:corium_block`, un fluide fini à
+  5 quanta, lent et lourd) à la place du combustible et explose ; le ZIRNOX devient un modèle détruit qui
+  brûle et lâche un gaz de fusion, avec des débris volants ; le RBMK change ses colonnes en débris
+  (brûlants, rayonnants) et son combustible en corium coulant. Ce corium fond ce qui résiste peu sous
+  lui et s'enfonce, puis fige en `hbm:block_corium` (un tiers) ou `hbm:block_corium_cobble` (deux tiers,
+  qui dégaze du radon).
+- **Le fond de cuve percé** (`tools/epr_assets.py`, `broken_dome`) : un trou déchiqueté autour du pôle,
+  trois déchirures, des lèvres incandescentes, l'acier rouge puis roussi autour, cinq lambeaux arrachés
+  qui pendent, l'intérieur et le bain de corium qui luisent. `EprPartBlock.PERCEE` : 33 cases
+  (`EprShapes.BROKEN`) ont un modèle `*_percee`, posé par `EprBlockEntity` quand la cuve cède (et à la
+  première seconde d'une sauvegarde où elle avait déjà cédé).
+- **La coulée** (`EprRenderer`) : un jet qui luit et défile vers le bas (texture `coulee`), deux filets
+  aux déchirures, un remous dans le bain ; plein 20 s, un quart à 5 min, fini à 6 min
+  (`EprBlockEntity.pour`, le temps depuis la rupture sauvé en `cuve_cedee`). Le débit et le stade
+  partent avec les grappes (`EprConsoleNet.Rods`, deux octets de plus). Au tick du client : gouttes des
+  lèvres, crachats du bain, vapeur (noyé) ou fumée et flammes (à sec). La rupture : fracas, fumée, vapeur,
+  gouttes ; pendant la coulée, le bruit de la lave.
+- **Le corium répandu dessous** (`EprAccident.spread`), comme sous un RBMK fondu : pendant les 150
+  premières secondes, 46 cases sous le socle (un disque jusqu'à 3,6 blocs de l'axe, un bloc au-delà des
+  bords, plus bas sous le puits) prennent les blocs de corium de NTM, plein au cœur, ailleurs un tiers
+  plein et deux tiers concassé (`corium_etale` sauvé). Le corium coulant de NTM s'enfonçait et laissait
+  des trous : il n'est plus que le cœur de la percée du radier, qui s'enfonce (`meltThrough`, de trois à
+  cinq blocs sous le socle, puis le corium coulant plein en dessous).
+
+| Vérifié en jeu (CI, NTM NEXT 1.0.5, `tmp/epr-fonte`) | Résultat |
+|---|---|
+| La cuve cède (forcée 4 s avant) | 33 parties percées sur 33 ; le client voit la coulée (débit 1,00 à 13 s) |
+| Le corium répandu | 45 blocs sous le réacteur (28 pleins, 17 concassés), 11 au-delà du socle ; 46 une minute plus tard, en place |
+| La coulée à 297 s | un filet (débit 0,26) |
+| Récupérateur à sec, radier percé | 15 blocs de trois à cinq blocs sous le socle ; le cœur coulant s'enfonce sous eux |
+
 ### 2026-12-10 (suite) — Le réacteur EPR : le socle carré, les couleurs de NTM NEXT
 
 Demandé : « Le modèle du réacteur ne me conviens pas trop, le socle doit être carré, et prend la
