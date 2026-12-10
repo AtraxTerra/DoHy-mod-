@@ -30,49 +30,54 @@ jobs:
           curl -sS -L -A "$UA" -o /tmp/ntm/hbm.jar -w "NTM HTTP %{http_code}\n" \
             "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
           ls -la /tmp/ntm
-      - name: Noms
+      - name: Paquets
         run: |
           cd /tmp/ntm
-          python3 - <<'PY'
-          import json, re, zipfile
-          z = zipfile.ZipFile('hbm.jar')
-          names = z.namelist()
-          keys = re.compile(r'turbine|tower|condens|battery|fensu|duct|pipe|cable|pump|boiler|chungus|capacitor|heatex|steam', re.I)
-          states = sorted(n.split('/')[-1][:-5] for n in names if n.startswith('assets/hbm/blockstates/') and keys.search(n.split('/')[-1]))
-          print('== etats de bloc (%d)' % len(states))
-          print(' '.join(states))
-          data = json.loads(z.read('assets/hbm/lang/en_us.json').decode('utf-8'))
-          print('== noms')
-          for k, v in sorted(data.items()):
-              if (k.startswith('block.hbm.') or k.startswith('item.hbm.')) and keys.search(k) and len(str(v)) < 90:
-                  print('  %s = %s' % (k, v))
-          print('== fluides')
-          for k, v in sorted(data.items()):
-              if re.search(r'fluid', k, re.I) and re.search(r'steam|water|coolant', k, re.I):
-                  print('  %s = %s' % (k, str(v)[:90]))
-          print('== descriptions')
-          for k, v in sorted(data.items()):
-              if re.search(r'turbine|tower|condens', k, re.I) and re.search(r'desc|tooltip|info', k, re.I):
-                  print('  %s = %s' % (k, str(v).replace('\n', ' / ')[:260]))
-          print('== classes')
-          cl = sorted(n[:-6] for n in names if n.endswith('.class') and '$' not in n and re.search(
-              r'Turbine|Tower|Condenser|Battery|FENSU|FluidDuct|FluidPipe|PipeNet|FluidNet|FluidNode|PowerNet|Cable|Multiblock|Dummy|Chungus|UniNode|FluidTank|FT_Cool|FT_Heat|Capabilit|Compat|Fluids$|EnergyStorage|ForgeEnergy|IEnergy|IFluid', n.split('/')[-1]))
-          print('\n'.join(cl))
-          PY
-      - name: Capacites de NeoForge
-        run: |
-          cd /tmp/ntm
-          mkdir x && cd x && unzip -q ../hbm.jar 'com/*' 'api/*' 2>/dev/null || true
-          echo "== classes qui parlent des capacites de NeoForge"
-          grep -r -l -a "neoforged/neoforge/capabilities/Capabilities" . | sed 's#^\./##' | head -80
-          echo "== classes qui parlent du transfert de fluides de NeoForge"
-          grep -r -l -a "neoforged/neoforge/transfer" . | sed 's#^\./##' | head -80
-          echo "== donnees de fluides"
-          unzip -l ../hbm.jar | awk '{print $4}' | grep -i -E "fluid|trait" | grep -v "\.class$" | grep -v "textures/\|models/\|blockstates/" | head -40
+          mkdir x && cd x && unzip -q ../hbm.jar 'com/*' 2>/dev/null || true
+          echo "== paquets"
+          for p in com/hbm/api/fluidmk2 com/hbm/api/energymk2 com/hbm/capability com/hbm/blockentity/machine/thermal com/hbm/blockentity/machine/storage com/hbm/inventory/fluid/trait com/hbm/platform com/hbm/blocks/multiblock; do
+            echo "--- $p"
+            ls $p | tr '\n' ' '
+            echo
+          done
+          echo "== blocs de machines"
+          ls com/hbm/blocks/machine | grep -i -E "Tower|Condenser|Battery|Turbine|Fensu|Redd|Chungus|Socket" | tr '\n' ' '
+          echo
+          echo "== entites de bloc"
+          find com/hbm/blockentity -name "*.class" | grep -i -E "Tower|Condenser|Battery|Turbine|Fensu|Redd|Socket|MachineBlockEntity|Pipe|Duct|Cable" | grep -v '\$' | tr '\n' ' '
+          echo
+          echo "== qui nomme hotsteam / spentsteam"
+          grep -r -l -a "hotsteam" . | head -30
+          grep -r -l -a "spentsteam" . | head -30
+          echo "== qui nomme placeAssembled"
+          grep -r -l -a "placeAssembled" . | head -20
       - name: Membres
         run: |
           cd /tmp/ntm
-          for c in $(unzip -l hbm.jar | awk '{print $4}' | grep "\.class$" | grep -v '\$' | grep -E "MachineTurbine|MachineLargeTurbine|IndustrialTurbine|Chungus|TowerSmall|TowerLarge|CondenserPowered|MachineCondenser|MultiblockCoreBlock|BlockDummyable|FT_Coolable|FluidDuct|BatterySocket|MachineBattery|FluidTankNTM|/FluidTank\.class|CompatExternal|TileEntityLoadedBase|TileEntityMachineBase|IFluidStandard|IFluidConnector|IEnergyReceiver|IEnergyProvider|PipeBlock|CableBlock" | sed 's/\.class$//' | head -60); do
+          for c in com.hbm.blockentity.machine.TurbineBaseBlockEntity com.hbm.blockentity.machine.thermal.LeviathanTurbineBlockEntity \
+              com.hbm.blockentity.machine.thermal.SteamCondenserBlockEntity com.hbm.blockentity.machine.thermal.PoweredCondenserBlockEntity \
+              com.hbm.blockentity.MachineBlockEntity com.hbm.blockentity.machine.storage.SocketBlockEntity \
+              com.hbm.blockentity.machine.storage.BatteryBlockEntity com.hbm.api.fluidmk2.ForeignFluidEndpoint \
+              com.hbm.api.fluidmk2.FluidNetwork com.hbm.api.fluidmk2.FluidFace com.hbm.api.fluidmk2.FluidTankHandler \
+              com.hbm.api.energymk2.ForeignEnergyEndpoint com.hbm.api.energymk2.PowerNetwork \
+              com.hbm.platform.Caps com.hbm.capability.MachineFluidHandler com.hbm.capability.MachineCaps \
+              com.hbm.capability.NtmCapabilities com.hbm.capability.PhysicalConnector com.hbm.capability.CapabilityBlock \
+              com.hbm.capability.MachineEnergyHandler com.hbm.capability.BatteryEnergyHandler \
+              com.hbm.blocks.multiblock.MultiblockCoreBlock com.hbm.inventory.fluid.tank.FluidTankNTM; do
             echo "=================== $c"
-            javap -p -cp hbm.jar "$(echo "$c" | tr '/' '.')" 2>&1 | grep -v "^Compiled" | cut -c1-230 | head -110
+            javap -p -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$\|hbm\$sync' | cut -c1-260 | head -170
+          done
+          for c in $(unzip -l hbm.jar | awk '{print $4}' | grep "\.class$" | grep -E "FluidNetwork\\$|NtmCapabilities\\$|MachineCaps\\$|inventory/fluid/trait/|blocks/machine/(Tower|Condenser|.*Battery|.*Fensu|.*Redd)|blockentity/machine/storage/.*(Redd|Fensu|Socket)" | sed 's/\.class$//' | head -60); do
+            echo "=================== $c"
+            javap -p -constants -cp hbm.jar "$(echo "$c" | tr '/' '.')" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$\|hbm\$sync' | cut -c1-260 | head -70
+          done
+      - name: Comportement
+        run: |
+          cd /tmp/ntm
+          for c in com.hbm.api.fluidmk2.ForeignFluidEndpoint com.hbm.blockentity.machine.thermal.SteamCondenserBlockEntity \
+              com.hbm.blockentity.machine.TurbineBaseBlockEntity com.hbm.blockentity.machine.IndustrialTurbineBlockEntity \
+              com.hbm.blockentity.machine.TowerLargeBlockEntity com.hbm.blockentity.machine.TowerSmallBlockEntity \
+              com.hbm.blocks.network.FluidDuctBlock; do
+            echo "=================== code de $c"
+            javap -p -c -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | cut -c1-200 | head -1500
           done
