@@ -30,34 +30,87 @@ jobs:
           curl -sS -L -A "$UA" -o /tmp/ntm/hbm.jar -w "NTM HTTP %{http_code}\n" \
             "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
           ls -la /tmp/ntm
-      - name: Membres
+      - name: Dispositions
         run: |
           cd /tmp/ntm
-          for c in com.hbm.blocks.multiblock.MultiblockLayouts com.hbm.blocks.multiblock.MultiblockLayout \
-              'com.hbm.blocks.multiblock.MultiblockLayout$Placement' 'com.hbm.blocks.multiblock.MultiblockLayout$CellGeometry' \
-              com.hbm.blocks.multiblock.MultiblockFootprint 'com.hbm.blocks.multiblock.MultiblockFootprint$Layout' \
-              com.hbm.blocks.multiblock.MultiblockMaskTable 'com.hbm.blocks.multiblock.MultiblockMaskTable$Builder' \
-              com.hbm.blocks.multiblock.AssemblyPattern 'com.hbm.capability.NtmCapabilities$CapRole' \
-              com.hbm.blocks.machine.LargeTowerBlock com.hbm.blocks.machine.SmallTowerBlock com.hbm.blocks.machine.IndustrialTurbineBlock \
-              com.hbm.blocks.network.REDDBatteryBlock com.hbm.blocks.machine.storage.FENSUBlock com.hbm.blocks.machine.BatterySocketBlock \
-              com.hbm.blocks.machine.PoweredCondenserBlock com.hbm.blocks.multiblock.MultiblockCellBlock com.hbm.blocks.multiblock.MultiblockSurface; do
-            echo "=================== $c"
-            javap -p -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$\|hbm\$sync' | cut -c1-270 | head -120
-          done
-          echo "=================== MultiblockCoreBlock (tout)"
-          javap -p -constants -cp hbm.jar com.hbm.blocks.multiblock.MultiblockCoreBlock | grep -v 'lambda\$' | cut -c1-270 | sed -n '95,400p'
-      - name: Code
-        run: |
-          cd /tmp/ntm
-          for c in com.hbm.blocks.machine.IndustrialTurbineBlock com.hbm.blocks.machine.LargeTowerBlock com.hbm.blocks.machine.SmallTowerBlock \
-              com.hbm.blocks.network.REDDBatteryBlock com.hbm.blocks.machine.BatterySocketBlock com.hbm.blocks.machine.ChungusBlock \
-              com.hbm.blocks.machine.PoweredCondenserBlock; do
-            echo "=================== code de $c"
-            javap -p -c -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | cut -c1-210 | head -420
-          done
-          echo "=================== code de MultiblockCoreBlock (masques)"
-          javap -p -c -constants -cp hbm.jar com.hbm.blocks.multiblock.MultiblockCoreBlock 2>&1 | awk '/ (isOpenAt|maskAt|fillSpace|passiveMaskAt|maskTable|visitPlacedCells|fluidContactCache)\(/,/^$/' | cut -c1-210 | head -520
-          echo "=================== code de FluidPipeBlock.fluidContacts"
-          javap -p -c -constants -cp hbm.jar com.hbm.blocks.network.FluidPipeBlock 2>&1 | awk '/ (fluidContacts|connectsVisually|lambda\$fluidContacts\$0)\(/,/^$/' | cut -c1-210 | head -260
-          echo "=================== code de MultiblockLayouts"
-          javap -p -c -constants -cp hbm.jar com.hbm.blocks.multiblock.MultiblockLayouts 2>&1 | grep -E "ldc|String|bipush|sipush|iconst|invoke|putstatic" | cut -c1-200 | head -500
+          mkdir x && cd x && unzip -q ../hbm.jar 2>/dev/null || true
+          echo "== fichiers binaires de donnees"
+          find . -type f | grep -v "\.class$\|\.png$\|\.json$\|\.ogg$\|\.hbm_mesh$\|\.obj$\|\.mtl$\|\.fsh$\|\.vsh$\|\.txt$\|\.glsl$\|\.mcmeta$\|\.toml$\|\.MF$\|\.properties$\|\.nbt$" | head -60
+          echo "== nbt hors structures"
+          find . -type f -name "*.nbt" | grep -v "structure/" | head -40
+          echo "== qui nomme multiblock_layout"
+          grep -r -l -a -i "layouts" --include="*.class" com/hbm/blocks/multiblock | head
+          strings -n 6 com/hbm/blocks/multiblock/MultiblockLayouts.class | grep -i -E "layout|\.nbt|\.dat|/" | head -20
+          python3 - <<'PY'
+          import gzip, struct, os, sys
+          def read_nbt(data):
+              pos = [0]
+              def rd(fmt):
+                  size = struct.calcsize(fmt)
+                  v = struct.unpack_from(fmt, data, pos[0]); pos[0] += size
+                  return v[0]
+              def name():
+                  n = rd('>H'); s = data[pos[0]:pos[0]+n].decode('utf-8', 'replace'); pos[0] += n; return s
+              def payload(t):
+                  if t == 1: return rd('>b')
+                  if t == 2: return rd('>h')
+                  if t == 3: return rd('>i')
+                  if t == 4: return rd('>q')
+                  if t == 5: return rd('>f')
+                  if t == 6: return rd('>d')
+                  if t == 7:
+                      n = rd('>i'); v = list(struct.unpack_from('>%db' % n, data, pos[0])); pos[0] += n; return ('B', v)
+                  if t == 8: return name()
+                  if t == 9:
+                      et = rd('>b'); n = rd('>i'); return [payload(et) for _ in range(n)]
+                  if t == 10:
+                      out = {}
+                      while True:
+                          tt = rd('>b')
+                          if tt == 0: return out
+                          k = name(); out[k] = payload(tt)
+                  if t == 11:
+                      n = rd('>i'); v = list(struct.unpack_from('>%di' % n, data, pos[0])); pos[0] += 4*n; return ('I', v)
+                  if t == 12:
+                      n = rd('>i'); v = list(struct.unpack_from('>%dq' % n, data, pos[0])); pos[0] += 8*n; return ('L', v)
+                  raise ValueError('tag %d' % t)
+              t = rd('>b'); name(); return payload(t)
+          def short(v, depth=0):
+              if isinstance(v, dict):
+                  return '{' + ', '.join('%s: %s' % (k, short(x, depth+1)) for k, x in v.items()) + '}'
+              if isinstance(v, tuple):
+                  kind, arr = v
+                  return '%s%d%s' % (kind, len(arr), arr if len(arr) <= 400 else str(arr[:400]) + '...')
+              if isinstance(v, list):
+                  return '[' + ', '.join(short(x, depth+1) for x in v[:40]) + (', ...' if len(v) > 40 else '') + ']'
+              return repr(v)
+          cands = []
+          for root, dirs, files in os.walk('.'):
+              for f in files:
+                  p = os.path.join(root, f)
+                  if p.endswith('.class') or p.endswith('.png') or p.endswith('.json') or p.endswith('.ogg') or 'structure/' in p:
+                      continue
+                  try:
+                      raw = open(p, 'rb').read(2)
+                  except OSError:
+                      continue
+                  if raw == b'\x1f\x8b':
+                      cands.append(p)
+          print('== fichiers gzip :', cands[:40])
+          wanted = ['machine_industrial_turbine', 'machine_tower_large', 'machine_tower_small', 'machine_battery_redd',
+                    'machine_battery_socket', 'machine_chungus', 'machine_fensu', 'machine_condenser_powered', 'machine_large_turbine']
+          for p in cands:
+              try:
+                  data = gzip.open(p, 'rb').read()
+                  root = read_nbt(data)
+              except Exception as e:
+                  print('illisible', p, e); continue
+              if not isinstance(root, dict):
+                  continue
+              keys = list(root.keys())
+              print('==', p, len(data), 'octets,', len(keys), 'cles :', keys[:12])
+              for k in keys:
+                  if any(k.endswith(w) for w in wanted):
+                      print('=================== ' + k)
+                      print(short(root[k])[:9000])
+          PY
