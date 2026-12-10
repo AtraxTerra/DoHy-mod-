@@ -109,6 +109,17 @@ public class EprPartBlock extends Block {
         return target.useWithoutItem(level, player, hit.withPosition(controller));
     }
 
+    /**
+     * Une partie n'a pas d'entite de bloc : NeoForge ne sait donc pas qu'un piquage vient d'apparaitre.
+     * On le lui dit, pour que les tuyaux deja poses (ceux d'AE2 et de tout mod qui garde en memoire la
+     * capacite de la case voisine) le voient sans attendre le rechargement du chunk.
+     */
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        level.invalidateCapabilities(pos);
+    }
+
     /** Casser une partie, c'est casser le reacteur : il tombe depuis sa commande. */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
@@ -126,6 +137,8 @@ public class EprPartBlock extends Block {
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos,
                                                boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        // le piquage n'est plus la : un tuyau qui l'avait retenu ne doit plus y verser
+        level.invalidateCapabilities(pos);
         BlockPos controller = controllerPos(pos, state);
         if (controllerState(level, controller, state) != null) {
             level.destroyBlock(controller, true);
