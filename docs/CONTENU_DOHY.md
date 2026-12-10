@@ -2928,18 +2928,20 @@ service) :
    jaillissent du puits) et **le corium coule par le fond percé** dans le **récupérateur** (la chambre
    d'étalement du radier, briques de zircone et béton sacrificiel), que l'IRWST noie d'elle-même, sans
    pompe ; **les hublots du radier rougeoient**. Comme sous un RBMK de NTM fondu, **le corium se répand
-   sous le réacteur** pendant la coulée : le corium coulant de NTM (`hbm:corium_block`) fond le sol sous
-   le socle, du puits vers les bords, déborde d'un bloc tout autour et descend d'un bloc sous le puits
-   (46 blocs en deux minutes et demie, ni la roche du fond ni les blocs à inventaire) ; il s'étale où il
-   trouve de la place et fige peu à peu en corium de NTM (`hbm:block_corium`, `hbm:block_corium_cobble`),
-   comme celui de NTM. Noyé, le corium du récupérateur refroidit en faisant bouillir l'eau de la bâche :
-   tant que l'eau alimentaire la remplit, il y reste pour toujours ;
+   sous le réacteur** pendant la coulée : les blocs de corium de NTM (`hbm:block_corium` au cœur de la
+   masse, ailleurs un tiers de corium et deux tiers de corium concassé, `hbm:block_corium_cobble`, qui
+   dégaze du radon chez NTM) remplacent le sol sous le socle, du puits vers les bords, débordent d'un bloc
+   tout autour et descendent d'un bloc sous le puits (46 blocs en deux minutes et demie, ni la roche du
+   fond ni les blocs à inventaire). Noyé, le corium du récupérateur refroidit en faisant bouillir l'eau de
+   la bâche : tant que l'eau alimentaire la remplit, il y reste pour toujours ;
 4. le récupérateur **à sec** (l'IRWST vide), le corium ronge le radier ; l'enceinte fume à son pied. De
    l'eau revenue dans la bâche le noie de nouveau ;
 5. **dix minutes à sec, le radier cède** : le corium descend plus bas sous le réacteur (de trois à cinq
-   blocs sous le socle : 3 × 3, puis une croix, puis un bloc), du **radon dense de NTM** s'échappe au pied
-   de l'enceinte et des **retombées** tombent à 16 blocs alentour pendant vingt minutes (si NTM abîme le
-   monde) ; tout le serveur l'apprend.
+   blocs sous le socle : 3 × 3, puis une croix, puis un bloc), et **son cœur encore liquide, le corium
+   coulant de NTM** (`hbm:corium_block`), fond le sol sous lui et s'enfonce, comme celui des réacteurs de
+   NTM, jusqu'à ce qu'il fige ; du **radon dense de NTM** s'échappe au pied de l'enceinte et des
+   **retombées** tombent à 16 blocs alentour pendant vingt minutes (si NTM abîme le monde) ; tout le
+   serveur l'apprend.
 
 **Ce qu'on voit quand la cuve cède** (demandé le 2026-12-10 : « en cas d'accident le fond de la cuve doit
 s'ouvrir (genre cassé) et le corium doit couler par le dessous, aide-toi des autres meltdowns des
@@ -2955,9 +2957,12 @@ réacteurs de NTM », puis « il doit répandre en dessous des blocs de corium c
   vapeur ; à sec, de fumée et de flammes ;
 - **le corium répandu dessous**, qu'on voit affleurer et grésiller tout autour du socle.
 
-Comme les réacteurs de NTM, c'est le corium coulant de NTM qui s'étale puis fige (lu dans NTM NEXT : sa
-REP fondue laisse ce corium à la place du combustible ; celui d'un RBMK coule sous lui) ; rien n'est
-copié. Le réacteur garde son socle et son enceinte : pas d'explosion, la double enceinte tient.
+**Comme les réacteurs de NTM** (lu dans NTM NEXT 1.0.5, les noms et les appels seulement, rien de
+copié) : sa REP fondue met son corium coulant à la place du combustible et explose ; son RBMK change ses
+colonnes en débris et son combustible en corium coulant ; ce corium fond ce qui résiste peu sous lui,
+s'enfonce, puis fige en corium (un tiers) ou en corium concassé (deux tiers). Sous l'EPR, le corium
+recueilli est déjà figé, dans ces mêmes proportions ; seul son cœur, à la percée du radier, s'enfonce.
+Le réacteur garde son socle et son enceinte : pas d'explosion, la double enceinte tient.
 
 Les joueurs à moins de 64 blocs sont prévenus dans le chat à chaque stade (cœur découvert, fusion, cuve
 cédée, récupérateur à sec ou de nouveau noyé), ceux à moins de 32 quand les soupapes s'ouvrent. Le cœur

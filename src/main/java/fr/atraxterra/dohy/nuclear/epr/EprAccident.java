@@ -38,11 +38,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
  *   <li>La cuve cede : son fond se dechire dans un fracas de vapeur et de fumee (le fond perce,
  *       {@link EprPartBlock#PERCEE}), le corium s'en ecoule dans le puits et luit derriere les hublots
  *       du radier ({@link EprBlock#CORIUM}), noye par la bache, qui bout. Pendant la coulee, il se
- *       repand sous le reacteur ({@link #spread}) : le corium coulant de NTM ({@code hbm:corium_block})
- *       fond le sol sous le socle et deborde tout autour, puis fige en corium de NTM, comme sous un RBMK
- *       fondu.</li>
+ *       repand sous le reacteur ({@link #spread}) : les blocs de corium de NTM ({@code hbm:block_corium},
+ *       {@code hbm:block_corium_cobble}) remplacent le sol sous le socle et debordent tout autour, comme
+ *       sous un RBMK fondu.</li>
  *   <li>Le recuperateur a sec : le corium ronge le radier, l'enceinte fume a son pied.</li>
- *   <li>Le radier perce : le corium descend plus bas sous le reacteur ; du radon dense de NTM et des
+ *   <li>Le radier perce : le corium descend plus bas sous le reacteur, et son coeur, le corium coulant
+ *       de NTM ({@code hbm:corium_block}), s'enfonce dans le sol ; du radon dense de NTM et des
  *       retombees s'echappent pendant vingt minutes ; tout le serveur l'apprend.</li>
  *   <li>Un reacteur casse le coeur fondu laisse son corium sur place, et du radon.</li>
  * </ul>
@@ -231,9 +232,10 @@ final class EprAccident {
     /**
      * Le corium se repand sous le reacteur, {@code seconds} apres que la cuve a cede : les cases d'un
      * disque sous le socle (un peu au-dela de ses bords), puis plus bas sous le puits, du centre vers le
-     * bord, au fil de la coulee. C'est le corium coulant de NTM : il descend et s'etale ou il trouve de la
-     * place, puis fige en corium de NTM (ou en corium concasse), comme celui d'un RBMK fondu ; sans NTM,
-     * du corium solide. {@code done} : les cases deja faites ; rend le nouveau compte.
+     * bord, au fil de la coulee. Ce sont les blocs de corium de NTM, tels qu'il les laisse figer sous un
+     * RBMK fondu : du corium plein au coeur de la masse, ailleurs un tiers de corium et deux tiers de
+     * corium concasse (qui degaze du radon, chez NTM). Recueilli par le radier, il reste en place.
+     * {@code done} : les cases deja faites ; rend le nouveau compte.
      */
     static int spread(ServerLevel level, BlockPos pos, Direction facing, int done, double seconds) {
         List<BlockPos> cells = spreadCells(pos, facing);
@@ -241,13 +243,19 @@ final class EprAccident {
         if (target <= done) {
             return done;
         }
-        Optional<BlockState> flow = flowing().or(() -> corium(true));
-        for (int i = done; i < target && flow.isPresent(); i++) {
+        BlockPos center = Epr.toWorld(pos, facing, Epr.WIDTH / 2, -1, Epr.DEPTH / 2);
+        for (int i = done; i < target; i++) {
             BlockPos at = cells.get(i);
             if (!level.isLoaded(at) || !meltable(level, at)) {
                 continue;
             }
-            level.setBlock(at, flow.get(), Block.UPDATE_ALL);
+            boolean core = at.distSqr(center) <= 2.25d;
+            RandomSource pick = RandomSource.create(at.asLong());
+            Optional<BlockState> corium = corium(core || pick.nextInt(3) == 0);
+            if (corium.isEmpty()) {
+                return target;
+            }
+            level.setBlock(at, corium.get(), Block.UPDATE_ALL);
             if (level.getBlockState(at.above()).isAir()) {
                 // il affleure : le sol gresille
                 level.sendParticles(ParticleTypes.LAVA, at.getX() + 0.5d, at.getY() + 1.0d, at.getZ() + 0.5d, 4,
@@ -302,10 +310,11 @@ final class EprAccident {
     // -- Le monde ----------------------------------------------------------------------------------
 
     /**
-     * Le corium passe sous le radier, sous ce qu'il a deja fondu : 3 x 3 sous le recuperateur, puis une
-     * croix, puis une case, de trois a cinq blocs sous le socle, a la place du terrain (ni la roche du
-     * fond ni les blocs a inventaire). C'est le corium coulant de NTM : il descend et s'etale ou il
-     * trouve de la place, puis fige en corium de NTM. Rend le nombre pose.
+     * Le corium passe sous le radier, sous ce qu'il avait recouvert : 3 x 3 sous le recuperateur, puis
+     * une croix, puis une case, de trois a cinq blocs sous le socle, a la place du terrain (ni la roche
+     * du fond ni les blocs a inventaire) ; et son coeur, encore liquide, continue : le corium coulant de
+     * NTM, plein, qui fond le sol sous lui et s'enfonce comme celui des reacteurs de NTM, jusqu'a ce
+     * qu'il fige. Rend le nombre de blocs poses.
      */
     static int meltThrough(ServerLevel level, BlockPos pos, Direction facing) {
         int placed = 0;
@@ -321,7 +330,7 @@ final class EprAccident {
                     if (!meltable(level, at)) {
                         continue;
                     }
-                    Optional<BlockState> corium = flowing().or(() -> corium(cross));
+                    Optional<BlockState> corium = corium(cross);
                     if (corium.isPresent()) {
                         level.setBlock(at, corium.get(), Block.UPDATE_ALL);
                         placed++;
@@ -329,12 +338,18 @@ final class EprAccident {
                 }
             }
         }
+        BlockPos plume = Epr.toWorld(pos, facing, Epr.WIDTH / 2, -6, Epr.DEPTH / 2);
+        Optional<BlockState> flow = flowing();
+        if (flow.isPresent() && level.isLoaded(plume) && meltable(level, plume)) {
+            level.setBlock(plume, flow.get(), Block.UPDATE_ALL);
+            placed++;
+        }
         return placed;
     }
 
     /**
-     * Le corium coulant de NTM, plein (son niveau le plus haut) : il tient la place qu'il a fondue au lieu
-     * de se rassembler ailleurs, et ne coule que la ou il y a du vide.
+     * Le corium coulant de NTM, plein (son niveau le plus haut, cinq quanta) : chez NTM, il fond ce qui
+     * resiste peu sous lui et s'enfonce, puis fige en corium.
      */
     private static Optional<BlockState> flowing() {
         return ntm(CORIUM_FLOW).map(state -> {
