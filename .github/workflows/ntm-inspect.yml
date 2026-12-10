@@ -30,94 +30,25 @@ jobs:
           curl -sS -L -A "$UA" -o /tmp/ntm/hbm.jar -w "NTM HTTP %{http_code}\n" \
             "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
           ls -la /tmp/ntm
-      - name: Dispositions
+      - name: Leviathan
         run: |
           cd /tmp/ntm
-          mkdir x && cd x && unzip -q ../hbm.jar 2>/dev/null || true
-          echo "== fichiers binaires de donnees"
-          find . -type f | grep -v "\.class$\|\.png$\|\.json$\|\.ogg$\|\.hbm_mesh$\|\.obj$\|\.mtl$\|\.fsh$\|\.vsh$\|\.txt$\|\.glsl$\|\.mcmeta$\|\.toml$\|\.MF$\|\.properties$\|\.nbt$" | head -60
-          echo "== nbt hors structures"
-          find . -type f -name "*.nbt" | grep -v "structure/" | head -40
-          echo "== qui nomme multiblock_layout"
-          grep -r -l -a -i "layouts" --include="*.class" com/hbm/blocks/multiblock | head
-          strings -n 6 com/hbm/blocks/multiblock/MultiblockLayouts.class | grep -i -E "layout|\.nbt|\.dat|/" | head -20
-          python3 - <<'PY'
-          import gzip, struct, os, sys
-          def read_nbt(data):
-              pos = [0]
-              def rd(fmt):
-                  size = struct.calcsize(fmt)
-                  v = struct.unpack_from(fmt, data, pos[0]); pos[0] += size
-                  return v[0]
-              def name():
-                  n = rd('>H'); s = data[pos[0]:pos[0]+n].decode('utf-8', 'replace'); pos[0] += n; return s
-              def payload(t):
-                  if t == 1: return rd('>b')
-                  if t == 2: return rd('>h')
-                  if t == 3: return rd('>i')
-                  if t == 4: return rd('>q')
-                  if t == 5: return rd('>f')
-                  if t == 6: return rd('>d')
-                  if t == 7:
-                      n = rd('>i'); v = list(struct.unpack_from('>%db' % n, data, pos[0])); pos[0] += n; return ('B', v)
-                  if t == 8: return name()
-                  if t == 9:
-                      et = rd('>b'); n = rd('>i'); return [payload(et) for _ in range(n)]
-                  if t == 10:
-                      out = {}
-                      while True:
-                          tt = rd('>b')
-                          if tt == 0: return out
-                          k = name(); out[k] = payload(tt)
-                  if t == 11:
-                      n = rd('>i'); v = list(struct.unpack_from('>%di' % n, data, pos[0])); pos[0] += 4*n; return ('I', v)
-                  if t == 12:
-                      n = rd('>i'); v = list(struct.unpack_from('>%dq' % n, data, pos[0])); pos[0] += 8*n; return ('L', v)
-                  raise ValueError('tag %d' % t)
-              t = rd('>b'); name(); return payload(t)
-          DIRS = ['D', 'U', 'N', 'S', 'W', 'E']
-          def bits(m):
-              m &= 0xff
-              return ''.join(d for i, d in enumerate(DIRS) if m >> i & 1) or '-'
-          def table(t):
-              mn = t['min'][1]; sz = t['size'][1]
-              out = ['   min %s taille %s' % (mn, sz)]
-              for key in sorted(t.keys()):
-                  if key in ('min', 'size'):
-                      continue
-                  kind, arr = t[key]
-                  cells = []
-                  for i, v in enumerate(arr):
-                      if v != 0 and v != -1:
-                          x = i % sz[0] + mn[0]
-                          z = (i // sz[0]) % sz[2] + mn[2]
-                          y = i // (sz[0] * sz[2]) + mn[1]
-                          cells.append('(%d,%d,%d)%s' % (x, y, z, bits(v)))
-                  if len(cells) > 80:
-                      out.append('   %s : %d cases ouvertes, dont %s' % (key, len(cells), ' '.join(cells[:80])))
-                  else:
-                      out.append('   %s : %s' % (key, ' '.join(cells) or 'rien'))
-              return '\n'.join(out)
-          root = read_nbt(gzip.open('./hbm/multiblock_layouts.nbt', 'rb').read())
-          wanted = ['machine_industrial_turbine', 'machine_tower_large', 'machine_tower_small', 'machine_battery_redd',
-                    'machine_battery_socket', 'machine_chungus', 'machine_fensu', 'machine_condenser_powered', 'machine_large_turbine',
-                    'machine_turbine', 'machine_condenser', 'pump_electric', 'machine_fluidtank', 'machine_battery', 'machine_bat9000']
-          print('toutes les cles :', ' '.join(sorted(root.keys())))
-          for k in sorted(root.keys()):
-              if not any(k.endswith(':' + w) for w in wanted):
-                  continue
-              v = root[k]
-              print('=================== ' + k)
-              print('   cles :', sorted(v.keys()))
-              for key in sorted(v.keys()):
-                  x = v[key]
-                  if key.startswith('table'):
-                      print('  ' + key)
-                      print(table(x))
-                  elif key.startswith('offsets'):
-                      arr = x[1]
-                      xs = arr[0::3]; ys = arr[1::3]; zs = arr[2::3]
-                      print('  %s : %d cases, x %d..%d, y %d..%d, z %d..%d' % (key, len(xs), min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)))
-                  elif key in ('placement', 'facing', 'caps'):
-                      print('  %s : %s' % (key, x))
-          PY
+          for c in com.hbm.blockentity.machine.thermal.LeviathanTurbineBlockEntity com.hbm.blocks.machine.ChungusBlock \
+              com.hbm.blockentity.machine.thermal.PoweredCondenserBlockEntity; do
+            echo "=================== code de $c"
+            javap -p -c -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | cut -c1-210 | head -700
+          done
+          echo "=================== doesResizeCompressor (base)"
+          javap -p -c -constants -cp hbm.jar com.hbm.blockentity.machine.TurbineBaseBlockEntity 2>&1 | awk '/ (doesResizeCompressor|onLeverPull|getMaxPower|getPower|setPower)\(/,/^$/' | cut -c1-210 | head -200
+          echo "=================== cables et conduits : debits"
+          for c in com.hbm.api.energymk2.CableData com.hbm.api.energymk2.PowerNetwork com.hbm.api.fluidmk2.PipeData; do
+            echo "--- $c"
+            javap -p -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$' | cut -c1-230 | head -60
+          done
+          echo "=================== donnees des machines (json)"
+          mkdir x && cd x && unzip -q ../hbm.jar 'data/hbm/hbm/machine_config/*' 2>/dev/null || true
+          ls data/hbm/hbm/machine_config/ | tr '\n' ' '
+          echo
+          for f in data/hbm/hbm/machine_config/*urbine* data/hbm/hbm/machine_config/*ondenser* data/hbm/hbm/machine_config/*hungus* data/hbm/hbm/machine_config/*eviathan*; do
+            [ -f "$f" ] && { echo "--- $f"; head -c 1500 "$f"; echo; }
+          done
