@@ -1,86 +1,13 @@
 {
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/3_9_3.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
   "textures": {
-    "cuve_50": "dohy:block/epr/cuve_50",
-    "particle": "dohy:block/epr/acier"
-  },
-  "elements": [
-    {
-      "from": [
-        13,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        13
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "east": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        9,
-        0,
-        0
-      ],
-      "to": [
-        13,
-        16,
-        16
-      ],
-      "faces": {
-        "south": {
-          "texture": "#cuve_50"
-        },
-        "east": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        4,
-        0,
-        0
-      ],
-      "to": [
-        9,
-        16,
-        16
-      ],
-      "faces": {
-        "east": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        4,
-        16,
-        16
-      ],
-      "faces": {
-        "east": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    }
-  ]
+    "forge": "dohy:block/epr/forge",
+    "particle": "dohy:block/epr/acier_sombre"
+  }
 }

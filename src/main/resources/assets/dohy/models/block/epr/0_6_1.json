@@ -1,50 +1,14 @@
 {
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/0_6_1.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
   "textures": {
-    "cuve_50": "dohy:block/epr/cuve_50",
-    "particle": "dohy:block/epr/acier"
-  },
-  "elements": [
-    {
-      "from": [
-        12,
-        0,
-        13
-      ],
-      "to": [
-        14,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cuve_50"
-        },
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        14,
-        0,
-        8
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cuve_50"
-        },
-        "west": {
-          "texture": "#cuve_50"
-        }
-      },
-      "shade": false
-    }
-  ]
+    "cuve": "dohy:block/epr/cuve",
+    "particle": "dohy:block/epr/acier_sombre",
+    "soudure": "dohy:block/epr/soudure"
+  }
 }

@@ -1,135 +1,14 @@
 {
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/3_5_0.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
   "textures": {
-    "cuve_85": "dohy:block/epr/cuve_85",
-    "particle": "dohy:block/epr/acier",
-    "soudure_85": "dohy:block/epr/soudure_85"
-  },
-  "elements": [
-    {
-      "from": [
-        3,
-        0,
-        14
-      ],
-      "to": [
-        8,
-        12,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cuve_85"
-        },
-        "east": {
-          "texture": "#cuve_85"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        0,
-        0,
-        12
-      ],
-      "to": [
-        3,
-        12,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cuve_85"
-        },
-        "east": {
-          "texture": "#cuve_85"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        3,
-        12,
-        14
-      ],
-      "to": [
-        8,
-        14,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#soudure_85"
-        },
-        "east": {
-          "texture": "#soudure_85"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        0,
-        12,
-        12
-      ],
-      "to": [
-        3,
-        14,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#soudure_85"
-        },
-        "east": {
-          "texture": "#soudure_85"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        3,
-        14,
-        14
-      ],
-      "to": [
-        8,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cuve_85"
-        },
-        "east": {
-          "texture": "#cuve_85"
-        }
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        0,
-        14,
-        12
-      ],
-      "to": [
-        3,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cuve_85"
-        },
-        "east": {
-          "texture": "#cuve_85"
-        }
-      },
-      "shade": false
-    }
-  ]
+    "cuve": "dohy:block/epr/cuve",
+    "particle": "dohy:block/epr/acier_sombre",
+    "soudure": "dohy:block/epr/soudure"
+  }
 }
