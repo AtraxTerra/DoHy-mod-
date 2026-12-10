@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -85,12 +84,9 @@ final class BotChests {
         return !(level.getBlockEntity(pos) instanceof BaseContainerBlockEntity container) || container.canOpen(bot);
     }
 
+    /** L'acces a ce rangement : sans face, comme un coffre ; sinon (un mod) sa face la plus large. */
     static ResourceHandler<ItemResource> handler(ServerLevel level, BlockPos pos) {
-        try {
-            return level.getCapability(Capabilities.Item.BLOCK, pos, null);
-        } catch (RuntimeException error) {
-            return null;
-        }
+        return BotHands.widest(level, pos);
     }
 
     /** Ce que contient un coffre : chaque sorte d'objet une fois, avec son nombre. */

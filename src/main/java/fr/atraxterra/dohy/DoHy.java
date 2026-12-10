@@ -37,6 +37,10 @@ public final class DoHy {
         fr.atraxterra.dohy.tech.DoHyTech.register(modBus);
         fr.atraxterra.dohy.faction.tech.DoHyResearch.register(modBus);
         fr.atraxterra.dohy.agri.DoHyAgri.register(modBus);
+        // Les piscines de combustible de NTM NEXT : l'echangeur de piscine.
+        fr.atraxterra.dohy.nuclear.pool.DoHyPool.register(modBus);
+        // Le reacteur EPR, pour NTM NEXT : un multibloc de 5 x 5 x 15.
+        fr.atraxterra.dohy.nuclear.epr.DoHyEpr.register(modBus);
         // L'economie souterraine (lot 24c) : plantes, produits, conditionnement, postes, planques.
         fr.atraxterra.dohy.underground.DoHyUnderground.register(modBus);
         fr.atraxterra.dohy.spawn.DoHySpawn.register(modBus);
@@ -74,6 +78,8 @@ public final class DoHy {
         // Le profil et la vitrine (ProfileMod) : la description, la banniere, les badges, les objets.
         fr.atraxterra.dohy.profile.Profiles.register(modBus);
         fr.atraxterra.dohy.teammate.DoHyTeammates.register(modBus, container);
+        // Applied Energistics 2, s'il est installe : les cellules de stockage Paladium.
+        fr.atraxterra.dohy.compat.ae2.Ae2Compat.register(modBus);
         LOGGER.info("DoHy charge");
     }
 }
