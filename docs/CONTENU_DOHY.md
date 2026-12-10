@@ -2497,6 +2497,13 @@ l'atmosphère (nuages devant les tubulures rouges, sifflement) et l'eau est perd
 socle), deux par face : vu de face, la bleue à gauche, la rouge à droite ; puis, en tournant, la même
 alternance sur chaque face. Un tuyau se branche sur la face extérieure de la bride.
 
+**Les piquages préviennent NeoForge** (2026-12-10). Une partie du réacteur n'a pas d'entité de bloc :
+NeoForge n'invalide donc rien quand elle apparaît ou disparaît. Les conduits de NTM NEXT regardent à
+nouveau leur voisin et s'en moquent, mais un tuyau qui garde en mémoire la capacité de la case voisine
+(`BlockCapabilityCache`, comme les bus d'AE2) ne voyait pas une bride posée après lui, et continuait de
+verser dans la cuve d'un réacteur cassé. `EprPartBlock` appelle maintenant
+`level.invalidateCapabilities` à la pose et au retrait, comme NeoForge le demande aux blocs sans entité.
+
 **Le bore.** Le primaire est rempli à 2 500 ppm (eau de rechargement). La dilution est gratuite ; monter
 le bore puise dans une réserve, qu'on remplit de **poudre ou de lingots de bore de NTM** (50 ppm) ou de
 **borax** (20 ppm), par la case de bore.
@@ -2544,6 +2551,8 @@ réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds) — sa
 | 3 s après | puissance 5,2 %, chaleur résiduelle 20 564 TU/t, voyants rouges |
 | Cuve ouverte, assemblage à moitié usé | sort en `hbm:pwr_fuel_hot_meu` ; l'épuisé sort seul |
 | Casser un réacteur chargé de 30 | 1 EPR et 64 assemblages au sol |
+| Réacteur cassé puis reposé, conduits de NTM restés en place (2026-12-10) | ils se détachent puis se raccordent seuls ; l'eau restée dans la tour de refroidissement (10 000 mB) repart vers le réacteur |
+| Un cache de capacité de NeoForge sur une bride bleue, réacteur cassé puis reposé (2026-12-10) | avant le correctif : il garde la cuve du réacteur cassé, puis une cuve périmée ; après : plus rien, puis la nouvelle cuve |
 
 ### La salle de commande
 

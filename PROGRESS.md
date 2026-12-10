@@ -213,6 +213,50 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-10 (suite) — Le réacteur EPR : une chaîne de production essayée avec NTM, les piquages
+
+Demandé : « Peux-tu tester une chaîne de production avec EPR, la console, une ou plusieurs turbine pour
+la vapeur, une ou deux tours refrigerante, et un bloc de stockage d'énergie pour la production d'énergie
+et m'envoyer des captures ».
+
+- **La chaîne, montée en jeu** (CI, NTM NEXT 1.0.5) et posée comme le joueur la pose : l'EPR et son
+  pupitre, quatre turbines à vapeur industrielles de NTM (deux sur la vapeur dense, levier tiré à la
+  main ; deux sur la vapeur qu'elles rendent), une grande tour de refroidissement, un FEnSU ; 92 conduits
+  universels réglés chacun sur son fluide, 18 câbles. **Elle tourne telle quelle** (tableau) ; quatre
+  captures envoyées, dont un plan annoté.
+- **Ce que NTM en dit** (lu en CI, ses noms et ses données, rien de copié) : ses conduits prennent et
+  versent dans toute capacité de fluide de NeoForge, donc dans les brides de l'EPR ; un conduit est
+  réglé sur un fluide ; une turbine industrielle ne fait qu'une détente et prend au plus un cinquième de
+  sa cuve par tick (15 000 mB/t de vapeur dense, 150 000 de vapeur) : il en faut deux et deux pour un
+  EPR ; son conduit de vapeur dense ne se raccorde qu'une fois le levier tiré ; les piquages des
+  multiblocs sont à des cases précises (turbine : sept ; tour : douze au pied ; FEnSU : six pieds).
+- **Un défaut trouvé, corrigé** (`EprPartBlock`) : les parties du réacteur n'ont pas d'entité de bloc,
+  et NeoForge n'invalidait donc rien à leur pose ni à leur retrait. Un tuyau qui garde en mémoire la
+  capacité de la case voisine (`BlockCapabilityCache`, comme les bus d'AE2) gardait la cuve d'un
+  réacteur cassé et ne voyait pas le suivant. Elles appellent maintenant
+  `level.invalidateCapabilities`. Les conduits de NTM, eux, se raccordaient déjà seuls.
+- **Noté, pas touché.** À l'arrêt, même sans combustible, les pompes primaires (3 600 TU/t) donnent
+  encore un filet de vapeur : 3 604 HE/t aux turbines (gardé, à la demande). La minimap de l'atlas reste
+  à l'écran quand F1 cache le HUD.
+
+| Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| Les machines posées | turbine : 63 cases, 7 piquages ; tour : 1 053 cases, 12 piquages ; FEnSU : 450 cases, 6 pieds — aux places lues dans les données de NTM |
+| Les détentes, lues chez NTM | 1 mB de vapeur dense → 10 mB de vapeur et 2 HE ; 100 mB de vapeur → 1 mB de vapeur basse pression et 200 HE |
+| Les leviers, tirés à la main | turbines HP sur la vapeur dense : cuves de 75 000 et 300 000 mB (750 000 et 3 000 000 pour les BP) |
+| Les raccords | 19 attendus, tous faits ; les deux du conduit de vapeur dense seulement après les leviers ; aucun le long d'une paroi sans piquage |
+| Eau par la bride bleue, vapeur par la rouge | 2 999 400 mB entrés par la bleue, 0 par la rouge |
+| Vapeur à pleine puissance (99,9 %) | 20 821 mB/t pris par les deux turbines HP, 0 rejeté, réserve de l'EPR vide |
+| Turbines | HP 20 779 HE/t chacune, BP 208 199 HE/t chacune : **457 956 HE/t** pour 458 319 TU/t (99,9 %) |
+| Tour de refroidissement | 2 082 mB/t de vapeur basse pression condensés, panache |
+| Eau de l'EPR, boucle fermée | 2 977 287 → 2 977 274 mB en 658 ticks |
+| FEnSU | 457 956 HE/t stockés, tout ce que sortent les turbines |
+| Démarrage, réacteur déjà à pleine puissance | 369 204 HE/t en moyenne sur la première minute (les volants se lancent) ; 457 890 sept minutes et demie plus tard |
+| Réacteur à l'arrêt, sans combustible | 3 604 HE/t (la chaleur des pompes) |
+| Pupitre | lié à 9 blocs, écrans en marche, 999 ‰ côté client |
+| Réacteur cassé puis reposé, conduits en place | les conduits de NTM se raccordent seuls ; l'eau de la tour (10 000 mB) repart vers le réacteur |
+| Un cache de capacité de NeoForge sur la bride bleue | sans le correctif : la cuve du réacteur cassé, puis une cuve périmée ; avec : plus rien, puis la nouvelle cuve |
+
 ### 2026-12-10 (suite) — Le réacteur EPR : le pupitre de conduite, les grappes une par une
 
 Demandé : « je voudrais aussi le même système de contrôle que le RBMK avec un multibloc station
