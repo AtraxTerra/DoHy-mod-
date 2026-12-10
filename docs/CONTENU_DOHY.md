@@ -2422,7 +2422,8 @@ case (le socle est coupé aux limites des cases) et écrit un fichier OBJ par ca
 - **les brides** de la cuve et du couvercle, leur joint, la **couronne de 44 goujons** ;
 - **le couvercle bombé**, ses quatre oreilles de levage et la **forêt des 89 mécanismes de grappes** :
   un par grappe de commande du cœur, rangés comme elles (adaptateur, tube, bobines toutes à la même
-  hauteur, tube de course et son bouchon).
+  hauteur, tube de course et son bouchon), d'où sortent **leurs tiges, qui bougent avec les grappes**
+  (voir « Les grappes bougent », plus bas).
 
 **La cuve est ronde** : 48 facettes par tour (20 pour les tubulures, 6 pour les mécanismes), des fonds
 en vraies calottes, de pôle à pôle. **Elle est lisse** : chaque matière (acier de cuve, fond, pièces
@@ -2465,6 +2466,24 @@ arrêterait la lumière du ciel au-dessus de ses voisines). L'objet est le réac
 maillage à 20 facettes par tour. Retirés du premier modèle : le berceau et le palonnier jaunes, la
 plaque antisismique, les feux d'obstacle (son socle carré, retiré avec eux, est revenu à la demande,
 redessiné).
+
+**Les grappes bougent** (demandé le même jour : « ajoute une animation des barres de contrôle »). Les
+89 mécanismes s'arrêtent plus bas (leur bouchon à 226 pixels) ; de chacun sort sa **tige**, que le jeu
+dessine (`EprRenderer`) : elle monte quand sa grappe sort, jusqu'à 12 pixels au-dessus du bouchon pour
+une grappe toute sortie, et redescend quand elle rentre. Son bout porte **la couleur de son groupe**
+(rouge, jaune, vert, bleu, violet : les groupes du pupitre, dans les tons des grappes du RBMK de NTM
+NEXT). Sur le couvercle, on voit donc d'un coup d'œil :
+
+- à l'arrêt, toutes les tiges en bas, leurs bouts de couleur posés sur les bouchons ;
+- au démarrage, les 53 grappes d'arrêt qui sortent ensemble (50 secondes pour toute la course), puis
+  les 36 grappes de pilotage qui se règlent (15 à 45 % insérées en marche) ;
+- à l'arrêt d'urgence, toutes qui tombent, en deux secondes.
+
+Le serveur envoie les grappes (leur insertion et leur groupe, `EprConsoleNet.Rods`) aux joueurs à moins
+de 64 blocs : tous les deux ticks quand elles bougent, toutes les deux secondes sinon. Le client glisse
+d'un envoi à l'autre, sans à-coup ; tant qu'il ne sait rien (en arrivant), il les montre en bas. Les
+tiges prennent la lumière du couvercle et la matière « tige » du modèle (blanche, l'éclairage cuit
+dedans comme pour les autres), teintée face par face : l'acier poli, puis le bout de couleur.
 
 ### Le cœur et la vapeur
 

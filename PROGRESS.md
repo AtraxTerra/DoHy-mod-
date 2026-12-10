@@ -233,6 +233,22 @@ contrôle ».
   bleues et rouges des tubulures restent : elles disent où brancher l'eau et la vapeur. Le pupitre
   suit pour ses cadres d'acier.
 - Collisions : le socle est une boîte carrée (au lieu de trois). 11 985 facettes (12 097 avant).
+- **Les grappes bougent** : les 89 mécanismes s'arrêtent plus bas (bouchon à 226 pixels, bobines de
+  207,5 à 217,5) ; leurs tiges sont dessinées par le jeu (`EprRenderer`, rendu hors de sa tranche de
+  monde, jusqu'à 64 blocs) : 12 pixels de course au-dessus du bouchon, un bout de la couleur du groupe
+  (dans les tons des grappes du RBMK de NTM NEXT). Nouveau paquet `EprConsoleNet.Rods` (l'insertion de
+  0 à 200 et le groupe : 178 octets), envoyé par `EprBlockEntity.broadcastRods` aux joueurs à moins de
+  64 blocs, tous les deux ticks si elles bougent, toutes les deux secondes sinon ; le client glisse d'un
+  envoi à l'autre (`acceptRods`, `rodShown`). La matière `tige` du modèle (blanche, l'éclairage cuit)
+  est teintée face par face ; `EprShapes` exporte l'axe, le pas, le bouchon et la course.
+- **Essayé en jeu** (CI, NTM NEXT 1.0.5, `tmp/epr-grappes`) : 6 vérifications sur 6.
+
+| Vérifié en jeu | Résultat |
+|---|---|
+| Le client reçoit les grappes | oui ; écart au serveur nul à l'arrêt |
+| Démarrage, grappes d'arrêt insérées à 44 % | écart au serveur 0,002 |
+| En marche, pilotage inséré à 54 % | écart au serveur 0,003 |
+| Arrêt d'urgence | la chute vue tick par tick : 34 positions, 26 ticks à mi-course, 0,07 de retard au plus ; tout en bas ensuite |
 
 ### 2026-12-10 (suite) — L'EPR et la turbine modulaire de NTM: Cursed
 
