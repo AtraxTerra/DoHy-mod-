@@ -2688,26 +2688,49 @@ de portée. Le reste du prix est sa place (375 cases) et son combustible, chiffr
 | Assemblages | 241 | 241 places, un objet `hbm:pwr_fuel_*` chacun |
 | Eau à l'entrée / à la sortie du cœur | 295,2 / 320 degrés | 295,2 / 319,8 degrés à pleine puissance |
 | Pression primaire | 155 bar | 155 bar (± 0,5 bar par degré d'écart rapide) |
-| Vapeur | 77 bar, vers la turbine | vapeur dense de NTM (300 degrés), 20 860 mB/t |
+| Vapeur | 77 bar, vers la turbine | vapeur dense de NTM (300 degrés), 187 770 mB/t |
 
 La puissance se paie en combustible au prix de NTM : un assemblage donne l'énergie que NTM lui prête
 dans son propre REP (rendement × chaleur par flux : 5 milliards de TU pour `meu`). À pleine puissance,
 l'EPR use donc un assemblage `meu` toutes les 9 minutes environ (459 000 TU/t contre 5 milliards de TU),
-un cœur entier en 36 heures de jeu ; chaque assemblage reste 36 h dans la cuve. Converties en courant
-par les turbines de NTM (22 HE par mB de vapeur dense, en deux détentes), ces 20 860 mB/t valent environ
-459 000 HE/t, moins le rendement de la turbine (1 pour l'industrielle, 0,85 pour la Léviathan).
+un cœur entier en 36 heures de jeu ; chaque assemblage reste 36 h dans la cuve.
+
+### Le rendement
+
+Chez NTM, la chaleur vaut le courant : 220 TU font d'un mB d'eau 10 mB de vapeur dense, que deux
+détentes rendent en 220 HE (22 HE par mB de vapeur dense), au rendement de la turbine près (1 pour
+l'industrielle, 0,85 pour le Léviathan). Jusqu'au 2026-12-10 l'EPR faisait de même : 20 860 mB/t de
+vapeur dense, 459 000 HE/t, que deux turbines industrielles sur la vapeur dense et deux derrière
+avalaient (mesuré : 457 956 HE/t).
+
+Demandé : « Augmente le rendement de EPR pour qu'il ne fonctionne qu'avec des turbines leviathan » ;
+**neuf fois**, choisi à la question. Pour la même chaleur, l'EPR vaporise neuf fois plus d'eau.
+
+| Grandeur | Avant | Depuis le rendement × 9 | Pourquoi |
+|---|---|---|---|
+| Vapeur dense à pleine puissance | 20 860 mB/t | 187 770 mB/t | 459 000 / 220 × 10, fois 9 |
+| Turbines qui l'avalent | 2 + 2 industrielles (15 000 mB/t de vapeur dense chacune) | 2 Léviathan en cascade ; il faudrait 13 + 13 industrielles | la cuve d'une industrielle, un cinquième par tick ; le Léviathan vide la sienne (un milliard de mB) à chaque tick |
+| Courant | 459 000 HE/t (industrielles, rendement 1) | 3,51 MHE/t (Léviathan, rendement 0,85) ; mesuré : 3 496 151 | 459 000 × 9 × 0,85 |
+| Tours de refroidissement | une grande (2 086 mB/t sur 10 000) | deux grandes (18 777 mB/t sur 20 000) | la vapeur basse pression à condenser |
+| Un assemblage `meu` (5 milliards de TU) | 5 milliards de HE | 38 milliards de HE | il dure autant, 36 h |
+
+Le prix de ce courant est la salle des machines : deux Léviathan, deux grandes tours, un stockage qui
+reçoit 70 MHE par seconde. Le cœur, lui, n'a pas changé : sa chaleur, ses délais et ses protections
+sont ceux d'avant ; seul le secondaire a changé d'échelle (tableau « L'eau »). À consigne réduite
+(16 %), quatre turbines industrielles suffisent encore : le rendement ne l'interdit pas.
 
 ### L'eau
 
 | Grandeur | Valeur | Pourquoi |
 |---|---|---|
-| Chaleur par mB d'eau | 220 TU (200 pour la vaporiser, 20 pour en faire de la vapeur dense) | les pas de NTM : l'eau en vapeur (1 → 100 mB), la vapeur en vapeur dense (10 → 1) |
-| Eau à pleine puissance | 2 086 mB/t | 459 000 / 220 |
-| Réserve des générateurs | 4 000 000 mB | environ 1 400 ticks (72 s) à pleine puissance sans eau, comme la minute et demie d'un vrai GV |
+| Chaleur par mB d'eau | 24,4 TU (220 / 9) | chez NTM, 220 TU : 200 pour la vaporiser, 20 pour en faire de la vapeur dense (l'eau en vapeur, 1 → 100 mB ; la vapeur en vapeur dense, 10 → 1) ; l'EPR en vaporise neuf fois plus pour la même chaleur |
+| Eau à pleine puissance | 18 777 mB/t | 459 000 / 220 × 9 |
+| Réserve des générateurs | 36 000 000 mB | environ 1 400 ticks (72 s) à pleine puissance sans eau, comme la minute et demie d'un vrai GV ; neuf fois les 4 000 000 mB d'avant le rendement, pour la même durée |
 | Arrêt d'urgence | sous 25 % | le niveau bas-bas des GV |
-| Réserve de vapeur | 1 000 000 mB | 48 ticks ; au-delà, les soupapes rejettent |
+| Réserve de vapeur | 9 000 000 mB | 48 ticks ; au-delà, les soupapes rejettent |
 
-Un condenseur de NTM referme la boucle (la vapeur basse pression redevient de l'eau, mB pour mB).
+Deux grandes tours de refroidissement de NTM referment la boucle (la vapeur basse pression redevient de
+l'eau, mB pour mB ; 10 000 mB/t par tour).
 
 ### La neutronique et la conduite
 
@@ -2738,10 +2761,10 @@ criticité, 2 min pour monter de la source à quelques pour cent, puis la rampe 
 | Grandeur | EPR réel | Dans DoHy |
 |---|---|---|
 | Trains de sauvegarde | 4 systèmes de refroidissement de secours indépendants, « 300 % de redondance » (Wikipédia) | 4, chacun suffit seul ; 2 en service pour démarrer |
-| Eau de secours des GV (ASG) | un train par générateur de vapeur | 4 × 400 000 mB, 150 mB/t par train sous 30 % d'eau dans les GV |
+| Eau de secours des GV (ASG) | un train par générateur de vapeur | 4 × 3 600 000 mB, 1 350 mB/t par train sous 30 % d'eau dans les GV (neuf fois les 400 000 mB et 150 mB/t d'avant le rendement : les mêmes durées) |
 | Injection de sécurité | l'eau borée de l'IRWST (NRC, U.S. EPR) | 250 mB/t par train (1 000 avec les 4), eau à 2 500 ppm et 50 degrés, sous 90 % d'eau ou 131 bar |
 | Bâche de l'enceinte (IRWST) | dans l'enceinte, sous le cœur | 2 000 000 mB |
-| Remplissage | — | l'eau alimentaire au-dessus de 50 % des GV : 100 mB/t par bâche ASG, puis 500 mB/t pour l'IRWST |
+| Remplissage | — | l'eau alimentaire au-dessus de 50 % des GV : 900 mB/t par bâche ASG, puis 500 mB/t pour l'IRWST (4 500 mB d'eau alimentaire : l'eau du primaire n'a pas changé d'échelle) |
 | Eau du primaire | environ 300 t | 300 000 mB ; chaleur 3,3 millions de TU par degré, au prorata de l'eau restante |
 | Soupapes du pressuriseur | décharge dans l'enceinte | 176 bar (355 degrés) ; 220 TU par mB qui bout |
 | Cœur découvert | — | sous 35 % d'eau : 10 000 TU par degré pour les gaines à nu ; arrêt d'urgence sous 50 % |

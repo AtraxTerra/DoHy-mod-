@@ -6072,7 +6072,7 @@
           "title": "Les 4 trains",
           "text": [
             "Quatre trains de sauvegarde independants, chacun suffisant seul, comme sur le vrai :",
-            "- sa bache ASG (400 000 mB) nourrit les generateurs de vapeur quand ils passent sous 30 % ;",
+            "- sa bache ASG (3 600 000 mB) nourrit les generateurs de vapeur quand ils passent sous 30 % ;",
             "- sa part de l'injection de securite remplace l'eau du primaire, depuis la bache de l'enceinte (IRWST, 2 000 000 mB d'eau boree) ;",
             "- l'eau alimentaire au-dessus de 50 % remplit les baches ; un reacteur neuf les a pleines ;",
             "- isole un train a la salle de commande (entretien) : il en faut deux en service pour demarrer.",
@@ -6104,11 +6104,16 @@
           "text": [
             "Les brides des tubulures, a la dixieme rangee de blocs, deux par face : vu de face, la bleue a gauche, la rouge a droite, puis la meme alternance tout autour.",
             "- Les bleues prennent l'eau, les rouges rendent la vapeur dense de NTM : branche-leur les tuyaux de NTM.",
-            "- A pleine puissance : 2 086 mB d'eau et 20 860 mB de vapeur dense par tick.",
+            "- A pleine puissance : 18 777 mB d'eau et 187 770 mB de vapeur dense par tick, neuf fois plus que NTM pour la meme chaleur.",
+            "- Seules les turbines Leviathan avalent ce debit : voir la fiche Centrale EPR.",
             "- La vapeur que personne ne prend part a l'air devant les tubulures rouges, et l'eau avec.",
             "- Le dessin s'inspire de NTM NEXT ; rien n'en est copie."
           ]
         }
+      ],
+      "see": [
+        "ntm_epr_pupitre",
+        "ntm_epr_centrale"
       ]
     },
     {
@@ -6219,6 +6224,83 @@
             "- La marge d'arret dit de combien le coeur serait sous-critique, toutes grappes en bas."
           ]
         }
+      ]
+    },
+    {
+      "id": "ntm_epr_centrale",
+      "category": "technique",
+      "order": 9,
+      "icon": "dohy:epr",
+      "title": "Centrale EPR",
+      "card": [
+        "Deux Leviathan, deux tours",
+        "3,5 MHE par tick"
+      ],
+      "summary": [
+        "L'EPR donne neuf fois plus de vapeur que NTM pour la meme chaleur : 187 000 mB de vapeur dense par tick a pleine puissance. Seules les turbines Leviathan de NTM NEXT avalent ce debit."
+      ],
+      "sections": [
+        {
+          "title": "Ce qu'il faut",
+          "text": [
+            "Pour un EPR a pleine puissance, avec les machines de NTM NEXT :",
+            "- un Leviathan sur la vapeur dense, levier tire une fois : 318 000 HE par tick ;",
+            "- un Leviathan derriere lui, sur la vapeur qu'il rend : 3 178 000 HE par tick ;",
+            "- deux grandes tours de refroidissement, qui rendent l'eau (10 000 mB par tick chacune) ;",
+            "- un stockage a sa mesure, un FEnSU : 70 MHE par seconde."
+          ]
+        },
+        {
+          "title": "Le montage",
+          "text": [
+            "Un conduit universel de NTM par fluide, regle sur ce fluide :",
+            "- vapeur dense : d'une bride rouge de l'EPR au flanc du premier Leviathan ;",
+            "- vapeur : du gros bout du premier au gros bout du second ;",
+            "- vapeur basse pression : du flanc du second aux tours ;",
+            "- eau : des tours a une bride bleue de l'EPR ;",
+            "- un cable, de la sortie de courant des deux Leviathan (au sol, au petit bout) au stockage."
+          ]
+        },
+        {
+          "title": "Le Leviathan",
+          "text": [
+            "Couche, 5 x 5 x 15, un gros bout et un petit. Trois piquages de fluide, qui prennent ou rendent selon le conduit :",
+            "- un de chaque cote, au sol, sur la partie large, du cote du corps etroit ;",
+            "- un au milieu du gros bout, a deux blocs du sol.",
+            "Son levier est sur le flanc de la partie large, a cote du piquage, a un bloc du sol.",
+            "- Un clic, main vide, sans s'accroupir : il passe de la vapeur a la vapeur dense.",
+            "- Un clic de trop : le levier fait le tour de quatre vapeurs, trois clics de plus y ramenent.",
+            "! Le conduit de vapeur dense ne se raccorde au Leviathan qu'une fois le levier tire."
+          ]
+        },
+        {
+          "title": "L'eau",
+          "text": [
+            "L'eau tourne en boucle : les tours rendent aux generateurs de vapeur ce que les turbines ont pris.",
+            "- Il faut la premiere eau, par une bride bleue : les generateurs de vapeur en tiennent 36 millions de mB.",
+            "- Sous 30 % les baches de secours s'y versent ; sous 25 %, arret d'urgence."
+          ]
+        },
+        {
+          "title": "Sans Leviathan",
+          "text": [
+            "Une turbine industrielle de NTM prend au plus 15 000 mB de vapeur dense par tick : il en faudrait treize, et treize autres derriere.",
+            "- La vapeur que les turbines ne prennent pas part aux soupapes, et l'eau avec.",
+            "- Sans eau qui revient, le reacteur s'arrete sur niveau bas en une minute environ.",
+            "- A consigne reduite (16 %), deux turbines industrielles et deux derriere suffisent encore."
+          ]
+        },
+        {
+          "title": "A l'arret",
+          "text": [
+            "Les pompes primaires chauffent le primaire : meme a l'arret, meme sans combustible, l'EPR donne un filet de vapeur tant qu'il a de l'eau.",
+            "- Environ 27 500 HE par tick avec les deux Leviathan."
+          ]
+        }
+      ],
+      "see": [
+        "ntm_epr",
+        "ntm_epr_pupitre"
       ]
     },
     {

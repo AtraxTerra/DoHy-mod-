@@ -2449,7 +2449,8 @@ monde : l'eau, la vapeur, le combustible, le bore. Échelle : **1 TU/t = 10 kW**
 **Le combustible.** Les assemblages de REP de NTM NEXT (`hbm:pwr_fuel_*`), un objet par assemblage,
 **241 places**. Chacun porte l'énergie que NTM lui donne dans son propre REP (rendement × chaleur par
 flux) : 5 milliards de TU pour l'uranium moyennement enrichi (`meu`), soit 36 h à pleine puissance,
-jusqu'à 12,5 milliards pour le schrabidium. L'EPR n'en tire pas plus que NTM : il la tire plus vite.
+jusqu'à 12,5 milliards pour le schrabidium. L'EPR n'en tire pas plus de chaleur que NTM : il la tire
+plus vite — et, depuis le rendement × 9, il en fait neuf fois plus de vapeur (voir « La centrale »).
 Il brûle assemblage par assemblage (un neuf prend plus de puissance qu'un usé) ; un assemblage épuisé
 sort tout seul, cuve ouverte, en **`hbm:pwr_fuel_hot_*`, chaud : à refroidir dans la piscine** (ou
 neuf, s'il n'avait pas servi).
@@ -2484,14 +2485,17 @@ nulle, **295,2 → 319,8 degrés à pleine puissance** (Wikipédia : 295,2 et 32
 variations rapides de température, le pressuriseur la ramène à 155 bar.
 
 **La vapeur.** L'eau alimentaire (l'eau de NTM, `minecraft:water`) entre par les brides des **quatre
-tubulures bleues** dans les générateurs de vapeur (4 millions de mB ; on ne les dessine pas, on voit la
-cuve). La chaleur la vaporise en **vapeur dense de NTM (`hbm:hotsteam`, 300 degrés)** : 220 TU par mB
-d'eau, qui donne 10 mB de vapeur dense — comme chez NTM, l'eau en vapeur puis la vapeur en vapeur
-dense. À pleine puissance : **20 860 mB/t de vapeur dense** pour 2 086 mB/t d'eau. Elle sort par les
-brides des **quatre tubulures rouges** (1 million de mB de réserve) vers les turbines de NTM, qui la
-détendent en vapeur puis en vapeur basse pression (un condenseur rend l'eau) : 22 HE par mB de vapeur
-dense, soit environ 459 000 HE/t. Si personne ne la prend, les **soupapes de décharge** la rejettent à
-l'atmosphère (nuages devant les tubulures rouges, sifflement) et l'eau est perdue.
+tubulures bleues** dans les générateurs de vapeur (36 millions de mB ; on ne les dessine pas, on voit
+la cuve). La chaleur la vaporise en **vapeur dense de NTM (`hbm:hotsteam`, 300 degrés)**, 10 mB par mB
+d'eau — comme chez NTM, l'eau en vapeur puis la vapeur en vapeur dense — mais **neuf fois plus que lui
+pour la même chaleur** : 220 TU y vaporisent 9 mB d'eau, là où NTM en vaporise un (le rendement de
+l'EPR, `EprBlockEntity.YIELD`, depuis le 2026-12-10). À pleine puissance : **187 770 mB/t de vapeur
+dense** pour 18 777 mB/t d'eau. Elle sort par les brides des **quatre tubulures rouges** (9 millions
+de mB de réserve) vers les turbines de NTM, qui la détendent en vapeur puis en vapeur basse pression
+(une tour de refroidissement rend l'eau) : 22 HE par mB de vapeur dense pour une turbine parfaite,
+18,7 pour un Léviathan (85 %), la seule turbine qui avale ce débit — **3,5 MHE/t** (voir « La
+centrale »). Si personne ne la prend, les **soupapes de décharge** la rejettent à l'atmosphère (nuages
+devant les tubulures rouges, sifflement) et l'eau est perdue.
 
 **Les piquages** sont les brides des huit tubulures, à la dixième rangée de blocs (9 au-dessus du
 socle), deux par face : vu de face, la bleue à gauche, la rouge à droite ; puis, en tournant, la même
@@ -2542,17 +2546,120 @@ réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds) — sa
 | 241 assemblages `meu` par la case des neufs | chargés, marge d'arrêt 17 506 pcm à 2 500 ppm |
 | 10 poudres de bore | réserve de 500 ppm |
 | Démarrage, 10 min, eau pleine, turbine qui prend tout | 99,9 %, 307,3 degrés (295,2 → 319,5), 155,0 bar, bore 1 538 ppm, pilotage à 14 % |
-| Un tick à pleine puissance | 20 640 mB de vapeur dense (`hbm:hotsteam`) |
+| Un tick à pleine puissance | 186 960 mB de vapeur dense (`hbm:hotsteam`) à 99,8 % (2026-12-10 ; 20 640 avant le rendement) |
 | Piquages de vapeur (brides des quatre tubulures rouges, face dehors) | 1 500 mB pris à chacune ; rien par le dessus ni par les anciennes vannes des coins |
 | Piquages d'eau (brides des quatre tubulures bleues) | 1 000 mB entrés par chacune ; les anciens piquages du radier sont fermés ; la lave refusée |
 | Objets par le radier | 2 assemblages `mox` dans la case des neufs |
-| Vapeur que personne ne prend | réserve pleine, 20 710 mB/t rejetés, nuages devant les tubulures rouges |
+| Vapeur que personne ne prend | réserve pleine (9 000 000 mB), 187 155 mB/t rejetés, nuages devant les tubulures rouges (2026-12-10 ; 20 710 avant le rendement) |
 | Eau coupée à pleine puissance | arrêt d'urgence « niveau bas des GV » après 1 450 ticks, à 25 % |
 | 3 s après | puissance 5,2 %, chaleur résiduelle 20 564 TU/t, voyants rouges |
 | Cuve ouverte, assemblage à moitié usé | sort en `hbm:pwr_fuel_hot_meu` ; l'épuisé sort seul |
 | Casser un réacteur chargé de 30 | 1 EPR et 64 assemblages au sol |
 | Réacteur cassé puis reposé, conduits de NTM restés en place (2026-12-10) | ils se détachent puis se raccordent seuls ; l'eau restée dans la tour de refroidissement (10 000 mB) repart vers le réacteur |
 | Un cache de capacité de NeoForge sur une bride bleue, réacteur cassé puis reposé (2026-12-10) | avant le correctif : il garde la cuve du réacteur cassé, puis une cuve périmée ; après : plus rien, puis la nouvelle cuve |
+
+### La centrale : deux Léviathan (2026-12-10)
+
+Demandé : « Augmente le rendement de EPR pour qu'il ne fonctionne qu'avec des turbines leviathan ».
+Deux choix faits à la question : **neuf fois**, et la chaleur des pompes à l'arrêt gardée.
+
+**Le rendement.** Chez NTM, 220 TU font d'un mB d'eau 10 mB de vapeur dense, dont la détente rend
+220 HE : une TU, une HE. L'EPR faisait de même — 459 000 TU/t, 459 000 HE/t, que quatre turbines
+industrielles avalaient (essayé le matin : 457 956 HE/t). Il vaporise maintenant **neuf fois plus d'eau
+pour la même chaleur** (`EprBlockEntity.YIELD`).
+
+- **Le cœur n'en sait rien** : sa chaleur, ses températures, ses délais et ses protections sont ceux
+  d'avant (`EprCore` n'a pas changé d'une ligne de calcul ; `tools/EprCoreTest.java` tient ses nombres
+  de référence).
+- **Seul le secondaire a changé d'échelle** : tout ce qui s'y compte en mB est neuf fois plus grand —
+  les générateurs de vapeur (36 millions de mB), la réserve de vapeur (9 millions), les bâches ASG
+  (3,6 millions chacune, 1 350 mB/t, remplies à 900 mB/t) — pour que les niveaux, les seuils et les
+  durées restent les mêmes. La bâche de l'enceinte est de l'eau du primaire : elle garde son échelle
+  (4 500 mB d'eau alimentaire en font 500).
+- **L'écran** reçoit les mêmes entiers courts qu'avant et multiplie par le rendement.
+- **Une sauvegarde d'avant est convertie au chargement** (elle n'a pas la clé `yield`) : un réacteur
+  déjà posé retrouve ses niveaux, au lieu de se réveiller presque à sec.
+- **Le combustible** ne dure ni plus ni moins : chaque assemblage rend neuf fois plus de vapeur.
+
+**Pourquoi le Léviathan.** Une turbine à vapeur industrielle de NTM prend au plus un cinquième de sa
+cuve par tick : 15 000 mB/t de vapeur dense (le matin, à 10 410 mB/t, NTM l'affichait à 69 %). Pour
+187 000 mB/t il en faudrait treize, et treize autres pour la vapeur qu'elles rendent. Le Léviathan
+(`hbm:machine_chungus`, 5 × 5 × 15, deux cuves d'un milliard de mB) vide sa cuve à chaque tick, à 85 %
+de rendement.
+
+| Machine de NTM | Nombre | Rôle |
+|---|---|---|
+| Léviathan, levier tiré une fois : **vapeur dense** (HP) | 1 | 187 000 mB/t de vapeur dense → dix fois plus de vapeur ; 318 000 HE/t |
+| Léviathan, levier laissé : **vapeur** (BP) | 1 | 1 870 000 mB/t de vapeur → 18 700 mB/t de vapeur basse pression ; 3 178 000 HE/t |
+| Grande tour de refroidissement (`hbm:machine_tower_large`) | 2 | 10 000 mB/t chacune ; il y en a 18 700 à condenser (93,5 %) |
+| FEnSU (`hbm:machine_battery_redd`) | 1 | il reçoit tout : 70 MHE par seconde |
+
+**Le montage essayé** (en CI, avec les mods du serveur : NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1,
+CrankShaft 1.7.1 ; tout posé comme le joueur le pose, les multiblocs par leur pose, les conduits et les
+câbles un par un, le levier tiré à la main). Le réacteur regarde le nord, son pupitre devant lui ; la
+salle des machines est derrière.
+
+- **Les deux Léviathan** sont côte à côte, couchés nord-sud, cinq cases entre eux. Un Léviathan a un
+  petit bout (l'alternateur) et un gros (la turbine, sa partie large de quatre cases). **Trois piquages
+  de fluide**, qui prennent ou rendent selon le fluide du conduit : un de chaque côté de la partie
+  large, au sol, contre le corps étroit ; un au milieu du gros bout, à deux blocs du sol. **La sortie de
+  courant** est au sol, au milieu du petit bout. **Le levier** est sur le flanc droit de la partie
+  large (le gros bout vers soi), à côté du piquage, à un bloc du sol. Posé vers le sud, cœur en
+  (0, 0, 0) : piquages en (−2, 0, 0) à l'ouest, (2, 0, 0) à l'est, (0, 2, 4) au sud ; courant en
+  (0, 0, −10) au nord ; levier en (2, 1, 1), face est.
+- **Vapeur dense** (`hbm:hotsteam`) : un conduit descend de la bride rouge de la face arrière, file
+  entre les deux machines et entre dans le flanc du premier Léviathan. Il ne s'y raccorde **qu'une fois
+  le levier tiré** : avant, la machine n'en veut pas.
+- **Vapeur** (`hbm:steam`) : un collecteur derrière les deux machines, du gros bout de l'une au gros
+  bout de l'autre.
+- **Vapeur basse pression** (`hbm:spentsteam`) : du flanc du second Léviathan au couloir d'une case
+  entre les deux tours (9 × 9 au sol, 13 de haut) ; le conduit y touche trois piquages de chacune.
+- **Eau** (`minecraft:water`) : le long de l'autre flanc des deux tours, puis vers la bride bleue de la
+  face est du réacteur.
+- **Courant** : un câble (`hbm:cable`) devant les deux sorties, jusqu'à un pied du FEnSU.
+
+96 conduits universels (`hbm:fluid_pipe`), chacun réglé sur son fluide, et 19 câbles.
+
+**Pas de volant.** Le Léviathan n'emmagasine rien : réacteur à pleine puissance, la centrale rend
+3,42 MHE/t en moyenne sur ses cinq premières secondes, 3,49 ensuite.
+
+**À l'arrêt aussi.** Les pompes primaires chauffent le primaire (3 600 TU/t) et les générateurs de
+vapeur évacuent cette chaleur : un réacteur à l'arrêt, même sans combustible, donne encore un filet de
+vapeur tant qu'il a de l'eau — 27 570 HE/t aux deux Léviathan (3 604 avant le rendement). Gardé, à la
+demande.
+
+**L'eau tourne en boucle** : les tours rendent aux générateurs de vapeur ce que les turbines ont pris,
+le niveau de l'EPR ne bouge plus. Il faut seulement la première eau, par une bride bleue (27 millions
+de mB à l'essai ; les machines en gardent environ 56 000 en route).
+
+**Sans Léviathan.** La vapeur que les turbines ne prennent pas part aux soupapes, et l'eau avec. Conduit
+de vapeur dense cassé à pleine puissance : la réserve pleine, 187 155 mB/t rejetés, 18 715 mB/t d'eau
+perdus ; les bâches ASG démarrent à 30 %, l'arrêt d'urgence « niveau bas des GV » tombe à 25 % : parti
+de 75 % d'eau, cela fait 50 secondes (d'après les débits mesurés). Des turbines industrielles suffisent
+encore **à puissance réduite** : deux sur la vapeur dense et deux derrière avalent 30 000 mB/t, soit la
+consigne à 16 % (calculé d'après leurs cuves, pas essayé).
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| Une sauvegarde d'avant le rendement (3 000 000 mB d'eau, 500 000 de vapeur, ASG 400 000 / 200 000 / 0 / 400 000) | relue : 27 000 000, 4 500 000, ASG 3 600 000 / 1 800 000 / 0 / 3 600 000 ; réécrite et relue : inchangée |
+| Les machines posées | Léviathan : 201 cases, 4 piquages ; tour : 1 053 cases, 12 piquages ; FEnSU : 450 cases, 6 pieds — aux places lues dans les données de NTM |
+| Avec Space 1.0.2 | le Léviathan est sa variante (`ChungusSpaceBlockEntity`) ; rendement lu sur la machine : 0,85 |
+| Le levier du Léviathan HP, tiré à la main | de vapeur → vapeur basse pression à vapeur dense → vapeur ; cuves d'un milliard de mB |
+| Les raccords | 21 attendus, tous faits ; celui du conduit de vapeur dense seulement après le levier ; aucun le long d'une paroi sans piquage |
+| Eau par la bride bleue de l'est, vapeur par la rouge du sud | 27 000 000 mB entrés par la bleue (75 % de 36 000 000), 0 par la rouge |
+| Vapeur à pleine puissance (99,8 %, 457 013 TU/t) | 186 960 mB/t, tout pris par le Léviathan HP, 0 rejeté, réserve vide |
+| Léviathan HP | 186 960 mB/t de vapeur dense → 1 869 600 mB/t de vapeur, **317 832 HE/t** |
+| Léviathan BP | 1 869 600 mB/t de vapeur → 18 696 mB/t de vapeur basse pression, **3 178 319 HE/t** |
+| En tout | **3 496 151 HE/t** : 7,65 HE par TU (9 × 0,85), 7,63 fois la centrale du matin ; les mêmes nombres à deux essais |
+| Ce que NTM affiche | Léviathan HP 318 kHE, Léviathan BP 3,18 MHE ; tours 9 350 mB sur 10 000 chacune ; FEnSU +69,99 MHE/s |
+| Tours de refroidissement | 18 696 mB/t condensés à deux, jamais pleines (au plus 9 351 mB sur 10 000), panaches |
+| Eau de l'EPR, boucle fermée | 26 944 362 → 26 944 357 mB en 660 ticks |
+| FEnSU | 3 496 151 HE/t stockés, tout ce que sortent les turbines |
+| L'écran du réacteur | 187 110 mB/t, 75 % d'eau ; les entiers envoyés tiennent en 16 bits (2 994, 20 772) |
+| Réacteur à l'arrêt, sans combustible | 1 474 mB/t de vapeur dense, 27 570 HE/t |
+| Pupitre | lié à 9 blocs, écrans en marche, 997 ‰ côté client |
+| Conduit de vapeur dense cassé, à pleine puissance | réserve 9 000 000 mB, 187 155 mB/t rejetés, « SOUPAPES DES GV OUVERTES » à l'écran, 18 715 mB/t d'eau perdus |
+| Eau perdue, depuis 40,5 % | ASG au tick 204 à 29,94 % (203 calculés), arrêt d'urgence « niveau bas des GV » au tick 339 à 24,95 % (135 ticks après, 135 calculés) : les durées de l'ancienne échelle (2 080 mB/t vaporisés, 600 d'ASG) |
 
 ### La salle de commande
 
@@ -2720,13 +2827,14 @@ d'environ 170 m², noyée sans pompe). DoHy reprend les trois (`EprCore`, `EprBl
 
 **Quatre trains de sauvegarde**, chacun suffisant seul (4 × 100 %) :
 
-- sa **bâche ASG** (alimentation de secours des générateurs de vapeur, 400 000 mB) : sous 30 % d'eau
-  dans les GV, chaque train en service y verse 150 mB/t ;
+- sa **bâche ASG** (alimentation de secours des générateurs de vapeur, 3 600 000 mB) : sous 30 %
+  d'eau dans les GV, chaque train en service y verse 1 350 mB/t ;
 - sa part de l'**injection de sécurité** (250 mB/t) : l'eau borée (2 500 ppm, 50 degrés) de la **bâche
   de l'enceinte** (l'IRWST, 2 000 000 mB) entre dans le primaire quand il manque d'eau (sous 90 %) ou de
   pression (sous 131 bar) ;
-- l'eau alimentaire au-dessus de 50 % des GV remplit les bâches ASG (100 mB/t chacune), puis l'IRWST
-  (500 mB/t). Un réacteur neuf les a pleines ;
+- l'eau alimentaire au-dessus de 50 % des GV remplit les bâches ASG (900 mB/t chacune), puis l'IRWST
+  (500 mB/t, pour 4 500 mB d'eau alimentaire : l'eau du primaire n'a pas changé d'échelle avec le
+  rendement). Un réacteur neuf les a pleines ;
 - un train s'**isole** à la salle de commande (l'entretien : l'EPR est fait pour en avoir un en
   maintenance en marche). **Il en faut deux en service pour démarrer.**
 
@@ -2807,6 +2915,10 @@ dégradé rend ses assemblages, chauds, et relâche un peu de radon.
 | IRWST remplie | la cuve cède 5 878 ticks plus tard ; corium dans le récupérateur, `corium=true` (hublots lumineux, vus de nuit) ; primaire à 1 bar |
 | IRWST vidée | radier percé 12 002 ticks plus tard (10 min) : 15 blocs de corium de NTM dessous, 30 000 mSv/s à la porte, radon, retombées, message à tout le serveur |
 | Casser le réacteur percé | aucun EPR au sol ; 9 blocs de corium au fond du récupérateur, 24 bouffées de radon |
+
+*Relevé avant le rendement × 9 du 2026-12-10 : les mB des bâches ASG y sont à l'ancienne échelle (neuf
+fois plus aujourd'hui : 14 400 000 mB pour les quatre) ; les durées et les niveaux n'ont pas changé
+(voir « La centrale »).*
 | Rayonnement à la porte | intact et vide : 0 ; 4 assemblages `hbm:pwr_fuel_hot_meu` sortis : 200 mSv/s (50 chacun) ; cœur dégradé à 50 % : 100 de plus |
 | Cœur dégradé à 10 %, puis renoyé (Three Mile Island) | pas de fusion, gaines à 87 degrés ; démarrage refusé (« endommagé ») ; cuve vidée : 241 assemblages, tous chauds ; le cœur est réparé |
 

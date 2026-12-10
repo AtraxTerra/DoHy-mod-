@@ -213,6 +213,52 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-10 (suite) — Le réacteur EPR : rendement × 9, la centrale à deux Léviathan
+
+Demandé : « Augmente le rendement de EPR pour qu'il ne fonctionne qu'avec des turbines leviathan ».
+Deux questions posées d'abord : de combien (réponse : « ×9 ») ; faut-il supprimer la vapeur que donnent
+les pompes à l'arrêt (réponse : « Non, laisser »).
+
+- **Le rendement** (`EprBlockEntity.YIELD = 9`) : pour la même chaleur du cœur, le secondaire vaporise
+  neuf fois plus d'eau — 187 770 mB/t de vapeur dense à pleine puissance, pour 18 777 mB/t d'eau. Une
+  turbine industrielle de NTM en prend 15 000 : il en faudrait treize et treize ; le Léviathan prend
+  tout.
+- **Le cœur ne change pas** (`EprCore` : un commentaire). Tout ce qui se compte en mB au secondaire
+  change d'échelle avec le rendement — générateurs de vapeur (36 millions de mB), réserve de vapeur
+  (9 millions), bâches ASG (3,6 millions, 1 350 mB/t, remplies à 900 mB/t) — pour garder les niveaux,
+  les seuils et les durées. La bâche de l'enceinte, eau du primaire, garde la sienne (4 500 mB d'eau
+  alimentaire en font 500).
+- **Les sauvegardes d'avant sont converties au chargement** (clé `yield`, absente : rendement 1) : un
+  réacteur déjà posé garde ses niveaux, au lieu de se réveiller à 11 % d'eau au mieux, sous le seuil de
+  l'arrêt d'urgence.
+- **L'écran** (`EprMenu`, `EprScreen`) reçoit les mêmes entiers de 16 bits qu'avant et multiplie par le
+  rendement ; le débit de l'ASG s'écrit avec son espace des milliers.
+- **La centrale, montée et mesurée en jeu** avec les mods du serveur : l'EPR et son pupitre, deux
+  Léviathan en cascade (le premier sur la vapeur dense, levier tiré à la main), deux grandes tours de
+  refroidissement, un FEnSU ; 96 conduits, 19 câbles. **3 496 151 HE/t**, les mêmes nombres à deux
+  essais ; des captures envoyées, dont un plan annoté.
+- **Ce que le rendement n'interdit pas** : à consigne réduite (16 %), deux turbines industrielles et
+  deux derrière avalent encore toute la vapeur (calculé, pas essayé). Un vrai verrou serait un autre
+  lot.
+- **Documentation** : « La vapeur », « La sûreté » et une section « La centrale » dans
+  `docs/CONTENU_DOHY.md` ; la fiche d'encyclopédie « Centrale EPR », la fiche « Réacteur EPR » à jour.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| Une sauvegarde d'avant le rendement | 3 000 000 mB d'eau, 500 000 de vapeur, ASG 400 000 / 200 000 / 0 / 400 000 → 27 000 000, 4 500 000, 3 600 000 / 1 800 000 / 0 / 3 600 000 |
+| Le levier du Léviathan HP, tiré à la main | vapeur dense → vapeur ; son conduit ne se raccorde qu'après |
+| Les raccords | 21 attendus, tous faits |
+| Vapeur à pleine puissance (99,8 %) | 186 960 mB/t, tout pris par le Léviathan HP, 0 rejeté |
+| Léviathan HP, Léviathan BP | 317 832 HE/t, 3 178 319 HE/t : **3 496 151 HE/t**, 7,65 HE par TU, 7,63 fois les quatre turbines industrielles |
+| Tours de refroidissement | 18 696 mB/t à deux, au plus 9 351 mB sur 10 000 chacune |
+| Eau de l'EPR, boucle fermée | 26 944 362 → 26 944 357 mB en 660 ticks |
+| FEnSU | 3 496 151 HE/t stockés |
+| L'écran du réacteur | 187 110 mB/t ; entiers envoyés : 2 994, 20 772 |
+| Réacteur à l'arrêt, sans combustible | 27 570 HE/t (3 604 avant le rendement) |
+| Conduit de vapeur dense cassé | réserve 9 000 000 mB, 187 155 mB/t rejetés, « SOUPAPES DES GV OUVERTES » |
+| Eau perdue, depuis 40,5 % | ASG au tick 204 (203 calculés), arrêt d'urgence « niveau bas des GV » 135 ticks plus tard (135 calculés) |
+| `tools/EprCoreTest.java` | la conduite automatique tient ses nombres de référence |
+
 ### 2026-12-10 (suite) — Le réacteur EPR : une chaîne de production essayée avec NTM, les piquages
 
 Demandé : « Peux-tu tester une chaîne de production avec EPR, la console, une ou plusieurs turbine pour
