@@ -142,7 +142,7 @@ public final class EprCore {
     public static final double IRWST_MB = 2_000_000.0d;
     /** L'injection de securite : au plus 1 000 mB par tick, 250 par train de sauvegarde. */
     public static final double RIS_RATE = 1_000.0d;
-    /** La chaleur qu'un mB d'eau emporte en bouillant, comme dans les generateurs de vapeur. */
+    /** La chaleur qu'un mB d'eau du primaire emporte en bouillant : celle de l'eau de NTM. */
     static final double LATENT = 220.0d;
     /** La temperature de l'eau de la bache. */
     static final double IRWST_T = 50.0d;

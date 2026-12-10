@@ -397,9 +397,12 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         g.text(Ui.PIXEL, "EAU", x, y + 66, 3.5f, Ui.MUTED);
         int tx = x + 12;
         g.text(Ui.PIXEL, f0(level * 100.0f) + " %", tx, y + 8, 4.0f, Ui.TEXT);
-        g.text(Ui.PIXEL, big(menu.unsigned(EprMenu.STEAM_RATE)), tx, y + 18, 4.0f, Ui.TEXT);
+        // l'eau et la vapeur arrivent a l'echelle d'avant le rendement (des entiers courts) : fois YIELD
+        g.text(Ui.PIXEL, big((long) menu.unsigned(EprMenu.STEAM_RATE) * EprBlockEntity.YIELD), tx, y + 18, 4.0f,
+                Ui.TEXT);
         g.text(Ui.PIXEL, "MB/T", tx, y + 24, 3.5f, Ui.MUTED);
-        g.text(Ui.PIXEL, big(menu.get(EprMenu.STEAM_TANK) * 1000L), tx, y + 34, 4.0f, Ui.TEXT);
+        g.text(Ui.PIXEL, big(menu.get(EprMenu.STEAM_TANK) * 1000L * EprBlockEntity.YIELD), tx, y + 34, 4.0f,
+                Ui.TEXT);
         g.text(Ui.PIXEL, "EN CUVE", tx, y + 40, 3.5f, Ui.MUTED);
         if (menu.get(EprMenu.VENTED) > 0) {
             g.text(Ui.PIXEL, "SOUPAPES", tx, y + 50, 4.0f, ORANGE);
@@ -542,7 +545,8 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
         tip(g, mouseX, mouseY, TAB_SAFETY.x(), TAB_SAFETY.y(), TAB_SAFETY.w(), TAB_SAFETY.h(), List.of("Surete",
                 "Les quatre trains de sauvegarde, l'enceinte, l'accident grave"));
         tip(g, mouseX, mouseY, 252, 166, 8, 56, List.of("Generateurs de vapeur",
-                "Eau " + big(menu.get(EprMenu.WATER) * 1000L) + " / " + big(EprBlockEntity.WATER) + " mB",
+                "Eau " + big(menu.get(EprMenu.WATER) * 1000L * EprBlockEntity.YIELD) + " / "
+                        + big(EprBlockEntity.WATER) + " mB",
                 "Arret d'urgence sous 25 %", "Les baches ASG les alimentent sous 30 %"));
         if (safety) {
             safetyTips(g, mouseX, mouseY);
@@ -587,7 +591,7 @@ public final class EprScreen extends UiContainerScreen<EprMenu> {
             long asg = Math.round(menu.get(EprMenu.ASG_1 + i) / 1000.0d * EprBlockEntity.ASG_MB);
             tip(g, mouseX, mouseY, x, 42, 26, 76, List.of("Train de sauvegarde " + (i + 1),
                     "Bache ASG " + big(asg) + " / " + big(EprBlockEntity.ASG_MB) + " mB",
-                    "ASG : " + EprBlockEntity.ASG_RATE + " mB/t aux generateurs de vapeur sous 30 %",
+                    "ASG : " + big(EprBlockEntity.ASG_RATE) + " mB/t aux generateurs de vapeur sous 30 %",
                     "RIS : " + f0(EprCore.RIS_RATE / EprBlockEntity.TRAINS) + " mB/t d'eau boree au primaire",
                     "Remplie par l'eau alimentaire au-dessus de 50 %"));
             Button b = TRAIN_BUTTONS[i];

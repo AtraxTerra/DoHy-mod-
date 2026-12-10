@@ -47,12 +47,26 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * <h2>L'eau et la vapeur</h2>
  *
  * <p>L'eau alimentaire ({@code minecraft:water}, l'eau de NTM) entre par les brides des tubulures
- * bleues et remplit les generateurs de vapeur (4 millions de mB, le niveau). La chaleur
+ * bleues et remplit les generateurs de vapeur (36 millions de mB, le niveau). La chaleur
  * qu'ils reprennent au primaire la vaporise en vapeur dense de NTM ({@code hbm:hotsteam}, 300
- * degres) : 220 TU par mB d'eau, qui donne 10 mB de vapeur dense, comme chez NTM (l'eau en vapeur,
- * puis la vapeur en vapeur dense). La vapeur sort par les brides des tubulures rouges, vers
- * les turbines de NTM (1 million de mB en reserve) ; si personne ne la prend, les soupapes de
- * decharge a l'atmosphere la rejettent, et l'eau est perdue.
+ * degres) : un mB d'eau donne 10 mB de vapeur dense, comme chez NTM (l'eau en vapeur, puis la
+ * vapeur en vapeur dense). La vapeur sort par les brides des tubulures rouges, vers les turbines
+ * de NTM (9 millions de mB en reserve) ; si personne ne la prend, les soupapes de decharge a
+ * l'atmosphere la rejettent, et l'eau est perdue.
+ *
+ * <h2>Le rendement</h2>
+ *
+ * <p>Chez NTM, 220 TU font d'un mB d'eau 10 mB de vapeur dense, dont la detente rend 220 HE : une TU,
+ * une HE. L'EPR fait mieux, {@link #YIELD} fois : 220 TU y vaporisent 9 mB d'eau (90 mB de vapeur
+ * dense), soit 187 770 mB de vapeur dense par tick a pleine puissance pour 18 777 mB d'eau. C'est
+ * trop pour les turbines industrielles de NTM (15 000 mB de vapeur dense par tick chacune : il en
+ * faudrait treize, et treize autres derriere elles) ; c'est la mesure du Leviathan, qui prend tout.
+ *
+ * <p>Le coeur n'en sait rien : sa chaleur, ses temperatures et ses delais sont ceux d'avant. Seul le
+ * secondaire a change d'echelle, et tout ce qui s'y compte en mB avec lui ({@link #YIELD} fois plus :
+ * les generateurs de vapeur, la reserve de vapeur, les baches ASG et leurs debits), pour que les
+ * niveaux, les seuils et les durees restent les memes. Une sauvegarde d'avant est convertie au
+ * chargement (voir {@link #loadAdditional}).
  *
  * <h2>Le combustible et le bore</h2>
  *
@@ -66,11 +80,12 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * <h2>La surete : quatre trains de sauvegarde</h2>
  *
  * <p>Comme le vrai, l'EPR a quatre trains de sauvegarde independants, chacun suffisant seul. Chacun a
- * sa bache d'eau de secours (l'ASG, 400 000 mB) qui alimente les generateurs de vapeur quand leur
- * niveau passe sous 30 % (150 mB/t par train), et sa part de l'injection de securite (250 mB/t, depuis
- * la bache de l'enceinte). L'eau alimentaire au-dessus de 50 % remplit les baches ASG (100 mB/t
- * chacune) et la bache de l'enceinte (500 mB/t). Un train s'isole a la salle de commande ; il en faut
- * deux en service pour demarrer.
+ * sa bache d'eau de secours (l'ASG, 3,6 millions de mB) qui alimente les generateurs de vapeur quand
+ * leur niveau passe sous 30 % (1 350 mB/t par train), et sa part de l'injection de securite (250 mB/t,
+ * depuis la bache de l'enceinte). L'eau alimentaire au-dessus de 50 % remplit les baches ASG (900 mB/t
+ * chacune) et la bache de l'enceinte (500 mB/t, pour 4 500 mB d'eau alimentaire : l'eau du primaire
+ * n'a pas change d'echelle). Un train s'isole a la salle de commande ; il en faut deux en service pour
+ * demarrer.
  *
  * <h2>Le rayonnement</h2>
  *
@@ -81,21 +96,29 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  */
 public class EprBlockEntity extends BlockEntity implements WorldlyContainer, DirectSource {
 
-    public static final int WATER = 4_000_000;
-    public static final int STEAM = 1_000_000;
-    /** La chaleur d'un mB d'eau jusqu'a la vapeur dense : 200 TU pour la vaporiser, 20 pour la secher. */
-    public static final double HEAT_PER_MB = 220.0d;
+    /**
+     * Le rendement du secondaire : pour la meme chaleur du coeur, l'EPR vaporise neuf fois plus d'eau
+     * que NTM (220 TU par mB), et donne donc neuf fois plus de vapeur dense et de courant. Tout ce
+     * qui se compte en mB au secondaire est a cette echelle.
+     */
+    public static final int YIELD = 9;
+
+    public static final int WATER = 4_000_000 * YIELD;
+    public static final int STEAM = 1_000_000 * YIELD;
+    /** La chaleur d'un mB d'eau jusqu'a la vapeur dense : chez NTM, 200 TU pour la vaporiser, 20 pour la secher. */
+    public static final double HEAT_PER_MB = 220.0d / YIELD;
     /** Un mB d'eau donne 10 mB de vapeur dense. */
     public static final int STEAM_PER_MB = 10;
 
     /** Les quatre trains de sauvegarde : leurs baches ASG, leur debit, leur remplissage. */
     public static final int TRAINS = 4;
-    public static final int ASG_MB = 400_000;
-    public static final int ASG_RATE = 150;
+    public static final int ASG_MB = 400_000 * YIELD;
+    public static final int ASG_RATE = 150 * YIELD;
     public static final double ASG_START = 0.30d;
     public static final double REFILL_LEVEL = 0.50d;
-    public static final int ASG_REFILL = 100;
-    public static final int IRWST_REFILL = 500;
+    public static final int ASG_REFILL = 100 * YIELD;
+    /** L'eau alimentaire que prend la bache de l'enceinte : {@link #YIELD} mB en font un de la bache. */
+    public static final int IRWST_REFILL = 500 * YIELD;
     /** Il faut deux trains en service pour demarrer. */
     public static final int TRAINS_TO_START = 2;
 
@@ -335,7 +358,10 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             }
         }
         if (used < spare && core.irwst() < EprCore.IRWST_MB) {
-            used += (int) Math.ceil(core.fillIrwst(Math.min(IRWST_REFILL, spare - used)));
+            // l'eau du primaire n'a pas change d'echelle : YIELD mB d'eau alimentaire en font un de la bache
+            int offered = Math.min(IRWST_REFILL, spare - used);
+            double taken = core.fillIrwst(offered / (double) YIELD);
+            used += Math.min(offered, (int) Math.ceil(taken * YIELD));
         }
         if (used > 0) {
             waterTank.set(0, FluidResource.of(Fluids.WATER), water - used);
@@ -725,10 +751,11 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             case EprMenu.HEAT -> clamp(core.heat() / 100.0d);
             case EprMenu.DECAY -> clamp(core.decayHeat() / 10.0d);
             case EprMenu.SG_LEVEL -> clamp(sgLevel() * 1000.0d);
-            case EprMenu.STEAM_RATE -> clamp(core.removed() / HEAT_PER_MB * STEAM_PER_MB);
-            case EprMenu.VENTED -> clamp(vented);
-            case EprMenu.STEAM_TANK -> clamp(steam() / 1000.0d);
-            case EprMenu.WATER -> clamp(water() / 1000.0d);
+            // l'eau et la vapeur vont a l'ecran en entiers courts, a l'echelle d'avant : il multiplie par YIELD
+            case EprMenu.STEAM_RATE -> clamp(core.removed() / HEAT_PER_MB * STEAM_PER_MB / YIELD);
+            case EprMenu.VENTED -> vented > 0.0d ? Math.max(1, clamp(vented / YIELD)) : 0;
+            case EprMenu.STEAM_TANK -> clamp(steam() / (1000.0d * YIELD));
+            case EprMenu.WATER -> clamp(water() / (1000.0d * YIELD));
             case EprMenu.LOADED -> core.loaded();
             case EprMenu.SPENT -> core.spent();
             case EprMenu.BURNUP -> clamp(core.averageBurnup() * 1000.0d);
@@ -812,6 +839,7 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
         ContainerHelper.saveAllItems(output, items);
         output.putInt("water", water());
         output.putInt("steam", steam());
+        output.putInt("yield", YIELD);
         double[] state = core.saveState();
         output.putInt("core_size", state.length);
         for (int i = 0; i < state.length; i++) {
@@ -832,8 +860,11 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         ContainerHelper.loadAllItems(input, items);
-        int water = Math.max(0, Math.min(WATER, input.getIntOr("water", 0)));
-        int steam = Math.max(0, Math.min(STEAM, input.getIntOr("steam", 0)));
+        // l'eau, la vapeur et les baches sont a l'echelle du rendement : une sauvegarde d'avant lui (sans
+        // "yield", rendement 1) est convertie, pour retrouver ses niveaux et non un reacteur presque a sec
+        int savedYield = Math.max(1, input.getIntOr("yield", 1));
+        int water = scaled(input.getIntOr("water", 0), savedYield, WATER);
+        int steam = scaled(input.getIntOr("steam", 0), savedYield, STEAM);
         if (water > 0) {
             waterTank.set(0, FluidResource.of(Fluids.WATER), water);
         }
@@ -852,12 +883,17 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
         core.loadRods(input.getIntArray("rods").orElse(null));
         int[] savedAsg = input.getIntArray("asg").orElse(null);
         for (int i = 0; i < TRAINS; i++) {
-            asg[i] = savedAsg != null && i < savedAsg.length ? Math.max(0, Math.min(ASG_MB, savedAsg[i])) : ASG_MB;
+            asg[i] = savedAsg != null && i < savedAsg.length ? scaled(savedAsg[i], savedYield, ASG_MB) : ASG_MB;
         }
         int off = input.getIntOr("trains_off", 0);
         for (int i = 0; i < TRAINS; i++) {
             trains[i] = (off & (1 << i)) == 0;
         }
+    }
+
+    /** Une quantite du secondaire (mB) sauvegardee a un autre rendement, ramenee a celui-ci et bornee. */
+    static int scaled(int amount, int savedYield, int max) {
+        return (int) Math.max(0L, Math.min(max, (long) amount * YIELD / savedYield));
     }
 
     // -- Les cases (entonnoirs, convoyeurs) --------------------------------------------------------
