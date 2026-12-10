@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/porte_marche_corium.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "textures": {
+    "acier_sombre": "dohy:block/epr/acier_sombre",
+    "beton": "dohy:block/epr/beton",
+    "corium": "dohy:block/epr/corium",
+    "ecran_marche": "dohy:block/epr/ecran_marche",
+    "hublot_corium": "dohy:block/epr/hublot_corium",
+    "particle": "dohy:block/epr/acier_sombre",
+    "porte": "dohy:block/epr/porte"
+  }
+}

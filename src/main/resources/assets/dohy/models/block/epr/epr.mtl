@@ -1,0 +1,164 @@
+newmtl acier
+Ka 0 0 0
+Kd 1 1 1
+map_Kd acier
+
+newmtl acier_sombre
+Ka 0 0 0
+Kd 1 1 1
+map_Kd acier_sombre
+
+newmtl beton
+Ka 0 0 0
+Kd 1 1 1
+map_Kd beton
+
+newmtl bobine
+Ka 0 0 0
+Kd 1 1 1
+map_Kd bobine
+
+newmtl carte_alarme_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd carte_alarme
+
+newmtl carte_arret_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd carte_arret
+
+newmtl carte_eteint
+Ka 0 0 0
+Kd 1 1 1
+map_Kd carte_eteint
+
+newmtl carte_marche_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd carte_marche
+
+newmtl chaud
+Ka 0 0 0
+Kd 1 1 1
+map_Kd chaud
+
+newmtl corium_l15
+Ka 1.0333 1.0333 1.0333
+Kd 1 1 1
+map_Kd corium
+
+newmtl cuve
+Ka 0 0 0
+Kd 1 1 1
+map_Kd cuve
+
+newmtl ecran_alarme_l12
+Ka 0.8333 0.8333 0.8333
+Kd 1 1 1
+map_Kd ecran_alarme
+
+newmtl ecran_arret_l12
+Ka 0.8333 0.8333 0.8333
+Kd 1 1 1
+map_Kd ecran_arret
+
+newmtl ecran_marche_l12
+Ka 0.8333 0.8333 0.8333
+Kd 1 1 1
+map_Kd ecran_marche
+
+newmtl ecrans_alarme_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd ecrans_alarme
+
+newmtl ecrans_arret_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd ecrans_arret
+
+newmtl ecrans_eteint
+Ka 0 0 0
+Kd 1 1 1
+map_Kd ecrans_eteint
+
+newmtl ecrans_marche_l11
+Ka 0.7667 0.7667 0.7667
+Kd 1 1 1
+map_Kd ecrans_marche
+
+newmtl fond
+Ka 0 0 0
+Kd 1 1 1
+map_Kd fond
+
+newmtl forge
+Ka 0 0 0
+Kd 1 1 1
+map_Kd forge
+
+newmtl froid
+Ka 0 0 0
+Kd 1 1 1
+map_Kd froid
+
+newmtl hublot
+Ka 0 0 0
+Kd 1 1 1
+map_Kd hublot
+
+newmtl hublot_corium_l15
+Ka 1.0333 1.0333 1.0333
+Kd 1 1 1
+map_Kd hublot_corium
+
+newmtl jaune
+Ka 0 0 0
+Kd 1 1 1
+map_Kd jaune
+
+newmtl mecanisme
+Ka 0 0 0
+Kd 1 1 1
+map_Kd mecanisme
+
+newmtl noir
+Ka 0 0 0
+Kd 1 1 1
+map_Kd noir
+
+newmtl porte
+Ka 0 0 0
+Kd 1 1 1
+map_Kd porte
+
+newmtl puits
+Ka 0 0 0
+Kd 1 1 1
+map_Kd puits
+
+newmtl pupitre
+Ka 0 0 0
+Kd 1 1 1
+map_Kd pupitre
+
+newmtl rayures
+Ka 0 0 0
+Kd 1 1 1
+map_Kd rayures
+
+newmtl soudure
+Ka 0 0 0
+Kd 1 1 1
+map_Kd soudure
+
+newmtl tableau
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tableau
+
+newmtl tableau_au
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tableau_au
