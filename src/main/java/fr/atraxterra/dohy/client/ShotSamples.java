@@ -346,12 +346,12 @@ public final class ShotSamples {
                     + String.format(Locale.ROOT, "%.2f", c.pourShown()) + ", cuve cedee depuis "
                     + String.format(Locale.ROOT, "%.0f s", serverVessel));
         }));
-        ShotHarness.SHOTS.add(server("g_coulee_bas", 40, player -> view(player, -3.0d, 1.95d, -1.2d, 0.5d, 2.1d,
+        ShotHarness.SHOTS.add(server("g_coulee_bas", 40, player -> view(player, 0.5d, 2.05d, -2.4d, 0.5d, 1.95d,
                 2.5d)));
         ShotHarness.SHOTS.add(server("c_nuit", 40, player -> command(player, "time set 18000")));
         ShotHarness.SHOTS.add(server("g_coulee_nuit", 0, player -> view(player, -5.2d, 3.1d, -3.4d, 0.5d, 1.9d,
                 2.5d)));
-        ShotHarness.SHOTS.add(server("g_dessous_nuit", 30, player -> view(player, -3.0d, 1.95d, -1.2d, 0.5d, 2.1d,
+        ShotHarness.SHOTS.add(server("g_dessous_nuit", 30, player -> view(player, 0.5d, 2.05d, -2.4d, 0.5d, 1.95d,
                 2.5d)));
         // Le corium se repand sous le reacteur : la coulee avancee a 140 s
         ShotHarness.SHOTS.add(server("c_etale", 80, player -> {
@@ -373,10 +373,12 @@ public final class ShotSamples {
                 }
             }
             int total = under[0] + under[1] + under[2];
-            verdict("repandu", total >= 35 && ring >= 8, "sous le reacteur : " + coriumText(under) + " ; dans la"
+            verdict("repandu", total >= 38 && ring >= 10, "sous le reacteur : " + coriumText(under) + " ; dans la"
                     + " tranchee : " + coriumText(trench) + " ; " + ring + " case(s) au-dela du socle");
             view(player, -7.5d, 6.5d, -6.0d, 0.5d, 0.0d, 2.5d);
         }));
+        ShotHarness.SHOTS.add(server("g_etale_haut", 30, player -> view(player, -3.5d, 9.0d, -5.5d, 0.5d, -0.5d,
+                2.5d)));
         ShotHarness.SHOTS.add(server("g_tranchee", 30, player -> view(player, -6.8d, 1.8d, -1.5d, -3.6d, -1.6d,
                 2.5d)));
         // NTM fait figer son corium : on attend une minute
@@ -396,7 +398,7 @@ public final class ShotSamples {
         }));
         // La coulee finit : un filet a 290 s
         ShotHarness.SHOTS.add(server("c_mince", 60, player -> set(serverReactor(), "vesselSeconds", 290.0d)));
-        ShotHarness.SHOTS.add(server("g_mince", 0, player -> view(player, -3.0d, 1.95d, -1.2d, 0.5d, 2.1d, 2.5d)));
+        ShotHarness.SHOTS.add(server("g_mince", 0, player -> view(player, 0.5d, 2.05d, -2.4d, 0.5d, 1.95d, 2.5d)));
         ShotHarness.SHOTS.add(client("v_mince", 0, () -> {
             EprBlockEntity c = clientReactor();
             verdict("filet", c != null && c.pourShown() > 0.1f && c.pourShown() < 0.4f, c == null ? "rien"
