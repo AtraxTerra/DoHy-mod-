@@ -2400,18 +2400,22 @@ Olkiluoto 3, Flamanville 3 (pleine puissance en décembre 2025) ; Hinkley Point 
 Le réacteur est **la cuve elle-même**, nue, ronde et lisse, comme sur les deux images données par le
 joueur : une planche en coupe d'une cuve de réacteur à eau sous pression et une image de synthèse d'une
 cuve d'EPR (refait le 2026-12-10 à la demande : « refais le modèle et les textures, je veux qu'elles
-soient lisses et rondes comme sur les images »). C'est un **vrai maillage**, plus des
-boîtes : `tools/epr_assets.py` décrit la machine en surfaces de révolution (pixels, 16 par bloc), en
-tire 12 097 facettes, les range case par case et écrit un fichier OBJ par case, que charge NeoForge
+soient lisses et rondes comme sur les images »), puis repris le même jour (« le socle doit être
+carré, et prend la palette de couleur des blocs de NTM NEXT pour la cuve ») : le socle redevient un
+bloc carré, et les aciers prennent les couleurs des blocs du réacteur à eau pressurisée de NTM NEXT.
+C'est un **vrai maillage**, plus des boîtes : `tools/epr_assets.py` décrit la machine en surfaces de
+révolution, le socle en bloc carré (pixels, 16 par bloc), en tire 11 985 facettes, les range case par
+case (le socle est coupé aux limites des cases) et écrit un fichier OBJ par case, que charge NeoForge
 (`"loader": "neoforge:obj"`) ; les états de bloc le tournent selon `facing`. De bas en haut :
 
-- **le puits de cuve** : un socle rond de béton, son collier d'acier à rayures jaunes et noires ; sur la
-  face avant, **la porte du sas** (la commande, son écran d'état) entre **deux hublots ronds** sur le
-  récupérateur de corium ; au milieu, l'ouverture du puits, sous le fond de cuve ;
+- **le socle** : un **bloc carré de béton** de 77 pixels de côté sur sa plinthe, sa **bande de danger**
+  jaune et noire en haut, tout autour, et son rebord d'acier ; sur la face avant, **la porte du sas**
+  (la commande, son écran d'état) entre **deux hublots ronds** sur le récupérateur de corium ; au milieu
+  de la dalle, l'ouverture ronde du puits de cuve, sous le fond de cuve ;
 - **quatre colonnes** sur les diagonales et **une ceinture d'appui** au pied de la virole : elles
   portent la cuve et laissent voir tout le fond ;
-- **la cuve** : le **fond hémisphérique**, bleuté (sans traversée, comme sur l'EPR), la virole et ses
-  deux cordons de soudure, la virole porte-tubulures, plus épaisse ;
+- **la cuve** : le **fond hémisphérique**, un ton plus sombre (sans traversée, comme sur l'EPR), la
+  virole et ses deux cordons de soudure, la virole porte-tubulures, plus épaisse ;
 - **huit tubulures forgées**, deux par face (les quatre boucles), leur congé contre la virole, leur
   alésage dans l'ombre : **bride bleue, froide : l'eau alimentaire entre** ; **bride rouge, chaude : la
   vapeur dense sort** ;
@@ -2428,17 +2432,39 @@ chaque sommet y prend le point de sa normale lissée. D'une facette à l'autre l
 marche, reflet compris, et le jeu n'ombre plus rien lui-même (`"shade_quads": false`, sans occlusion
 ambiante). La lumière vient d'en haut, de devant et de la gauche ; elle tourne avec la machine.
 
+**Les couleurs sont celles des blocs de NTM NEXT.** Les aciers prennent la palette de son réacteur à
+eau pressurisée : un gris d'ardoise à peine bleu-violet. Le relevé (la couleur moyenne et les cinq
+tons principaux de chaque texture, lus dans le jar en CI ; aucune image gardée, rien de copié) :
+
+| Matière de l'EPR | Couleur | Prise sur (NTM NEXT 1.0.5) |
+|---|---|---|
+| Acier de cuve | `#62626c` | `pwr_casing` (`#5c5c65`, `#686871`) |
+| Fond de cuve | `#5a5a66` | `pwr_block` (`#52525e`, `#64646e`) |
+| Pièces forgées (brides, tubulures, oreilles) | `#787884` | le ton clair de `pwr_block` |
+| Soudures | `#3f3f4b` | le ton sombre de `pwr_block` |
+| Acier brut (colonnes, écrous, cadres) | `#444450` | le ton sombre de `pwr_casing` |
+| Tubes des mécanismes | `#939399` | `pwr_control_top` (`#939393`, `#a7a7a7`) |
+| Bobines | `#3b464f` | `pwr_control_side` (`#3b464f`) |
+| Acier poli (goujons) | `#a7a7ae` | le ton clair de `pwr_control_top` |
+| Béton du socle | `#7d7d7d` | `concrete` (`#797979`, `#7d7d7d`) |
+| Bande de danger, cadre de la porte | `#f3cc00` et `#262626` | `concrete_ext_hazard` |
+
+Les brides des tubulures restent peintes, bleue (froide) et rouge (chaude) : elles disent où brancher
+l'eau et la vapeur.
+
 Les décors sont peints (128 × 128, lisses), dans l'esprit de NTM NEXT : la porte et ses trois écrans
-(arrêt, marche, alarme), les hublots, le fond du puits, le bain de corium, et le collier de rayures
-(une bande qui fait le tour, l'éclairage d'un cylindre cuit dedans). L'écran de la porte luit. Quand
+(arrêt, marche, alarme), les hublots, le fond du puits, le bain de corium, et la bande de danger (une
+rangée par face du socle, chacune éclairée selon sa face ; les rayures se suivent d'une face à la
+suivante). L'écran de la porte luit. Quand
 le corium est dans le récupérateur, **les deux hublots rougeoient et le fond du puits s'emplit d'un
 bain d'oxydes fondus**, croûté de noir, éclairés même la nuit (la commande prend l'état `corium=true`,
 et son maillage porte ces trois lumières). Rien n'est copié de NTM ni des images données.
 
 Les boîtes de collision viennent des mêmes cotes, en gros (jamais un cube entier : une case pleine
 arrêterait la lumière du ciel au-dessus de ses voisines). L'objet est le réacteur au dixième, le même
-maillage à 20 facettes par tour. Retirés de l'ancien modèle : le socle carré, le berceau et le
-palonnier jaunes, la plaque antisismique, les feux d'obstacle.
+maillage à 20 facettes par tour. Retirés du premier modèle : le berceau et le palonnier jaunes, la
+plaque antisismique, les feux d'obstacle (son socle carré, retiré avec eux, est revenu à la demande,
+redessiné).
 
 ### Le cœur et la vapeur
 

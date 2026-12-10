@@ -213,6 +213,27 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-10 (suite) — Le réacteur EPR : le socle carré, les couleurs de NTM NEXT
+
+Demandé : « Le modèle du réacteur ne me conviens pas trop, le socle doit être carré, et prend la
+palette de couleur des blocs de NTM NEXT pour la cuve, et ajoute une animation des barres de
+contrôle ».
+
+- **Le socle est carré** (`tools/epr_assets.py`) : un bloc de béton de 77 pixels de côté sur sa
+  plinthe, la bande de danger jaune et noire tout autour, un rebord d'acier, la dalle percée de
+  l'ouverture ronde du puits ; la porte et les deux hublots sur sa face avant. Nouveaux outils du
+  script : `square_lathe` (un profil tiré sur les quatre faces d'un bloc, arêtes vives),
+  `square_ring` (une dalle carrée percée d'un rond) et `add_poly_split` (un polygone plat coupé aux
+  limites des cases) ; l'image de la bande a une rangée par face, éclairée selon sa face.
+- **Les couleurs de NTM NEXT** : relevées dans le jar de NTM NEXT 1.0.5 en CI (couleur moyenne et
+  cinq tons principaux par texture, `tmp/ntm-inspect`, aucune image gardée). Les aciers prennent le
+  gris d'ardoise des blocs de son réacteur à eau pressurisée (`pwr_casing`, `pwr_block`,
+  `pwr_control`), le béton celui de `concrete`, la bande et le cadre de la porte les couleurs de
+  `concrete_ext_hazard`. Le tableau est dans « Le modèle » (`docs/CONTENU_DOHY.md`). Les brides
+  bleues et rouges des tubulures restent : elles disent où brancher l'eau et la vapeur. Le pupitre
+  suit pour ses cadres d'acier.
+- Collisions : le socle est une boîte carrée (au lieu de trois). 11 985 facettes (12 097 avant).
+
 ### 2026-12-10 (suite) — L'EPR et la turbine modulaire de NTM: Cursed
 
 Demandé : « Avec ntm cursed addon le réacteur est compatible avec les turbines custom ? », puis « Oui »

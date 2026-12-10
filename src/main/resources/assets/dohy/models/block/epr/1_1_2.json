@@ -8,6 +8,7 @@
   "ambientocclusion": false,
   "textures": {
     "acier_sombre": "dohy:block/epr/acier_sombre",
+    "beton": "dohy:block/epr/beton",
     "particle": "dohy:block/epr/acier_sombre",
     "puits": "dohy:block/epr/puits"
   }

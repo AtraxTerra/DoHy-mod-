@@ -11,9 +11,9 @@ L'EPR (Framatome, EDF, Siemens) est un reacteur a eau sous pression de troisieme
 4590 MW thermiques, quatre boucles, 155 bar. DoHy en montre la cuve, nue, ronde et lisse, comme sur
 les deux images donnees par le joueur (une planche en coupe, une image de synthese) :
 
-  - le puits de cuve : un socle rond de beton, son collier d'acier a rayures, la porte du sas (le
-    bloc de commande, son ecran d'etat) entre deux hublots ronds sur le recuperateur de corium (ils
-    luisent quand le corium y est, et le fond du puits avec eux) ;
+  - le puits de cuve : un socle carre de beton, sa bande de danger, son rebord d'acier, la porte du
+    sas (le bloc de commande, son ecran d'etat) entre deux hublots ronds sur le recuperateur de
+    corium (ils luisent quand le corium y est, et le fond du puits avec eux) ;
   - quatre colonnes et une ceinture d'appui, qui laissent voir le fond de cuve ;
   - la cuve : le fond hemispherique (sans traversee, comme sur l'EPR), la virole et ses deux
     soudures, la virole porte-tubulures, plus epaisse ;
@@ -23,11 +23,11 @@ les deux images donnees par le joueur (une planche en coupe, une image de synthe
   - le couvercle bombe, ses oreilles de levage et la foret des 89 mecanismes de grappes, ranges
     comme les 89 grappes du coeur (voir EprRods) : adaptateur, bobines, tube de course.
 
-Tout est decrit ici en surfaces de revolution (pixels, 16 par bloc), dans le repere de la machine :
-x vers la droite vue de face, y vers le haut, z vers l'arriere ; la face avant regarde le nord. Le
-script en tire un maillage par case (5 x 15 x 5), au format OBJ que charge NeoForge
-("loader": "neoforge:obj"), les etats des blocs (commande et parties, tournes selon facing), le
-modele d'objet (la machine au dixieme, moins de facettes) et les boites de collision
+Tout est decrit ici en surfaces de revolution, le socle en bloc carre (pixels, 16 par bloc), dans
+le repere de la machine : x vers la droite vue de face, y vers le haut, z vers l'arriere ; la face
+avant regarde le nord. Le script en tire un maillage par case (5 x 15 x 5), au format OBJ que charge
+NeoForge ("loader": "neoforge:obj"), les etats des blocs (commande et parties, tournes selon
+facing), le modele d'objet (la machine au dixieme, moins de facettes) et les boites de collision
 (EprShapes.java).
 
 La cuve est ronde : 48 facettes par tour, des fonds en vraies calottes. Elle est lisse : chaque
@@ -238,13 +238,13 @@ class HD:
 
 def porte(t):
     """La porte du sas : cadre a rayures, vantail d'acier renforce, volant jaune, la place de l'ecran."""
-    t.fill("#3c434b")
-    t.stripes(2.8, "#e3b326", "#1f2024", 45.0, t.rect_mask(0, 0, 16, 16))
-    t.rect(1.2, 1.2, 14.8, 16, "#59636e")
+    t.fill("#444450")
+    t.stripes(2.8, DANGER[0], DANGER[1], 45.0, t.rect_mask(0, 0, 16, 16))
+    t.rect(1.2, 1.2, 14.8, 16, "#5f5f68")
     t.noise(0.04, 2.0, t.rect_mask(1.2, 1.2, 14.8, 16))
     t.bevel(1.2, 1.2, 14.8, 16, 0.5, 1.25, 0.6)
     for v in (11.5, 14.0):
-        t.rect(1.7, v, 14.3, v + 0.9, "#4b545e")
+        t.rect(1.7, v, 14.3, v + 0.9, "#52525e")
         t.seam_h(v, 0.2, 1.3, 1.0)
     # l'ecran (u 9 a 13, v 4 a 9) dans son cadre
     t.rect(8.4, 3.4, 13.6, 9.6, "#23272c")
@@ -259,9 +259,9 @@ def porte(t):
                (4.4 - 2.2 * math.cos(a) - 0.25 * math.sin(a), 6.8 - 2.2 * math.sin(a) + 0.25 * math.cos(a)),
                (4.4 - 2.2 * math.cos(a) + 0.25 * math.sin(a), 6.8 - 2.2 * math.sin(a) - 0.25 * math.cos(a))]
         t.paint(t.polygon_mask(pts), "#c39424")
-    t.bolt(4.4, 6.8, 0.6, "#8c949c")
+    t.bolt(4.4, 6.8, 0.6, "#8c8c94")
     for v in (3.0, 9.6):
-        t.rect(13.9, v, 14.8, v + 1.6, "#2b3036")
+        t.rect(13.9, v, 14.8, v + 1.6, "#2e2e36")
 
 
 
@@ -289,17 +289,17 @@ def ecran(etat):
 
 def hublot_base(t):
     """Un hublot rond : sa couronne d'acier boulonnee ; rend la vitre (rayon 6,2 sur 8)."""
-    t.fill("#40464e")
+    t.fill("#444450")
     d = np.sqrt((t.U - 8.0) ** 2 + (t.V - 8.0) ** 2)
     # la couronne, bombee : claire en haut a gauche, sombre en bas a droite
     lit = np.clip(0.5 - ((t.U - 8.0) + (t.V - 8.0)) / 16.0, 0.0, 1.0)
-    crown = hexc("#5d6670")[None, None, :] * (0.72 + 0.5 * lit)[..., None]
+    crown = hexc("#5f5f68")[None, None, :] * (0.72 + 0.5 * lit)[..., None]
     t.paint(t.ring_mask(8, 8, 6.2, 8.2), np.clip(crown, 0, 1))
     t.shade(t.ring_mask(8, 8, 7.7, 8.2), 0.72)
     t.shade(t.ring_mask(8, 8, 6.2, 6.6), 0.6)
     for k in range(8):
         a = math.radians(22.5 + 45.0 * k)
-        t.bolt(8 + 7.15 * math.cos(a), 8 + 7.15 * math.sin(a), 0.42, "#9aa2aa")
+        t.bolt(8 + 7.15 * math.cos(a), 8 + 7.15 * math.sin(a), 0.42, "#9b9ba3")
     return (d <= 6.2).astype(float)
 
 
@@ -510,27 +510,32 @@ FILL = (-0.60, 0.15, 0.78)    # un contre-jour faible, pour que le dos ne soit p
 LON0, LON_SPAN = -180.0, 450.0
 MAT_W, MAT_H = 512, 256
 
-# nom : (couleur, brillant, largeur du reflet)
+# nom : (couleur, brillant, largeur du reflet). Les aciers prennent la palette des blocs du
+# reacteur a eau pressurisee de NTM NEXT (pwr_casing, pwr_block, pwr_control) : un gris d'ardoise a
+# peine bleu-violet ; le beton, celui de son concrete ; la bande du socle, son concrete_ext_hazard.
+# Seules les couleurs moyennes en sont lues (le releve est dans PROGRESS) : rien n'est copie.
 MATIERES = {
-    "cuve": ("#8a939d", 0.22, 14.0),          # l'acier de cuve, satine
-    "fond": ("#7f97b3", 0.26, 14.0),          # le fond de cuve, bleute comme sur les images
-    "forge": ("#a7afb7", 0.30, 20.0),         # les pieces forgees usinees : brides, tubulures
-    "soudure": ("#6b737c", 0.10, 10.0),       # les cordons de soudure
-    "acier": ("#bcc3ca", 0.45, 28.0),         # l'acier poli : goujons, tiges
-    "acier_sombre": ("#4d535b", 0.22, 16.0),  # l'acier brut : appuis, ecrous, cadres
-    "mecanisme": ("#c5cbd1", 0.45, 28.0),     # les tubes des mecanismes de grappes
-    "bobine": ("#41474f", 0.18, 12.0),        # leurs bobines
+    "cuve": ("#62626c", 0.22, 14.0),          # l'acier de cuve : le gris des pwr_casing
+    "fond": ("#5a5a66", 0.26, 14.0),          # le fond de cuve, un ton plus sombre (pwr_block)
+    "forge": ("#787884", 0.30, 20.0),         # les pieces forgees usinees : le clair des pwr_block
+    "soudure": ("#3f3f4b", 0.10, 10.0),       # les cordons de soudure : leur sombre
+    "acier": ("#a7a7ae", 0.45, 28.0),         # l'acier poli : goujons, tiges (le clair des pwr_control)
+    "acier_sombre": ("#444450", 0.22, 16.0),  # l'acier brut : appuis, ecrous, cadres
+    "mecanisme": ("#939399", 0.45, 28.0),     # les tubes des mecanismes de grappes (pwr_control)
+    "bobine": ("#3b464f", 0.18, 12.0),        # leurs bobines : le bleu-gris des pwr_control
     "froid": ("#2f69bd", 0.30, 18.0),         # la bride des tubulures froides
     "chaud": ("#bf3a2c", 0.30, 18.0),         # celle des tubulures chaudes
-    "beton": ("#a3a29b", 0.00, 8.0),          # le beton du puits
+    "beton": ("#7d7d7d", 0.00, 8.0),          # le beton du socle : celui de NTM
     "noir": ("#131518", 0.05, 8.0),           # l'ombre d'un alesage
     "pupitre": ("#39414b", 0.20, 14.0),       # la tole peinte du pupitre de conduite
     "jaune": ("#d6a32a", 0.25, 16.0),         # le socle de son arret d'urgence
 }
 
-RAYURES_W, RAYURES_H = 1024, 16
-RAYURES_TURN = 40  # paires de rayures par tour
+# Les couleurs de danger de NTM (concrete_ext_hazard) : la bande du socle, le cadre de la porte.
+DANGER = ("#f3cc00", "#262626")
 
+RAYURES_W, RAYURES_H = 512, 64
+RAYURES_PAIRS = 12  # paires de rayures par face du socle
 
 def unit(v):
     n = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
@@ -569,21 +574,26 @@ def matiere_image(name):
 
 
 def rayures_image():
-    """Le collier de rayures du puits : en travers le tour (comme les matieres), de haut en bas ses
-    cinq pixels ; l'eclairage d'un cylindre debout y est cuit."""
+    """La bande de danger du socle : une rangee par face (nord, est, sud, ouest, de haut en bas),
+    chacune eclairee selon sa face ; en travers la face d'un coin a l'autre, de haut en bas la bande.
+    Les rayures se suivent d'une face a la suivante en tournant."""
     w, h = RAYURES_W * SS, RAYURES_H * SS
-    n = normals_grid(w, h, lat=0.0)
-    lon = (LON0 + LON_SPAN * (np.arange(w) + 0.5) / w)[None, :]
-    v = ((np.arange(h) + 0.5) / h)[:, None]
-    s = lon / 360.0 * RAYURES_TURN + v * 0.8
+    rows = h // len(SIDES)
+    u = ((np.arange(w) + 0.5) / w)[None, :]
+    v = ((np.arange(rows) + 0.5) / rows)[:, None]
+    slant = (COLLAR[1] - COLLAR[0]) * RAYURES_PAIRS / (2.0 * BASE_LIP)  # des rayures a 45 degres
+    s = u * RAYURES_PAIRS + v * slant
     frac = s - np.floor(s)
     t = np.clip((np.abs(frac - 0.5) - 0.25) / 0.06 + 0.5, 0, 1)[..., None]
-    rgb = hexc("#e3b326")[None, None, :] * t + hexc("#1f2024")[None, None, :] * (1 - t)
-    rgb = rgb * shade_np(n)[..., None] + gloss_np(n, 0.15, 14.0)[..., None]
+    stripes = hexc(DANGER[0])[None, None, :] * t + hexc(DANGER[1])[None, None, :] * (1 - t)
+    parts = []
+    for radial, _ in SIDES:
+        n = np.array(radial)[None, None, :]
+        parts.append(stripes * shade_np(n)[..., None] + gloss_np(n, 0.15, 14.0)[..., None])
+    rgb = np.concatenate(parts, axis=0)
     rgb = np.clip(rgb, 0, 1).reshape(RAYURES_H, SS, RAYURES_W, SS, 3).mean(axis=(1, 3))
     out = np.concatenate([rgb, np.ones((RAYURES_H, RAYURES_W, 1))], axis=-1)
     return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
-
 
 def texture_images(names):
     images = {}
@@ -788,6 +798,81 @@ def slab_box(out, x0, y0, z0, x1, y1, z1, mat, skip=()):
             add_face(out, corners, [normal] * 4, mat)
 
 
+def grid_cuts(lo, hi):
+    """Les limites de cases strictement entre lo et hi."""
+    found = []
+    k = math.floor(lo / 16.0) + 1
+    while k * 16.0 < hi - 1e-6:
+        if k * 16.0 > lo + 1e-6:
+            found.append(k * 16.0)
+        k += 1
+    return found
+
+
+def clip_half(poly, axis, limit, keep_low):
+    """Un polygone coupe par une droite : ce qui reste du cote demande (Sutherland-Hodgman)."""
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        inside_p = p[axis] <= limit + 1e-9 if keep_low else p[axis] >= limit - 1e-9
+        inside_q = q[axis] <= limit + 1e-9 if keep_low else q[axis] >= limit - 1e-9
+        if inside_p:
+            out.append(p)
+        if inside_p != inside_q:
+            t = (limit - p[axis]) / (q[axis] - p[axis])
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def add_split(out, corners, normal, mat, uv=None, light=0):
+    """Un rectangle plat (ses quatre coins dans l'ordre, les uv de meme), coupe aux limites des
+    cases. Ses deux cotes ne doivent pas avancer le long d'un meme axe."""
+    c0, c1, _, c3 = corners
+    es, et = vsub(c1, c0), vsub(c3, c0)
+
+    def cuts(edge):
+        found = {0.0, 1.0}
+        for axis in range(3):
+            if abs(edge[axis]) < 1e-9:
+                continue
+            for limit in grid_cuts(min(c0[axis], c0[axis] + edge[axis]), max(c0[axis], c0[axis] + edge[axis])):
+                found.add((limit - c0[axis]) / edge[axis])
+        return sorted(found)
+
+    if any(abs(es[axis]) > 1e-9 and abs(et[axis]) > 1e-9 for axis in range(3)):
+        raise SystemExit("add_split : un rectangle de travers")
+
+    def point(a, b):
+        return vadd(c0, vadd(vmul(es, a), vmul(et, b)))
+
+    def tex(a, b):
+        top = (uv[0][0] + (uv[1][0] - uv[0][0]) * a, uv[0][1] + (uv[1][1] - uv[0][1]) * a)
+        low = (uv[3][0] + (uv[2][0] - uv[3][0]) * a, uv[3][1] + (uv[2][1] - uv[3][1]) * a)
+        return (top[0] + (low[0] - top[0]) * b, top[1] + (low[1] - top[1]) * b)
+
+    sa, ta = cuts(es), cuts(et)
+    for a0, a1 in zip(sa, sa[1:]):
+        for b0, b1 in zip(ta, ta[1:]):
+            quad = ((a0, b0), (a1, b0), (a1, b1), (a0, b1))
+            add_face(out, [point(a, b) for a, b in quad], [normal] * 4, mat,
+                     [tex(a, b) for a, b in quad] if uv is not None else None, light)
+
+
+def box_split(out, x0, y0, z0, x1, y1, z1, mat, skip=()):
+    """Une boite a faces plates, coupee aux limites des cases (skip : les faces a ne pas faire)."""
+    quads = {
+        "north": ([(x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0)], (0.0, 0.0, -1.0)),
+        "south": ([(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)], (0.0, 0.0, 1.0)),
+        "west": ([(x0, y1, z0), (x0, y1, z1), (x0, y0, z1), (x0, y0, z0)], (-1.0, 0.0, 0.0)),
+        "east": ([(x1, y1, z1), (x1, y1, z0), (x1, y0, z0), (x1, y0, z1)], (1.0, 0.0, 0.0)),
+        "up": ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0.0, 1.0, 0.0)),
+        "down": ([(x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0)], (0.0, -1.0, 0.0)),
+    }
+    for name, (corners, normal) in quads.items():
+        if name not in skip:
+            add_split(out, corners, normal, mat)
+
+
 def lonlat(n):
     """La longitude (None au pole) et la latitude d'une normale, en degres."""
     lat = math.degrees(math.asin(max(-1.0, min(1.0, n[1]))))
@@ -835,9 +920,11 @@ def face_uv(face):
 # Le reacteur
 # --------------------------------------------------------------------------------------------
 
-BASE_R = 38.5         # le puits de cuve : un socle rond de beton
+BASE_HALF = 38.5      # le socle : un bloc carre de beton, de 77 pixels de cote
+BASE_LIP = 39.25      # sa plinthe et sa bande de danger, un rien en saillie
 BASE_TOP = 26
-COLLAR = (19.5, 24.5)  # son collier d'acier, a rayures
+COLLAR = (19.5, 24.5)  # la bande de danger, jaune et noire
+BASE_EDGE = 37.0      # le rebord d'acier de la dalle, tout autour
 PIT_R = 21            # l'ouverture du puits, sous le fond de cuve
 PIT_FLOOR = 21
 LEG_RHO = 31.5        # les quatre colonnes d'appui, sur les diagonales
@@ -865,7 +952,7 @@ NOZZLE_Y = 152        # l'axe des tubulures : leur bride tient dans la dixieme r
 NOZZLE_OFF = 16       # deux tubulures par face, a 16 pixels de part et d'autre du milieu
 PORTHOLES = ((24.0, 13.0), (56.0, 13.0))  # les hublots du recuperateur, sous les tubulures de devant
 PORTHOLE_R = 5.6
-PORTHOLE_Z = 3.2
+PORTHOLE_Z = 0.6       # la vitre, en saillie de la face du socle (z = 1,5)
 
 # Les huit tubulures, deux par face, froide puis chaude en tournant (vu de dessus) : les froides
 # prennent l'eau alimentaire, les chaudes rendent la vapeur dense (voir EprPorts).
@@ -908,39 +995,129 @@ def head_height(rho):
     return HEAD_CENTER + math.sqrt(max(0.0, HEAD_SPHERE * HEAD_SPHERE - rho * rho))
 
 
-def pit(out, n):
-    """Le puits de cuve : le socle rond, son collier a rayures, la dalle, l'ouverture et son fond."""
-    def band(point, r, t, ang):
-        lon, _ = lonlat(vsub((point[0], 0.0, point[2]), (CX, 0.0, CZ)))
-        return (lon, 16.0 * (COLLAR[1] - t) / (COLLAR[1] - COLLAR[0]))
+def clip_poly(poly, axis, limit, keep_low):
+    """Un polygone de points (x, y, z, ...) coupe par le plan axe = limit : ce qui reste du cote
+    demande. Les coordonnees en plus (les uv) suivent."""
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        inside_p = p[axis] <= limit + 1e-9 if keep_low else p[axis] >= limit - 1e-9
+        inside_q = q[axis] <= limit + 1e-9 if keep_low else q[axis] >= limit - 1e-9
+        if inside_p:
+            out.append(p)
+        if inside_p != inside_q:
+            t = (limit - p[axis]) / (q[axis] - p[axis])
+            out.append(tuple(a + (b - a) * t for a, b in zip(p, q)))
+    return out
 
-    lathe(out, [(BASE_R + 1.0, 0, "beton"), (BASE_R + 1.0, 2.5), (BASE_R, 3.5), (BASE_R, COLLAR[0] - 0.6),
-                (BASE_R + 1.0, COLLAR[0], "acier_sombre")], n, "beton", AXIS)
-    faces = []
-    lathe(faces, [(BASE_R + 1.0, COLLAR[0]), (BASE_R + 1.0, COLLAR[1])], n, "rayures", AXIS, uv=band)
-    for f in faces:
-        # la longitude de chaque coin, sans sauter la couture, puis son u dans la bande
-        lons = [p[0] for p in f.uv]
-        ref = lons[0]
-        fixed = []
-        for lon in lons:
-            while lon - ref > 180.0:
-                lon -= 360.0
-            while lon - ref < -180.0:
-                lon += 360.0
-            fixed.append(lon)
-        if min(fixed) < LON0:
-            fixed = [lon + 360.0 for lon in fixed]
-        f.uv = [(16.0 * (lon - LON0) / LON_SPAN, p[1]) for lon, p in zip(fixed, f.uv)]
-    out += faces
-    lathe(out, [(BASE_R + 1.0, COLLAR[1], "acier_sombre"), (BASE_R - 0.4, BASE_TOP), (BASE_R - 1.5, BASE_TOP, "beton"),
-                (PIT_R + 1.6, BASE_TOP, "acier_sombre"), (PIT_R, BASE_TOP), (PIT_R, PIT_FLOOR)], n, "beton", AXIS)
+
+def add_poly_split(out, poly, normal, mat, uv=None, light=0):
+    """Un polygone plat et convexe (ses coins dans l'ordre, un uv par coin ou None), coupe aux
+    limites des cases, pose en quadrilateres (un triangle au bout s'il le faut)."""
+    pieces = [[tuple(p) + (tuple(uv[i]) if uv is not None else ()) for i, p in enumerate(poly)]]
+    for axis in range(3):
+        cut_pieces = []
+        for piece in pieces:
+            rest = piece
+            for limit in grid_cuts(min(p[axis] for p in piece), max(p[axis] for p in piece)):
+                low = clip_poly(rest, axis, limit, True)
+                rest = clip_poly(rest, axis, limit, False)
+                if len(low) >= 3:
+                    cut_pieces.append(low)
+            if len(rest) >= 3:
+                cut_pieces.append(rest)
+        pieces = cut_pieces
+    for piece in pieces:
+        pts = []
+        for p in piece:
+            if not pts or max(abs(p[i] - pts[-1][i]) for i in range(3)) > 1e-7:
+                pts.append(p)
+        if len(pts) > 1 and max(abs(pts[0][i] - pts[-1][i]) for i in range(3)) <= 1e-7:
+            pts.pop()
+        # les coins alignes ne servent a rien
+        kept = []
+        for i, p in enumerate(pts):
+            a, c = pts[i - 1], pts[(i + 1) % len(pts)]
+            turn = vcross(vsub(p[:3], a[:3]), vsub(c[:3], p[:3]))
+            if abs(turn[0]) + abs(turn[1]) + abs(turn[2]) > 1e-9:
+                kept.append(p)
+        if len(kept) < 3:
+            continue
+        k = 1
+        while k < len(kept) - 1:
+            group = [kept[0]] + kept[k:k + 3] if k + 2 < len(kept) else [kept[0], kept[k], kept[k + 1]]
+            k += len(group) - 2
+            add_face(out, [p[:3] for p in group], [normal] * len(group), mat,
+                     [p[3:5] for p in group] if uv is not None else None, light)
+
+
+# Les quatre faces d'un bloc carre, en tournant (vu de dessus) : nord, est, sud, ouest ; pour
+# chacune, sa normale et le sens ou on la parcourt (d'un coin au suivant).
+SIDES = (((0.0, 0.0, -1.0), (1.0, 0.0, 0.0)), ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+         ((0.0, 0.0, 1.0), (-1.0, 0.0, 0.0)), ((-1.0, 0.0, 0.0), (0.0, 0.0, -1.0)))
+
+
+def square_lathe(out, profile, mat, uv=None):
+    """Comme lathe, mais carre : un profil de points (d, y) ou (d, y, matiere), d le demi-cote, tire
+    sur les quatre faces d'un bloc centre sur l'axe de la cuve ; il se parcourt de meme (la matiere a
+    main gauche). Aretes vives partout, tout est coupe aux limites des cases. uv : pour un decor, une
+    fonction (face, s, y) -> (u, v), s allant de -1 a 1 d'un coin de la face a l'autre."""
+    pts, mats = [], []
+    current = mat
+    for p in profile:
+        if len(p) > 2:
+            current = p[2]
+        pts.append((float(p[0]), float(p[1])))
+        mats.append(current)
+    for k in range(len(pts) - 1):
+        (d0, y0), (d1, y1) = pts[k], pts[k + 1]
+        length = math.hypot(d1 - d0, y1 - y0)
+        nr, ny = (y1 - y0) / length, -(d1 - d0) / length
+        for side, (radial, tangent) in enumerate(SIDES):
+            def corner(d, y, s):
+                return (CX + (radial[0] + tangent[0] * s) * d, y, CZ + (radial[2] + tangent[2] * s) * d)
+
+            ends = ((d0, y0, -1.0), (d0, y0, 1.0), (d1, y1, 1.0), (d1, y1, -1.0))
+            tex = [uv(side, e[2], e[1]) for e in ends] if mats[k] not in MATIERES else None
+            add_poly_split(out, [corner(*e) for e in ends], (radial[0] * nr, ny, radial[2] * nr), mats[k], tex)
+
+
+def square_ring(out, y, d, r, n, mat):
+    """Le dessus d'un bloc carre (demi-cote d) perce d'un trou rond (rayon r), en n secteurs (n
+    multiple de 8 : les coins tombent entre deux secteurs). Les points du cercle sont ceux de lathe."""
+    def on_square(ang):
+        c, s = math.cos(ang), math.sin(ang)
+        k = d / max(abs(c), abs(s))
+        return (CX + k * s, y, CZ + k * c)
+
+    for j in range(n):
+        a0, a1 = 2.0 * math.pi * j / n, 2.0 * math.pi * (j + 1) / n
+        add_poly_split(out, [(CX + r * math.sin(a0), y, CZ + r * math.cos(a0)), on_square(a0), on_square(a1),
+                             (CX + r * math.sin(a1), y, CZ + r * math.cos(a1))], (0.0, 1.0, 0.0), mat)
+
+
+def band_uv(side, s, y):
+    """La place d'un point de la bande de danger dans son image : la rangee de sa face, un rien en
+    retrait de ses bords (le filtrage n'y prend pas la rangee voisine)."""
+    v = (COLLAR[1] - y) / (COLLAR[1] - COLLAR[0])
+    return (8.0 + 8.0 * s, 4.0 * side + 0.125 + 3.75 * v)
+
+
+def pit(out, n):
+    """Le socle carre et le puits de cuve : la plinthe, le bloc de beton, la bande de danger, le
+    rebord d'acier, la dalle, l'ouverture ronde et son fond."""
+    n = 8 * math.ceil(n / 8)
+    square_lathe(out, [(BASE_LIP, 0.0, "beton"), (BASE_LIP, 2.5), (BASE_HALF, 3.25), (BASE_HALF, COLLAR[0] - 0.75),
+                       (BASE_LIP, COLLAR[0], "rayures"), (BASE_LIP, COLLAR[1], "acier_sombre"),
+                       (BASE_LIP - 0.5, BASE_TOP), (BASE_EDGE, BASE_TOP)], "beton", uv=band_uv)
+    square_ring(out, BASE_TOP, BASE_EDGE, PIT_R + 1.6, n, "beton")
+    lathe(out, [(PIT_R + 1.6, BASE_TOP, "acier_sombre"), (PIT_R, BASE_TOP), (PIT_R, PIT_FLOOR)], n, "acier_sombre",
+          AXIS)
 
     def floor(point, r, t, ang):
         return (8.0 + (point[0] - CX) * 8.0 / PIT_R, 8.0 + (point[2] - CZ) * 8.0 / PIT_R)
 
     lathe(out, [(PIT_R, PIT_FLOOR), (0.0, PIT_FLOOR)], n, "puits", AXIS, uv=floor)
-
 
 def supports(out, n):
     """Quatre colonnes sur les diagonales et la ceinture d'appui au pied de la virole."""
@@ -1054,8 +1231,8 @@ def portholes(out, n=20):
         origin = (cx, cy, 0.0)
         lathe(out, [(0.0, PORTHOLE_Z), (PORTHOLE_R, PORTHOLE_Z)], n, "hublot", origin, axis=(0.0, 0.0, 1.0),
               uv=porthole_uv((cx, cy)), split=False)
-        lathe(out, [(PORTHOLE_R, PORTHOLE_Z), (PORTHOLE_R, 8.5)], n, "acier_sombre", origin, axis=(0.0, 0.0, 1.0),
-              split=False)
+        lathe(out, [(PORTHOLE_R, PORTHOLE_Z), (PORTHOLE_R, CZ - BASE_HALF + 1.0)], n, "acier_sombre", origin,
+              axis=(0.0, 0.0, 1.0), split=False)
 
 
 def reactor(detail=2):
@@ -1115,7 +1292,7 @@ def solids():
         out.append((cx - b, y0, cz - r, cx + b, y1, cz + r))
         out.append((cx - c, y0, cz - c, cx + c, y1, cz + c))
 
-    disc(0, BASE_TOP, BASE_R + 1.0)
+    out.append((CX - BASE_LIP, 0, CZ - BASE_LIP, CX + BASE_LIP, BASE_TOP, CZ + BASE_LIP))
     for k in range(4):
         ang = math.radians(45.0 + 90.0 * k)
         x, z = CX + LEG_RHO * math.cos(ang), CZ + LEG_RHO * math.sin(ang)
@@ -1431,17 +1608,6 @@ def fillet(a, corner, b, radius, steps=5):
              center[1] + radius * math.sin(a0 + (a1 - a0) * k / steps)) for k in range(steps + 1)]
 
 
-def grid_cuts(lo, hi):
-    """Les limites de cases strictement entre lo et hi."""
-    found = []
-    k = math.floor(lo / 16.0) + 1
-    while k * 16.0 < hi - 1e-6:
-        if k * 16.0 > lo + 1e-6:
-            found.append(k * 16.0)
-        k += 1
-    return found
-
-
 def subdivide(poly):
     """Un polygone (deux coordonnees) dont les cotes sont coupes aux limites des cases."""
     out = []
@@ -1454,21 +1620,6 @@ def subdivide(poly):
                 for edge in grid_cuts(min(p[axis], q[axis]), max(p[axis], q[axis])):
                     ts.add(round((edge - p[axis]) / (q[axis] - p[axis]), 9))
         for t in sorted(ts):
-            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
-    return out
-
-
-def clip_half(poly, axis, limit, keep_low):
-    """Un polygone coupe par une droite : ce qui reste du cote demande (Sutherland-Hodgman)."""
-    out = []
-    for i, p in enumerate(poly):
-        q = poly[(i + 1) % len(poly)]
-        inside_p = p[axis] <= limit + 1e-9 if keep_low else p[axis] >= limit - 1e-9
-        inside_q = q[axis] <= limit + 1e-9 if keep_low else q[axis] >= limit - 1e-9
-        if inside_p:
-            out.append(p)
-        if inside_p != inside_q:
-            t = (limit - p[axis]) / (q[axis] - p[axis])
             out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
     return out
 
@@ -1524,55 +1675,6 @@ def extrude_x(out, profile, x0, x1, mat, smooth=40.0):
                     if abs((a[0] - cz) * (b[1] - cy) - (b[0] - cz) * (a[1] - cy)) < 1e-9:
                         continue
                     add_face(out, [(x, cy, cz), (x, a[1], a[0]), (x, b[1], b[0])], [(nx, 0.0, 0.0)] * 3, mat)
-
-
-def add_split(out, corners, normal, mat, uv=None, light=0):
-    """Un rectangle plat (ses quatre coins dans l'ordre, les uv de meme), coupe aux limites des
-    cases. Ses deux cotes ne doivent pas avancer le long d'un meme axe."""
-    c0, c1, _, c3 = corners
-    es, et = vsub(c1, c0), vsub(c3, c0)
-
-    def cuts(edge):
-        found = {0.0, 1.0}
-        for axis in range(3):
-            if abs(edge[axis]) < 1e-9:
-                continue
-            for limit in grid_cuts(min(c0[axis], c0[axis] + edge[axis]), max(c0[axis], c0[axis] + edge[axis])):
-                found.add((limit - c0[axis]) / edge[axis])
-        return sorted(found)
-
-    if any(abs(es[axis]) > 1e-9 and abs(et[axis]) > 1e-9 for axis in range(3)):
-        raise SystemExit("add_split : un rectangle de travers")
-
-    def point(a, b):
-        return vadd(c0, vadd(vmul(es, a), vmul(et, b)))
-
-    def tex(a, b):
-        top = (uv[0][0] + (uv[1][0] - uv[0][0]) * a, uv[0][1] + (uv[1][1] - uv[0][1]) * a)
-        low = (uv[3][0] + (uv[2][0] - uv[3][0]) * a, uv[3][1] + (uv[2][1] - uv[3][1]) * a)
-        return (top[0] + (low[0] - top[0]) * b, top[1] + (low[1] - top[1]) * b)
-
-    sa, ta = cuts(es), cuts(et)
-    for a0, a1 in zip(sa, sa[1:]):
-        for b0, b1 in zip(ta, ta[1:]):
-            quad = ((a0, b0), (a1, b0), (a1, b1), (a0, b1))
-            add_face(out, [point(a, b) for a, b in quad], [normal] * 4, mat,
-                     [tex(a, b) for a, b in quad] if uv is not None else None, light)
-
-
-def box_split(out, x0, y0, z0, x1, y1, z1, mat, skip=()):
-    """Une boite a faces plates, coupee aux limites des cases (skip : les faces a ne pas faire)."""
-    quads = {
-        "north": ([(x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0)], (0.0, 0.0, -1.0)),
-        "south": ([(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)], (0.0, 0.0, 1.0)),
-        "west": ([(x0, y1, z0), (x0, y1, z1), (x0, y0, z1), (x0, y0, z0)], (-1.0, 0.0, 0.0)),
-        "east": ([(x1, y1, z1), (x1, y1, z0), (x1, y0, z0), (x1, y0, z1)], (1.0, 0.0, 0.0)),
-        "up": ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0.0, 1.0, 0.0)),
-        "down": ([(x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0)], (0.0, -1.0, 0.0)),
-    }
-    for name, (corners, normal) in quads.items():
-        if name not in skip:
-            add_split(out, corners, normal, mat)
 
 
 def slope_point(x, z, lift=0.0):
