@@ -1,5 +1,5 @@
 name: ntm-inspect
-# Temporaire : les turbines, tours, condenseurs, batteries, tuyaux et cables de NTM NEXT.
+# Temporaire : la palette des blocs de NTM NEXT (les couleurs seulement, aucune image n'est gardee).
 on:
   push:
     branches: [tmp/ntm-inspect]
@@ -7,10 +7,6 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "25"
       - name: NTM NEXT 1.0.5
         run: |
           mkdir -p /tmp/ntm
@@ -30,25 +26,61 @@ jobs:
           curl -sS -L -A "$UA" -o /tmp/ntm/hbm.jar -w "NTM HTTP %{http_code}\n" \
             "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
           ls -la /tmp/ntm
-      - name: Leviathan
+      - name: Palette
         run: |
-          cd /tmp/ntm
-          for c in com.hbm.blockentity.machine.thermal.LeviathanTurbineBlockEntity com.hbm.blocks.machine.ChungusBlock \
-              com.hbm.blockentity.machine.thermal.PoweredCondenserBlockEntity; do
-            echo "=================== code de $c"
-            javap -p -c -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | cut -c1-210 | head -700
-          done
-          echo "=================== doesResizeCompressor (base)"
-          javap -p -c -constants -cp hbm.jar com.hbm.blockentity.machine.TurbineBaseBlockEntity 2>&1 | awk '/ (doesResizeCompressor|onLeverPull|getMaxPower|getPower|setPower)\(/,/^$/' | cut -c1-210 | head -200
-          echo "=================== cables et conduits : debits"
-          for c in com.hbm.api.energymk2.CableData com.hbm.api.energymk2.PowerNetwork com.hbm.api.fluidmk2.PipeData; do
-            echo "--- $c"
-            javap -p -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$' | cut -c1-230 | head -60
-          done
-          echo "=================== donnees des machines (json)"
-          mkdir x && cd x && unzip -q ../hbm.jar 'data/hbm/hbm/machine_config/*' 2>/dev/null || true
-          ls data/hbm/hbm/machine_config/ | tr '\n' ' '
-          echo
-          for f in data/hbm/hbm/machine_config/*urbine* data/hbm/hbm/machine_config/*ondenser* data/hbm/hbm/machine_config/*hungus* data/hbm/hbm/machine_config/*eviathan*; do
-            [ -f "$f" ] && { echo "--- $f"; head -c 1500 "$f"; echo; }
-          done
+          pip install --quiet pillow numpy
+          cd /tmp/ntm && mkdir x && cd x && unzip -q ../hbm.jar 'assets/hbm/textures/*' 'assets/hbm/models/block/*' 'assets/hbm/blockstates/*' 2>/dev/null || true
+          echo "== dossiers de textures"
+          find assets/hbm/textures -type d | sed 's#assets/hbm/textures/##' | sort | head -60
+          echo "== nombre de textures par dossier"
+          for d in $(find assets/hbm/textures -maxdepth 2 -type d); do echo "$(find $d -maxdepth 1 -name '*.png' | wc -l) $d"; done | sort -rn | head -20
+          python3 - <<'PY'
+          import os, re
+          import numpy as np
+          from PIL import Image
+          root = 'assets/hbm/textures'
+          want = re.compile(r'(pwr|reactor|vessel|steel|concrete|ducrete|casing|rbmk|zirnox|lead|tungsten|deco|struct|'
+                            r'hazard|machine_|block_|cmb|pipe|duct|tank|coil|watz|fusion|icf|dfc|bricks|brick|plate|'
+                            r'frame|beam|control|rod|turbine|chungus|tower|condenser|battery|redd|fensu)', re.I)
+          paths = []
+          for dirpath, _, files in os.walk(root):
+              for f in files:
+                  if f.endswith('.png') and want.search(f):
+                      paths.append(os.path.join(dirpath, f))
+          paths.sort()
+          print('== textures retenues :', len(paths))
+          def hexc(c):
+              return '#%02x%02x%02x' % tuple(int(round(v)) for v in c[:3])
+          def kmeans(px, k=5, it=12):
+              rng = np.random.default_rng(1)
+              c = px[rng.choice(len(px), min(k, len(px)), replace=False)].astype(float)
+              for _ in range(it):
+                  d = ((px[:, None, :] - c[None, :, :]) ** 2).sum(-1)
+                  lab = d.argmin(1)
+                  for j in range(len(c)):
+                      sel = px[lab == j]
+                      if len(sel):
+                          c[j] = sel.mean(0)
+              d = ((px[:, None, :] - c[None, :, :]) ** 2).sum(-1)
+              lab = d.argmin(1)
+              share = np.bincount(lab, minlength=len(c)) / len(px)
+              order = np.argsort(-share)
+              return [(c[j], share[j]) for j in order]
+          for p in paths[:900]:
+              try:
+                  im = Image.open(p).convert('RGBA')
+              except Exception as e:
+                  continue
+              a = np.asarray(im).reshape(-1, 4)
+              a = a[a[:, 3] > 200][:, :3].astype(float)
+              if len(a) < 16:
+                  continue
+              if len(a) > 4096:
+                  a = a[np.random.default_rng(2).choice(len(a), 4096, replace=False)]
+              lum = (0.2126 * a[:, 0] + 0.7152 * a[:, 1] + 0.0722 * a[:, 2])
+              pal = kmeans(a)
+              rel = os.path.relpath(p, root)
+              print('%-70s %4dx%-4d moy %s lum %3.0f..%3.0f | %s' % (rel, im.width, im.height, hexc(a.mean(0)),
+                    np.percentile(lum, 5), np.percentile(lum, 95),
+                    ' '.join('%s %2.0f%%' % (hexc(c), 100 * s) for c, s in pal)))
+          PY
