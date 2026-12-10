@@ -2661,6 +2661,34 @@ consigne à 16 % (calculé d'après leurs cuves, pas essayé).
 | Conduit de vapeur dense cassé, à pleine puissance | réserve 9 000 000 mB, 187 155 mB/t rejetés, « SOUPAPES DES GV OUVERTES » à l'écran, 18 715 mB/t d'eau perdus |
 | Eau perdue, depuis 40,5 % | ASG au tick 204 à 29,94 % (203 calculés), arrêt d'urgence « niveau bas des GV » au tick 339 à 24,95 % (135 ticks après, 135 calculés) : les durées de l'ancienne échelle (2 080 mB/t vaporisés, 600 d'ASG) |
 
+**Avec la turbine modulaire de NTM: Cursed** (essayé le 2026-12-10, Cursed 1.0.1). Demandé : « Avec ntm
+cursed addon le réacteur est compatible avec les turbines custom ? ». Oui : elle se branche comme le
+Léviathan. Ses piquages de vapeur sont sur le réseau de tuyaux de NTM et prennent la vapeur dense ; on
+les règle d'un clic droit avec l'identifiant de fluide de NTM, puis on assemble la turbine d'un clic
+droit, main vide, sur son cœur. Un piquage reçoit la vapeur de son étage et rend la suivante, par ses deux
+côtés : de la vapeur dense entre à l'est du premier, sa vapeur sort à l'ouest vers le second, dont la
+vapeur basse pression ressort à l'est vers les tours. Chaque étage prend toute la vapeur qui lui arrive :
+rien ne part aux soupapes.
+
+**Son courant ne suit pas la vapeur, mais ses générateurs.** Régulée à 60 tours/s, elle laisse passer le
+surplus de vapeur sans travailler (son admission tombe à 8 %) ; chaque générateur y donne 28 424 HE/t,
+comme le dit son code. Son arbre fait au plus 300 blocs : 98 générateurs derrière deux étages, soit
+2,8 MHE/t, **moins que les deux Léviathan** (3,5 MHE/t). Avec l'**Overdrive III** de NTM posé sur son cœur (un
+clic droit), elle tourne à 107 tours/s en moyenne et donne près de 9 MHE/t, **2,6 fois les deux
+Léviathan** : c'est l'équilibrage de Cursed.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| La turbine essayée | cœur, arbre, étage de vapeur dense (piquage latéral et aubes 9 × 9), séparateur 9 × 9, étage de vapeur (piquage latéral et aubes 9 × 9), 98 générateurs 3 × 3 : 300 blocs de long, 105 pièces, masse 90,1 |
+| Les piquages, réglés à l'identifiant de fluide de NTM (`hbm:fluid_identifier_multi`) | vapeur dense, vapeur ; assemblée d'un clic : 2 étages, charge 490 |
+| Les raccords | 14 attendus, tous faits ; la prise de courant de Cursed, posée sous le premier générateur, liée au cœur |
+| Vapeur à pleine puissance (99,8 %) | 186 960 mB/t, tout pris, 0 rejeté ; 18 696 mB/t de vapeur basse pression aux deux tours |
+| Courant, régulée à 60 tours/s | 60,00 tours/s (59,99 à 60,01), admission 7,9 % : **2 785 598 HE/t**, 28 424 par générateur ; 0,80 fois les deux Léviathan |
+| Avec l'Overdrive III | la régulation oscille de 93 à 121 tours/s, 107 en moyenne : **8 978 891 HE/t**, 91 621 par générateur ; 2,57 fois les deux Léviathan ; rien ne casse (d'après son code, l'arbre siffle au-dessus de 65 tours/s) |
+| Branchée sur un réacteur déjà à pleine puissance | elle s'emballe quelques secondes, jusqu'à 500 tours/s (11,6 MHE/t en moyenne sur la première demi-minute), puis se cale à 60 |
+| Ce que Cursed et NTM affichent | cœur : 60,00 tours/s, masse 90,10 ; piquage : vapeur dense, 1 871 300 mB de vapeur rendus, 2,79 MHE ; FEnSU : +55,7 MHE/s |
+| Eau de l'EPR, boucle fermée | 26 944 361 → 26 944 356 mB en 660 ticks |
+
 ### La salle de commande
 
 L'écran du réacteur (`EprMenu`, `EprScreen`), au style du kit de DoHy, ouvert d'un clic sur n'importe

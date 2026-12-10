@@ -213,6 +213,28 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-10 (suite) — L'EPR et la turbine modulaire de NTM: Cursed
+
+Demandé : « Avec ntm cursed addon le réacteur est compatible avec les turbines custom ? », puis « Oui »
+pour l'essayer.
+
+- **Lu d'abord** (le code de Cursed 1.0.1, la version du serveur, rien de copié) : les piquages de la
+  turbine modulaire sont sur le réseau de tuyaux de NTM et prennent ses vapeurs ; chaque étage vide sa
+  cuve à chaque tick ; le courant vient des générateurs (régulés à 60 tours/s).
+- **Essayé en jeu** (CI) : l'EPR, deux étages 9 × 9 (vapeur dense, puis vapeur), 98 générateurs, la
+  turbine la plus longue (300 blocs), deux tours, un FEnSU ; les piquages réglés à l'identifiant de
+  fluide de NTM, la turbine assemblée d'un clic. **Compatible, rien à changer dans l'EPR.**
+- Documenté dans « La centrale » (`docs/CONTENU_DOHY.md`), « Le rendement » (`docs/BALANCE.md`) et
+  la fiche « Centrale EPR » (section « Turbine Cursed »).
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| Vapeur à pleine puissance | 186 960 mB/t, tout pris, 0 rejeté |
+| Régulée à 60 tours/s | **2 785 598 HE/t**, 28 424 par générateur, 0,80 fois les deux Léviathan |
+| Overdrive III | 93 à 121 tours/s, **8 978 891 HE/t**, 2,57 fois les deux Léviathan |
+| Branchée à pleine puissance | emballement jusqu'à 500 tours/s quelques secondes, puis 60 |
+| Eau, FEnSU | boucle fermée ; tout le courant stocké |
+
 ### 2026-12-10 (suite) — Le réacteur EPR : rendement × 9, la centrale à deux Léviathan
 
 Demandé : « Augmente le rendement de EPR pour qu'il ne fonctionne qu'avec des turbines leviathan ».

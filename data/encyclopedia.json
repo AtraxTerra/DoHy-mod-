@@ -6291,6 +6291,17 @@
           ]
         },
         {
+          "title": "Turbine Cursed",
+          "text": [
+            "La turbine modulaire de NTM: Cursed marche aussi : ses piquages prennent la vapeur dense par les tuyaux de NTM, toute la vapeur.",
+            "- Regle chaque piquage d'un clic droit avec l'identifiant de fluide de NTM, puis assemble-la d'un clic droit, main vide, sur son coeur.",
+            "- Un piquage recoit la vapeur de son etage et rend la suivante, par ses deux cotes.",
+            "- Son courant depend de ses generateurs : 28 400 HE par tick chacun, a 60 tours par seconde.",
+            "- Au plus 98 generateurs sur ses 300 blocs : 2,8 MHE par tick, contre 3,5 pour deux Leviathan.",
+            "- Avec l'Overdrive III de NTM sur son coeur : pres de 9 MHE par tick."
+          ]
+        },
+        {
           "title": "A l'arret",
           "text": [
             "Les pompes primaires chauffent le primaire : meme a l'arret, meme sans combustible, l'EPR donne un filet de vapeur tant qu'il a de l'eau.",

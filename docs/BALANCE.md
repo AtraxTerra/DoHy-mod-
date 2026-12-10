@@ -2714,6 +2714,11 @@ Demandé : « Augmente le rendement de EPR pour qu'il ne fonctionne qu'avec des 
 | Tours de refroidissement | une grande (2 086 mB/t sur 10 000) | deux grandes (18 777 mB/t sur 20 000) | la vapeur basse pression à condenser |
 | Un assemblage `meu` (5 milliards de TU) | 5 milliards de HE | 38 milliards de HE | il dure autant, 36 h |
 
+La turbine modulaire de NTM: Cursed prend aussi toute la vapeur de l'EPR, mais son courant ne dépend que
+de ses générateurs : 28 424 HE/t chacun, régulée à 60 tours/s, 98 au plus sur ses 300 blocs, soit
+2,79 MHE/t (0,80 fois les deux Léviathan) ; avec l'Overdrive III de NTM, près de 9 MHE/t (2,57 fois),
+mesuré le 2026-12-10. C'est l'équilibrage de Cursed, pas celui de l'EPR.
+
 Le prix de ce courant est la salle des machines : deux Léviathan, deux grandes tours, un stockage qui
 reçoit 70 MHE par seconde. Le cœur, lui, n'a pas changé : sa chaleur, ses délais et ses protections
 sont ceux d'avant ; seul le secondaire a changé d'échelle (tableau « L'eau »). À consigne réduite
