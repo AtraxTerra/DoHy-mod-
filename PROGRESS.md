@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-03
+Dernière mise à jour : 2026-12-04
 
 ---
 
@@ -211,6 +211,22 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-04 — La machine à croquettes
+
+Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
+veille que la boîte à golem manque de croquettes). Les bulles des cases montrent trois lignes
+(en-cas, goûter, repas), mais l'original veut des mélanges : une ligne entière de goûter ou de
+gros repas ne donnait rien, et le livre de recettes de PalaMod n'est pas porté. **Écart** : un
+ingrédient vaut aussi pour les paliers du dessous (`FoodMachineBlockEntity.batch`) ; les lignes
+entières donnent leur palier, les mélanges de l'original ce qu'ils donnaient, trois ingrédients
+acceptés au moins un en-cas. L'écran dit ce que donneront les ingrédients et ce qui manque (lave,
+place), la bulle de la sortie rappelle les recettes, celle du réservoir compte en fournées. Fiche
+« Le golem gardien » : section « Les croquettes ». Branche `fix/croquettes`, empilée sur
+`feat/ae2-shop`. Vérifié en jeu (captures v56) : ligne entière de goûter 8 croquettes (0 avant),
+de gros repas 16 (0 avant), en-cas 5, goûter et gros repas de l'original 8 et 16, deux d'en-cas et
+un de repas 5 ; sans lave rien, l'écran affiche « Gouter : 8 » et « Il faut de la lave » ; trois
+gros repas de suite 48 ; un seau de lave = 200, une fournée −5.
 
 ### 2026-12-03 (suite) — AE2 dans le reste du serveur : les machines du PalaMod
 
