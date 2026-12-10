@@ -25,7 +25,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
           fi
-      - name: NTM NEXT 1.0.5 et CrankShaft 1.7.1
+      - name: NTM NEXT 1.0.5 et CrankShaft 1.7.2
         run: |
           # Les fichiers publies, ceux du serveur : NTM NEXT (CurseForge, projet 1699386) et
           # CrankShaft, sa dependance (Modrinth). Les tailles se comparent a celles du serveur.
@@ -54,7 +54,7 @@ jobs:
           for v in versions[:12]:
               print(v['version_number'], v['loaders'], v['game_versions'][:3], [f['filename'] for f in v['files']])
           pick = next(v for v in versions if 'neoforge' in v['loaders'] and '26.2' in v['game_versions']
-                      and '1.7.1' in v['version_number'])
+                      and '1.7.2' in v['version_number'])
           f = next(f for f in pick['files'] if f.get('primary')) if any(f.get('primary') for f in pick['files']) else pick['files'][0]
           open('/tmp/ntm/crank', 'w').write('%s %s\n' % (f['url'], f['filename']))
           PY
