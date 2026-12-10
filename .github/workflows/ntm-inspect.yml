@@ -30,54 +30,54 @@ jobs:
           curl -sS -L -A "$UA" -o /tmp/ntm/hbm.jar -w "NTM HTTP %{http_code}\n" \
             "https://www.curseforge.com/api/v1/mods/1699386/files/$ID/download"
           ls -la /tmp/ntm
-      - name: Paquets
+      - name: Donnees
         run: |
           cd /tmp/ntm
-          mkdir x && cd x && unzip -q ../hbm.jar 'com/*' 2>/dev/null || true
-          echo "== paquets"
-          for p in com/hbm/api/fluidmk2 com/hbm/api/energymk2 com/hbm/capability com/hbm/blockentity/machine/thermal com/hbm/blockentity/machine/storage com/hbm/inventory/fluid/trait com/hbm/platform com/hbm/blocks/multiblock; do
-            echo "--- $p"
-            ls $p | tr '\n' ' '
-            echo
-          done
-          echo "== blocs de machines"
-          ls com/hbm/blocks/machine | grep -i -E "Tower|Condenser|Battery|Turbine|Fensu|Redd|Chungus|Socket" | tr '\n' ' '
-          echo
-          echo "== entites de bloc"
-          find com/hbm/blockentity -name "*.class" | grep -i -E "Tower|Condenser|Battery|Turbine|Fensu|Redd|Socket|MachineBlockEntity|Pipe|Duct|Cable" | grep -v '\$' | tr '\n' ' '
-          echo
-          echo "== qui nomme hotsteam / spentsteam"
-          grep -r -l -a "hotsteam" . | head -30
-          grep -r -l -a "spentsteam" . | head -30
-          echo "== qui nomme placeAssembled"
-          grep -r -l -a "placeAssembled" . | head -20
+          mkdir x && cd x && unzip -q ../hbm.jar 2>/dev/null || true
+          echo "== dossiers de donnees"
+          find data -type f | awk -F/ '{print $1"/"$2"/"$3"/"$4}' | sort | uniq -c | sort -rn | head -60
+          echo "== fichiers qui nomment turbine, tour, socle"
+          find data assets -type f | grep -i -E "industrial_turbine|tower_large|tower_small|battery_socket|battery_redd|chungus|fensu|machine_condenser" | grep -v "textures/\|\.png$\|\.ogg$" | head -80
+          echo "== fichiers de disposition"
+          find . -type f -not -name "*.class" | grep -i -E "multiblock|layout|footprint|machine_data|param" | grep -v "textures/\|\.png$" | head -60
+          echo "== classes de stockage d'energie"
+          find com -name "*.class" | grep -i -E "Fensu|Redd|EnergyStore|Capacitor|BatteryPack|LargeTower|SmallTower|MachineData|NTMFluidProperties|NTMFluids|MultiblockLayouts" | grep -v '\$[0-9]' | head -60
       - name: Membres
         run: |
           cd /tmp/ntm
-          for c in com.hbm.blockentity.machine.TurbineBaseBlockEntity com.hbm.blockentity.machine.thermal.LeviathanTurbineBlockEntity \
-              com.hbm.blockentity.machine.thermal.SteamCondenserBlockEntity com.hbm.blockentity.machine.thermal.PoweredCondenserBlockEntity \
-              com.hbm.blockentity.MachineBlockEntity com.hbm.blockentity.machine.storage.SocketBlockEntity \
-              com.hbm.blockentity.machine.storage.BatteryBlockEntity com.hbm.api.fluidmk2.ForeignFluidEndpoint \
-              com.hbm.api.fluidmk2.FluidNetwork com.hbm.api.fluidmk2.FluidFace com.hbm.api.fluidmk2.FluidTankHandler \
-              com.hbm.api.energymk2.ForeignEnergyEndpoint com.hbm.api.energymk2.PowerNetwork \
-              com.hbm.platform.Caps com.hbm.capability.MachineFluidHandler com.hbm.capability.MachineCaps \
-              com.hbm.capability.NtmCapabilities com.hbm.capability.PhysicalConnector com.hbm.capability.CapabilityBlock \
-              com.hbm.capability.MachineEnergyHandler com.hbm.capability.BatteryEnergyHandler \
-              com.hbm.blocks.multiblock.MultiblockCoreBlock com.hbm.inventory.fluid.tank.FluidTankNTM; do
+          for c in com.hbm.blockentity.MachineBlockEntity com.hbm.blockentity.machine.storage.EnergyStoreBlockEntity \
+              com.hbm.blockentity.machine.storage.SocketBlockEntity com.hbm.blockentity.machine.storage.FensuBlockEntity \
+              com.hbm.blockentity.machine.storage.ReddBlockEntity com.hbm.blockentity.machine.storage.BatteryBlockEntity \
+              com.hbm.blockentity.machine.storage.CapacitorBlockEntity com.hbm.api.energymk2.EnergyHandler \
+              com.hbm.blocks.machine.LargeTowerBlock com.hbm.blocks.machine.SmallTowerBlock com.hbm.items.machine.BatteryPackType \
+              com.hbm.blocks.multiblock.MultiblockLayouts com.hbm.blocks.multiblock.MultiblockLayout com.hbm.blocks.multiblock.MultiblockFootprint \
+              com.hbm.inventory.fluid.trait.CoolableTrait com.hbm.inventory.fluid.trait.HeatableTrait; do
             echo "=================== $c"
-            javap -p -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$\|hbm\$sync' | cut -c1-260 | head -170
+            javap -p -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$\|hbm\$sync' | cut -c1-260 | head -150
           done
-          for c in $(unzip -l hbm.jar | awk '{print $4}' | grep "\.class$" | grep -E "FluidNetwork\\$|NtmCapabilities\\$|MachineCaps\\$|inventory/fluid/trait/|blocks/machine/(Tower|Condenser|.*Battery|.*Fensu|.*Redd)|blockentity/machine/storage/.*(Redd|Fensu|Socket)" | sed 's/\.class$//' | head -60); do
-            echo "=================== $c"
-            javap -p -constants -cp hbm.jar "$(echo "$c" | tr '/' '.')" 2>&1 | grep -v "^Compiled" | grep -v 'lambda\$\|hbm\$sync' | cut -c1-260 | head -70
-          done
-      - name: Comportement
+          echo "=================== MultiblockCoreBlock (pose)"
+          javap -p -cp hbm.jar com.hbm.blocks.multiblock.MultiblockCoreBlock | grep -i -E "place|refus|assembl|footprint|canSurvive|fits" | cut -c1-260
+      - name: Valeurs
         run: |
           cd /tmp/ntm
-          for c in com.hbm.api.fluidmk2.ForeignFluidEndpoint com.hbm.blockentity.machine.thermal.SteamCondenserBlockEntity \
-              com.hbm.blockentity.machine.TurbineBaseBlockEntity com.hbm.blockentity.machine.IndustrialTurbineBlockEntity \
-              com.hbm.blockentity.machine.TowerLargeBlockEntity com.hbm.blockentity.machine.TowerSmallBlockEntity \
-              com.hbm.blocks.network.FluidDuctBlock; do
-            echo "=================== code de $c"
-            javap -p -c -constants -cp hbm.jar "$c" 2>&1 | grep -v "^Compiled" | cut -c1-200 | head -1500
+          echo "=================== MachineData"
+          javap -p -c -constants -cp hbm.jar com.hbm.data.MachineData 2>&1 | grep -E "ldc|sipush|bipush|iconst|putstatic|String|dconst|lconst" | cut -c1-200 | grep -i -B6 -E "putstatic.*(TURBINE|TOWER|CONDENSER|BATTERY|FENSU|SOCKET|REDD|CHUNGUS|LEVIATHAN|CAPACITOR)" | head -700
+          echo "=================== NTMFluidProperties (vapeurs)"
+          for c in com.hbm.inventory.fluid.NTMFluidProperties com.hbm.inventory.fluid.NTMFluids; do
+            javap -p -c -constants -cp hbm.jar $c 2>&1 | grep -E "ldc|sipush|bipush|iconst|getstatic|invoke|String|dconst|lconst" | cut -c1-210 | grep -i -A14 -E "getstatic.*(HOTSTEAM|SPENTSTEAM|\.STEAM:|WATER:)" | head -400
+          done
+          echo "=================== BatteryPackType"
+          javap -p -c -constants -cp hbm.jar com.hbm.items.machine.BatteryPackType 2>&1 | grep -E "ldc|String|new|invokespecial" | cut -c1-200 | head -160
+          echo "=================== pose d'un multibloc"
+          javap -p -c -constants -cp hbm.jar com.hbm.blocks.multiblock.MultiblockCoreBlock 2>&1 | awk '/placeAssembled\(/,/^$/' | cut -c1-200 | head -160
+          echo "=================== levier de la turbine"
+          javap -p -c -constants -cp hbm.jar com.hbm.blocks.machine.IndustrialTurbineBlock 2>&1 | awk '/pullLever\(/,/^$/' | cut -c1-200 | head -120
+          javap -p -c -constants -cp hbm.jar com.hbm.blocks.machine.IndustrialTurbineBlock 2>&1 | awk '/useAtCore\(/,/^$/' | cut -c1-200 | head -80
+      - name: Dispositions
+        run: |
+          cd /tmp/ntm/x
+          for f in $(find data assets -type f | grep -i -E "industrial_turbine|tower_large|tower_small|battery_socket|battery_redd|machine_fensu" | grep -i -E "multiblock|layout|footprint|structure|machine" | grep -v "textures/\|\.png$\|recipe\|loot\|advancement\|models/\|blockstates/\|items/" | head -14); do
+            echo "=================== $f"
+            head -c 2500 "$f"
+            echo
           done
