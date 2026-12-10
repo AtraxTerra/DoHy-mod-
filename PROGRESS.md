@@ -213,6 +213,61 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-10 (suite) — Le réacteur EPR : le pupitre de conduite, les grappes une par une
+
+Demandé : « je voudrais aussi le même système de contrôle que le RBMK avec un multibloc station
+console (NTM NEXT) », puis, en cours de route : « le pupitre de conduite doit être animé et fonctionnel
+comme celui du RBMK ».
+
+- **Relevé d'abord** : le pupitre du RBMK de NTM NEXT 1.0.5, lu en CI (les noms et les textes, rien de
+  copié) : la grille, le choix des colonnes, « toutes les barres » et « aucune », cinq groupes de
+  couleur (clic : choisir ; clic droit : ranger), le niveau à appliquer, l'AZ-5 sous son capot, six
+  écrans de mesure à affecter, la courbe de flux, l'outil de liaison (`hbm:rbmk_tool`).
+- **Les grappes, une par une** (`EprRods`, `EprCore`) : 89 grappes aux places des 89 mécanismes du
+  couvercle, 36 de pilotage (2 500 pcm) et 53 d'arrêt (7 500 pcm), cinq groupes de couleur. **En
+  automatique, rien ne change** : l'ancien cœur et le nouveau donnent les mêmes nombres au bit près
+  (quatre scénarios, 187 relevés). **En manuel**, chaque grappe suit le niveau qu'on lui donne (2 % par
+  seconde), le bore suit sa cible (10 ppm/s) ; les protections restent. Une grappe désalignée de sa
+  famille fait de l'ombre à son assemblage (−50 % au plus) et à ses voisins, ou tire la puissance à elle
+  (+50 %). Sauvegarde en version 3 ; une sauvegarde d'avant reprend ses deux familles d'un bloc.
+- **Le multibloc** (`dohy:epr_console`, 5 × 3 × 2) : un pupitre incliné de cinq modules (l'arrêt
+  d'urgence au milieu) devant un mur d'écrans ; maillage et textures par `tools/epr_assets.py`, comme la
+  cuve. Il se lie au réacteur le plus proche (48 blocs), se relie par son bouton LIER ou par l'outil de
+  liaison du RBMK de NTM (`EprLink`).
+- **Vivant** (`EprConsoleRenderer`, `EprConsolePainter`) : à moins de 32 blocs, le grand écran montre la
+  carte du cœur en direct (puissance par assemblage, une barre par grappe), l'état, la puissance, le
+  bore, le xénon, l'alarme ; les six petits, les six mesures (celui de la puissance trace sa courbe) ;
+  les touches s'allument selon l'état, un cadre rouge bat en alarme. Une texture par pupitre, repeinte
+  au tick du client ; plus loin, les écrans peints du modèle (éteint, arrêt, marche, alarme).
+- **L'écran** (`EprConsoleMenu`, `EprConsoleScreen`) : la carte où l'on choisit (clic, glisser), TOUTES,
+  AUCUNE, PILOTAGE, ARRÊT, les cinq groupes, le niveau d'extraction (barre, boutons, clavier) et
+  APPLIQUER, AUTO / MANUEL, la consigne ou la cible de bore, la puissance et sa courbe, DÉMARRER, l'arrêt
+  d'urgence sous son capot, six écrans de mesure. L'état du pupitre (`EprConsoleState`) part par paquet à
+  l'écran ouvert et aux écrans du mur ; les commandes portent le choix d'assemblages.
+- **La salle de commande du réacteur reste** : elle dit « MARCHE MANUELLE » et « GRAPPES DÉSALIGNÉES ».
+- **Recette** (NTM NEXT) : trois vitres ; circuit analogique, contrôleur PWR, circuit analogique ; plaque
+  d'acier, lingot de bore, plaque d'acier. Fiche d'encyclopédie « Pupitre EPR ».
+- **Deux essais de plus en CI, sans Minecraft** (`tools/EprCoreTest.java`,
+  `tools/EprConsolePainterTest.java`) : la conduite automatique tient ses nombres de référence, le
+  pilotage manuel reste jouable, et les écrans ne dessinent rien hors de leur image (un rectangle
+  dehors arrêterait le rendu).
+
+| Vérifié en jeu (NTM NEXT 1.0.5, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| Pupitre posé loin de tout réacteur | « aucun réacteur EPR à moins de 48 blocs », écrans éteints |
+| Pupitre posé à 12 blocs d'un EPR | ses 19 parties, lié de lui-même, écrans à l'arrêt |
+| Outil de liaison du RBMK de NTM (`hbm:rbmk_tool`) | le réacteur retenu, le pupitre lié ; refus à 70 blocs ; « d'abord le réacteur » sans position |
+| Écran ouvert, cœur chargé | lié, 241 assemblages, à 12 blocs |
+| Automatique, démarrage complet | 99,8 %, pilotage à 14 %, arrêt sorti, grappes alignées, écrans en marche |
+| Écrans du mur, côté client | état reçu (998 ‰), l'image tenue à jour, écran 1 : 1 896 TU/t ; captures de jour et de nuit |
+| MANUEL, par le réseau depuis l'écran | pilotage manuel, en marche |
+| La grappe du centre à 0 % (choisie à l'écran, APPLIQUER) | en bas ; son assemblage à 817 TU/t contre 1 608 au bord (0,508) ; 84,2 %, « GRAPPES DÉSALIGNÉES » |
+| Groupe violet, écran 1 sur le choix, écran 6, cible de bore −5 ppm | tous pris par le serveur |
+| Sauvegarde relue | le réacteur : manuel, grappe, groupe, cible de bore ; le pupitre : lien, écrans |
+| Arrêt d'urgence depuis le pupitre | arrêt d'urgence « manuel », grappes en bas en 2 s, écrans en alarme |
+| Casser une partie | plus un bloc du pupitre, un pupitre en objet |
+| Recette | chargée sans erreur avec NTM NEXT |
+
 ### 2026-12-10 — Le réacteur EPR : la cuve en maillage, ronde et lisse
 
 Demandé : « pour le réacteur EPR refais le modèle et les textures, je veux qu'elles soient lisses et

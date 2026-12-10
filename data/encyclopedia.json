@@ -6034,7 +6034,8 @@
             "- Les grappes d'arret sortent, puis le bore est dilue jusqu'a la criticite : la puissance monte seule.",
             "- La regulation suit la consigne (boutons -10, -1, +1, +10) a 1 % par seconde : pleine puissance en 7 min 30 environ.",
             "- Accroupi, clic droit main vide : l'etat du reacteur dans le chat.",
-            "! Apres un arret, le xenon empoisonne le coeur pendant pres d'une heure : un coeur use peut ne pas redemarrer."
+            "! Apres un arret, le xenon empoisonne le coeur pendant pres d'une heure : un coeur use peut ne pas redemarrer.",
+            "- Le pupitre de conduite (sa fiche) pilote les grappes une par une, a la main."
           ]
         },
         {
@@ -6106,6 +6107,116 @@
             "- A pleine puissance : 2 086 mB d'eau et 20 860 mB de vapeur dense par tick.",
             "- La vapeur que personne ne prend part a l'air devant les tubulures rouges, et l'eau avec.",
             "- Le dessin s'inspire de NTM NEXT ; rien n'en est copie."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ntm_epr_pupitre",
+      "category": "technique",
+      "order": 9,
+      "icon": "dohy:epr_console",
+      "title": "Pupitre EPR",
+      "card": [
+        "Le pupitre de conduite",
+        "89 grappes, une par une"
+      ],
+      "summary": [
+        "Le pupitre de conduite du reacteur EPR, a la maniere de la console du RBMK de NTM NEXT : un multibloc de 5 x 3 x 2, ses ecrans vivants, et les 89 grappes de commande a la main."
+      ],
+      "sections": [
+        {
+          "title": "Le poser",
+          "text": [
+            "Il se pose d'un bloc, tourne vers soi : il lui faut 5 de large, 2 de profondeur et 3 de haut, libres.",
+            "- Devant, le pupitre incline et son arret d'urgence ; derriere, le mur d'ecrans.",
+            "- Casser n'importe quelle partie rend le pupitre entier.",
+            "- Il est dans l'onglet des machines de Berskar."
+          ]
+        },
+        {
+          "title": "La recette",
+          "text": [
+            "Avec NTM NEXT, a l'etabli :",
+            "- en haut, trois vitres : les ecrans ;",
+            "- au milieu, le controleur PWR entre deux circuits analogiques ;",
+            "- en bas, un lingot de bore entre deux plaques d'acier."
+          ]
+        },
+        {
+          "title": "Le lier",
+          "text": [
+            "Pose, il se lie au reacteur EPR le plus proche, a 48 blocs au plus.",
+            "- Le bouton LIER de son ecran passe au reacteur suivant.",
+            "- L'outil de liaison du RBMK de NTM marche aussi : clic droit sur le reacteur, puis sur le pupitre.",
+            "- Accroupi, clic droit main vide : il dit a quel reacteur il est lie.",
+            "- Plusieurs pupitres peuvent commander le meme reacteur."
+          ]
+        },
+        {
+          "title": "Ses ecrans",
+          "text": [
+            "A moins de 32 blocs, les ecrans du mur montrent le reacteur en direct :",
+            "- le grand : la carte du coeur, chaque assemblage a la couleur de sa puissance, une barre par grappe ; l'etat, la puissance, le bore, le xenon, l'alarme ;",
+            "- les six petits : les six mesures du pupitre ; celui de la puissance trace sa courbe ;",
+            "- les touches : vertes en marche, ambre a l'arret, rouges en alarme.",
+            "Sans reacteur, tout reste eteint."
+          ]
+        },
+        {
+          "title": "La carte",
+          "text": [
+            "Clic droit, main vide, sur le pupitre : son ecran. A gauche, la carte du coeur.",
+            "- Un clic choisit un assemblage ; un glisser en choisit plusieurs.",
+            "- La barre d'un assemblage est sa grappe : sa couleur dit son groupe, sa longueur son insertion ; un point blanc : une grappe de pilotage.",
+            "- Le bouton sous la carte passe de la puissance a l'usure.",
+            "- Une bulle dit le combustible, l'usure, la puissance, la grappe."
+          ]
+        },
+        {
+          "title": "Les grappes",
+          "text": [
+            "89 grappes : 36 de pilotage (2 500 pcm en tout), 53 d'arret (7 500 pcm).",
+            "- TOUTES, AUCUNE, PILOTAGE, ARRET : choisir d'un clic.",
+            "- Cinq groupes de couleur : clic, choisir ses grappes ; clic droit, y ranger les grappes choisies.",
+            "- Rouge, jaune, vert : l'arret, entrelaces dans tout le coeur. Bleu, violet : le pilotage, le centre et le tour."
+          ]
+        },
+        {
+          "title": "A la main",
+          "text": [
+            "MANUEL : les grappes et le bore sont a toi, la regulation se tait.",
+            "- Regle le niveau d'extraction (la barre, les boutons, ou les chiffres du clavier) puis APPLIQUER : 0 %, la grappe en bas ; 100 %, sortie. Elles vont a 2 % par seconde.",
+            "- BORE CIBLE : le bore le suit a 10 ppm par seconde ; monter le bore puise dans la reserve.",
+            "- Pour demarrer : DEMARRER, sortir les grappes d'arret, placer le pilotage, puis diluer peu a peu.",
+            "! Les protections restent : 109 %, periode courte, assemblage trop charge. Cinq ppm d'un coup, c'est deja beaucoup."
+          ]
+        },
+        {
+          "title": "Desalignees",
+          "text": [
+            "Une grappe qui n'est pas avec sa famille deforme la carte de puissance.",
+            "- Plus enfoncee : elle fait de l'ombre a son assemblage (jusqu'a -50 %) et a ses quatre voisins.",
+            "- Moins enfoncee : elle tire la puissance a elle (jusqu'a +50 %).",
+            "! Une seule grappe sortie quand les autres sont en bas : un point chaud, et l'arret d'urgence.",
+            "AUTO realigne tout et reprend la consigne."
+          ]
+        },
+        {
+          "title": "Arret d'urgence",
+          "text": [
+            "Le bouton AU est sous un capot : un clic l'ouvre, un second fait tomber toutes les grappes en deux secondes.",
+            "- REARMER une fois les grappes en bas, puis DEMARRER.",
+            "- L'arret efface les demandes : tout repart grappes en bas."
+          ]
+        },
+        {
+          "title": "Les mesures",
+          "text": [
+            "Six ecrans de mesure, en bas de l'ecran et sur le mur du pupitre.",
+            "- Clic : changer de mesure (puissance, usure, xenon, combustible, extraction).",
+            "- Clic droit : mesurer les assemblages choisis ; rien de choisi, tout le coeur.",
+            "- La marge d'arret dit de combien le coeur serait sous-critique, toutes grappes en bas."
           ]
         }
       ]

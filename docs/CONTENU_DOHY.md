@@ -2582,6 +2582,126 @@ la carte du cœur avec (un octet par assemblage) ; les boutons, par le clic de m
 | Bouton d'arrêt d'urgence | arrêt d'urgence « manuel », grappes d'arrêt en bas |
 | Réarmer, attendre, vider la cuve | cuve ouverte, 241 assemblages sortis, 0 restant |
 
+### Le pupitre de conduite (2026-12-10)
+
+Demandé : « je voudrais aussi le même système de contrôle que le RBMK avec un multibloc station
+console (NTM NEXT) ».
+
+**Le multibloc** (`dohy:epr_console`, `EprConsole`, `EprConsoleBlock`, `EprConsolePartBlock`) : 5 de
+large, 3 de haut, 2 de profondeur. Devant, **un pupitre incliné** de cinq modules — au milieu, l'arrêt
+d'urgence, un champignon rouge sur son socle jaune ; derrière, **un mur d'écrans** : le grand (la carte
+du cœur) entre deux colonnes de trois petits. La rangée de devant n'a qu'un étage : on voit le mur
+par-dessus le pupitre. Même fabrication que la cuve : un maillage par case (`tools/epr_assets.py`), les
+mêmes matières lisses, des décors peints. Il se pose d'un bloc (le module du milieu), tourné vers soi ;
+casser une partie rend le pupitre entier.
+
+**Le pupitre est vivant**, comme celui du RBMK (demandé : « le pupitre de conduite doit être animé et
+fonctionnel comme celui du RBMK ») : à moins de 32 blocs, ses sept écrans montrent le réacteur en direct
+(`EprConsoleRenderer`, `EprConsolePainter`).
+
+- **Le grand écran** : l'état et la puissance en tête ; **la carte du cœur**, chaque assemblage à la
+  couleur de sa puissance, une barre par grappe à la couleur de son groupe, longue comme son insertion —
+  on y voit les grappes monter et descendre ; à gauche le bore, le xénon, la température du combustible,
+  l'assemblage le plus chargé et la marge d'arrêt ; à droite les deux familles de grappes et le pilotage
+  (AUTO et sa consigne, MANU et sa cible de bore) ; en bas, l'alarme du moment.
+- **Les six petits** sont les six écrans de mesure du pupitre, leur valeur en grand ; celui de la
+  puissance trace sa courbe, seconde après seconde.
+- **Les touches du plan incliné** s'allument : vertes en marche, ambre à l'arrêt (fixes en pilotage
+  manuel), rouges et rapides en alarme, quand un cadre rouge bat autour du grand écran ; un témoin bat
+  chaque seconde au coin de l'écran.
+
+L'image des écrans est une texture par pupitre (272 × 396, huit points par pixel de modèle, une police
+de 5 × 7 points dessinée dans le code), repeinte quand l'état change, au tick du client ; elle se dessine
+à pleine lumière : le pupitre luit la nuit. Plus loin que 32 blocs, ou sans réacteur, il reste les écrans
+peints du modèle, que le serveur tient à l'état du réacteur chaque seconde (la propriété `etat` des
+parties) : **éteints** sans réacteur, puis **arrêt** (bleu et ambre), **marche** (cyan et vert),
+**alarme** (rouge).
+
+**La liaison.** Posé, le pupitre se lie au réacteur EPR chargé le plus proche, à **48 blocs** au plus ;
+le bouton LIER de son écran passe au suivant. **L'outil de liaison du RBMK de NTM** (`hbm:rbmk_tool`)
+fait le même geste que pour un RBMK (`EprLink`) : clic droit sur le réacteur, il retient sa position ;
+clic droit sur le pupitre, il le lie. Accroupi, main vide, le pupitre dit à quel réacteur il est lié.
+Plusieurs pupitres peuvent commander le même réacteur. Le pupitre ne porte aucune physique : tout est
+au réacteur.
+
+**Les grappes, une par une** (`EprRods`, `EprCore`). Les 89 grappes de commande ont chacune leur
+position, aux places des 89 mécanismes du couvercle : **36 de pilotage** (2 500 pcm en tout) et **53
+d'arrêt** (7 500 pcm) — ce partage est celui de DoHy, pas un relevé du vrai. **Cinq groupes de
+couleur**, comme sur le pupitre du RBMK : rouge, jaune et vert pour l'arrêt (entrelacés dans tout le
+cœur : 17, 16 et 20 grappes), bleu et violet pour le pilotage (le centre, 16 ; le tour, 20).
+L'opérateur les redistribue.
+
+- **Pilotage automatique** (par défaut) : rien ne change. Les deux familles vont d'un bloc, la
+  régulation tient la consigne. Le cœur d'avant et celui-ci donnent **les mêmes nombres au bit près**
+  sur quatre scénarios (démarrage, consignes, arrêt, xénon, arrêt d'urgence, réarmement, sauvegarde,
+  cœur partiel et mixte, accident grave jusqu'au récupérateur, six heures d'usure : 187 relevés).
+- **Pilotage manuel** : chaque grappe suit le **niveau d'extraction** que l'opérateur lui donne (0 % :
+  en bas ; 100 % : sortie), à 2 % par seconde ; le bore suit **la cible** qu'il donne (10 ppm par
+  seconde ; la dilution est gratuite, la boration puise dans la réserve). Plus de consigne ni de
+  régulation : la puissance est celle que la réactivité lui donne. **Les protections restent** (109 %,
+  période courte, assemblage trop chargé, pressions, température, GV, cœur découvert).
+- **Une grappe désalignée** de sa famille déforme la carte de puissance : plus enfoncée, elle fait de
+  l'ombre à son assemblage (jusqu'à −50 %) et à ses quatre voisins (−12,5 %) ; moins enfoncée, elle
+  tire la puissance à elle (jusqu'à +50 %). Une seule grappe sortie quand sa famille est en bas : un
+  point chaud, et l'arrêt d'urgence « puissance d'un assemblage trop haute ». Grappes alignées, la
+  carte reste celle de l'usure.
+- **Démarrer à la main** : DÉMARRER (rien ne bouge), sortir les grappes d'arrêt (50 s), placer le
+  pilotage, diluer le bore jusqu'à une période stable, puis monter par paliers de quelques ppm ; le
+  xénon se suit au bore. Tout sortir d'un coup, bore bas : la protection « période » arrête tout.
+- L'arrêt, normal ou d'urgence, fait descendre toutes les grappes et efface les demandes. Le retour en
+  automatique reprend chaque famille à sa position moyenne, la réaligne, et la rampe de consigne
+  repart de la puissance du moment.
+
+**L'écran** (`EprConsoleMenu`, `EprConsoleScreen`, 420 × 250), à la manière du pupitre du RBMK :
+
+- **la carte du cœur** : 241 assemblages colorés selon leur puissance (du bleu sombre au bleu clair à
+  la nominale, puis à l'orange à 125 % et au rouge à 150 %) ou leur usure, au choix ; sur ceux qui
+  portent une grappe, une barre à la couleur de son groupe, longue comme son insertion (un trait blanc :
+  la demande ; un point blanc : le pilotage). **Un clic choisit un assemblage, un glisser en choisit plusieurs** ; une bulle
+  dit le combustible, l'usure, la puissance, la grappe ;
+- **TOUTES, AUCUNE, PILOTAGE, ARRÊT**, et **les cinq groupes** : clic, choisir ses grappes ; clic
+  droit, y ranger le choix ;
+- **le niveau d'extraction** (la barre, ±1, ±10, ou les chiffres du clavier) et **APPLIQUER** (ou
+  Entrée) : en marche et en manuel seulement ;
+- **AUTO / MANUEL**, la consigne de l'un, la cible de bore de l'autre ; le bore, sa réserve, **la
+  marge d'arrêt** (l'antiréactivité si toutes les grappes tombaient) ;
+- **la puissance** et sa courbe (deux minutes et demie), **DÉMARRER / ARRÊTER / RÉARMER**, et
+  **l'arrêt d'urgence sous son capot** : un clic l'ouvre, un second fait tomber les grappes ; le
+  primaire, la période, la réactivité, l'assemblage le plus chargé ;
+- **six écrans de mesure** : clic, changer de mesure (puissance, usure, xénon, combustible,
+  extraction) ; clic droit, mesurer les assemblages choisis (rien de choisi : tout le cœur).
+
+Le choix d'assemblages reste à l'écran du joueur et part avec chaque commande (paquet
+`epr_console_command`) ; l'état du pupitre (`EprConsoleState` : les grappes, la puissance et l'usure
+par assemblage, la courbe, les six écrans, les mesures d'ensemble) arrive deux fois par seconde à
+l'écran ouvert (`epr_console_state`), une fois par seconde aux écrans du mur pour les joueurs proches
+(`epr_console_live`) ; les autres mesures du réacteur sont celles de sa salle de commande. Le pupitre reste ouvert à huit blocs. **La salle de commande du réacteur
+reste** : elle dit « MARCHE MANUELLE » et « GRAPPES DÉSALIGNÉES ».
+
+Sauvegarde : les positions, demandes et groupes des grappes, le pilotage et la cible de bore avec le
+réacteur (version 3 ; une sauvegarde d'avant reprend avec ses deux familles d'un bloc, au bit près) ;
+le lien et les six écrans avec le pupitre.
+
+Deux essais sans Minecraft tournent en CI (`tools/EprCoreTest.java`, `tools/EprConsolePainterTest.java`) :
+la conduite automatique tient ses nombres de référence, le pilotage manuel reste jouable, les écrans ne
+dessinent rien hors de leur image.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| Pupitre posé loin de tout réacteur | « aucun réacteur EPR à moins de 48 blocs », écrans éteints |
+| Pupitre posé à 12 blocs d'un EPR | ses 19 parties, lié de lui-même, écrans à l'arrêt |
+| Outil de liaison du RBMK de NTM (`hbm:rbmk_tool`) | le réacteur retenu, le pupitre lié ; refus à 70 blocs ; « d'abord le réacteur » sans position |
+| Écran ouvert, cœur chargé | lié, 241 assemblages, à 12 blocs |
+| Automatique, démarrage complet | 99,8 %, pilotage à 14 %, arrêt sorti, grappes alignées, écrans en marche |
+| Écrans du mur, côté client | état reçu (998 ‰), l'image tenue à jour, écran 1 : 1 896 TU/t ; captures de jour et de nuit |
+| MANUEL, par le réseau depuis l'écran | pilotage manuel, en marche |
+| La grappe du centre à 0 % (choisie à l'écran, APPLIQUER) | en bas ; son assemblage à 817 TU/t contre 1 608 au bord (0,508) ; 84,2 %, « GRAPPES DÉSALIGNÉES » |
+| Groupe violet, écran 1 sur le choix, écran 6, cible de bore −5 ppm | tous pris par le serveur |
+| Sauvegarde relue | le réacteur : manuel, grappe, groupe, cible de bore ; le pupitre : lien, écrans |
+| Arrêt d'urgence depuis le pupitre | arrêt d'urgence « manuel », grappes en bas en 2 s, écrans en alarme |
+| Casser une partie | plus un bloc du pupitre, un pupitre en objet |
+| Recette | chargée sans erreur avec NTM NEXT |
+
 ### La sûreté
 
 L'EPR est un réacteur « évolutionnaire » : quatre trains de sauvegarde indépendants, une double
@@ -2698,12 +2818,26 @@ dégradé rend ses assemblages, chauds, et relâche un peu de radon.
 
 Sans NTM NEXT, pas de recette : le réacteur reste dans l'onglet créatif des machines de Berskar.
 
+**Le pupitre de conduite** (`dohy:epr_console`), à l'établi :
+
+| | | |
+|---|---|---|
+| vitre | vitre | vitre |
+| circuit analogique | contrôleur PWR | circuit analogique |
+| plaque d'acier | lingot de bore | plaque d'acier |
+
+(`minecraft:glass_pane`, `hbm:circuit_analog`, `hbm:pwr_controller`, `hbm:plate_steel`,
+`hbm:ingot_boron` : les écrans, le contrôle-commande, la tôle, et le bore des grappes.)
+
 ### Crédits
 
 La direction artistique dont s'inspire le dessin est celle de NTM NEXT (HBM pour le mod d'origine,
 movblock et les contributeurs de Warfactory pour le portage), de NTM: Cursed (Leafia) et de NTM: Space
 (JamesH_2, Mellow). Les blocs de la recette, le combustible, la vapeur dense, le corium, le radon et les
-retombées sont ceux de NTM NEXT. Les chiffres du réacteur viennent de Wikipédia (EPR) ; ceux du
+retombées sont ceux de NTM NEXT. Le pupitre de conduite reprend les gestes du pupitre du RBMK de NTM
+(la grille, le choix des colonnes, les cinq groupes de couleur, le niveau à appliquer, l'arrêt d'urgence
+sous son capot, les six écrans de mesure, l'outil de liaison) ; son code, son maillage et ses textures
+sont de DoHy, rien n'est copié. Les chiffres du réacteur viennent de Wikipédia (EPR) ; ceux du
 récupérateur de corium, de l'IRSN.
 
 ## Les palettes d'armement (2026-11-13)
