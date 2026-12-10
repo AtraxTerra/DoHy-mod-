@@ -418,8 +418,9 @@ public final class ShotSamples {
             ServerLevel level = (ServerLevel) player.level();
             BlockPos center = Epr.toWorld(O, EPR_FACING, 2, -1, 2);
             int[] deep = corium(level, center.offset(-1, -4, -1), center.offset(1, -2, 1));
-            verdict("percee", deep[0] + deep[1] + deep[2] >= 3, "de 3 a 5 blocs sous le socle : "
-                    + coriumText(deep));
+            int[] plume = corium(level, center.offset(0, -12, 0), center.offset(0, -5, 0));
+            verdict("percee", deep[1] + deep[2] >= 10, "de 3 a 5 blocs sous le socle : " + coriumText(deep)
+                    + " ; sous eux, le coeur qui s'enfonce : " + coriumText(plume));
             view(player, -6.8d, 1.8d, -1.5d, -3.6d, -1.6d, 2.5d);
         }));
         ShotHarness.SHOTS.add(server("g_fumee", 40, player -> view(player, -9.0d, 9.0d, -11.0d, 0.5d, 4.0d,
