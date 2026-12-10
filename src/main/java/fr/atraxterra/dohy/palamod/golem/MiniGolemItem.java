@@ -19,11 +19,13 @@ import java.util.function.Consumer;
 /**
  * {@code ItemMiniGolem} : le golem en petit, pour la boite a golem. Pose au sol,
  * il redevient un golem — a celui qui le pose, en pleine vie, apres son
- * chargement. Sa barre dit les productions qu'il lui reste en boite.
+ * chargement.
+ *
+ * <p><b>Ecart</b> (demande du joueur, 2026-12-06) : il ne s'use plus en boite. Plus de
+ * barre ni de ligne « Productions : x / 144 » ; l'usure reste dans ses donnees, sans
+ * effet, pour les mondes deja joues.
  */
 public class MiniGolemItem extends Item {
-
-    private static final int BAR_WIDTH = 13;
 
     public MiniGolemItem(Properties properties) {
         super(properties);
@@ -55,26 +57,6 @@ public class MiniGolemItem extends Item {
     }
 
     @Override
-    public boolean isBarVisible(ItemStack stack) {
-        return stack.has(PalaGolem.GOLEM_DATA.get());
-    }
-
-    @Override
-    public int getBarWidth(ItemStack stack) {
-        return Math.round(BAR_WIDTH * durability(stack) / (float) GolemData.MINI_GOLEM_DURABILITY);
-    }
-
-    @Override
-    public int getBarColor(ItemStack stack) {
-        float ratio = durability(stack) / (float) GolemData.MINI_GOLEM_DURABILITY;
-        return ((int) (255 * Math.min(1.0f, 2.0f - 2.0f * ratio)) << 16) | ((int) (255 * Math.min(1.0f, 2.0f * ratio)) << 8);
-    }
-
-    static int durability(ItemStack stack) {
-        return stack.getOrDefault(PalaGolem.GOLEM_DATA.get(), GolemData.EMPTY).durability();
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         GolemData data = stack.get(PalaGolem.GOLEM_DATA.get());
@@ -82,8 +64,6 @@ public class MiniGolemItem extends Item {
             return;
         }
         GuardianStoneItem.describe(data, tooltip);
-        tooltip.accept(Component.translatable("item.palamod.mini_golem.durability", data.durability(),
-                GolemData.MINI_GOLEM_DURABILITY).withStyle(ChatFormatting.GRAY));
         if (!data.has(GolemUpgrade.INBOX)) {
             tooltip.accept(Component.translatable("item.palamod.mini_golem.no_inbox").withStyle(ChatFormatting.RED));
         }

@@ -3,8 +3,6 @@ package fr.atraxterra.dohy.client.ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.Slot;
@@ -177,21 +175,6 @@ public final class ContainerStyle {
         }
     }
 
-    /**
-     * La flamme du four : l'image du jeu (une image animee de l'atlas de l'interface),
-     * montee jusqu'a {@code progress}, sur sa silhouette estompee.
-     */
-    public static void flame(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, boolean lit,
-                             float progress) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 14, 14, 0x30FFFFFF);
-        if (!lit) {
-            return;
-        }
-        int height = (int) Math.ceil(Math.max(0.0f, Math.min(1.0f, progress)) * 13.0f) + 1;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 14, 14, 0, 14 - height, x, y + 14 - height, 14,
-                height);
-    }
-
     /** La croix de fermeture, en haut a droite de l'en-tete. */
     public static void close(UiGraphics g, Paint p, int width, boolean hovered) {
         float x = width - 21;
@@ -202,15 +185,6 @@ public final class ContainerStyle {
         p.framed(x, y, BUTTON, BUTTON, 3.5f, hovered ? Ui.Theme.RED : BUTTON_FILL,
                 hovered ? Ui.Theme.RED_LIGHT : BUTTON_EDGE, 1);
         g.texture(Ui.CLOSE, Math.round(x + 3), Math.round(y + 3), 7, 7, 32, 32);
-    }
-
-    /** Un bouton carre de l'en-tete avec une icone d'objet (le livre de recettes). */
-    public static void iconButton(UiGraphics g, Paint p, float x, float y, ItemStack icon, boolean hovered,
-                                  boolean active) {
-        int fill = active ? Paint.mix(BUTTON_FILL, Ui.Theme.RED, 0.25f) : hovered ? 0xFF34373D : BUTTON_FILL;
-        int edge = active ? Paint.mix(BUTTON_EDGE, Ui.Theme.RED, 0.6f) : hovered ? 0xFF5A5E66 : BUTTON_EDGE;
-        p.framed(x, y, BUTTON, BUTTON, 3.5f, fill, edge, 1);
-        g.item(icon, x + 2.5f, y + 2.5f, 8.0f, false);
     }
 
     /** La croix, en coordonnees du panneau. */

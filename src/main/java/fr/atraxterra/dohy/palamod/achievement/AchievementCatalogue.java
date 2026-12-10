@@ -18,6 +18,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,6 +106,26 @@ final class AchievementCatalogue {
     private static ToLongFunction<ServerPlayer> owned(String id) {
         Achievements.WATCHED.add(id);
         return counter("own:" + id);
+    }
+
+    /**
+     * Fabrique, pose ou porte au moins une fois : pour un objet qui arrive par plusieurs chemins (une
+     * machine, l'etabli, un coffre de meteorite), quel qu'il soit.
+     */
+    private static ToLongFunction<ServerPlayer> got(String... ids) {
+        List<ToLongFunction<ServerPlayer>> parts = new ArrayList<>();
+        for (String id : ids) {
+            parts.add(crafted(id));
+            parts.add(used(id));
+            parts.add(owned(id));
+        }
+        return player -> {
+            long total = 0L;
+            for (ToLongFunction<ServerPlayer> part : parts) {
+                total += part.applyAsLong(player);
+            }
+            return total;
+        };
     }
 
     private static ToLongFunction<ServerPlayer> mined(String... ids) {
@@ -621,7 +642,87 @@ final class AchievementCatalogue {
                 one("Tournesol", owned("minecraft:sunflower")),
                 one("Rosier", owned("minecraft:rose_bush")),
                 one("Pivoine", owned("minecraft:peony")));
+        ae2(b);
+        ntm(b);
         return list;
+    }
+
+    /**
+     * NTM NEXT, s'il est installe : les grandes marches du parcours NTM, de la premiere centrale a
+     * la fusion, et la Mun avec NTM Space. Mesurees comme celles d'AE2 (fabrique, pose ou porte),
+     * pas par les etapes validees du parcours : qui avance sans le parcours les obtient aussi.
+     */
+    private static void ntm(Builder b) {
+        if (!ModList.get().isLoaded("hbm")) {
+            return;
+        }
+        b.add("dohy.ntm.power", Category.OTHERS, "Premiere centrale", "Produire son premier courant avec NTM",
+                "hbm:machine_wood_burner", R2,
+                one("Un generateur a bois", got("hbm:machine_wood_burner")),
+                one("Des cables en cuivre rouge", got("hbm:cable")),
+                one("Un socle de batterie", got("hbm:machine_battery_socket")));
+        b.add("dohy.ntm.oil", Category.OTHERS, "L'or noir", "Forer du petrole et en tirer du polymere",
+                "hbm:machine_refinery", R2,
+                one("Un derrick ou une pompe", got("hbm:machine_well", "hbm:machine_pumpjack")),
+                one("Une raffinerie", got("hbm:machine_refinery")),
+                one("Du polymere", got("hbm:ingot_polymer")));
+        b.add("dohy.ntm.pile", Category.OTHERS, "Pile de Chicago", "Sortir du plutonium d'une pile au graphite",
+                "hbm:pile_rod_mk2_pu239", R2,
+                one("Des briques de graphite", got("hbm:pile_brick")),
+                one("Un barreau d'uranium naturel", got("hbm:pile_rod_mk2_nu")),
+                one("Un barreau de plutonium 239", got("hbm:pile_rod_mk2_pu239")));
+        b.add("dohy.ntm.rbmk", Category.OTHERS, "Le RBMK", "Monter un RBMK, sa console et sa turbine",
+                "hbm:rbmk_console", R2,
+                one("Une colonne de combustible", got("hbm:rbmk_fuel_rod", "hbm:rbmk_fuel_rod_moderated")),
+                one("Une console RBMK", got("hbm:rbmk_console")),
+                one("Une turbine industrielle", got("hbm:machine_industrial_turbine")));
+        b.add("dohy.ntm.fusion", Category.OTHERS, "Soleil artificiel", "Assembler un reacteur a fusion",
+                "hbm:fusion_torus", R4,
+                one("Un supercalculateur", got("hbm:machine_supercomputer")),
+                one("Le tore de fusion", got("hbm:fusion_torus")),
+                one("Un klystron", got("hbm:fusion_klystron")),
+                one("La forge a plasma", got("hbm:fusion_plasma_forge")));
+        if (ModList.get().isLoaded("hbmspace")) {
+            b.add("dohy.ntm.space", Category.OTHERS, "Vers la Mun", "Poser le pied sur la Mun ou sur Minmus",
+                    "hbmspace:rocket_custom", R3,
+                    one("Une fusee orbitale", got("hbmspace:rocket_custom")),
+                    one("Sur la Mun ou sur Minmus", counter("dim:hbmspace:mun", "dim:hbmspace:minmus")));
+        }
+    }
+
+    /**
+     * Applied Energistics 2, s'il est installe : la meteorite, les processeurs, le premier reseau,
+     * les disques Paladium. Sans AE2, ces succes n'existent pas (ils ne seraient pas faisables).
+     */
+    private static void ae2(Builder b) {
+        if (!fr.atraxterra.dohy.compat.ae2.Ae2Compat.loaded()) {
+            return;
+        }
+        b.add("dohy.ae2.meteorite", Category.OTHERS, "Venu du ciel", "Trouver une meteorite et son cube mysterieux",
+                "ae2:mysterious_cube", R2,
+                one("Recuperer de la pierre celeste", got("ae2:sky_stone_block")),
+                one("Recuperer une presse ou le cube mysterieux", got("ae2:mysterious_cube", "ae2:silicon_press",
+                        "ae2:logic_processor_press", "ae2:calculation_processor_press",
+                        "ae2:engineering_processor_press")));
+        b.add("dohy.ae2.processors", Category.OTHERS, "Silicium et circuits", "Fabriquer les trois processeurs d'AE2",
+                "ae2:logic_processor", R2,
+                one("Un processeur logique", got("ae2:logic_processor")),
+                one("Un processeur de calcul", got("ae2:calculation_processor")),
+                one("Un processeur d'ingenierie", got("ae2:engineering_processor")));
+        b.add("dohy.ae2.network", Category.OTHERS, "Premier reseau ME",
+                "Ouvrir une borne ME sur un reseau alimente", "ae2:drive", R2,
+                one("Fabriquer un lecteur ME", got("ae2:drive")),
+                one("Fabriquer une borne ME", got("ae2:terminal")),
+                one("Ouvrir une borne ME en ligne", counter(Achievements.AE2_ONLINE_TERMINAL)));
+        b.add("dohy.ae2.cell.first", Category.OTHERS, "Plus grand que 256k", "Fabriquer un disque de stockage Paladium",
+                "dohy:amethyst_storage_cell", R2,
+                one("Un disque en amethyste (1M)", got("dohy:amethyst_storage_cell")));
+        b.add("dohy.ae2.cell.all", Category.OTHERS, "Archiviste d'endium", "Fabriquer les quatre disques Paladium",
+                "dohy:endium_storage_cell", R4,
+                one("Un disque en amethyste (1M)", got("dohy:amethyst_storage_cell")),
+                one("Un disque en titane (4M)", got("dohy:titane_storage_cell")),
+                one("Un disque en paladium (16M)", got("dohy:paladium_storage_cell")),
+                one("Un disque en endium (64M)", got("dohy:endium_storage_cell")));
     }
 
     /** Ajoute un succes, son icone resolue a la demande. */
