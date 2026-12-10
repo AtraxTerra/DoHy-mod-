@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.faction.war;
 import fr.atraxterra.dohy.DoHy;
 import fr.atraxterra.dohy.faction.ClaimOwner;
 import fr.atraxterra.dohy.faction.FactionApi;
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -191,7 +192,7 @@ public final class Sieges {
         List<BlockPos> blocks = event.getAffectedBlocks();
         if (siege == null) {
             // Une charge orpheline (un siege coupe) : elle ne touche a rien.
-            blocks.clear();
+            ExplosionBlocks.clear(event);
             return;
         }
         for (BlockPos pos : new ArrayList<>(blocks)) {
@@ -208,7 +209,7 @@ public final class Sieges {
             }
             siege.terrain.remove(pos, false);
         }
-        blocks.clear();
+        ExplosionBlocks.clear(event);
     }
 
     /** Une charge qui revient d'une sauvegarde sans son siege n'explosera pas. */

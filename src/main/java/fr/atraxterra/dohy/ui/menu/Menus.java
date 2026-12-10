@@ -30,6 +30,7 @@ public final class Menus {
                 DungeonMenus.Bag.INSTANCE,
                 MountMenus.Home.INSTANCE, MountMenus.Barn.INSTANCE, MountMenus.Heal.INSTANCE,
                 GolemMenus.Main.INSTANCE, GolemMenus.Tree.INSTANCE, GolemMenus.Choices.INSTANCE,
+                GolemMenus.StorageTab.INSTANCE,
                 DimMinerMenus.Entry.INSTANCE, DimMinerMenus.Summary.INSTANCE, MysticEnchantMenu.INSTANCE,
                 FactionMenus.Overview.INSTANCE, FactionMenus.Bank.INSTANCE, FactionMenus.Claims.INSTANCE,
                 FactionMenus.Ranking.INSTANCE, FactionMenus.Notation.INSTANCE,
