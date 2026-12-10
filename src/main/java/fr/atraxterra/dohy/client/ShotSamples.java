@@ -53,6 +53,9 @@ public final class ShotSamples {
     private static volatile boolean feeding;
     private static volatile Sampler sampler;
     private static volatile boolean warmed;
+    /** Les grappes du serveur, copiees a chaque tick du serveur (on ne lit pas son monde d'ailleurs). */
+    private static volatile double[] serverRods;
+    private static volatile String serverState = "";
     private static boolean hooked;
     /** Une grappe d'arret et une de pilotage, pour suivre les deux familles. */
     private static int stopRod = -1;
@@ -185,9 +188,15 @@ public final class ShotSamples {
 
     // -- L'EPR ------------------------------------------------------------------------------------
 
+    /** Le reacteur cote serveur : a n'appeler que sur le fil du serveur. */
     private static EprBlockEntity serverReactor() {
         IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
         return server == null ? null : server.overworld().getBlockEntity(O) instanceof EprBlockEntity r ? r : null;
+    }
+
+    private static double serverRod(int k) {
+        double[] rods = serverRods;
+        return rods == null ? -9.0d : rods[k];
     }
 
     private static EprBlockEntity clientReactor() {
@@ -223,29 +232,35 @@ public final class ShotSamples {
 
     /** L'ecart le plus grand entre les grappes vues du client et celles du serveur. */
     private static double gap() {
-        EprBlockEntity s = serverReactor();
         EprBlockEntity c = clientReactor();
-        if (s == null || c == null || !c.rodsKnown()) {
+        double[] rods = serverRods;
+        if (rods == null || c == null || !c.rodsKnown()) {
             return 9.0d;
         }
         double time = Minecraft.getInstance().level.getGameTime();
         double worst = 0.0d;
         for (int k = 0; k < EprRods.COUNT; k++) {
-            worst = Math.max(worst, Math.abs(c.rodShown(k, time) - s.core().rod(k)));
+            worst = Math.max(worst, Math.abs(c.rodShown(k, time) - rods[k]));
         }
         return worst;
     }
 
+    /** A n'appeler que sur le fil du client. */
     private static String rods() {
-        EprBlockEntity s = serverReactor();
         EprBlockEntity c = clientReactor();
-        if (s == null || c == null) {
+        if (serverRods == null || c == null) {
             return "pas de reacteur";
         }
         double time = Minecraft.getInstance().level.getGameTime();
-        return String.format(Locale.ROOT, "arret %.3f (client %.3f), pilotage %.3f (client %.3f), %s, n=%.3f",
-                s.core().rod(stopRod), c.rodShown(stopRod, time), s.core().rod(pilotRod),
-                c.rodShown(pilotRod, time), s.core().mode(), s.core().power());
+        return String.format(Locale.ROOT, "arret %.3f (client %.3f), pilotage %.3f (client %.3f), %s",
+                serverRod(stopRod), c.rodShown(stopRod, time), serverRod(pilotRod), c.rodShown(pilotRod, time),
+                serverState);
+    }
+
+    /** Sur le fil du serveur. */
+    private static String serverRods(EprBlockEntity r) {
+        return String.format(Locale.ROOT, "arret %.3f, pilotage %.3f, %s, n=%.3f", r.core().rod(stopRod),
+                r.core().rod(pilotRod), r.core().mode(), r.core().power());
     }
 
     /** Ce que le client montre d'une grappe d'arret pendant une chute, tick par tick. */
@@ -263,9 +278,8 @@ public final class ShotSamples {
         }
 
         void sample() {
-            EprBlockEntity s = serverReactor();
             EprBlockEntity c = clientReactor();
-            if (s == null || c == null || !c.rodsKnown()) {
+            if (serverRods == null || c == null || !c.rodsKnown()) {
                 return;
             }
             ticks++;
@@ -278,7 +292,7 @@ public final class ShotSamples {
                 middle++;
             }
             distinct.add(Math.round(shown * 1000.0d));
-            worst = Math.max(worst, Math.abs(shown - s.core().rod(stopRod)));
+            worst = Math.max(worst, Math.abs(shown - serverRod(stopRod)));
         }
 
         String report() {
@@ -290,10 +304,16 @@ public final class ShotSamples {
 
     static void onServerTick(ServerTickEvent.Post event) {
         serverTicks++;
-        if (feeding) {
-            if (event.getServer().overworld().getBlockEntity(O) instanceof EprBlockEntity r) {
+        if (event.getServer().overworld().getBlockEntity(O) instanceof EprBlockEntity r) {
+            if (feeding) {
                 feed(r);
             }
+            double[] rods = new double[EprRods.COUNT];
+            for (int k = 0; k < rods.length; k++) {
+                rods[k] = r.core().rod(k);
+            }
+            serverRods = rods;
+            serverState = String.format(Locale.ROOT, "%s, n=%.3f", r.core().mode(), r.core().power());
         }
     }
 
@@ -364,7 +384,7 @@ public final class ShotSamples {
         ShotHarness.SHOTS.add(server("g_socle", 60, player -> view(player, -4.6d, 4.2d, -5.4d, 0.5d, 1.0d, 2.5d)));
         ShotHarness.SHOTS.add(server("g_dos", 60, player -> view(player, 11.0d, 10.0d, 15.0d, 0.5d, 7.5d, 2.5d)));
         // Les grappes, toutes en bas : leurs bouts de couleur posent sur les bouchons
-        ShotHarness.SHOTS.add(server("c_couvercle", 40, player -> view(player, -4.0d, 19.0d, -3.0d, 0.5d, 14.4d,
+        ShotHarness.SHOTS.add(server("c_couvercle", 40, player -> view(player, -2.4d, 17.4d, -1.4d, 0.5d, 14.6d,
                 2.5d)));
         ShotHarness.SHOTS.add(client("g_arret", 20, () -> {
             EprBlockEntity c = clientReactor();
@@ -384,10 +404,7 @@ public final class ShotSamples {
             }
             note("demarrage", "les grappes d'arret bougent apres " + waited + " ticks hors du monde ; "
                     + r.core().mode());
-        }, () -> {
-            EprBlockEntity r = serverReactor();
-            return r != null && r.core().rod(stopRod) < 0.5d;
-        }));
+        }, () -> serverRods != null && serverRod(stopRod) < 0.5d && serverRod(stopRod) >= 0.0d));
         ShotHarness.SHOTS.add(client("g_montee", 0, () -> {
             double gap = gap();
             verdict("montee", gap < 0.03d, String.format(Locale.ROOT, "ecart au serveur %.4f ; ", gap) + rods());
@@ -400,7 +417,7 @@ public final class ShotSamples {
                 warm(r, 1);
                 ticks++;
             }
-            note("marche", ticks + " ticks hors du monde ; " + rods());
+            note("marche", ticks + " ticks hors du monde ; " + serverRods(r));
             warmed = true;
         }, () -> warmed && gap() < 0.01d));
         ShotHarness.SHOTS.add(client("g_marche", 0, () -> {
@@ -410,7 +427,7 @@ public final class ShotSamples {
         ShotHarness.SHOTS.add(server("c_vue_haute", 30, player -> view(player, -1.5d, 22.0d, -1.0d, 0.5d, 14.6d,
                 2.5d)));
         ShotHarness.SHOTS.add(client("g_marche_dessus", 0, () -> note("marche, dessus", rods())));
-        ShotHarness.SHOTS.add(server("c_retour", 30, player -> view(player, -4.0d, 19.0d, -3.0d, 0.5d, 14.4d,
+        ShotHarness.SHOTS.add(server("c_retour", 30, player -> view(player, -2.4d, 17.4d, -1.4d, 0.5d, 14.6d,
                 2.5d)));
         // L'arret d'urgence : tout tombe en deux secondes ; la capture se prend en pleine chute
         ShotHarness.SHOTS.add(server("g_chute", -18, player -> {
