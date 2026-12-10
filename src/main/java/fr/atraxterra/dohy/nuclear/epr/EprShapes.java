@@ -30,6 +30,15 @@ public final class EprShapes {
         6, 4, 6, 6, 8, -2, 8, 0, 8, 2
     };
 
+    /** L'axe de la cuve, le pas des mecanismes de grappes (pixels du repere de la machine). */
+    public static final float AXIS_X = 40.0f;
+    public static final float AXIS_Z = 40.0f;
+    public static final float CRDM_PITCH = 2.7f;
+
+    /** Le bouchon des mecanismes, d'ou sortent les tiges, et leur course, grappe sortie (pixels). */
+    public static final float CRDM_TOP = 226.0f;
+    public static final float ROD_TRAVEL = 12.0f;
+
     public static final String[] CELLS = {
             "0 0 0 1 0 1 16 16 16",
             "0 0 1 1 0 0 16 16 16",
@@ -184,9 +193,9 @@ public final class EprShapes {
             "1 13 3 7.5 0 0 16 16 8.5 1 0 0 16 16 1 15 0 0 16 16 15",
             "1 13 4",
             "1 14 0",
-            "1 14 1 7.5 0 7.5 16 9.5 16 1 0 15 16 9.5 16 15 0 1 16 9.5 16",
-            "1 14 2 1 0 0 16 9.5 16",
-            "1 14 3 7.5 0 0 16 9.5 8.5 1 0 0 16 9.5 1 15 0 0 16 9.5 15",
+            "1 14 1 7.5 0 7.5 16 15 16 1 0 15 16 15 16 15 0 1 16 15 16",
+            "1 14 2 1 0 0 16 15 16",
+            "1 14 3 7.5 0 0 16 15 8.5 1 0 0 16 15 1 15 0 0 16 15 15",
             "1 14 4",
             "2 0 0 0 0 1 16 16 16",
             "2 0 1 0 0 0 16 15.5 16",
@@ -259,9 +268,9 @@ public final class EprShapes {
             "2 13 3 0 0 0 16 16 15",
             "2 13 4",
             "2 14 0",
-            "2 14 1 0 0 1 16 9.5 16",
-            "2 14 2 0 0 0 16 9.5 16",
-            "2 14 3 0 0 0 16 9.5 15",
+            "2 14 1 0 0 1 16 15 16",
+            "2 14 2 0 0 0 16 15 16",
+            "2 14 3 0 0 0 16 15 15",
             "2 14 4",
             "3 0 0 0 0 1 16 16 16",
             "3 0 1 0 0 0 16 15.5 16",
@@ -340,9 +349,9 @@ public final class EprShapes {
             "3 13 3 0 0 0 8.5 16 8.5 0 0 0 15 16 1 0 0 0 1 16 15",
             "3 13 4",
             "3 14 0",
-            "3 14 1 0 0 7.5 8.5 9.5 16 0 0 15 15 9.5 16 0 0 1 1 9.5 16",
-            "3 14 2 0 0 0 15 9.5 16",
-            "3 14 3 0 0 0 8.5 9.5 8.5 0 0 0 15 9.5 1 0 0 0 1 9.5 15",
+            "3 14 1 0 0 7.5 8.5 15 16 0 0 15 15 15 16 0 0 1 1 15 16",
+            "3 14 2 0 0 0 15 15 16",
+            "3 14 3 0 0 0 8.5 15 8.5 0 0 0 15 15 1 0 0 0 1 15 15",
             "3 14 4",
             "4 0 0 0 0 1 15 16 16",
             "4 0 1 0 0 0 15 16 16",

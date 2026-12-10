@@ -145,6 +145,11 @@ public final class EprRods {
         return DEFAULT_GROUP.clone();
     }
 
+    /** Le groupe de depart d'une grappe. */
+    public static int defaultGroup(int rod) {
+        return DEFAULT_GROUP[rod];
+    }
+
     public static String groupName(int group) {
         return group >= 0 && group < GROUPS ? GROUP_NAMES[group] : "?";
     }

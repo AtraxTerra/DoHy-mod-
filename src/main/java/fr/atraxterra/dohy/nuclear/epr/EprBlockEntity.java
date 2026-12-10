@@ -3,6 +3,7 @@ package fr.atraxterra.dohy.nuclear.epr;
 import fr.atraxterra.dohy.nuclear.shelter.DirectRadiation;
 import fr.atraxterra.dohy.nuclear.shelter.DirectSource;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -93,6 +95,13 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * ({@link DirectSource}) ce qu'il garde d'assemblages sortis (chauds, a mettre en piscine), et son
  * coeur abime : 20 RAD/s au contact pour un coeur entierement degrade, 30 fondu dans l'enceinte, 300 le
  * recuperateur a sec, 3 000 le radier perce.
+ *
+ * <h2>Les grappes, vues de dehors</h2>
+ *
+ * <p>Les 89 tiges du couvercle montent et descendent avec leurs grappes. Le serveur envoie leur
+ * insertion et leur groupe ({@code EprConsoleNet.Rods}) aux joueurs a moins de {@value #ROD_WATCH}
+ * blocs, tous les deux ticks quand elles bougent, toutes les deux secondes sinon ; le client glisse de
+ * l'une a l'autre ({@link #rodShown}) et le rendu du jeu les dessine ({@code EprRenderer}).
  */
 public class EprBlockEntity extends BlockEntity implements WorldlyContainer, DirectSource {
 
@@ -130,6 +139,10 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
 
     /** Le pupitre garde deux minutes et demie de puissance, une mesure par seconde. */
     public static final int HISTORY = EprConsoleState.HISTORY;
+    /** La distance (blocs) a laquelle on voit bouger les grappes : celle du rendu de leurs tiges. */
+    public static final int ROD_WATCH = 64;
+    /** L'insertion d'une grappe, sur un octet : 0 sortie, {@value} inseree. */
+    public static final int ROD_STEPS = 200;
 
     public static final int SLOT_FUEL = 0;
     public static final int SLOT_BORON = 1;
@@ -163,6 +176,16 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
     /** La puissance des dernieres minutes, une mesure par seconde, en pour mille (le pupitre). */
     private final short[] history = new short[HISTORY];
     private int historyAt;
+    /** Les grappes envoyees la derniere fois aux joueurs proches (vide : personne a portee). */
+    private byte[] rodsSent = new byte[0];
+
+    // Les grappes vues du client : chacune glisse de rodFrom a rodTo, de rodStart a rodStart + rodSpan.
+    private float[] rodFrom;
+    private float[] rodTo;
+    private byte[] rodGroups;
+    private double rodStart;
+    private double rodSpan = 1.0d;
+    private long rodLast;
 
     /** Les reacteurs charges, par monde : c'est la que les pupitres cherchent le leur. */
     private static final Map<ResourceKey<Level>, Set<BlockPos>> LOADED = new ConcurrentHashMap<>();
@@ -308,6 +331,9 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             ventTicks = 0;
         }
         refill();
+        if (ticks % 2L == 0L) {
+            broadcastRods(server, ticks % 40L == 0L);
+        }
         if (ticks % 20L == 0L) {
             second(server);
             history[historyAt] = (short) clamp(core.power() * 1000.0d);
@@ -315,6 +341,101 @@ public class EprBlockEntity extends BlockEntity implements WorldlyContainer, Dir
             setChanged();
             updateState();
         }
+    }
+
+    // -- Les grappes, vues de dehors -----------------------------------------------------------------
+
+    /** Les grappes a envoyer : leur insertion (0 a {@link #ROD_STEPS}), puis leur groupe. */
+    public byte[] rodsSnapshot() {
+        byte[] out = new byte[EprConsoleNet.Rods.SIZE];
+        for (int k = 0; k < EprRods.COUNT; k++) {
+            out[k] = (byte) Math.round(core.rod(k) * ROD_STEPS);
+            out[EprRods.COUNT + k] = (byte) core.group(k);
+        }
+        return out;
+    }
+
+    /**
+     * Envoie les grappes aux joueurs proches, si elles ont bouge (ou de toute facon, pour qui vient
+     * d'arriver). Personne a portee : rien n'est calcule.
+     */
+    void broadcastRods(ServerLevel server, boolean always) {
+        double x = worldPosition.getX() + 0.5d;
+        double y = worldPosition.getY() + Epr.HEIGHT / 2.0d;
+        double z = worldPosition.getZ() + 0.5d;
+        List<ServerPlayer> near = new ArrayList<>();
+        for (ServerPlayer player : server.players()) {
+            if (player.distanceToSqr(x, y, z) <= (double) ROD_WATCH * ROD_WATCH) {
+                near.add(player);
+            }
+        }
+        if (near.isEmpty()) {
+            rodsSent = new byte[0];
+            return;
+        }
+        byte[] now = rodsSnapshot();
+        if (!always && Arrays.equals(now, rodsSent)) {
+            return;
+        }
+        rodsSent = now;
+        EprConsoleNet.Rods payload = new EprConsoleNet.Rods(worldPosition, now);
+        for (ServerPlayer player : near) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
+    /**
+     * Cote client : les grappes arrivent. La premiere fois, chacune se pose a sa place ; ensuite elle
+     * glisse de la ou on la voit jusqu'a sa place, le temps qui separe deux envois (deux ticks quand
+     * elles bougent, dix au plus).
+     */
+    public void acceptRods(byte[] data, long now) {
+        int count = EprRods.COUNT;
+        if (data.length < EprConsoleNet.Rods.SIZE) {
+            return;
+        }
+        if (rodTo == null) {
+            rodFrom = new float[count];
+            rodTo = new float[count];
+            rodGroups = new byte[count];
+            for (int k = 0; k < count; k++) {
+                rodTo[k] = (data[k] & 0xFF) / (float) ROD_STEPS;
+                rodFrom[k] = rodTo[k];
+            }
+            rodSpan = 1.0d;
+        } else {
+            for (int k = 0; k < count; k++) {
+                rodFrom[k] = rodShown(k, now);
+                rodTo[k] = (data[k] & 0xFF) / (float) ROD_STEPS;
+            }
+            rodSpan = Math.max(2.0d, Math.min(10.0d, now - rodLast));
+        }
+        System.arraycopy(data, count, rodGroups, 0, count);
+        rodStart = now;
+        rodLast = now;
+    }
+
+    /** Cote client : on connait les grappes (le serveur les a envoyees). */
+    public boolean rodsKnown() {
+        return rodTo != null;
+    }
+
+    /**
+     * Cote client : l'insertion de la grappe {@code k} a l'instant {@code time} (ticks du monde, la
+     * fraction comprise), entre 0 (sortie) et 1 (inseree) ; inseree tant qu'on ne sait rien.
+     */
+    public float rodShown(int k, double time) {
+        if (rodTo == null) {
+            return 1.0f;
+        }
+        double t = Math.max(0.0d, Math.min(1.0d, (time - rodStart) / rodSpan));
+        return (float) (rodFrom[k] + (rodTo[k] - rodFrom[k]) * t);
+    }
+
+    /** Cote client : le groupe de la grappe {@code k}, celui de depart tant qu'on ne sait rien. */
+    public int rodGroup(int k) {
+        int group = rodGroups == null ? EprRods.defaultGroup(k) : rodGroups[k];
+        return group >= 0 && group < EprRods.GROUPS ? group : 0;
     }
 
     /** La puissance d'il y a {@code back} secondes (0 : la derniere mesure), en pour mille. */

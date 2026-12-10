@@ -1,6 +1,7 @@
 package fr.atraxterra.dohy.client.epr;
 
 import fr.atraxterra.dohy.nuclear.epr.DoHyEpr;
+import fr.atraxterra.dohy.nuclear.epr.EprBlockEntity;
 import fr.atraxterra.dohy.nuclear.epr.EprConsoleBlockEntity;
 import fr.atraxterra.dohy.nuclear.epr.EprConsoleMenu;
 import fr.atraxterra.dohy.nuclear.epr.EprConsoleNet;
@@ -16,8 +17,8 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
 /**
- * Le cote client du reacteur EPR : l'ecran de sa salle de commande, celui de son pupitre, et les
- * ecrans vivants du pupitre dans le monde.
+ * Le cote client du reacteur EPR : l'ecran de sa salle de commande, celui de son pupitre, les ecrans
+ * vivants du pupitre dans le monde, et les tiges des grappes qui bougent sur le couvercle.
  */
 @EventBusSubscriber(Dist.CLIENT)
 public final class EprClient {
@@ -34,9 +35,13 @@ public final class EprClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(DoHyEpr.CONSOLE_TYPE.get(), EprConsoleRenderer::new);
+        event.registerBlockEntityRenderer(DoHyEpr.EPR_TYPE.get(), EprRenderer::new);
     }
 
-    /** L'etat du pupitre arrive : au menu ouvert si c'est le sien, ou au pupitre du monde pour ses ecrans. */
+    /**
+     * L'etat du pupitre arrive : au menu ouvert si c'est le sien, ou au pupitre du monde pour ses ecrans.
+     * Les grappes d'un reacteur arrivent : a son couvercle.
+     */
     @SubscribeEvent
     public static void onRegisterPayloads(RegisterClientPayloadHandlersEvent event) {
         event.register(EprConsoleNet.State.TYPE, (payload, context) -> {
@@ -51,6 +56,13 @@ public final class EprClient {
             if (minecraft.level != null && minecraft.level.isLoaded(payload.pos())
                     && minecraft.level.getBlockEntity(payload.pos()) instanceof EprConsoleBlockEntity console) {
                 console.acceptLive(payload.data());
+            }
+        });
+        event.register(EprConsoleNet.Rods.TYPE, (payload, context) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level != null && minecraft.level.isLoaded(payload.pos())
+                    && minecraft.level.getBlockEntity(payload.pos()) instanceof EprBlockEntity epr) {
+                epr.acceptRods(payload.data(), minecraft.level.getGameTime());
             }
         });
     }

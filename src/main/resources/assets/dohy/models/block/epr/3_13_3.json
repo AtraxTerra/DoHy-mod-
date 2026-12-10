@@ -8,6 +8,7 @@
   "ambientocclusion": false,
   "textures": {
     "bobine": "dohy:block/epr/bobine",
+    "mecanisme": "dohy:block/epr/mecanisme",
     "particle": "dohy:block/epr/acier_sombre"
   }
 }

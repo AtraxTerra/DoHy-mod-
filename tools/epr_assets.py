@@ -529,6 +529,7 @@ MATIERES = {
     "noir": ("#131518", 0.05, 8.0),           # l'ombre d'un alesage
     "pupitre": ("#39414b", 0.20, 14.0),       # la tole peinte du pupitre de conduite
     "jaune": ("#d6a32a", 0.25, 16.0),         # le socle de son arret d'urgence
+    "tige": ("#ffffff", 0.30, 24.0),          # les tiges des grappes, dessinees par le jeu (teintees)
 }
 
 # Les couleurs de danger de NTM (concrete_ext_hazard) : la bande du socle, le cadre de la porte.
@@ -946,8 +947,9 @@ HEAD_RISE = 19
 HEAD_SPHERE = (HEAD_R * HEAD_R + HEAD_RISE * HEAD_RISE) / (2.0 * HEAD_RISE)
 HEAD_CENTER = FLANGE_TOP + HEAD_RISE - HEAD_SPHERE
 CRDM_PITCH = 2.7      # le pas des mecanismes : celui des assemblages
-CRDM_COILS = (207.5, 219.0)
-CRDM_TOP = 233.5
+CRDM_COILS = (207.5, 217.5)
+CRDM_TOP = 226.0      # le bouchon des mecanismes : leurs tiges en sortent (le jeu les dessine)
+ROD_TRAVEL = 12.0     # la course d'une tige au-dessus de son bouchon, grappe sortie : 238, sous le haut
 NOZZLE_Y = 152        # l'axe des tubulures : leur bride tient dans la dixieme rangee de cases
 NOZZLE_OFF = 16       # deux tubulures par face, a 16 pixels de part et d'autre du milieu
 PORTHOLES = ((24.0, 13.0), (56.0, 13.0))  # les hublots du recuperateur, sous les tubulures de devant
@@ -1176,7 +1178,8 @@ def lugs(out):
 
 def crdms(out, tubes=None, n=6):
     """La foret des mecanismes de grappes, un par grappe du coeur : l'adaptateur soude au couvercle,
-    le tube, les bobines (toutes a la meme hauteur), le tube de course et son bouchon."""
+    le tube, les bobines (toutes a la meme hauteur), le tube de course et son bouchon. Les tiges qui
+    en sortent, et montent ou descendent avec leur grappe, sont dessinees par le jeu (EprRenderer)."""
     for i, j in (RODS if tubes is None else tubes):
         x, z = CX + j * CRDM_PITCH, CZ + i * CRDM_PITCH
         ys = head_height(math.hypot(x - CX, z - CZ))
@@ -1307,7 +1310,7 @@ def solids():
     for y0, y1 in ((186, 192), (192, 198), (198, 205)):
         mid = (y0 + y1) / 2.0
         disc(y0, y1, math.sqrt(max(1.0, HEAD_SPHERE * HEAD_SPHERE - (mid - HEAD_CENTER) ** 2)))
-    disc(192, CRDM_TOP, 8 * CRDM_PITCH + 1.5)
+    disc(192, CRDM_TOP + ROD_TRAVEL + 1.0, 8 * CRDM_PITCH + 1.5)
     for face, along, _ in NOZZLES:
         if face == "north":
             out.append((along - 7, NOZZLE_Y - 7, 0, along + 7, NOZZLE_Y + 7, 14))
@@ -1530,6 +1533,15 @@ def shapes_java(solid_boxes):
     for k in range(0, len(flat), 24):
         out.append("        " + ", ".join(flat[k:k + 24]) + ("," if k + 24 < len(flat) else ""))
     out.append("    };")
+    out.append("")
+    out.append("    /** L'axe de la cuve, le pas des mecanismes de grappes (pixels du repere de la machine). */")
+    out.append(f"    public static final float AXIS_X = {CX:.1f}f;")
+    out.append(f"    public static final float AXIS_Z = {CZ:.1f}f;")
+    out.append(f"    public static final float CRDM_PITCH = {CRDM_PITCH}f;")
+    out.append("")
+    out.append("    /** Le bouchon des mecanismes, d'ou sortent les tiges, et leur course, grappe sortie (pixels). */")
+    out.append(f"    public static final float CRDM_TOP = {CRDM_TOP:.1f}f;")
+    out.append(f"    public static final float ROD_TRAVEL = {ROD_TRAVEL:.1f}f;")
     out.append("")
     out.append("    public static final String[] CELLS = {")
     for x in range(SIZE[0]):
@@ -1979,8 +1991,9 @@ def json_bytes(data):
 
 
 def used_textures():
-    """Les textures que les maillages emploient (les cases, l'objet, la commande, la particule)."""
-    return {tex for tex, _ in all_materials().values()} | {"acier_sombre"}
+    """Les textures que les maillages emploient (les cases, l'objet, la commande, la particule), et
+    celle des tiges de grappes, que le jeu dessine."""
+    return {tex for tex, _ in all_materials().values()} | {"acier_sombre", "tige"}
 
 
 def outputs(images=True):

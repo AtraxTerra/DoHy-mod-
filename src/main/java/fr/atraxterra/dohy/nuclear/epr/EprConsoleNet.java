@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 /**
  * Les paquets du pupitre de conduite : son etat, du serveur a l'ecran ouvert et aux ecrans de son
  * mur, et ses commandes, de l'ecran au serveur. Une commande ne vaut que pour le menu que le joueur a
- * ouvert.
+ * ouvert. Et ceux du reacteur : ses grappes, pour les tiges qui bougent sur son couvercle.
  */
 @EventBusSubscriber
 public final class EprConsoleNet {
@@ -74,6 +74,28 @@ public final class EprConsoleNet {
         }
     }
 
+    /**
+     * Les 89 grappes d'un reacteur, pour les tiges de son couvercle : leur insertion (0 sortie a 200
+     * inseree, une par grappe, octet sans signe), puis leur groupe. Envoye aux joueurs proches quand
+     * elles bougent (voir {@link EprBlockEntity#broadcastRods}).
+     */
+    public record Rods(BlockPos pos, byte[] data) implements CustomPacketPayload {
+        public static final int SIZE = 2 * EprRods.COUNT;
+        public static final Type<Rods> TYPE = new Type<>(Identifier.fromNamespaceAndPath(DoHy.MOD_ID,
+                "epr_rods"));
+        public static final StreamCodec<FriendlyByteBuf, Rods> STREAM_CODEC = StreamCodec.of(
+                (buffer, rods) -> {
+                    buffer.writeBlockPos(rods.pos());
+                    buffer.writeByteArray(rods.data());
+                },
+                buffer -> new Rods(buffer.readBlockPos(), buffer.readByteArray(SIZE)));
+
+        @Override
+        public Type<Rods> type() {
+            return TYPE;
+        }
+    }
+
     private EprConsoleNet() {
     }
 
@@ -82,6 +104,7 @@ public final class EprConsoleNet {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(State.TYPE, State.STREAM_CODEC);
         registrar.playToClient(Live.TYPE, Live.STREAM_CODEC);
+        registrar.playToClient(Rods.TYPE, Rods.STREAM_CODEC);
         registrar.playToServer(Command.TYPE, Command.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player
                     && player.containerMenu instanceof EprConsoleMenu menu

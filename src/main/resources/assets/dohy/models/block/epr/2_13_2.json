@@ -9,6 +9,7 @@
   "textures": {
     "bobine": "dohy:block/epr/bobine",
     "forge": "dohy:block/epr/forge",
+    "mecanisme": "dohy:block/epr/mecanisme",
     "particle": "dohy:block/epr/acier_sombre"
   }
 }
