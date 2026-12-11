@@ -3,7 +3,9 @@ package fr.atraxterra.dohy.client;
 import com.mojang.logging.LogUtils;
 import fr.atraxterra.dohy.client.atlas.AtlasClient;
 import fr.atraxterra.dohy.guide.ariane.Ariane;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -159,6 +161,47 @@ public final class ShotSamples {
         }
         LOG.info("dohy-shots: PARTAGES objets de Berskar dans plusieurs onglets : {}", shared);
         orphans(mc, owners);
+        buildEach(mc, list, op);
+    }
+
+    private static int size(Object items) {
+        return items instanceof Collection<?> c ? c.size() : -1;
+    }
+
+    /** Chaque onglet reconstruit seul : celui qui leve une exception laisse vides tous ceux qui le suivent. */
+    private static void buildEach(Minecraft mc, List<?> tabs, boolean op) {
+        Object params;
+        Method build;
+        try {
+            Class<?> type = Class.forName("net.minecraft.world.item.CreativeModeTab$ItemDisplayParameters");
+            Constructor<?> make = type.getDeclaredConstructors()[0];
+            make.setAccessible(true);
+            params = make.newInstance(mc.level.enabledFeatures(), op, mc.level.registryAccess());
+            build = CreativeModeTab.class.getMethod("buildContents", type);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.warn("dohy-shots: pas de reconstruction un a un : {}", e.toString());
+            return;
+        }
+        int failed = 0;
+        for (Object o : tabs) {
+            CreativeModeTab tab = (CreativeModeTab) o;
+            int before = size(call(tab, "getDisplayItems"));
+            try {
+                build.invoke(tab, params);
+            } catch (InvocationTargetException e) {
+                failed++;
+                LOG.error("dohy-shots: ECHEC onglet " + id(tab), e.getCause());
+                continue;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOG.warn("dohy-shots: appel buildContents {} : {}", id(tab), e.toString());
+                continue;
+            }
+            int after = size(call(tab, "getDisplayItems"));
+            if (after != before) {
+                LOG.info("dohy-shots: ONGLET {} avait {} objets, en a {} une fois reconstruit", id(tab), before, after);
+            }
+        }
+        LOG.info("dohy-shots: ONGLETS reconstruits un a un, {} en echec", failed);
     }
 
     /** Les objets de Berskar qu'aucun onglet ne montre, et la sorte de modele de chacun. */

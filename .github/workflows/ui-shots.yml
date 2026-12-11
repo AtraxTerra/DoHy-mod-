@@ -64,6 +64,32 @@ jobs:
           sha256sum run/mods/*.jar
           for jar in run/mods/hbm-*.jar run/mods/crankshaft*.jar; do unzip -tq "$jar" > /dev/null && echo "ok $jar"; done
           python3 -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); t = z.read('META-INF/neoforge.mods.toml').decode(); i = t.find('modId = \"ae2\"'); print(t[i-40:i+160])" run/mods/hbm-*.jar
+      - name: JEI, AE2 et GuideME (ceux du serveur)
+        run: |
+          # JEI reconstruit les onglets creatifs a sa facon, AE2 recoit les cellules de Berskar :
+          # les deux differences entre le serveur et cet essai qui touchent aux onglets.
+          mkdir -p /tmp/mr run/mods
+          for spec in "jei 30.39.0.232" "ae2 26.2.1-alpha" "guideme 26.2.1-alpha"; do
+            set -- $spec
+            curl -sS -o "/tmp/mr/$1.json" \
+              "https://api.modrinth.com/v2/project/$1/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%2226.2%22%5D"
+            python3 - "$1" "$2" <<'PY'
+          import json, sys
+          slug, want = sys.argv[1], sys.argv[2]
+          versions = json.load(open('/tmp/mr/%s.json' % slug))
+          for v in versions[:6]:
+              print(slug, v['version_number'], [f['filename'] for f in v['files']])
+          pick = next((v for v in versions if want in v['version_number']
+                       or any(want in f['filename'] for f in v['files'])), versions[0] if versions else None)
+          if pick is None:
+              raise SystemExit('pas de %s pour 26.2' % slug)
+          f = next((f for f in pick['files'] if f.get('primary')), pick['files'][0])
+          open('/tmp/mr/%s.pick' % slug, 'w').write('%s %s\n' % (f['url'], f['filename']))
+          PY
+            read URL NAME < "/tmp/mr/$1.pick"
+            curl -sS -L -o "run/mods/$NAME" -w "$1 HTTP %{http_code}\n" "$URL"
+          done
+          ls -la run/mods
       - name: Monde
         run: |
           mkdir -p run
