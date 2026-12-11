@@ -238,6 +238,12 @@ collectionné de waifu ou des vidéos, je t'enverrais les documents plus tard »
   légendaires en boucle (3,8 à 7,3 s) : `galerie-rigolote.zip` (27 Mo) posé dans `dohy_galerie`
   de son instance Prism `26.2`, les 14 cartes (« Rigolote 1 » à 11, « GIF rigolo 1 » à 3) dans
   `/config/dohy/galerie.json` du serveur. Pour renommer une carte : son `title` dans ce fichier.
+- **Ses vidéos** (suite : « j'ai mis à jour le dossier ajoute les vidéos ») : traitées de même, sur
+  son PC, seuls les fichiers arrivés depuis le premier pack : une image de plus (« Rigolote 12 »,
+  rare) et 9 vidéos MP4 de 10 à 12,5 s, 1080p avec son, en vidéos légendaires lues une fois avec
+  leur son (« Video rigolo 1 » à 9) : `galerie-rigolote-2.zip` (50 Mo) à côté du premier, 24
+  cartes en tout dans `/config/dohy/galerie.json` (12 légendaires pour 3 % des pochettes : à
+  rééquilibrer si le joueur le demande).
 - **Les GIF animés** deviennent des vidéos sans son, sur le fond sombre (la transparence), et une
   vidéo sans son tourne en boucle dans la visionneuse.
 
