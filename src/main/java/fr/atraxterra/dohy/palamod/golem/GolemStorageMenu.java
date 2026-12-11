@@ -101,12 +101,7 @@ public class GolemStorageMenu extends AbstractContainerMenu {
         }
         switch (id) {
             case GolemMainMenu.BUTTON_TREE -> GolemMenus.openTree(server, golem);
-            case GolemMainMenu.BUTTON_CHOICES -> {
-                if (!GolemMenus.choicesAvailable(golem)) {
-                    return false;
-                }
-                GolemMenus.openChoices(server, golem);
-            }
+            case GolemMainMenu.BUTTON_CHOICES -> GolemMenus.openChoices(server, golem);
             default -> {
                 return false;
             }

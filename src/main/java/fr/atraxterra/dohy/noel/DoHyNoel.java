@@ -37,6 +37,13 @@ public final class DoHyNoel {
                     .copyOnDeath()
                     .build());
 
+    /** L'annee du dernier cadeau du Nouvel An recu ({@link NewYear}), 0 avant le premier : garde a la mort. */
+    public static final Supplier<AttachmentType<Integer>> NEW_YEAR = ATTACHMENTS.register(
+            "new_year", () -> AttachmentType.builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT.fieldOf("year"), year -> year != 0)
+                    .copyOnDeath()
+                    .build());
+
     private DoHyNoel() {
     }
 

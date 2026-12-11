@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/3_2_3_percee.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "textures": {
+    "acier_sombre": "dohy:block/epr/acier_sombre",
+    "brule": "dohy:block/epr/brule",
+    "corium": "dohy:block/epr/corium",
+    "fond": "dohy:block/epr/fond",
+    "incandescent": "dohy:block/epr/incandescent",
+    "particle": "dohy:block/epr/acier_sombre",
+    "rougi": "dohy:block/epr/rougi"
+  }
+}

@@ -863,9 +863,10 @@ Il n'expose plus que ce qui se mérite. Les pièces sont **nommées une à une**
 | Reliques de PalaMod | 11 | lingot d'endium, les six pierres légendaires, gant en endium, enderchest de poche, fabrique à nuage, amulette du chasseur | +2 armure, +15 % d'efficacité de minage |
 | Donjons et pillage | 9 | les quatre épées légendaires de donjon, rune épique, les quatre têtes de wither (passif, assoiffé, prédateur, suprême) | +4 points de vie |
 | NTM NEXT | 4 | The Gadget, Little Boy, Fat Man, Ivy Mike | +1 de portée, −10 % à l'achat |
+| Trophées du Crépuscule | 8 | les trophées des huit boss de The Twilight Forest | +2 robustesse d'armure |
 | Mécène (optionnel) | 1 | œuf du dragon | +2 chance |
 
-**36 pièces obligatoires, 37 avec l'œuf.**
+**36 pièces obligatoires, 37 avec l'œuf** ; 44 et 45 avec The Twilight Forest (2026-12-11).
 
 - **Les bonus n'ont pas changé, ils ont changé d'aile.** Les sept bonus de l'ancien musée sont
   tous là, à la même valeur. Le double drop des « trouvables » va aux trésors, les dégâts des
@@ -884,6 +885,9 @@ Il n'expose plus que ce qui se mérite. Les pièces sont **nommées une à une**
 - **Sans NTM NEXT**, les quatre bombes n'existent pas : l'aile ne s'ouvre pas, et le musée compte
   quatre ailes et 32 pièces. La remise d'achat de 10 % est alors hors d'atteinte, comme l'était
   l'ancienne aile NTM.
+- **Sans The Twilight Forest**, ses huit trophées n'existent pas : l'aile du Crépuscule ne s'ouvre
+  pas. Avec lui, chaque trophée ne tombe qu'une fois par boss vaincu : le donner, c'est renoncer à
+  le poser chez soi (§ 6 sexquinquagesies).
 - **Un monde d'avant** : les dons déjà faits restent enregistrés. Ceux qui sont encore des pièces
   (étoile du Nether, élytres…) comptent ; les autres ne comptent plus. **Les bonus des anciennes
   ailes tombent** jusqu'à ce que les nouvelles soient complètes.
@@ -2374,6 +2378,459 @@ heures de jeu du thème et un mois de présence, et autant qu'un niveau 20 du pa
 cadeau du calendrier de l'Avent (une clé Saharia chacun). Sept événements par an ajoutent donc sept
 clés Saharia à l'année d'un joueur assidu ; un joueur qui ne fait que 25 % de son objectif touche
 deux paliers personnels et les deux premiers paliers communs (~106 000 $ et 4 lucky blocks).
+
+## 6 novoquadragesies. AE2 dans la progression — succès et contrats à livrer (2026-12-06)
+
+Description : `docs/CONTENU_DOHY.md`, AE2, « AE2 dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 26 (trois par jour) et seulement avec AE2.
+  - **64 silicium** : 64 cristaux de quartz certus broyés à l'inscripteur, puis cuits au four ou au
+    palafurnace ; une demi-heure avec une petite ferme de quartz, comme les autres contrats du
+    jour. Au pire, acheté au shop : 64 cristaux coûtent 3 840 $ (60 $ pièce), 5 160 $ de marge, une
+    fois par jour au plus — l'écart de « cuire 200 objets », qui s'achètent aussi.
+  - **16 processeurs** : 48 passages à l'inscripteur (16 silicium imprimés, 16 circuits, puis
+    l'assemblage avec 16 redstone), et les presses d'une météorite. Le moins cher, le processeur de
+    calcul : 32 cristaux de quartz certus (1 920 $ au shop) et 16 redstone.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les cinq succès** : 1 200 000 $ en tout. Quatre à 50 000 $ (R2, comme le grinder ou le marteau
+  de fortune : une étape d'AE2 franchie). Le dernier, 1 000 000 $ (R4), demande le disque en
+  endium : son composant prend 3 composants en paladium, 9 en titane, 27 en améthyste et 81
+  composants 256k d'AE2, avec 40 processeurs d'ingénierie et 160 lingots (4 d'endium, 12 de
+  paladium, 36 de titane, 108 d'améthyste). La prime est un trophée, très en dessous de ce que
+  vaut la matière.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ae2`.
+
+## 6 quinquagesies. NTM NEXT dans la progression — succès et contrats à livrer (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « NTM NEXT dans la progression ».
+
+- **Les deux contrats à livrer** paient comme tout contrat du jour : 9 000 $ au niveau 0, +35 % par
+  niveau global, 15 XP globale. Ils se tirent parmi 28 (trois par jour) et seulement avec NTM NEXT.
+  - **64 lingots d'acier** : du fer et du charbon au haut fourneau, l'étape 5 du parcours. L'acier
+    est un alliage : le shop de NTM ne le vend ni ne le rachète (`data/tag_prices.json` : « ni
+    alliage, ni plastique ») ; pas d'écart d'achat possible.
+  - **16 barres de polymère** : le pétrole foré, raffiné, puis l'usine chimique (le chapitre
+    Pétrole du parcours). Un plastique : hors du shop, lui aussi.
+  - Les objets livrés sortent du jeu : un puits, pas une source.
+- **Les six succès** : 1 450 000 $ avec NTM Space, 1 200 000 $ sans, comme les cinq d'AE2. Quatre à
+  50 000 $ (R2 : une marche de NTM franchie), Vers la Mun à 250 000 $ (R3 : une fusée orbitale et
+  le voyage), Soleil artificiel à 1 000 000 $ (R4 : la fusion, la dernière marche du parcours). Le
+  parcours NTM paie déjà ses 64 étapes (environ 1 700 000 $) ; les succès y ajoutent des trophées
+  aux mêmes marches, loin de ce que coûte la fusion en matière et en temps.
+
+Leviers : `data/contracts.json` (`amount`, `requires` des deux contrats), les primes dans
+`AchievementCatalogue.ntm`.
+
+## 6 unquinquagesies. Le cadeau du Nouvel An (2026-12-07)
+
+Description : `docs/CONTENU_DOHY.md`, « Le Nouvel An au spawn ».
+
+- **20 270 $ une fois par an** (dix dollars par an du millésime), avec deux fusées du nouvel an,
+  seize fusées et un gâteau, qui n'ont pas de prix de revente. Un peu plus d'une case moyenne du
+  calendrier de l'Avent (~18 k par jour, § 6 duotrigesies), moins d'une journée de contrats au
+  niveau 0 (~27 k, § 6 novovicies) : un clin d'œil, pas un revenu.
+- **Une fois par joueur** (l'année est gardée sur le joueur, même à la mort) ; les bots
+  coéquipiers n'en reçoivent pas. Du 1er au 6 janvier : qui ne passe pas cette semaine-là ne le
+  reçoit pas.
+
+Levier : `NewYear.money` (le montant), `NewYear.presents` (le contenu).
+
+## 6 duoquinquagesies. Les abris anti-radiation — ce qui traverse un bloc (2026-12-08)
+
+**La règle** : le rayonnement des retombées perd un facteur 10 tous les **70 g/cm²** de matière
+traversée. Le chiffre vient des épaisseurs qui divisent par 10 le rayonnement gamma des retombées
+(OTA, *The Effects of Nuclear War*, chap. III) : acier 3,7 po, béton 12 po, terre 18 po, eau 26 po,
+bois 50 po. Rapportées à la densité, elles donnent toutes 66 à 74 g/cm² : c'est la masse qui fait
+écran, presque indépendamment du matériau (l'effet Compton domine vers 1 MeV). Avec un bloc de
+1 m, il passe `10^(-densité × 100 / 70)` à travers un bloc plein ; un rayon qui traverse plusieurs
+blocs additionne leurs g/cm². Rien ne donne exactement zéro, mais NTM NEXT tient pour nulle une
+radiation sous 10⁻⁵ RAD/s.
+
+| Bloc | Densité réelle (g/cm³) | Ce qui traverse un bloc |
+|---|---|---|
+| Laine | 0,25 | 1 sur 2 |
+| Bois (planches, bûches) | 0,55 | 1 sur 6 |
+| Glace | 0,92 | 1 sur 21 |
+| Eau | 1,0 | 1 sur 27 |
+| Terre | 1,5 | 1 sur 140 |
+| Sable, sacs de sable | 1,6 | 1 sur 190 |
+| Brique | 1,9 | 1 sur 520 |
+| Terre cuite | 2,0 | 1 sur 720 |
+| Béton | 2,3 | 1 sur 1 900 |
+| Obsidienne | 2,4 | 1 sur 2 700 |
+| Verre (bloc entier) | 2,5 | 1 sur 3 700 |
+| Pierre taillée, quartz, améthyste | 2,65 | 1 sur 6 100 |
+| Ardoise des abîmes | 2,8 | 1 sur 10 000 |
+| Titane ; endium, findium, trixium | 4,51 | 10⁻⁶ |
+| Ducrete (béton à l'uranium appauvri) | 6,0 | 10⁻⁹ |
+| Fer | 7,87 | 10⁻¹¹ |
+| Cinabre (sulfure de mercure) | 8,1 | 10⁻¹² |
+| Cuivre | 8,96 | 10⁻¹³ |
+| Plomb | 11,34 | 10⁻¹⁶ |
+| Paladium (palladium) | 12,02 | 10⁻¹⁷ |
+| Or, tungstène | 19,3 | 10⁻²⁸ |
+
+Les blocs incomplets comptent pour leur forme : une vitre (12,5 cm de verre) laisse passer 1 sur 2,8,
+une porte en chêne (18,75 cm) 1 sur 1,4, une porte en fer 1 sur 130, une dalle de pierre (50 cm)
+1 sur 78. Les matériaux inventés prennent un équivalent réel : le paladium est le palladium, le titane
+le titane, l'améthyste du quartz ; l'endium, le findium et le trixium n'en ont pas et suivent le
+titane ; le schrabidium de NTM est mis à 25, plus lourd que tout métal réel. Les blocs des autres mods
+sans nom parlant prennent la densité de leur son (métal 7,8, pierre 2,5, bois 0,55, laine 0,25...).
+
+**Avant** (NTM NEXT seul) : seuls quelques blocs de NTM fermaient une pièce ; une maison en fer, en
+pierre taillée ou en paladium avait la radiation du dehors. **Après** : une pièce fermée reçoit la
+radiation de derrière ses murs multipliée par ce qui passe, en moyenne sur 96 directions. Pour une
+pièce de 3 × 3 × 3 aux murs d'un bloc, sous 3,9 RAD/s dehors (mesuré en CI, journal du
+2026-12-08) : laine 1,43 RAD/s, bois 0,44 (0,51 avec une porte en chêne fermée), verre 3 × 10⁻⁴,
+pierre taillée 1,7 × 10⁻⁴ (5,7 × 10⁻³ avec deux vitres), fer et plomb 0 (2 × 10⁻¹² et 2 × 10⁻¹⁷
+calculés, sous le seuil de NTM). En moyenne sur toutes les directions, il passe moins qu'à travers
+un mur pris de face : les rayons en biais traversent plus de matière (bois : 1 sur 9 au lieu de 1
+sur 6). Le calcul coûte 0,17 ms par joueur et par seconde.
+
+## 6 tresquinquagesies. Le rayonnement direct — la distance (2026-12-09)
+
+*Unités : ce paragraphe compte en RAD, l'unité interne de NTM. En jeu, tout s'affiche en
+millisieverts depuis le 2026-12-09 : 1 RAD = 10 mSv (voir `docs/CONTENU_DOHY.md`, « Les doses en
+millisieverts »). 425 RAD/s s'affichent 4 250 mSv/s.*
+
+**La règle** : une source compacte donne `force × T / max(1, d)²` RAD/s, où `d` est la distance (en
+blocs) entre le centre de la source et le point du corps, et `T = 10^(-masse / 70)` ce qui passe à
+travers la matière d'entre les deux (la règle du § 6 duoquinquagesies, sans compter la source
+elle-même ni la case du point). La dose d'une créature est la moyenne de deux points : à 30 % et à
+80 % de sa hauteur (le torse et la tête). Au-delà de 48 blocs, ou sous 10⁻⁴ RAD/s par source, rien
+n'est compté.
+
+**La force** est la dose au contact, la plus grande de deux valeurs : le danger d'objet de NTM, ce
+que le bloc donne tenu dans l'inventaire (NTM : `matière × 10` pour un bloc de stockage, `matière`
+étant le danger d'un lingot) ; et la radiation que sa règle `rad_source` (de NTM ou d'un addon)
+entretiendrait seule dans une section d'air, `émission / (décroissance + émission / saturation)`, la
+décroissance étant de 0,000 29 par tick (demi-vie de 120 s). Pour les blocs de stockage, la règle de NTM
+donne 0,95 fois le danger d'objet : c'est le danger d'objet qui compte, et poser le bloc pour s'y
+coller ou le porter, c'est pareil.
+
+| Source | Force (RAD/s au contact) | À 4 blocs | À 16 blocs |
+|---|---|---|---|
+| Thorium, trinitite | 1 | 0,06 | 0,004 |
+| Uranium 238 / naturel | 2,5 / 3,5 | 0,16 / 0,22 | 0,01 / 0,014 |
+| Combustible à l'uranium | 5 | 0,31 | 0,02 |
+| Uranium 235 | 10 | 0,63 | 0,04 |
+| Schrabidate, schraranium | 15 | 0,94 | 0,06 |
+| Minerai de schrabidium (sa règle : 0,005 / 0,000 29) | 17,3 | 1,1 | 0,07 |
+| Combustible au thorium / MOX / au plutonium / au schrabidium | 17,5 / 25 / 42,5 / 58,5 | 1,1 à 3,7 | 0,07 à 0,23 |
+| Neptunium | 25 | 1,6 | 0,1 |
+| Baril de déchets vitrifiés | 46 | 2,9 | 0,18 |
+| Uranium 233, plutonium 239 | 50 | 3,1 | 0,2 |
+| Plutonium de qualité réacteur | 62,5 | 3,9 | 0,24 |
+| Plutonium, plutonium 240, radium 226, déchets vitrifiés | 75 | 4,7 | 0,29 |
+| Plutonium 238 | 100 | 6,3 | 0,39 |
+| Corium solide (bloc et pavés), schrabidium, déchets | 150 | 9,4 | 0,59 |
+| Bloc de corium solide avec NTM: Cursed (sa règle : 2,25 / (0,000 29 + 2,25 / 450)) | 425 | 27 | 1,7 |
+| Solinium | 175 | 11 | 0,68 |
+| Actinium 227 | 300 | 19 | 1,2 |
+| Polonium 210 | 750 | 47 | 2,9 |
+
+(Distances mesurées du centre de la source, à hauteur du corps ; sans rien entre.) Le baril de déchets
+vitrifiés n'a pas de danger d'objet : sa force est celle de sa règle (0,025 / (0,000 29 + 0,000 25) =
+46). NTM laisse le corium solide inerte une fois posé ; NTM: Cursed (installé sur le serveur) lui donne
+une règle bien plus forte que son danger d'objet : 425 RAD/s au contact au lieu de 150, et les pavés de
+corium, sans règle, restent à 150. Si plusieurs règles visent un bloc, la plus forte compte.
+
+**Avec NTM: Cursed** (sur le serveur), la radioactivité est classée par type (alpha, bêta, gamma,
+neutrons, rayons X, radon) et l'« activation », la seule part que NTM appelle radiation, est nulle pour
+les émetteurs alpha. Force nulle, donc pas de rayonnement à distance, pour les blocs d'uranium (naturel,
+233, 235, 238), de thorium, de plutonium (et 238, 239, 240, de réacteur), de neptunium, de polonium, de
+radium, d'actinium, de schrabidium, de solinium, de schrabidate, de schraranium, et pour les pavés de
+corium : l'alpha s'arrête dans quelques centimètres d'air. NTM ne les faisait déjà plus émettre dans
+l'air (sa règle de source lit la même valeur). Gardent leur force : le bloc de corium solide (425), les
+combustibles, les déchets, les déchets vitrifiés et leur baril, la trinitite et le minerai de
+schrabidium (sa règle ne dépend pas du danger d'objet).
+
+**Avant / après** (sans NTM: Cursed) : avec NTM seul, un bloc d'uranium à l'air libre mettait environ 3,3 RAD/s dans
+toute sa section de 16 blocs (1,74 mesuré à deux blocs le 2026-12-08, avant l'équilibre), et un bloc de
+polonium environ 700 RAD/s : la mort en une à deux secondes n'importe où dans la section. Désormais, le
+polonium tue en 1,3 s au contact (750 RAD/s), en 21 s à 4 blocs, en 6 minutes à 16 blocs ; derrière un
+bloc de béton à 8 blocs, il faut près de deux jours. Un tas se protège lui-même : un cube de 3 × 3 × 3
+blocs d'uranium donne 8,8 fois un bloc seul à 8 blocs de sa face, pas 27 fois (le bloc du cœur est
+laissé de côté, ceux de derrière sont arrêtés par ceux de devant).
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, 2026-12-09) | Calculé par DoHy | Compteur Geiger |
+|---|---|---|
+| Polonium à 1 / 2 / 4 / 8 / 16 blocs (centre à centre) | 573 / 170 / 45,6 / 11,6 / 2,92 RAD/s | identique |
+| Rapport 8 blocs / 16 blocs | 3,98 (4 attendu) | — |
+| Polonium à 8 blocs, derrière un bloc de béton | 5,9 × 10⁻³ RAD/s (231 g/cm², 1 sur 1 982) | identique |
+| Idem, derrière des planches de chêne | 1,90 RAD/s (55 g/cm², 1 sur 6) | identique |
+| Deux blocs de polonium à 8 blocs de part et d'autre | 23,3 RAD/s (2,000 fois un seul) | identique |
+| Vache à 7,2 blocs du polonium | 57 RAD accumulés en 4 s (elle devient une champimeuh) | 14,4 RAD/s |
+| Air à côté du polonium (poche de NTM) | 0 (NTM n'émet plus) | — |
+| Air à côté d'un bloc de yellowcake (resté à NTM) | 9,9 RAD/s (NTM émet toujours) | — |
+| Herbe morte autour du polonium après 70 secondes | 195 blocs à moins de 13 blocs, aucun au-delà | — |
+| Cube 3 × 3 × 3 d'uranium / bloc seul, à 8 blocs | 0,479 / 0,054 RAD/s (26 sources lues, 9 atteignent) | — |
+| Coût : une seconde complète (2 sections, 1 joueur) / un `/abri` | 2,0 ms / 0,54 ms | — |
+
+Le coût mesuré inclut le démarrage à froid de la JVM (cinq secondes rejouées d'affilée) ; il ne dépend
+que des sections qui contiennent des sources et des créatures autour, pas du nombre de joueurs loin de
+toute source.
+
+| Vérifié en jeu avec Space 1.0.2 et Cursed 1.0.1 (les jars du serveur, 2026-12-09) | Résultat |
+|---|---|
+| Démarrage | 47 sources de NTM (dont la règle du corium de Cursed), 30 confiées au rayonnement direct ; 12 blocs sources, 19 sans rayonnement pénétrant |
+| Forces | corium 425,4 ; pavés de corium, uranium, polonium : 0 ; minerai de schrabidium 17,3 ; déchets 150 ; combustible à l'uranium 5 ; baril 46,4 |
+| Bloc de déchets à 4 / 8 blocs | 9,13 / 2,33 RAD/s calculés (rapport 3,92), le Geiger identique à 4 blocs |
+| Idem à 8 blocs derrière un bloc de béton | 1,2 × 10⁻³ RAD/s (231 g/cm²) |
+| Bloc de corium solide à 4 blocs | 25,9 RAD/s, le Geiger identique ; air à côté : 0 |
+| Air de la section du bloc de déchets | monte à 18,5 RAD/s en 30 s puis redescend : le radon et les retombées que le bloc relâche (NTM) |
+
+Le Geiger lit la somme : le rayonnement direct du bloc de déchets et l'air chargé de son radon.
+
+## 6 quattuorquinquagesies. La piscine de combustible — rayonnement, chaleur, accident (2026-12-09)
+
+Le fût de piscine de NTM NEXT, redessiné en ratelier (voir `docs/CONTENU_DOHY.md`, « La piscine de
+combustible »). Les valeurs internes restent en RAD, comme le reste de DoHy (1 RAD = 10 mSv).
+
+### Le ratelier rayonne son contenu, l'eau le protège
+
+Le ratelier est une source du rayonnement direct (§ 6 tresquinquagesies), de la force de son contenu :
+la somme de ce que donne chaque objet tenu en main, chez NTM (`getRawRadsFromStack`), plus, si NTM:
+Cursed classe la radiation, ses gamma (× 0,05), rayons X (× 0,2) et neutrons (× 1,3), ses propres
+facteurs de dose ; les alpha et les bêta ne sortent pas du ratelier. Elle se relit à chaque passage :
+un déchet qui refroidit rayonne aussitôt moins. NTM ne fait pas rayonner le fût : rien n'est compté deux
+fois. Le tag `dohy:sources_conteneurs` désigne les conteneurs concernés.
+
+L'eau arrête le rayonnement comme un mur, à sa densité réelle (1 g/cm³) : un facteur 10 tous les 70 cm,
+1 sur 27 par bloc d'eau traversé. Douze déchets d'uranium encore chauds (900 RAD/s au contact) :
+
+| Eau au-dessus du ratelier | À 3 ou 4 blocs du ratelier |
+|---|---|
+| aucune | ~75 RAD/s (750 mSv/s) : la mort en une dizaine de secondes |
+| 1 bloc | ~2,8 RAD/s (28 mSv/s) |
+| 2 blocs | ~0,1 RAD/s (1 mSv/s) : on peut se pencher sur la piscine |
+| 3 blocs | ~0,004 RAD/s (0,04 mSv/s) : on peut s'y baigner |
+
+Un ratelier voisin, plein (densité des déchets, 3 g/cm³), arrête presque tout : les rateliers d'une
+rangée se protègent l'un l'autre.
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
+|---|---|
+| Force d'un ratelier : 12 / 5 / 1 déchets d'uranium chauds, 1 refroidi | 900 / 375 / 75 / 5,6 RAD/s |
+| Ratelier plein à sec, à 4,07 blocs | 54,32 RAD/s (force / distance² : 54,27) |
+| Ratelier plein sous 2 blocs d'eau, 3 blocs au-dessus | 0,140 RAD/s (189 g/cm² d'eau) contre 74,1 RAD/s à l'air : 1 sur 530 |
+
+### La chaleur résiduelle et l'échangeur
+
+En TU, l'unité de chaleur de NTM (un mB de caloporteur en prend 300 pour devenir chaud, un mB de vapeur
+en rend 200 dans une turbine). Les rapports de l'eau sont gardés : la vaporiser coûte 6,75 fois ce qu'il
+faut pour la porter de 20 à 100 degrés, comme dans la vraie vie.
+
+| Grandeur | Valeur |
+|---|---|
+| Déchet chaud de NTM (`hbm:decay_heat`) / plaque de réacteur de recherche / assemblage chaud du REP | 8 / 3 / 12 TU/t |
+| Crayon RBMK, crayon de NTM: Cursed | 0,5 TU/t par degré de gaine au-dessus de l'eau |
+| Bloc d'eau : chaleur pour un degré / pour le vaporiser | 500 TU / 270 000 TU |
+| Pertes de la surface | 0,02 TU/t par degré au-dessus de 20 et par bloc de surface |
+| Échangeur : débit | 25 TU/t par degré au-dessus de 20, au plus 1 500 TU/t (5 mB/t de caloporteur) |
+| Échangeur : cuves | 8 000 mB de froid, 8 000 mB de chaud |
+
+Un ratelier plein (12 déchets chauds, 96 TU/t) :
+
+| Piscine | Ce qui arrive |
+|---|---|
+| 3 × 3 × 3 (27 blocs, 9 en surface) | +0,14 degré/s : bout en une dizaine de minutes, perd ensuite une couche d'eau toutes les 25 minutes environ |
+| 7 × 7 × 5 (245 blocs, 49 en surface) | +0,016 degré/s au départ : il lui faudrait trois heures pour bouillir ; NTM refroidit les déchets bien avant (12 min en moyenne avec cinq faces d'eau) |
+| Avec un échangeur | 96 TU/t retirés dès 24 degrés : la piscine reste froide |
+
+| Vérifié en jeu (captures CI, NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1) | Résultat |
+|---|---|
+| Bassin 3 × 3 × 3, un ratelier de 12 déchets chauds | 21,03 → 25,70 degrés en 34 s : 0,138 degré/s (0,142 attendu) |
+| Puits d'un bloc d'eau sur un ratelier de 12 crayons RBMK à 1 500 degrés | 100 degrés, l'eau du dessus vaporisée puis celle du ratelier : à sec en moins de 30 s |
+| Bassin 3 × 3 × 3 à 80 degrés, un échangeur dans le mur, 8 000 mB de caloporteur | 66,9 degrés après 6,5 s (1 215 TU/t), 35,4 degrés après 40 s ; 2 237 mB de caloporteur chaud |
+| Cuves de l'échangeur par la capacité de fluide | 8 000 mB de froid versés ; chaud refusé à l'entrée, froid refusé à la sortie |
+| Crayon RBMK à 80 degrés dans une piscine à 79 degrés | gaine à 79,4 degrés (NTM l'aurait menée vers 20), bloqué dans le ratelier |
+
+### L'accident de dénoyage
+
+| Seuil | Valeur |
+|---|---|
+| Un ratelier est « chaud » | plus de 1 TU/t de chaleur résiduelle |
+| Fumée, avertissement | 30 s à sec |
+| Feu, radon, retombées | 120 s à sec |
+| Feu | un essai toutes les 5 s, dans une case d'air voisine (le dessus d'abord) |
+| Radon dense de NTM | chaque seconde avec la probabilité 0,2 + chaleur / 100 (toujours, plein de déchets chauds) |
+| Retombées de NTM | toutes les 10 s, 1 + chaleur / 100 couches (au plus 5), à moins de 6 blocs, si NTM abîme le monde |
+| Retour de l'eau | le compteur redescend de 5 par seconde |
+
+| Vérifié en jeu | Résultat |
+|---|---|
+| Ratelier plein de déchets chauds, à sec depuis 169 s | 3 feux autour, 10 couches de retombées à moins de 7 blocs (le radon, gaz, s'était dissipé), herbe morte alentour |
+| Ratelier posé à sec il y a 43 s | compteur à 44 s |
+
+## 6 quinquinquagesies. Le réacteur EPR — recette, cœur, vapeur, sûreté (2026-12-09)
+
+Le réacteur EPR (voir `docs/CONTENU_DOHY.md`, « Le réacteur EPR ») se pose d'un bloc et se déploie en
+5 × 5 × 15. Sa recette, à l'établi et seulement avec NTM NEXT, réunit les pièces du PWR de NTM qui
+correspondent à ses organes :
+
+| Ingrédient | Nombre | Ce qu'il coûte chez NTM | Ce qu'il figure |
+|---|---|---|---|
+| Chaudière industrielle | 4 | 8 plaques coulées d'acier, 8 lingots de cuivre, 4 plastiques (enclume de rang 3) | les générateurs de vapeur |
+| Contrôleur PWR | 1 | 4 plaques coulées de plomb, 4 caoutchouc, 4 circuits | le contrôle-commande |
+| Cuve PWR | 1 | 4 plaques de plomb et 4 bétons pour 4 | la cuve |
+| Ducrete renforcé | 2 | brique de ducrete, acier, billette d'uranium 238 (4 par recette) | la double enceinte |
+| Bloc de zirconium | 1 | 9 lingots de zirconium | les gaines, le récupérateur |
+
+Soit, pour l'essentiel, 32 plaques coulées d'acier, 32 lingots de cuivre et 16 plastiques (les quatre
+chaudières), du plomb, de l'uranium 238 et du zirconium : une machine de fin de parcours sans être hors
+de portée. Le reste du prix est sa place (375 cases) et son combustible, chiffré avec son cœur.
+
+### L'échelle et la puissance
+
+| Grandeur | EPR réel (Wikipédia) | Dans DoHy |
+|---|---|---|
+| Puissance thermique | 4 590 MW | 459 000 TU/t (1 TU/t = 10 kW) |
+| Assemblages | 241 | 241 places, un objet `hbm:pwr_fuel_*` chacun |
+| Eau à l'entrée / à la sortie du cœur | 295,2 / 320 degrés | 295,2 / 319,8 degrés à pleine puissance |
+| Pression primaire | 155 bar | 155 bar (± 0,5 bar par degré d'écart rapide) |
+| Vapeur | 77 bar, vers la turbine | vapeur dense de NTM (300 degrés), 187 770 mB/t |
+
+La puissance se paie en combustible au prix de NTM : un assemblage donne l'énergie que NTM lui prête
+dans son propre REP (rendement × chaleur par flux : 5 milliards de TU pour `meu`). À pleine puissance,
+l'EPR use donc un assemblage `meu` toutes les 9 minutes environ (459 000 TU/t contre 5 milliards de TU),
+un cœur entier en 36 heures de jeu ; chaque assemblage reste 36 h dans la cuve.
+
+### Le rendement
+
+Chez NTM, la chaleur vaut le courant : 220 TU font d'un mB d'eau 10 mB de vapeur dense, que deux
+détentes rendent en 220 HE (22 HE par mB de vapeur dense), au rendement de la turbine près (1 pour
+l'industrielle, 0,85 pour le Léviathan). Jusqu'au 2026-12-10 l'EPR faisait de même : 20 860 mB/t de
+vapeur dense, 459 000 HE/t, que deux turbines industrielles sur la vapeur dense et deux derrière
+avalaient (mesuré : 457 956 HE/t).
+
+Demandé : « Augmente le rendement de EPR pour qu'il ne fonctionne qu'avec des turbines leviathan » ;
+**neuf fois**, choisi à la question. Pour la même chaleur, l'EPR vaporise neuf fois plus d'eau.
+
+| Grandeur | Avant | Depuis le rendement × 9 | Pourquoi |
+|---|---|---|---|
+| Vapeur dense à pleine puissance | 20 860 mB/t | 187 770 mB/t | 459 000 / 220 × 10, fois 9 |
+| Turbines qui l'avalent | 2 + 2 industrielles (15 000 mB/t de vapeur dense chacune) | 2 Léviathan en cascade ; il faudrait 13 + 13 industrielles | la cuve d'une industrielle, un cinquième par tick ; le Léviathan vide la sienne (un milliard de mB) à chaque tick |
+| Courant | 459 000 HE/t (industrielles, rendement 1) | 3,51 MHE/t (Léviathan, rendement 0,85) ; mesuré : 3 496 151 | 459 000 × 9 × 0,85 |
+| Tours de refroidissement | une grande (2 086 mB/t sur 10 000) | deux grandes (18 777 mB/t sur 20 000) | la vapeur basse pression à condenser |
+| Un assemblage `meu` (5 milliards de TU) | 5 milliards de HE | 38 milliards de HE | il dure autant, 36 h |
+
+La turbine modulaire de NTM: Cursed prend aussi toute la vapeur de l'EPR, mais son courant ne dépend que
+de ses générateurs : 28 424 HE/t chacun, régulée à 60 tours/s, 98 au plus sur ses 300 blocs, soit
+2,79 MHE/t (0,80 fois les deux Léviathan) ; avec l'Overdrive III de NTM, près de 9 MHE/t (2,57 fois),
+mesuré le 2026-12-10. C'est l'équilibrage de Cursed, pas celui de l'EPR.
+
+Le prix de ce courant est la salle des machines : deux Léviathan, deux grandes tours, un stockage qui
+reçoit 70 MHE par seconde. Le cœur, lui, n'a pas changé : sa chaleur, ses délais et ses protections
+sont ceux d'avant ; seul le secondaire a changé d'échelle (tableau « L'eau »). À consigne réduite
+(16 %), quatre turbines industrielles suffisent encore : le rendement ne l'interdit pas.
+
+### L'eau
+
+| Grandeur | Valeur | Pourquoi |
+|---|---|---|
+| Chaleur par mB d'eau | 24,4 TU (220 / 9) | chez NTM, 220 TU : 200 pour la vaporiser, 20 pour en faire de la vapeur dense (l'eau en vapeur, 1 → 100 mB ; la vapeur en vapeur dense, 10 → 1) ; l'EPR en vaporise neuf fois plus pour la même chaleur |
+| Eau à pleine puissance | 18 777 mB/t | 459 000 / 220 × 9 |
+| Réserve des générateurs | 36 000 000 mB | environ 1 400 ticks (72 s) à pleine puissance sans eau, comme la minute et demie d'un vrai GV ; neuf fois les 4 000 000 mB d'avant le rendement, pour la même durée |
+| Arrêt d'urgence | sous 25 % | le niveau bas-bas des GV |
+| Réserve de vapeur | 9 000 000 mB | 48 ticks ; au-delà, les soupapes rejettent |
+
+Deux grandes tours de refroidissement de NTM referment la boucle (la vapeur basse pression redevient de
+l'eau, mB pour mB ; 10 000 mB/t par tour).
+
+### La neutronique et la conduite
+
+| Grandeur | Valeur |
+|---|---|
+| Neutrons retardés | 650 pcm (uranium) ; 160 à 540 pour les autres combustibles |
+| Grappes | pilotage 2 500 pcm, arrêt 7 500 pcm ; 2 % par seconde, chute en 2 s |
+| Bore | 9 pcm par ppm (6 avec du plutonium) ; dilution 2 à 10 ppm/s ; boration 2 ppm/s (10 pour la marge), de la réserve |
+| Xénon | 2 700 pcm à l'équilibre à pleine puissance ; pic de 5 000 pcm 50 min après un arrêt ; temps divisé par 10 |
+| Contre-réactions | Doppler −2,5 pcm/degré ; modérateur −30 pcm/degré (+0,012 par ppm de bore) |
+| Chaleur résiduelle | 6,5 % : 3 % (10 s), 2 % (2 min), 1 % (15 min), 0,5 % (2 h) |
+| Marges d'arrêt | 1 000 pcm pour sortir les grappes d'arrêt ; 2 000 pcm pour charger un assemblage |
+| Plafond de la régulation | 2 500 TU/t par assemblage chargé ; protection à 2 860 |
+| Rampe | 1 % de la puissance nominale par seconde |
+
+Démarrer un cœur neuf (2 500 ppm) : environ 2 min 30 pour sortir les grappes et diluer jusqu'à la
+criticité, 2 min pour monter de la source à quelques pour cent, puis la rampe : pleine puissance en 7 min
+30 environ. Le temps compte (le vrai EPR met des heures), sans lasser.
+
+| Vérifié en jeu (simulé en accéléré dans le monde de test) | Résultat |
+|---|---|
+| Cœur neuf de 241 `meu`, 10 min | 99,9 % ; 295,2 → 319,5 degrés ; bore 1 538 ppm |
+| Eau coupée à pleine puissance | arrêt d'urgence sur niveau bas après 1 450 ticks |
+| 3 s après l'arrêt | puissance 5,2 % ; chaleur résiduelle 20 564 TU/t (4,5 %) |
+
+### La sûreté
+
+| Grandeur | EPR réel | Dans DoHy |
+|---|---|---|
+| Trains de sauvegarde | 4 systèmes de refroidissement de secours indépendants, « 300 % de redondance » (Wikipédia) | 4, chacun suffit seul ; 2 en service pour démarrer |
+| Eau de secours des GV (ASG) | un train par générateur de vapeur | 4 × 3 600 000 mB, 1 350 mB/t par train sous 30 % d'eau dans les GV (neuf fois les 400 000 mB et 150 mB/t d'avant le rendement : les mêmes durées) |
+| Injection de sécurité | l'eau borée de l'IRWST (NRC, U.S. EPR) | 250 mB/t par train (1 000 avec les 4), eau à 2 500 ppm et 50 degrés, sous 90 % d'eau ou 131 bar |
+| Bâche de l'enceinte (IRWST) | dans l'enceinte, sous le cœur | 2 000 000 mB |
+| Remplissage | — | l'eau alimentaire au-dessus de 50 % des GV : 900 mB/t par bâche ASG, puis 500 mB/t pour l'IRWST (4 500 mB d'eau alimentaire : l'eau du primaire n'a pas changé d'échelle) |
+| Eau du primaire | environ 300 t | 300 000 mB ; chaleur 3,3 millions de TU par degré, au prorata de l'eau restante |
+| Soupapes du pressuriseur | décharge dans l'enceinte | 176 bar (355 degrés) ; 220 TU par mB qui bout |
+| Cœur découvert | — | sous 35 % d'eau : 10 000 TU par degré pour les gaines à nu ; arrêt d'urgence sous 50 % |
+| Oxydation du zirconium | au-delà de 1 200 degrés | la chaleur résiduelle chauffe trois fois plus vite |
+| Fusion | 2 800 degrés environ | 2 800 degrés ; la cuve cède 300 s plus tard |
+| Récupérateur | chambre d'étalement d'environ 170 m², noyée sans pompe (IRSN) | noyé par l'IRWST, qui bout de la chaleur résiduelle (220 TU par mB) |
+| Radier | béton sacrificiel, canal de décharge en zircone | 600 s de corium à sec pour le percer |
+
+Le rayonnement à la porte, au contact (un bloc), en RAD/s comme le rayonnement direct de DoHy :
+
+| État du cœur | RAD/s | mSv/s | Pourquoi |
+|---|---|---|---|
+| Intact | 0 | 0 | la double enceinte arrête tout |
+| Dégradé (par % de dégradation) | jusqu'à 20 | jusqu'à 200 | des produits de fission dans le primaire, que l'enceinte retient mal à la porte |
+| Fondu, cuve ou récupérateur noyé | 30 | 300 | retenu par l'enceinte : dangereux de près, rien au loin (0,3 RAD/s à 10 blocs) |
+| Récupérateur à sec | 300 | 3 000 | le corium à nu chauffe et fume |
+| Radier percé | 3 000 | 30 000 | le corium hors de l'enceinte, plus celui de NTM posé dessous (425 RAD/s le bloc avec Cursed) |
+| Assemblages sortis | le danger de NTM de chacun | | le combustible chaud hors de l'eau |
+
+La dose baisse avec le carré de la distance et passe à travers la matière comme pour toute source
+directe : le réacteur, d'acier (7,8 g/cm³), arrête tout ce qui part vers l'arrière ou le haut ; la porte
+est le point faible.
+
+Pourquoi ces durées : sans eau alimentaire, l'ASG tient environ une heure (les quatre pompes primaires,
+3 600 TU/t, chauffent plus que la chaleur résiduelle au bout de quelques minutes), le gavé-ouvert plus
+de 24 heures ; il faut isoler les quatre trains pour faire fondre le cœur, en une heure, comme dans les
+études de sûreté (une heure à trois après la perte totale de l'eau). Le récupérateur noyé tient
+indéfiniment ; le percer demande l'IRWST vide, d'un accident précédent jamais réparé. L'EPR pardonne,
+mais il ne pardonne pas tout.
+
+| Vérifié en jeu (simulé en accéléré dans le monde de test) | Résultat |
+|---|---|
+| Eau alimentaire coupée, cœur à l'équilibre | arrêt d'urgence à 1 338 ticks ; l'ASG verse 811 800 mB en 5 min ; GV au plus bas 22 % |
+| ASG vides, GV à sec | soupapes à 33 208 ticks ; injection 1 000 mB/t ; primaire au plus bas 90 % |
+| IRWST vide, primaire à 30 % | gaines oxydées à 6 356 ticks, fusion à 9 431 |
+| Fusion, IRWST pleine | la cuve cède 5 min plus tard ; le corium reste noyé |
+| Récupérateur à sec | radier percé en 12 002 ticks (10 min) ; 15 blocs de corium dessous |
+
+## 6 sexquinquagesies. The Twilight Forest dans la progression — succès des boss, trophées (2026-12-11)
+
+Description : `docs/CONTENU_DOHY.md`, « The Twilight Forest dans la progression ».
+
+- **Neuf succès, 2 200 000 $ en tout**, seulement avec le mod. Les primes suivent les marches du
+  mod : 50 000 $ (R2) pour les boss qui ouvrent une branche (la Naga, la Liche, le Minoshroom, le
+  Yéti alpha), 250 000 $ (R3) pour ceux qui la ferment et demandent les précédents (l'Hydre, les
+  chevaliers fantômes, l'Ur-Ghast, la Reine des neiges), 1 000 000 $ (R4) pour les huit. C'est plus
+  que NTM ou AE2 (1 200 000 $ chacun) : la Forêt est une aventure entière, plusieurs heures de
+  donjon par branche, et un succès ne se gagne qu'une fois.
+- **Ce qui compte** : un boss tué par le joueur, ou son trophée eu une fois. Rien ne se rachète : le
+  trophée ne tombe que du boss, et le shop ne le vend pas.
+- **L'aile du musée** : les huit trophées, +2 de robustesse d'armure. Aucune autre aile ne la
+  donnait ; +2, c'est ce que donne une pièce d'armure en diamant (une armure complète en netherite
+  en donne 12). Le bonus réduit les gros coups, pas les petits : il sert contre les boss, pas contre
+  les monstres de tous les jours.
+
+Leviers : les primes de `AchievementCatalogue.TWILIGHT_BOSSES`, les `rewards` de l'aile
+`crepuscule` dans `data/museum.json`.
 
 ## 7. Ce qui n'est pas encore chiffré
 

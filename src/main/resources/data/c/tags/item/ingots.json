@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ingots/amethyst",
+    "#c:ingots/titane",
+    "#c:ingots/paladium",
+    "#c:ingots/green_paladium",
+    "#c:ingots/endium"
+  ]
+}
