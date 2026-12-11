@@ -170,7 +170,7 @@ public final class ShotSamples {
             LOG.info("dohy-shots: PORTAIL :{}", line);
         }));
         // 4. la foret du Crepuscule
-        ShotHarness.SHOTS.add(server("t_foret", 60, player -> {
+        ShotHarness.SHOTS.add(server("t_foret", 900, player -> {
             ServerLevel twilight = player.level().getServer().getLevel(TWILIGHT);
             if (twilight == null) {
                 LOG.error("dohy-shots: ECHEC pas de dimension {}", TWILIGHT.identifier());
@@ -181,9 +181,9 @@ public final class ShotSamples {
             command(player, String.format(Locale.ROOT,
                     "execute in twilightforest:twilight_forest run tp @a 8.5 %d 8.5 45 10", ground.getY() + 1));
         }));
-        ShotHarness.SHOTS.add(server("t_foret_2", 25, player -> command(player,
+        ShotHarness.SHOTS.add(server("t_foret_2", 300, player -> command(player,
                 "execute in twilightforest:twilight_forest run tp @a ~ ~ ~ 225 0")));
-        ShotHarness.SHOTS.add(server("t_foret_haut", 40, player -> command(player,
+        ShotHarness.SHOTS.add(server("t_foret_haut", 600, player -> command(player,
                 "execute in twilightforest:twilight_forest run tp @a ~ ~40 ~ 135 25")));
         // 5. ses onglets, et la verification des onglets de Berskar avec eux
         ShotHarness.SHOTS.add(new ShotHarness.Shot("t_inventaire", () -> new InventoryScreen(
