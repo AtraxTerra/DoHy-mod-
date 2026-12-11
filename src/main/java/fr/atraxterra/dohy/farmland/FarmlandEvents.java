@@ -1,5 +1,6 @@
 package fr.atraxterra.dohy.farmland;
 
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -132,7 +133,7 @@ public final class FarmlandEvents {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel().dimension() == Farmland.DIMENSION) {
-            event.getAffectedBlocks().clear();
+            ExplosionBlocks.clear(event);
         }
     }
 

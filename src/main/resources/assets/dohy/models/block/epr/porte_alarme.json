@@ -1,0 +1,16 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/porte_alarme.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "textures": {
+    "acier_sombre": "dohy:block/epr/acier_sombre",
+    "beton": "dohy:block/epr/beton",
+    "ecran_alarme": "dohy:block/epr/ecran_alarme",
+    "particle": "dohy:block/epr/acier_sombre",
+    "porte": "dohy:block/epr/porte"
+  }
+}

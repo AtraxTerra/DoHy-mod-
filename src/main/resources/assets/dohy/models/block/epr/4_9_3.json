@@ -1,0 +1,16 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/4_9_3.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "textures": {
+    "cuve": "dohy:block/epr/cuve",
+    "forge": "dohy:block/epr/forge",
+    "froid": "dohy:block/epr/froid",
+    "noir": "dohy:block/epr/noir",
+    "particle": "dohy:block/epr/acier_sombre"
+  }
+}

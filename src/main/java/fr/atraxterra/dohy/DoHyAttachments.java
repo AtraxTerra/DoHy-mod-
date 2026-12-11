@@ -221,6 +221,16 @@ public final class DoHyAttachments {
                             .copyOnDeath()
                             .build());
 
+    /**
+     * La chaleur d'un ratelier de piscine (le fut de piscine de NTM NEXT) : la temperature de l'eau de
+     * sa piscine et ce qui bout. Posee sur l'entite du bloc de NTM, persistee avec elle, pas synchronisee.
+     */
+    public static final Supplier<AttachmentType<fr.atraxterra.dohy.nuclear.pool.RackHeat>> RACK_HEAT =
+            ATTACHMENT_TYPES.register("rack_heat",
+                    () -> AttachmentType.builder(() -> fr.atraxterra.dohy.nuclear.pool.RackHeat.AMBIENT)
+                            .serialize(fr.atraxterra.dohy.nuclear.pool.RackHeat.MAP_CODEC, heat -> !heat.idle())
+                            .build());
+
     private DoHyAttachments() {
     }
 
