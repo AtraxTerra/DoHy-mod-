@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les ecrans officiels du golem (GuardianGolem 6.1.0) : la machine a croquettes et son livre de recettes.
+"""Les ecrans officiels du golem (GuardianGolem 6.1.0) : la machine a croquettes, son livre, la boite.
 
     python3 -I tools/guardiangolem_assets.py --import GuardianGolem-6.1.0.pala
     python3 -I tools/guardiangolem_assets.py --check
@@ -17,7 +17,7 @@ taille de leur noeud, assez fines pour l'echelle d'interface 4. Elles gardent le
   - les petites pieces (jauge de lave, feu, bouton du livre, fleches) restent telles quelles.
 
 Chaque image est lissee a l'affichage (un .mcmeta). Les ecrans eux-memes sont
-client/ui/screen/GolemFoodScreen.java et client/ui/screen/GolemRecipeBookScreen.java.
+client/ui/screen/GolemFoodScreen.java, GolemRecipeBookScreen.java et GolemBoxScreen.java.
 """
 
 import io
@@ -51,6 +51,14 @@ PIECES = {
 }
 for _page in range(7):
     PIECES["book_%d" % _page] = ("book/background%d.png" % _page, (1257, 925), BOOK_BOX, True)
+# La boite a golem : le fond, les cases des croquettes et des sorties, la croix qui rend un mini
+# golem, les quatre metaux (et leur survol, qui sert aussi pour le metal choisi).
+PIECES["box"] = ("box/background.png", (1590, 874), None, True)
+for _name, _size in (("slot", (121, 122)), ("slot_food", (121, 122)), ("close", (130, 133)),
+                     ("close_hover", (130, 133)), ("iron", (124, 70)), ("iron_hover", (124, 70)),
+                     ("amethyst", (124, 70)), ("amethyst_hover", (124, 70)), ("titane", (122, 70)),
+                     ("titane_hover", (122, 70)), ("paladium", (124, 69)), ("paladium_hover", (124, 69))):
+    PIECES["box_" + _name] = ("box/" + _name + ".png", _size, None, False)
 
 MCMETA = json.dumps({"texture": {"blur": True, "clamp": True}}, indent=2) + "\n"
 

@@ -268,7 +268,8 @@ public final class DoHyClient {
         // La machine a croquettes : l'ecran officiel de GuardianGolem, pas le panneau du kit.
         event.<MachineMenu, fr.atraxterra.dohy.client.ui.screen.GolemFoodScreen>register(
                 PalaGolem.FOOD_MACHINE_MENU.get(), fr.atraxterra.dohy.client.ui.screen.GolemFoodScreen::new);
-        machine(event, PalaGolem.GOLEM_BOX_MENU.get(), MachineDesigns.GOLEM_BOX);
+        event.<MachineMenu, fr.atraxterra.dohy.client.ui.screen.GolemBoxScreen>register(
+                PalaGolem.GOLEM_BOX_MENU.get(), fr.atraxterra.dohy.client.ui.screen.GolemBoxScreen::new);
         machine(event, PalaPvp.PALAMACHINE_MENU.get(), MachineDesigns.PALAMACHINE);
         machine(event, fr.atraxterra.dohy.palamod.unlock.PalaUnlocks.ALCHEMY_CREATOR_MENU.get(),
                 fr.atraxterra.dohy.client.unlock.UnlockClient.ALCHEMY_CREATOR);

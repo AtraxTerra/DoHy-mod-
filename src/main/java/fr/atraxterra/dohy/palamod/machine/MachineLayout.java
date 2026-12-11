@@ -186,17 +186,22 @@ public record MachineLayout(List<SlotPos> slots, PlayerGrid player) {
             new SlotPos(40, 84, true),
             new SlotPos(64, 84, true)));
 
-    /** La boite a golem : trois mini golems, leurs croquettes dessous, cinq sorties. */
+    /**
+     * La boite a golem, aux places de l'ecran officiel (ContainerBox de GuardianGolem 6.1.0) : les trois
+     * mini golems en haut, trois croquettes et une sortie, puis quatre sorties, l'inventaire a droite
+     * au pas de 19 (GolemBoxScreen).
+     */
     public static final MachineLayout GOLEM_BOX = new MachineLayout(List.of(
-            new SlotPos(24, 56, true),
-            new SlotPos(46, 56, true),
-            new SlotPos(68, 56, true),
-            new SlotPos(24, 104, true),
-            new SlotPos(46, 104, true),
-            new SlotPos(68, 104, true),
-            new SlotPos(160, 64, false),
-            new SlotPos(182, 64, false),
-            new SlotPos(204, 64, false),
-            new SlotPos(171, 88, false),
-            new SlotPos(193, 88, false)));
+            new SlotPos(107, 95, true),
+            new SlotPos(173, 95, true),
+            new SlotPos(235, 95, true),
+            new SlotPos(82, 144, true),
+            new SlotPos(107, 144, true),
+            new SlotPos(132, 144, true),
+            new SlotPos(157, 144, false),
+            new SlotPos(82, 182, false),
+            new SlotPos(107, 182, false),
+            new SlotPos(132, 182, false),
+            new SlotPos(157, 182, false)),
+            new PlayerGrid(198, 144, 206, 19));
 }
