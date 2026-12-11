@@ -38,6 +38,7 @@ import java.util.concurrent.CompletableFuture;
  * image est decodee au moment ou elle s'affiche (stb_image, celui du jeu), dans une seule
  * texture, filtree en lineaire pour un agrandissement doux. Le son part avec la lecture ;
  * le jeu ne sait pas le reprendre au milieu, donc la video se lit du debut (pas de pause).
+ * Une video sans son (un GIF anime) tourne en boucle, comme dans un navigateur.
  */
 public final class GalleryVideo implements AutoCloseable {
 
@@ -52,6 +53,7 @@ public final class GalleryVideo implements AutoCloseable {
     }
 
     private final String card;
+    private final boolean loop;
     private final Identifier textureId;
     private final CompletableFuture<Clip> loading;
     private Clip clip;
@@ -66,8 +68,9 @@ public final class GalleryVideo implements AutoCloseable {
     private boolean muted;
     private SoundInstance sound;
 
-    private GalleryVideo(String card) {
+    private GalleryVideo(String card, boolean loop) {
         this.card = card;
+        this.loop = loop;
         this.textureId = Identifier.fromNamespaceAndPath(DoHy.MOD_ID, "galerie_video/" + (serial++));
         Identifier file = GalleryMedia.video(card);
         Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
@@ -78,9 +81,9 @@ public final class GalleryVideo implements AutoCloseable {
         }
     }
 
-    /** Commence a lire le fichier de cette carte, hors du fil de rendu. */
-    public static GalleryVideo open(String card) {
-        return new GalleryVideo(card);
+    /** Commence a lire le fichier de cette carte, hors du fil de rendu ; {@code loop} : en boucle. */
+    public static GalleryVideo open(String card, boolean loop) {
+        return new GalleryVideo(card, loop);
     }
 
     private static Clip read(Resource resource) {
@@ -164,7 +167,8 @@ public final class GalleryVideo implements AutoCloseable {
         if (!playing) {
             return shown < 0 ? 0.0f : Math.min(seconds(), (shown + 1) / clip.fps());
         }
-        return Math.min(seconds(), (System.currentTimeMillis() - started) / 1000.0f);
+        float elapsed = (System.currentTimeMillis() - started) / 1000.0f;
+        return loop && seconds() > 0 ? elapsed % seconds() : Math.min(seconds(), elapsed);
     }
 
     /** Lit depuis le debut. */
@@ -244,11 +248,20 @@ public final class GalleryVideo implements AutoCloseable {
             return;
         }
         if (playing) {
-            int frame = (int) ((System.currentTimeMillis() - started) * clip.fps() / 1000.0f);
+            long elapsed = System.currentTimeMillis() - started;
+            int frame = (int) (elapsed * clip.fps() / 1000.0f);
             if (frame >= clip.frames()) {
-                playing = false;
-                stopSound();
-                frame = clip.frames() - 1;
+                if (loop) {
+                    // Un tour de plus : le debut recule d'autant de tours entiers.
+                    long period = Math.max(1L, (long) (clip.frames() * 1000.0f / clip.fps()));
+                    started += elapsed / period * period;
+                    frame = Math.min(clip.frames() - 1,
+                            (int) ((System.currentTimeMillis() - started) * clip.fps() / 1000.0f));
+                } else {
+                    playing = false;
+                    stopSound();
+                    frame = clip.frames() - 1;
+                }
             }
             show(frame);
         }

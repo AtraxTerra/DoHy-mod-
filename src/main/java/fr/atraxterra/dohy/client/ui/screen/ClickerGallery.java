@@ -418,7 +418,8 @@ final class ClickerGallery {
         float alpha = Math.min(1.0f, (t - 0.75f) / 0.25f);
         float textY = cy + REVEAL_H / 2.0f + 8;
         g.centered(Ui.BOLD, card.title(), cx, textY, 8.0f, Paint.alpha(Ui.WHITE, alpha));
-        g.centered(Ui.WIDE, rarity.name().toUpperCase(Locale.ROOT) + (card.video() ? "  -  VIDEO" : ""), cx,
+        g.centered(Ui.WIDE, rarity.name().toUpperCase(Locale.ROOT)
+                + (!card.video() ? "" : card.sound() ? "  -  VIDEO" : "  -  ANIMATION"), cx,
                 textY + 11, 4.6f, Paint.alpha(rarity.color(), alpha));
         String status;
         int statusColor;
@@ -538,7 +539,7 @@ final class ClickerGallery {
 
     private void drawVideo(UiGraphics g, Paint p, Gallery.Card card, double mouseX, double mouseY) {
         if (video == null) {
-            video = GalleryVideo.open(card.id());
+            video = GalleryVideo.open(card.id(), !card.sound());
         }
         Identifier frame = video.texture();
         if (frame != null) {
@@ -576,7 +577,7 @@ final class ClickerGallery {
             g.centered(Ui.WIDE, video.muted() ? "SON COUPE" : "SON", VIEW_X + VIEW_W - 23, y + 5.8f, 4.0f,
                     video.muted() ? Ui.MUTED : Ui.WHITE);
         } else {
-            g.right(Ui.BODY, "sans son", VIEW_X + VIEW_W, y + 5.5f, 4.4f, Ui.DISABLED);
+            g.right(Ui.BODY, "en boucle, sans son", VIEW_X + VIEW_W, y + 5.5f, 4.4f, Ui.DISABLED);
         }
     }
 
@@ -630,7 +631,8 @@ final class ClickerGallery {
         viewing = id;
         Gallery.Card card = gallery.card(id);
         if (card != null && card.video()) {
-            video = GalleryVideo.open(id);
+            // Une video sans son (un GIF anime) tourne en boucle.
+            video = GalleryVideo.open(id, !card.sound());
             video.play();
         }
     }
@@ -694,8 +696,9 @@ final class ClickerGallery {
         Gallery.Rarity rarity = gallery.rarity(card);
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(card.title()).withColor(0xFFFFFF));
-        lines.add(Component.literal(rarity.name() + (card.video() ? "  -  video de " + clock(card.seconds())
-                + (card.sound() ? ", avec son" : "") : "  -  image")).withColor(rarity.color() & 0xFFFFFF));
+        lines.add(Component.literal(rarity.name() + (!card.video() ? "  -  image" : card.sound()
+                ? "  -  video de " + clock(card.seconds()) + ", avec son" : "  -  animation en boucle"))
+                .withColor(rarity.color() & 0xFFFFFF));
         if (card.owned()) {
             lines.add(Component.literal("Clic : voir en grand").withColor(0xAAAAAA));
         } else {
