@@ -1,0 +1,129 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "hbm:block_uranium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_u233",
+      "required": false
+    },
+    {
+      "id": "hbm:block_u235",
+      "required": false
+    },
+    {
+      "id": "hbm:block_u238",
+      "required": false
+    },
+    {
+      "id": "hbm:block_thorium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_plutonium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_pu_mix",
+      "required": false
+    },
+    {
+      "id": "hbm:block_pu238",
+      "required": false
+    },
+    {
+      "id": "hbm:block_pu239",
+      "required": false
+    },
+    {
+      "id": "hbm:block_pu240",
+      "required": false
+    },
+    {
+      "id": "hbm:block_neptunium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_polonium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_ra226",
+      "required": false
+    },
+    {
+      "id": "hbm:block_actinium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_schrabidium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_solinium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_schrabidate",
+      "required": false
+    },
+    {
+      "id": "hbm:block_schraranium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_uranium_fuel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_thorium_fuel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_mox_fuel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_plutonium_fuel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_schrabidium_fuel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_trinitite",
+      "required": false
+    },
+    {
+      "id": "hbm:block_waste",
+      "required": false
+    },
+    {
+      "id": "hbm:block_waste_painted",
+      "required": false
+    },
+    {
+      "id": "hbm:block_waste_vitrified",
+      "required": false
+    },
+    {
+      "id": "hbm:vitrified_barrel",
+      "required": false
+    },
+    {
+      "id": "hbm:block_corium",
+      "required": false
+    },
+    {
+      "id": "hbm:block_corium_cobble",
+      "required": false
+    },
+    {
+      "id": "hbm:ore_schrabidium",
+      "required": false
+    }
+  ]
+}

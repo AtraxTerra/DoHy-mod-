@@ -843,6 +843,11 @@ final class SpawnBuilder {
      * lanterne.
      */
     private void altar() {
+        altar(-90.0f);
+    }
+
+    /** L'autel des offrandes, la pretresse tournee vers {@code facing} (degres du jeu). */
+    private void altar(float facing) {
         BlockState chiseled = block("chiseled_stone_bricks");
         BlockState stepSlab = with(block("smooth_stone_slab"), "type", "bottom");
         BlockState postLantern = with(block("lantern"), "hanging", "false");
@@ -874,7 +879,7 @@ final class SpawnBuilder {
         }
         // la pretresse, sur son socle, tournee vers l'allee
         put(ALTAR_X, FLOOR + 1, ALTAR_Z, rib);
-        npc(ALTAR_X, FLOOR + 2, ALTAR_Z, -90.0f, SpawnNpc.Role.JOB_ALTAR, new BlockPos(ALTAR_X, FLOOR + 5, ALTAR_Z));
+        npc(ALTAR_X, FLOOR + 2, ALTAR_Z, facing, SpawnNpc.Role.JOB_ALTAR, new BlockPos(ALTAR_X, FLOOR + 5, ALTAR_Z));
         label(new BlockPos(ALTAR_X, FLOOR + 7, ALTAR_Z), "AUTEL DES OFFRANDES", 0xFF8A3D, 1.4f);
         label(new BlockPos(ALTAR_X, FLOOR + 6, ALTAR_Z), "Une offrande, une heure, un gardien",
                 0xFAC400, 0.7f);
@@ -1900,41 +1905,70 @@ final class SpawnBuilder {
     // -- Le village -------------------------------------------------------------------------
 
     /** A augmenter des que ce qui est pose sur le village change : le spawn est reconstruit. */
-    static final int VILLAGE_VERSION = 2;
+    static final int VILLAGE_VERSION = 3;
     /** Le niveau de la place du village, son pave : on y marche un bloc au-dessus. */
     static final int SQUARE = FLOOR + 5;
-    /** La place : le pre en pente douce au sud-est de la taverne, mis de niveau. */
-    private static final int SQUARE_X1 = 56;
-    private static final int SQUARE_X2 = 112;
-    private static final int SQUARE_Z1 = 20;
-    private static final int SQUARE_Z2 = 76;
-    /** L'allee, de la halle au ponton du sud : son axe ; on arrive dessus, au sud, tourne vers la halle. */
+    /**
+     * Le centre de la place ronde : le pied du Grand cristal. L'arrivee et le ponton du sud sont sur
+     * son axe.
+     */
     static final int ALLEY_X = 84;
-    static final int ARRIVAL_Z = 66;
-    /** La halle des box, au fond (au nord) de la place. */
-    private static final int HALL_X1 = 72;
-    private static final int HALL_X2 = 96;
-    private static final int HALL_Z1 = 20;
-    private static final int HALL_Z2 = 33;
+    static final int PLAZA_Z = 48;
+    /** Les cercles de la place : le bassin, le disque de pierre, son liseret, les Ateliers, le pave. */
+    private static final double POOL_R = 4.5;
+    private static final double STONE_R = 20.5;
+    private static final double BAND_R = 22.5;
+    private static final double PAD_R = 24.0;
+    private static final double PLAZA_R = 30.5;
+    /** Les ancres des chaines du cristal : a neuf blocs du pied, aux quatre points cardinaux (son rendu). */
+    private static final int ANCHOR = 9;
+    /** Le pied du cristal : sur un socle au milieu du bassin, un bloc au-dessus du pave. */
+    private static final int CRYSTAL_Y = SQUARE + 2;
+    /** Le debarcadere, au sud du cercle : on y arrive tourne vers le cristal ; le ponton part de son bout. */
+    static final int ARRIVAL_Z = 80;
+    private static final int LANDING_X1 = 76;
+    private static final int LANDING_X2 = 92;
+    private static final int LANDING_Z1 = 78;
+    private static final int LANDING_Z2 = 87;
+    /** La halle des box : au nord-est de la place, taillee dans la pente, ouverte au sud. */
+    private static final int HALL_X1 = 92;
+    private static final int HALL_X2 = 112;
+    private static final int HALL_Z1 = 6;
+    private static final int HALL_Z2 = 19;
+    private static final int HALL_CX = (HALL_X1 + HALL_X2) / 2;
     /** Les box : trois de chaque cote de la halle, a ces z. */
-    private static final int[] HALL_BOXES = {23, 27, 31};
+    private static final int[] HALL_BOXES = {HALL_Z1 + 3, HALL_Z1 + 7, HALL_Z1 + 11};
+    /** L'autel des offrandes : au nord, entre la taverne et la place. */
+    private static final int ALTAR_CX = 84;
+    private static final int ALTAR_CZ = 13;
+    /** Le bastion du sud-ouest, au-dessus des champs : la Fonderie ancestrale. */
+    private static final int BASTION_X = 58;
+    private static final int BASTION_Z = 76;
+    /** Le jardin du sud-est, taille dans la pente : l'ascenseur des grottes, en decembre le sapin. */
+    static final int GARDEN_X = 100;
+    static final int GARDEN_Z = 81;
     /** La carte du monde du village : au sud de l'ile, au bout du ponton. */
     private static final int VILLAGE_MAP_Z = 140;
+    /** Le rayon du terraforming autour du centre de la place : au-dela, le village reste tel quel. */
+    private static final int REACH = 58;
+    /** Sur cette distance d'un replat, une pente plus haute est rabattue : un mur de trois, puis un talus. */
+    private static final int BAND = 10;
 
-    /** L'ascenseur des grottes, sur la place, a l'est du contremaitre (hors du disque du Grand cristal). */
-    static final BlockPos VILLAGE_ELEVATOR = new BlockPos(ALLEY_X + 9, SQUARE + 1, ARRIVAL_Z - 6);
+    /** L'ascenseur des grottes, dans le jardin du sud-est, pres du debarcadere. */
+    static final BlockPos VILLAGE_ELEVATOR = new BlockPos(95, SQUARE + 1, 77);
 
     static final Layout VILLAGE = new Layout(ALLEY_X + 0.5d, SQUARE + 1.0d, ARRIVAL_Z + 0.5d, 180.0f,
-            new BlockPos(79, SQUARE + 4, HALL_Z1 + 3), new BlockPos(89, SQUARE + 4, HALL_Z1 + 3), ALLEY_X,
-            VILLAGE_MAP_Z, SQUARE, VILLAGE_ELEVATOR);
+            new BlockPos(HALL_CX - 5, SQUARE + 4, HALL_Z1 + 3), new BlockPos(HALL_CX + 5, SQUARE + 4, HALL_Z1 + 3),
+            ALLEY_X, VILLAGE_MAP_Z, SQUARE, VILLAGE_ELEVATOR);
 
     /**
-     * Ce qui se pose sur le village recopie ({@link SpawnVillage}) : la place du marche, de
-     * niveau sur le pre au sud-est de la taverne. Au fond, la halle des box et les deux tableaux ;
-     * de part et d'autre de l'allee, l'autel des offrandes et la Fonderie ancestrale (a l'ouest),
-     * le Grand cristal (a l'est) ; au sud, les six etals des guichets, le point d'arrivee et ses
-     * guichetiers ; sous la place, la planque du receleur ; au sud, un ponton de bois a travers
-     * le bois mene a la carte du monde, posee dans le vide au-dela de l'ile.
+     * Ce qui se pose sur le village recopie ({@link SpawnVillage}) : la place ronde du Grand cristal,
+     * sur le pre au sud-est de la taverne. Au milieu, le cristal au-dessus de son bassin, ses ancres,
+     * un disque de pierre et les huit Ateliers des maitrises en cercle ; autour, un anneau de pave,
+     * les etals du commerce (ouest) et de la carriere (est). Le terrain est remodele autour : la
+     * halle des box taillee dans la pente au nord-est, l'autel des offrandes au nord, la Fonderie
+     * ancestrale sur un bastion au sud-ouest, un jardin taille au sud-est (l'ascenseur), le
+     * debarcadere au sud et le ponton jusqu'a la carte du monde ; des murs, des talus, des escaliers.
      *
      * <p>Le terrain est lu dans le monde : ce plan se tire une fois le village pose.
      */
@@ -1943,18 +1977,17 @@ final class SpawnBuilder {
         builder.world = world;
         builder.solidCarve = true;
         builder.medieval();
-        builder.square();
+        builder.terrain();
+        builder.roundPlaza();
         builder.hall();
         int up = SQUARE - FLOOR;
-        // les services de l'ancien parvis, tels quels, de part et d'autre de l'allee
-        builder.at(66 - ALTAR_X, up, 42 - ALTAR_Z);
-        builder.altar();
-        builder.at(100 - CRYSTAL_X, up, 47 - CRYSTAL_Z);
-        builder.crystal();
-        builder.at(66 - FOUNDRY_X, up, 56 - FOUNDRY_Z);
+        // les services de l'ancien parvis, tels quels, autour de la place
+        builder.at(ALTAR_CX - ALTAR_X, up, ALTAR_CZ - ALTAR_Z);
+        builder.altar(0.0f);
+        builder.at(BASTION_X - FOUNDRY_X, up, BASTION_Z - FOUNDRY_Z);
         builder.foundry();
-        // la planque du receleur : sous le coin sud-ouest de la place, sa trappe dans le pave
-        builder.at(63, up, 25);
+        // la planque du receleur : sous le pave du sud-ouest de la place, sa trappe dans le pave
+        builder.at(68, up, 25);
         builder.blackMarket();
         builder.at(0, 0, 0);
         builder.stalls();
@@ -2059,93 +2092,456 @@ final class SpawnBuilder {
     }
 
     /**
-     * Les abords de ce qui se pose sur le village : la place et ses escaliers, le ponton jusqu'au
-     * bord de l'ile. La roche y est recopiee pleine ({@link SpawnVillage}) : on y creuse.
+     * Les abords de ce qui se pose sur le village : la place, ses cours et ses talus, le ponton
+     * jusqu'au bord de l'ile. La roche y est recopiee pleine ({@link SpawnVillage}) : on y creuse.
      */
     static boolean worked(int x, int z) {
-        return x >= SQUARE_X1 - 18 && x <= SQUARE_X2 + 18 && z >= SQUARE_Z1 - 16 && z <= SQUARE_Z2 + 18
-                || Math.abs(x - ALLEY_X) <= 10 && z >= SQUARE_Z2 && z <= SQUARE_Z2 + 50;
+        return Math.hypot(x - ALLEY_X, z - PLAZA_Z) <= REACH + 4
+                || Math.abs(x - ALLEY_X) <= 10 && z >= PLAZA_Z && z <= LANDING_Z2 + 50;
     }
 
-    private static boolean onSquare(int x, int z) {
-        return x >= SQUARE_X1 && x <= SQUARE_X2 && z >= SQUARE_Z1 && z <= SQUARE_Z2;
-    }
+    // -- Le terraforming -------------------------------------------------------------------
 
-    /** Les passages dans le muret de la place : l'allee au sud, la taverne au nord-ouest, les escaliers. */
-    private static boolean opening(int x, int z) {
-        return z == SQUARE_Z2 && Math.abs(x - ALLEY_X) <= 3
-                || z == SQUARE_Z1 && x >= SQUARE_X1 && x <= SQUARE_X1 + 6
-                || x == SQUARE_X2 && z >= 24 && z <= 28
-                || x == SQUARE_X1 && z >= 45 && z <= 47;
-    }
+    /** Les replats : la place, le debarcadere, les cours, le jardin, le bastion, le chemin de la taverne. */
+    private static final int OPEN = 0;
+    private static final int PLAZA = 1;
+    private static final int LANDING = 2;
+    private static final int COURT = 3;
+    private static final int GARDEN = 4;
+    private static final int BASTION = 5;
+    private static final int PATH = 6;
+    /** Hors de l'ile, ou trop pres de son bord : on n'y touche pas. */
+    private static final int NO_GROUND = Integer.MIN_VALUE;
 
-    /** Le pave de la place : des galets, des pierres taillees, un peu de mousse et de pierre fendue. */
-    private BlockState cobbles(int x, int z) {
-        int roll = hash(x, 17, z) % 100;
-        if (Math.abs(x - ALLEY_X) <= 3) {
-            // l'allee : des pierres taillees, bordees de dalles
-            return Math.abs(x - ALLEY_X) == 3 ? paving : roll < 70 ? rib : roll < 85 ? block("mossy_stone_bricks")
-                    : block("cracked_stone_bricks");
+    /** Le replat de ce point, ou {@link #OPEN} : tous sont au niveau de la place. */
+    private static int flat(int x, int z) {
+        if (Math.hypot(x - ALLEY_X, z - PLAZA_Z) <= PLAZA_R) {
+            return PLAZA;
         }
-        return roll < 46 ? cobble : roll < 62 ? rib : roll < 76 ? andesite : roll < 90 ? block("mossy_cobblestone")
-                : block("cracked_stone_bricks");
+        if (x >= LANDING_X1 && x <= LANDING_X2 && z >= LANDING_Z1 && z <= LANDING_Z2) {
+            return LANDING;
+        }
+        if (x >= 55 && x <= 61 && z >= 60 && z <= 66) {
+            // le palier de la sortie de l'ouest
+            return LANDING;
+        }
+        if (Math.hypot(x - GARDEN_X, z - GARDEN_Z) <= 8.5d) {
+            return GARDEN;
+        }
+        if (Math.hypot(x - BASTION_X, z - BASTION_Z) <= 8.5d) {
+            return BASTION;
+        }
+        if (Math.hypot(x - ALTAR_CX, z - ALTAR_CZ) <= 7.5d || x >= 90 && x <= 114 && z >= 4 && z <= 28) {
+            return COURT;
+        }
+        if (x >= 62 && x <= 67 && z >= 13 && z <= 22) {
+            return PATH;
+        }
+        return OPEN;
+    }
+
+    /** Un sol que le terraforming remue : terre, herbe, pierre, sable, gravier, chemins. */
+    private static boolean soil(BlockState state) {
+        return fr.atraxterra.dohy.util.Soils.earth(state) || state.is(Blocks.STONE) || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.DIORITE) || state.is(Blocks.GRANITE) || state.is(Blocks.TUFF)
+                || state.is(Blocks.DEEPSLATE) || state.is(Blocks.CALCITE) || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.SAND) || state.is(Blocks.CLAY) || state.is(Blocks.DIRT_PATH)
+                || state.is(Blocks.FARMLAND) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.SNOW_BLOCK);
+    }
+
+    /** Ce qui pousse ou repose sur le sol : on le traverse pour trouver le sol. */
+    private static boolean growth(BlockState state) {
+        return state.isAir() || state.is(net.minecraft.tags.BlockTags.LOGS)
+                || state.is(net.minecraft.tags.BlockTags.LEAVES)
+                || state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock
+                || state.is(Blocks.SNOW) || state.is(Blocks.VINE);
     }
 
     /**
-     * La place : le pre mis de niveau. Ou il etait plus bas, un remblai tenu par un mur de pierre
-     * et un muret dessus ; ou il etait plus haut, une tranchee dont le bord est habille de
-     * pierre. Tout ce qui se dressait sur la place (arbres, barrieres du chemin) s'en va.
+     * Le sol naturel d'une colonne, lu dans le monde, et s'il porte une construction du village (une
+     * maison, une route pavee, un muret) ou de l'eau : {@code {sol, 1 si construit}}.
      */
-    private void square() {
-        for (int x = SQUARE_X1 - 1; x <= SQUARE_X2 + 1; x++) {
-            for (int z = SQUARE_Z1 - 1; z <= SQUARE_Z2 + 1; z++) {
-                int ground = ground(x, z);
-                if (!onSquare(x, z)) {
-                    // le bord de la tranchee : un parement de pierre la ou le pre domine la place
-                    if (ground > SQUARE) {
-                        fill(x, SQUARE + 1, z, x, ground, z, rib);
+    private int[] column(int x, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        boolean built = false;
+        for (int y = SQUARE + 40; y >= SQUARE - 40; y--) {
+            BlockState state = world.getBlockState(pos.set(x, y, z));
+            if (!state.getFluidState().isEmpty()) {
+                built = true;
+            } else if (soil(state)) {
+                return new int[] {y, built ? 1 : 0};
+            } else if (!growth(state)) {
+                built = true;
+            }
+        }
+        return new int[] {NO_GROUND, 1};
+    }
+
+    /**
+     * Le terrain autour de la place ronde. Chaque colonne a un niveau voulu : les replats (la place,
+     * le debarcadere, les cours, le jardin, le bastion, le chemin de la taverne) au niveau de la
+     * place ; autour, la pente plus haute est rabattue sur {@link #BAND} blocs (trois blocs de mur
+     * au pied, puis un talus d'herbe a un pour un) ; plus bas que le replat, rien ne bouge et c'est
+     * le replat qui se tient par un mur. Ce que porte le village (maisons, routes, l'eau) et deux
+     * blocs autour ne bougent pas, et rien a moins de trois blocs du bord de l'ile.
+     *
+     * <p>Ensuite : la terre sous un replat, l'herbe sur un talus, et partout ou le niveau tombe de
+     * deux blocs ou plus, un mur de pierre de taille ; au bord d'un replat qui domine, un muret.
+     */
+    private void terrain() {
+        int size = 2 * REACH + 1;
+        int cells = size * size;
+        int[] ground = new int[cells];
+        boolean[] built = new boolean[cells];
+        boolean[] kept = new boolean[cells];
+        int[] kind = new int[cells];
+        for (int i = 0; i < cells; i++) {
+            int x = ALLEY_X - REACH + i % size;
+            int z = PLAZA_Z - REACH + i / size;
+            kind[i] = flat(x, z);
+            boolean edge = false;
+            for (int dx = -3; dx <= 3 && !edge; dx += 3) {
+                for (int dz = -3; dz <= 3 && !edge; dz += 3) {
+                    edge = !SpawnVillage.onIsland(x + dx, z + dz);
+                }
+            }
+            if (edge && kind[i] == OPEN) {
+                ground[i] = NO_GROUND;
+                continue;
+            }
+            int[] read = column(x, z);
+            ground[i] = read[0];
+            built[i] = read[1] == 1;
+        }
+        // ce que porte le village, et deux blocs autour, hors des replats
+        for (int i = 0; i < cells; i++) {
+            if (!built[i] || ground[i] == NO_GROUND) {
+                continue;
+            }
+            int x = i % size;
+            int z = i / size;
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    int nx = x + dx;
+                    int nz = z + dz;
+                    if (nx >= 0 && nz >= 0 && nx < size && nz < size && kind[nz * size + nx] == OPEN) {
+                        kept[nz * size + nx] = true;
                     }
-                    continue;
-                }
-                boolean ring = x == SQUARE_X1 || x == SQUARE_X2 || z == SQUARE_Z1 || z == SQUARE_Z2;
-                for (int y = ground + 1; y < SQUARE; y++) {
-                    put(x, y, z, ring ? rib : dirt);
-                }
-                put(x, SQUARE, z, ring ? rib : cobbles(x, z));
-                clearColumn(x, z, SQUARE + 1, SQUARE + 45);
-            }
-        }
-        // autour, les arbres dont le feuillage pendrait sur la place sans son tronc
-        for (int x = SQUARE_X1 - 5; x <= SQUARE_X2 + 5; x++) {
-            for (int z = SQUARE_Z1 - 5; z <= SQUARE_Z2 + 5; z++) {
-                if (x < SQUARE_X1 - 1 || x > SQUARE_X2 + 1 || z < SQUARE_Z1 - 1 || z > SQUARE_Z2 + 1) {
-                    clearTrees(x, z, SQUARE + 1, SQUARE + 45);
                 }
             }
         }
-        // le muret, la ou la place domine le pre de deux blocs ou plus
-        for (int x = SQUARE_X1; x <= SQUARE_X2; x++) {
-            for (int z = SQUARE_Z1; z <= SQUARE_Z2; z++) {
-                if (!(x == SQUARE_X1 || x == SQUARE_X2 || z == SQUARE_Z1 || z == SQUARE_Z2) || opening(x, z)) {
+        // la distance au replat le plus proche (chanfrein, deux passes)
+        float[] distance = new float[cells];
+        java.util.Arrays.fill(distance, Float.MAX_VALUE);
+        for (int i = 0; i < cells; i++) {
+            if (kind[i] != OPEN) {
+                distance[i] = 0.0f;
+            }
+        }
+        float diagonal = (float) Math.sqrt(2.0d);
+        int[][] forward = {{-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
+        for (int pass = 0; pass < 2; pass++) {
+            int sign = pass == 0 ? 1 : -1;
+            for (int step = 0; step < cells; step++) {
+                int i = pass == 0 ? step : cells - 1 - step;
+                int x = i % size;
+                int z = i / size;
+                for (int[] offset : forward) {
+                    int nx = x + offset[0] * sign;
+                    int nz = z + offset[1] * sign;
+                    if (nx < 0 || nz < 0 || nx >= size || nz >= size) {
+                        continue;
+                    }
+                    float candidate = distance[nz * size + nx] + (offset[0] != 0 && offset[1] != 0 ? diagonal : 1.0f);
+                    if (candidate < distance[i]) {
+                        distance[i] = candidate;
+                    }
+                }
+            }
+        }
+        // le niveau voulu
+        int[] target = new int[cells];
+        for (int i = 0; i < cells; i++) {
+            int g = ground[i];
+            if (kind[i] != OPEN) {
+                target[i] = SQUARE;
+            } else if (g == NO_GROUND || kept[i] || distance[i] > BAND || g <= SQUARE + 1) {
+                target[i] = g;
+            } else {
+                target[i] = Math.min(g, SQUARE + 2 + (int) Math.ceil(0.9d * distance[i]));
+            }
+        }
+        // la terre, l'herbe, et ce qui se dressait au-dessus
+        for (int i = 0; i < cells; i++) {
+            int g = ground[i];
+            if (g == NO_GROUND || kind[i] == OPEN && target[i] == g) {
+                continue;
+            }
+            int x = ALLEY_X - REACH + i % size;
+            int z = PLAZA_Z - REACH + i / size;
+            int t = target[i];
+            for (int y = g + 1; y < t; y++) {
+                put(x, y, z, dirt);
+            }
+            put(x, t, z, surface(kind[i], x, z));
+            clearColumn(x, z, t + 1, Math.max(t, g) + 32);
+        }
+        // les murs : ou le niveau tombe de deux blocs ou plus ; au bord d'un replat qui domine, un muret
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int i = 0; i < cells; i++) {
+            if (ground[i] == NO_GROUND) {
+                continue;
+            }
+            int x = i % size;
+            int z = i / size;
+            boolean changed = kind[i] != OPEN || target[i] != ground[i];
+            int low = Integer.MAX_VALUE;
+            for (int[] side : sides) {
+                int nx = x + side[0];
+                int nz = z + side[1];
+                if (nx < 0 || nz < 0 || nx >= size || nz >= size || ground[nz * size + nx] == NO_GROUND) {
                     continue;
                 }
-                int outX = x == SQUARE_X1 ? x - 1 : x == SQUARE_X2 ? x + 1 : x;
-                int outZ = z == SQUARE_Z1 ? z - 1 : z == SQUARE_Z2 ? z + 1 : z;
-                if (ground(outX, outZ) <= SQUARE - 2) {
-                    put(x, SQUARE + 1, z, lowWall);
+                int j = nz * size + nx;
+                boolean near = changed || kind[j] != OPEN || target[j] != ground[j];
+                if (near && target[i] - target[j] >= 2) {
+                    low = Math.min(low, target[j]);
                 }
+            }
+            if (low == Integer.MAX_VALUE) {
+                continue;
+            }
+            int wx = ALLEY_X - REACH + x;
+            int wz = PLAZA_Z - REACH + z;
+            // le dessus d'un replat garde son pave ; sous une route, le mur porte la route
+            int top = kind[i] != OPEN ? target[i] - 1 : target[i];
+            for (int y = low + 1; y <= top; y++) {
+                put(wx, y, wz, masonry(wx, y, wz));
+            }
+            if (kind[i] != OPEN && !opening(wx, wz)) {
+                put(wx, target[i] + 1, wz, lowWall);
+            }
+        }
+        // les arbres dont le feuillage pendrait sans son tronc, autour de ce qui a bouge
+        for (int i = 0; i < cells; i++) {
+            if (ground[i] == NO_GROUND || kind[i] != OPEN || target[i] != ground[i]) {
+                continue;
+            }
+            int x = i % size;
+            int z = i / size;
+            boolean close = false;
+            for (int dx = -4; dx <= 4 && !close; dx++) {
+                for (int dz = -4; dz <= 4 && !close; dz++) {
+                    int nx = x + dx;
+                    int nz = z + dz;
+                    if (nx >= 0 && nz >= 0 && nx < size && nz < size) {
+                        int j = nz * size + nx;
+                        close = ground[j] != NO_GROUND && (kind[j] != OPEN || target[j] != ground[j]);
+                    }
+                }
+            }
+            if (close) {
+                clearTrees(ALLEY_X - REACH + x, PLAZA_Z - REACH + z, ground[i] + 1, ground[i] + 40);
+            }
+        }
+        // des epiceas sur les talus, loin des murs
+        for (int i = 0; i < cells; i++) {
+            if (kind[i] != OPEN || ground[i] == NO_GROUND || target[i] == ground[i]
+                    || target[i] < SQUARE + 4 || distance[i] < 3.0f) {
+                continue;
+            }
+            int wx = ALLEY_X - REACH + i % size;
+            int wz = PLAZA_Z - REACH + i / size;
+            int roll = hash(wx, 7, wz);
+            if (roll % 23 == 0) {
+                spruce(wx, target[i] + 1, wz, 7 + roll % 4);
             }
         }
     }
 
+    /** Le dessus d'une colonne remuee : le pave d'un replat, l'herbe d'un talus ou du jardin. */
+    private BlockState surface(int kind, int x, int z) {
+        int roll = hash(x, 23, z) % 100;
+        return switch (kind) {
+            case PLAZA, LANDING -> roll < 70 ? mudBricks : packedMud;
+            case COURT -> roll < 46 ? cobble : roll < 64 ? rib : roll < 78 ? andesite : roll < 90 ? mossyCobble
+                    : crackedBricks;
+            case BASTION -> roll < 60 ? rib : roll < 80 ? mossyBricks : crackedBricks;
+            case PATH -> roll < 45 ? block("dirt_path") : roll < 75 ? block("gravel") : coarse;
+            default -> grass;
+        };
+    }
+
+    /** Un bloc de mur : de la pierre de taille, un peu de mousse, quelques fentes, quelques moellons. */
+    private BlockState masonry(int x, int y, int z) {
+        int roll = hash(x, y, z) % 100;
+        return roll < 58 ? rib : roll < 78 ? mossyBricks : roll < 90 ? crackedBricks : cobble;
+    }
+
+    /** Les passages dans le muret : l'escalier de l'ouest, le ponton du sud. */
+    private static boolean opening(int x, int z) {
+        return x <= 56 && z >= 61 && z <= 65
+                || z >= LANDING_Z2 && Math.abs(x - ALLEY_X) <= 3;
+    }
+
+    private final BlockState mudBricks = block("mud_bricks");
+    private final BlockState packedMud = block("packed_mud");
+    private final BlockState mossyBricks = block("mossy_stone_bricks");
+    private final BlockState crackedBricks = block("cracked_stone_bricks");
+    private final BlockState mossyCobble = block("mossy_cobblestone");
+
+    // -- La place ronde --------------------------------------------------------------------
+
     /**
-     * Les sorties de la place : vers la taverne au nord-ouest, vers le chemin de l'est (qui monte),
-     * vers la riviere a l'ouest. Des marches de pierre, tant que le pre n'est pas rejoint.
+     * La place ronde, comme celle du jeu dont le mod s'inspire : au milieu, le Grand cristal sur un
+     * socle au-dessus d'un bassin a deux paliers, borde de bleu ; ses quatre ancres sur des socles de
+     * pierre a neuf blocs ; un disque de pierre grise en anneaux ; un liseret de pierre lisse ; les
+     * huit Ateliers des maitrises sur leurs estrades a tapis bleu, tournes vers le cristal ; un
+     * anneau de pave de boue.
+     */
+    private void roundPlaza() {
+        BlockState rimIn = block("light_blue_concrete");
+        BlockState rimOut = block("blue_concrete");
+        BlockState floor = block("dark_prismarine");
+        BlockState water = Blocks.WATER.defaultBlockState();
+        BlockState chiseled = block("chiseled_stone_bricks");
+        int reach = (int) Math.ceil(PLAZA_R);
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                double r = Math.sqrt(dx * dx + dz * dz);
+                if (r > PLAZA_R) {
+                    continue;
+                }
+                int x = ALLEY_X + dx;
+                int z = PLAZA_Z + dz;
+                if (r <= POOL_R) {
+                    // le bassin : trois blocs d'eau au milieu, deux au bord
+                    int bottom = r <= 2.5d ? SQUARE - 3 : SQUARE - 2;
+                    put(x, bottom, z, floor);
+                    fill(x, bottom + 1, z, x, SQUARE, z, water);
+                    continue;
+                }
+                BlockState top;
+                if (r <= POOL_R + 1.0d) {
+                    top = rimIn;
+                } else if (r <= POOL_R + 2.0d) {
+                    top = rimOut;
+                } else if (r <= STONE_R) {
+                    top = stoneRing(x, z, r);
+                } else if (r <= BAND_R - 0.7d) {
+                    top = edge;
+                } else if (r <= BAND_R || r > PLAZA_R - 0.7d) {
+                    top = rib;
+                } else {
+                    top = hash(x, 19, z) % 100 < 70 ? mudBricks : packedMud;
+                }
+                put(x, SQUARE, z, top);
+            }
+        }
+        // le socle du cristal, au milieu du bassin, et le cristal dessus
+        fill(ALLEY_X, SQUARE - 3, PLAZA_Z, ALLEY_X, CRYSTAL_Y - 1, PLAZA_Z, chiseled);
+        put(ALLEY_X, CRYSTAL_Y, PLAZA_Z, fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.CRYSTAL.get()
+                .defaultBlockState().setValue(fr.atraxterra.dohy.palamod.yggdrasil.YggdrasilCrystalBlock.FACING,
+                        Direction.WEST));
+        label(new BlockPos(ALLEY_X, CRYSTAL_Y + 12, PLAZA_Z), "GRAND CRISTAL D'ARCANIUM", 0xB98BFF, 1.6f);
+        label(new BlockPos(ALLEY_X, CRYSTAL_Y + 11, PLAZA_Z),
+                "Chaque gemme depensee le charge ; plein, il s'eveille", 0xFAC400, 0.8f);
+        // les socles des ancres : les chaines du cristal y descendent
+        int[][] anchors = {{ANCHOR, 0}, {-ANCHOR, 0}, {0, ANCHOR}, {0, -ANCHOR}};
+        for (int[] anchor : anchors) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    put(ALLEY_X + anchor[0] + dx, SQUARE + 1, PLAZA_Z + anchor[1] + dz,
+                            dx == 0 && dz == 0 ? chiseled : paving);
+                }
+            }
+        }
+        // les huit Ateliers des maitrises, en cercle entre le disque et le pave
+        for (int k = 0; k < 8; k++) {
+            double angle = Math.toRadians(22.5d + 45.0d * k);
+            int x = ALLEY_X + (int) Math.round(PAD_R * Math.cos(angle));
+            int z = PLAZA_Z + (int) Math.round(PAD_R * Math.sin(angle));
+            atelier(x, z);
+        }
+    }
+
+    /** Le disque de pierre : de l'andesite polie autour du bassin, puis des anneaux de tuf et de pierre. */
+    private BlockState stoneRing(int x, int z, double r) {
+        int roll = hash(x, 31, z) % 100;
+        if (Math.abs(r - 12.5d) < 0.5d) {
+            return polishedTuff;
+        }
+        if (Math.abs(r - 16.5d) < 0.5d) {
+            return tuffBricks;
+        }
+        if (r <= POOL_R + 4.0d) {
+            return roll < 70 ? paving : andesite;
+        }
+        if (r <= 12.5d) {
+            return roll < 55 ? tuff : roll < 85 ? andesite : polishedTuff;
+        }
+        if (r <= 16.5d) {
+            return roll < 50 ? polishedTuff : roll < 82 ? tuff : tuffBricks;
+        }
+        return roll < 45 ? andesite : roll < 75 ? stone : roll < 92 ? tuff : cobble;
+    }
+
+    private final BlockState polishedTuff = block("polished_tuff");
+    private final BlockState tuffBricks = block("tuff_bricks");
+
+    /**
+     * Un Atelier des maitrises sur son estrade : cinq sur cinq de chene noir, un tapis bleu borde de
+     * bleu fonce, l'atelier au milieu tourne vers le cristal, son enseigne au-dessus.
+     */
+    private void atelier(int cx, int cz) {
+        BlockState stage = block("dark_oak_planks");
+        BlockState border = block("blue_carpet");
+        BlockState inner = block("light_blue_carpet");
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                put(cx + dx, SQUARE + 1, cz + dz, stage);
+                put(cx + dx, SQUARE + 2, cz + dz, Math.abs(dx) == 2 || Math.abs(dz) == 2 ? border : inner);
+            }
+        }
+        int tx = ALLEY_X - cx;
+        int tz = PLAZA_Z - cz;
+        Direction toward = Math.abs(tx) > Math.abs(tz) ? (tx > 0 ? Direction.EAST : Direction.WEST)
+                : (tz > 0 ? Direction.SOUTH : Direction.NORTH);
+        put(cx, SQUARE + 2, cz, fr.atraxterra.dohy.palamod.yggdrasil.PalaYggdrasil.SEAT.get().defaultBlockState()
+                .setValue(fr.atraxterra.dohy.palamod.yggdrasil.YggdrasilSeatBlock.FACING, toward));
+        label(new BlockPos(cx, SQUARE + 5, cz), "ATELIER DES MAITRISES", 0xB98BFF, 0.7f);
+    }
+
+    /** Un reverbere de la place : trois blocs de muret de pierre noire, une lanterne dessus. */
+    private void ironLamp(int x, int z) {
+        BlockState iron = block("polished_blackstone_wall");
+        fill(x, SQUARE + 1, z, x, SQUARE + 3, z, iron);
+        put(x, SQUARE + 4, z, lamp);
+    }
+
+    private void villageLamps() {
+        // le long de l'allee du sud, par paires : en decembre, les guirlandes de Noel s'y accrochent
+        for (int z = 64; z <= 76; z += 6) {
+            ironLamp(ALLEY_X - 4, z);
+            ironLamp(ALLEY_X + 4, z);
+        }
+        // sur l'anneau, aux diagonales ; aux coins du debarcadere, dans le jardin et la cour de la halle
+        int[][] spots = {{105, 69}, {63, 69}, {63, 27}, {105, 27}, {LANDING_X1, LANDING_Z2}, {LANDING_X2, LANDING_Z2},
+                {GARDEN_X + 5, GARDEN_Z - 6}, {GARDEN_X - 4, GARDEN_Z + 7}, {HALL_X1 - 1, HALL_Z2 + 4},
+                {HALL_X2 + 1, HALL_Z2 + 4}};
+        for (int[] spot : spots) {
+            ironLamp(spot[0], spot[1]);
+        }
+    }
+
+    /**
+     * Les sorties : a l'ouest, un escalier descend vers la route et les champs ; au nord-est, un
+     * escalier monte de la cour de la halle au chemin de l'est. Au nord-ouest, le chemin de la taverne
+     * est de plain-pied.
      */
     private void exits() {
-        steps(SQUARE_X1, SQUARE_Z1, SQUARE_X1 + 6, SQUARE_Z1, 0, -1);
-        steps(SQUARE_X2, 24, SQUARE_X2, 28, 1, 0);
-        steps(SQUARE_X1, 45, SQUARE_X1, 47, -1, 0);
+        steps(55, 61, 55, 65, -1, 0);
+        steps(114, 20, 114, 22, 1, 0);
     }
 
     /**
@@ -2203,31 +2599,16 @@ final class SpawnBuilder {
         }
     }
 
-    /** Un reverbere de village : un poteau de bois, une lanterne dessus. */
-    private void villageLamp(int x, int z) {
-        lampPost(x, SQUARE + 1, z, 3);
-    }
-
-    private void villageLamps() {
-        // le long de l'allee, par paires : en decembre, les guirlandes de Noel s'y accrochent
-        for (int z = 40; z <= 52; z += 6) {
-            villageLamp(ALLEY_X - 4, z);
-            villageLamp(ALLEY_X + 4, z);
-        }
-        int[][] spots = {{61, 25}, {107, 25}, {61, 36}, {62, 50}, {107, 58}, {75, 76 - 3}, {93, 76 - 3}};
-        for (int[] spot : spots) {
-            villageLamp(spot[0], spot[1]);
-        }
-    }
-
     /**
-     * La halle des box : une halle de marche a pans de bois, ouverte sur la place au sud. Un
-     * soubassement de pierre, des poteaux, un toit a deux pans d'ardoise sombre. Les six box le
-     * long des deux murets, chacune devant un pan de laine a sa couleur ; au fond, les deux
-     * tableaux (le concours, le profil) ; a l'entree, l'hotesse et le gardien des donjons.
+     * La halle des box : une halle de marche a pans de bois, ouverte au sud sur la cour, taillee dans
+     * la pente au nord-est de la place. Un soubassement de pierre, des poteaux, un toit a deux pans
+     * d'ardoise sombre. Les six box le long des deux murets, chacune devant un pan de laine a sa
+     * couleur ; au fond, les deux tableaux (le concours, le profil) ; devant, l'hotesse et le gardien
+     * des donjons.
      */
     private void hall() {
         int y = SQUARE;
+        int bay = HALL_Z1 + 6;
         BlockState postLog = with(block("stripped_spruce_log"), "axis", "y");
         BlockState beamX = with(block("stripped_spruce_log"), "axis", "x");
         BlockState beamZ = with(block("stripped_spruce_log"), "axis", "z");
@@ -2242,7 +2623,7 @@ final class SpawnBuilder {
                 put(x, y, z, border ? rib : tile);
             }
         }
-        fill(ALLEY_X - 1, y + 1, HALL_Z1 + 5, ALLEY_X + 1, y + 1, HALL_Z2, block("red_carpet"));
+        fill(HALL_CX - 1, y + 1, HALL_Z1 + 5, HALL_CX + 1, y + 1, HALL_Z2, block("red_carpet"));
         // le mur du fond : de la pierre, des planches au-dessus ; les murets des cotes
         fill(HALL_X1, y + 1, HALL_Z1, HALL_X2, y + 2, HALL_Z1, rib);
         fill(HALL_X1, y + 3, HALL_Z1, HALL_X2, y + 4, HALL_Z1, planks);
@@ -2250,8 +2631,8 @@ final class SpawnBuilder {
         fill(HALL_X2, y + 1, HALL_Z1, HALL_X2, y + 2, HALL_Z2 - 1, rib);
         // les poteaux : un pied de pierre, du bois dessus
         int[][] posts = {{HALL_X1, HALL_Z1}, {HALL_X2, HALL_Z1}, {HALL_X1, HALL_Z2}, {HALL_X2, HALL_Z2},
-                {HALL_X1, 26}, {HALL_X2, 26}, {78, HALL_Z2}, {90, HALL_Z2}, {78, HALL_Z1}, {84, HALL_Z1},
-                {90, HALL_Z1}};
+                {HALL_X1, bay}, {HALL_X2, bay}, {HALL_CX - 6, HALL_Z2}, {HALL_CX + 6, HALL_Z2},
+                {HALL_CX - 6, HALL_Z1}, {HALL_CX, HALL_Z1}, {HALL_CX + 6, HALL_Z1}};
         for (int[] p : posts) {
             put(p[0], y + 1, p[1], rib);
             fill(p[0], y + 2, p[1], p[0], y + 4, p[1], postLog);
@@ -2261,10 +2642,10 @@ final class SpawnBuilder {
         fill(HALL_X1, y + 5, HALL_Z2, HALL_X2, y + 5, HALL_Z2, beamX);
         fill(HALL_X1, y + 5, HALL_Z1, HALL_X1, y + 5, HALL_Z2, beamZ);
         fill(HALL_X2, y + 5, HALL_Z1, HALL_X2, y + 5, HALL_Z2, beamZ);
-        for (int x = 78; x <= 90; x += 6) {
+        for (int x = HALL_CX - 6; x <= HALL_CX + 6; x += 6) {
             fill(x, y + 5, HALL_Z1 + 1, x, y + 5, HALL_Z2 - 1, beamZ);
-            put(x, y + 4, 24, hanging);
-            put(x, y + 4, 30, hanging);
+            put(x, y + 4, HALL_Z1 + 4, hanging);
+            put(x, y + 4, HALL_Z1 + 10, hanging);
         }
         // le toit : deux pans, du debord (un bloc au-dela des murs) au faitage
         for (int z = HALL_Z1 - 1; z <= HALL_Z2 + 1; z++) {
@@ -2276,7 +2657,7 @@ final class SpawnBuilder {
             // les pignons, fermes de planches sous le toit
             for (int x : new int[] {HALL_X1, HALL_X2}) {
                 if (z >= HALL_Z1 && z <= HALL_Z2 && rise >= 2) {
-                    fill(x, y + 6, z, x, y + 4 + rise, z, z == 26 || z == 27 ? postLog : planks);
+                    fill(x, y + 6, z, x, y + 4 + rise, z, z == bay || z == bay + 1 ? postLog : planks);
                 }
             }
         }
@@ -2303,11 +2684,12 @@ final class SpawnBuilder {
         labels.add(new Label(VILLAGE.boardProfile(), "...", 0xFFFFFF, BOARD_SCALE));
         label(VILLAGE.boardContest().above(3), "CONCOURS DE TRIXIUM", 0xC77DFF, 1.1f);
         label(VILLAGE.boardProfile().above(3), "TON PROFIL", 0xFAC400, 1.1f);
-        // a l'entree : l'hotesse de la recompense du jour, le gardien des depart pour les donjons
-        npc(78, y + 1, HALL_Z2 + 2, 0.0f, SpawnNpc.Role.DAILY, new BlockPos(78, y + 4, HALL_Z2 + 2));
-        npc(90, y + 1, HALL_Z2 + 2, 0.0f, SpawnNpc.Role.PORTALS, new BlockPos(90, y + 4, HALL_Z2 + 2));
-        label(new BlockPos(ALLEY_X, y + 7, HALL_Z2 + 2), "HALLE DES BOX", 0xFFFFFF, 2.0f);
-        label(new BlockPos(ALLEY_X, y + 6, HALL_Z2 + 2),
+        // a l'entree : l'hotesse de la recompense du jour, le gardien des departs pour les donjons
+        npc(HALL_CX - 6, y + 1, HALL_Z2 + 2, 0.0f, SpawnNpc.Role.DAILY, new BlockPos(HALL_CX - 6, y + 4, HALL_Z2 + 2));
+        npc(HALL_CX + 6, y + 1, HALL_Z2 + 2, 0.0f, SpawnNpc.Role.PORTALS,
+                new BlockPos(HALL_CX + 6, y + 4, HALL_Z2 + 2));
+        label(new BlockPos(HALL_CX, y + 7, HALL_Z2 + 2), "HALLE DES BOX", 0xFFFFFF, 2.0f);
+        label(new BlockPos(HALL_CX, y + 6, HALL_Z2 + 2),
                 "Clic sur une box avec sa cle  -  les cles sont a la BOUTIQUE", 0xC9D2DA, 0.8f);
     }
 
@@ -2319,19 +2701,19 @@ final class SpawnBuilder {
     }
 
     /**
-     * Les etals du marche, au sud de la place : le commerce a l'ouest, la carriere a l'est, trois
-     * de chaque cote, tournes vers l'allee.
+     * Les etals, sur l'anneau de pave de la place, entre les Ateliers : le commerce a l'ouest, la
+     * carriere a l'est, trois de chaque cote, tournes vers le cristal.
      */
     private void stalls() {
         SpawnNpc.Role[] west = {SpawnNpc.Role.SHOP, SpawnNpc.Role.BOUTIQUE, SpawnNpc.Role.MARKET};
         SpawnNpc.Role[] east = {SpawnNpc.Role.BANK, SpawnNpc.Role.CONTRACTS, SpawnNpc.Role.MUSEUM};
         for (int index = 0; index < 3; index++) {
-            int z = 63 + 5 * index;
-            stall(SQUARE_X1 + 2, z, 1, west[index]);
-            stall(SQUARE_X2 - 2, z, -1, east[index]);
+            int z = PLAZA_Z - 6 + 6 * index;
+            stall(ALLEY_X - 28, z, 1, west[index]);
+            stall(ALLEY_X + 28, z, -1, east[index]);
         }
-        label(new BlockPos(SQUARE_X1 + 2, SQUARE + 8, 68), "COMMERCE", 0xFFFFFF, 1.6f);
-        label(new BlockPos(SQUARE_X2 - 2, SQUARE + 8, 68), "CARRIERE", 0xFFFFFF, 1.6f);
+        label(new BlockPos(ALLEY_X - 28, SQUARE + 8, PLAZA_Z), "COMMERCE", 0xFFFFFF, 1.6f);
+        label(new BlockPos(ALLEY_X + 28, SQUARE + 8, PLAZA_Z), "CARRIERE", 0xFFFFFF, 1.6f);
     }
 
     /**
@@ -2364,8 +2746,9 @@ final class SpawnBuilder {
     }
 
     /**
-     * L'arrivee, au sud de l'allee : le passeur et le pilote d'Arrakis derriere soi, l'intendant
-     * des kits et le contremaitre de la Mine devant, de part et d'autre, tournes vers l'arrivant.
+     * L'arrivee, sur le debarcadere au sud du cercle : le passeur et le pilote d'Arrakis derriere
+     * soi, l'intendant des kits et le contremaitre de la Mine devant, de part et d'autre de l'allee,
+     * tournes vers l'arrivant ; le cristal en face.
      */
     private void arrival() {
         int y = SQUARE + 1;
@@ -2377,20 +2760,22 @@ final class SpawnBuilder {
         label(new BlockPos(ALLEY_X - 4, y + 4, z - 6), "Ton kit de depart, et les autres", 0xFAC400, 0.7f);
         npc(ALLEY_X + 4, y, z - 6, 34.0f, SpawnNpc.Role.MINE, new BlockPos(ALLEY_X + 4, y + 3, z - 6));
         label(new BlockPos(ALLEY_X, y + 4, z - 9), "SPAWN", 0xFFFFFF, 3.0f);
-        label(new BlockPos(ALLEY_X, y + 2, z - 9), "La halle des box est au fond de la place", 0xFAC400, 1.0f);
-        label(new BlockPos(ALLEY_X, y + 2, SQUARE_Z2 - 1), "La carte du monde : au bout du ponton, au sud",
+        label(new BlockPos(ALLEY_X, y + 2, z - 9), "La halle des box est au nord-est, derriere le cristal",
+                0xFAC400, 1.0f);
+        label(new BlockPos(ALLEY_X, y + 2, LANDING_Z2 - 1), "La carte du monde : au bout du ponton, au sud",
                 0xC9D2DA, 0.7f);
     }
 
     /**
-     * Le ponton : du sud de la place, un platelage de bois sur poteaux a travers le bois jusqu'au
+     * Le ponton : du bout du debarcadere, un platelage de bois sur poteaux a travers le bois jusqu'au
      * bord de l'ile, puis au-dessus du vide jusqu'a la carte du monde. Sans carte, il s'arrete au
      * bord, en belvedere.
      */
     private void boardwalk(MapSite site) {
         int y = SQUARE;
-        int end = SQUARE_Z2 + 1;
-        while (SpawnVillage.onIsland(ALLEY_X, end + 1) && end < SQUARE_Z2 + 120) {
+        int start = LANDING_Z2 + 1;
+        int end = start;
+        while (SpawnVillage.onIsland(ALLEY_X, end + 1) && end < start + 120) {
             end++;
         }
         int last = site == null ? end + 2 : site.startZ() - 4;
@@ -2398,7 +2783,7 @@ final class SpawnBuilder {
         BlockState rim = with(block("spruce_log"), "axis", "z");
         BlockState log = with(block("spruce_log"), "axis", "y");
         BlockState fence = block("spruce_fence");
-        for (int z = SQUARE_Z2 + 1; z <= last; z++) {
+        for (int z = start; z <= last; z++) {
             for (int dx = -7; dx <= 7; dx++) {
                 if (Math.abs(dx) <= 4) {
                     clearColumn(ALLEY_X + dx, z, y + 1, y + 45);

@@ -59,7 +59,6 @@ public final class GolemTreeScreen extends UiScreen implements ViewScreen<MenuVi
     private static final int NAV_W = 64;
     private static final int NAV_H = 54;
     private static final int NAV_Y = Math.round(HEIGHT * 0.89f);
-    private static final int DISABLED = 0xFF5A5A5A;
 
     private record Node(GolemUpgrade upgrade, int x, int y, String icon) {
     }
@@ -100,7 +99,6 @@ public final class GolemTreeScreen extends UiScreen implements ViewScreen<MenuVi
     private MenuView view;
     private final Map<GolemUpgrade, MenuView.Card> cards = new EnumMap<>(GolemUpgrade.class);
     private int points;
-    private boolean choices;
     private boolean storage;
     /** Le defilement du jar ({@code currentX}, {@code currentY}), en pixels d'interface du jar. */
     private float scrollX;
@@ -145,10 +143,8 @@ public final class GolemTreeScreen extends UiScreen implements ViewScreen<MenuVi
                 }
             }
         }
-        choices = false;
         storage = false;
         for (MenuView.Tab tab : next.tabs()) {
-            choices |= "tab:golem_choices".equals(tab.action());
             storage |= "tab:golem_storage".equals(tab.action());
         }
     }
@@ -263,19 +259,11 @@ public final class GolemTreeScreen extends UiScreen implements ViewScreen<MenuVi
         return mouseX >= button.x() && mouseX < button.x() + NAV_W && mouseY >= NAV_Y && mouseY < NAV_Y + NAV_H;
     }
 
-    private boolean enabled(Button button) {
-        return !"tab:golem_choices".equals(button.action()) || choices;
-    }
-
     private void nav(UiGraphics g, double mouseX, double mouseY) {
         for (Button button : buttons()) {
-            boolean hover = enabled(button) && over(button, mouseX, mouseY);
-            Identifier image = texture("nav_" + button.icon() + (hover ? "_hover" : ""));
-            if (enabled(button)) {
-                g.texture(image, button.x(), NAV_Y, NAV_W, NAV_H, button.texW(), button.texH());
-            } else {
-                g.texture(image, button.x(), NAV_Y, NAV_W, NAV_H, button.texW(), button.texH(), DISABLED);
-            }
+            boolean hover = over(button, mouseX, mouseY);
+            g.texture(texture("nav_" + button.icon() + (hover ? "_hover" : "")), button.x(), NAV_Y, NAV_W, NAV_H,
+                    button.texW(), button.texH());
         }
     }
 
@@ -290,8 +278,7 @@ public final class GolemTreeScreen extends UiScreen implements ViewScreen<MenuVi
             if (over(button, mouseX, mouseY)) {
                 String title = button.action().isEmpty() ? "Arbre de competences"
                         : "tab:golem_choices".equals(button.action()) ? "Choix du golem" : "Stockage du golem";
-                String hint = button.action().isEmpty() ? "Effacement arriere : l'ecran du golem"
-                        : enabled(button) ? "Ouvrir" : "Aucune competence a choix pour l'instant";
+                String hint = button.action().isEmpty() ? "Effacement arriere : l'ecran du golem" : "Ouvrir";
                 g.tooltip(List.of(Component.literal(title).withColor(0xFFFF55),
                         Component.literal(hint).withColor(0xAAAAAA)));
             }
@@ -324,7 +311,7 @@ public final class GolemTreeScreen extends UiScreen implements ViewScreen<MenuVi
         }
         for (Button nav : buttons()) {
             if (over(nav, mouseX, mouseY)) {
-                if (enabled(nav) && !nav.action().isEmpty()) {
+                if (!nav.action().isEmpty()) {
                     UiScreen.click(1.0f);
                     UiClient.send(view.view(), "card", nav.action(), 0);
                 }

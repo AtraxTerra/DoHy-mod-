@@ -10,7 +10,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Les pastilles de la barre laterale : ce qui attend le joueur, entree par entree.
+ * Les pastilles de la barre laterale : ce qui attend le joueur, page par page. Une cle
+ * en {@code @} est un drapeau sans pastille ({@code @nation} : le joueur a une nation).
  *
  * <p>Calculees a chaque vue envoyee, et renvoyees seulement si elles changent. Une
  * source qui echoue ne donne pas de pastille, elle ne bloque pas l'ecran.
@@ -95,10 +96,11 @@ public final class NavBadges {
             // pas de pastille
         }
         try {
-            // Un invendu de l'hotel des ventes attend d'etre recupere.
+            // Un invendu de l'hotel des ventes attend d'etre recupere (la rubrique Commerce
+            // fermee montre la meme pastille).
             int waiting = fr.atraxterra.dohy.auction.AuctionSales.unsold(player);
             if (waiting > 0) {
-                badges.put("commerce", String.valueOf(waiting));
+                badges.put("hdv", String.valueOf(waiting));
             }
         } catch (RuntimeException ignored) {
             // pas de pastille
@@ -110,6 +112,14 @@ public final class NavBadges {
             }
         } catch (RuntimeException ignored) {
             // pas de pastille
+        }
+        try {
+            // Un drapeau, sans pastille : la barre ne montre les pages de la nation qu'a ses membres.
+            if (fr.atraxterra.dohy.faction.FactionApi.has(player)) {
+                badges.put("@nation", "1");
+            }
+        } catch (RuntimeException ignored) {
+            // pas de drapeau : la barre montre seulement « Ma nation »
         }
         int level = 0;
         try {

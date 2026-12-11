@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/2_2_2_percee.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "textures": {
+    "corium": "dohy:block/epr/corium",
+    "incandescent": "dohy:block/epr/incandescent",
+    "particle": "dohy:block/epr/acier_sombre",
+    "rougi": "dohy:block/epr/rougi"
+  }
+}
