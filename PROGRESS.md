@@ -213,6 +213,31 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-11 (suite) — The Twilight Forest dans l'économie et les métiers : l'onglet Crépuscule, l'XP du Chasseur
+
+Le second lot choisi après « Intègres la au système de beskar » : l'économie et les métiers.
+
+- **L'onglet « Crepuscule » du shop** : quinze objets au modèle de prix de tout le shop (bois,
+  viandes, butins des créatures et des boss). Seul le bois s'achète ; ni lingots ni trophées à la
+  vente. Leurs collections suivent.
+- **L'XP du Chasseur** : 55 créatures du mod, à l'XP et au niveau de la créature vanilla la plus
+  proche, entrées dans `tools/bedrock_jobs.py` (`EXTRA`) pour survivre à une régénération : du cerf
+  (80 XP) aux boss (la Naga 4 400 XP ; l'Hydre, l'Ur-Ghast et la Reine des neiges 29 000 XP au
+  niveau 80).
+- **Un mod absent ne laisse pas de trou** : les collections et la demande du jour ignorent les
+  objets qui n'existent pas dans le jeu (ceux de NTM sans NTM, ceux du Crépuscule sans le mod), et
+  une catégorie vide perd sa carte et son onglet.
+
+| Vérifié en jeu (captures CI, Twilight Forest 4.10.4067) | Résultat |
+|---|---|
+| Prix au catalogue | bûche de chêne 15 $ (achat 60 $), plume de corbeau 120 $, écaille de Naga 2 000 $, larmes ardentes 20 000 $ ; lingot de bois de fer : aucun |
+| `/sellall crepuscule` : 10 plumes, 1 écaille, 2 lingots de bois de fer | 11 objets vendus, +3 770 $ ; les lingots restent dans le sac |
+| Un cerf, un kobold, une Naga, tués par le joueur | +80 XP ; rien (niveau 20 requis) ; +4 400 XP, Chasseur niveau 5 |
+| Shop et collections | « Crepuscule » dans les catégories (4 à l'achat : le bois) et dans les collections (15) |
+
+Détails : `docs/CONTENU_DOHY.md` (« The Twilight Forest dans l'économie et les métiers »),
+`docs/BALANCE.md` (§ 6 septquinquagesies).
+
 ### 2026-12-11 (suite) — The Twilight Forest dans la progression : succès des boss, trophées au musée
 
 Demandé : « J'aimerais bien avoir the twilight forest », puis « Intègres la au système de beskar » ;
