@@ -2,15 +2,11 @@ package fr.atraxterra.dohy.palamod.golem;
 
 import fr.atraxterra.dohy.palamod.PalaItems;
 import fr.atraxterra.dohy.palamod.equipment.PalaEquipment;
-import fr.atraxterra.dohy.ui.KitMenus;
 import fr.atraxterra.dohy.ui.menu.MenuController;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.UiNet;
-import fr.atraxterra.dohy.util.Plural;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,8 +19,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Les ecrans du golem gardien, dans le kit d'interface : l'accueil, l'arbre de
- * competences et les choix. L'inventaire du golem reste un vrai conteneur.
+ * Les ecrans du golem gardien. L'accueil et le stockage sont ceux de Paladium
+ * ({@link GolemMainMenu}, {@link GolemStorageMenu}, depuis le 2026-12-04) ; l'arbre de
+ * competences et les choix restent dans le kit d'interface, avec un onglet qui
+ * ramene a l'accueil.
  */
 public final class GolemMenus {
 
@@ -36,7 +34,18 @@ public final class GolemMenus {
 
     public static void openMain(ServerPlayer player, GuardianGolem golem) {
         GOLEMS.put(player.getUUID(), golem);
-        Main.INSTANCE.open(player);
+        UiNet.forget(player);
+        GolemMainMenu.open(player, golem);
+    }
+
+    static void openTree(ServerPlayer player, GuardianGolem golem) {
+        GOLEMS.put(player.getUUID(), golem);
+        Tree.INSTANCE.open(player);
+    }
+
+    static void openChoices(ServerPlayer player, GuardianGolem golem) {
+        GOLEMS.put(player.getUUID(), golem);
+        Choices.INSTANCE.open(player);
     }
 
     static boolean usable(ServerPlayer player, GuardianGolem golem) {
@@ -46,10 +55,7 @@ public final class GolemMenus {
 
     public static void openStorage(ServerPlayer player, GuardianGolem golem) {
         UiNet.forget(player);
-        player.openMenu(new SimpleMenuProvider(
-                (containerId, inventory, viewer) -> new FilteredChestMenu(KitMenus.Use.GOLEM_STORAGE.type(), containerId,
-                        inventory, golem.storage(), 2),
-                Component.literal("Inventaire du golem")));
+        GolemStorageMenu.open(player, golem);
     }
 
     /** Les choix ne s'ouvrent qu'une fois une competence a choix acquise. */
@@ -106,6 +112,11 @@ public final class GolemMenus {
 
     // -- Accueil ---------------------------------------------------------------
 
+    /**
+     * L'onglet « Golem » des pages du kit : il rouvre l'ecran de Paladium ({@link GolemMainMenu}),
+     * qui montre ce que montrait l'ancienne page (niveau, XP, vie, degats, points, proprietaire,
+     * liste blanche, chargement) et ouvre les autres pages.
+     */
     public static final class Main extends GolemScreen {
         public static final Main INSTANCE = new Main();
 
@@ -114,77 +125,22 @@ public final class GolemMenus {
         }
 
         @Override
-        public MenuView view(ServerPlayer player) {
-            GuardianGolem golem = GOLEMS.get(player.getUUID());
-            if (golem == null) {
-                return new MenuView(id(), "Golem gardien", "", List.of(), List.of(), false);
-            }
-            int level = golem.golemLevel();
-            List<String> info = new ArrayList<>();
-            info.add("Proprietaire : " + golem.describeOwner());
-            info.add("Degats : " + String.format(Locale.ROOT, "%.2f",
-                    golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)));
-            if (!golem.whitelist().isEmpty()) {
-                info.add("Liste blanche : " + String.join(", ", golem.whitelist()));
-            }
-            if (golem.isLoading()) {
-                info.add("En chargement");
-            }
-            info.add("Lingots ou blocs (accroupi : la pile).");
-            Card sheet = Card.of(new ItemStack(PalaGolem.GUARDIAN_STONE.get()), "Golem gardien", List.of(
-                            "Niveau " + level + " / " + GuardianGolem.MAX_LEVEL,
-                            "Vie " + Math.round(golem.getHealth()) + " / " + Math.round(golem.getMaxHealth())))
-                    .accent(0xFFFAC400).tooltip(info);
-            if (level < GuardianGolem.MAX_LEVEL) {
-                sheet = sheet.progress(golem.subXp(), GuardianGolem.xpForLevel(level + 1));
-            } else {
-                sheet = sheet.state(MenuView.DONE);
-            }
-            List<Card> cards = new ArrayList<>();
-            cards.add(sheet);
-            cards.add(Card.of(new ItemStack(Items.BOOK), "Competences", List.of(
-                    Plural.of(golem.points(), "point") + " de capacite", "Un point par niveau")).accent(0xFF2F5BEA)
-                    .badge(golem.points() > 0 ? String.valueOf(golem.points()) : "").action("tree|ouvrir"));
-            boolean choices = choicesAvailable(golem);
-            cards.add(Card.of(new ItemStack(Items.COMPARATOR), "Choix", List.of("Reglages des competences",
-                            choices ? "Disponibles" : "Aucune competence a choix"))
-                    .accent(0xFF2F5BEA).action(choices ? "choices|ouvrir" : "")
-                    .state(choices ? MenuView.NORMAL : MenuView.DISABLED));
-            boolean storage = golem.has(GolemUpgrade.STOCKAGE);
-            cards.add(Card.of(new ItemStack(Items.CHEST), "Inventaire", List.of("Le stockage du golem",
-                            storage ? "Disponible" : "Competence Stockage requise"))
-                    .accent(0xFF2F5BEA).action(storage ? "storage|ouvrir" : "")
-                    .state(storage ? MenuView.NORMAL : MenuView.DISABLED));
-            List<MenuView.Stat> stats = List.of(
-                    new MenuView.Stat("NIVEAU", level + " / " + GuardianGolem.MAX_LEVEL, 0xFFFAC400),
-                    new MenuView.Stat("POINTS", String.valueOf(golem.points()), 0xFF22E558));
-            return new MenuView(id(), "Golem gardien", golem.describeOwner(), stats,
-                    List.of(new MenuView.Section("", "", MenuView.GRID, cards)), false)
-                    .withTabs(tabs("golem_main"));
-        }
-
-        @Override
-        protected void card(ServerPlayer player, String key, int button) {
+        public void open(ServerPlayer player) {
             GuardianGolem golem = golem(player);
             if (golem == null) {
                 UiNet.close(player);
                 return;
             }
-            switch (key) {
-                case "tree" -> Tree.INSTANCE.open(player);
-                case "choices" -> {
-                    if (choicesAvailable(golem)) {
-                        Choices.INSTANCE.open(player);
-                    }
-                }
-                case "storage" -> {
-                    if (golem.has(GolemUpgrade.STOCKAGE)) {
-                        openStorage(player, golem);
-                    }
-                }
-                default -> {
-                }
-            }
+            openMain(player, golem);
+        }
+
+        @Override
+        public MenuView view(ServerPlayer player) {
+            return new MenuView(id(), "Golem gardien", "", List.of(), List.of(), false).withTabs(tabs("golem_main"));
+        }
+
+        @Override
+        protected void card(ServerPlayer player, String key, int button) {
         }
     }
 

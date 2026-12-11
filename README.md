@@ -98,7 +98,8 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Écrans du jeu** (les runes et le losange XP de la table d'enchantement ; le tracé, les bulles et
   la flèche de l'alambic) : le jar PalaVanillaGui 6.6.1, de Paladium Games.
 - **Écrans du golem** (la machine à croquettes, sa jauge de lave, son feu et son livre de recettes
-  aux sept pages ; la boîte à golem, ses cases, ses croix et ses quatre métaux) : le jar
+  aux sept pages ; la boîte à golem, ses cases, ses croix et ses quatre métaux ; l'écran du golem,
+  sa barre de niveau et son cadre, son stockage et les trois boutons de navigation) : le jar
   GuardianGolem 6.1.0, de Paladium Games (welsymc).
 - **Fonds des écrans du jeu** (le parchemin rouge des coffres, de la boîte de shulker, de l'établi,
   des fours, de l'entonnoir, du distributeur et de la balise, la flamme et la flèche du four ;

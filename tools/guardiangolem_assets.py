@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Les ecrans officiels du golem (GuardianGolem 6.1.0) : la machine a croquettes, son livre, la boite.
+"""Les ecrans officiels du golem (GuardianGolem 6.1.0) : la machine a croquettes, son livre, la boite,
+l'ecran du golem et son stockage.
 
     python3 -I tools/guardiangolem_assets.py --import GuardianGolem-6.1.0.pala
     python3 -I tools/guardiangolem_assets.py --check
@@ -17,7 +18,8 @@ taille de leur noeud, assez fines pour l'echelle d'interface 4. Elles gardent le
   - les petites pieces (jauge de lave, feu, bouton du livre, fleches) restent telles quelles.
 
 Chaque image est lissee a l'affichage (un .mcmeta). Les ecrans eux-memes sont
-client/ui/screen/GolemFoodScreen.java, GolemRecipeBookScreen.java et GolemBoxScreen.java.
+client/ui/screen/GolemFoodScreen.java, GolemRecipeBookScreen.java, GolemBoxScreen.java,
+GolemMainScreen.java et GolemStorageScreen.java.
 """
 
 import io
@@ -59,6 +61,17 @@ for _name, _size in (("slot", (121, 122)), ("slot_food", (121, 122)), ("close", 
                      ("amethyst", (124, 70)), ("amethyst_hover", (124, 70)), ("titane", (122, 70)),
                      ("titane_hover", (122, 70)), ("paladium", (124, 69)), ("paladium_hover", (124, 69))):
     PIECES["box_" + _name] = ("box/" + _name + ".png", _size, None, False)
+
+# L'ecran du golem et son stockage (GuiContainerGolem, GuiStorageContainer) : les fonds, la barre de
+# niveau (pleine au niveau 40) et son cadre, les trois boutons du bas (arbre, choix, stockage).
+PIECES["main"] = ("golem_GUI.png", (1590, 874), None, True)
+PIECES["storage"] = ("golem_INV.png", (1257, 926), None, True)
+PIECES["progress"] = ("progress.png", (697, 51), None, False)
+PIECES["progress_full"] = ("progress_full.png", (697, 51), None, False)
+PIECES["progress_frame"] = ("progress_foreground.png", (735, 143), None, False)
+for _name, _size in (("tree", (124, 93)), ("menu", (124, 95)), ("inventory", (124, 103))):
+    PIECES["nav_" + _name] = ("nav/" + _name + ".png", _size, None, False)
+    PIECES["nav_" + _name + "_hover"] = ("nav/" + _name + "_hover.png", _size, None, False)
 
 MCMETA = json.dumps({"texture": {"blur": True, "clamp": True}}, indent=2) + "\n"
 
