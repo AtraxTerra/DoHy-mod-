@@ -100,6 +100,10 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Écrans du golem** (la machine à croquettes, sa jauge de lave, son feu et son livre de recettes
   aux sept pages ; la boîte à golem, ses cases, ses croix et ses quatre métaux) : le jar
   GuardianGolem 6.1.0, de Paladium Games (welsymc).
+- **Fonds des écrans du jeu** (le parchemin rouge des coffres, de la boîte de shulker, de l'établi,
+  des fours, de l'entonnoir, du distributeur et de la balise, la flamme et la flèche du four ;
+  l'inventaire du joueur, son bois, ses lianes et son P) : le jar PalaMod 10.3.0, de Paladium Games,
+  remis à la disposition de la 26.2 par `tools/paladium_containers.py`.
 - **Interfaces** (polices, hexagones des métiers, boutons, bannière) : les jars Paladium-UI et
   PalaJobs, de Paladium Games. Montserrat est sous licence SIL OFL (`assets/dohy/font/montserrat_ofl.txt`) ;
   les polices Minecraft Dungeons, Minecraft et Pixel NES sont reprises telles que Paladium les livre.
