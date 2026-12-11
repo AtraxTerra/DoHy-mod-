@@ -27,10 +27,11 @@ import java.util.List;
  * @param day       le jour de la saison (l'age du clicker)
  * @param owned     les ameliorations possedees, et leur nombre total
  * @param more      il reste des batiments caches apres le dernier montre
+ * @param gallery   la galerie : les cartes a collectionner ({@link Gallery})
  */
 public record ClickerView(double points, double rps, double click, int clicks, ItemStack clickItem, int day,
                           int owned, int upgradeCount, List<Building> buildings, boolean more,
-                          List<Upgrade> upgrades, List<Shelf> shop) implements UiView {
+                          List<Upgrade> upgrades, List<Shelf> shop, Gallery gallery) implements UiView {
 
     public static final Identifier ID = UiNet.id("clicker");
 
@@ -75,6 +76,126 @@ public record ClickerView(double points, double rps, double click, int clicks, I
      * tirage ; {@code opener} : pour un rayon vide, le batiment qui l'ouvre.
      */
     public record Shelf(String type, String title, long seconds, List<Offer> offers, String opener) {
+    }
+
+    /**
+     * La galerie du clicker : des images et des videos a collectionner, une pochette a la fois.
+     *
+     * @param shards  les eclats des doublons, qui fabriquent une carte choisie
+     * @param free    les pochettes offertes pas encore ouvertes
+     * @param price   le prix d'une pochette, en ClicCoins
+     * @param opened  les pochettes ouvertes depuis le debut
+     * @param reveal  la derniere carte sortie ou fabriquee, que l'ecran retourne
+     */
+    public record Gallery(List<Rarity> rarities, List<Card> cards, int shards, int free, double price, int opened,
+                          Reveal reveal) {
+
+        public static final Gallery EMPTY = new Gallery(List.of(), List.of(), 0, 0, 0.0d, 0,
+                new Reveal(0, "", false, 0, false, false));
+
+        /**
+         * Une rarete : son nom, sa couleur, les eclats qui fabriquent une de ses cartes, et sa
+         * chance au tirage d'une pochette, en pour cent (0 si elle n'a pas de carte).
+         */
+        public record Rarity(String name, int color, int craft, float chance) {
+        }
+
+        /**
+         * Une carte.
+         *
+         * @param rarity l'indice de sa rarete
+         * @param owned  le joueur l'a
+         * @param width  la largeur du fichier, en pixels : le cadrage de la visionneuse
+         */
+        public record Card(String id, String title, int rarity, boolean video, boolean owned, int width, int height,
+                           float seconds, boolean sound) {
+        }
+
+        /**
+         * La derniere carte sortie d'une pochette ({@code fresh} : nouvelle, sinon un doublon
+         * qui a rendu {@code shards} eclats) ou fabriquee avec des eclats ({@code crafted}).
+         */
+        public record Reveal(int seq, String id, boolean fresh, int shards, boolean free, boolean crafted) {
+        }
+
+        public int ownedCount() {
+            int count = 0;
+            for (Card card : cards) {
+                if (card.owned()) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public Card card(String id) {
+            for (Card card : cards) {
+                if (card.id().equals(id)) {
+                    return card;
+                }
+            }
+            return null;
+        }
+
+        public Rarity rarity(Card card) {
+            return card.rarity() >= 0 && card.rarity() < rarities.size() ? rarities.get(card.rarity())
+                    : new Rarity("", 0xFFA7ADB8, 0, 0.0f);
+        }
+
+        static void write(RegistryFriendlyByteBuf buffer, Gallery gallery) {
+            buffer.writeVarInt(gallery.rarities().size());
+            for (Rarity rarity : gallery.rarities()) {
+                buffer.writeUtf(rarity.name());
+                buffer.writeInt(rarity.color());
+                buffer.writeVarInt(rarity.craft());
+                buffer.writeFloat(rarity.chance());
+            }
+            buffer.writeVarInt(gallery.cards().size());
+            for (Card card : gallery.cards()) {
+                buffer.writeUtf(card.id());
+                buffer.writeUtf(card.title());
+                buffer.writeVarInt(card.rarity());
+                buffer.writeBoolean(card.video());
+                buffer.writeBoolean(card.owned());
+                buffer.writeVarInt(card.width());
+                buffer.writeVarInt(card.height());
+                buffer.writeFloat(card.seconds());
+                buffer.writeBoolean(card.sound());
+            }
+            buffer.writeVarInt(gallery.shards());
+            buffer.writeVarInt(gallery.free());
+            buffer.writeDouble(gallery.price());
+            buffer.writeVarInt(gallery.opened());
+            Reveal reveal = gallery.reveal();
+            buffer.writeVarInt(reveal.seq());
+            buffer.writeUtf(reveal.id());
+            buffer.writeBoolean(reveal.fresh());
+            buffer.writeVarInt(reveal.shards());
+            buffer.writeBoolean(reveal.free());
+            buffer.writeBoolean(reveal.crafted());
+        }
+
+        static Gallery read(RegistryFriendlyByteBuf buffer) {
+            int rarityCount = buffer.readVarInt();
+            List<Rarity> rarities = new ArrayList<>(rarityCount);
+            for (int index = 0; index < rarityCount; index++) {
+                rarities.add(new Rarity(buffer.readUtf(), buffer.readInt(), buffer.readVarInt(), buffer.readFloat()));
+            }
+            int cardCount = buffer.readVarInt();
+            List<Card> cards = new ArrayList<>(cardCount);
+            for (int index = 0; index < cardCount; index++) {
+                cards.add(new Card(buffer.readUtf(), buffer.readUtf(), buffer.readVarInt(), buffer.readBoolean(),
+                        buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(), buffer.readFloat(),
+                        buffer.readBoolean()));
+            }
+            int shards = buffer.readVarInt();
+            int free = buffer.readVarInt();
+            double price = buffer.readDouble();
+            int opened = buffer.readVarInt();
+            Reveal reveal = new Reveal(buffer.readVarInt(), buffer.readUtf(), buffer.readBoolean(), buffer.readVarInt(),
+                    buffer.readBoolean(), buffer.readBoolean());
+            return new Gallery(rarities, cards, shards, free, price, opened, reveal);
+        }
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ClickerView> STREAM_CODEC = StreamCodec.of(
@@ -130,6 +251,7 @@ public record ClickerView(double points, double rps, double click, int clicks, I
                     }
                     buffer.writeUtf(shelf.opener());
                 }
+                Gallery.write(buffer, view.gallery());
             },
             buffer -> {
                 double points = buffer.readDouble();
@@ -183,8 +305,9 @@ public record ClickerView(double points, double rps, double click, int clicks, I
                     }
                     shop.add(new Shelf(type, title, seconds, offers, buffer.readUtf()));
                 }
+                Gallery gallery = Gallery.read(buffer);
                 return new ClickerView(points, rps, click, clicks, clickItem, day, owned, upgradeCount, buildings,
-                        more, upgrades, shop);
+                        more, upgrades, shop, gallery);
             });
 
     private static void writeStrings(RegistryFriendlyByteBuf buffer, List<String> strings) {

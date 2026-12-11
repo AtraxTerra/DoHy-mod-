@@ -222,7 +222,8 @@ améliorations n'ont pas de maquette Paladium. Ils partagent une vue, `MenuView`
 - des **sections** avec un intertitre à losange, chacune dans une disposition :
   `GRID` (cartes larges, quatre par rangée), `ROWS` (lignes pleine largeur : les contrats),
   `TILES` (petites vignettes d'objet : collections, vitrines du musée), `TEXT` (du texte qui
-  se lit : les fiches de l'encyclopédie, voir plus bas) ;
+  se lit : les fiches de l'encyclopédie, voir plus bas), `ICONS` (grandes icônes de menu : le
+  haut de l'accueil, depuis le 2026-12-11) ;
 - des **cartes** : objet, titre, deux ou trois lignes, pastille, liseré de couleur, barre
   d'avancement, bulle détaillée, et deux actions (clic gauche, clic droit). Un titre un peu trop
   long rétrécit (de 4,4 à 3,8) avant d'être coupé (depuis le lot 7). Grisée : pas assez
@@ -303,10 +304,10 @@ pixel d'interface). Le fond passe avant les objets, les bulles après.
   POTS », les besoins en premier. Botaniste, `PALAMOD.md` § 50.
 - **Coffres en paladium** : la grille de 12 x 9, les anneaux teintés du métal, le titre au-dessus.
 - **Inventaires en coffre** : coffre de vente, guichet du musée, sac de la monture, coffre et
-  gardien du golem (le coffre du golem a pris l'écran de Paladium le 2026-12-04, lot 4 des écrans
-  officiels), coffre de l'End en paladium ont chacun leur type de menu (`KitMenus`) pour ouvrir
-  l'écran du kit au lieu du coffre vanilla. Le menu reste un `ChestMenu` ; l'écran affiche la
-  consigne de l'usage (« vendu à la fermeture »...).
+  gardien du golem (le coffre du golem et le sac de la monture ont pris les écrans de Paladium le
+  2026-12-04, lots 4 et 8 des écrans officiels), coffre de l'End en paladium ont chacun leur type
+  de menu (`KitMenus`) pour ouvrir l'écran du kit au lieu du coffre vanilla. Le menu reste un
+  `ChestMenu` ; l'écran affiche la consigne de l'usage (« vendu à la fermeture »...).
 
 ## L'inventaire du joueur (lot 5)
 
@@ -326,7 +327,9 @@ inventaire.
   (château) et les **métiers** (objet doré). Sous le craft, là où Paladium mettait le Lucky Pass,
   le bouton rouge PASS ouvre le **pass du mois** (relique du mois, depuis le lot 8 ; il ouvrait le
   concours Trixium, qui reste au menu principal) et, depuis le lot 10, le bouton vert LUCKY à côté
-  ouvre le **Lucky Pass**. Une bulle nomme chaque bouton.
+  ouvre le **Lucky Pass**. Une bulle nomme chaque bouton. Depuis le 2026-12-11, le joueur
+  compose lui-même la colonne parmi les 25 menus, au crayon et par glisser-déposer (voir « Le
+  menu en icônes et la colonne de l'inventaire au choix »).
 - **Côté serveur** : un clic ferme l'inventaire (le serveur rend la grille de craft et l'objet tenu
   à la souris), puis envoie `InventoryNav.Open` ; `HubController.openTarget` n'ouvre que les menus de
   sa liste, par les mêmes cartes que le menu principal.
@@ -733,6 +736,89 @@ Demande : « épure et facilite la lecture des menus, que ce soit compréhensibl
     le détail » (l'infobulle dit déjà le clic) ; Autel : « +20 000 XP », « CHOISI » sur le gardien
     affiché ; Nation : « Globale 5 (Gouvernement) » ne se coupe plus.
 
+## La navigation en rubriques (2026-12-06)
+
+Demande : « fais une refonte des menus, il y a trop d'onglet et je m'y perd ». La barre latérale
+alignait 21 entrées sous six intertitres (Économie, Progression, Personnage, Nation, Aide), et
+neuf onglets s'ajoutaient en haut des pages de la nation, quatre en haut du commerce.
+
+- **Sept rubriques** (`client.ui.shell.Nav.SECTIONS`) : Accueil · Commerce (Acheter, Vendre,
+  Boutique, Hôtel des ventes, Banque, Clicker) · Objectifs (Contrats, Pass du mois, Succès,
+  Collections, Musée) · Métiers (Mes métiers, Boss de métier) · Personnage (Profil RPG, Grade,
+  Kits, Améliorations, Familier, Coéquipier) · Nation (Vue d'ensemble, Territoire, Organisation,
+  Diplomatie, Technologies, Entreprises, Économie, Events, Classement, Concours Trixium) · Aide
+  (Encyclopédie, Plans).
+- **Une seule rubrique dépliée** (`Shell.sidebar`) : celle de la page ouverte, dans un cadre, ses
+  pages le long d'un filet, la page ouverte en rouge. Une rubrique fermée montre son icône, son
+  nom et un chevron, ou la pastille de la première de ses pages qui attend le joueur (contrats
+  restants, récompenses du pass, boss PRET, invendus…). Un clic sur une rubrique ouvre sa première
+  page. Le fil d'Ariane dit « Accueil › rubrique › page ».
+- **Les onglets de navigation montent dans la barre** (`Shell.lift`) : quand chaque onglet d'une
+  rangée mène à une page de la rubrique (`tab:shop`, `tab:faction_claims`…), la rangée disparaît
+  du haut de la page et ses compteurs passent à droite des pages (« 3/8 », « DETTE », « 45 % »),
+  sauf quand une pastille du serveur s'y trouve déjà. La page allumée est celle de l'onglet
+  allumé : une page de détail (une branche de l'arbre, une entreprise) allume sa page mère. Une
+  rangée de filtres (catégories, ailes du musée, métiers) reste en haut de la page, et une vue
+  sans barre (machine, enclos, garnison) garde sa rangée.
+- **Les pages de la nation** ne se montrent qu'à ses membres : le serveur envoie un drapeau
+  `@nation` avec les pastilles (`NavBadges`). Sans nation, la rubrique n'a que « Ma nation » (la
+  fondation) et le concours Trixium. Le serveur n'ouvre une page de la nation demandée par la
+  barre (`HubController.openNationPage`) que si la nation la propose dans sa rangée d'onglets ;
+  sinon la page de la nation, qui mène à la fondation.
+- **Rien n'est retiré** : chaque page garde sa vue et son contrôleur, le verbe `nav` et la liste
+  fermée du serveur restent ; la pastille des invendus passe de l'entrée Commerce à la page Hôtel
+  des ventes (`hdv`), et la rubrique Commerce fermée la montre.
+
+## Le menu en icônes et la colonne de l'inventaire au choix (2026-12-11)
+
+Demande : « J'aimerais que le /menu affiche des icônes, comme sur paladium et que je puisse
+choisir les onglets qui m'intéresse dans mon inventaire sur la droite, genre en drag and put ».
+
+- **Un seul catalogue** (`ui.Shortcuts`) : les 25 menus qu'un clic ouvre, chacun avec son nom, son
+  icône, une ligne de bulle et une couleur, dans l'ordre de la barre latérale. Il sert aux icônes
+  du `/menu`, à la palette de l'inventaire et à la liste fermée des menus que le client peut
+  demander (`HubController.openTarget`, verbe `nav`, `InventoryNav`) : les 24 d'avant, plus la
+  **fidélité**.
+- **Le `/menu` s'ouvre sur ses icônes** : une section « MENUS » en tête de l'accueil, mise en page
+  `MenuView.ICONS` — une grande icône par menu, son nom dessous, un halo de sa couleur au survol,
+  et en haut à droite la pastille rouge de ce qui attend le joueur (contrats restants, pass à
+  récupérer, Lucky Pass et boss PRET, jours de fidélité, points RPG, jetons de métier, fiches
+  nouvelles, kits prêts, invendus). Les colonnes s'étirent à la largeur (neuf à la taille
+  d'origine) ; l'image est posée à un multiple de 16 pixels de l'écran pour rester nette. Le
+  tableau de bord (À faire, Tes métiers, Agenda, Économie) suit, en dessous : rien n'est retiré.
+- **Les icônes** : les cinq de la colonne d'origine (`inv_*`) restent celles de la maquette ; les
+  vingt autres et le crayon sont du pixel art en 16 × 16, agrandi à 64 × 64, dessiné par
+  `tools/menu_icons.py` (`--check` dit si les PNG sont à jour, `--preview` en fait une planche).
+- **La colonne de l'inventaire se compose** (`KitInventoryScreen`) : le crayon, à gauche du « ? »,
+  ouvre à côté de la colonne la palette des 25 menus (« RACCOURCIS », cinq par rangée). On y
+  prend une icône et on la **glisse** sur une case : elle s'y pose (déjà dans la colonne, elle
+  change de case). Une case glissée sur une autre les **échange** ; glissée hors de la colonne,
+  elle **s'enlève**, comme avec sa petite croix. Un simple **clic** dans la palette pose le menu
+  dans la première case libre, ou l'enlève s'il y est déjà (colonne pleine : il faut glisser sur
+  la case à remplacer). « PAR DÉFAUT » remet la colonne d'origine (shop, contrats, banque, nation,
+  métiers). Les menus déjà dans la colonne sont grisés et cochés ; une case vide montre un « + »
+  pendant l'édition, rien sinon. Le crayon, vert pendant l'édition, la referme.
+- **Gardée sur la machine du joueur** (`client.ui.ShortcutPrefs`) : `dohy_ui/raccourcis.json` dans
+  le dossier du jeu, écrit à chaque changement, comme les réglages de l'atlas ; un menu retiré
+  depuis laisse sa case vide. Elle le suit donc d'un serveur à l'autre, pas d'un PC à l'autre.
+- **Sur un petit écran**, la palette passe à gauche du fond si la droite manque de place, et sinon
+  le tout glisse vers la gauche le temps de l'édition. Un clic dans la palette n'est jamais pris
+  pour un lancer d'objet.
+
+## La galerie du clicker (2026-12-11)
+
+Le bouton GALERIE, en haut de la colonne de gauche de `ClickerScreen`, met à la place du centre
+et de la droite le panneau `ClickerGallery` : la boîte de la pochette (dos de carte, prix ou
+« OFFERTE », bouton OUVRIR qui respire quand une pochette offerte attend, collection et chance de
+chaque rareté), les filtres TOUT, IMAGES, VIDÉOS, puis les cartes, sept par rangée en 3 × 4, qui
+défilent à la molette. Deux fenêtres passent par-dessus tout l'écran (la croix du clicker se
+cache) : la carte qui sort d'une pochette, qui grandit, se retourne et prend la couleur de sa
+rareté, avec VOIR, ENCORE et FERMER ; et la visionneuse, opaque, qui montre l'image sans la
+déformer ou lit la vidéo (lecture et arrêt, temps, barre, son), avec précédente et suivante
+(flèches du clavier aussi). Échap ferme la fenêtre ouverte, pas le clicker. Les fichiers viennent
+d'un pack chargé tout seul depuis le dossier `dohy_galerie` du jeu (`client.gallery`). Règles et
+format : `docs/PALAMOD.md` § 31, « La galerie ».
+
 ## Les écrans officiels (2026-12-04)
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ; à
@@ -886,8 +972,8 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   son écran). Un clic sur une compétence disponible l'achète (un clic par quart de seconde, comme
   le jar) ; Golem fou ferme l'écran. Effacement arrière : l'écran du golem.
 - **Les onglets des pages du golem** : « Comportement » n'est offert qu'une fois une compétence à
-  choix acquise, et un nouvel onglet « Stockage » avec Stockeur (`GolemMenus.StorageTab`), comme
-  les boutons de l'écran du golem.
+  choix acquise (jusqu'au lot 6, qui l'offre toujours), et un nouvel onglet « Stockage » avec
+  Stockeur (`GolemMenus.StorageTab`), comme les boutons de l'écran du golem.
 - **Ce que l'original n'a pas** : la molette fait défiler ; la bulle d'une compétence dit ce
   qu'elle fait, son coût, et si elle est acquise, à acheter ou ce qu'il faut d'abord.
 - Vérifié en captures (v61) : l'arbre s'ouvre depuis l'écran du golem, Golémancie en haut de la
@@ -895,6 +981,147 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   la molette fait monter jusqu'à la voie utilitaire (bulle « Utilitaire, 0 point, Acquise ») et
   descendre jusqu'au bas des voies ; l'onglet du stockage l'ouvre, son bouton d'arbre y ramène,
   l'effacement arrière rend l'écran du golem.
+
+### Lot 6 : le menu des choix du golem (GuardianGolem 6.1.0)
+
+- **L'écran** (`GolemChoiceScreen` ; `GuiChoice` et `GuiChoiceButton` du jar), sur le plan de
+  1920 × 1080 comme l'arbre : le fond « Menu Choix » à deux, trois ou quatre cartes selon la
+  catégorie (`choice/2`, `3`, `4`), les cartes aux pourcentages du jar (deux : 24,5 et 51,66 % ;
+  trois : 20,3, 40,41 et 56,25 % ; quatre en carré : 26 et 51,66 % sur 31 et 53 %), le texte de
+  l'option en blanc dans sa carte (à 15 pixels du jar du coin, coupé à 80 % de la largeur), la
+  carte choisie (ou survolée) claire ; les cinq catégories en plaques à droite (81,5 %, une tous les
+  8,4 % de la hauteur), la choisie claire ; les trois boutons du bas (`width / 2 ± 40`, 95 % de la
+  hauteur).
+- **Les catégories fermées** : comme dans le jar, toutes les catégories sont là ; celles dont la
+  compétence manque ont leurs cartes assombries et sans action. La page du kit
+  (`GolemMenus.Choices`) donne donc toutes les catégories, fermées en cartes grisées, et le menu des
+  choix s'ouvre toujours : les boutons de l'écran du golem, du stockage et de l'arbre, et l'onglet
+  « Comportement », ne sont plus grisés sans compétence à choix.
+- **Ce qui ne change pas** : les données et le choix passent par la page du kit, dont cet écran
+  remplace le dessin ; l'écran s'ouvre sur la première catégorie ouverte (la première sinon, comme
+  le jar). Effacement arrière : l'écran du golem.
+- **Ce que l'original n'a pas** : les bulles (l'option, choisie ou non, la compétence qui manque ;
+  le nombre d'options d'une catégorie).
+- Le texte des cartes et des plaques est à la police du jeu, à la taille du jar (un pixel du jar,
+  deux unités), blanc et ombré comme dans le jar.
+- Vérifié en captures (v62) : depuis l'écran du golem, « Withers » (deux cartes, l'option 2 choisie
+  s'allume) ; « Résistance avancée » (trois cartes, celle du milieu plus étroite, « Aucune
+  préférence » par défaut) ; « Magicien » (quatre cartes en carré) ; sans compétence à choix, les
+  cartes assombries ; l'onglet de l'arbre et le retour à l'écran du golem.
+- **Le gardien du golem** (`GuiGuardianKeeper`) garde l'écran du kit : son fond dans le jar est un
+  simple fond gris du jeu, sans dessin de Paladium.
+
+### Lot 7 : l'accueil de la monture (Mount 6.1.0)
+
+- **L'écran** (`MountHomeScreen` ; `UIMountHome` du jar), sur le plan de 1920 × 1080 de Zephyr-UI,
+  aux places du jar en pour cent de l'écran : le fond « MONTURE » et ses colonnes (NOM, ÉTAT, XP
+  PARTAGÉ, LA MONTURE, NOURRITURE, STATS) ; le nom et la part d'XP dans leurs champs (`field`,
+  `field_focused` à l'édition), qu'on change au clavier, Entrée pour valider (4 à 16 caractères
+  pour le nom, comme `/mount nom` ; 0 à 100 % pour l'XP) ; l'état, la tête selon la vie ; les trois
+  hexagones niveau, XP et vie, remplis par le bas, la valeur au centre ; la barre d'énergie ; les
+  compétences de l'espèce, une par ligne avec leur losange ; les boutons rouges de Paladium-UI
+  INVOQUER (ou DÉSINVOQUER), NOURRIR et INVENTAIRE, gris quand ils ne servent pas ; la croix ; la
+  monture elle-même à droite, de l'espèce équipée.
+- **Les données** : une vue à elle (`MountHomeView`, calculée par `MountMenus.homeView`), et ses
+  actions (`MountMenus.handleHome` : invoquer, nourrir, inventaire, nom, part d'XP). La page du kit
+  (`MountMenus.Home`) reste pour les onglets et les retours de l'enclos et des soins, qui ouvrent
+  cet écran ; sans monture équipée, elle le dit comme avant.
+- **Ce qui diffère du jar** : NOURRIR donne une croquette (un clic droit remplit), comme la page du
+  kit, au lieu d'ouvrir l'écran de nourriture du jar : sur Berskar, les croquettes viennent du sac.
+  Ce que l'original n'a pas : les bulles (fiche de la monture, valeurs exactes, ce que fait chaque
+  bouton).
+- **Images** : `tools/mount_assets.py --import Mount-6.1.0` (la CI fait `--check`), le fond en 256
+  couleurs ; les icônes en pixel art ne sont pas lissées.
+- Le portrait est un exemplaire de l'espèce créé pour l'écran, jamais ajouté au monde : il reçoit un
+  numéro négatif, que le rendu du jeu demande.
+- Vérifié en captures (v63) : un Tedarok de niveau 25 (« Eclair », 30 %) ; le nom passe à
+  « Tonnerre », la part d'XP à 75 % ; avec 64 croquettes, NOURRIR (clic droit) remplit l'énergie de
+  120 à 3 320 et le bouton se grise faute de croquettes ; un Ravirok de niveau 60 (« Plume ») change
+  le portrait et la compétence.
+
+### Lot 8 : l'inventaire de la monture (Mount 6.1.0)
+
+- **L'écran** (`MountInventoryScreen` ; `UIMountInventory` du jar), un écran de conteneur : le
+  panneau du jar découpé dans son plan de 1920 × 1080 et posé au quart, un pixel d'interface pour
+  quatre du fond (395 × 222), soit le dessin du jar au pixel près à l'échelle 4. Les places sont
+  celles du jar en pour cent de l'écran, ramenées au panneau : la case de corne sous « CORNES »
+  (15,5 %, 31 %) ; « INVENTAIRE MONTURE » et « VOTRE INVENTAIRE » en deux listes de quatre colonnes
+  (42,25 et 66,75 %, une case tous les 4,8 % de la largeur, depuis 27 % de la hauteur), les cadres
+  du jar (`barn/container/slot`, 4 % de large) ; leurs barres (62,4 et 86,8 %) et le curseur
+  (30 % de haut) ; le fondu du bas, sous lequel passe à demi la septième rangée, comme dans le jar ;
+  la croix ; la monture équipée à gauche (27 %, 74 %), avec la corne posée dans la case
+  (`setHornType`).
+- **Le défilement** : la molette fait défiler la liste sous la souris d'une rangée, la barre se
+  tire. Dans le jar, l'écran déplace les cases ; en 26.2 leur place est fixée à leur création.
+  Chaque case existe donc une fois par place où le défilement peut la montrer (neuf rangées, six
+  visibles : quatre fenêtres), tous les exemplaires visant la même case du conteneur ; l'écran
+  n'active que ceux de la fenêtre courante, et le serveur n'a pas à la connaître. Le shift-clic
+  passe par les premiers exemplaires : de la monture vers le joueur dans l'ordre du coffre du jeu
+  (la barre d'abord), du joueur vers la corne puis la monture.
+- **Ce qui ne change pas** : le contenu est celui du joueur (`MountData`), lu et écrit en direct ;
+  seules les `max(1, cases × niveau / 100)` premières cases s'ouvrent ; une case fermée garde ce
+  qu'elle contenait sans qu'on puisse y toucher ; la corne n'est qu'au Dancarok ; à plus de dix
+  blocs de la monture, l'écran se ferme.
+- **Ce qui diffère du jar** : le jar ne montre que les cases ouvertes. Ici les cases de l'espèce
+  qui restent fermées portent le cadenas du jar (`inventory/slot_locked`, celui de la corne hors
+  Dancarok), et la bulle dit à quel niveau elles s'ouvrent ; au-delà des cases de l'espèce, une
+  case n'apparaît que si elle garde un objet (assombri, un petit cadenas dans le coin). La croix
+  ramène à l'accueil de la monture, comme dans le jar ; Échap ferme. Ce que l'original n'a pas :
+  les bulles de la corne, des cases fermées et de la monture (nom, espèce, niveau, cases).
+- Le sac quitte les coffres du kit (`KitMenus`) pour son propre type de menu
+  (`palamod:mount_inventory`), qui envoie l'espèce, le niveau et le nom au client. Le portrait de
+  l'accueil et celui de l'inventaire passent par `MountPortrait`, qui pose les pieds de la monture
+  à 74 % de la hauteur comme le jar (l'accueil du lot 7 les posait un peu plus haut).
+- **Images** : `tools/mount_assets.py` (le fond découpé en 256 couleurs, le fondu et les cases
+  lissés).
+- Vérifié en captures (v64) : un Dancarok de niveau 50 (18 cases ouvertes, la corne en paladium
+  sur le portrait) ; les deux listes à la molette (la monture de deux puis trois rangées, le joueur
+  de trois), les curseurs qui suivent ; la bulle d'une case fermée (« S'ouvre au niveau 62 ») ;
+  une émeraude dans une case fermée, assombrie sous son cadenas ; au shift-clic, les pierres du
+  joueur vont à la première case libre de la monture, les diamants à la barre du joueur (la case
+  8 prise, la 7), l'émeraude ne bouge pas ; un Ravirok de niveau 30 (deux cases, la corne gardée
+  sous cadenas, les objets d'au-delà sous cadenas, la liste jusqu'à l'émeraude) ; un Tedarok de
+  niveau 100 (18 cases) ; la croix ramène à l'accueil.
+
+### Lot 9 : l'enclos de la monture (Mount 6.1.0)
+
+- **L'écran** (`MountBarnScreen` ; `UIBarn` du jar, l'« ÉTABLE »), sur le plan de 1920 × 1080 de
+  Zephyr-UI, aux places du jar en pour cent de l'écran : le fond et ses intitulés (TYPE, NOM, ÉTAT,
+  LVL ; MONTURE SÉLECTIONNÉE ; VOTRE MONTURE) ; la liste des montures (3,28 à 34,53 % de large,
+  24,72 à 87,04 % de haut, une ligne tous les 7,592 %), chaque ligne avec l'icône de son espèce, son
+  nom, sa tête selon la vie, son niveau et trois boutons (récupérer la gemme, soigner, équiper), la
+  ligne choisie sur l'image du jar, les autres en voile sombre ; la barre qui fait défiler la liste
+  (molette, ou on la tire) ; la fiche de la monture choisie (40,42 %, encadrée de blanc) et celle de
+  la monture équipée (68,8 %), ou « AUCUNE » ; « DÉPOSER UNE MONTURE » et le compte de l'enclos
+  (8,28 %, 89 %) ; la croix.
+- **Une fiche** (`UIBarnMountInfoNode`), en pour cent de sa taille : le nom (police de Minecraft
+  Dungeons, comme le jar), l'icône et la description de l'espèce, la tête selon la vie, la monture
+  elle-même, les hexagones niveau, XP et vie ; puis CAPACITÉS et trois boutons (pour la monture
+  équipée : seul « Déséquiper »). Le bouton de soin passe la fiche en mode soin, comme dans le jar :
+  BANDAGES (moins, plus, le nombre sur l'icône du bandage), SANTÉ et sa barre (la part que rendront
+  les bandages en clair), la durée (« 3h POUR SOIGNER »), et SOIGNER ; en soin, « SOIN EN COURS » et
+  le temps qui reste sur le bouton.
+- **Les boutons du jar** (`MountCallToActionNode`) : fond rouge et quatre bords hors du rectangle,
+  coins vides, plus clairs sous la souris, gris s'ils ne servent pas (`MountButton`). L'accueil du
+  lot 7 les prend aussi (bords de 1 % de la hauteur, comme le jar).
+- **Les données** : une vue à elle (`MountBarnView`, par `MountMenus.barnView`) et ses actions
+  (`MountMenus.handleBarn` : équiper, récupérer, soigner avec n bandages, déséquiper, déposer),
+  vérifiées par l'enclos comme avant (propriétaire, couveuse, deux en soin au plus, bandages
+  portés). La page du kit (`MountMenus.Barn`) reste pour les retours, qui ouvrent cet écran.
+- **Ce qui diffère du jar** : DÉPOSER prend la gemme tenue en main, sinon la première de
+  l'inventaire, comme la page du kit, au lieu du petit coffre du jar (`UIBarnAddContainer`). Les
+  boutons qui ne peuvent rien sont gris (gemme d'un autre, monture en soin, une monture déjà
+  équipée), et « plus » s'arrête aux bandages portés et à ce qui remet la monture à 100 %, au lieu
+  des messages du jar. Ce que l'original n'a pas : les bulles (fiche de la monture, raison d'un
+  bouton gris, couveuse et montures en soin).
+- **Images** : `tools/mount_assets.py` (le fond en 256 couleurs, la ligne choisie lissée ; les icônes
+  en pixel art).
+- Vérifié en captures (v65) : un enclos de 5 × 5 avec couveuse (14 places) ; dix montures déposées,
+  la liste qui défile à la molette ; « AUCUNE MONTURE SÉLECTIONNÉE », puis une monture choisie ; le
+  mode soin avec trois bandages (« 4h30 POUR SOIGNER », la barre de 30 à 60 %), SOIGNER : la
+  monture passe en soin, les bandages sont pris, « SOIN EN COURS » et le temps qui reste ;
+  déséquiper (la monture revient dans la liste), équiper une autre, récupérer une gemme ; les
+  boutons gris (monture en soin, une déjà équipée) ; l'accueil avec les nouveaux boutons.
 
 ## Vérification
 

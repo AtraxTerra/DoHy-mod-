@@ -1461,7 +1461,9 @@ Sans verrou : fiole, extracteur, potion de foudre, fleurs, pollens, bibliothèqu
     s'achète 4 $ et les pépites se revendent 27 $, de l'argent infini ;
   - coquelicot et ses cousins, pissenlit : par fleur, 1/500 fleur minérale, 1/300 fleur de
     paladium, 1/5 000 harpagophytum, 1/15 000 fleur d'endium, 1/1 754 clathrus ; XP 0,75 à 2
-    par fleur dès Alchimiste 15 ;
+    par fleur dès Alchimiste 15. **Ajout** (2026-12-06, demandé) : le bleuet, venu après
+    l'original (Minecraft 1.14), compte comme les tulipes : XP 2, mêmes chances de fleur rare.
+    **Ajout** (2026-12-07, demandé) : le muguet, venu avec le bleuet, suit la même règle ;
   - fleur de paladium : un lingot de paladium (XP 100 dès 80) ;
   - fleur d'endium (Alchimiste 100) : un pollen d'endium, plus 25 % paladium, 15 % titane,
     10 % améthyste, 0,2 % pépite d'endium ;
@@ -1730,11 +1732,15 @@ s'excluent. Coûts et effets du code (les descriptions de l'original se trompaie
   d'**eau angélique** au centre.
 - Trois mini golems (pierre habitée entre trois blocs de paladium, avec Golem en boîte) ; toutes
   les 8 minutes, chacun mange une croquette et rend le métal choisi — accroupi, main vide, clic
-  droit sur la boîte —, au plus le meilleur créateur commun. 144 productions par mini golem ; la
-  clé le répare (il redevient une pierre, usure remise à neuf).
+  droit sur la boîte —, au plus le meilleur créateur commun. L'original arrêtait un mini golem
+  après 144 productions, à réparer à la clé (il redevenait une pierre, usure remise à neuf).
 - Posé au sol, un mini golem redevient un golem.
 - **Écarts** : la structure est vérifiée pour travailler (plus seulement pour ouvrir), le métal ne
   déborde plus dans les cases de croquettes, les mini golems se retirent comme des objets.
+- **Écart** (2026-12-06, demandé : « ajoute aussi que les mini golem n'ont plus de durabilité ») :
+  les mini golems ne s'usent plus. Plus de barre ni de ligne « Productions : x / 144 » ; un mini
+  golem arrêté à zéro se remet au travail. La recette de la clé reste : elle rend toujours un mini
+  golem en pierre de gardien.
 
 ### Ce qui n'est pas porté
 
@@ -3113,6 +3119,62 @@ textures (pièce, halo, étals, namuu). Le serveur n'envoie pas une vue par clic
 partent par paquets toutes les 200 ms, et entre deux vues (une toutes les trois secondes, et
 après chaque achat) le compteur avance côté client, puis se recale. Les bâtiments après le
 prochain à acheter restent cachés (« ??? »), comme le dit le wiki.
+
+### La galerie (DoHy, 2026-12-11)
+
+Demandé : « Dans le clicker existant, ajoute une partie galerie, où dedans il y aura des images a
+collectionné de waifu ou des vidéos, je t'enverrais les documents plus tard ». PalaClicker n'a
+rien de tel : tout est écrit pour DoHy.
+
+- **L'écran** : le bouton GALERIE, en haut de la colonne de gauche, remplace les améliorations,
+  le Clic Shop et les bâtiments par la galerie (`ClickerGallery`) ; la colonne de gauche reste, on
+  nourrit les namuus en regardant. En tête, la collection (« 3 / 12 ») et les éclats ; la boîte
+  de la pochette, son prix ou « OFFERTE », le bouton OUVRIR et, pour chaque rareté, la collection
+  et la chance ; les filtres TOUT, IMAGES, VIDÉOS ; puis les cartes, sept par rangée, en 3 × 4.
+- **Les cartes** : une carte trouvée montre sa vignette, son nom et le cadre de sa rareté (une
+  vidéo porte un triangle) ; une carte à trouver montre une mosaïque sombre de son image et un
+  « ? ». Un clic sur une carte trouvée ouvre la **visionneuse** : l'image en grand, sans la
+  déformer, ou la vidéo (lecture, arrêt, temps, barre, son coupé ou non), précédente et suivante
+  (flèches du clavier aussi), Échap ou clic droit pour fermer.
+- **La pochette** : une carte au hasard, tirée par rareté (Commune 60, Rare 27, Épique 10,
+  Légendaire 3, parmi les raretés qui ont des cartes), puis parmi les cartes de la rareté. Elle
+  coûte dix minutes de production, jamais moins de 5 K ; la première visite en offre une, puis
+  chaque palier de ClicCoins récoltés (10 K, 100 K, 1 M…) — les paliers passés avant les
+  premières cartes arrivent ensemble avec elles. La carte sortie **se retourne** au milieu de
+  l'écran, dans la couleur de sa rareté (un son qui monte avec elle) : « NOUVELLE CARTE ! » ou
+  « DOUBLON +3 ÉCLATS », puis VOIR, ENCORE, FERMER.
+- **Les éclats** : un doublon en rend 1, 3, 8 ou 20 selon sa rareté ; 5, 15, 40 ou 100 éclats
+  **fabriquent** la carte qu'on choisit (clic droit, confirmé d'un second clic droit, comme un
+  achat du Clic Shop). La collection se termine donc toujours. Chiffres : `BALANCE.md` § 6
+  octoquinquagesies.
+- **Les fichiers ne passent ni par le serveur ni par le dépôt** (public) : chaque `.zip` du
+  dossier `dohy_galerie` du jeu, sur le PC du joueur, est chargé tout seul comme pack de
+  ressources toujours actif (`GalleryPacks`), au démarrage ou avec F3 + T. Le dossier se crée au
+  premier lancement, avec un `LISEZMOI.txt`. Plusieurs packs cohabitent. Une carte dont le
+  fichier manque reste jouable : elle dit « sans fichier », et la visionneuse dit où mettre le
+  pack.
+- **Le serveur ne lit qu'une liste** : `config/dohy/galerie.json` (raretés, prix, paliers,
+  cartes : identifiant, titre, rareté, image ou vidéo, dimensions, durée, son). Il l'écrit sans
+  carte au premier besoin, et la relit dès qu'elle change : on ajoute des cartes sans redémarrer.
+  Ce que le joueur possède (cartes, éclats, pochettes offertes) est gardé avec son clicker.
+- **`tools/galerie.py`** fabrique le pack et les lignes des cartes : une image donne son PNG
+  (1 280 pixels au plus), sa vignette (150 × 200) et sa mosaïque (6 × 8) ; une vidéo ou un GIF
+  donne ses images en JPEG (20 par seconde, 640 pixels de large au plus) dans un fichier
+  `.dvid`, son son en Ogg (déclaré dans `sounds.json`, lu en flux) et une image de garde.
+  Minecraft ne lit pas de vidéo : la visionneuse décode chaque image au moment où elle s'affiche
+  (stb_image, celui du jeu) dans une texture filtrée en linéaire. Le jeu ne sait pas reprendre un
+  son au milieu : une vidéo se relit du début, sans pause.
+- **Les GIF animés** (2026-12-11, demandé : « utilise les fichiers gif comme vidéos en tant que
+  légendaire ») : l'outil en fait des vidéos sans son, chaque image posée sur le fond sombre de la
+  visionneuse (la transparence), rééchantillonnées à 20 par seconde au rythme de leurs propres
+  durées (une durée de moins de 20 ms vaut 100 ms, comme dans un navigateur). Une vidéo **sans
+  son tourne en boucle** dans la visionneuse ; la bulle et la carte qui se retourne disent
+  « animation ».
+- **`galerie.py auto DOSSIER SORTIE`** prend un dossier entier : chaque image reçoit une rareté
+  tirée au hasard (environ 45 % de communes, 35 % de rares, le reste épique), les GIF sont
+  légendaires, les titres numérotés (« Rigolote 3 », « GIF rigolo 1 »). Il n'affiche ni n'écrit
+  aucun nom de fichier : un dossier personnel se traite sur le PC du joueur sans que ses fichiers
+  soient ouverts par quelqu'un ni copiés ailleurs.
 
 ## 32. Contrôleur de spawners
 

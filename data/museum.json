@@ -173,6 +173,40 @@
           "amount": 0.1
         }
       ]
+    },
+    {
+      "id": "crepuscule",
+      "display": "Trophees du Crepuscule",
+      "icon": "twilightforest:hydra_trophy",
+      "_comment": "Les huit trophees des boss de la Foret du Crepuscule (The Twilight Forest), un par boss : chacun ne tombe qu'une fois par boss vaincu. L'aile donne la robustesse d'armure, que personne d'autre ne donne. Sans le mod, l'aile ne s'ouvre pas.",
+      "items": [
+        "twilightforest:naga_trophy",
+        "twilightforest:lich_trophy",
+        "twilightforest:minoshroom_trophy",
+        "twilightforest:hydra_trophy",
+        "twilightforest:knight_phantom_trophy",
+        "twilightforest:ur_ghast_trophy",
+        "twilightforest:alpha_yeti_trophy",
+        "twilightforest:snow_queen_trophy"
+      ],
+      "hints": {
+        "twilightforest:naga_trophy": "Sur la Naga, dans sa cour aux colonnes",
+        "twilightforest:lich_trophy": "Sur la Liche, au sommet de sa tour",
+        "twilightforest:minoshroom_trophy": "Sur le Minoshroom, au fond du labyrinthe",
+        "twilightforest:hydra_trophy": "Sur l'Hydre, dans les marais de feu",
+        "twilightforest:knight_phantom_trophy": "Sur le dernier des six chevaliers fantomes",
+        "twilightforest:ur_ghast_trophy": "Sur l'Ur-Ghast, en haut de la tour sombre",
+        "twilightforest:alpha_yeti_trophy": "Sur le Yeti alpha, dans sa caverne de glace",
+        "twilightforest:snow_queen_trophy": "Sur la Reine des neiges, au palais de glace"
+      },
+      "rewards": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:armor_toughness",
+          "amount": 2.0,
+          "operation": "add_value"
+        }
+      ]
     }
   ],
   "patron": {

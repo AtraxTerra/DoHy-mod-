@@ -7,10 +7,12 @@ import fr.atraxterra.dohy.client.ui.UiClient;
 import fr.atraxterra.dohy.client.ui.UiGraphics;
 import fr.atraxterra.dohy.client.ui.UiScreen;
 import fr.atraxterra.dohy.client.ui.ViewScreen;
+import fr.atraxterra.dohy.client.gallery.GalleryMedia;
 import fr.atraxterra.dohy.client.ui.widget.CloseButton;
 import fr.atraxterra.dohy.palamod.clicker.ClickerFormat;
 import fr.atraxterra.dohy.palamod.clicker.ClickerView;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -31,6 +33,9 @@ import java.util.Random;
  * <p>Le compteur avance entre deux vues du serveur : de la production chaque
  * seconde, et de chaque clic, envoyes par paquets. Le serveur reste seul juge
  * — a chaque vue, le compteur se recale sur lui.
+ *
+ * <p>Le bouton GALERIE, en haut de la colonne de gauche, remplace le centre et la droite
+ * par la galerie ({@link ClickerGallery}) : les images et les videos a collectionner.
  */
 public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
 
@@ -107,6 +112,10 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
     private String armed = "";
     private long armedAt;
     private final List<Rise> rises = new ArrayList<>();
+    /** La galerie, a la place des ameliorations, du Clic Shop et des batiments. */
+    private final ClickerGallery gallery = new ClickerGallery(this::flush);
+    private boolean galleryOpen;
+    private CloseButton closeButton;
     private final List<Fall> falls = new ArrayList<>();
     private final Random random = new Random();
 
@@ -115,6 +124,8 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
         this.view = view;
         this.viewAt = System.currentTimeMillis();
         this.clicks = view.clicks();
+        GalleryMedia.forget();
+        gallery.accept(view.gallery(), true);
     }
 
     @Override
@@ -127,16 +138,18 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
         this.view = next;
         this.viewAt = System.currentTimeMillis();
         this.clicks = Math.max(clicks, next.clicks());
+        gallery.accept(next.gallery(), false);
     }
 
     @Override
     protected void build() {
-        add(new CloseButton(WIDTH - 16, 8, this::onClose));
+        closeButton = add(new CloseButton(WIDTH - 16, 8, this::onClose));
     }
 
     @Override
     public void removed() {
         flush();
+        gallery.close();
         super.removed();
     }
 
@@ -277,15 +290,55 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
         p.shadow(6, 10, WIDTH - 12, HEIGHT - 8, 22, Paint.alpha(Ui.Theme.SHADOW, 0.55f));
         p.framed(0, 0, WIDTH, HEIGHT, 7.3f, Ui.Theme.BG2, 0xFF2C2E33, 1);
         column(g, LEFT_X, COLUMN_W);
-        column(g, CENTER_X, CENTER_W);
-        column(g, RIGHT_X, COLUMN_W);
-
-        drawLeft(g, mouseX, mouseY, now, points);
-        drawUpgrades(g, mouseX, mouseY, points);
-        if (!upgradesOpen) {
-            drawShop(g, mouseX, mouseY, now, points);
+        boolean covered = galleryOpen && gallery.overlay();
+        double x = covered ? -1.0e6d : mouseX;
+        double y = covered ? -1.0e6d : mouseY;
+        drawLeft(g, x, y, now, points);
+        drawGalleryButton(g, x, y);
+        if (galleryOpen) {
+            gallery.draw(g, mouseX, mouseY, now, points);
+        } else {
+            column(g, CENTER_X, CENTER_W);
+            column(g, RIGHT_X, COLUMN_W);
+            drawUpgrades(g, mouseX, mouseY, points);
+            if (!upgradesOpen) {
+                drawShop(g, mouseX, mouseY, now, points);
+            }
+            drawBuildings(g, mouseX, mouseY, points);
         }
-        drawBuildings(g, mouseX, mouseY, points);
+        if (closeButton != null) {
+            closeButton.visible = !covered;
+        }
+        if (covered) {
+            g.raw().nextStratum();
+            gallery.drawOverlay(g, mouseX, mouseY, now, points);
+        }
+    }
+
+    /** Le bouton GALERIE (RETOUR quand elle est ouverte), et la pastille des pochettes offertes. */
+    private void drawGalleryButton(UiGraphics g, double mouseX, double mouseY) {
+        boolean hovered = onGalleryButton(mouseX, mouseY);
+        Paint p = g.paint();
+        int x = LEFT_X + COLUMN_W - 46;
+        int y = TOP + 5;
+        if (hovered) {
+            p.glow(x + 21, y + 6, 22.0f, Paint.alpha(0xFFC38BFF, 0.35f));
+        }
+        p.framed(x, y, 42, 12, 4.0f, galleryOpen ? 0xFF3A2752 : hovered ? Ui.Theme.CARD_HOVER : 0xFF1A1B20,
+                galleryOpen || hovered ? 0xFFC38BFF : 0xFF34363C, 1);
+        g.centered(Ui.WIDE, galleryOpen ? "RETOUR" : "GALERIE", x + 21, y + 4.2f, 4.0f,
+                galleryOpen || hovered ? Ui.WHITE : 0xFFD8C9F2);
+        int waiting = gallery.waiting();
+        if (waiting > 0 && !galleryOpen) {
+            String badge = String.valueOf(waiting);
+            float width = Math.max(7.0f, g.width(Ui.WIDE, badge, 3.6f) + 4.0f);
+            p.round(x + 42 - width + 3, y - 3, width, 7.0f, 3.5f, Ui.Theme.RED);
+            g.centered(Ui.WIDE, badge, x + 42 - width / 2 + 3, y - 1.2f, 3.6f, Ui.WHITE);
+        }
+    }
+
+    private static boolean onGalleryButton(double x, double y) {
+        return x >= LEFT_X + COLUMN_W - 46 && x < LEFT_X + COLUMN_W - 4 && y >= TOP + 5 && y < TOP + 17;
     }
 
     private static void column(UiGraphics g, int x, int width) {
@@ -536,6 +589,26 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
     protected void drawForeground(UiGraphics g, double mouseX, double mouseY) {
         long now = System.currentTimeMillis();
         double points = points(now);
+        if (galleryOpen && gallery.overlay()) {
+            return;
+        }
+        if (onGalleryButton(mouseX, mouseY)) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.literal(galleryOpen ? "Retour au clicker" : "Galerie"));
+            if (!galleryOpen) {
+                lines.add(Component.literal("Des images et des videos a collectionner"));
+                if (gallery.waiting() > 0) {
+                    lines.add(Component.literal(gallery.waiting() > 1 ? gallery.waiting() + " pochettes offertes"
+                            + " t'attendent" : "Une pochette offerte t'attend"));
+                }
+            }
+            g.tooltip(lines);
+            return;
+        }
+        if (galleryOpen) {
+            gallery.drawForeground(g, mouseX, mouseY, points);
+            return;
+        }
         int upgradeIndex = upgradeAt(mouseX, mouseY);
         if (upgradeIndex >= 0) {
             ClickerView.Upgrade upgrade = view.upgrades().get(upgradeIndex);
@@ -602,6 +675,31 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
         double x = designX(event.x());
         double y = designY(event.y());
         long now = System.currentTimeMillis();
+        if (galleryOpen && gallery.overlay()) {
+            gallery.mouseClicked(x, y, event.button(), points(now));
+            return true;
+        }
+        if (event.button() == 0 && onGalleryButton(x, y)) {
+            galleryOpen = !galleryOpen;
+            if (galleryOpen) {
+                GalleryMedia.forget();
+            } else {
+                gallery.close();
+            }
+            click(galleryOpen ? 1.2f : 0.9f);
+            return true;
+        }
+        if (galleryOpen) {
+            if (event.button() == 0 && onFood(x, y)) {
+                pressed = true;
+                feed(x, y);
+                return true;
+            }
+            if (gallery.mouseClicked(x, y, event.button(), points(now))) {
+                return true;
+            }
+            return super.mouseClicked(event, doubleClick);
+        }
         if (event.button() == 0) {
             if (onFood(x, y)) {
                 pressed = true;
@@ -658,6 +756,12 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         double x = designX(mouseX);
+        if (galleryOpen) {
+            if (gallery.mouseScrolled(x, designY(mouseY), scrollY)) {
+                return true;
+            }
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
         if (x >= RIGHT_X) {
             listScroll = (float) Math.max(0, Math.min(maxListScroll(), listScroll - scrollY * ROW_H));
             return true;
@@ -667,5 +771,43 @@ public class ClickerScreen extends UiScreen implements ViewScreen<ClickerView> {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (galleryOpen && gallery.keyPressed(event.key())) {
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    // -- Pour les essais -------------------------------------------------------
+
+    /** Ouvre ou ferme la galerie, comme le bouton. */
+    public void showGallery(boolean open) {
+        if (open != galleryOpen) {
+            galleryOpen = open;
+            if (!open) {
+                gallery.close();
+            }
+        }
+    }
+
+    /** Ouvre la visionneuse sur une carte. */
+    public void viewCard(String id) {
+        gallery.view(id);
+    }
+
+    /** La video de la visionneuse : l'image affichee, -1 sans video ; et si son son joue. */
+    public int videoFrame() {
+        return gallery.video() == null ? -1 : gallery.video().frame();
+    }
+
+    public boolean videoSound() {
+        return gallery.video() != null && gallery.video().soundActive();
+    }
+
+    public boolean revealing() {
+        return gallery.revealing();
     }
 }

@@ -106,6 +106,41 @@ EXTRA = {
         ("palamod:green_paladium_crop", 200, 12), ("palamod:findium_crop", 200, 14),
         ("palamod:trixium_crop", 400, 16), ("palamod:invoker_crop", 400, 18), ("palamod:endium_crop", 800, 20),
     ]},
+    # Les creatures de The Twilight Forest (2026-12-11) : chacune a l'XP et au niveau de Bedrock de la
+    # creature vanilla qui lui ressemble le plus (le cerf comme la vache, le minotaure comme l'enderman,
+    # le geant comme la brute piglin) ; les boss vont du gardien ancien (la Naga) au warden (l'Hydre,
+    # l'Ur-Ghast, la Reine des neiges, et les six chevaliers fantomes ensemble). Ni les invocations (les
+    # sbires de la Liche, les zombies fideles du joueur), ni le belier de la quete.
+    "hunter": {"entities": [
+        ("twilightforest:deer", 80, 0), ("twilightforest:bighorn_sheep", 90, 1),
+        ("twilightforest:penguin", 100, 2), ("twilightforest:boar", 110, 3),
+        ("twilightforest:dwarf_rabbit", 100, 4), ("twilightforest:squirrel", 100, 4),
+        ("twilightforest:tiny_bird", 100, 4), ("twilightforest:raven", 300, 12),
+        ("twilightforest:kobold", 160, 4), ("twilightforest:redcap", 160, 4),
+        ("twilightforest:rising_zombie", 160, 4), ("twilightforest:towerwood_borer", 160, 6),
+        ("twilightforest:redcap_sapper", 200, 6), ("twilightforest:skeleton_druid", 200, 6),
+        ("twilightforest:maze_slime", 200, 6), ("twilightforest:helmet_crab", 200, 6),
+        ("twilightforest:mosquito_swarm", 140, 8), ("twilightforest:hostile_wolf", 210, 8),
+        ("twilightforest:hedge_spider", 210, 8), ("twilightforest:swarm_spider", 50, 8),
+        ("twilightforest:carminite_broodling", 50, 8), ("twilightforest:mist_wolf", 220, 10),
+        ("twilightforest:winter_wolf", 220, 10), ("twilightforest:fire_beetle", 220, 10),
+        ("twilightforest:slime_beetle", 220, 10), ("twilightforest:pinch_beetle", 220, 10),
+        ("twilightforest:ice_crystal", 220, 10), ("twilightforest:wraith", 300, 12),
+        ("twilightforest:death_tome", 300, 12), ("twilightforest:snow_guardian", 300, 12),
+        ("twilightforest:roving_cube", 300, 12), ("twilightforest:king_spider", 400, 14),
+        ("twilightforest:lower_goblin_knight", 400, 14), ("twilightforest:upper_goblin_knight", 400, 14),
+        ("twilightforest:block_and_chain_goblin", 440, 14), ("twilightforest:minotaur", 440, 14),
+        ("twilightforest:yeti", 440, 14), ("twilightforest:stable_ice_core", 440, 14),
+        ("twilightforest:unstable_ice_core", 440, 14), ("twilightforest:carminite_ghastling", 500, 16),
+        ("twilightforest:carminite_golem", 660, 16), ("twilightforest:carminite_ghastguard", 660, 16),
+        ("twilightforest:troll", 660, 16), ("twilightforest:adherent", 660, 16),
+        ("twilightforest:harbinger_cube", 1100, 16), ("twilightforest:giant_miner", 1300, 16),
+        ("twilightforest:armored_giant", 1300, 16),
+        ("twilightforest:naga", 4400, 0), ("twilightforest:lich", 6600, 8), ("twilightforest:minoshroom", 6600, 8),
+        ("twilightforest:alpha_yeti", 15000, 12), ("twilightforest:knight_phantom", 4800, 16),
+        ("twilightforest:hydra", 29000, 16), ("twilightforest:ur_ghast", 29000, 16),
+        ("twilightforest:snow_queen", 29000, 16),
+    ]},
 }
 
 # -- L'ancienne table de DoHy (avant le 2026-11-15), pour les rapports et les sources propres --------
@@ -264,7 +299,8 @@ def main():
         "hunter": "Bareme de Paladium Bedrock (tools/bedrock_jobs.py), animaux compris. Une creature nee d'un "
                   "spawner, ou tuee au controleur, ne rapporte qu'un quarantieme ; un petit, rien. Les "
                   "creatures de PalaMod (l'elephant, l'escargot, le serpent) : leur XP de PalaJobs au rapport des "
-                  "animaux.",
+                  "animaux. Celles de The Twilight Forest : l'XP et le niveau de la creature vanilla qui leur "
+                  "ressemble, sans les invocations ni le belier de la quete.",
     }
     for job in ("miner", "farmer", "hunter"):
         sources = {"_bedrock": notes[job]}

@@ -960,8 +960,8 @@ Un lieu à part, comme le spawn des serveurs dont le mod s'inspire : on y vient 
 passer aux guichets. Thème **brutaliste et industriel** : béton brut, acier, cheminées, tuyaux.
 
 **Depuis le 2026-11-30, deux lieux possibles** : si la carte *Gendry's Tavern* est posée dans le
-monde, le spawn est son **village médiéval**, en île flottante, avec une place du marché qui
-rassemble les mêmes services (voir « Le village de Gendry's Tavern ») ; sinon, c'est le dessin
+monde, le spawn est son **village médiéval**, en île flottante, avec une place ronde autour du
+Grand cristal qui rassemble les mêmes services (voir « Le village de Gendry's Tavern ») ; sinon, c'est le dessin
 brutaliste décrit ci-dessous.
 
 ### Y aller, en revenir
@@ -1080,31 +1080,50 @@ massif.
 - **Le biome du spawn** prend l'herbe et les feuilles des plaines (humidité 0,4) : le village garde
   ses couleurs.
 
-**La place du marché**, posée sur le pré au sud-est de la taverne, mise de niveau (y 205) : un
-remblai tenu par un mur de pierre à l'ouest, une tranchée parementée de pierre à l'est, des
-galets, de la pierre taillée et de la mousse, une allée de pierre taillée au milieu, des
-réverbères de bois. On y arrive au sud de l'allée, tourné vers la halle (et la taverne derrière).
+**La place ronde** (refaite le 2026-12-09, « je voudrais cet agencement », « fais du terraforming »),
+posée sur le pré au sud-est de la taverne, au niveau y 205 : un cercle de 61 blocs de diamètre, comme
+la place du jeu dont le mod s'inspire. On y arrive au sud, sur le débarcadère, tourné vers le cristal.
+
+- **Au milieu**, le **Grand cristal d'arcanium** sur un socle de pierre ciselée, au-dessus d'un
+  **bassin** à deux paliers (trois blocs d'eau au centre, deux au bord) bordé de bleu clair puis de
+  bleu ; ses **quatre ancres** sur des socles de pierre à neuf blocs du pied, aux points cardinaux.
+- Un **disque de pierre** grise en anneaux (andésite polie autour du bassin, puis tuf, tuf poli,
+  briques de tuf, andésite et pierre, deux cercles plus sombres), un **liseré** de pierre lisse.
+- Les **huit Ateliers des maîtrises** en cercle (à 24 blocs, entre les points cardinaux), chacun sur
+  une estrade de chêne noir de cinq sur cinq à tapis bleu, tourné vers le cristal.
+- Un **anneau de pavé** de briques et de boue tassée, bordé de pierre taillée, des réverbères de
+  pierre noire.
 
 | Où | Quoi |
 |---|---|
-| Au fond (nord) | **La halle des box** : une halle à pans de bois, toit d'ardoise sombre, ouverte sur la place ; les six box le long des murets (trois de chaque côté), chacune devant un pan de laine à sa couleur ; au fond, les deux tableaux (concours de trixium, profil) |
+| Au milieu | le **Grand cristal**, son bassin, ses ancres ; les huit **Ateliers des maîtrises** autour |
+| À l'ouest de l'anneau | trois étals rayés (COMMERCE) : le Marchand, la Boutiquière, le Commissaire-priseur, tournés vers le cristal |
+| À l'est de l'anneau | trois étals rayés (CARRIÈRE) : le Banquier, l'Agent des contrats, la Conservatrice, adossés au mur de la pente |
+| Au nord-est | **La halle des box**, taillée dans la pente, ouverte au sud sur sa cour : les six box le long des murets (trois de chaque côté), chacune devant un pan de laine à sa couleur ; au fond, les deux tableaux (concours de trixium, profil) |
 | Devant la halle | l'Hôtesse (RÉCOMPENSE) et le Gardien des donjons (DONJONS) |
-| À l'ouest de l'allée | l'**autel des offrandes** et la **Fonderie ancestrale**, tournés vers l'allée |
-| À l'est de l'allée | le **Grand cristal d'arcanium** et ses deux Ateliers des maîtrises |
-| Au sud-ouest | trois étals rayés (COMMERCE) : le Marchand, la Boutiquière, le Commissaire-priseur |
-| Au sud-est | trois étals rayés (CARRIÈRE) : le Banquier, l'Agent des contrats, la Conservatrice |
-| À l'arrivée, devant | l'Intendant (KITS) à gauche, le Contremaître (MINE) à droite |
-| À l'est du contremaître | l'**ascenseur** des grottes : une cage ouverte, vers les Grottes de Fallendor |
-| À l'arrivée, derrière | le Passeur (RETOUR) et le Pilote (NAVETTE, Arrakis) |
-| Sous la place | la planque du **Receleur** (MARCHÉ NOIR), par une trappe dans le pavé, au sud-ouest |
-| Au sud | un **ponton** de bois à travers le bois, jusqu'au bord de l'île puis au-dessus du vide : la **carte du monde** et son puits de saut |
+| Au nord, devant la taverne | l'**autel des offrandes**, la prêtresse tournée vers le cristal |
+| Au sud-ouest | un **bastion** au-dessus des champs : la **Fonderie ancestrale** |
+| Au sud-est | un **jardin** taillé dans la pente : l'**ascenseur** des grottes (une cage ouverte, vers les Grottes de Fallendor) |
+| Au sud, le débarcadère | à l'arrivée, devant : l'Intendant (KITS) à gauche, le Contremaître (MINE) à droite ; derrière : le Passeur (RETOUR) et le Pilote (NAVETTE, Arrakis) |
+| Sous l'anneau | la planque du **Receleur** (MARCHÉ NOIR), par une trappe dans le pavé, au sud-ouest |
+| Au sud | le **ponton** de bois à travers le bois, jusqu'au bord de l'île puis au-dessus du vide : la **carte du monde** et son puits de saut |
 
-- Des escaliers de pierre mènent hors de la place : vers la taverne (nord-ouest), vers le chemin de
-  l'est (il monte dans la colline), vers les champs et la rivière (ouest). Le reste du village se
-  visite : la taverne, les maisons, le moulin, les champs.
-- **En décembre**, le sapin, ses cadeaux, le Père Noël et son calendrier de l'Avent se posent au
-  sud-est de la place (entre le cristal et les étals de la carrière), les guirlandes sur les
-  réverbères de l'allée, et la neige couvre le pré autour, jusqu'à la taverne.
+- **Le terraforming** : le terrain est lu dans le monde, colonne par colonne, à 58 blocs autour du
+  cristal. Les replats (la place, le débarcadère, la cour de la halle et celle de l'autel, le jardin,
+  le bastion, le chemin de la taverne) sont mis au niveau de la place ; là où le pré était plus bas,
+  ils se tiennent par un **mur de pierre de taille** (moussue, fendue, quelques moellons) coiffé d'un
+  muret ; là où la colline est plus haute (à l'est, au nord-est, au sud-est), elle est rabattue : un
+  mur de trois blocs au pied, puis un **talus** d'herbe qui remonte à un pour un sur dix blocs, avec
+  des épicéas. Les maisons, les routes pavées, l'eau et deux blocs autour ne bougent pas, ni rien à
+  moins de trois blocs du bord de l'île ; les arbres dont le feuillage pendrait au-dessus des
+  travaux sont abattus.
+- **Les sorties** : à l'ouest, un escalier descend du palier de l'ouest vers la route et les champs ;
+  au nord-est, un escalier monte de la cour de la halle au chemin de l'est ; au nord-ouest, le
+  chemin de la taverne est de plain-pied ; au sud, le ponton. Le reste du village se visite : la
+  taverne, les maisons, le moulin, les champs.
+- **En décembre**, le sapin, ses cadeaux et le Père Noël avec son calendrier de l'Avent se posent
+  dans le jardin du sud-est, à côté du débarcadère ; les guirlandes sur les réverbères de l'allée du
+  sud ; la neige couvre le pré autour, jusqu'à la taverne.
 - **Les règles du village** : en plus de l'habituel (rien ne se casse ni ne se pose), le décor ne
   se prend ni ne se change. Les blocs du jeu de base ne s'ouvrent pas (coffres, tonneaux, pupitres,
   pots, panneaux, lits…), sauf les portes, trappes, portillons, boutons, leviers, cloches et les
@@ -1728,6 +1747,22 @@ reprennent le calendrier de l'ancienne Mine.
 - On arrive sur une **plateforme** de 7 × 7 en planches de sapin, au sec, près du centre de la
   zone : quatre lanternes, la borne RETOUR, un panneau avec l'heure de la remise à neuf. Elle est
   posée une fois par tranche et gardée sur la dimension.
+- **La zone neuve se prépare d'avance** (2026-12-07, après l'audit du serveur) : dès la remise à
+  neuf, et au démarrage si la plateforme manque, ses chunks sont demandés par un ticket et générés
+  à côté du fil du serveur, un essai de sol à la fois. Avant, le premier joueur de la tranche les
+  faisait générer d'un coup : **10 à 15 secondes de gel du serveur** (« Can't keep up », les 2, 3,
+  4 et 6 décembre). Qui demande les Landes pendant la préparation lit « Les Landes se préparent :
+  tu y seras dans quelques secondes » et part dès que la plateforme est posée. Si les chunks ne
+  viennent pas en deux minutes, ils sont chargés d'un coup, comme avant.
+  `/fallendor admin landes info` dit « en préparation (essai n/15) » pendant ce temps.
+- **L'arrivée sans gel** : le premier tick d'un joueur dans une autre dimension lisait encore le
+  bloc qui le portait dans l'ancienne (`Entity.mainSupportingBlockPos`, gardé par le jeu jusqu'au
+  prochain pas), aux mêmes coordonnées : aux Landes, un chunk lointain jamais généré, que le
+  serveur générait d'un coup derrière toute la file de la zone (11 s de gel en CI, le reste des
+  gels du serveur). `world/SupportingBlockReset` l'oublie à chaque changement de dimension, pour
+  toutes les dimensions. Et la plateforme est tenue chargée avant chaque départ et dix secondes
+  après : si elle ne l'est pas (après un redémarrage), le joueur lit « Les Landes se chargent » et
+  part la seconde suivante.
 
 ### Les règles
 
@@ -1821,8 +1856,10 @@ au spawn, et ses fichiers sont effacés au démarrage.
 
 Demande du joueur : « Peux-tu aborder la partie Applied Energistic ? », puis « AE2 dans le reste
 du serveur » (et rien de plus pour le coéquipier). AE2 26.2.1-alpha tourne sur le serveur avec
-GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de son code. Fiche
-« AE2 » de l'encyclopédie (Technique).
+GuideME et AE2 Wireless Terminals. DoHy ne l'exige pas : il compile contre AE2 26.2.1-alpha
+(`compileOnly`, Maven de Modrinth) et le déclare facultatif ; sans AE2, il n'enregistre rien de ce
+qui en dépend (`compat/ae2/Ae2Compat.loaded()`). Avec AE2, il ajoute les disques de stockage Paladium
+(ci-dessous). Fiche « AE2 » de l'encyclopédie (Technique).
 
 ### Ses matières
 
@@ -1897,6 +1934,1206 @@ GuideME et AE2 Wireless Terminals ; DoHy n'en dépend pas et n'appelle rien de s
 
 Pas essayé : un vrai bus ou une interface d'AE2 branchés sur un réseau (ils demandent la même
 capacité, par les mêmes appels que l'essai), Create et NTM NEXT.
+
+### Les disques de stockage Paladium (2026-12-06)
+
+Demande du joueur : « Pour la partie applied energistic que propose tu ? », puis « 2 et 3 » (la
+proposition 2 : des disques plus grands que le 256k d'AE2, aux métaux de Paladium).
+
+| Disque | Capacité | Un seul type, au plus | À vide |
+|---|---|---|---|
+| 256k d'AE2 (pour comparer) | 262 144 octets | 2 080 768 objets | 2,5 AE/t |
+| Améthyste (1M) | 1 048 576 octets | 8 323 072 objets | 3 AE/t |
+| Titane (4M) | 4 194 304 octets | 33 292 288 objets | 3,5 AE/t |
+| Paladium (16M) | 16 777 216 octets | 133 169 152 objets | 4 AE/t |
+| Endium (64M) | 67 108 864 octets | 532 676 608 objets | 4,5 AE/t |
+
+- **Comme les disques d'AE2** (`BasicStorageCell`) : 63 types, 8 octets par type et par k, 8 objets
+  par octet ; ×4 par palier. Dans le lecteur ME, chacun montre sa couleur (modèles
+  `drive_<métal>_item_cell`) ; dans l'inventaire, leur voyant prend la teinte d'état d'AE2 (vert à
+  vide, puis bleu, orange, rouge).
+- **Le composant** : trois composants du palier d'en dessous (le composant 256k d'AE2 pour
+  l'améthyste), un processeur d'ingénierie, du verre de quartz et quatre lingots du métal — la
+  forme des recettes de composants d'AE2, les lingots à la place de la redstone.
+- **Le disque** : le composant dans un boîtier de stockage ME (sans forme), ou avec ses matériaux
+  (verre de quartz, redstone, fer et un lingot du métal, la forme du disque d'AE2). Vide, accroupi +
+  clic droit, il se rend en boîtier et composant (recette `ae2:storage_cell_disassembly`).
+- Les 16 recettes (`data/dohy/recipe/ae2/`) portent la condition `neoforge:mod_loaded` d'AE2.
+  Textures dessinées pour DoHy à la palette des lingots : AE2 est sous licence CC BY-NC-SA, rien
+  n'en est copié (ses identifiants seuls : la teinte `ae2:storage_cell_state`, ses objets).
+- AE2 est en alpha : une mise à jour qui changerait le constructeur des disques empêcherait DoHy de
+  démarrer. Avant de mettre AE2 à jour sur le serveur, vérifier en CI (`ui-shots`).
+
+| Vérifié en jeu (captures CI, AE2 26.2.1-alpha, GuideME et JEI chargés) | Résultat |
+|---|---|
+| Un disque rempli d'un seul type de pierre | les capacités du tableau, à l'objet près |
+| 80 objets différents proposés à un disque | 63 gardés |
+| Lecteur ME alimenté : améthyste vide, titane à moitié, paladium plein, endium vide, 256k d'AE2 | réseau en ligne ; 149 553 152 pierres vues (paladium + titane) ; 50 000 000 terres rangées en plus |
+| Accroupi + clic droit sur un disque en paladium vide | un boîtier de stockage ME et un composant en paladium |
+| Recettes chargées | 16 sur 16 ; JEI montre le composant et le disque (forme et boîtier) |
+
+### AE2 dans la progression : succès, contrats à livrer, plan du réseau (2026-12-06)
+
+Demande du joueur : « 2 et 3 » (la proposition 3 : AE2 dans la progression — des succès, des
+contrats, un plan « Réseau ME de départ » dans Aide › Plans). Rien de cela n'existe sans AE2.
+
+- **Cinq succès**, onglet Autres (`AchievementCatalogue.ae2`) :
+
+  | Succès | Étapes | Prime |
+  |---|---|---|
+  | Venu du ciel | de la pierre céleste ; une presse d'inscripteur ou le cube mystérieux | 50 000 $ |
+  | Silicium et circuits | un processeur logique, un de calcul, un d'ingénierie | 50 000 $ |
+  | Premier réseau ME | un lecteur ME ; une borne ME ; ouvrir une borne sur un réseau en ligne | 50 000 $ |
+  | Plus grand que 256k | un disque en améthyste (1M) | 50 000 $ |
+  | Archiviste d'endium | les quatre disques Paladium | 1 000 000 $ |
+
+  Un objet compte s'il a été fabriqué, posé ou porté une fois (`got` : statistiques du jeu et
+  inventaire relevé toutes les cinq secondes) : un processeur sort de l'inscripteur, pas de
+  l'établi. « Ouvrir une borne en ligne » : `compat/ae2/Ae2Progress` regarde chaque seconde l'écran
+  ouvert ; une borne posée sur un câble ou une borne sans fil, sur un réseau alimenté dont le canal
+  est attribué (le coffre ME et la cellule portable, qui ne voient que leur disque, ne comptent
+  pas). Si une mise à jour d'AE2 déplaçait ses classes, la vérification s'arrête, notée une fois au
+  journal, sans rien faire tomber.
+- **Les contrats à livrer** : un nouveau type de contrat, `DELIVER`. Il ne se remplit pas en jouant :
+  sur l'écran des contrats, sa carte dit « sur toi : n » et, si le joueur porte ce qu'il demande, un
+  clic le livre (le sac et la barre, ni l'armure ni la main gauche), en une ou plusieurs fois.
+  Seulement ce contrat-là : un autre qui demanderait la même chose ne compte pas les mêmes objets.
+  Deux contrats du jour : **livrer 64 silicium** et **livrer 16 processeurs** (tag
+  `#dohy:ae2_processors`, les trois, aux entrées facultatives). Un champ `requires` du fichier des
+  contrats (`data/contracts.json`) : la liste des mods sans lesquels le contrat ne se tire pas.
+- **Le plan « Réseau ME de départ »** (`/plan reseau_me`, Aide › Plans, fiche AE2) : une source
+  d'énergie, une cellule d'énergie et un lecteur ME, côte à côte (les blocs d'AE2 se branchent par
+  leurs faces). Deux variantes : la **chambre à vibrations** (3 blocs, 3 x 1 x 1) ou le
+  **biogénérateur DoHy** contre un accepteur d'énergie (4 blocs, 6 x 3 x 3 : les 26 cases que le
+  biogénérateur prend en se déployant doivent rester libres ; un autre bloc s'y montre à retirer).
+  La borne se pose ensuite sur un câble contre le lecteur : AE2 range câbles et bornes dans un bloc
+  que l'hologramme ne sait pas montrer. Sans AE2, le plan n'existe pas, et la fiche des plans ne le
+  signale pas comme une erreur (`Blueprints.unavailable`).
+
+| Vérifié en jeu (captures CI, AE2 26.2.1-alpha, GuideME et JEI chargés) | Résultat |
+|---|---|
+| Le plan, dans ses deux variantes, bâti à l'identique, 64 blés dans le biogénérateur, 32 charbons dans la chambre | 4 / 4 et 3 / 3 blocs en place, rien à retirer ; les deux lecteurs alimentés et en ligne |
+| Les objets des succès dans le sac, une borne posée sur un câble au-dessus du lecteur et ouverte | les cinq succès validés ; primes versées au dollar près (avec celles des succès de solde qu'elles déclenchent) |
+| 40 silicium livrés, puis 30 | 40 / 64, puis 64 / 64 : 9 000 $ versés, 6 silicium rendus au sac |
+| 5 processeurs logiques, 5 de calcul, 6 d'ingénierie et 7 redstone dans le sac | 16 / 16 livrés, la redstone reste |
+| Livrer sans rien porter ; un contrat déjà rempli ; un contrat qui ne se livre pas | trois refus, rien de pris |
+| Les deux contrats d'AE2 dans le fichier | chargés (26 contrats du jour), tirables avec AE2 |
+
+### Compatibilité avec NTM NEXT (vérifiée le 2026-12-07)
+
+Demande du joueur : « Vérifie que ae2 soit bien compatible avec ntm next ». Sur le serveur :
+AE2 26.2.1-alpha (avec GuideME 26.2.1-alpha et AE2WTLib 26.2.0-beta), NTM NEXT 1.0.5+mc26.2 (avec
+CrankShaft 1.7.1, NTM NEXT: Space 1.0.2 et Leafia 1.0.1).
+
+**NTM NEXT est écrit pour AE2.** Son code source (1.0.5, `Warfactory-Official/ntm-next`) le
+montre :
+
+- **La version d'AE2 est figée.** NTM déclare AE2 en dépendance facultative, à la version exacte
+  `[26.2.1-alpha]`, en 1.0.5 comme en 1.0.6. Mettre AE2 à jour sans que NTM suive empêcherait le
+  serveur de démarrer. Berskar compile aussi contre cette version.
+- **Énergie** (`AE2Energy`) : les réseaux de NTM alimentent les accepteurs d'énergie (bloc et
+  partie) et les contrôleurs d'AE2, comptés comme un seul consommateur par réseau AE2. NTM sert
+  d'abord ses propres machines : AE2 ne reçoit que le surplus. Le réglage `foreign_export_reserve`
+  (`config/hbm-runtime.toml`, 0 sur le serveur) peut lui réserver une part.
+- **Stockage** : NTM offre la capacité `ME_STORAGE` d'AE2 sur son stockage de masse et son grand
+  four à arc. Des mixins dans le stockage d'AE2 évitent de compter deux fois un stockage vu par
+  plusieurs bus.
+- **Contenus** : NTM lit les disques et les outils d'AE2 (radiations, objets qui changent avec le
+  temps). Son réglage `safe_me_drives` (mode LBSM, `config/hbm-content.toml`) rend les lecteurs ME
+  et les cellules portables non radioactifs ; il est activé sur le serveur.
+- **Autocraft** : des mixins sur les processeurs de calcul et les fournisseurs de motifs d'AE2.
+- **Recettes** : NTM ne retouche que celles de Mekanism et de TechReborn (`[foreign_mods]`), pas
+  celles d'AE2.
+
+Le serveur a démarré le 2026-12-07 à 00:00 avec les deux mods sans échec de mixin ni erreur qui
+les concerne.
+
+| Vérifié en jeu (captures CI : AE2 26.2.1-alpha, NTM NEXT 1.0.5, CrankShaft 1.7.1, Berskar) | Résultat |
+|---|---|
+| Une batterie de NTM (1 000 000 HE) et deux câbles de NTM jusqu'à un accepteur d'énergie, une cellule d'énergie et un lecteur d'AE2 | réseau en ligne ; en une dizaine de secondes, environ 400 000 HE donnés pour environ 40 000 AE stockés (10 HE font 1 AE) |
+| Bus de stockage d'AE2 sur une caisse de NTM | 100 pierres rangées, vues, 40 reprises |
+| Bus de stockage sur un stockage de masse de NTM | 5 000 lingots rangés, vus une seule fois, 1 000 repris |
+| Bus de stockage sur un baril de NTM, gazole | en réception (le réglage de départ du baril) : rempli de 4 000 mB, mais invisible du réseau. En tampon : 4 000 mB vus, 1 000 tirés, 500 remis |
+| Chaque fluide de NTM (160) dans une cellule de fluide d'AE2 | tous rangés et relus |
+| Les disques Paladium, sous les mixins de NTM | capacités exactes, à l'objet près |
+| Recettes : 376 d'établi d'AE2 contre 2 311 de NTM, et les fours | aucun conflit. 96 recettes d'AE2 prennent aussi un objet de NTM par un tag commun (par exemple la teinture des câbles colorés) ; 8 de NTM prennent le verre de quartz d'AE2 |
+| Autocraft : 32 bâtons (planches dans un disque) et 6 dalles (pierre dans un coffre derrière un bus) | les deux faits, comme dans le même essai sans NTM |
+| Touches | Ctrl et Maj servent aussi à NTM, comme à AE2 et au jeu ; selon le contexte, pas de conflit |
+
+## NTM NEXT dans la progression : succès, contrats à livrer, centrale de départ (2026-12-07)
+
+Demande du joueur : « 1 2 3 4 5 directement » (la proposition 2 : NTM NEXT dans la progression,
+sur le modèle d'AE2). Le parcours NTM (`/parcours`, 64 étapes en 12 chapitres, de l'enclume à la
+fusion) existait déjà ; ceci s'y ajoute sans rien en retirer. Rien de cela n'existe sans NTM NEXT.
+
+- **Cinq succès**, onglet Autres (`AchievementCatalogue.ntm`), et un sixième avec NTM Space :
+
+  | Succès | Étapes | Prime |
+  |---|---|---|
+  | Première centrale | un générateur à bois ; des câbles en cuivre rouge ; un socle de batterie | 50 000 $ |
+  | L'or noir | un derrick ou une pompe ; une raffinerie ; du polymère | 50 000 $ |
+  | Pile de Chicago | des briques de graphite ; un barreau d'uranium naturel ; un barreau de plutonium 239 | 50 000 $ |
+  | Le RBMK | une colonne de combustible ; une console RBMK ; une turbine industrielle | 50 000 $ |
+  | Soleil artificiel | un supercalculateur ; le tore de fusion ; un klystron ; la forge à plasma | 1 000 000 $ |
+  | Vers la Mun (NTM Space) | une fusée orbitale ; être sur la Mun ou sur Minmus | 250 000 $ |
+
+  Comme pour AE2, un objet compte s'il a été fabriqué, posé ou porté une fois (`got`) : qui avance
+  sans valider le parcours les obtient aussi. Rien qui touche aux armes de NTM.
+- **Deux contrats du jour à livrer** (type `DELIVER`, `requires: ["hbm"]`) : **64 lingots d'acier**
+  (le haut fourneau, étape 5 du parcours) et **16 barres de polymère** (le pétrole raffiné, puis
+  l'usine chimique). Ni l'un ni l'autre ne s'achète au shop.
+- **Le plan « Centrale NTM de départ »** (`/plan centrale_ntm`, Aide › Plans, fiche « Courant
+  NTM ») : le générateur à bois, quatre câbles en cuivre rouge, le socle de batterie, en ligne —
+  les étapes « Le générateur », « Les câbles » et « La batterie » du parcours. Les deux machines de
+  NTM prennent 2 × 2 × 2 cases et se posent d'un coup : la case du plan est leur cœur ; posées en
+  regardant dans le sens du plan, elles s'étendent vers l'avant et vers la gauche. Leurs autres
+  cases sont lues dans NTM (`MultiblockCoreBlock.footprint`, sans dépendre de NTM à la compilation)
+  et doivent rester libres : un bloc qui les gêne s'y montre à retirer. Le courant sort au dos du
+  générateur ; les câbles partent de là et touchent le cœur du socle, dont les quatre cases du bas
+  prennent le courant. Le générateur se pose éteint : on l'allume dans son écran, on lui donne du
+  bois ou du charbon, et une batterie dans le socle.
+
+## The Twilight Forest dans la progression : succès des boss, trophées au musée (2026-12-11)
+
+Demande du joueur : « J'aimerais bien avoir the twilight forest » (installé sur le serveur le même
+jour : The Twilight Forest 4.10.4067, la version officielle 26.2 NeoForge), puis « Intègres la au
+système de beskar », avec, parmi les propositions, les succès des boss et l'économie (le second lot
+a sa propre section). Rien de cela n'existe sans le mod.
+
+- **Neuf succès**, onglet Autres (`AchievementCatalogue.twilight`), un par boss, dans l'ordre du mod,
+  et les huit pour finir :
+
+  | Succès | Ce qui le valide | Prime |
+  |---|---|---|
+  | La Naga | vaincre la Naga, dans sa cour | 50 000 $ |
+  | La Liche | vaincre la Liche, au sommet de sa tour | 50 000 $ |
+  | Le Minoshroom | vaincre le Minoshroom, au cœur du labyrinthe | 50 000 $ |
+  | L'Hydre | vaincre l'Hydre, dans son antre de feu | 250 000 $ |
+  | Les chevaliers fantômes | vaincre les six chevaliers fantômes de la forteresse | 250 000 $ |
+  | L'Ur-Ghast | vaincre l'Ur-Ghast, au sommet de la tour sombre | 250 000 $ |
+  | Le Yéti alpha | vaincre le Yéti alpha, dans sa caverne | 50 000 $ |
+  | La Reine des neiges | vaincre la Reine des neiges, dans son palais | 250 000 $ |
+  | Le Crépuscule vaincu | les huit boss | 1 000 000 $ |
+
+  Un boss compte vaincu quand le joueur l'a tué (la statistique du jeu : six chevaliers pour les
+  fantômes) ou quand il a eu son trophée une fois. Le trophée tombe à la mort du boss : un boss
+  achevé par un autre joueur, ou les chevaliers fantômes, dont le trophée ne tombe qu'au dernier des
+  six, comptent aussi.
+- **L'aile « Trophées du Crépuscule » au musée** (`data/museum.json`, clé `crepuscule`) : les huit
+  trophées, un par boss, avec leur ligne « où le trouver ». L'aile complète donne **+2 de
+  robustesse d'armure**, que nulle autre aile ne donne. Sans le mod, les trophées n'existent pas et
+  l'aile ne s'ouvre pas : le musée garde ses cinq ailes.
+
+## The Twilight Forest dans l'économie et les métiers : l'onglet Crépuscule, l'XP du Chasseur (2026-12-11)
+
+Le second lot choisi après « Intègres la au système de beskar ». Rien de cela n'existe sans le mod.
+
+- **L'onglet « Crepuscule » du shop** (`ShopCategory.CREPUSCULE`, `data/rates.csv`) : quinze objets
+  de la Forêt, au modèle de prix de tout le shop (un tier, un rendement horaire) :
+
+  | Objet | Tier | Par heure | Vente | Achat |
+  |---|---|---|---|---|
+  | Bûche de chêne du Crépuscule | FARM | 1 200 | 15 $ | 60 $ |
+  | Bûche de canopée, de palétuvier | FARM | 900 | 20 $ | 80 $ |
+  | Bûche de bois sombre | FARM | 600 | 30 $ | 120 $ |
+  | Venaison crue (le cerf) | FOOD | 300 | 40 $ | — |
+  | Meef cru (le minotaure) | FOOD | 120 | 100 $ | — |
+  | Plume de corbeau | MOB | 200 | 120 $ | — |
+  | Éclat d'armure (les gobelins chevaliers) | MOB | 150 | 170 $ | — |
+  | Fourrure arctique (les yétis) | MOB | 120 | 210 $ | — |
+  | Essence de foreur (la tour sombre) | MOB | 100 | 250 $ | — |
+  | Écaille de Naga | FOUND | 20 | 2 000 $ | — |
+  | Fourrure du Yéti alpha | FOUND | 10 | 4 000 $ | — |
+  | Sang ardent (l'Hydre) | RARE | 8 | 7 500 $ | — |
+  | Larmes ardentes (l'Ur-Ghast) | RARE | 3 | 20 000 $ | — |
+  | Carminite | RARE | 3 | 20 000 $ | — |
+
+  Seul le bois s'achète : le reste vient des créatures et des boss du mod, et l'acheter sauterait
+  sa progression. Les lingots du mod (bois de fer, métal chevalier, lingot ardent) ne se vendent
+  pas : fabriqués à partir des butins, vendus, ils en multiplieraient la valeur. Les trophées non
+  plus : ils vont au musée. Les objets ont leur collection, comme ceux des autres onglets.
+- **L'XP du Chasseur** (`data/job_progression.json`, par `tools/bedrock_jobs.py`) : 55 créatures du
+  mod, chacune à l'XP et au niveau de la créature vanilla qui lui ressemble le plus — le cerf comme
+  la vache (80 XP dès le niveau 0), le kobold comme le zombie (160 XP au niveau 20), le minotaure et
+  le yéti comme l'enderman (440 XP au niveau 70), les géants comme la brute piglin (1 300 XP au
+  niveau 80). Les boss vont de la Naga (4 400 XP, comme le gardien ancien) à l'Hydre, l'Ur-Ghast et
+  la Reine des neiges (29 000 XP au niveau 80, comme le warden) ; les six chevaliers fantômes en
+  donnent 4 800 chacun. Ni les sbires de la Liche, ni les zombies fidèles du joueur, ni le bélier
+  de la quête. Comme partout, une créature née d'un spawner — les donjons du mod en sont pleins — ne
+  rapporte qu'un quarantième.
+- **Un mod absent ne laisse pas de trou** : ses objets ont un prix au catalogue mais n'existent
+  pas ; ils n'entrent ni dans les collections (qui perdent alors l'onglet), ni dans la demande du
+  jour.
+
+## Les abris anti-radiation (2026-12-08)
+
+Demandes du joueur : « Pour ntm next peux-tu vérifier si il y a une config avec de la radiation en
+3D ? », « Penses-tu qu'ajouter PRISM serais pertinent ? », « Aide toi de la réalité, compare les
+matériaux présent sur le serveur et ceux dans la vraie vie, techniquement rien n'arrête un
+rayonnement », puis « Au travail alors ». Rien de cela n'existe sans NTM NEXT.
+
+- **Ce que fait NTM NEXT** (lu dans son code, version 1.0.5) : la radiation y est toujours en 3D,
+  sans réglage pour choisir. Le monde est découpé en cubes de 16 blocs, eux-mêmes partagés en poches
+  d'air par les blocs étanches ; la radiation est la même dans toute une poche et diffuse de poche en
+  poche (diffusivité 10, demi-vie 120 s, réglables par datapack dans `hbm:radiation_config`). Seuls
+  quelques blocs de NTM sont étanches (briques de béton, ducrete, plomb, bore, verres renforcés,
+  portes de NTM fermées) ; la roche et la terre naturelles ralentissent la diffusion (0,35), l'eau
+  (0,55), le verre et la glace (0,8) ; tout le reste se comporte comme de l'air, même le béton lisse
+  de NTM. Une maison en fer, en obsidienne ou en paladium ne protégeait de rien.
+- **PRISM** (le système 3D de la 1.7.10, à activer dans `hbm.cfg`) n'est pas ajouté : NTM NEXT en a
+  déjà l'équivalent, en plus fin, et deux radiations en même temps se compteraient deux fois. Ce qui
+  manquait, c'est que chaque bloc protège selon sa matière : c'est ce que fait DoHy.
+- **La physique** : le rayonnement des retombées perd un facteur 10 tous les 70 g/cm² de matière
+  traversée, quelle qu'elle soit (9 cm d'acier, 30 cm de béton, 46 cm de terre, 66 cm d'eau,
+  1,27 m de bois, d'après les épaisseurs de l'OTA). Il n'est jamais arrêté tout à fait. Un bloc fait
+  1 m : il en laisse passer `10^(-densité × 100 / 70)`, de 1 sur 2 pour la laine à 10⁻¹⁶ pour le
+  plomb (tableau complet dans `docs/BALANCE.md`, § 6 duoquinquagesies).
+- **Les murs** : les blocs de construction ferment les poches de NTM (règles
+  `data/dohy/hbm/rad_resistance`, sur les tags `dohy:abri_murs` et `dohy:abri_portes`) :
+  - vanilla : planches, bûches, laine, verre et vitres, pierre taillée, briques, **béton** (les seize
+    couleurs), **terre cuite** (nature et colorée, émaillée), quartz, purpur, prismarine, cuivre
+    taillé et ampoules de cuivre, soufre et cinabre polis ou en briques, obsidienne, lumières (pierre
+    lumineuse, lanterne aquatique, champilampe, lampe de redstone, grenouillampes), dalles, marches,
+    murets, portes et trappes fermées ;
+  - NTM : tous ses **bétons** (carrelage, lisse, à l'amiante, renforcé, Über, les seize couleurs, les
+    huit Builder's Choice, leurs dalles et marches), briques de béton et de ducrete (dalles et
+    marches comprises), pierre et briques renforcées, briques diverses (dont celles des temples de la
+    jungle), pierres de profondeur, blocs déco de métal, asphalte, toits et murs d'acier, planches de
+    NTM, **sacs de sable** (un mur de sacs fait un demi-bloc d'épaisseur : il en passe environ 1 sur
+    14 de face), **caisse hazmat**, verres au plomb, au bore, de quartz et de cendre, portes
+    métalliques et trappe d'acier ;
+  - les blocs de stockage des matériaux **non radioactifs** (fer, or, cuivre, plomb, tungstène,
+    acier, titane, bore, béryllium... et ceux du PalaMod : paladium, titane, améthyste, endium,
+    findium, trixium) ; du PalaMod aussi : obsidiennes, planches et bois brillants, quartz compressé
+    et renforcé, lampes colorées, bibliothèque mystique, vitre de coffre-fort ;
+  - les blocs de construction de Create (pierres taillées, briques, piliers, coffrages, verres
+    encadrés), d'AE2 (pierre céleste, quartz, fluix), de Tinkers (briques de four) et de Biomes
+    O' Plenty (briques de soufre, grès taillés), s'ils sont installés.
+
+  Chaque entrée est facultative (un bloc absent ne bloque pas le chargement). La roche, la terre, le
+  sable, la glace, l'eau et les feuilles restent comme NTM les a faits : le terrain naturel ne
+  devient pas un mur (la terre cuite des badlands, si). **Les blocs radioactifs** : NTM n'émet rien
+  depuis un bloc étanche. Les retombées, les poussières, le sol vitrifié, les barils qui fuient et le
+  corium fondu ne sont donc jamais étanches (ils se tairaient) ; les sources compactes (métaux,
+  combustibles, corium solide...) le sont exprès depuis le 2026-12-09, parce que DoHy les fait
+  rayonner en ligne droite à la place de NTM (section suivante). Au démarrage, un garde-fou vérifie
+  toutes les sources de NTM (règles `rad_source`) et signale dans le journal celles qui seraient
+  étanches sans rayonner en direct. Les absorbeurs de radiation de NTM restent tels quels : ils
+  absorbent la radiation autour d'eux.
+- **Ce qui passe** (`nuclear/shelter/Shelter`) : chaque seconde, pour chaque joueur, 96 rayons
+  partent de ses yeux, répartis sur toute la sphère (chacun couvre 1/96 du ciel : une fenêtre de deux
+  vitres ne passe pas entre deux rayons). Chacun suit les blocs traversés selon leur forme
+  exacte (une vitre fait 12,5 cm, une dalle 50 cm, une porte 18,75 cm ; un fluide sa hauteur) et, s'il
+  traverse un mur étanche, lit la radiation de la poche d'à côté et la multiplie par ce qui sort de
+  toute la matière traversée. La moyenne des 96 rayons (ceux qui ne trouvent rien comptent pour zéro)
+  est ce qui entre dans la pièce : si la pièce a moins, elle passe à cette valeur. Une source d'air
+  dans la pièce (un réacteur, une fuite) n'est donc jamais atténuée, et un mur laisse toujours passer
+  sa part. Le compteur Geiger lit cette radiation comme les autres.
+- **L'air enfermé** : une pièce qui se ferme garde la radiation de l'air qu'elle contenait ; elle
+  baisse de moitié toutes les deux minutes (la demi-vie de NTM), jusqu'à ce qui traverse les murs.
+- **Les pieds dans une dalle** : NTM lit la radiation dans la case des pieds, et 0 dans un bloc
+  étanche. Debout sur une dalle, une marche ou une trappe fermée, ou dans la case d'une porte fermée,
+  le joueur reçoit donc la radiation de la pièce là où il se tient (à hauteur des yeux, sinon dans la
+  case voisine de son côté), que DoHy lui donne comme NTM l'aurait fait (la tenue protège pareil).
+- **`/abri`** (tout le monde) : la radiation de la pièce, celle de derrière les murs et la part qui
+  passe (« il en passe 1 sur 6 »).
+- **Les densités** (`nuclear/shelter/Densities`) : par le nom du bloc, mot par mot (verre, béton,
+  métaux, roches, terres, bois, laine...), puis par son son pour les blocs des autres mods. Les
+  matériaux inventés prennent un équivalent réel : paladium = palladium (12,0 g/cm³), titane = titane
+  (4,5), améthyste = quartz (2,65) ; l'endium, le findium et le trixium, qui n'en ont pas, sont mis au
+  niveau du titane.
+- **Sans NTM NEXT**, rien ne tourne : les règles ne sont pas lues et `/abri` le dit.
+
+## Le rayonnement direct : la distance (2026-12-09)
+
+Demandes du joueur : « Selon toi serait il possible d'avoir le même système de radiation dans la vraie
+vie dans le jeu ? », puis « La distance ». Rien de cela n'existe sans NTM NEXT.
+
+- **Avant** : NTM range la radiation par poches d'air ; avec NTM seul, un bloc d'uranium remplit
+  toute sa poche (une section de 16 blocs à l'air libre, toute la pièce dans une maison) de la même
+  valeur, qu'on soit collé à lui ou à huit blocs. S'éloigner dans la poche ne servait à rien.
+- **La physique** : une source compacte rayonne en ligne droite. La dose baisse avec le carré de la
+  distance (deux fois plus loin, quatre fois moins : le rayonnement se répartit sur une sphère de plus
+  en plus grande), et chaque bloc traversé en arrête sa part, d'après sa densité (la règle des abris :
+  un facteur 10 tous les 70 g/cm²). Elle ne rend pas l'air radioactif ; les poussières, les gaz et les
+  fuites, si.
+- **Les sources directes** (tag `dohy:sources_directes`, entrées facultatives) : les blocs d'uranium
+  (naturel, 233, 235, 238), de thorium, de plutonium (et 238, 239, 240, de qualité réacteur), de
+  neptunium, de polonium, de radium, d'actinium, de schrabidium, de solinium, de schrabidate et de
+  schraranium ; les cinq blocs de combustible ; la trinitite ; les blocs de déchets (bruts, peints,
+  vitrifiés) et le baril de déchets vitrifiés ; le minerai de schrabidium ; et le **corium solide**
+  (bloc et pavés de corium), que NTM laissait inerte une fois posé : c'est le pied d'éléphant de
+  Tchernobyl. Restent à NTM, dans l'air : le yellowcake (une poudre), les retombées, le sol vitrifié
+  des cratères, les barils jaunes qui fuient, le corium fondu (il dégage ses produits volatils), les
+  machines et les absorbeurs.
+- **Avec NTM: Cursed** (installé sur le serveur), la radioactivité est classée par type : alpha, bêta,
+  gamma, neutrons, rayons X, radon. Les blocs qui n'émettent que de l'alpha et du radon (uranium,
+  thorium, plutonium, neptunium, polonium, radium, actinium, schrabidium, solinium, schrabidate,
+  schraranium) et les pavés de corium n'ont plus de radiation au sens de NTM : posés, ils ne
+  rayonnent pas à distance, comme en vrai (l'alpha s'arrête dans quelques centimètres d'air), et NTM
+  ne les faisait déjà plus émettre dans l'air avant DoHy. Ils restent dangereux à manipuler (Cursed
+  gère la peau et le radon). Sur le serveur, les sources directes sont donc : le bloc de corium solide
+  (425 RAD/s au contact, la règle de Cursed), les combustibles, les déchets, les déchets vitrifiés et
+  leur baril, la trinitite et le minerai de schrabidium. Le journal du démarrage nomme les blocs du tag
+  sans rayonnement pénétrant.
+- **La force** d'une source (`nuclear/shelter/DirectSources`) est la dose qu'elle donne au contact, à
+  un bloc de son centre : la plus grande entre celle que NTM donne quand on tient le bloc dans son
+  inventaire (3,5 RAD/s pour l'uranium, 750 pour le polonium) et la radiation que sa règle de source
+  (de NTM ou d'un addon) entretiendrait dans une section d'air. Tableau dans `docs/BALANCE.md`, § 6
+  tresquinquagesies. Le baril de déchets vitrifiés, sans danger d'objet, prend celle de sa règle
+  (46 RAD/s) ; le corium solide, celle que lui donne NTM: Cursed quand il est installé (425 RAD/s au
+  lieu de 150). Au-delà d'un bloc : force / distance², fois ce qui passe.
+- **Sans compter deux fois** : ces blocs sont déclarés étanches
+  (`data/dohy/hbm/rad_resistance/sources_directes.json`). NTM n'émet rien depuis un bloc étanche : il ne
+  remplit plus l'air autour d'eux, c'est DoHy qui rayonne à leur place. Étanches, ils font aussi mur
+  pour l'air irradié du dehors, comme le métal dense qu'ils sont.
+- **Le calcul** (`nuclear/shelter/DirectRadiation`) : chaque seconde, chaque joueur regarde les
+  sections de 16 blocs à moins de 48 blocs de lui ; celles où il y a peut-être une source (leur palette
+  le dit sans rien lire) sont surveillées. Chaque section surveillée, une fois par seconde (chacune à
+  son tick), relit ses sources et irradie **toutes les créatures vivantes** à moins de 48 blocs : un
+  rayon par source et par point du corps (le torse et la tête), la dose moyenne des deux. Les rayons
+  suivent la forme exacte des blocs traversés (vitres, dalles, portes, fluides), comme ceux des abris.
+  Une source dont les 26 voisines sont des blocs pleins assez denses pour ne plus rien laisser sortir
+  est laissée de côté : un tas se protège lui-même, seuls les blocs du bord rayonnent. Au plus 256
+  sources par point et 8 000 rayons par section et par seconde.
+- **Comme NTM** : la dose passe par NTM, qui la compte comme la sienne : la tenue hazmat protège, le
+  mode créatif aussi, le compteur Geiger et le dosimètre l'affichent, et les créatures en subissent les
+  effets (une vache irradiée devient une champimeuh, comme avec NTM). Les sources de plus de 5 RAD/s
+  font mourir la végétation de surface là où leur dose dépasse 5 RAD/s (le seuil de NTM dans l'air) :
+  l'herbe devient de la terre morte, les hautes herbes et les fleurs disparaissent, les feuilles fanent
+  (quelques colonnes au hasard par seconde, jusqu'à 9 blocs autour d'un bloc de corium avec Cursed,
+  12 autour d'un bloc de polonium sans Cursed), si les
+  réglages de NTM abîment le monde.
+- **`/abri`** dit en plus le rayonnement direct reçu, le nombre de sources à portée et le détail des
+  trois plus fortes : leur distance et ce qu'il y a entre (« derrière 231 g/cm² (il en passe 1 sur
+  1 982) »).
+- **Les densités** des matières radioactives : uranium 19,1, plutonium 19,8, neptunium 20,45,
+  polonium 9,2, actinium 10,1, radium 5,5, américium 13,7, combustible (pastilles d'oxyde) 11,
+  corium 8 (fondu aussi), déchets 3, déchets vitrifiés et sol vitrifié 2,75, trinitite 2,5, yellowcake
+  2, retombées 1,6 ; le mercure fondu 13,5.
+- **Ce qui ne change pas** : les objets radioactifs dans l'inventaire (NTM les compte au contact), les
+  machines et réacteurs (ils émettent dans l'air), les zones d'exclusion de DoHy (leur radiation vient
+  du biome), et le radon : les blocs de déchets nucléaires de NTM relâchent du radon (un gaz) et des
+  retombées dans l'air autour d'eux, qui restent à NTM comme toute contamination de l'air (jusqu'à
+  18 RAD/s dans la section d'un bloc de déchets, mesuré en jeu). Le bloc lui-même rayonne en direct.
+- **Pour couper** : un datapack qui vide le tag `dohy:sources_directes` rend ces blocs à NTM.
+
+## Les doses en millisieverts (2026-12-09)
+
+Demande du joueur : « Pourrais-tu modifier les valeur RAD/s par mSv/s ».
+
+- **La conversion** : le RAD de NTM est le rad, 0,01 gray. Pour les rayons gamma (facteur de
+  pondération 1), un rad fait 10 millisieverts : **1 RAD = 10 mSv**, 1 RAD/s = 10 mSv/s. C'est aussi
+  celle de NTM: Cursed, dont le compteur Geiger divise les RAD par 100 pour donner des sieverts. Les
+  seuils de NTM tombent juste : le mal des rayons commence à 200 RAD, soit 2 000 mSv, et 1 000 RAD,
+  soit 10 000 mSv (10 Sv), tuent.
+- **Seul l'affichage change** : NTM compte toujours en RAD (ses réglages, ses règles, `/hbmrad`),
+  DoHy aussi en interne (`nuclear/units/RadUnits`).
+- **Les textes de DoHy** sont écrits en mSv : `/abri` (« 259 mSv/s »), l'annonce des largages
+  (« 150 mSv/s au point de chute »), l'encyclopédie (une ligne dans « Mesurer » sur l'unité et les
+  seuils).
+- **Les textes des autres mods** sont convertis à l'affichage, côté client : un nombre suivi de RAD/s,
+  RAD, Sv/s ou Sv devient des mSv/s ou des mSv, la couleur de chaque morceau gardée.
+  - le chat : le compteur Geiger et le dosimètre de NTM, le compteur Geiger de Cursed (il écrit
+    lui-même dans le chat, d'où un crochet sur le chat, `ChatUnitsMixin`, en plus de l'événement), les
+    commandes ;
+  - les infobulles des objets radioactifs (NTM, Cursed, Space), en dernier après eux ;
+  - la barre de radiation de NTM (en bas à gauche avec un compteur Geiger) et l'affichage de la
+    combinaison HEV : deux crochets `@Pseudo` dans NTM (`mixin/ntm`, configuration
+    `dohy-ntm.mixins.json`, facultative : sans NTM, ou si NTM change ces classes, rien ne casse).
+- **Les nombres** : un entier reste un entier (« 35 RAD/s » donne « 350 mSv/s »), sinon trois
+  chiffres utiles (« 3.500 RAD/s » donne « 35.0 mSv/s »), la virgule ou le point du texte d'origine.
+  Un texte déjà en mSv n'est pas reconverti.
+
+## La piscine de combustible (2026-12-09)
+
+Demande du joueur : « Refais le modèle du bloc, un modèle 3D, 1 2 (utilise le mod ntm pour ce système)
+3 4, n'hésite pas à modifier le mod ntm, en mettant des crédits ».
+
+Le fût de piscine de NTM NEXT (`hbm:machine_waste_drum`) refroidit les déchets nucléaires chauds quand
+il est sous l'eau. Le bloc, son menu et son refroidissement sont l'œuvre de l'équipe de NTM NEXT (HBM
+pour le mod d'origine, movblock et les contributeurs de Warfactory pour le portage) ; NTM: Cursed (Leafia)
+y refroidit aussi son combustible. DoHy le modifie de l'extérieur, sans copier de code de NTM ni rien
+retirer : des crochets facultatifs (`mixin/ntm`, `dohy-ntm.mixins.json` : sans NTM, rien ne casse) et ses
+propres assets, chargés après ceux de NTM (dépendance `hbm` en `AFTER`).
+
+### Le ratelier en 3D
+
+- **Le modèle** (`tools/piscine_assets.py`, dessiné pixel par pixel) : un ratelier de stockage comme ceux
+  des piscines de combustible usé, fait de seize tubes carrés en acier boré, soudés côte à côte, posé
+  sur quatre pieds. Les quatre tubes d'angle sont fermés par un capot jaune et noir (l'œil de levage),
+  les **douze autres sont les alvéoles**, une par case de l'inventaire du fût. Sur les flancs : les
+  soudures, une plaque d'identification, une lumière en bas de chaque tube pour que l'eau circule.
+- **Les assemblages** : chaque alvéole pleine montre un assemblage de combustible (crayons de zircaloy,
+  grilles d'espacement, tête claire et anse de manutention). Les alvéoles se remplissent du centre vers
+  le bord. La propriété `fill` (0 à 12), ajoutée au bloc de NTM, compte les cases pleines.
+- **Noyable** comme un escalier (`waterlogged`) : posé dans l'eau, au seau, à l'éponge, et tout seul
+  quand une eau de source le recouvre. Le modèle ouvert se voit sous l'eau sans bulle d'air.
+- **Il ne cache plus ses voisins** et laisse passer la lumière (comme une vitre), pour que ses alvéoles
+  soient éclairées ; il reste plein pour marcher dessus.
+- **Le refroidissement de NTM ne change pas**, à un détail près : un ratelier voisin noyé compte comme
+  une face d'eau (au milieu d'une rangée de rateliers noyés, on refroidit comme entouré d'eau), et un
+  ratelier noyé a au moins une face d'eau.
+- **L'objet** montre le ratelier plein. En français, le bloc s'appelle « Ratelier de piscine ».
+
+### Le ratelier rayonne, l'eau protège
+
+- **Le ratelier rayonne ce qu'il contient**, en ligne droite, comme les blocs du rayonnement direct :
+  la force de chaque objet tenu en main, additionnée (un déchet d'uranium chaud de NTM : 750 mSv/s au
+  contact ; douze : 9 000 mSv/s). Avec NTM: Cursed, ses gamma, rayons X et neutrons ; les alpha et les
+  bêta restent dans le ratelier. Un déchet qui refroidit rayonne aussitôt moins (56 mSv/s refroidi).
+- **L'eau protège** comme un mur, à sa densité réelle : chaque bloc d'eau n'en laisse passer qu'environ
+  1 sur 27. Sous deux blocs d'eau, on se penche sur la piscine sans danger (1 mSv/s) ; sous trois, on
+  s'y baigne. À sec, un ratelier plein tue en une dizaine de secondes à 3 blocs.
+- `/abri` le compte parmi les sources proches. Le tag `dohy:sources_conteneurs` désigne les conteneurs
+  qui rayonnent leur contenu.
+
+### La chaleur résiduelle (avec les machines de NTM)
+
+- **Le combustible chaud chauffe l'eau de sa piscine** : les déchets encore chauds de NTM (composant
+  `hbm:decay_heat`, ceux que le fût garde tant qu'ils ne sont pas refroidis) donnent 8 TU/t chacun, une
+  plaque de réacteur de recherche 3, un assemblage chaud du REP 12 (TU : l'unité de chaleur de NTM). Les
+  crayons RBMK et le combustible de NTM: Cursed rendent leur propre chaleur, 0,5 TU/t par degré de leur
+  gaine au-dessus de l'eau.
+- **La piscine** est l'eau d'un seul tenant autour du ratelier (jusqu'à 4 096 blocs ; au-delà, ou à
+  travers un chunk non chargé, c'est un lac qui reste frais). Un bloc d'eau prend 500 TU par degré ; la
+  surface perd un peu de chaleur (0,02 TU/t par degré et par bloc de surface). Un ratelier plein de
+  déchets chauds (96 TU/t) fait bouillir une piscine de 3 × 3 × 3 en une dizaine de minutes ; une grande
+  piscine (7 × 7 × 5) reste tiède, NTM ayant refroidi les déchets avant.
+- **À 100 degrés, l'eau bout** (vapeur, bulles, bruit) **et s'évapore** : quand il y a assez de chaleur
+  pour vaporiser toute la couche du haut (270 000 TU par bloc), elle disparaît d'un coup, puis la
+  suivante. Un ratelier découvert ne refroidit plus rien.
+- **Les crayons RBMK tendent vers la température de l'eau** (NTM les menait à 20 degrés) : tant que la
+  piscine dépasse 50 degrés, ils restent trop chauds pour sortir par l'automatisation.
+- **Refroidir avec NTM — l'échangeur de piscine** (`dohy:pool_exchanger`, onglet machines de Berskar) :
+  posé contre l'eau de la piscine, il prend le **caloporteur froid** de NTM (`hbm:coolant`) par un tuyau
+  de NTM et rend le **caloporteur chaud** (`hbm:coolant_hot`) par un autre. Chaque mB emporte 300 TU,
+  comme chez NTM ; il retire 25 TU/t par degré d'eau au-dessus de 20, jusqu'à 1 500 TU/t (de quoi tenir
+  quinze rateliers pleins). Ses deux cuves (8 000 mB) sont offertes aux tuyaux sur toutes ses faces par
+  la capacité de fluide de NeoForge : la froide ne prend que du caloporteur froid, la chaude ne rend que
+  le chaud. Pour boucler, le **réchauffeur à échange de chaleur de NTM** rend le caloporteur froid, et sa
+  chaleur peut faire bouillir une chaudière (turbine, courant) ou se perdre.
+- **Recette** (avec NTM) : 4 plaques d'acier, 2 tuyaux d'acier, 2 bobines de cuivre et un seau
+  (`PLP` / `CBC` / `PLP`).
+- **Lire la piscine** : clic droit sur l'échangeur (l'eau, ce qu'il retire, ses cuves) ; clic droit
+  accroupi la main vide sur un ratelier (ses alvéoles pleines, sa chaleur, la piscine).
+
+### L'accident de dénoyage
+
+- **Un ratelier qui garde du combustible chaud sans eau** (la piscine vidée ou bouillie, ou un ratelier
+  posé à sec) chauffe comme la gaine de zirconium d'un combustible usé dénoyé : il compte les secondes à
+  sec, dès que sa chaleur résiduelle dépasse 1 TU/t et qu'aucune face ne touche l'eau.
+- **À sec depuis 30 s** : il fume et grésille, les joueurs à moins de 32 blocs sont prévenus.
+- **À sec depuis 2 minutes** : le feu prend autour de lui (un essai toutes les 5 s), il relâche le
+  **radon dense de NTM** (le gaz des déchets nucléaires, presque chaque seconde quand il est plein) et des
+  **retombées de NTM** sur le sol à moins de 6 blocs (toutes les 10 s, si NTM abîme le monde). Son
+  rayonnement, sans eau pour l'arrêter, tue l'herbe alentour et quiconque s'approche.
+- **L'eau revenue** (une face d'eau, ou le ratelier noyé) ou le combustible refroidi l'arrête : le
+  compteur redescend de 5 par seconde. Le clic droit accroupi sur le ratelier dit depuis quand il est à
+  sec.
+
+### La lueur bleue de Tcherenkov
+
+- **Sous l'eau, le combustible chaud luit en bleu** : les électrons que son rayonnement arrache à l'eau
+  y vont plus vite que la lumière, et l'eau luit. La propriété `glow` (0 à 3) du ratelier allume un
+  voile bleu translucide et lumineux dans chaque alvéole pleine, du fond jusqu'au-dessus de la tête de
+  l'assemblage, et des étincelles et des voiles bleus montent dans l'eau.
+- **Son intensité** suit le plus vif de deux critères : la chaleur résiduelle (1, 30, 90 TU/t : un
+  ratelier plein de déchets chauds est au plus vif) ou le rayonnement (10, 100, 500 RAD/s, soit 100,
+  1 000 et 5 000 mSv/s au contact).
+- **Elle éclaire la piscine** (lumière 5, 8 ou 11) ; un ratelier à sec ou refroidi ne luit pas.
+
+## Le réacteur EPR (2026-12-09)
+
+Demande du joueur : « Parfait, j'aimerais maintenant un nouveau réacteur ntm », puis « EPR, aide toi de
+wikipedia et je voudrais un énorme multi bloc (genre 5x5x15), avec texture 3D dans la même DA que ntm
+next, cursed, space ».
+
+L'EPR (Framatome, EDF et Siemens ; Wikipédia, « EPR (nuclear reactor) ») est un réacteur à eau sous
+pression de troisième génération : **4 590 MW thermiques** (environ 1 650 MW électriques nets, 36 % de
+rendement), **quatre boucles**, **155 bar**, l'eau à 295 °C à l'entrée du cœur et à 320 °C à la sortie,
+la vapeur à 77 bar à l'entrée de la turbine ; **241 assemblages** de 265 crayons, 4,2 m de cœur actif,
+uranium enrichi à 5 % ou MOX gainé de M5 ; une double enceinte de 2,6 m de béton, quatre trains de
+sauvegarde indépendants et un **récupérateur de corium** sous la cuve. En service : Taishan 1 et 2,
+Olkiluoto 3, Flamanville 3 (pleine puissance en décembre 2025) ; Hinkley Point C en chantier.
+
+### Le multibloc
+
+- **`dohy:epr`** se pose d'un coup, la porte du sas vers le joueur, et se déploie derrière elle en
+  **5 × 5 au sol et 15 de haut** : 375 cases, la commande et 374 parties (`dohy:epr_part`, propriétés
+  `facing`, `x`, `y`, `z`). La pose est refusée, avec un message, si une seule case est occupée.
+- Chaque partie porte son morceau du modèle et ses boîtes de collision (les cases vides du haut se
+  traversent) et renvoie les clics à la commande. **Casser n'importe quelle partie rend le réacteur
+  entier en objet**, comme les grandes machines de l'agriculture ; une partie soufflée fait de même.
+- Dur (25) et presque insensible au souffle (1 200) : du béton et de l'acier d'enceinte.
+
+### Le modèle
+
+Le réacteur est **la cuve elle-même**, nue, ronde et lisse, comme sur les deux images données par le
+joueur : une planche en coupe d'une cuve de réacteur à eau sous pression et une image de synthèse d'une
+cuve d'EPR (refait le 2026-12-10 à la demande : « refais le modèle et les textures, je veux qu'elles
+soient lisses et rondes comme sur les images »), puis repris le même jour (« le socle doit être
+carré, et prend la palette de couleur des blocs de NTM NEXT pour la cuve ») : le socle redevient un
+bloc carré, et les aciers prennent les couleurs des blocs du réacteur à eau pressurisée de NTM NEXT.
+C'est un **vrai maillage**, plus des boîtes : `tools/epr_assets.py` décrit la machine en surfaces de
+révolution, le socle en bloc carré (pixels, 16 par bloc), en tire 11 985 facettes, les range case par
+case (le socle est coupé aux limites des cases) et écrit un fichier OBJ par case, que charge NeoForge
+(`"loader": "neoforge:obj"`) ; les états de bloc le tournent selon `facing`. De bas en haut :
+
+- **le socle** : un **bloc carré de béton** de 77 pixels de côté sur sa plinthe, sa **bande de danger**
+  jaune et noire en haut, tout autour, et son rebord d'acier ; sur la face avant, **la porte du sas**
+  (la commande, son écran d'état) entre **deux hublots ronds** sur le récupérateur de corium ; au milieu
+  de la dalle, l'ouverture ronde du puits de cuve, sous le fond de cuve ;
+- **quatre colonnes** sur les diagonales et **une ceinture d'appui** au pied de la virole : elles
+  portent la cuve et laissent voir tout le fond ;
+- **la cuve** : le **fond hémisphérique**, un ton plus sombre (sans traversée, comme sur l'EPR), la
+  virole et ses deux cordons de soudure, la virole porte-tubulures, plus épaisse ;
+- **huit tubulures forgées**, deux par face (les quatre boucles), leur congé contre la virole, leur
+  alésage dans l'ombre : **bride bleue, froide : l'eau alimentaire entre** ; **bride rouge, chaude : la
+  vapeur dense sort** ;
+- **les brides** de la cuve et du couvercle, leur joint, la **couronne de 44 goujons** ;
+- **le couvercle bombé**, ses quatre oreilles de levage et la **forêt des 89 mécanismes de grappes** :
+  un par grappe de commande du cœur, rangés comme elles (adaptateur, tube, bobines toutes à la même
+  hauteur, tube de course et son bouchon), d'où sortent **leurs tiges, qui bougent avec les grappes**
+  (voir « Les grappes bougent », plus bas).
+
+**La cuve est ronde** : 48 facettes par tour (20 pour les tubulures, 6 pour les mécanismes), des fonds
+en vraies calottes, de pôle à pôle. **Elle est lisse** : chaque matière (acier de cuve, fond, pièces
+forgées, soudure, acier poli, acier brut, tubes, bobines, bleu, rouge, béton, ombre) est une image de
+sa couleur sous la lumière, rangée par direction — la longitude et la latitude de la normale — et
+chaque sommet y prend le point de sa normale lissée. D'une facette à l'autre l'éclairage glisse sans
+marche, reflet compris, et le jeu n'ombre plus rien lui-même (`"shade_quads": false`, sans occlusion
+ambiante). La lumière vient d'en haut, de devant et de la gauche ; elle tourne avec la machine.
+
+**Les couleurs sont celles des blocs de NTM NEXT.** Les aciers prennent la palette de son réacteur à
+eau pressurisée : un gris d'ardoise à peine bleu-violet. Le relevé (la couleur moyenne et les cinq
+tons principaux de chaque texture, lus dans le jar en CI ; aucune image gardée, rien de copié) :
+
+| Matière de l'EPR | Couleur | Prise sur (NTM NEXT 1.0.5) |
+|---|---|---|
+| Acier de cuve | `#62626c` | `pwr_casing` (`#5c5c65`, `#686871`) |
+| Fond de cuve | `#5a5a66` | `pwr_block` (`#52525e`, `#64646e`) |
+| Pièces forgées (brides, tubulures, oreilles) | `#787884` | le ton clair de `pwr_block` |
+| Soudures | `#3f3f4b` | le ton sombre de `pwr_block` |
+| Acier brut (colonnes, écrous, cadres) | `#444450` | le ton sombre de `pwr_casing` |
+| Tubes des mécanismes | `#939399` | `pwr_control_top` (`#939393`, `#a7a7a7`) |
+| Bobines | `#3b464f` | `pwr_control_side` (`#3b464f`) |
+| Acier poli (goujons) | `#a7a7ae` | le ton clair de `pwr_control_top` |
+| Béton du socle | `#7d7d7d` | `concrete` (`#797979`, `#7d7d7d`) |
+| Bande de danger, cadre de la porte | `#f3cc00` et `#262626` | `concrete_ext_hazard` |
+
+Les brides des tubulures restent peintes, bleue (froide) et rouge (chaude) : elles disent où brancher
+l'eau et la vapeur.
+
+Les décors sont peints (128 × 128, lisses), dans l'esprit de NTM NEXT : la porte et ses trois écrans
+(arrêt, marche, alarme), les hublots, le fond du puits, le bain de corium, et la bande de danger (une
+rangée par face du socle, chacune éclairée selon sa face ; les rayures se suivent d'une face à la
+suivante). L'écran de la porte luit. Quand
+le corium est dans le récupérateur, **les deux hublots rougeoient et le fond du puits s'emplit d'un
+bain d'oxydes fondus**, croûté de noir, éclairés même la nuit (la commande prend l'état `corium=true`,
+et son maillage porte ces trois lumières). Rien n'est copié de NTM ni des images données.
+
+Les boîtes de collision viennent des mêmes cotes, en gros (jamais un cube entier : une case pleine
+arrêterait la lumière du ciel au-dessus de ses voisines). L'objet est le réacteur au dixième, le même
+maillage à 20 facettes par tour. Retirés du premier modèle : le berceau et le palonnier jaunes, la
+plaque antisismique, les feux d'obstacle (son socle carré, retiré avec eux, est revenu à la demande,
+redessiné).
+
+**Les grappes bougent** (demandé le même jour : « ajoute une animation des barres de contrôle »). Les
+89 mécanismes s'arrêtent plus bas (leur bouchon à 226 pixels) ; de chacun sort sa **tige**, que le jeu
+dessine (`EprRenderer`) : elle monte quand sa grappe sort, jusqu'à 12 pixels au-dessus du bouchon pour
+une grappe toute sortie, et redescend quand elle rentre. Son bout porte **la couleur de son groupe**
+(rouge, jaune, vert, bleu, violet : les groupes du pupitre, dans les tons des grappes du RBMK de NTM
+NEXT). Sur le couvercle, on voit donc d'un coup d'œil :
+
+- à l'arrêt, toutes les tiges en bas, leurs bouts de couleur posés sur les bouchons ;
+- au démarrage, les 53 grappes d'arrêt qui sortent ensemble (50 secondes pour toute la course), puis
+  les 36 grappes de pilotage qui se règlent (15 à 45 % insérées en marche) ;
+- à l'arrêt d'urgence, toutes qui tombent, en deux secondes.
+
+Le serveur envoie les grappes (leur insertion et leur groupe, `EprConsoleNet.Rods`) aux joueurs à moins
+de 64 blocs : tous les deux ticks quand elles bougent, toutes les deux secondes sinon. Le client glisse
+d'un envoi à l'autre, sans à-coup ; tant qu'il ne sait rien (en arrivant), il les montre en bas. Les
+tiges prennent la lumière du couvercle et la matière « tige » du modèle (blanche, l'éclairage cuit
+dedans comme pour les autres), teintée face par face : l'acier poli, puis le bout de couleur.
+
+### Le cœur et la vapeur
+
+Le cœur tourne dans `EprCore` (la physique, sans rien de Minecraft) ; `EprBlockEntity` le relie au
+monde : l'eau, la vapeur, le combustible, le bore. Échelle : **1 TU/t = 10 kW**, l'EPR fait donc
+**459 000 TU/t** à pleine puissance (4 590 MW thermiques), 1 905 TU/t par assemblage.
+
+**Le combustible.** Les assemblages de REP de NTM NEXT (`hbm:pwr_fuel_*`), un objet par assemblage,
+**241 places**. Chacun porte l'énergie que NTM lui donne dans son propre REP (rendement × chaleur par
+flux) : 5 milliards de TU pour l'uranium moyennement enrichi (`meu`), soit 36 h à pleine puissance,
+jusqu'à 12,5 milliards pour le schrabidium. L'EPR n'en tire pas plus de chaleur que NTM : il la tire
+plus vite — et, depuis le rendement × 9, il en fait neuf fois plus de vapeur (voir « La centrale »).
+Il brûle assemblage par assemblage (un neuf prend plus de puissance qu'un usé) ; un assemblage épuisé
+sort tout seul, cuve ouverte, en **`hbm:pwr_fuel_hot_*`, chaud : à refroidir dans la piscine** (ou
+neuf, s'il n'avait pas servi).
+
+| Combustible | Énergie (milliards de TU) | Réactivité d'un cœur neuf | Neutrons retardés |
+|---|---|---|---|
+| `meu` (uranium à 5 %) | 5 | 15 000 pcm | 650 pcm |
+| `heu235`, `heu233` | 7,5 | 25 000, 26 000 | 650, 270 |
+| `mox`, `mep` (plutonium) | 7,5 | 14 000, 16 000 | 420, 360 |
+| `hep239`, `hep241` | 10 | 26 000, 27 000 | 210, 540 |
+| `men`, `hen237`, `mea`, `hea242` | 7,5 à 10 | 14 000 à 24 000 | 260 à 450 |
+| `hes326`, `hes327` (schrabidium) | 12,5 | 32 000, 34 000 | 180, 160 |
+| `bfb_am_mix`, `bfb_pu241` (surgénérateurs) | 0,625 | 6 000, 7 000 | 300, 400 |
+
+Moins de neutrons retardés, c'est un cœur plus nerveux. Un cœur incomplet perd des neutrons : il faut
+environ 70 assemblages d'uranium pour diverger, et la régulation ne monte pas au-delà de 2 500 TU/t par
+assemblage chargé (un tiers de cœur : 44 %).
+
+**La neutronique.** Cinétique ponctuelle à un groupe de neutrons retardés, en approximation du saut
+prompt : une chute des grappes fait tomber la puissance d'un coup à quelques pour cent. La réactivité :
+le combustible, les **grappes de pilotage** (2 500 pcm) et **d'arrêt** (7 500 pcm, courbe en S), le
+**bore** (9 pcm par ppm, un tiers de moins avec du plutonium), le **xénon** (2 700 pcm à l'équilibre à
+pleine puissance, près de 5 000 cinquante minutes après un arrêt : il peut empêcher de redémarrer, son
+temps est divisé par dix), et les contre-réactions, négatives : Doppler (−2,5 pcm par degré de
+combustible) et modérateur (−30 pcm par degré d'eau, moins avec beaucoup de bore).
+
+**La thermique.** La chaleur (93,5 % prompte, 6,5 % de chaleur résiduelle en quatre groupes, de 10 s à
+2 h) chauffe le primaire (3,3 millions de TU par degré), avec les pompes (3 600 TU/t). Les générateurs
+de vapeur la reprennent tant qu'ils ont de l'eau, d'autant plus que le primaire dépasse 292 degrés
+(la vapeur à 77 bar) : la température moyenne suit d'elle-même le programme, 292 degrés à puissance
+nulle, **295,2 → 319,8 degrés à pleine puissance** (Wikipédia : 295,2 et 320). La pression suit les
+variations rapides de température, le pressuriseur la ramène à 155 bar.
+
+**La vapeur.** L'eau alimentaire (l'eau de NTM, `minecraft:water`) entre par les brides des **quatre
+tubulures bleues** dans les générateurs de vapeur (36 millions de mB ; on ne les dessine pas, on voit
+la cuve). La chaleur la vaporise en **vapeur dense de NTM (`hbm:hotsteam`, 300 degrés)**, 10 mB par mB
+d'eau — comme chez NTM, l'eau en vapeur puis la vapeur en vapeur dense — mais **neuf fois plus que lui
+pour la même chaleur** : 220 TU y vaporisent 9 mB d'eau, là où NTM en vaporise un (le rendement de
+l'EPR, `EprBlockEntity.YIELD`, depuis le 2026-12-10). À pleine puissance : **187 770 mB/t de vapeur
+dense** pour 18 777 mB/t d'eau. Elle sort par les brides des **quatre tubulures rouges** (9 millions
+de mB de réserve) vers les turbines de NTM, qui la détendent en vapeur puis en vapeur basse pression
+(une tour de refroidissement rend l'eau) : 22 HE par mB de vapeur dense pour une turbine parfaite,
+18,7 pour un Léviathan (85 %), la seule turbine qui avale ce débit — **3,5 MHE/t** (voir « La
+centrale »). Si personne ne la prend, les **soupapes de décharge** la rejettent à l'atmosphère (nuages
+devant les tubulures rouges, sifflement) et l'eau est perdue.
+
+**Les piquages** sont les brides des huit tubulures, à la dixième rangée de blocs (9 au-dessus du
+socle), deux par face : vu de face, la bleue à gauche, la rouge à droite ; puis, en tournant, la même
+alternance sur chaque face. Un tuyau se branche sur la face extérieure de la bride.
+
+**Les piquages préviennent NeoForge** (2026-12-10). Une partie du réacteur n'a pas d'entité de bloc :
+NeoForge n'invalide donc rien quand elle apparaît ou disparaît. Les conduits de NTM NEXT regardent à
+nouveau leur voisin et s'en moquent, mais un tuyau qui garde en mémoire la capacité de la case voisine
+(`BlockCapabilityCache`, comme les bus d'AE2) ne voyait pas une bride posée après lui, et continuait de
+verser dans la cuve d'un réacteur cassé. `EprPartBlock` appelle maintenant
+`level.invalidateCapabilities` à la pose et au retrait, comme NeoForge le demande aux blocs sans entité.
+
+**Le bore.** Le primaire est rempli à 2 500 ppm (eau de rechargement). La dilution est gratuite ; monter
+le bore puise dans une réserve, qu'on remplit de **poudre ou de lingots de bore de NTM** (50 ppm) ou de
+**borax** (20 ppm), par la case de bore.
+
+**La conduite.** Tout est automatique :
+
+1. **Démarrer** : les grappes d'arrêt sortent (50 s) si la marge d'arrêt, grappes de pilotage en bas,
+   dépasse 1 000 pcm — sinon le primaire est d'abord boré.
+2. **Approche de la criticité** : les grappes de pilotage sortent, puis le bore est dilué jusqu'à une
+   période d'une quinzaine de secondes ; la puissance monte d'elle-même.
+3. **Montée en puissance** : la consigne court à 1 % par seconde ; les grappes de pilotage suivent ; le
+   bore les garde entre 15 et 45 % d'insertion. Pleine puissance environ 7 min 30 après le démarrage
+   d'un cœur neuf.
+4. **Arrêter** : les grappes descendent (50 s).
+
+**Le rechargement.** Cuve ouverte (à l'arrêt, grappes en bas, puissance sous 0,1 %) : les assemblages
+épuisés sortent dans la case des sortis, les neufs de la case des neufs entrent, un toutes les
+demi-secondes, si la marge d'arrêt, toutes grappes insérées, reste au-dessus de 2 000 pcm (sinon le
+primaire est boré d'abord). Entonnoirs, convoyeurs de NTM et bus d'AE2 atteignent les cases par la
+porte et par tout le radier.
+
+**Les protections** : arrêt d'urgence (les grappes tombent en 2 s) sur puissance neutronique (109 %),
+puissance d'un assemblage (2 860 TU/t), période (3 s), pression primaire (166 et 131 bar), température
+moyenne (325 degrés), marge à l'ébullition (15 degrés), niveau des générateurs de vapeur (25 %), cœur
+découvert (le primaire à moins de la moitié de son eau). Les voyants de la porte, lumineux, disent arrêt
+(ambre), marche (vert) ou alarme (rouge, aussi tant que le cœur est abîmé).
+
+**À la main** : un clic sur n'importe quelle partie ouvre la **salle de commande** (ci-dessous) ;
+accroupi, l'état du réacteur s'écrit dans le chat (puissance, températures, pression, grappes, bore,
+xénon, cœur, vapeur, sûreté, cases) ; un assemblage neuf ou du bore en main, il le prend. Casser le
+réacteur rend ses cases et les assemblages de la cuve (neufs, ou chauds) — sauf le cœur fondu (voir
+« La sûreté »).
+
+| Vérifié en jeu (NTM NEXT 1.0.5) | Résultat |
+|---|---|
+| 241 assemblages `meu` par la case des neufs | chargés, marge d'arrêt 17 506 pcm à 2 500 ppm |
+| 10 poudres de bore | réserve de 500 ppm |
+| Démarrage, 10 min, eau pleine, turbine qui prend tout | 99,9 %, 307,3 degrés (295,2 → 319,5), 155,0 bar, bore 1 538 ppm, pilotage à 14 % |
+| Un tick à pleine puissance | 186 960 mB de vapeur dense (`hbm:hotsteam`) à 99,8 % (2026-12-10 ; 20 640 avant le rendement) |
+| Piquages de vapeur (brides des quatre tubulures rouges, face dehors) | 1 500 mB pris à chacune ; rien par le dessus ni par les anciennes vannes des coins |
+| Piquages d'eau (brides des quatre tubulures bleues) | 1 000 mB entrés par chacune ; les anciens piquages du radier sont fermés ; la lave refusée |
+| Objets par le radier | 2 assemblages `mox` dans la case des neufs |
+| Vapeur que personne ne prend | réserve pleine (9 000 000 mB), 187 155 mB/t rejetés, nuages devant les tubulures rouges (2026-12-10 ; 20 710 avant le rendement) |
+| Eau coupée à pleine puissance | arrêt d'urgence « niveau bas des GV » après 1 450 ticks, à 25 % |
+| 3 s après | puissance 5,2 %, chaleur résiduelle 20 564 TU/t, voyants rouges |
+| Cuve ouverte, assemblage à moitié usé | sort en `hbm:pwr_fuel_hot_meu` ; l'épuisé sort seul |
+| Casser un réacteur chargé de 30 | 1 EPR et 64 assemblages au sol |
+| Réacteur cassé puis reposé, conduits de NTM restés en place (2026-12-10) | ils se détachent puis se raccordent seuls ; l'eau restée dans la tour de refroidissement (10 000 mB) repart vers le réacteur |
+| Un cache de capacité de NeoForge sur une bride bleue, réacteur cassé puis reposé (2026-12-10) | avant le correctif : il garde la cuve du réacteur cassé, puis une cuve périmée ; après : plus rien, puis la nouvelle cuve |
+
+### La centrale : deux Léviathan (2026-12-10)
+
+Demandé : « Augmente le rendement de EPR pour qu'il ne fonctionne qu'avec des turbines leviathan ».
+Deux choix faits à la question : **neuf fois**, et la chaleur des pompes à l'arrêt gardée.
+
+**Le rendement.** Chez NTM, 220 TU font d'un mB d'eau 10 mB de vapeur dense, dont la détente rend
+220 HE : une TU, une HE. L'EPR faisait de même — 459 000 TU/t, 459 000 HE/t, que quatre turbines
+industrielles avalaient (essayé le matin : 457 956 HE/t). Il vaporise maintenant **neuf fois plus d'eau
+pour la même chaleur** (`EprBlockEntity.YIELD`).
+
+- **Le cœur n'en sait rien** : sa chaleur, ses températures, ses délais et ses protections sont ceux
+  d'avant (`EprCore` n'a pas changé d'une ligne de calcul ; `tools/EprCoreTest.java` tient ses nombres
+  de référence).
+- **Seul le secondaire a changé d'échelle** : tout ce qui s'y compte en mB est neuf fois plus grand —
+  les générateurs de vapeur (36 millions de mB), la réserve de vapeur (9 millions), les bâches ASG
+  (3,6 millions chacune, 1 350 mB/t, remplies à 900 mB/t) — pour que les niveaux, les seuils et les
+  durées restent les mêmes. La bâche de l'enceinte est de l'eau du primaire : elle garde son échelle
+  (4 500 mB d'eau alimentaire en font 500).
+- **L'écran** reçoit les mêmes entiers courts qu'avant et multiplie par le rendement.
+- **Une sauvegarde d'avant est convertie au chargement** (elle n'a pas la clé `yield`) : un réacteur
+  déjà posé retrouve ses niveaux, au lieu de se réveiller presque à sec.
+- **Le combustible** ne dure ni plus ni moins : chaque assemblage rend neuf fois plus de vapeur.
+
+**Pourquoi le Léviathan.** Une turbine à vapeur industrielle de NTM prend au plus un cinquième de sa
+cuve par tick : 15 000 mB/t de vapeur dense (le matin, à 10 410 mB/t, NTM l'affichait à 69 %). Pour
+187 000 mB/t il en faudrait treize, et treize autres pour la vapeur qu'elles rendent. Le Léviathan
+(`hbm:machine_chungus`, 5 × 5 × 15, deux cuves d'un milliard de mB) vide sa cuve à chaque tick, à 85 %
+de rendement.
+
+| Machine de NTM | Nombre | Rôle |
+|---|---|---|
+| Léviathan, levier tiré une fois : **vapeur dense** (HP) | 1 | 187 000 mB/t de vapeur dense → dix fois plus de vapeur ; 318 000 HE/t |
+| Léviathan, levier laissé : **vapeur** (BP) | 1 | 1 870 000 mB/t de vapeur → 18 700 mB/t de vapeur basse pression ; 3 178 000 HE/t |
+| Grande tour de refroidissement (`hbm:machine_tower_large`) | 2 | 10 000 mB/t chacune ; il y en a 18 700 à condenser (93,5 %) |
+| FEnSU (`hbm:machine_battery_redd`) | 1 | il reçoit tout : 70 MHE par seconde |
+
+**Le montage essayé** (en CI, avec les mods du serveur : NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1,
+CrankShaft 1.7.1 ; tout posé comme le joueur le pose, les multiblocs par leur pose, les conduits et les
+câbles un par un, le levier tiré à la main). Le réacteur regarde le nord, son pupitre devant lui ; la
+salle des machines est derrière.
+
+- **Les deux Léviathan** sont côte à côte, couchés nord-sud, cinq cases entre eux. Un Léviathan a un
+  petit bout (l'alternateur) et un gros (la turbine, sa partie large de quatre cases). **Trois piquages
+  de fluide**, qui prennent ou rendent selon le fluide du conduit : un de chaque côté de la partie
+  large, au sol, contre le corps étroit ; un au milieu du gros bout, à deux blocs du sol. **La sortie de
+  courant** est au sol, au milieu du petit bout. **Le levier** est sur le flanc droit de la partie
+  large (le gros bout vers soi), à côté du piquage, à un bloc du sol. Posé vers le sud, cœur en
+  (0, 0, 0) : piquages en (−2, 0, 0) à l'ouest, (2, 0, 0) à l'est, (0, 2, 4) au sud ; courant en
+  (0, 0, −10) au nord ; levier en (2, 1, 1), face est.
+- **Vapeur dense** (`hbm:hotsteam`) : un conduit descend de la bride rouge de la face arrière, file
+  entre les deux machines et entre dans le flanc du premier Léviathan. Il ne s'y raccorde **qu'une fois
+  le levier tiré** : avant, la machine n'en veut pas.
+- **Vapeur** (`hbm:steam`) : un collecteur derrière les deux machines, du gros bout de l'une au gros
+  bout de l'autre.
+- **Vapeur basse pression** (`hbm:spentsteam`) : du flanc du second Léviathan au couloir d'une case
+  entre les deux tours (9 × 9 au sol, 13 de haut) ; le conduit y touche trois piquages de chacune.
+- **Eau** (`minecraft:water`) : le long de l'autre flanc des deux tours, puis vers la bride bleue de la
+  face est du réacteur.
+- **Courant** : un câble (`hbm:cable`) devant les deux sorties, jusqu'à un pied du FEnSU.
+
+96 conduits universels (`hbm:fluid_pipe`), chacun réglé sur son fluide, et 19 câbles.
+
+**Pas de volant.** Le Léviathan n'emmagasine rien : réacteur à pleine puissance, la centrale rend
+3,42 MHE/t en moyenne sur ses cinq premières secondes, 3,49 ensuite.
+
+**À l'arrêt aussi.** Les pompes primaires chauffent le primaire (3 600 TU/t) et les générateurs de
+vapeur évacuent cette chaleur : un réacteur à l'arrêt, même sans combustible, donne encore un filet de
+vapeur tant qu'il a de l'eau — 27 570 HE/t aux deux Léviathan (3 604 avant le rendement). Gardé, à la
+demande.
+
+**L'eau tourne en boucle** : les tours rendent aux générateurs de vapeur ce que les turbines ont pris,
+le niveau de l'EPR ne bouge plus. Il faut seulement la première eau, par une bride bleue (27 millions
+de mB à l'essai ; les machines en gardent environ 56 000 en route).
+
+**Sans Léviathan.** La vapeur que les turbines ne prennent pas part aux soupapes, et l'eau avec. Conduit
+de vapeur dense cassé à pleine puissance : la réserve pleine, 187 155 mB/t rejetés, 18 715 mB/t d'eau
+perdus ; les bâches ASG démarrent à 30 %, l'arrêt d'urgence « niveau bas des GV » tombe à 25 % : parti
+de 75 % d'eau, cela fait 50 secondes (d'après les débits mesurés). Des turbines industrielles suffisent
+encore **à puissance réduite** : deux sur la vapeur dense et deux derrière avalent 30 000 mB/t, soit la
+consigne à 16 % (calculé d'après leurs cuves, pas essayé).
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| Une sauvegarde d'avant le rendement (3 000 000 mB d'eau, 500 000 de vapeur, ASG 400 000 / 200 000 / 0 / 400 000) | relue : 27 000 000, 4 500 000, ASG 3 600 000 / 1 800 000 / 0 / 3 600 000 ; réécrite et relue : inchangée |
+| Les machines posées | Léviathan : 201 cases, 4 piquages ; tour : 1 053 cases, 12 piquages ; FEnSU : 450 cases, 6 pieds — aux places lues dans les données de NTM |
+| Avec Space 1.0.2 | le Léviathan est sa variante (`ChungusSpaceBlockEntity`) ; rendement lu sur la machine : 0,85 |
+| Le levier du Léviathan HP, tiré à la main | de vapeur → vapeur basse pression à vapeur dense → vapeur ; cuves d'un milliard de mB |
+| Les raccords | 21 attendus, tous faits ; celui du conduit de vapeur dense seulement après le levier ; aucun le long d'une paroi sans piquage |
+| Eau par la bride bleue de l'est, vapeur par la rouge du sud | 27 000 000 mB entrés par la bleue (75 % de 36 000 000), 0 par la rouge |
+| Vapeur à pleine puissance (99,8 %, 457 013 TU/t) | 186 960 mB/t, tout pris par le Léviathan HP, 0 rejeté, réserve vide |
+| Léviathan HP | 186 960 mB/t de vapeur dense → 1 869 600 mB/t de vapeur, **317 832 HE/t** |
+| Léviathan BP | 1 869 600 mB/t de vapeur → 18 696 mB/t de vapeur basse pression, **3 178 319 HE/t** |
+| En tout | **3 496 151 HE/t** : 7,65 HE par TU (9 × 0,85), 7,63 fois la centrale du matin ; les mêmes nombres à deux essais |
+| Ce que NTM affiche | Léviathan HP 318 kHE, Léviathan BP 3,18 MHE ; tours 9 350 mB sur 10 000 chacune ; FEnSU +69,99 MHE/s |
+| Tours de refroidissement | 18 696 mB/t condensés à deux, jamais pleines (au plus 9 351 mB sur 10 000), panaches |
+| Eau de l'EPR, boucle fermée | 26 944 362 → 26 944 357 mB en 660 ticks |
+| FEnSU | 3 496 151 HE/t stockés, tout ce que sortent les turbines |
+| L'écran du réacteur | 187 110 mB/t, 75 % d'eau ; les entiers envoyés tiennent en 16 bits (2 994, 20 772) |
+| Réacteur à l'arrêt, sans combustible | 1 474 mB/t de vapeur dense, 27 570 HE/t |
+| Pupitre | lié à 9 blocs, écrans en marche, 997 ‰ côté client |
+| Conduit de vapeur dense cassé, à pleine puissance | réserve 9 000 000 mB, 187 155 mB/t rejetés, « SOUPAPES DES GV OUVERTES » à l'écran, 18 715 mB/t d'eau perdus |
+| Eau perdue, depuis 40,5 % | ASG au tick 204 à 29,94 % (203 calculés), arrêt d'urgence « niveau bas des GV » au tick 339 à 24,95 % (135 ticks après, 135 calculés) : les durées de l'ancienne échelle (2 080 mB/t vaporisés, 600 d'ASG) |
+
+**Avec la turbine modulaire de NTM: Cursed** (essayé le 2026-12-10, Cursed 1.0.1). Demandé : « Avec ntm
+cursed addon le réacteur est compatible avec les turbines custom ? ». Oui : elle se branche comme le
+Léviathan. Ses piquages de vapeur sont sur le réseau de tuyaux de NTM et prennent la vapeur dense ; on
+les règle d'un clic droit avec l'identifiant de fluide de NTM, puis on assemble la turbine d'un clic
+droit, main vide, sur son cœur. Un piquage reçoit la vapeur de son étage et rend la suivante, par ses deux
+côtés : de la vapeur dense entre à l'est du premier, sa vapeur sort à l'ouest vers le second, dont la
+vapeur basse pression ressort à l'est vers les tours. Chaque étage prend toute la vapeur qui lui arrive :
+rien ne part aux soupapes.
+
+**Son courant ne suit pas la vapeur, mais ses générateurs.** Régulée à 60 tours/s, elle laisse passer le
+surplus de vapeur sans travailler (son admission tombe à 8 %) ; chaque générateur y donne 28 424 HE/t,
+comme le dit son code. Son arbre fait au plus 300 blocs : 98 générateurs derrière deux étages, soit
+2,8 MHE/t, **moins que les deux Léviathan** (3,5 MHE/t). Avec l'**Overdrive III** de NTM posé sur son cœur (un
+clic droit), elle tourne à 107 tours/s en moyenne et donne près de 9 MHE/t, **2,6 fois les deux
+Léviathan** : c'est l'équilibrage de Cursed.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, Space 1.0.2, Cursed 1.0.1, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| La turbine essayée | cœur, arbre, étage de vapeur dense (piquage latéral et aubes 9 × 9), séparateur 9 × 9, étage de vapeur (piquage latéral et aubes 9 × 9), 98 générateurs 3 × 3 : 300 blocs de long, 105 pièces, masse 90,1 |
+| Les piquages, réglés à l'identifiant de fluide de NTM (`hbm:fluid_identifier_multi`) | vapeur dense, vapeur ; assemblée d'un clic : 2 étages, charge 490 |
+| Les raccords | 14 attendus, tous faits ; la prise de courant de Cursed, posée sous le premier générateur, liée au cœur |
+| Vapeur à pleine puissance (99,8 %) | 186 960 mB/t, tout pris, 0 rejeté ; 18 696 mB/t de vapeur basse pression aux deux tours |
+| Courant, régulée à 60 tours/s | 60,00 tours/s (59,99 à 60,01), admission 7,9 % : **2 785 598 HE/t**, 28 424 par générateur ; 0,80 fois les deux Léviathan |
+| Avec l'Overdrive III | la régulation oscille de 93 à 121 tours/s, 107 en moyenne : **8 978 891 HE/t**, 91 621 par générateur ; 2,57 fois les deux Léviathan ; rien ne casse (d'après son code, l'arbre siffle au-dessus de 65 tours/s) |
+| Branchée sur un réacteur déjà à pleine puissance | elle s'emballe quelques secondes, jusqu'à 500 tours/s (11,6 MHE/t en moyenne sur la première demi-minute), puis se cale à 60 |
+| Ce que Cursed et NTM affichent | cœur : 60,00 tours/s, masse 90,10 ; piquage : vapeur dense, 1 871 300 mB de vapeur rendus, 2,79 MHE ; FEnSU : +55,7 MHE/s |
+| Eau de l'EPR, boucle fermée | 26 944 361 → 26 944 356 mB en 660 ticks |
+
+### La salle de commande
+
+L'écran du réacteur (`EprMenu`, `EprScreen`), au style du kit de DoHy, ouvert d'un clic sur n'importe
+quelle partie (il reste ouvert à 16 blocs de la porte). Deux onglets après le titre : **CONDUITE**
+(ci-dessous) et **SÛRETÉ** (voir « La sûreté ») ; l'écran rouvre le dernier. Onglet CONDUITE :
+
+- **la carte du cœur** : les 241 positions comme dans le vrai cœur (17 rangées, de 7 à 17 assemblages),
+  chaque assemblage coloré selon son usure, du bleu (neuf) au brun (épuisé) en passant par le vert, le
+  jaune et l'orange ; un point violet marque le plutonium ; la carte luit en bleu quand le réacteur
+  tourne ; une bulle donne le combustible et l'usure de chaque assemblage ;
+- **la puissance** (en % et en TU/t), sa jauge et la **consigne**, réglable de 1 en 1 ou de 10 en 10
+  (le plafond s'affiche s'il la limite) ;
+- les boutons **DÉMARRER / ARRÊTER / RÉARMER**, **ARRÊT D'URGENCE** (les grappes tombent), et, cuve
+  ouverte, **VIDER LA CUVE** (tous les assemblages sortent, un par demi-seconde : ceux qui ont servi
+  sortent chauds) ;
+- **le primaire** : température moyenne, branches chaude et froide, pression, combustible ;
+- **la conduite** : les grappes d'arrêt et de pilotage (jauges d'insertion), le bore et sa réserve, le
+  xénon, la réactivité, la période, la chaleur résiduelle ;
+- **la vapeur** : le niveau des générateurs, la vapeur produite (mB/t), la réserve, les soupapes ;
+- les trois cases (assemblages neufs, bore, assemblages sortis) et l'inventaire, avec le clic
+  majuscule ;
+- en tête, l'état (EN MARCHE, DÉMARRAGE, À L'ARRÊT, ARRÊT D'URGENCE, FUSION DU CŒUR) et l'alarme du
+  moment (le stade de l'accident grave, le cœur découvert ou endommagé, la cause de l'arrêt d'urgence, le
+  bore qui manque, les soupapes du pressuriseur ou des GV, le niveau bas des GV, moins de deux trains) ;
+- un démarrage refusé dit pourquoi, quelques secondes sous les boutons (cœur fondu, endommagé, primaire à
+  remplir, deux trains requis, cuve vide), et en clair dans le chat.
+
+Les mesures passent par les données synchronisées du menu (des entiers de 16 bits, mis à l'échelle),
+la carte du cœur avec (un octet par assemblage) ; les boutons, par le clic de menu du jeu.
+
+| Vérifié en jeu | Résultat |
+|---|---|
+| Cœur en trois tiers d'usure et assemblages de MOX, démarrage, écran ouvert | 99,7 % ; carte en bleu, vert et jaune, points violets |
+| Consigne −10, −10, +1 | 81 %, la puissance la suit (80,7 %) |
+| Bouton d'arrêt d'urgence | arrêt d'urgence « manuel », grappes d'arrêt en bas |
+| Réarmer, attendre, vider la cuve | cuve ouverte, 241 assemblages sortis, 0 restant |
+
+### Le pupitre de conduite (2026-12-10)
+
+Demandé : « je voudrais aussi le même système de contrôle que le RBMK avec un multibloc station
+console (NTM NEXT) ».
+
+**Le multibloc** (`dohy:epr_console`, `EprConsole`, `EprConsoleBlock`, `EprConsolePartBlock`) : 5 de
+large, 3 de haut, 2 de profondeur. Devant, **un pupitre incliné** de cinq modules — au milieu, l'arrêt
+d'urgence, un champignon rouge sur son socle jaune ; derrière, **un mur d'écrans** : le grand (la carte
+du cœur) entre deux colonnes de trois petits. La rangée de devant n'a qu'un étage : on voit le mur
+par-dessus le pupitre. Même fabrication que la cuve : un maillage par case (`tools/epr_assets.py`), les
+mêmes matières lisses, des décors peints. Il se pose d'un bloc (le module du milieu), tourné vers soi ;
+casser une partie rend le pupitre entier.
+
+**Le pupitre est vivant**, comme celui du RBMK (demandé : « le pupitre de conduite doit être animé et
+fonctionnel comme celui du RBMK ») : à moins de 32 blocs, ses sept écrans montrent le réacteur en direct
+(`EprConsoleRenderer`, `EprConsolePainter`).
+
+- **Le grand écran** : l'état et la puissance en tête ; **la carte du cœur**, chaque assemblage à la
+  couleur de sa puissance, une barre par grappe à la couleur de son groupe, longue comme son insertion —
+  on y voit les grappes monter et descendre ; à gauche le bore, le xénon, la température du combustible,
+  l'assemblage le plus chargé et la marge d'arrêt ; à droite les deux familles de grappes et le pilotage
+  (AUTO et sa consigne, MANU et sa cible de bore) ; en bas, l'alarme du moment.
+- **Les six petits** sont les six écrans de mesure du pupitre, leur valeur en grand ; celui de la
+  puissance trace sa courbe, seconde après seconde.
+- **Les touches du plan incliné** s'allument : vertes en marche, ambre à l'arrêt (fixes en pilotage
+  manuel), rouges et rapides en alarme, quand un cadre rouge bat autour du grand écran ; un témoin bat
+  chaque seconde au coin de l'écran.
+
+L'image des écrans est une texture par pupitre (272 × 396, huit points par pixel de modèle, une police
+de 5 × 7 points dessinée dans le code), repeinte quand l'état change, au tick du client ; elle se dessine
+à pleine lumière : le pupitre luit la nuit. Plus loin que 32 blocs, ou sans réacteur, il reste les écrans
+peints du modèle, que le serveur tient à l'état du réacteur chaque seconde (la propriété `etat` des
+parties) : **éteints** sans réacteur, puis **arrêt** (bleu et ambre), **marche** (cyan et vert),
+**alarme** (rouge).
+
+**La liaison.** Posé, le pupitre se lie au réacteur EPR chargé le plus proche, à **48 blocs** au plus ;
+le bouton LIER de son écran passe au suivant. **L'outil de liaison du RBMK de NTM** (`hbm:rbmk_tool`)
+fait le même geste que pour un RBMK (`EprLink`) : clic droit sur le réacteur, il retient sa position ;
+clic droit sur le pupitre, il le lie. Accroupi, main vide, le pupitre dit à quel réacteur il est lié.
+Plusieurs pupitres peuvent commander le même réacteur. Le pupitre ne porte aucune physique : tout est
+au réacteur.
+
+**Les grappes, une par une** (`EprRods`, `EprCore`). Les 89 grappes de commande ont chacune leur
+position, aux places des 89 mécanismes du couvercle : **36 de pilotage** (2 500 pcm en tout) et **53
+d'arrêt** (7 500 pcm) — ce partage est celui de DoHy, pas un relevé du vrai. **Cinq groupes de
+couleur**, comme sur le pupitre du RBMK : rouge, jaune et vert pour l'arrêt (entrelacés dans tout le
+cœur : 17, 16 et 20 grappes), bleu et violet pour le pilotage (le centre, 16 ; le tour, 20).
+L'opérateur les redistribue.
+
+- **Pilotage automatique** (par défaut) : rien ne change. Les deux familles vont d'un bloc, la
+  régulation tient la consigne. Le cœur d'avant et celui-ci donnent **les mêmes nombres au bit près**
+  sur quatre scénarios (démarrage, consignes, arrêt, xénon, arrêt d'urgence, réarmement, sauvegarde,
+  cœur partiel et mixte, accident grave jusqu'au récupérateur, six heures d'usure : 187 relevés).
+- **Pilotage manuel** : chaque grappe suit le **niveau d'extraction** que l'opérateur lui donne (0 % :
+  en bas ; 100 % : sortie), à 2 % par seconde ; le bore suit **la cible** qu'il donne (10 ppm par
+  seconde ; la dilution est gratuite, la boration puise dans la réserve). Plus de consigne ni de
+  régulation : la puissance est celle que la réactivité lui donne. **Les protections restent** (109 %,
+  période courte, assemblage trop chargé, pressions, température, GV, cœur découvert).
+- **Une grappe désalignée** de sa famille déforme la carte de puissance : plus enfoncée, elle fait de
+  l'ombre à son assemblage (jusqu'à −50 %) et à ses quatre voisins (−12,5 %) ; moins enfoncée, elle
+  tire la puissance à elle (jusqu'à +50 %). Une seule grappe sortie quand sa famille est en bas : un
+  point chaud, et l'arrêt d'urgence « puissance d'un assemblage trop haute ». Grappes alignées, la
+  carte reste celle de l'usure.
+- **Démarrer à la main** : DÉMARRER (rien ne bouge), sortir les grappes d'arrêt (50 s), placer le
+  pilotage, diluer le bore jusqu'à une période stable, puis monter par paliers de quelques ppm ; le
+  xénon se suit au bore. Tout sortir d'un coup, bore bas : la protection « période » arrête tout.
+- L'arrêt, normal ou d'urgence, fait descendre toutes les grappes et efface les demandes. Le retour en
+  automatique reprend chaque famille à sa position moyenne, la réaligne, et la rampe de consigne
+  repart de la puissance du moment.
+
+**L'écran** (`EprConsoleMenu`, `EprConsoleScreen`, 420 × 250), à la manière du pupitre du RBMK :
+
+- **la carte du cœur** : 241 assemblages colorés selon leur puissance (du bleu sombre au bleu clair à
+  la nominale, puis à l'orange à 125 % et au rouge à 150 %) ou leur usure, au choix ; sur ceux qui
+  portent une grappe, une barre à la couleur de son groupe, longue comme son insertion (un trait blanc :
+  la demande ; un point blanc : le pilotage). **Un clic choisit un assemblage, un glisser en choisit plusieurs** ; une bulle
+  dit le combustible, l'usure, la puissance, la grappe ;
+- **TOUTES, AUCUNE, PILOTAGE, ARRÊT**, et **les cinq groupes** : clic, choisir ses grappes ; clic
+  droit, y ranger le choix ;
+- **le niveau d'extraction** (la barre, ±1, ±10, ou les chiffres du clavier) et **APPLIQUER** (ou
+  Entrée) : en marche et en manuel seulement ;
+- **AUTO / MANUEL**, la consigne de l'un, la cible de bore de l'autre ; le bore, sa réserve, **la
+  marge d'arrêt** (l'antiréactivité si toutes les grappes tombaient) ;
+- **la puissance** et sa courbe (deux minutes et demie), **DÉMARRER / ARRÊTER / RÉARMER**, et
+  **l'arrêt d'urgence sous son capot** : un clic l'ouvre, un second fait tomber les grappes ; le
+  primaire, la période, la réactivité, l'assemblage le plus chargé ;
+- **six écrans de mesure** : clic, changer de mesure (puissance, usure, xénon, combustible,
+  extraction) ; clic droit, mesurer les assemblages choisis (rien de choisi : tout le cœur).
+
+Le choix d'assemblages reste à l'écran du joueur et part avec chaque commande (paquet
+`epr_console_command`) ; l'état du pupitre (`EprConsoleState` : les grappes, la puissance et l'usure
+par assemblage, la courbe, les six écrans, les mesures d'ensemble) arrive deux fois par seconde à
+l'écran ouvert (`epr_console_state`), une fois par seconde aux écrans du mur pour les joueurs proches
+(`epr_console_live`) ; les autres mesures du réacteur sont celles de sa salle de commande. Le pupitre reste ouvert à huit blocs. **La salle de commande du réacteur
+reste** : elle dit « MARCHE MANUELLE » et « GRAPPES DÉSALIGNÉES ».
+
+Sauvegarde : les positions, demandes et groupes des grappes, le pilotage et la cible de bore avec le
+réacteur (version 3 ; une sauvegarde d'avant reprend avec ses deux familles d'un bloc, au bit près) ;
+le lien et les six écrans avec le pupitre.
+
+Deux essais sans Minecraft tournent en CI (`tools/EprCoreTest.java`, `tools/EprConsolePainterTest.java`) :
+la conduite automatique tient ses nombres de référence, le pilotage manuel reste jouable, les écrans ne
+dessinent rien hors de leur image.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, CrankShaft 1.7.1) | Résultat |
+|---|---|
+| Pupitre posé loin de tout réacteur | « aucun réacteur EPR à moins de 48 blocs », écrans éteints |
+| Pupitre posé à 12 blocs d'un EPR | ses 19 parties, lié de lui-même, écrans à l'arrêt |
+| Outil de liaison du RBMK de NTM (`hbm:rbmk_tool`) | le réacteur retenu, le pupitre lié ; refus à 70 blocs ; « d'abord le réacteur » sans position |
+| Écran ouvert, cœur chargé | lié, 241 assemblages, à 12 blocs |
+| Automatique, démarrage complet | 99,8 %, pilotage à 14 %, arrêt sorti, grappes alignées, écrans en marche |
+| Écrans du mur, côté client | état reçu (998 ‰), l'image tenue à jour, écran 1 : 1 896 TU/t ; captures de jour et de nuit |
+| MANUEL, par le réseau depuis l'écran | pilotage manuel, en marche |
+| La grappe du centre à 0 % (choisie à l'écran, APPLIQUER) | en bas ; son assemblage à 817 TU/t contre 1 608 au bord (0,508) ; 84,2 %, « GRAPPES DÉSALIGNÉES » |
+| Groupe violet, écran 1 sur le choix, écran 6, cible de bore −5 ppm | tous pris par le serveur |
+| Sauvegarde relue | le réacteur : manuel, grappe, groupe, cible de bore ; le pupitre : lien, écrans |
+| Arrêt d'urgence depuis le pupitre | arrêt d'urgence « manuel », grappes en bas en 2 s, écrans en alarme |
+| Casser une partie | plus un bloc du pupitre, un pupitre en objet |
+| Recette | chargée sans erreur avec NTM NEXT |
+
+### La sûreté
+
+L'EPR est un réacteur « évolutionnaire » : quatre trains de sauvegarde indépendants, une double
+enceinte (deux parois de béton, 2,6 m en tout), un récupérateur de corium (une chambre d'étalement
+d'environ 170 m², noyée sans pompe). DoHy reprend les trois (`EprCore`, `EprBlockEntity`,
+`EprAccident`), d'après Wikipédia et l'IRSN.
+
+**Quatre trains de sauvegarde**, chacun suffisant seul (4 × 100 %) :
+
+- sa **bâche ASG** (alimentation de secours des générateurs de vapeur, 3 600 000 mB) : sous 30 %
+  d'eau dans les GV, chaque train en service y verse 1 350 mB/t ;
+- sa part de l'**injection de sécurité** (250 mB/t) : l'eau borée (2 500 ppm, 50 degrés) de la **bâche
+  de l'enceinte** (l'IRWST, 2 000 000 mB) entre dans le primaire quand il manque d'eau (sous 90 %) ou de
+  pression (sous 131 bar) ;
+- l'eau alimentaire au-dessus de 50 % des GV remplit les bâches ASG (900 mB/t chacune), puis l'IRWST
+  (500 mB/t, pour 4 500 mB d'eau alimentaire : l'eau du primaire n'a pas changé d'échelle avec le
+  rendement). Un réacteur neuf les a pleines ;
+- un train s'**isole** à la salle de commande (l'entretien : l'EPR est fait pour en avoir un en
+  maintenance en marche). **Il en faut deux en service pour démarrer.**
+
+**Le gavé-ouvert.** Le primaire garde 300 000 mB d'eau. Les GV à sec (eau alimentaire et ASG perdues),
+il chauffe ; à 176 bar (355 degrés) les **soupapes du pressuriseur** s'ouvrent et son eau part en vapeur
+dans l'enceinte (220 TU par mB) ; l'injection de sécurité la remplace par l'eau de l'IRWST. Il tient tant
+que l'IRWST a de l'eau : des heures.
+
+**L'accident grave**, quand plus rien ne remplace l'eau du primaire (l'IRWST vide, ou aucun train en
+service) :
+
+1. sous 35 % d'eau, **le cœur se découvre** : la chaleur résiduelle chauffe les gaines à nu ; au-delà de
+   **1 200 degrés**, leur zirconium s'oxyde et chauffe trois fois plus vite (l'hydrogène, que les
+   recombineurs de l'enceinte brûlent : pas d'explosion) ; le cœur se dégrade (arrêt d'urgence « cœur
+   découvert », sous la moitié de l'eau) ;
+2. à **2 800 degrés, le cœur fond** dans la cuve ;
+3. **cinq minutes plus tard, la cuve cède** : **son fond se déchire** (un fracas sourd, fumée et vapeur
+   jaillissent du puits) et **le corium coule par le fond percé** dans le **récupérateur** (la chambre
+   d'étalement du radier, briques de zircone et béton sacrificiel), que l'IRWST noie d'elle-même, sans
+   pompe ; **les hublots du radier rougeoient**. Comme sous un RBMK de NTM fondu, **le corium se répand
+   sous le réacteur** pendant la coulée : les blocs de corium de NTM (`hbm:block_corium` au cœur de la
+   masse, ailleurs un tiers de corium et deux tiers de corium concassé, `hbm:block_corium_cobble`, qui
+   dégaze du radon chez NTM) remplacent le sol sous le socle, du puits vers les bords, débordent d'un bloc
+   tout autour et descendent d'un bloc sous le puits (46 blocs en deux minutes et demie, ni la roche du
+   fond ni les blocs à inventaire). Noyé, le corium du récupérateur refroidit en faisant bouillir l'eau de
+   la bâche : tant que l'eau alimentaire la remplit, il y reste pour toujours ;
+4. le récupérateur **à sec** (l'IRWST vide), le corium ronge le radier ; l'enceinte fume à son pied. De
+   l'eau revenue dans la bâche le noie de nouveau ;
+5. **dix minutes à sec, le radier cède** : le corium descend plus bas sous le réacteur (de trois à cinq
+   blocs sous le socle : 3 × 3, puis une croix, puis un bloc), et **son cœur encore liquide, le corium
+   coulant de NTM** (`hbm:corium_block`), fond le sol sous lui et s'enfonce, comme celui des réacteurs de
+   NTM, jusqu'à ce qu'il fige ; du **radon dense de NTM** s'échappe au pied de l'enceinte et des
+   **retombées** tombent à 16 blocs alentour pendant vingt minutes (si NTM abîme le monde) ; tout le
+   serveur l'apprend.
+
+**Ce qu'on voit quand la cuve cède** (demandé le 2026-12-10 : « en cas d'accident le fond de la cuve doit
+s'ouvrir (genre cassé) et le corium doit couler par le dessous, aide-toi des autres meltdowns des
+réacteurs de NTM », puis « il doit répandre en dessous des blocs de corium comme les RBMK ») :
+
+- **le fond de cuve percé** : un trou déchiqueté autour du pôle, trois déchirures qui remontent le fond,
+  des lèvres chauffées à blanc, l'acier rouge puis roussi tout autour, des lambeaux arrachés qui pendent
+  vers le puits ; par la brèche, l'intérieur de la cuve et le bain de corium luisent. Les parties que la
+  brèche touche (33 cases) prennent un second modèle, `percee=true` ;
+- **la coulée** : un jet de corium qui luit et défile vers le bas, de la brèche au bain du puits, deux
+  filets aux déchirures, un remous où il tombe ; plein les 20 premières secondes, il s'amincit (un quart à
+  5 min) et s'arrête à 6 min. Les lèvres gouttent encore ensuite, le bain crache ; noyé, le puits fume de
+  vapeur ; à sec, de fumée et de flammes ;
+- **le corium répandu dessous**, qu'on voit affleurer et grésiller tout autour du socle.
+
+**Comme les réacteurs de NTM** (lu dans NTM NEXT 1.0.5, les noms et les appels seulement, rien de
+copié) : sa REP fondue met son corium coulant à la place du combustible et explose ; son RBMK change ses
+colonnes en débris et son combustible en corium coulant ; ce corium fond ce qui résiste peu sous lui,
+s'enfonce, puis fige en corium (un tiers) ou en corium concassé (deux tiers). Sous l'EPR, le corium
+recueilli est déjà figé, dans ces mêmes proportions ; seul son cœur, à la percée du radier, s'enfonce.
+Le réacteur garde son socle et son enceinte : pas d'explosion, la double enceinte tient.
+
+Les joueurs à moins de 64 blocs sont prévenus dans le chat à chaque stade (cœur découvert, fusion, cuve
+cédée, récupérateur à sec ou de nouveau noyé), ceux à moins de 32 quand les soupapes s'ouvrent. Le cœur
+fondu ne diverge plus, ne se recharge plus, ne redémarre plus ; après la cuve cédée, le primaire est
+ouvert sur l'enceinte (1 bar).
+
+**La chronologie** (simulée, cœur à l'équilibre après des jours à pleine puissance) :
+
+| Perte de l'eau alimentaire à pleine puissance | Ce qui se passe |
+|---|---|
+| Les quatre trains en service | arrêt d'urgence à 72 s ; l'ASG tient les GV une heure ; puis gavé-ouvert : soupapes à 1 h 36, injection, l'IRWST baisse d'environ 80 000 mB par heure ; plus de 24 h de marge |
+| Les quatre trains isolés | GV à sec à 18 min ; soupapes à 41 min ; le primaire bout en une dizaine de minutes ; gaines oxydées à 53 min ; fusion à 56 min ; cuve cédée à 61 min ; le corium reste noyé (l'IRWST pleine en a pour des heures) |
+| Les trains isolés et l'IRWST vide d'un accident précédent | la même chose, puis le récupérateur à sec et le radier percé dix minutes plus tard (le corium descend de trois à cinq blocs sous le socle) |
+
+**Un cœur dégradé mais renoyé à temps** (comme à Three Mile Island) ne fond pas, mais ne redémarre plus :
+il faut **vider la cuve** ; ses assemblages sortent chauds, même neufs. La cuve vide, le cœur est réparé.
+
+**La double enceinte et le rayonnement.** Le cœur intact, l'enceinte (béton précontraint et liner d'acier,
+coque de béton armé) arrête tout. Le réacteur est une source du **rayonnement direct** de DoHy (tag
+`dohy:sources_conteneurs`, comme le ratelier de piscine) : il rayonne par sa porte, en ligne droite, ce
+qu'il donne lui-même (`DirectSource`) :
+
+- les **assemblages sortis**, chauds, de la case des sortis : le danger de NTM de chacun, à mener à la
+  piscine ;
+- son **cœur abîmé**, au contact : 200 mSv/s pour un cœur entièrement dégradé, **300 mSv/s** fondu dans
+  l'enceinte, **3 000** le récupérateur à sec, **30 000** le radier percé. La dose baisse avec le carré de
+  la distance, et le béton et l'acier du réacteur l'arrêtent derrière lui.
+
+**Casser un réacteur fondu** : il ne rend rien, ni le réacteur ni ses assemblages ; son corium reste sur
+place, au fond du récupérateur (3 × 3 blocs de corium de NTM), et du radon s'échappe. Cassé, un cœur
+dégradé rend ses assemblages, chauds, et relâche un peu de radon.
+
+**L'onglet SÛRETÉ de la salle de commande** :
+
+- **les quatre trains** : la bâche ASG de chacun (jauge et %), ce qui coule (voyants ASG et RIS), le
+  bouton ACTIF / ISOLÉ, le nombre en service ;
+- **l'enceinte** : l'IRWST, l'eau du primaire, l'injection (mB/t), les soupapes, le **rayonnement à la
+  porte** (mSv/s à un bloc), la double enceinte (étanche, ou contournée une fois le radier percé) ;
+- **l'accident grave** : la température des gaines, le cœur dégradé (%), les quatre stades en voyants
+  (FUSION EN CUVE, RÉCUPÉRATEUR NOYÉ, RÉCUPÉRATEUR À SEC, RADIER PERCÉ), le temps avant que la cuve cède,
+  l'érosion du radier ;
+- l'onglet passe à l'orange quand les secours travaillent (ASG, injection, soupapes) ou qu'il reste moins
+  de deux trains, et clignote en rouge quand le cœur est abîmé.
+
+| Vérifié en jeu (NTM NEXT 1.0.5, accéléré) | Résultat |
+|---|---|
+| Un seul train en service, DÉMARRER | refusé (« deux trains requis » sous les boutons et dans le chat) ; le réacteur reste à l'arrêt |
+| Les quatre trains en service | démarrage, 99,8 % ; IRWST 2 000 000 mB, ASG 1 600 000 mB |
+| Eau alimentaire coupée à pleine puissance, cœur à l'équilibre | arrêt d'urgence « niveau bas des GV » à 1 338 ticks ; l'ASG verse 811 800 mB en 5 min, les GV ne descendent pas sous 22 % ; soupapes fermées, primaire plein |
+| Bâches ASG vides, GV à sec | soupapes du pressuriseur à 33 208 ticks, injection à 34 398 (1 000 mB/t) ; le primaire ne descend pas sous 90 %, gaines à 354 degrés |
+| IRWST vide, primaire à 30 % | gaines oxydées à 6 356 ticks, fusion à 9 431 ; voyants rouges ; démarrage refusé (« le cœur a fondu ») ; 300 mSv/s à la porte |
+| IRWST remplie | la cuve cède 5 878 ticks plus tard ; corium dans le récupérateur, `corium=true` (hublots lumineux, vus de nuit) ; primaire à 1 bar |
+| IRWST vidée | radier percé 12 002 ticks plus tard (10 min) : 15 blocs de corium de NTM dessous, 30 000 mSv/s à la porte, radon, retombées, message à tout le serveur |
+| Casser le réacteur percé | aucun EPR au sol ; 9 blocs de corium au fond du récupérateur, 24 bouffées de radon |
+
+*Relevé avant le rendement × 9 du 2026-12-10 : les mB des bâches ASG y sont à l'ancienne échelle (neuf
+fois plus aujourd'hui : 14 400 000 mB pour les quatre) ; les durées et les niveaux n'ont pas changé
+(voir « La centrale »).*
+| Rayonnement à la porte | intact et vide : 0 ; 4 assemblages `hbm:pwr_fuel_hot_meu` sortis : 200 mSv/s (50 chacun) ; cœur dégradé à 50 % : 100 de plus |
+| Cœur dégradé à 10 %, puis renoyé (Three Mile Island) | pas de fusion, gaines à 87 degrés ; démarrage refusé (« endommagé ») ; cuve vidée : 241 assemblages, tous chauds ; le cœur est réparé |
+
+### La recette (NTM NEXT)
+
+| | | |
+|---|---|---|
+| chaudière industrielle | contrôleur PWR | chaudière industrielle |
+| ducrete renforcé | cuve PWR | ducrete renforcé |
+| chaudière industrielle | bloc de zirconium | chaudière industrielle |
+
+- **4 chaudières industrielles** (`hbm:machine_industrial_boiler`) : les quatre générateurs de vapeur ;
+- **le contrôleur PWR** (`hbm:pwr_controller`) : le contrôle-commande ;
+- **la cuve PWR** (`hbm:pwr_casing`) ;
+- **2 ducretes renforcés** (`hbm:reinforced_ducrete`) : la double enceinte ;
+- **1 bloc de zirconium** (`hbm:block_zirconium`) : les gaines de M5 et les briques de zircone du
+  récupérateur.
+
+Sans NTM NEXT, pas de recette : le réacteur reste dans l'onglet créatif des machines de Berskar.
+
+**Le pupitre de conduite** (`dohy:epr_console`), à l'établi :
+
+| | | |
+|---|---|---|
+| vitre | vitre | vitre |
+| circuit analogique | contrôleur PWR | circuit analogique |
+| plaque d'acier | lingot de bore | plaque d'acier |
+
+(`minecraft:glass_pane`, `hbm:circuit_analog`, `hbm:pwr_controller`, `hbm:plate_steel`,
+`hbm:ingot_boron` : les écrans, le contrôle-commande, la tôle, et le bore des grappes.)
+
+### Crédits
+
+La direction artistique dont s'inspire le dessin est celle de NTM NEXT (HBM pour le mod d'origine,
+movblock et les contributeurs de Warfactory pour le portage), de NTM: Cursed (Leafia) et de NTM: Space
+(JamesH_2, Mellow). Les blocs de la recette, le combustible, la vapeur dense, le corium, le radon et les
+retombées sont ceux de NTM NEXT. Le pupitre de conduite reprend les gestes du pupitre du RBMK de NTM
+(la grille, le choix des colonnes, les cinq groupes de couleur, le niveau à appliquer, l'arrêt d'urgence
+sous son capot, les six écrans de mesure, l'outil de liaison) ; son code, son maillage et ses textures
+sont de DoHy, rien n'est copié. Les chiffres du réacteur viennent de Wikipédia (EPR) ; ceux du
+récupérateur de corium, de l'IRSN.
 
 ## Les palettes d'armement (2026-11-13)
 
@@ -2066,6 +3303,7 @@ plans).
 | `spawners` | paliers I à IV (7 x 7 à 17 x 17) | 47, 71, 119, 195 | `SpawnerBlueprint` |
 | `portail_mineur` | cadre de 4 x 5 | 10 (coins libres) | `MinerPortalShape`, obsidienne chargée à fond |
 | `reserve` | cubes de 5, 6, 7 | 98, 152, 218 | la réserve d'or ; le cœur : or liquide ou vide, rien d'autre |
+| `reseau_me` (avec AE2) | chambre à vibrations (3 x 1 x 1) ; biogénérateur DoHy (6 x 3 x 3) | 3 ; 4 (et 26 cases libres) | un réseau ME alimenté, en ligne (le lecteur) |
 
 Chaque plan reprend la forme vérifiée par le code de sa structure. **Vérifié en CI** : chaque taille
 bâtie à l'identique dans les quatre sens (64 constructions), toutes reconnues par la structure du
@@ -2873,6 +4111,43 @@ maquette, hache du roi des forêts, pierre de Noël).
   les cinq secondes par `SpawnApi.tick`.
 - `spawn/SpawnNpc.Role.ADVENT` : le Père Noël. **Équilibre** : `BALANCE.md` § 6 duotrigesies.
 
+## Le Nouvel An au spawn (2026-12-07)
+
+Demande du joueur : « 1 2 3 4 5 directement » (la proposition 5 : « le Nouvel An au spawn, le
+31 décembre : compte à rebours, feu d'artifice et un cadeau ; comme Noël, tout se retire seul
+ensuite »). Rien n'est posé dans le monde : une barre d'écran et des fusées, qui passent ; il ne
+reste rien à retirer.
+
+- **Le compte à rebours** (heure de Paris, comme tout le mod) : le 31 décembre dès **18 h**, une
+  barre en haut de l'écran des joueurs au spawn, « 2027 dans 5 h 59 », qui se remplit jusqu'à
+  minuit ; dans la dernière heure, chez tous les joueurs. Un mot à tous à **23 h, 23 h 30, 23 h 50,
+  23 h 55 et 23 h 59** (rendez-vous au spawn, autour du grand sapin). Les **dix dernières
+  secondes** s'affichent en grand à l'écran de chacun, avec un tic, puis **« BONNE ANNÉE 2027 »**.
+- **Le feu d'artifice** : autour du grand sapin du parvis (ou de la place du village, selon le
+  dessin du spawn), huit pas de tir sur un cercle de 14 blocs, des fusées de toutes les formes et
+  couleurs. De **minuit à minuit et demie**, une fusée toutes les 0,3 s ; le **1er janvier**, une
+  minute à chaque heure pleine. Il ne tire que si un joueur est à moins de 160 blocs du sapin.
+- **Le cadeau**, une fois par joueur et par an, du **1er au 6 janvier** : à minuit pour qui est
+  là, sinon à la connexion. **Dix dollars par an du millésime** (20 270 $ en 2027), deux **fusées
+  du nouvel an** (le gadget du PalaMod, douze fusées d'un coup), seize fusées pour l'élytre et un
+  gâteau. Le cadeau entier ou rien : sans trois cases libres, il attend (un mot le dit) et revient
+  chaque minute. Les bots coéquipiers n'en reçoivent pas.
+- **Le redémarrage de minuit** : le serveur redémarre chaque nuit à 0 h (planning « Redémarrage
+  Quotidien » de l'hébergeur), soit pile au moment des vœux. **Décalé le 2026-12-07** (demandé) :
+  le planning quotidien ne court plus que de février à décembre, un autre prend janvier du 2 au 31
+  à 0 h, et un troisième, « Redémarrage du Nouvel An », redémarre le 1er janvier à 1 h, une
+  demi-heure après la fin du grand feu. Chaque année, sans y retoucher. Seul le petit feu d'une
+  minute de 1 h saute (comme celui de midi, avec le redémarrage de 12 h). Si le serveur
+  redémarrait quand même à minuit, le feu reprendrait à son retour jusqu'à minuit et demie, et les
+  vœux s'afficheraient à nouveau.
+
+### Code
+
+- `noel/NewYear` : l'heure (avec un décalage réglé par réflexion pour la CI seulement), la barre, les
+  mots, les vœux, le feu, le cadeau. L'attachement `new_year` (`DoHyNoel.NEW_YEAR`, l'année du
+  dernier cadeau reçu, gardé à la mort). `SpawnChristmas.treeFoot` : le pied du grand sapin.
+  **Équilibre** : `BALANCE.md` § 6 unquinquagesies.
+
 ## Les événements communautaires (PalaCommunityEvent, 2026-12-02)
 
 Demandé le 2026-12-02 (« 2 3 4 5 » ; 3 : les événements communautaires de PalaCommunityEvent,
@@ -3147,8 +4422,8 @@ autour de lui** (à la distance de vue du serveur), les y fait tourner (distance
 fait **apparaître les monstres** : c'est ce qui en fait un remplaçant AFK. Il **reste connecté
 quand son propriétaire part**, et **revient seul au démarrage du serveur**, là où il était.
 
-Son corps suit les règles d'un joueur : il marche, saute, nage, court, ouvre les portes en bois,
-ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
+Son corps suit les règles d'un joueur : il marche, saute, nage, court, grimpe aux échelles, ouvre
+les portes en bois et les portillons (et les referme derrière lui), ramasse ce qu'il touche, frappe avec la recharge de son arme, mange comme un joueur (la nourriture
 en main, clic droit maintenu). Le chemin est calculé par la navigation d'un zombie « pilote » jamais
 posé dans le monde, de la taille d'un joueur ; le coéquipier le suit en tenant ses touches.
 
@@ -3437,6 +4712,261 @@ Jamais dans le claim d'un autre. Pas de torches : *fabrique des torches*.
 **Les gestes** : quand tu le salues, il lève la main et **s'accroupit deux fois**, comme les joueurs
 entre eux ; accroupis-toi tout près de lui, il te répond de même.
 
+### Ce qui l'entoure (2026-12-04)
+
+Demandé le 2026-12-04 (« Peux-tu améliorer le bot » ; à la question de ce qu'il fallait faire :
+« Plus intelligent et peux interagir avec son environnement »). On lui **montre les choses du
+regard**, comme on pointe du doigt : on regarde la porte, le levier, le bloc ou l'endroit, et on lui
+parle (le regard porte à 48 blocs, un mur l'arrête). Sans rien montrer, il prend la chose la plus
+proche de son propriétaire. Comme un joueur : il y va, la regarde, fait un clic droit (la main vide
+pour le jeu : si la chose ne répond pas, rien de ce qu'il tient n'est posé).
+
+- **Les portes, les portillons, les trappes** : *ouvre la porte*, *ferme le portillon*, *ferme la
+  trappe*, *ouvre ça* ; *ferme toutes les portes* (ou *ferme tout*) : toutes celles qui sont
+  ouvertes à 12 blocs de toi. Une **porte double** : les deux battants. Une **porte en fer** : il
+  appuie sur son bouton ou actionne son levier (à deux blocs d'elle) ; sans bouton ni levier, il le
+  dit. *Ferme-la* reste une façon de le faire taire, pas une porte.
+- **Les boutons, les leviers, les cloches** : *appuie sur le bouton*, *actionne le levier* (*tire*,
+  *abaisse*, *bascule* ; *allume* ou *éteins le levier*), *sonne la cloche*. *Appuie* ou *allume ça*
+  sans nom : seulement la chose montrée (un levier pris au hasard pourrait tout déclencher).
+- **Casser** : *casse ça*, *casse ce bloc*, *détruis ça*, *enlève ce bloc* : le bloc montré, au
+  meilleur outil du sac et au temps qu'il faut (`BotDig` : les fissures se voient), ce qui tombe va
+  dans son sac. Jamais un bloc incassable, un bloc dans le claim d'un autre, un coffre qui contient
+  quelque chose (« vide-le d'abord »), ni un bloc qui touche la lave. *Casse-toi* ne casse rien.
+- **Aller là** : *va là*, *va là-bas*, *mets-toi là*, *va là où je regarde* : il va à l'endroit
+  regardé (sur le sol visé, ou devant le mur visé) et y tient son poste, tourné comme toi.
+  (*Viens ici* et *va ici* restent « suis-moi ».)
+- **Les bateaux et les wagonnets** : *monte dans le bateau*, *monte avec moi*, *embarque* : ton
+  bateau si tu y es (il prend la place de derrière : la barre reste à toi), sinon celui que tu
+  regardes, sinon le plus proche où il reste une place ; il y va (à la nage s'il le faut) et s'assied.
+  *Descends*, *sors du bateau*. **De lui-même**, en te suivant : tu montes dans un bateau à moins de
+  10 blocs de lui et il reste une place, il monte avec toi (« J'embarque avec toi ! ») et descend
+  quand tu descends. S'il était assis le premier, il change de place quand tu montes : la barre te
+  revient (le premier assis tient la barre). Seul à bord, il y reste tant que tu es près (12 blocs),
+  ou tant qu'il est à son poste ; assis, il ne s'accroupit plus (cela le ferait descendre).
+- **En marchant** : il ouvre les portes en bois **et les portillons** sur son chemin — le chemin du
+  pilote passe par un portillon fermé comme par une porte (le zombie, lui, ne sait pas ouvrir les
+  portillons : un enclos fermé était un mur, et il s'y téléportait) — et **les referme derrière
+  lui** dès qu'il en est sorti (pas sur quelqu'un qui est dans le passage, ni au nez d'un joueur
+  qui arrive — pour un portillon, seulement celui qui est juste devant ; s'il est déjà loin, il la
+  laisse). Ouverte sans y passer (on l'a arrêté devant) : il la referme aussi.
+
+Les commandes : `/bot ouvre`, `/bot ferme`, `/bot actionne` (le bouton ou le levier regardé),
+`/bot sonne`, `/bot casse`, `/bot va` (l'endroit regardé ; `/bot va <lieu>` : un lieu qu'il connaît),
+`/bot monte`, `/bot descends`. L'IA : `[ouvre: porte]`, `[ferme: toutes les portes]`, `[appuie]`,
+`[actionne]`, `[sonne]`, `[casse]`, `[va: là]`, `[monte]`, `[descends]`.
+
+### Il voit et réfléchit (2026-12-04)
+
+La suite de « plus intelligent » : il **regarde autour de lui** et en parle sans rien inventer, il
+**enchaîne les ordres**, et l'IA (en option) voit ce qu'il voit.
+
+- **« Qu'est-ce que tu vois ? »** (*tu vois quoi*, *il y a quoi autour*, *décris le coin*) : d'abord
+  les monstres à 24 blocs, groupés, avec d'où ils viennent **vus de toi** (« Zombie x2 (à 8 blocs
+  devant toi) », « juste derrière toi », « à ta gauche, plus haut ») ; puis les joueurs, les animaux
+  et les villageois ; puis, à 8 blocs : un générateur de monstres, les **minerais à l'air libre**
+  (jamais ceux cachés dans la roche : il ne voit pas à travers), les cultures à récolter, les
+  coffres, les fours, les lits, l'établi, les portes, les objets par terre ; enfin la lave toute
+  proche, ou le noir où les monstres apparaissent (« je peux éclairer le coin »).
+- **« Y a du danger ? »** (*il y a des monstres*, *on est en sécurité*, *tu entends quelque chose*) :
+  les trois monstres les plus proches et d'où ils viennent, un mot pour un creeper, la lave, le noir ;
+  sinon « Rien à signaler ».
+- **« C'est quoi ça ? »** (*c'est quoi ce bloc*, *qu'est-ce que c'est*, *c'est qui lui*) : la chose
+  que tu regardes, et ce qui est utile d'en savoir — mûr ou pas, ouvert ou fermé, levier abaissé ou
+  levé, ce qu'il y a dans un coffre (le nombre d'objets, jamais dans le claim d'un autre), un minerai
+  qu'il peut casser avec ce qu'il a ou non, un générateur de monstres, la vie d'une bête, une place
+  libre dans un bateau, un objet par terre — et où elle est.
+- **Le creeper dans ton dos** : à moins de six blocs derrière toi, il te prévient tout de suite
+  (« Attention, un creeper derrière toi ! »), même juste après une autre remarque ; pas s'il doit se
+  taire.
+- **Plusieurs ordres à la suite** : *va là, puis ouvre la porte*, *fabrique des torches puis
+  éclaire le coin*, *ouvre la porte puis ferme la trappe et après ça suis-moi* (*puis*, *ensuite*,
+  *après ça*, *une fois fini* ; cinq au plus). Le premier tout de suite, les suivants quand il a
+  fini le précédent (sa course finie, arrivé où il allait, revenu près de toi s'il te suit ; au plus
+  une demi-minute d'attente). Ce que tu regardais **en le disant** reste ce que tu montrais (« va
+  là, puis casse ça »). Il dit la suite (« Ensuite : ouvre la porte. »), et *tu fais quoi ?* la
+  rappelle. Un autre ordre donné à part remplace la suite. Un simple « et » ne coupe pas
+  (« apporte-moi du pain et du fer » reste une seule demande).
+- **L'IA** reçoit ce qu'il voit (autour de lui, et ce que tu regardes) et peut lancer **jusqu'à trois
+  actions dans l'ordre** (« [va: là] [casse] ») : la première tout de suite, les autres à la suite.
+
+### Il retient ce qu'il voit (2026-12-04)
+
+- **En passant**, toutes les cinq secondes, il regarde à dix blocs ce qu'il y a de **précieux** :
+  les minerais de diamant, d'émeraude, d'or (pas celui du Nether), les débris antiques, **tous les
+  minerais du PalaMod** (paladium, paladium vert, titane, améthyste, trixium, findium, endium…) et les
+  générateurs de monstres. Seulement ce qu'il voit vraiment : à l'air libre, et rien entre ses yeux
+  et le bloc (il ne voit pas à travers la roche). Un nouveau filon, il le dit (« Regarde : Minerai
+  de diamant x2, à 5 blocs devant toi ! » ; « Attention : un générateur de monstres… ») — pas quand
+  il creuse sa mine (il le dit déjà en cassant) — et **il s'en souvient** : vingt-quatre filons au
+  plus, avec l'endroit, combien de blocs et quand, **même après un redémarrage** (`BotMind.sights`).
+  Un filon miné depuis (par toi ou par lui), il l'oublie en repassant.
+- **Les questions** : *t'as vu des diamants ?*, *qu'est-ce que tu as trouvé ?*, *tes trouvailles*,
+  *où sont les diamants ?* — d'où ils sont vus de toi, les coordonnées, il y a combien de temps.
+- **Les ordres** : *mine les diamants* (*récupère le paladium*, *extrais l'or*, *va chercher les
+  diamants que tu as vus*) : il va au filon le plus proche de sa dimension et le mine bloc par bloc,
+  au bon outil (« Il me faut une meilleure pioche » sinon), jamais un bloc qui touche la lave ni dans
+  le claim d'un autre ; tout va dans son sac (*apporte-moi les diamants* pour les avoir). *Montre-moi
+  les diamants*, *va au paladium* : il y va et t'y attend (« Suis-moi ! »). *Oublie les diamants*.
+  *Va chercher des diamants* sans « que tu as vus » reste une demande aux coffres, et *mine* seul
+  reste la galerie.
+- **L'IA** sait ce qu'il a vu, et peut lancer `[extrais: diamants]` ou `[montre: diamants]`.
+
+### Il grimpe (2026-12-04)
+
+Les **échelles**, les **lianes** et les **échafaudages** se montent et se descendent : le chemin
+passe par eux case par case (le zombie pilote, lui, ne sait pas grimper : un puits à échelle était
+un mur, et le coéquipier se téléportait près de toi). En bas, il se place au milieu de l'échelle et
+monte en sautant, sans avancer (il en tomberait) ; en haut, il sort d'un pas de côté. Pour descendre,
+il entre dans le puits par le haut et se laisse glisser jusqu'au sol avant d'en sortir ; un
+**échafaudage** se descend **accroupi** (debout dessus, on y tient comme sur un plancher). Traverser
+une pièce ne le fait pas tomber dans un puits : y entrer coûte plus cher que d'en faire le tour, sauf
+pour descendre.
+
+Il ne s'arrête jamais pendu : tant qu'il n'a pas reposé le pied, il n'est pas « arrivé » (près de
+toi, il lâchait l'échelle et retombait). Tu es plus haut ou plus bas que lui et un chemin y mène : il
+te rejoint, même tout près. S'il doit s'arrêter sur une échelle (pour manger, par exemple), il s'y
+**tient accroupi**, comme un joueur, au lieu de glisser.
+
+### Coffres, tiroirs et machines de tous les mods (2026-12-05)
+
+Demandé : « qu'il puisse interagir avec toutes les machines et coffres, drawer des mods présent sur
+le serveur ». Ses mains vont dans **tout ce qui contient des objets** : coffres, barils, fours,
+alambics, entonnoirs, les machines du PalaMod (crusher, palafurnace, broyeur, palamachine…), les
+tiroirs de Storage Drawers, les machines et coffres d'AE2, de Create, de NTM… Deux façons d'y
+accéder, celle d'un joueur d'abord :
+
+- **le bloc a un écran** (un four, un coffre, le crusher) : il l'ouvre d'un clic droit, la main
+  vide, comme un joueur. Les protections du bloc jouent (coffre verrouillé, claim, coffre-fort), et
+  il se sert par les cases de l'écran, avec leurs règles : le charbon va dans la case du
+  combustible, le minerai dans celle d'entrée, la case de sortie ne se remplit pas ;
+- **pas d'écran** (un tiroir, un dépôt de Create, l'inscripteur d'AE2) : par la capacité d'objets
+  de NeoForge, celle des tuyaux et des entonnoirs, face par face.
+
+Dans le chat, après son nom :
+
+| Tu dis | Il fait |
+|---|---|
+| *mets 10 charbon dans le four*, *mets le fer brut dans le four* | de son sac vers le contenant ; ce qu'il n'a pas sur lui, il va d'abord le chercher dans les coffres |
+| *mets-les dans le tonneau*, *mets ça là-dedans* | « le / les / ça » : ce qu'il vient de prendre ; « là-dedans », « ce coffre » : celui que tu regardes |
+| *vide ton sac dans ce coffre*, *range le fer dans le tiroir* | tout ce qu'il ne garde pas sur lui, ou un objet précis |
+| *prends 3 diamants dans le coffre*, *prends du fer dans le tiroir* | du contenant vers son sac (« du fer » : une pile ; « le fer » : tout) |
+| *récupère ce qui est prêt dans le four* | seulement ce que la machine a produit |
+| *vide le four*, *vide ce tiroir* | tout, vers son sac |
+| *remplis le four de charbon*, *recharge le four* | du combustible (du charbon d'abord) |
+| *vide le four de gauche dans le coffre*, *transfère le fer du coffre vers le tiroir* | il prend, puis il met |
+| *apporte-moi le fer du four*, *apporte-les-moi* | il le prend et te le donne |
+| *qu'est-ce qu'il y a dans ce coffre ?*, *combien de charbon dans le four ?* | il regarde et répond (avec l'énergie et les liquides d'une machine, si elle en a) |
+
+Le contenant est **celui que tu regardes** s'il porte ce nom, sinon **le plus proche de ce nom**
+autour de vous (12 blocs), de préférence devant toi : *le four*, *le tiroir*, *la machine*, *le
+coffre de gauche*, *le four du haut*. Il connaît le nom français des blocs de **chaque mod
+installé** (il lit leurs traductions au démarrage : un serveur dédié ne charge que l'anglais), leur
+identifiant, et un petit dictionnaire (tiroir, caisse, broyeur, presse, alambic, entonnoir…).
+
+**Ranger et apporter** passent aussi par les rangements des mods : tiroirs, caisses, casiers,
+coffres d'un mod (leur nom le dit : `chest`, `barrel`, `crate`, `drawer`, `vault`, `locker`,
+`cabinet`… ou l'étiquette de blocs `dohy:teammate_storage`, à compléter par datapack). Un
+**tiroir** ne reçoit que ce qu'il contient déjà (vide, il avalerait n'importe quoi). Jamais dans le
+claim d'un autre ; l'étiquette `dohy:teammate_hands_off` liste ce qu'il ne touche jamais.
+
+« Qu'est-ce que tu vois ? » et « c'est quoi ça ? » nomment aussi les machines et disent ce qu'elles
+contiennent. Avec l'IA branchée : elle reçoit la liste des contenants autour de toi (où ils sont,
+ce qu'ils contiennent) et dispose de `[mets: 10 charbon dans le four]`, `[prends: …]`, `[vide: …]`,
+`[remplis: …]`, `[recharge: …]`, `[transfere: …]`.
+
+### Les demandes précises (2026-12-05)
+
+Demandé : « Améliore son ia, qu'il comprennes des demandes spécifiques ». Ce qu'il comprend de plus,
+sans IA branchée comme avec :
+
+- **Un nombre à atteindre** : *coupe 32 bûches*, *coupe 5 arbres*, *mine 20 fer*, *mine jusqu'à
+  avoir 10 diamants*, *récolte une pile de blé*, *pêche 5 poissons*. Il compte ce qui entre dans
+  son sac depuis l'ordre, garde tout sur lui jusqu'au compte (il ne passe au coffre que le sac
+  plein), puis le dit (« Voilà : Bûche de chêne x6 »), **revient te suivre** et passe à la suite.
+  Plus rien à couper ou à miner depuis une minute et demie : il s'arrête là et dit ce qu'il a.
+- **Une durée** : *pêche pendant 10 minutes*, *reste ici 2 minutes*, *attends 30 secondes*, *garde
+  le coin une demi-heure*, *coupe 20 bûches en 5 min* (le premier des deux atteint).
+- « **Tu fais quoi ?** » dit où il en est : « J'en suis à 12 sur 32 bûches (encore 3 min). »
+- **« Et » entre deux ordres** : *prends 5 charbon dans le coffre et mets-les dans le four*, *coupe 6
+  bûches et range-les dans le coffre* (comme « puis » : l'un après l'autre, cinq au plus). « Le /
+  les / ça » désigne ce qu'il vient de prendre ou de gagner : *mets-les dans le coffre*,
+  *apporte-les-moi*.
+- **Plusieurs objets à la fois** : *apporte-moi 10 fer et 5 charbon*, *mets 4 fer brut et 2 quartz
+  dans le tonneau* (quatre au plus, l'un après l'autre).
+- **Des coordonnées** : *va en 505 -60 492*, *va à 120 -300* (x et z). Seulement à moins de 64 blocs
+  de toi : plus loin, il s'y rendrait d'un coup et verrait pour toi ce que tu ne vois pas.
+
+**Avec l'IA branchée** (`config/berskar-ia.toml`) :
+
+- une phrase **longue ou à conditions** (sept mots, ou quatre avec « si », « quand », « sauf »,
+  « mais »…) part d'abord chez elle, au lieu de se fier au premier mot-clé reconnu ; elle rend des
+  ordres précis. Les ordres courts restent à la discussion intégrée (tout de suite, sans rien
+  coûter). Si l'IA ne répond pas, il fait ce qu'il en comprend tout seul ;
+- elle peut enchaîner **six actions** (trois avant), chacune attend la fin de la précédente ;
+- ses actions prennent un but : `[bucheron: 32 buches]`, `[mine: 20 fer]`, `[peche: 10 minutes]`,
+  `[reste: 2 minutes]` ; et `[va: x y z]`, `[apporte: 10 fer, 5 charbon]`, en plus de celles des
+  contenants (`[mets: …]`, `[prends: …]`, `[vide: …]`) ;
+- elle a pour consigne de reprendre les quantités, les objets et les lieux exacts de la demande, et
+  de dire franchement ce qu'elle ne peut pas tenir (attendre un événement, surveiller quelque
+  chose) plutôt que de faire semblant.
+
+### Il surveille les machines (2026-12-05)
+
+Une machine qui travaille, il ne l'attend pas devant : il continue ce qu'il fait (te suivre, couper
+du bois…), y jette un œil toutes les trois secondes **sans l'ouvrir** (ce qu'un entonnoir pourrait
+en tirer par le dessous et que la machine ne reprendrait pas), et quand elle a produit et que plus
+rien ne sort depuis quelques secondes (la fournée est finie) :
+
+| Tu dis | Il fait |
+|---|---|
+| *préviens-moi quand le four a fini*, *dis-moi quand c'est prêt* | il te le dit : « C'est prêt dans Fourneau : Lingot de fer x2. » |
+| *récupère les lingots quand c'est prêt*, *récupère ce qui sort du four quand c'est fini* | il va le prendre, dans son sac |
+| *rapporte-moi les lingots quand c'est prêt*, *rapporte-moi ce qui sort du crusher* | il va le prendre et te l'apporte |
+| *surveille le four*, *… à chaque fois* | à chaque fournée (deux heures au plus) |
+| *arrête de surveiller* | il oublie tout |
+
+La machine est celle que tu nommes ou que tu regardes, sinon **la dernière où il a mis les mains** :
+*mets le fer brut dans le four et rapporte-moi les lingots quand c'est prêt* fait tout d'une phrase.
+Trois machines à la fois, une demi-heure chacune. Un coffre ou un tiroir ne se surveille pas (il n'y
+a rien à attendre) ; « surveille la maison » reste l'ordre de garde. « Tu fais quoi ? » dit ce qu'il
+surveille. Avec l'IA branchée : `[previens: le four]`, `[releve: le four]`, `[rapporte: le four]`.
+
+### L'élevage (2026-12-05)
+
+Il s'occupe des bêtes comme un joueur : l'objet en main, un clic droit sur chacune, quand il l'a **à
+portée de main et qu'il la voit** (par-dessus une barrière, oui ; à travers un mur, non).
+
+| Tu dis | Il fait |
+|---|---|
+| *nourris les vaches*, *fais se reproduire les moutons*, *nourris 2 couples de cochons*, *occupe-toi des animaux* | **deux par deux** (une bête nourrie seule ne fait pas de petit), avec ce que l'espèce mange : « Je les nourris, deux par deux : Vache x4. », puis « C'est fait : 4 bêtes nourries, les petits arrivent. » |
+| *tonds les moutons*, *tonds 2 moutons* | il tond ceux qui ont leur laine, puis ramasse ce qui vient de tomber (pas ce qui traînait déjà) : « C'est fait : 4 tondus. J'ai : Laine blanche x7, Laine gris clair x3. » |
+| *trais les vaches*, *trais 2 vaches*, *remplis 2 seaux de lait* | un seau par traite (vaches, champimeuhs, chèvres) : « C'est fait. J'ai : Seau de lait x2. » |
+| *ramasse les œufs*, *ramasse ce qui traîne*, *ramasse la laine par terre* | il marche dessus, le plus proche d'abord : « C'est ramassé. J'ai : Œuf x3. » (« Mon sac est plein : il en reste par terre. », « Il en reste par terre, là où je n'arrive pas. ») |
+
+- **Ce qu'il lui faut** (le blé, les carottes, les graines ; des cisailles ; des seaux vides), il le
+  prend dans son sac, sinon d'abord dans les coffres autour (« Il me faut des cisailles : je n'en ai
+  pas, et il n'y en a pas dans les coffres. »).
+- **Les bêtes** sont celles à seize blocs de toi, jamais celles du claim d'un autre. Les règles sont
+  celles d'un joueur : une bête qui vient d'avoir un petit ne remange pas avant cinq minutes
+  (« Aucune bête n'est prête à faire des petits… »), un mouton tondu attend que sa laine repousse.
+  Sans dire lesquelles, « tonds » ne touche que les moutons (tondre un champimeuh en ferait une
+  vache).
+- **L'enclos** : il entre par le portillon, et **le referme derrière lui même si tu es à quelques
+  pas** (une porte, il ne te la ferme pas au nez ; un enclos, lui, ne reste pas ouvert). Une bête
+  près de la barrière, il la sert par-dessus, sans entrer. Un enclos **sans portillon** : il leur
+  montre à manger par-dessus la barrière et elles viennent à lui, comme on appelle une vache avec du
+  blé (des cisailles ou un seau n'attirent personne). Ni chemin ni portée : « Je n'arrive pas
+  jusqu'aux bêtes : pas de chemin (un enclos sans portillon ?). »
+- **La suite** se dit comme le reste : *mets-les dans le coffre*, *apporte-les-moi*, *mets la laine
+  dans le coffre*. Sans nombre, dans un rangement, un mot prend **toutes les sortes** de la chose :
+  « la laine » de toutes les couleurs, « les bûches » de tous les bois (mettre comme prendre) ; « le
+  fer » reste les lingots, pas le fer brut.
+- **Ce qui reste aux autres** : « occupe-toi du champ » est la récolte, « ramasse le fer dans le
+  coffre » le coffre ; « ramasse la laine » ou « va chercher du lait » ne sont pour les bêtes que
+  s'il y a de la laine par terre ou une vache par ici.
+- Avec l'IA branchée : `[nourris: vaches]`, `[tonds: moutons]`, `[trais: 2]`, `[ramasse: oeufs]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -3471,7 +5001,8 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`, `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
+`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`,
+`/bot ouvre|ferme|actionne|sonne|casse|monte|descends`, `/bot va [lieu]` (voir « Ce qui l'entoure »), `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
 `/bot liste`, `/bot retirer <nom>`, `/bot creer <nom> <propriétaire>` (depuis la console aussi).
@@ -3482,7 +5013,19 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
 - `teammate/BotPlayer` (le joueur : son tick complet, le KO au lieu de la mort, pas de portails),
   `BotConnection` et `BotListener` (une connexion qui se dit ouverte et jette tout, avant la
   vérification des canaux de NeoForge), `BotBrain` (défense, faim, ordres, AFK, KO, parole),
-  `BotNavigator` (le zombie pilote et les touches), `BotGear` (le sac), `BotWork` (récolter,
+  `BotNavigator` (le zombie pilote et les touches ; sa navigation à lui, `PilotNavigation`, dont
+  le `GateEvaluator` fait d'un portillon fermé une porte en bois pour le chemin ; ce qu'il ouvre en
+  passant, il le referme), `BotPoint` (ce que son propriétaire regarde : le bloc, le véhicule,
+  l'endroit où se tenir), `BotUse` (ouvrir, fermer, appuyer, actionner, sonner, casser : la demande
+  comprise, la chose choisie, la course), `BotRide` (monter dans un bateau ou un wagonnet),
+  `BotSenses` (ce qu'il voit : autour de lui, le danger, la chose regardée ; pour le chat et pour
+  l'IA), `BotSights` (ce qu'il retient de précieux en passant, les questions et les ordres, la course
+  qui mine un filon), `BotHands` (ses mains dans un contenant : l'écran du bloc comme un joueur, sinon
+  la capacité d'objets ; ce qui est un rangement), `BotStock` (« mets », « prends », « vide » : la
+  demande comprise, le contenant désigné, la course, les questions), `BotGoal` (le but d'un ordre :
+  un nombre, une durée ; ce qu'il a gagné depuis), `BotWatch` (une machine surveillée : la demande, ce
+  qu'il fait quand c'est prêt), `BotHerd` (l'élevage : la demande, les bêtes, la course qui les
+  nourrit, les tond, les trait, ramasse ce qui traîne), `BotGear` (le sac), `BotWork` (récolter,
   ranger, où poser les pieds), `BotChests` (les coffres permis autour d'un point, leur contenu, y
   prendre, le couvercle), `BotErrand` (une course hors de l'ordre : des haltes une à une),
   `BotSupply` (le ravitaillement), `BotBed` (se coucher), `BotDig` (casser un bloc au bon outil et

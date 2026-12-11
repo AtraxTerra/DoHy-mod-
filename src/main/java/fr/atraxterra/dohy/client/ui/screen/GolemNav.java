@@ -16,8 +16,8 @@ import net.minecraft.sounds.SoundEvents;
  * Les trois boutons du bas des ecrans du golem ({@code GuiTexturedButton} de GuardianGolem 6.1.0) :
  * l'arbre, les choix (l'icone « menu » du jar) et le stockage, 32 x 27 pixels, 40 pixels l'un de
  * l'autre, a cheval sur le bas du fond. Le stockage n'est la qu'avec la competence Stockeur, comme
- * dans le jar ; les choix sont grises tant qu'aucune competence a choix n'est acquise. Le nombre de
- * points a depenser est en pastille sur l'arbre.
+ * dans le jar ; le menu des choix s'ouvre toujours (ses categories fermees y sont grisees). Le nombre
+ * de points a depenser est en pastille sur l'arbre.
  */
 final class GolemNav {
 
@@ -25,7 +25,6 @@ final class GolemNav {
     static final int HEIGHT = 27;
     /** Les boutons debordent sous le fond de 22 pixels (le jar les pose a 5 pixels de son bas). */
     static final int OVERHANG = HEIGHT - 5;
-    private static final int DISABLED = 0xFF5A5A5A;
 
     private record Button(int id, String icon, int texWidth, int texHeight, int offset) {
     }
@@ -73,20 +72,12 @@ final class GolemNav {
         return mouseX >= x && mouseX < x + WIDTH && mouseY >= y && mouseY < y + HEIGHT;
     }
 
-    private boolean enabled(Button button) {
-        return button != CHOICES || choices;
-    }
-
     void draw(UiGraphics g, int mouseX, int mouseY) {
         for (Button button : buttons()) {
             int x = centerX + button.offset();
-            boolean hovered = enabled(button) && over(button, mouseX, mouseY);
-            Identifier image = texture(button.icon() + (hovered ? "_hover" : ""));
-            if (enabled(button)) {
-                g.texture(image, x, y, WIDTH, HEIGHT, button.texWidth(), button.texHeight());
-            } else {
-                g.texture(image, x, y, WIDTH, HEIGHT, button.texWidth(), button.texHeight(), DISABLED);
-            }
+            boolean hovered = over(button, mouseX, mouseY);
+            g.texture(texture(button.icon() + (hovered ? "_hover" : "")), x, y, WIDTH, HEIGHT, button.texWidth(),
+                    button.texHeight());
             if (button == TREE && points > 0) {
                 String text = String.valueOf(points);
                 float size = 4.6f;
@@ -106,7 +97,7 @@ final class GolemNav {
             List<String> lines = button == TREE ? List.of("Arbre de competences", points > 0
                     ? points + (points > 1 ? " points" : " point") + " a depenser" : "Un point par niveau du golem")
                     : button == CHOICES ? List.of("Choix du golem", choices ? "Reglages de ses competences"
-                    : "Aucune competence a choix pour l'instant")
+                    : "Aucune competence a choix acquise pour l'instant")
                     : List.of("Stockage du golem", "16 cases (competence Stockeur)");
             List<Component> components = new ArrayList<>();
             for (int index = 0; index < lines.size(); index++) {
@@ -119,7 +110,7 @@ final class GolemNav {
     /** Le bouton sous la souris (coordonnees du fond), ou -1. */
     int pressed(double mouseX, double mouseY) {
         for (Button button : buttons()) {
-            if (enabled(button) && over(button, mouseX, mouseY)) {
+            if (over(button, mouseX, mouseY)) {
                 return button.id();
             }
         }

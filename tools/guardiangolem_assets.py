@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Les ecrans officiels du golem (GuardianGolem 6.1.0) : la machine a croquettes, son livre, la boite,
-l'ecran du golem, son stockage et son arbre de competences.
+l'ecran du golem, son stockage, son arbre de competences et son menu des choix.
 
     python3 -I tools/guardiangolem_assets.py --import GuardianGolem-6.1.0.pala
     python3 -I tools/guardiangolem_assets.py --check
@@ -19,7 +19,7 @@ taille de leur noeud, assez fines pour l'echelle d'interface 4. Elles gardent le
 
 Chaque image est lissee a l'affichage (un .mcmeta). Les ecrans eux-memes sont
 client/ui/screen/GolemFoodScreen.java, GolemRecipeBookScreen.java, GolemBoxScreen.java,
-GolemMainScreen.java, GolemStorageScreen.java et GolemTreeScreen.java.
+GolemMainScreen.java, GolemStorageScreen.java, GolemTreeScreen.java et GolemChoiceScreen.java.
 """
 
 import io
@@ -87,6 +87,19 @@ TREE_ICONS = ("golemancie", "utils", "war", "farmer", "innovative", "greedy", "m
               "titane_maker", "paladium_maker", "shield")
 for _name in TREE_ICONS:
     PIECES["icon_" + _name] = ("icons/" + _name + ".png", (20, 20) if _name == "war" else (16, 16), None, False)
+
+# Le menu des choix (GuiChoice) : les trois fonds « Menu Choix » (deux, trois ou quatre options), les
+# cartes de chaque disposition et leur survol (aussi pour l'option choisie), les plaques des categories.
+for _count in (2, 3, 4):
+    PIECES["choice_%d" % _count] = ("choice/%d.png" % _count, (1920, 1080), None, True)
+for _count, _sizes in ((2, ((370, 423), (369, 423))), (3, ((370, 423), (294, 424), (370, 423))),
+                       (4, ((370, 223), (371, 229), (370, 225), (370, 229)))):
+    for _index, _size in enumerate(_sizes, start=1):
+        PIECES["choice_%d_%d" % (_count, _index)] = ("choice/%d/%d.png" % (_count, _index), _size, None, True)
+        PIECES["choice_%d_%d_hover" % (_count, _index)] = ("choice/%d/%d_hover.png" % (_count, _index), _size,
+                                                          None, True)
+PIECES["choice_slot"] = ("choice/slot.png", (239, 77), None, False)
+PIECES["choice_slot_hover"] = ("choice/slot_hover.png", (239, 77), None, False)
 
 MCMETA = json.dumps({"texture": {"blur": True, "clamp": True}}, indent=2) + "\n"
 

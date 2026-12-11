@@ -22,6 +22,7 @@ import fr.atraxterra.dohy.palamod.trixium.TrixiumData;
 import fr.atraxterra.dohy.palamod.trixium.TrixiumMenu;
 import fr.atraxterra.dohy.palamod.trixium.TrixiumRivals;
 import fr.atraxterra.dohy.shop.ShopController;
+import fr.atraxterra.dohy.ui.Shortcuts;
 import fr.atraxterra.dohy.ui.view.MenuView.Card;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.UiNet;
@@ -173,11 +174,53 @@ public final class HubController extends MenuController {
                         .accent(0xFFFAC400).action("market").badge(waiting > 0 ? String.valueOf(waiting) : ""),
                 clickerCard(player));
 
+        // Les menus en icones, comme sur Paladium : un clic l'ouvre, la pastille dit qu'il
+        // attend le joueur. Le tableau de bord suit, en dessous.
+        java.util.Map<String, String> badges = menuBadges(player, todo, economy);
+        List<Card> menus = new java.util.ArrayList<>();
+        for (Shortcuts.Entry entry : Shortcuts.all()) {
+            menus.add(Card.of(ItemStack.EMPTY, entry.label(), List.of()).action(entry.target())
+                    .accent(entry.accent()).tooltip(List.of(entry.hint()))
+                    .badge(badges.getOrDefault(entry.target(), "")));
+        }
+
         return new MenuView(id(), "Accueil", "", stats, List.of(
+                new MenuView.Section("MENUS", "craft", MenuView.ICONS, menus),
                 new MenuView.Section("A FAIRE|" + actionable, "upgrade", MenuView.GRID, todo),
                 new MenuView.Section("TES METIERS", "resources", MenuView.ROWS | MenuView.HALF, jobs),
                 new MenuView.Section("AGENDA", "craft", MenuView.AGENDA | MenuView.HALF, agenda),
                 new MenuView.Section("ECONOMIE", "resources", MenuView.GRID, economy)), false);
+    }
+
+    /** Les pages de la barre laterale ({@code NavBadges}) dont la pastille va sur une icone. */
+    private static final java.util.Map<String, String> NAV_TARGETS = java.util.Map.of(
+            "contrats", "contracts", "pass", "pass", "boss", "altar", "metiers", "jobs", "rpg", "rpg",
+            "encyclopedie", "encyclopedia", "trixium", "trixium", "hdv", "market", "kits", "kits");
+
+    /**
+     * Les pastilles des icones : celles des cartes de l'accueil qui demandent une action
+     * (pas « ACTIF », pas une carte terminee), puis celles de la barre laterale pour le
+     * reste (jetons de metier, fiches nouvelles, kits prets).
+     */
+    private static java.util.Map<String, String> menuBadges(ServerPlayer player, List<Card> todo,
+                                                           List<Card> economy) {
+        java.util.Map<String, String> badges = new java.util.HashMap<>();
+        for (List<Card> cards : List.of(todo, economy)) {
+            for (Card card : cards) {
+                if (!card.badge().isEmpty() && card.state() != MenuView.DONE
+                        && Shortcuts.find(card.action()) != null) {
+                    badges.putIfAbsent(card.action(), card.badge());
+                }
+            }
+        }
+        for (java.util.Map.Entry<String, String> nav : fr.atraxterra.dohy.ui.NavBadges.of(player).badges()
+                .entrySet()) {
+            String target = NAV_TARGETS.get(nav.getKey());
+            if (target != null) {
+                badges.putIfAbsent(target, nav.getValue());
+            }
+        }
+        return badges;
     }
 
     private static net.minecraft.world.item.Item jobIcon(Job job) {
@@ -395,25 +438,58 @@ public final class HubController extends MenuController {
                 .accent(rank.color()).action("faction");
     }
 
-    /** Les menus que les boutons de l'inventaire et la barre laterale peuvent ouvrir. */
-    private static final java.util.Set<String> INVENTORY_TARGETS =
-            java.util.Set.of("shop", "contracts", "bank", "faction", "jobs", "trixium", "clicker", "encyclopedia",
-                    "pass", "sell", "boutique", "market", "collections", "museum", "altar", "achievements", "upgrades",
-                    "rpg", "plans", "lucky", "grades", "kits", "pet", "teammate");
+    /**
+     * Les menus que les boutons de l'inventaire et la barre laterale peuvent ouvrir : ceux
+     * du catalogue des raccourcis, les memes que les icones de ce menu.
+     */
+    private static final java.util.Set<String> INVENTORY_TARGETS = Shortcuts.targets();
 
     /**
-     * Ouvre le menu demande par un bouton de l'inventaire ({@code InventoryNav}).
+     * Ouvre le menu demande par un bouton de l'inventaire ({@code InventoryNav}) ou par
+     * la barre laterale (verbe {@code nav}).
      *
-     * <p>{@code hub} ouvre ce menu-ci ; les autres passent par les memes cartes
-     * que le menu principal, donc par les memes regles. Un nom hors de la liste
-     * ne fait rien : il vient du client.
+     * <p>{@code hub} ouvre ce menu-ci ; une page de la nation passe par ses onglets ; les
+     * autres passent par les memes cartes que le menu principal, donc par les memes
+     * regles. Un nom hors de la liste ne fait rien : il vient du client.
      */
     public static void openTarget(ServerPlayer player, String target) {
         if ("hub".equals(target)) {
             INSTANCE.open(player);
+        } else if (NATION_PAGES.contains(target)) {
+            openNationPage(player, target);
         } else if (INVENTORY_TARGETS.contains(target)) {
             INSTANCE.card(player, target, 0);
         }
+    }
+
+    /** Les pages de la nation que la barre laterale ouvre : celles de sa rangee d'onglets. */
+    private static final java.util.Set<String> NATION_PAGES = java.util.Set.of(
+            fr.atraxterra.dohy.faction.FactionMenus.TERRITORY, fr.atraxterra.dohy.faction.FactionMenus.ORGANISATION,
+            fr.atraxterra.dohy.faction.FactionMenus.DIPLOMACY, fr.atraxterra.dohy.faction.FactionMenus.TECHNOLOGY,
+            fr.atraxterra.dohy.faction.FactionMenus.ENTERPRISES, fr.atraxterra.dohy.faction.FactionMenus.ECONOMY,
+            fr.atraxterra.dohy.faction.FactionMenus.EVENTS, fr.atraxterra.dohy.faction.FactionMenus.RANKING);
+
+    /**
+     * Une page de la nation, depuis la barre laterale : comme un clic sur son onglet, elle
+     * ne s'ouvre que si la nation du joueur la lui propose ; sinon la page de la nation, qui
+     * mene a sa fondation.
+     */
+    private static void openNationPage(ServerPlayer player, String path) {
+        if (fr.atraxterra.dohy.faction.FactionApi.has(player)) {
+            for (MenuView.Tab tab : fr.atraxterra.dohy.faction.FactionMenus.tabs(player, path)) {
+                if (!tab.action().equals("tab:" + path)) {
+                    continue;
+                }
+                net.minecraft.resources.Identifier id = UiNet.id(path);
+                for (MenuController menu : Menus.all()) {
+                    if (menu.id().equals(id)) {
+                        menu.open(player);
+                        return;
+                    }
+                }
+            }
+        }
+        fr.atraxterra.dohy.faction.FactionMenus.Overview.INSTANCE.open(player);
     }
 
     @Override

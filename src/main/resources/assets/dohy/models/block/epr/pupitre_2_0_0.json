@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dohy:models/block/epr/pupitre_2_0_0.obj",
+  "flip_v": true,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "textures": {
+    "acier_sombre": "dohy:block/epr/acier_sombre",
+    "chaud": "dohy:block/epr/chaud",
+    "jaune": "dohy:block/epr/jaune",
+    "particle": "dohy:block/epr/acier_sombre",
+    "pupitre": "dohy:block/epr/pupitre",
+    "tableau_au": "dohy:block/epr/tableau_au"
+  }
+}
