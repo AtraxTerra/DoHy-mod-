@@ -863,9 +863,10 @@ Il n'expose plus que ce qui se mérite. Les pièces sont **nommées une à une**
 | Reliques de PalaMod | 11 | lingot d'endium, les six pierres légendaires, gant en endium, enderchest de poche, fabrique à nuage, amulette du chasseur | +2 armure, +15 % d'efficacité de minage |
 | Donjons et pillage | 9 | les quatre épées légendaires de donjon, rune épique, les quatre têtes de wither (passif, assoiffé, prédateur, suprême) | +4 points de vie |
 | NTM NEXT | 4 | The Gadget, Little Boy, Fat Man, Ivy Mike | +1 de portée, −10 % à l'achat |
+| Trophées du Crépuscule | 8 | les trophées des huit boss de The Twilight Forest | +2 robustesse d'armure |
 | Mécène (optionnel) | 1 | œuf du dragon | +2 chance |
 
-**36 pièces obligatoires, 37 avec l'œuf.**
+**36 pièces obligatoires, 37 avec l'œuf** ; 44 et 45 avec The Twilight Forest (2026-12-11).
 
 - **Les bonus n'ont pas changé, ils ont changé d'aile.** Les sept bonus de l'ancien musée sont
   tous là, à la même valeur. Le double drop des « trouvables » va aux trésors, les dégâts des
@@ -884,6 +885,9 @@ Il n'expose plus que ce qui se mérite. Les pièces sont **nommées une à une**
 - **Sans NTM NEXT**, les quatre bombes n'existent pas : l'aile ne s'ouvre pas, et le musée compte
   quatre ailes et 32 pièces. La remise d'achat de 10 % est alors hors d'atteinte, comme l'était
   l'ancienne aile NTM.
+- **Sans The Twilight Forest**, ses huit trophées n'existent pas : l'aile du Crépuscule ne s'ouvre
+  pas. Avec lui, chaque trophée ne tombe qu'une fois par boss vaincu : le donner, c'est renoncer à
+  le poser chez soi (§ 6 sexquinquagesies).
 - **Un monde d'avant** : les dons déjà faits restent enregistrés. Ceux qui sont encore des pièces
   (étoile du Nether, élytres…) comptent ; les autres ne comptent plus. **Les bonus des anciennes
   ailes tombent** jusqu'à ce que les nouvelles soient complètes.
@@ -2807,6 +2811,26 @@ mais il ne pardonne pas tout.
 | IRWST vide, primaire à 30 % | gaines oxydées à 6 356 ticks, fusion à 9 431 |
 | Fusion, IRWST pleine | la cuve cède 5 min plus tard ; le corium reste noyé |
 | Récupérateur à sec | radier percé en 12 002 ticks (10 min) ; 15 blocs de corium dessous |
+
+## 6 sexquinquagesies. The Twilight Forest dans la progression — succès des boss, trophées (2026-12-11)
+
+Description : `docs/CONTENU_DOHY.md`, « The Twilight Forest dans la progression ».
+
+- **Neuf succès, 2 200 000 $ en tout**, seulement avec le mod. Les primes suivent les marches du
+  mod : 50 000 $ (R2) pour les boss qui ouvrent une branche (la Naga, la Liche, le Minoshroom, le
+  Yéti alpha), 250 000 $ (R3) pour ceux qui la ferment et demandent les précédents (l'Hydre, les
+  chevaliers fantômes, l'Ur-Ghast, la Reine des neiges), 1 000 000 $ (R4) pour les huit. C'est plus
+  que NTM ou AE2 (1 200 000 $ chacun) : la Forêt est une aventure entière, plusieurs heures de
+  donjon par branche, et un succès ne se gagne qu'une fois.
+- **Ce qui compte** : un boss tué par le joueur, ou son trophée eu une fois. Rien ne se rachète : le
+  trophée ne tombe que du boss, et le shop ne le vend pas.
+- **L'aile du musée** : les huit trophées, +2 de robustesse d'armure. Aucune autre aile ne la
+  donnait ; +2, c'est ce que donne une pièce d'armure en diamant (une armure complète en netherite
+  en donne 12). Le bonus réduit les gros coups, pas les petits : il sert contre les boss, pas contre
+  les monstres de tous les jours.
+
+Leviers : les primes de `AchievementCatalogue.TWILIGHT_BOSSES`, les `rewards` de l'aile
+`crepuscule` dans `data/museum.json`.
 
 ## 7. Ce qui n'est pas encore chiffré
 

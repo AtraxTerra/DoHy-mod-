@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -644,7 +645,73 @@ final class AchievementCatalogue {
                 one("Pivoine", owned("minecraft:peony")));
         ae2(b);
         ntm(b);
+        twilight(b);
         return list;
+    }
+
+    /** Un boss de la Foret du Crepuscule : son entite, combien en tuer, sa prime ; son trophee suit sa cle. */
+    private record TwilightBoss(String key, String name, String description, String step, int kills,
+                                long reward) {
+
+        String entity() {
+            return "twilightforest:" + key;
+        }
+
+        String trophy() {
+            return "twilightforest:" + key + "_trophy";
+        }
+    }
+
+    /** Les huit boss, dans l'ordre de la progression du mod. */
+    private static final List<TwilightBoss> TWILIGHT_BOSSES = List.of(
+            new TwilightBoss("naga", "La Naga", "Vaincre la Naga dans sa cour", "Vaincre la Naga", 1, R2),
+            new TwilightBoss("lich", "La Liche", "Vaincre la Liche au sommet de sa tour", "Vaincre la Liche", 1, R2),
+            new TwilightBoss("minoshroom", "Le Minoshroom", "Vaincre le Minoshroom au coeur du labyrinthe",
+                    "Vaincre le Minoshroom", 1, R2),
+            new TwilightBoss("hydra", "L'Hydre", "Vaincre l'Hydre dans son antre de feu", "Vaincre l'Hydre", 1, R3),
+            new TwilightBoss("knight_phantom", "Les chevaliers fantomes",
+                    "Vaincre les six chevaliers fantomes de la forteresse", "Vaincre les six chevaliers", 6, R3),
+            new TwilightBoss("ur_ghast", "L'Ur-Ghast", "Vaincre l'Ur-Ghast au sommet de la tour sombre",
+                    "Vaincre l'Ur-Ghast", 1, R3),
+            new TwilightBoss("alpha_yeti", "Le Yeti alpha", "Vaincre le Yeti alpha dans sa caverne",
+                    "Vaincre le Yeti alpha", 1, R2),
+            new TwilightBoss("snow_queen", "La Reine des neiges", "Vaincre la Reine des neiges dans son palais",
+                    "Vaincre la Reine des neiges", 1, R3));
+
+    /**
+     * The Twilight Forest, s'il est installe : un succes par boss, et les huit pour finir. Un boss
+     * compte vaincu quand le joueur l'a tue (la statistique du jeu) ou quand il a eu son trophee, que
+     * le boss laisse en mourant : un boss acheve par un autre, ou les chevaliers fantomes, dont le
+     * trophee ne tombe qu'au dernier des six, comptent aussi.
+     */
+    private static void twilight(Builder b) {
+        if (!ModList.get().isLoaded("twilightforest")) {
+            return;
+        }
+        List<ToLongFunction<ServerPlayer>> all = new ArrayList<>();
+        for (TwilightBoss boss : TWILIGHT_BOSSES) {
+            ToLongFunction<ServerPlayer> beaten = beaten(boss);
+            all.add(beaten);
+            b.add("dohy.twilight." + boss.key(), Category.OTHERS, boss.name(), boss.description(), boss.trophy(),
+                    boss.reward(), one(boss.step(), beaten));
+        }
+        b.add("dohy.twilight.all", Category.OTHERS, "Le Crepuscule vaincu",
+                "Vaincre les huit boss de la Foret du Crepuscule", "twilightforest:snow_queen_trophy", R4,
+                step("Boss vaincus", all.size(), player -> {
+                    long total = 0L;
+                    for (ToLongFunction<ServerPlayer> beaten : all) {
+                        total += beaten.applyAsLong(player);
+                    }
+                    return total;
+                }));
+    }
+
+    /** Vaincu : tue par le joueur autant de fois qu'il faut, ou son trophee eu une fois. */
+    private static ToLongFunction<ServerPlayer> beaten(TwilightBoss boss) {
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(boss.entity()));
+        ToLongFunction<ServerPlayer> trophy = got(boss.trophy());
+        return player -> player.getStats().getValue(Stats.ENTITY_KILLED.get(type)) >= boss.kills()
+                || trophy.applyAsLong(player) > 0 ? 1L : 0L;
     }
 
     /**

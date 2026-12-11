@@ -2093,6 +2093,37 @@ fusion) existait déjà ; ceci s'y ajoute sans rien en retirer. Rien de cela n'e
   prennent le courant. Le générateur se pose éteint : on l'allume dans son écran, on lui donne du
   bois ou du charbon, et une batterie dans le socle.
 
+## The Twilight Forest dans la progression : succès des boss, trophées au musée (2026-12-11)
+
+Demande du joueur : « J'aimerais bien avoir the twilight forest » (installé sur le serveur le même
+jour : The Twilight Forest 4.10.4067, la version officielle 26.2 NeoForge), puis « Intègres la au
+système de beskar », avec, parmi les propositions, les succès des boss et l'économie (le second lot
+a sa propre section). Rien de cela n'existe sans le mod.
+
+- **Neuf succès**, onglet Autres (`AchievementCatalogue.twilight`), un par boss, dans l'ordre du mod,
+  et les huit pour finir :
+
+  | Succès | Ce qui le valide | Prime |
+  |---|---|---|
+  | La Naga | vaincre la Naga, dans sa cour | 50 000 $ |
+  | La Liche | vaincre la Liche, au sommet de sa tour | 50 000 $ |
+  | Le Minoshroom | vaincre le Minoshroom, au cœur du labyrinthe | 50 000 $ |
+  | L'Hydre | vaincre l'Hydre, dans son antre de feu | 250 000 $ |
+  | Les chevaliers fantômes | vaincre les six chevaliers fantômes de la forteresse | 250 000 $ |
+  | L'Ur-Ghast | vaincre l'Ur-Ghast, au sommet de la tour sombre | 250 000 $ |
+  | Le Yéti alpha | vaincre le Yéti alpha, dans sa caverne | 50 000 $ |
+  | La Reine des neiges | vaincre la Reine des neiges, dans son palais | 250 000 $ |
+  | Le Crépuscule vaincu | les huit boss | 1 000 000 $ |
+
+  Un boss compte vaincu quand le joueur l'a tué (la statistique du jeu : six chevaliers pour les
+  fantômes) ou quand il a eu son trophée une fois. Le trophée tombe à la mort du boss : un boss
+  achevé par un autre joueur, ou les chevaliers fantômes, dont le trophée ne tombe qu'au dernier des
+  six, comptent aussi.
+- **L'aile « Trophées du Crépuscule » au musée** (`data/museum.json`, clé `crepuscule`) : les huit
+  trophées, un par boss, avec leur ligne « où le trouver ». L'aile complète donne **+2 de
+  robustesse d'armure**, que nulle autre aile ne donne. Sans le mod, les trophées n'existent pas et
+  l'aile ne s'ouvre pas : le musée garde ses cinq ailes.
+
 ## Les abris anti-radiation (2026-12-08)
 
 Demandes du joueur : « Pour ntm next peux-tu vérifier si il y a une config avec de la radiation en
