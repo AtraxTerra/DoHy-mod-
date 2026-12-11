@@ -249,6 +249,12 @@ passe par la pierre (`GolemData.name`). Cosmétiques absents de Berskar : cases 
 Vérifié en captures v60. **Relevé** : la vie max du golem plafonne à 1 024 (plafond de l'attribut
 dans le jeu moderne), alors que la formule du jar monte à 200 + 125 par niveau.
 
+**Lot 5, l'arbre de compétences du golem** (`feat/ui-golem-tree`, GuardianGolem 6.1.0) : la page de
+l'arbre se dessine comme l'arbre du jar (`GolemTreeScreen` : fond de lave qu'on fait glisser,
+cadre, cases aux places du jar, traits, icônes, points de capacité, boutons). Les données et l'achat
+restent ceux de `GolemMenus.Tree` ; les onglets du golem n'offrent le comportement et le stockage
+(nouvel onglet) que s'ils sont ouverts. Vérifié en captures v61.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
