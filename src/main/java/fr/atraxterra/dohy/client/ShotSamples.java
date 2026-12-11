@@ -11,18 +11,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import org.slf4j.Logger;
@@ -155,6 +158,41 @@ public final class ShotSamples {
             }
         }
         LOG.info("dohy-shots: PARTAGES objets de Berskar dans plusieurs onglets : {}", shared);
+        orphans(mc, owners);
+    }
+
+    /** Les objets de Berskar qu'aucun onglet ne montre, et la sorte de modele de chacun. */
+    private static void orphans(Minecraft mc, Map<String, List<String>> owners) {
+        Object models = call(mc, "getModelManager");
+        Object missing = models == null ? null
+                : call(models, "getItemModel", Identifier.fromNamespaceAndPath("dohy", "sans_modele_xyz"));
+        int total = 0;
+        int orphans = 0;
+        Map<String, Integer> byNamespace = new TreeMap<>();
+        Map<String, List<String>> kinds = new TreeMap<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier key = BuiltInRegistries.ITEM.getKey(item);
+            if (!key.getNamespace().equals("dohy") && !key.getNamespace().equals("palamod")) {
+                continue;
+            }
+            total++;
+            if (!owners.containsKey(key.toString())) {
+                orphans++;
+                byNamespace.merge(key.getNamespace(), 1, Integer::sum);
+                LOG.info("dohy-shots: ORPHELIN {}", key);
+            }
+            Identifier modelId = new ItemStack(item).get(DataComponents.ITEM_MODEL);
+            Object model = models == null || modelId == null ? null : call(models, "getItemModel", modelId);
+            String kind = model == null ? "aucun" : model == missing ? "MANQUANT" : model.getClass().getSimpleName();
+            kinds.computeIfAbsent(kind, k -> new ArrayList<>()).add(key.toString());
+        }
+        LOG.info("dohy-shots: OBJETS de Berskar {} ; hors de tout onglet {} {} ; modele manquant de reference {}",
+                total, orphans, byNamespace, missing == null ? "?" : missing.getClass().getSimpleName());
+        for (Map.Entry<String, List<String>> e : kinds.entrySet()) {
+            List<String> ids = e.getValue();
+            LOG.info("dohy-shots: MODELES {} : {} ex. {}", e.getKey(), ids.size(),
+                    ids.subList(0, Math.min(ids.size(), e.getKey().equals("BlockModelWrapper") ? 3 : 40)));
+        }
     }
 
     /** Les pages de l'ecran creatif (NeoForge) et les onglets de chacune ; remplit la file. */
