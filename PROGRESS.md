@@ -213,6 +213,35 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-11 — Les onglets de l'inventaire créatif, remplis de nouveau quand il le faut
+
+Demandé : « Peux-tu fixer le bug des onglet en créatif ? » ; précisé ensuite : des onglets vides ou
+incomplets, ceux de Berskar, de PalaMod et d'un autre mod, en solo.
+
+- **Pas reproduit en CI**, en trois essais en jeu (NTM NEXT et CrankShaft, puis JEI 30.48 et AE2
+  26.2.1 en plus) : les 29 à 32 onglets se remplissent, et aucun ne lève d'exception quand on le
+  remplit seul. 23 des 1 014 objets de Berskar n'ont pas d'onglet, à dessein : les jetons de métier
+  et les insignes de grade ne sont que des icônes, les douze reliques sont l'exclusivité du pass, et
+  la caisse scellée inachevée est une étape d'assemblage de Create.
+- **Ce que fait le jeu** (lu en CI avec javap) : il remplit tous les onglets d'un coup, puis garde
+  ces contenus tant que ses paramètres (feature flags, droits d'opérateur, registres) ne changent
+  pas ; sans try/catch, une exception ferait planter. JEI 26.2 remplit lui aussi chaque onglet, à
+  son heure et avec ses propres paramètres. Un contenu rempli trop tôt, ou remplacé ensuite par un
+  autre mod, reste donc tel quel jusqu'à la fin de la partie, sans plantage.
+- **Le correctif** (`client/CreativeTabsCheck`, quatre mixins côté client) : à la première ouverture
+  de l'inventaire créatif de la session, puis chaque fois qu'un onglet a été rempli ailleurs depuis
+  la dernière vérification, on refait le remplissage du jeu lui-même, sur le fil du client, avec les
+  mêmes paramètres, recherche comprise. Coût : un remplissage de plus à la première ouverture.
+- **Le diagnostic**, pour la cause exacte chez le joueur : le journal note les onglets remplis hors
+  du fil du client (et par quelle classe), ceux qui changent une fois remplis de nouveau, et ceux
+  qui montrent moins d'objets qu'ils n'en proposent (désactivés par les feature flags du monde, ou
+  retirés par un autre mod). Une ligne au chat le dit, une fois par session, et seulement s'il y a
+  quelque chose.
+- **Essai en jeu** (CI, NTM + JEI + AE2) : à la première ouverture, 29 onglets vérifiés, rien
+  d'anormal, donc pas de faux positif. Deux onglets vidés exprès depuis un autre fil
+  (`dohy:machines` 16 → 0, `palamod:materials` 830 → 0) reviennent pleins à la réouverture, et le
+  chat l'annonce.
+
 ### 2026-12-10 (suite) — Le réacteur EPR : la cuve qui cède, le corium qui coule et se répand
 
 Demandé : « Mettons a jour la partie accident, en cas d'accident le fond de la cuve doit s'ouvrir (genre
