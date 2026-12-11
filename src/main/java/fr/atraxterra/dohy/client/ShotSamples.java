@@ -142,7 +142,7 @@ public final class ShotSamples {
         // 2. fermer, puis abimer deux onglets
         ShotHarness.SHOTS.add(new ShotHarness.Shot("v_abime", () -> {
             counts("apres la premiere ouverture");
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().gui.setScreen(null);
             spoil();
             return null;
         }));
@@ -159,7 +159,7 @@ public final class ShotSamples {
             return null;
         }));
         ShotHarness.SHOTS.add(new ShotHarness.Shot("v_chat", () -> {
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().gui.setScreen(null);
             return null;
         }));
         ShotHarness.SHOTS.add(new ShotHarness.Shot("fin", () -> {
