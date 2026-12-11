@@ -805,6 +805,20 @@ choisir les onglets qui m'intéresse dans mon inventaire sur la droite, genre en
   le tout glisse vers la gauche le temps de l'édition. Un clic dans la palette n'est jamais pris
   pour un lancer d'objet.
 
+## La galerie du clicker (2026-12-11)
+
+Le bouton GALERIE, en haut de la colonne de gauche de `ClickerScreen`, met à la place du centre
+et de la droite le panneau `ClickerGallery` : la boîte de la pochette (dos de carte, prix ou
+« OFFERTE », bouton OUVRIR qui respire quand une pochette offerte attend, collection et chance de
+chaque rareté), les filtres TOUT, IMAGES, VIDÉOS, puis les cartes, sept par rangée en 3 × 4, qui
+défilent à la molette. Deux fenêtres passent par-dessus tout l'écran (la croix du clicker se
+cache) : la carte qui sort d'une pochette, qui grandit, se retourne et prend la couleur de sa
+rareté, avec VOIR, ENCORE et FERMER ; et la visionneuse, opaque, qui montre l'image sans la
+déformer ou lit la vidéo (lecture et arrêt, temps, barre, son), avec précédente et suivante
+(flèches du clavier aussi). Échap ferme la fenêtre ouverte, pas le clicker. Les fichiers viennent
+d'un pack chargé tout seul depuis le dossier `dohy_galerie` du jeu (`client.gallery`). Règles et
+format : `docs/PALAMOD.md` § 31, « La galerie ».
+
 ## Les écrans officiels (2026-12-04)
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ; à

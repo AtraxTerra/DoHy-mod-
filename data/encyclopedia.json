@@ -2463,13 +2463,22 @@
         "Meme deconnecte"
       ],
       "summary": [
-        "Nourris les namuus, achete batiments et ameliorations, depense tes ClicCoins au Clic Shop."
+        "Nourris les namuus, achete batiments et ameliorations, depense tes ClicCoins au Clic Shop, et collectionne les images et videos de la galerie."
       ],
       "sections": [
         {
           "title": "Hors ligne",
           "text": [
             "Tes batiments produisent pendant ton absence (trente jours au plus), paye a la connexion."
+          ]
+        },
+        {
+          "title": "La galerie",
+          "text": [
+            "Le bouton GALERIE ouvre les cartes a collectionner : des images et des videos.",
+            "Une pochette donne une carte au hasard, Commune, Rare, Epique ou Legendaire. Elle coute dix minutes de production ; la premiere visite et chaque palier de ClicCoins recoltes en offrent une.",
+            "Un doublon rend des eclats. Avec assez d'eclats, un clic droit sur une carte a trouver la fabrique.",
+            "Les fichiers sont dans le pack de la galerie, a poser dans le dossier dohy_galerie du jeu."
           ]
         }
       ],

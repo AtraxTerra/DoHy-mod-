@@ -213,6 +213,40 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-11 (suite) — La galerie du clicker : des images et des vidéos à collectionner
+
+Demandé : « Dans le clicker existant, ajoute une partie galerie, où dedans il y aura des images a
+collectionné de waifu ou des vidéos, je t'enverrais les documents plus tard ».
+
+- **Le bouton GALERIE du clicker** remplace le centre et la droite par les cartes ; la colonne de
+  gauche reste cliquable. Une **pochette** donne une carte au hasard par rareté (Commune 60,
+  Rare 27, Épique 10, Légendaire 3 %) ; elle coûte dix minutes de production (5 K au moins), et
+  la première visite puis chaque palier de ClicCoins récoltés (10 K, ×10) en offrent une. La carte
+  sortie se retourne. Les **doublons** rendent des éclats, qui **fabriquent** la carte choisie.
+- **La visionneuse** montre l'image en grand ou lit la vidéo (images JPEG décodées par stb_image,
+  son Ogg par `sounds.json`), précédente et suivante.
+- **Les fichiers restent sur le PC du joueur** : chaque `.zip` du dossier `dohy_galerie` du jeu est
+  chargé tout seul comme pack toujours actif. Ils ne passent ni par le serveur ni par le dépôt
+  (public). Le serveur ne lit que `config/dohy/galerie.json`, écrit sans carte au premier besoin et
+  relu dès qu'il change. `tools/galerie.py` fabrique le pack et les lignes des cartes (Pillow,
+  ffmpeg).
+- **En attente** : les images et vidéos du joueur (« je t'enverrai les documents plus tard ») —
+  les passer dans `tools/galerie.py`, poser les lignes dans `config/dohy/galerie.json` du serveur
+  (`write_file`), lui envoyer le `.zip` pour son dossier `dohy_galerie`. Seulement des images tout
+  public.
+
+| Vérifié en jeu (captures CI, pack d'essai : 6 images, une vidéo de 4 s avec son, une carte sans fichier) | Résultat |
+|---|---|
+| Pack `dohy_galerie/galerie-essai.zip` | chargé tout seul, actif |
+| Galerie sans carte | fichier par défaut écrit (4 raretés, 0 carte), « La galerie attend ses images », OUVRIR grisé, pas de pochette offerte |
+| Cartes ajoutées au fichier, clicker rouvert | relu (8 cartes), pochette de bienvenue et message ; la carte sortie se retourne |
+| 30 pochettes, deux essais | 18, 8, 3 et 1 puis 20, 3, 5 et 2 (communes, rares, épiques, légendaires) ; doublons en éclats |
+| Une rare fabriquée, puis une seconde fois | fabriquée (100 → 85 éclats) ; la seconde refusée, éclats inchangés |
+| Données du clicker écrites puis relues | identiques |
+| Visionneuse : image, vidéo, carte sans fichier | l'image entière ; la vidéo se lit jusqu'au bout (image 66 puis 79 sur 80), son son est déclaré (la CI n'a pas de carte son) ; « Le fichier de cette carte n'est pas sur ce PC » |
+
+Détails : `docs/PALAMOD.md` § 31 (« La galerie »), `docs/BALANCE.md` § 6 octoquinquagesies.
+
 ### 2026-12-11 (suite) — Le /menu en icônes, la colonne de l'inventaire au choix
 
 Demandé : « J'aimerais que le /menu affiche des icônes, comme sur paladium et que je puisse choisir

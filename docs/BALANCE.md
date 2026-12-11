@@ -2859,6 +2859,31 @@ Description : `docs/CONTENU_DOHY.md`, « The Twilight Forest dans l'économie et
 Leviers : les lignes `twilightforest:` de `data/rates.csv` (tier, rendement, `buy_markup`), les
 créatures de `EXTRA["hunter"]` dans `tools/bedrock_jobs.py`.
 
+## 6 octoquinquagesies. Clicker — la galerie (2026-12-11)
+
+Description : `docs/PALAMOD.md` § 31, « La galerie ».
+
+- **Rien ne sort du clicker** : une carte ne se vend pas, ne donne ni argent ni objet ni bonus.
+  La galerie est un puits de ClicCoins, comme les bâtiments ; elle ne touche ni à l'économie en
+  dollars ni au Clic Shop (§ 6 sexies).
+- **Le prix d'une pochette suit la production** : dix minutes de ce que rapportent les namuus,
+  jamais moins de 5 K, arrondi à deux chiffres. Il reste le même effort à tous les stades du
+  clicker, au prix de bâtiments que l'on n'achète pas : une pochette au lieu d'un bâtiment
+  ralentit la croissance, et c'est le choix du joueur.
+- **Les pochettes offertes** : une à la première visite, puis une par palier de ClicCoins
+  récoltés, de 10 K en multipliant par dix — une douzaine sur toute la vie d'un clicker (le
+  dernier bâtiment se compte en billions).
+- **Les raretés** : 60, 27, 10 et 3 % au tirage (parmi celles qui ont des cartes). Un doublon
+  rend 1, 3, 8 ou 20 éclats ; une carte se fabrique pour 5, 15, 40 ou 100 éclats. Simulé (4 000
+  collections, en fabriquant dès qu'on peut la carte la plus chère à portée), il faut, en
+  médiane, **32 pochettes pour 10 cartes** (4 communes, 3 rares, 2 épiques, 1 légendaire ; 18 à
+  61 du premier au dernier décile), **75 pour 20 cartes** (49 à 105) et **153 pour 40** (116 à
+  200) : de cinq à vingt-cinq heures de production, payées une pochette à la fois.
+
+Leviers, dans `config/dohy/galerie.json` du serveur : `pack.seconds` et `pack.minimum` (le prix),
+`milestones.first` et `milestones.factor` (les pochettes offertes), et pour chaque rareté
+`weight`, `duplicate` et `craft`.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas
