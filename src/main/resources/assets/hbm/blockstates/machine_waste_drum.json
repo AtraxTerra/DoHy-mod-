@@ -1,0 +1,429 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "dohy:block/piscine/ratelier"
+      }
+    },
+    {
+      "when": {
+        "fill": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_2"
+      }
+    },
+    {
+      "when": {
+        "fill": "3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_3"
+      }
+    },
+    {
+      "when": {
+        "fill": "4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_4"
+      }
+    },
+    {
+      "when": {
+        "fill": "5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_5"
+      }
+    },
+    {
+      "when": {
+        "fill": "6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_6"
+      }
+    },
+    {
+      "when": {
+        "fill": "7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_7"
+      }
+    },
+    {
+      "when": {
+        "fill": "8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_8"
+      }
+    },
+    {
+      "when": {
+        "fill": "9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_9"
+      }
+    },
+    {
+      "when": {
+        "fill": "10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_10"
+      }
+    },
+    {
+      "when": {
+        "fill": "11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_11"
+      }
+    },
+    {
+      "when": {
+        "fill": "12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/assemblage_12"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_1"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_2"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_3"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_4"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_5"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_6"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_7"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_8"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_9"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_10"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_11"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "fill": "12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_1_12"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_1"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_2"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_3"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_4"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_5"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_6"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_7"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_8"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_9"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_10"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_11"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "fill": "12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_2_12"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_1"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_2"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_3"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_4"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_5"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_6"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_7"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "8|9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_8"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "9|10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_9"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "10|11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_10"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "11|12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_11"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "fill": "12"
+      },
+      "apply": {
+        "model": "dohy:block/piscine/tcherenkov_3_12"
+      }
+    }
+  ]
+}

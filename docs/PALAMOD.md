@@ -1461,7 +1461,9 @@ Sans verrou : fiole, extracteur, potion de foudre, fleurs, pollens, bibliothèqu
     s'achète 4 $ et les pépites se revendent 27 $, de l'argent infini ;
   - coquelicot et ses cousins, pissenlit : par fleur, 1/500 fleur minérale, 1/300 fleur de
     paladium, 1/5 000 harpagophytum, 1/15 000 fleur d'endium, 1/1 754 clathrus ; XP 0,75 à 2
-    par fleur dès Alchimiste 15 ;
+    par fleur dès Alchimiste 15. **Ajout** (2026-12-06, demandé) : le bleuet, venu après
+    l'original (Minecraft 1.14), compte comme les tulipes : XP 2, mêmes chances de fleur rare.
+    **Ajout** (2026-12-07, demandé) : le muguet, venu avec le bleuet, suit la même règle ;
   - fleur de paladium : un lingot de paladium (XP 100 dès 80) ;
   - fleur d'endium (Alchimiste 100) : un pollen d'endium, plus 25 % paladium, 15 % titane,
     10 % améthyste, 0,2 % pépite d'endium ;
@@ -1730,11 +1732,15 @@ s'excluent. Coûts et effets du code (les descriptions de l'original se trompaie
   d'**eau angélique** au centre.
 - Trois mini golems (pierre habitée entre trois blocs de paladium, avec Golem en boîte) ; toutes
   les 8 minutes, chacun mange une croquette et rend le métal choisi — accroupi, main vide, clic
-  droit sur la boîte —, au plus le meilleur créateur commun. 144 productions par mini golem ; la
-  clé le répare (il redevient une pierre, usure remise à neuf).
+  droit sur la boîte —, au plus le meilleur créateur commun. L'original arrêtait un mini golem
+  après 144 productions, à réparer à la clé (il redevenait une pierre, usure remise à neuf).
 - Posé au sol, un mini golem redevient un golem.
 - **Écarts** : la structure est vérifiée pour travailler (plus seulement pour ouvrir), le métal ne
   déborde plus dans les cases de croquettes, les mini golems se retirent comme des objets.
+- **Écart** (2026-12-06, demandé : « ajoute aussi que les mini golem n'ont plus de durabilité ») :
+  les mini golems ne s'usent plus. Plus de barre ni de ligne « Productions : x / 144 » ; un mini
+  golem arrêté à zéro se remet au travail. La recette de la clé reste : elle rend toujours un mini
+  golem en pierre de gardien.
 
 ### Ce qui n'est pas porté
 

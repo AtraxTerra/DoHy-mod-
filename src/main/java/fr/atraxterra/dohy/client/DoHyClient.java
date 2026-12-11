@@ -276,6 +276,10 @@ public final class DoHyClient {
         event.<fr.atraxterra.dohy.palamod.golem.GolemStorageMenu,
                 fr.atraxterra.dohy.client.ui.screen.GolemStorageScreen>register(
                 PalaGolem.GOLEM_STORAGE_MENU.get(), fr.atraxterra.dohy.client.ui.screen.GolemStorageScreen::new);
+        event.<fr.atraxterra.dohy.palamod.mount.MountInventoryMenu,
+                fr.atraxterra.dohy.client.ui.screen.MountInventoryScreen>register(
+                fr.atraxterra.dohy.palamod.mount.PalaMount.INVENTORY_MENU.get(),
+                fr.atraxterra.dohy.client.ui.screen.MountInventoryScreen::new);
         machine(event, PalaPvp.PALAMACHINE_MENU.get(), MachineDesigns.PALAMACHINE);
         machine(event, fr.atraxterra.dohy.palamod.unlock.PalaUnlocks.ALCHEMY_CREATOR_MENU.get(),
                 fr.atraxterra.dohy.client.unlock.UnlockClient.ALCHEMY_CREATOR);
