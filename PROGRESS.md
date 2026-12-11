@@ -244,11 +244,11 @@ collectionné de waifu ou des vidéos, je t'enverrais les documents plus tard »
   leur son (« Video rigolo 1 » à 9) : `galerie-rigolote-2.zip` (50 Mo) à côté du premier, 24
   cartes en tout dans `/config/dohy/galerie.json` (12 légendaires pour 3 % des pochettes : à
   rééquilibrer si le joueur le demande).
-- **Cartes retirées** le même jour : la liste du serveur est revenue à zéro carte, les deux packs
-  restent inertes dans `dohy_galerie`. Le contenu n'a jamais été vérifié (le joueur ne voulait pas
-  que ses fichiers soient ouverts) et il y a un doute qu'il soit tout public. **Ne rien remettre
-  ni renommer sans avoir vérifié que tout est tout public** : la galerie n'accueille aucun
-  contenu sexuel, et jamais de personnage mineur.
+- **Cartes retirées** le même jour : la liste du serveur est revenue à zéro carte. Vérifiés ensuite
+  avec l'accord du joueur (aperçus effacés aussitôt), ces fichiers ne sont pas tout public : ils
+  n'entrent pas dans la galerie, et les deux packs ont été supprimés de `dohy_galerie`. **Règle :**
+  la galerie n'accueille que du contenu tout public, sans contenu sexuel ni personnage mineur
+  sexualisé ; un nouvel envoi se vérifie avant d'être intégré.
 - **Les GIF animés** deviennent des vidéos sans son, sur le fond sombre (la transparence), et une
   vidéo sans son tourne en boucle dans la visionneuse.
 
