@@ -213,6 +213,34 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-11 (suite) — The Twilight Forest dans la progression : succès des boss, trophées au musée
+
+Demandé : « J'aimerais bien avoir the twilight forest », puis « Intègres la au système de beskar » ;
+choisis parmi les propositions : les succès des boss, puis l'économie et les métiers (lot suivant).
+
+- **Le mod lui-même** : The Twilight Forest 4.10.4067, la version officielle 26.2 NeoForge (NeoForge
+  26.2.0.61 au moins, rien d'autre). Essayé avant l'installation (CI, avec Berskar, NTM NEXT, JEI et
+  AE2) : serveur dédié jusqu'à « Done », aucun mixin en échec, portail allumé au diamant, forêt
+  rendue, 33 onglets créatifs vérifiés sans anomalie. Installé sur le serveur après un snapshot
+  (« avant-twilight-forest ») ; redémarré sans erreur, Steam 'n' Rails et Tinkers activent seuls
+  leur compatibilité.
+- **Lu dans ses sources 26.2** (LGPL, lecture seule, rien de copié) : les huit boss, leurs trophées
+  et leurs progrès (`progress_naga`…).
+- **Neuf succès**, onglet Autres (`AchievementCatalogue.twilight`) : un par boss, 50 000 $ ou
+  250 000 $, et les huit pour 1 000 000 $ ; 2 200 000 $ en tout. Un boss compte vaincu tué par le
+  joueur (la statistique du jeu) ou son trophée eu une fois.
+- **L'aile « Trophées du Crépuscule »** au musée : les huit trophées, +2 de robustesse d'armure.
+
+| Vérifié en jeu (captures CI, Twilight Forest 4.10.4067) | Résultat |
+|---|---|
+| Une Naga tuée par le joueur | statistique à 1, « La Naga » validé, +50 000 $ |
+| Les sept autres trophées dans le sac | les huit autres succès d'un coup, +2 150 000 $ |
+| Les huit trophées donnés au musée | aile complète, robustesse d'armure 0 → 2 |
+| Écran des succès | onglet Autres : 9 sur 34 |
+
+Détails : `docs/CONTENU_DOHY.md` (« The Twilight Forest dans la progression »), `docs/BALANCE.md`
+(§ 6 sexquinquagesies, et l'aile au § 6 duodecies).
+
 ### 2026-12-11 — Les onglets de l'inventaire créatif, remplis de nouveau quand il le faut
 
 Demandé : « Peux-tu fixer le bug des onglet en créatif ? » ; précisé ensuite : des onglets vides ou
