@@ -395,9 +395,10 @@ public final class ContractApi {
 
         ContractConfig.Demand demand = ContractConfig.config().demand();
         List<Identifier> candidates = new ArrayList<>();
+        // Un objet d'un mod absent a son prix au catalogue mais ne se trouve pas : jamais demande.
         Prices.book().items().forEach((id, entry) -> {
             if (demand.eligibleTiers().stream().anyMatch(t -> t.equalsIgnoreCase(entry.tier()))
-                    && entry.sellable()) {
+                    && entry.sellable() && BuiltInRegistries.ITEM.containsKey(id)) {
                 candidates.add(id);
             }
         });

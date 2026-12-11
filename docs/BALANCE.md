@@ -2832,6 +2832,33 @@ Description : `docs/CONTENU_DOHY.md`, « The Twilight Forest dans la progression
 Leviers : les primes de `AchievementCatalogue.TWILIGHT_BOSSES`, les `rewards` de l'aile
 `crepuscule` dans `data/museum.json`.
 
+## 6 septquinquagesies. The Twilight Forest — prix de l'onglet Crépuscule, XP du Chasseur (2026-12-11)
+
+Description : `docs/CONTENU_DOHY.md`, « The Twilight Forest dans l'économie et les métiers ».
+
+- **Le modèle du § 1, sans exception** : un tier et un rendement horaire par objet dans
+  `data/rates.csv`, le prix par `tools/gen_prices.py`. Les rendements supposent un joueur qui
+  chasse dans la Forêt : un boss par structure, et chaque structure se cherche. Écaille de Naga :
+  6 à 11 par Naga, une Naga par demi-heure de recherche et de combat, 20 par heure ; sang ardent :
+  7 à 10 par Hydre, après le labyrinthe et le marais de feu, 8 par heure ; larmes ardentes et
+  carminite : 1 à 5 et 1 à 3 par Ur-Ghast, au sommet d'une tour sombre, 3 par heure.
+- **Ce qui s'achète** : le bois seulement (× 4, comme le bois vanilla). Le reste, acheté, sauterait
+  la progression du mod (ses armures et ses outils sortent de ces butins), d'où `buy_markup` à 0.
+- **Ce qui ne se vend pas** : les lingots (bois de fer, métal chevalier, lingot ardent), faits des
+  butins vendables ; vendus, ils en multiplieraient la valeur (la règle de NTM, § 6 bis). Les
+  trophées, réservés au musée (§ 6 sexquinquagesies).
+- **Ce que rapporte un boss** : une Hydre, 8,5 sangs ardents à 7 500 $, environ 64 000 $ à la
+  vente ; un Ur-Ghast, environ 100 000 $ (larmes et carminite). C'est le revenu RARE (60 000 $/h)
+  sur le temps qu'ils prennent, en plus de leur succès (250 000 $). Le prix baisse vite avec la
+  quantité vendue (S₀ = 8) : un second Ur-Ghast le même jour rapporte moins.
+- **L'XP du Chasseur** : l'XP et le niveau de Bedrock de la créature vanilla la plus proche (le
+  barème du § 2), entrées dans `EXTRA` de `tools/bedrock_jobs.py` pour survivre à une
+  régénération. Les donjons du mod sont faits de spawners : leurs créatures ne rapportent qu'un
+  quarantième, comme partout. Une Hydre au niveau 80 donne autant qu'un warden (29 000 XP).
+
+Leviers : les lignes `twilightforest:` de `data/rates.csv` (tier, rendement, `buy_markup`), les
+créatures de `EXTRA["hunter"]` dans `tools/bedrock_jobs.py`.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

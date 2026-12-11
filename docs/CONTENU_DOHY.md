@@ -2124,6 +2124,47 @@ a sa propre section). Rien de cela n'existe sans le mod.
   robustesse d'armure**, que nulle autre aile ne donne. Sans le mod, les trophées n'existent pas et
   l'aile ne s'ouvre pas : le musée garde ses cinq ailes.
 
+## The Twilight Forest dans l'économie et les métiers : l'onglet Crépuscule, l'XP du Chasseur (2026-12-11)
+
+Le second lot choisi après « Intègres la au système de beskar ». Rien de cela n'existe sans le mod.
+
+- **L'onglet « Crepuscule » du shop** (`ShopCategory.CREPUSCULE`, `data/rates.csv`) : quinze objets
+  de la Forêt, au modèle de prix de tout le shop (un tier, un rendement horaire) :
+
+  | Objet | Tier | Par heure | Vente | Achat |
+  |---|---|---|---|---|
+  | Bûche de chêne du Crépuscule | FARM | 1 200 | 15 $ | 60 $ |
+  | Bûche de canopée, de palétuvier | FARM | 900 | 20 $ | 80 $ |
+  | Bûche de bois sombre | FARM | 600 | 30 $ | 120 $ |
+  | Venaison crue (le cerf) | FOOD | 300 | 40 $ | — |
+  | Meef cru (le minotaure) | FOOD | 120 | 100 $ | — |
+  | Plume de corbeau | MOB | 200 | 120 $ | — |
+  | Éclat d'armure (les gobelins chevaliers) | MOB | 150 | 170 $ | — |
+  | Fourrure arctique (les yétis) | MOB | 120 | 210 $ | — |
+  | Essence de foreur (la tour sombre) | MOB | 100 | 250 $ | — |
+  | Écaille de Naga | FOUND | 20 | 2 000 $ | — |
+  | Fourrure du Yéti alpha | FOUND | 10 | 4 000 $ | — |
+  | Sang ardent (l'Hydre) | RARE | 8 | 7 500 $ | — |
+  | Larmes ardentes (l'Ur-Ghast) | RARE | 3 | 20 000 $ | — |
+  | Carminite | RARE | 3 | 20 000 $ | — |
+
+  Seul le bois s'achète : le reste vient des créatures et des boss du mod, et l'acheter sauterait
+  sa progression. Les lingots du mod (bois de fer, métal chevalier, lingot ardent) ne se vendent
+  pas : fabriqués à partir des butins, vendus, ils en multiplieraient la valeur. Les trophées non
+  plus : ils vont au musée. Les objets ont leur collection, comme ceux des autres onglets.
+- **L'XP du Chasseur** (`data/job_progression.json`, par `tools/bedrock_jobs.py`) : 55 créatures du
+  mod, chacune à l'XP et au niveau de la créature vanilla qui lui ressemble le plus — le cerf comme
+  la vache (80 XP dès le niveau 0), le kobold comme le zombie (160 XP au niveau 20), le minotaure et
+  le yéti comme l'enderman (440 XP au niveau 70), les géants comme la brute piglin (1 300 XP au
+  niveau 80). Les boss vont de la Naga (4 400 XP, comme le gardien ancien) à l'Hydre, l'Ur-Ghast et
+  la Reine des neiges (29 000 XP au niveau 80, comme le warden) ; les six chevaliers fantômes en
+  donnent 4 800 chacun. Ni les sbires de la Liche, ni les zombies fidèles du joueur, ni le bélier
+  de la quête. Comme partout, une créature née d'un spawner — les donjons du mod en sont pleins — ne
+  rapporte qu'un quarantième.
+- **Un mod absent ne laisse pas de trou** : ses objets ont un prix au catalogue mais n'existent
+  pas ; ils n'entrent ni dans les collections (qui perdent alors l'onglet), ni dans la demande du
+  jour.
+
 ## Les abris anti-radiation (2026-12-08)
 
 Demandes du joueur : « Pour ntm next peux-tu vérifier si il y a une config avec de la radiation en
