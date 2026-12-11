@@ -255,6 +255,13 @@ cadre, cases aux places du jar, traits, icônes, points de capacité, boutons). 
 restent ceux de `GolemMenus.Tree` ; les onglets du golem n'offrent le comportement et le stockage
 (nouvel onglet) que s'ils sont ouverts. Vérifié en captures v61.
 
+**Lot 6, le menu des choix du golem** (`feat/ui-golem-choices`, GuardianGolem 6.1.0) : la page des
+choix se dessine comme le « Menu Choix » du jar (`GolemChoiceScreen` : trois fonds selon le nombre
+d'options, cartes aux places du jar, plaques des catégories à droite, boutons). Toutes les
+catégories y sont, les fermées assombries ; le menu s'ouvre donc toujours (boutons et onglet plus
+grisés). Le gardien du golem garde l'écran du kit (fond gris du jeu dans le jar). Vérifié en
+captures v62.
+
 ### 2026-12-04 — La machine à croquettes
 
 Retour du joueur : « La machine a croquettes ne fonctionne pas » (et le coéquipier répète depuis la
