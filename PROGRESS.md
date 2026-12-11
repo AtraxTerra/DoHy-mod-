@@ -230,12 +230,18 @@ collectionné de waifu ou des vidéos, je t'enverrais les documents plus tard »
   (public). Le serveur ne lit que `config/dohy/galerie.json`, écrit sans carte au premier besoin et
   relu dès qu'il change. `tools/galerie.py` fabrique le pack et les lignes des cartes (Pillow,
   ffmpeg).
-- **En attente** : les images et vidéos du joueur (« je t'enverrai les documents plus tard ») —
-  les passer dans `tools/galerie.py`, poser les lignes dans `config/dohy/galerie.json` du serveur
-  (`write_file`), lui envoyer le `.zip` pour son dossier `dohy_galerie`. Seulement des images tout
-  public.
+- **Les images du joueur** (suite : « dans ce dossier réparti les images aléatoirement et utilise
+  les fichiers gif comme vidéos en tant que légendaire, et ne lis pas les fichiers car ils sont
+  perso et sur mon pc ») : traitées **sur son PC** (le shell de l'app de bureau) par
+  `galerie.py auto`, sans qu'aucun fichier soit ouvert, affiché ni copié ailleurs, ni aucun nom
+  écrit. 11 images (5 communes, 4 rares, 2 épiques, tirées au hasard) et 3 GIF animés en vidéos
+  légendaires en boucle (3,8 à 7,3 s) : `galerie-rigolote.zip` (27 Mo) posé dans `dohy_galerie`
+  de son instance Prism `26.2`, les 14 cartes (« Rigolote 1 » à 11, « GIF rigolo 1 » à 3) dans
+  `/config/dohy/galerie.json` du serveur. Pour renommer une carte : son `title` dans ce fichier.
+- **Les GIF animés** deviennent des vidéos sans son, sur le fond sombre (la transparence), et une
+  vidéo sans son tourne en boucle dans la visionneuse.
 
-| Vérifié en jeu (captures CI, pack d'essai : 6 images, une vidéo de 4 s avec son, une carte sans fichier) | Résultat |
+| Vérifié en jeu (captures CI, pack d'essai : 6 images, une vidéo de 4 s avec son, un GIF animé, une carte sans fichier) | Résultat |
 |---|---|
 | Pack `dohy_galerie/galerie-essai.zip` | chargé tout seul, actif |
 | Galerie sans carte | fichier par défaut écrit (4 raretés, 0 carte), « La galerie attend ses images », OUVRIR grisé, pas de pochette offerte |
@@ -244,6 +250,7 @@ collectionné de waifu ou des vidéos, je t'enverrais les documents plus tard »
 | Une rare fabriquée, puis une seconde fois | fabriquée (100 → 85 éclats) ; la seconde refusée, éclats inchangés |
 | Données du clicker écrites puis relues | identiques |
 | Visionneuse : image, vidéo, carte sans fichier | l'image entière ; la vidéo se lit jusqu'au bout (image 66 puis 79 sur 80), son son est déclaré (la CI n'a pas de carte son) ; « Le fichier de cette carte n'est pas sur ce PC » |
+| GIF animé d'essai (fond transparent, 12 images de 80 ms) | une vidéo de 19 images sur le fond sombre ; toujours en lecture après plus de trois tours (en boucle), « en boucle, sans son » |
 
 Détails : `docs/PALAMOD.md` § 31 (« La galerie »), `docs/BALANCE.md` § 6 octoquinquagesies.
 

@@ -602,8 +602,12 @@ final class ClickerGallery {
         return new float[]{VIEW_X + (VIEW_W - w) / 2, VIEW_Y + (VIEW_H - h) / 2, w, h};
     }
 
+    /** « 1:05 » ; sous dix secondes, au dixieme : « 3,8 s » (un GIF dure souvent moins d'une seconde). */
     private static String clock(float seconds) {
-        int total = Math.max(0, (int) seconds);
+        if (seconds < 10.0f) {
+            return String.format(Locale.ROOT, "%.1f s", Math.max(0.0f, seconds)).replace('.', ',');
+        }
+        int total = (int) seconds;
         return total / 60 + ":" + String.format(Locale.ROOT, "%02d", total % 60);
     }
 

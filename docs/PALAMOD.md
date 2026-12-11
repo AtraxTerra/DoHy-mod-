@@ -3164,6 +3164,17 @@ rien de tel : tout est écrit pour DoHy.
   Minecraft ne lit pas de vidéo : la visionneuse décode chaque image au moment où elle s'affiche
   (stb_image, celui du jeu) dans une texture filtrée en linéaire. Le jeu ne sait pas reprendre un
   son au milieu : une vidéo se relit du début, sans pause.
+- **Les GIF animés** (2026-12-11, demandé : « utilise les fichiers gif comme vidéos en tant que
+  légendaire ») : l'outil en fait des vidéos sans son, chaque image posée sur le fond sombre de la
+  visionneuse (la transparence), rééchantillonnées à 20 par seconde au rythme de leurs propres
+  durées (une durée de moins de 20 ms vaut 100 ms, comme dans un navigateur). Une vidéo **sans
+  son tourne en boucle** dans la visionneuse ; la bulle et la carte qui se retourne disent
+  « animation ».
+- **`galerie.py auto DOSSIER SORTIE`** prend un dossier entier : chaque image reçoit une rareté
+  tirée au hasard (environ 45 % de communes, 35 % de rares, le reste épique), les GIF sont
+  légendaires, les titres numérotés (« Rigolote 3 », « GIF rigolo 1 »). Il n'affiche ni n'écrit
+  aucun nom de fichier : un dossier personnel se traite sur le PC du joueur sans que ses fichiers
+  soient ouverts par quelqu'un ni copiés ailleurs.
 
 ## 32. Contrôleur de spawners
 
