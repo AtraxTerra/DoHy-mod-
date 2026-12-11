@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-10
+Dernière mise à jour : 2026-12-11
 
 ---
 
@@ -212,6 +212,30 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-11 (suite) — Le /menu en icônes, la colonne de l'inventaire au choix
+
+Demandé : « J'aimerais que le /menu affiche des icônes, comme sur paladium et que je puisse choisir
+les onglets qui m'intéresse dans mon inventaire sur la droite, genre en drag and put ».
+
+- **Le `/menu` s'ouvre sur 25 grandes icônes** (section « MENUS », mise en page `MenuView.ICONS`),
+  avec la pastille de ce qui attend le joueur ; le tableau de bord reste dessous.
+- **La colonne de droite de l'inventaire se compose** : le crayon ouvre la palette des 25 menus ;
+  glisser une icône sur une case la pose, une case sur une autre les échange, hors de la colonne
+  l'enlève ; un clic dans la palette pose ou enlève ; « PAR DÉFAUT » remet shop, contrats, banque,
+  nation, métiers. Gardée dans `dohy_ui/raccourcis.json` du dossier du jeu.
+- **Un seul catalogue** (`ui.Shortcuts`) pour les icônes, la palette et la liste fermée du serveur,
+  qui gagne la fidélité. Vingt icônes en pixel art et le crayon : `tools/menu_icons.py`.
+
+| Vérifié en jeu (captures CI) | Résultat |
+|---|---|
+| `/menu` | 25 icônes sur 3 rangées de 9, pastilles (contrats 3, Lucky Pass PRET, fidélité 1, RPG +1, kits 1, encyclopédie +27), bulle au survol |
+| Les 25 textures, les 24 menus d'avant dans le catalogue | toutes présentes, OK |
+| Pass glissé sur la banque, échange 0 et 4, nation lâchée hors de la colonne, clic sur la fidélité, clic sur le pass déjà là, croix, métiers déplacés, par défaut, colonne pleine | les dix états attendus, fichier compris |
+| Inventaire rouvert | même colonne (musée et fidélité) ; un clic sur la fidélité l'ouvre |
+| Icône Musée du `/menu` ; les 25 menus ouverts l'un après l'autre | le musée s'ouvre ; 0 échec |
+
+Détails : `docs/INTERFACES.md` (« Le menu en icônes et la colonne de l'inventaire au choix »).
 
 ### 2026-12-11 (suite) — The Twilight Forest dans l'économie et les métiers : l'onglet Crépuscule, l'XP du Chasseur
 

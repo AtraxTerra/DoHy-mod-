@@ -222,7 +222,8 @@ améliorations n'ont pas de maquette Paladium. Ils partagent une vue, `MenuView`
 - des **sections** avec un intertitre à losange, chacune dans une disposition :
   `GRID` (cartes larges, quatre par rangée), `ROWS` (lignes pleine largeur : les contrats),
   `TILES` (petites vignettes d'objet : collections, vitrines du musée), `TEXT` (du texte qui
-  se lit : les fiches de l'encyclopédie, voir plus bas) ;
+  se lit : les fiches de l'encyclopédie, voir plus bas), `ICONS` (grandes icônes de menu : le
+  haut de l'accueil, depuis le 2026-12-11) ;
 - des **cartes** : objet, titre, deux ou trois lignes, pastille, liseré de couleur, barre
   d'avancement, bulle détaillée, et deux actions (clic gauche, clic droit). Un titre un peu trop
   long rétrécit (de 4,4 à 3,8) avant d'être coupé (depuis le lot 7). Grisée : pas assez
@@ -326,7 +327,9 @@ inventaire.
   (château) et les **métiers** (objet doré). Sous le craft, là où Paladium mettait le Lucky Pass,
   le bouton rouge PASS ouvre le **pass du mois** (relique du mois, depuis le lot 8 ; il ouvrait le
   concours Trixium, qui reste au menu principal) et, depuis le lot 10, le bouton vert LUCKY à côté
-  ouvre le **Lucky Pass**. Une bulle nomme chaque bouton.
+  ouvre le **Lucky Pass**. Une bulle nomme chaque bouton. Depuis le 2026-12-11, le joueur
+  compose lui-même la colonne parmi les 25 menus, au crayon et par glisser-déposer (voir « Le
+  menu en icônes et la colonne de l'inventaire au choix »).
 - **Côté serveur** : un clic ferme l'inventaire (le serveur rend la grille de craft et l'objet tenu
   à la souris), puis envoie `InventoryNav.Open` ; `HubController.openTarget` n'ouvre que les menus de
   sa liste, par les mêmes cartes que le menu principal.
@@ -765,6 +768,42 @@ neuf onglets s'ajoutaient en haut des pages de la nation, quatre en haut du comm
 - **Rien n'est retiré** : chaque page garde sa vue et son contrôleur, le verbe `nav` et la liste
   fermée du serveur restent ; la pastille des invendus passe de l'entrée Commerce à la page Hôtel
   des ventes (`hdv`), et la rubrique Commerce fermée la montre.
+
+## Le menu en icônes et la colonne de l'inventaire au choix (2026-12-11)
+
+Demande : « J'aimerais que le /menu affiche des icônes, comme sur paladium et que je puisse
+choisir les onglets qui m'intéresse dans mon inventaire sur la droite, genre en drag and put ».
+
+- **Un seul catalogue** (`ui.Shortcuts`) : les 25 menus qu'un clic ouvre, chacun avec son nom, son
+  icône, une ligne de bulle et une couleur, dans l'ordre de la barre latérale. Il sert aux icônes
+  du `/menu`, à la palette de l'inventaire et à la liste fermée des menus que le client peut
+  demander (`HubController.openTarget`, verbe `nav`, `InventoryNav`) : les 24 d'avant, plus la
+  **fidélité**.
+- **Le `/menu` s'ouvre sur ses icônes** : une section « MENUS » en tête de l'accueil, mise en page
+  `MenuView.ICONS` — une grande icône par menu, son nom dessous, un halo de sa couleur au survol,
+  et en haut à droite la pastille rouge de ce qui attend le joueur (contrats restants, pass à
+  récupérer, Lucky Pass et boss PRET, jours de fidélité, points RPG, jetons de métier, fiches
+  nouvelles, kits prêts, invendus). Les colonnes s'étirent à la largeur (neuf à la taille
+  d'origine) ; l'image est posée à un multiple de 16 pixels de l'écran pour rester nette. Le
+  tableau de bord (À faire, Tes métiers, Agenda, Économie) suit, en dessous : rien n'est retiré.
+- **Les icônes** : les cinq de la colonne d'origine (`inv_*`) restent celles de la maquette ; les
+  vingt autres et le crayon sont du pixel art en 16 × 16, agrandi à 64 × 64, dessiné par
+  `tools/menu_icons.py` (`--check` dit si les PNG sont à jour, `--preview` en fait une planche).
+- **La colonne de l'inventaire se compose** (`KitInventoryScreen`) : le crayon, à gauche du « ? »,
+  ouvre à côté de la colonne la palette des 25 menus (« RACCOURCIS », cinq par rangée). On y
+  prend une icône et on la **glisse** sur une case : elle s'y pose (déjà dans la colonne, elle
+  change de case). Une case glissée sur une autre les **échange** ; glissée hors de la colonne,
+  elle **s'enlève**, comme avec sa petite croix. Un simple **clic** dans la palette pose le menu
+  dans la première case libre, ou l'enlève s'il y est déjà (colonne pleine : il faut glisser sur
+  la case à remplacer). « PAR DÉFAUT » remet la colonne d'origine (shop, contrats, banque, nation,
+  métiers). Les menus déjà dans la colonne sont grisés et cochés ; une case vide montre un « + »
+  pendant l'édition, rien sinon. Le crayon, vert pendant l'édition, la referme.
+- **Gardée sur la machine du joueur** (`client.ui.ShortcutPrefs`) : `dohy_ui/raccourcis.json` dans
+  le dossier du jeu, écrit à chaque changement, comme les réglages de l'atlas ; un menu retiré
+  depuis laisse sa case vide. Elle le suit donc d'un serveur à l'autre, pas d'un PC à l'autre.
+- **Sur un petit écran**, la palette passe à gauche du fond si la droite manque de place, et sinon
+  le tout glisse vers la gauche le temps de l'édition. Un clic dans la palette n'est jamais pris
+  pour un lancer d'objet.
 
 ## Les écrans officiels (2026-12-04)
 
