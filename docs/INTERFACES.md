@@ -886,8 +886,8 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   son écran). Un clic sur une compétence disponible l'achète (un clic par quart de seconde, comme
   le jar) ; Golem fou ferme l'écran. Effacement arrière : l'écran du golem.
 - **Les onglets des pages du golem** : « Comportement » n'est offert qu'une fois une compétence à
-  choix acquise, et un nouvel onglet « Stockage » avec Stockeur (`GolemMenus.StorageTab`), comme
-  les boutons de l'écran du golem.
+  choix acquise (jusqu'au lot 6, qui l'offre toujours), et un nouvel onglet « Stockage » avec
+  Stockeur (`GolemMenus.StorageTab`), comme les boutons de l'écran du golem.
 - **Ce que l'original n'a pas** : la molette fait défiler ; la bulle d'une compétence dit ce
   qu'elle fait, son coût, et si elle est acquise, à acheter ou ce qu'il faut d'abord.
 - Vérifié en captures (v61) : l'arbre s'ouvre depuis l'écran du golem, Golémancie en haut de la
@@ -895,6 +895,63 @@ remplace les images de leurs fonds par les siennes (huit fois plus fines, sur la
   la molette fait monter jusqu'à la voie utilitaire (bulle « Utilitaire, 0 point, Acquise ») et
   descendre jusqu'au bas des voies ; l'onglet du stockage l'ouvre, son bouton d'arbre y ramène,
   l'effacement arrière rend l'écran du golem.
+
+### Lot 6 : le menu des choix du golem (GuardianGolem 6.1.0)
+
+- **L'écran** (`GolemChoiceScreen` ; `GuiChoice` et `GuiChoiceButton` du jar), sur le plan de
+  1920 × 1080 comme l'arbre : le fond « Menu Choix » à deux, trois ou quatre cartes selon la
+  catégorie (`choice/2`, `3`, `4`), les cartes aux pourcentages du jar (deux : 24,5 et 51,66 % ;
+  trois : 20,3, 40,41 et 56,25 % ; quatre en carré : 26 et 51,66 % sur 31 et 53 %), le texte de
+  l'option en blanc dans sa carte (à 15 pixels du jar du coin, coupé à 80 % de la largeur), la
+  carte choisie (ou survolée) claire ; les cinq catégories en plaques à droite (81,5 %, une tous les
+  8,4 % de la hauteur), la choisie claire ; les trois boutons du bas (`width / 2 ± 40`, 95 % de la
+  hauteur).
+- **Les catégories fermées** : comme dans le jar, toutes les catégories sont là ; celles dont la
+  compétence manque ont leurs cartes assombries et sans action. La page du kit
+  (`GolemMenus.Choices`) donne donc toutes les catégories, fermées en cartes grisées, et le menu des
+  choix s'ouvre toujours : les boutons de l'écran du golem, du stockage et de l'arbre, et l'onglet
+  « Comportement », ne sont plus grisés sans compétence à choix.
+- **Ce qui ne change pas** : les données et le choix passent par la page du kit, dont cet écran
+  remplace le dessin ; l'écran s'ouvre sur la première catégorie ouverte (la première sinon, comme
+  le jar). Effacement arrière : l'écran du golem.
+- **Ce que l'original n'a pas** : les bulles (l'option, choisie ou non, la compétence qui manque ;
+  le nombre d'options d'une catégorie).
+- Le texte des cartes et des plaques est à la police du jeu, à la taille du jar (un pixel du jar,
+  deux unités), blanc et ombré comme dans le jar.
+- Vérifié en captures (v62) : depuis l'écran du golem, « Withers » (deux cartes, l'option 2 choisie
+  s'allume) ; « Résistance avancée » (trois cartes, celle du milieu plus étroite, « Aucune
+  préférence » par défaut) ; « Magicien » (quatre cartes en carré) ; sans compétence à choix, les
+  cartes assombries ; l'onglet de l'arbre et le retour à l'écran du golem.
+- **Le gardien du golem** (`GuiGuardianKeeper`) garde l'écran du kit : son fond dans le jar est un
+  simple fond gris du jeu, sans dessin de Paladium.
+
+### Lot 7 : l'accueil de la monture (Mount 6.1.0)
+
+- **L'écran** (`MountHomeScreen` ; `UIMountHome` du jar), sur le plan de 1920 × 1080 de Zephyr-UI,
+  aux places du jar en pour cent de l'écran : le fond « MONTURE » et ses colonnes (NOM, ÉTAT, XP
+  PARTAGÉ, LA MONTURE, NOURRITURE, STATS) ; le nom et la part d'XP dans leurs champs (`field`,
+  `field_focused` à l'édition), qu'on change au clavier, Entrée pour valider (4 à 16 caractères
+  pour le nom, comme `/mount nom` ; 0 à 100 % pour l'XP) ; l'état, la tête selon la vie ; les trois
+  hexagones niveau, XP et vie, remplis par le bas, la valeur au centre ; la barre d'énergie ; les
+  compétences de l'espèce, une par ligne avec leur losange ; les boutons rouges de Paladium-UI
+  INVOQUER (ou DÉSINVOQUER), NOURRIR et INVENTAIRE, gris quand ils ne servent pas ; la croix ; la
+  monture elle-même à droite, de l'espèce équipée.
+- **Les données** : une vue à elle (`MountHomeView`, calculée par `MountMenus.homeView`), et ses
+  actions (`MountMenus.handleHome` : invoquer, nourrir, inventaire, nom, part d'XP). La page du kit
+  (`MountMenus.Home`) reste pour les onglets et les retours de l'enclos et des soins, qui ouvrent
+  cet écran ; sans monture équipée, elle le dit comme avant.
+- **Ce qui diffère du jar** : NOURRIR donne une croquette (un clic droit remplit), comme la page du
+  kit, au lieu d'ouvrir l'écran de nourriture du jar : sur Berskar, les croquettes viennent du sac.
+  Ce que l'original n'a pas : les bulles (fiche de la monture, valeurs exactes, ce que fait chaque
+  bouton).
+- **Images** : `tools/mount_assets.py --import Mount-6.1.0` (la CI fait `--check`), le fond en 256
+  couleurs ; les icônes en pixel art ne sont pas lissées.
+- Le portrait est un exemplaire de l'espèce créé pour l'écran, jamais ajouté au monde : il reçoit un
+  numéro négatif, que le rendu du jeu demande.
+- Vérifié en captures (v63) : un Tedarok de niveau 25 (« Eclair », 30 %) ; le nom passe à
+  « Tonnerre », la part d'XP à 75 % ; avec 64 croquettes, NOURRIR (clic droit) remplit l'énergie de
+  120 à 3 320 et le bouton se grise faute de croquettes ; un Ravirok de niveau 60 (« Plume ») change
+  le portrait et la compétence.
 
 ## Vérification
 
