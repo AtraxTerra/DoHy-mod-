@@ -971,6 +971,49 @@ brutaliste décrit ci-dessous.
 - On ne le rejoint que depuis l'Overworld, le Nether ou l'End (pas depuis un donjon ou une arène).
 - La première visite **construit** le lieu : quelques secondes, pendant lesquelles on attend où
   l'on est ; on y est envoyé dès que c'est fini. Les visites suivantes sont immédiates.
+- **`/serveurs`**, le sélecteur de serveurs (ci-dessous) : le spawn et tous les lieux qu'on en
+  rejoint, d'un clic.
+
+### Le sélecteur de serveurs (2026-12-12)
+
+Demandé : « Serait-il possible d'avoir la carte Terre sur un serveur et le spawn et les autres
+dimensions sur un autre avec minestrator ? », puis « une structure comme paladium ». Deux vrais
+serveurs reliés par Velocity voudraient dire synchroniser tout DoHy (inventaire, argent, métiers,
+nation…) d'un serveur à l'autre ; au choix proposé, le joueur a pris le **sélecteur** : la
+boussole du hub de Paladium, sur un seul serveur, où le minage, la farmland ou la warzone sont des
+dimensions au lieu de serveurs à part (`spawn.ServerSelector`).
+
+- **On l'ouvre** par `/serveurs`, l'icône Serveurs (une boussole) en tête des icônes du `/menu`,
+  l'entrée Serveurs de la barre latérale, sous Accueil, ou la colonne de l'inventaire si le joueur
+  l'y glisse.
+- **Huit cartes** : le spawn, la Terre, le minage (les Grottes de Fallendor), les Landes (l'heure de
+  la remise à neuf), la farmland, Arrakis, les donjons, la warzone (le prochain event de faction,
+  son heure en pastille). Chacune dit qui s'y trouve (« Tu y es », « Personne », « 2 joueurs ») ;
+  celle du lieu où l'on est porte ICI. En tête : où l'on est, les joueurs en ligne, l'accès (DIRECT
+  avec le grade Héros, PAR LE SPAWN sinon). En dessous, **par portail** : le Nether, l'End, le
+  Twilight Forest, la dimension du Mineur et l'espace, qui gardent leurs portails et leurs fusées ;
+  leurs cartes disent seulement qui y est et comment on y va.
+- **Aucun passage nouveau**, chaque carte prend un chemin qui existait :
+  - **au spawn**, la carte fait ce que fait le PNJ du lieu : le contremaître (MINE) et ses strates
+    pour le minage, sa carte « Les Landes » pour les Landes, le gardien des donjons (DONJONS) pour
+    les donjons, l'écran de la farmland pour la farmland, la navette du pilote pour Arrakis ;
+  - **ailleurs, avec le grade Héros**, le minage, les Landes et la farmland partent par `/minage`,
+    `/landes` et `/farmland` (même refus, même attente de trois secondes sans bouger, sauf
+    Légende) : pastille DIRECT ;
+  - **ailleurs, sans le grade**, et toujours pour Arrakis et les donjons, la carte mène d'abord au
+    spawn (pastille SPAWN, comme `/spawn`) et le chat dit quel guichet y attend ;
+  - **la Terre**, c'est le passeur : depuis le spawn, ou depuis un lieu où l'on est descendu du
+    spawn (grottes, Landes, farmland, Arrakis), là où l'on était avant le spawn, comme la plateforme
+    puis le passeur, d'un seul saut. Grisée si le passeur ramène au Nether ou à l'End ;
+  - **la warzone** ouvre l'écran des events de faction, que la rubrique Nation ouvrait déjà de
+    partout ; sans nation, comme la carte du gardien des donjons, il mène à sa fondation (la
+    bulle le dit : « Les events se jouent en nation »).
+- **D'un donjon, d'une arène, du Twilight Forest, de la dimension du Mineur ou de l'espace**, rien
+  ne part : les cartes sont grisées, la bulle dit le chemin (« Termine ton donjon d'abord »,
+  « Reprends ton portail »…). Du Nether ou de l'End, le spawn se rejoint, la Terre non.
+- **Côté code** : `SpawnApi.reachable` (d'où le spawn se rejoint) est lu par le sélecteur, et le
+  passeur (`SpawnApi.leave`) passe par `SpawnApi.sendBack`, que la carte Terre appelle aussi ;
+  `/spawn` et les bornes ne changent pas. Le catalogue des menus (`ui.Shortcuts`) passe à 26.
 
 ### Le lieu
 

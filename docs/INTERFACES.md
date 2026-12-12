@@ -328,7 +328,7 @@ inventaire.
   le bouton rouge PASS ouvre le **pass du mois** (relique du mois, depuis le lot 8 ; il ouvrait le
   concours Trixium, qui reste au menu principal) et, depuis le lot 10, le bouton vert LUCKY à côté
   ouvre le **Lucky Pass**. Une bulle nomme chaque bouton. Depuis le 2026-12-11, le joueur
-  compose lui-même la colonne parmi les 25 menus, au crayon et par glisser-déposer (voir « Le
+  compose lui-même la colonne parmi les 26 menus, au crayon et par glisser-déposer (voir « Le
   menu en icônes et la colonne de l'inventaire au choix »).
 - **Côté serveur** : un clic ferme l'inventaire (le serveur rend la grille de craft et l'objet tenu
   à la souris), puis envoie `InventoryNav.Open` ; `HubController.openTarget` n'ouvre que les menus de
@@ -742,7 +742,8 @@ Demande : « fais une refonte des menus, il y a trop d'onglet et je m'y perd ».
 alignait 21 entrées sous six intertitres (Économie, Progression, Personnage, Nation, Aide), et
 neuf onglets s'ajoutaient en haut des pages de la nation, quatre en haut du commerce.
 
-- **Sept rubriques** (`client.ui.shell.Nav.SECTIONS`) : Accueil · Commerce (Acheter, Vendre,
+- **Sept rubriques** (`client.ui.shell.Nav.SECTIONS`), huit depuis le sélecteur de serveurs du
+  2026-12-12 (Serveurs, sous Accueil) : Accueil · Commerce (Acheter, Vendre,
   Boutique, Hôtel des ventes, Banque, Clicker) · Objectifs (Contrats, Pass du mois, Succès,
   Collections, Musée) · Métiers (Mes métiers, Boss de métier) · Personnage (Profil RPG, Grade,
   Kits, Améliorations, Familier, Coéquipier) · Nation (Vue d'ensemble, Territoire, Organisation,
@@ -774,11 +775,12 @@ neuf onglets s'ajoutaient en haut des pages de la nation, quatre en haut du comm
 Demande : « J'aimerais que le /menu affiche des icônes, comme sur paladium et que je puisse
 choisir les onglets qui m'intéresse dans mon inventaire sur la droite, genre en drag and put ».
 
-- **Un seul catalogue** (`ui.Shortcuts`) : les 25 menus qu'un clic ouvre, chacun avec son nom, son
-  icône, une ligne de bulle et une couleur, dans l'ordre de la barre latérale. Il sert aux icônes
-  du `/menu`, à la palette de l'inventaire et à la liste fermée des menus que le client peut
-  demander (`HubController.openTarget`, verbe `nav`, `InventoryNav`) : les 24 d'avant, plus la
-  **fidélité**.
+- **Un seul catalogue** (`ui.Shortcuts`) : les 25 menus (26 depuis le sélecteur de serveurs) qu'un
+  clic ouvre, chacun avec son nom, son icône, une ligne de bulle et une couleur, dans l'ordre de
+  la barre latérale. Il sert aux icônes du `/menu`, à la palette de l'inventaire et à la liste
+  fermée des menus que le client peut demander (`HubController.openTarget`, verbe `nav`,
+  `InventoryNav`) : les 24 d'avant, plus la
+  **fidélité** et, depuis le 2026-12-12, les **serveurs**, en tête.
 - **Le `/menu` s'ouvre sur ses icônes** : une section « MENUS » en tête de l'accueil, mise en page
   `MenuView.ICONS` — une grande icône par menu, son nom dessous, un halo de sa couleur au survol,
   et en haut à droite la pastille rouge de ce qui attend le joueur (contrats restants, pass à
@@ -787,10 +789,11 @@ choisir les onglets qui m'intéresse dans mon inventaire sur la droite, genre en
   d'origine) ; l'image est posée à un multiple de 16 pixels de l'écran pour rester nette. Le
   tableau de bord (À faire, Tes métiers, Agenda, Économie) suit, en dessous : rien n'est retiré.
 - **Les icônes** : les cinq de la colonne d'origine (`inv_*`) restent celles de la maquette ; les
-  vingt autres et le crayon sont du pixel art en 16 × 16, agrandi à 64 × 64, dessiné par
-  `tools/menu_icons.py` (`--check` dit si les PNG sont à jour, `--preview` en fait une planche).
+  vingt et une autres (la boussole des serveurs comprise) et le crayon sont du pixel art en
+  16 × 16, agrandi à 64 × 64, dessiné par `tools/menu_icons.py` (`--check` dit si les PNG sont à
+  jour, `--preview` en fait une planche).
 - **La colonne de l'inventaire se compose** (`KitInventoryScreen`) : le crayon, à gauche du « ? »,
-  ouvre à côté de la colonne la palette des 25 menus (« RACCOURCIS », cinq par rangée). On y
+  ouvre à côté de la colonne la palette des 26 menus (« RACCOURCIS », cinq par rangée). On y
   prend une icône et on la **glisse** sur une case : elle s'y pose (déjà dans la colonne, elle
   change de case). Une case glissée sur une autre les **échange** ; glissée hors de la colonne,
   elle **s'enlève**, comme avec sa petite croix. Un simple **clic** dans la palette pose le menu
@@ -818,6 +821,30 @@ déformer ou lit la vidéo (lecture et arrêt, temps, barre, son), avec précéd
 (flèches du clavier aussi). Échap ferme la fenêtre ouverte, pas le clicker. Les fichiers viennent
 d'un pack chargé tout seul depuis le dossier `dohy_galerie` du jeu (`client.gallery`). Règles et
 format : `docs/PALAMOD.md` § 31, « La galerie ».
+
+## Le sélecteur de serveurs (2026-12-12)
+
+La boussole du hub de Paladium, sur un seul serveur (`spawn.ServerSelector`, vue `dohy:serveurs`).
+On l'ouvre par `/serveurs`, l'icône Serveurs en tête du `/menu`, l'entrée Serveurs de la barre
+latérale (sous Accueil) ou la colonne de l'inventaire.
+
+- **La tête** : TU ES (le lieu du joueur), EN LIGNE, ACCÈS (DIRECT avec le grade Héros, PAR LE
+  SPAWN sinon).
+- **SERVEURS**, en grille : Spawn, Terre, Minage, Landes, Farmland, Arrakis, Donjons, Warzone. Une
+  carte : l'objet du lieu, son nom, ce qu'on y trouve (l'heure de la remise des Landes, le prochain
+  event pour la warzone), qui s'y trouve. La pastille dit le chemin : ICI (le lieu du joueur, carte
+  terminée, sans clic), DIRECT (commande de grade), SPAWN (d'abord le spawn), l'heure du prochain
+  event pour la warzone, rien quand on part du spawn. Une carte qui ne se rejoint pas d'ici est
+  grisée, la raison en bulle (« Reprends ton portail », « Tu viens du Nether : le passeur t'y
+  ramène »).
+- **PAR PORTAIL**, en grille, sans clic : Nether, End, Twilight Forest, dimension du Mineur, espace
+  (ceux que le serveur a), avec qui s'y trouve et comment on y va.
+- **Un clic** prend toujours un chemin qui existait : au spawn, l'écran du PNJ du lieu
+  (contremaître, gardien des donjons, écran de la farmland, navette) ou la carte « Les Landes » du
+  contremaître ; ailleurs, `/minage`, `/landes`, `/farmland` avec le grade, sinon le spawn ; la
+  Terre par le passeur (`SpawnApi.sendBack`) ; la warzone, l'écran des events (sans nation, sa
+  fondation). Règles :
+  `docs/CONTENU_DOHY.md`, « Le sélecteur de serveurs ».
 
 ## Les écrans officiels (2026-12-04)
 

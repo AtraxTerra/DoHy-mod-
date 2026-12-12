@@ -225,7 +225,10 @@ public final class ServerSelector extends MenuController {
             case DIRECT -> switch (place) {
                 case SPAWN -> List.of("Clic : la plateforme du spawn.", "/spawn ou le passeur pour revenir.");
                 case EARTH -> List.of("Clic : le passeur, la ou tu etais avant le spawn.");
-                default -> List.of("Clic : les events de faction, leur heure et leur arene.");
+                // comme la carte du gardien des donjons : sans nation, l'ecran des events mene a sa fondation
+                default -> fr.atraxterra.dohy.faction.FactionApi.has(player)
+                        ? List.of("Clic : les events de faction, leur heure et leur arene.")
+                        : List.of("Les events se jouent en nation.", "Clic : fonder la tienne.");
             };
         };
     }
