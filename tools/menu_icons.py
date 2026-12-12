@@ -53,6 +53,25 @@ PALETTE = {
 }
 
 ICONS = {
+    # Les serveurs : la boussole du hub, aiguille rouge au nord-est.
+    "menu_servers": [
+        "................",
+        ".....oooooo.....",
+        "...ooyyyyyyoo...",
+        "..oyyWWWWWWyyo..",
+        "..oyWWWWWWPRyo..",
+        ".oyWWWWWWPRrWyo.",
+        ".oyWWWWWPRrWWyo.",
+        ".oyWWWWkRrWWWyo.",
+        ".oyWWWSkWWWWWyo.",
+        ".oyWWSsSWWWWWyo.",
+        ".oyWSsSWWWWWWyo.",
+        "..oySsWWWWWWyo..",
+        "..oyyWWWWWWyyo..",
+        "...ooyyyyyyoo...",
+        ".....oooooo.....",
+        "................",
+    ],
     # Vendre : une piece d'or marquee d'un dollar.
     "menu_sell": [
         "................",

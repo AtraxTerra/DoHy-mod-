@@ -79,6 +79,11 @@ public final class SpawnEvents {
             SpawnApi.toggle(context.getSource().getPlayerOrException());
             return 1;
         }));
+        // le selecteur de serveurs, comme la boussole du hub de Paladium
+        event.getDispatcher().register(Commands.literal("serveurs").executes(context -> {
+            ServerSelector.INSTANCE.open(context.getSource().getPlayerOrException());
+            return 1;
+        }));
     }
 
     @SubscribeEvent

@@ -503,6 +503,7 @@ public final class HubController extends MenuController {
             return;
         }
         switch (key) {
+            case "serveurs" -> fr.atraxterra.dohy.spawn.ServerSelector.INSTANCE.open(player);
             case "encyclopedia" -> fr.atraxterra.dohy.guide.EncyclopediaMenu.openIndex(player);
             case "teammate" -> fr.atraxterra.dohy.teammate.BotMenu.INSTANCE.open(player);
             case "pass" -> fr.atraxterra.dohy.pass.PassMenu.INSTANCE.open(player);

@@ -4723,6 +4723,16 @@
           ]
         },
         {
+          "title": "Les serveurs",
+          "text": [
+            "/serveurs, ou l'icone Serveurs du menu et de la barre laterale : une carte par lieu, comme la boussole du hub de Paladium, avec qui s'y trouve.",
+            "- Au spawn, la carte ouvre le guichet du lieu, comme son PNJ : contremaitre (minage, Landes), gardien des donjons (donjons, farmland), pilote (Arrakis).",
+            "- Ailleurs : direct pour le minage, les Landes et la farmland avec le grade Heros ; sinon, par le spawn.",
+            "- Terre : le passeur, la ou tu etais avant le spawn. Warzone : les events de faction.",
+            "- Le Nether, l'End, le Twilight Forest, la dimension du Mineur et l'espace gardent leurs portails et leurs fusees."
+          ]
+        },
+        {
           "title": "Les guichetiers",
           "text": [
             "Clic droit : son service, comme dans le menu. Son enseigne flotte au-dessus.",
@@ -4746,7 +4756,8 @@
         }
       ],
       "commands": [
-        "/spawn : aller au spawn, ou en revenir"
+        "/spawn : aller au spawn, ou en revenir",
+        "/serveurs : le selecteur de serveurs"
       ],
       "see": [
         "kits",
@@ -4762,7 +4773,8 @@
         ],
         "views": [
           "dohy:spawn_daily",
-          "dohy:spawn_portals"
+          "dohy:spawn_portals",
+          "dohy:serveurs"
         ]
       }
     },

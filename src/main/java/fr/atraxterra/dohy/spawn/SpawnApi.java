@@ -220,9 +220,9 @@ public final class SpawnApi {
     /**
      * Le spawn ne se rejoint que depuis les trois dimensions du jeu, les Grottes de Fallendor, les
      * Landes (et l'ancienne Mine, d'ou l'on est ramene), Arrakis et la farmland : ni d'un donjon, ni
-     * d'une arene.
+     * d'une arene. Le selecteur de serveurs ({@link ServerSelector}) suit la meme regle.
      */
-    private static boolean reachable(ServerPlayer player) {
+    static boolean reachable(ServerPlayer player) {
         return player.level().dimension() == Level.OVERWORLD || player.level().dimension() == Level.NETHER
                 || player.level().dimension() == Level.END || fr.atraxterra.dohy.fallendor.Fallendor.inFallendor(player)
                 || fr.atraxterra.dohy.mine.Landes.inLandes(player)
@@ -309,6 +309,15 @@ public final class SpawnApi {
         if (!inSpawn(player)) {
             return;
         }
+        sendBack(player);
+    }
+
+    /**
+     * Le passeur, d'ou que l'on parte : la ou l'on etait avant le spawn. Depuis les grottes, les
+     * Landes, la farmland ou Arrakis, le point de retour est encore celui d'avant le spawn (voir
+     * {@link #send}) : y aller d'un coup revient a passer par la plateforme puis par le passeur.
+     */
+    static void sendBack(ServerPlayer player) {
         ReturnPoint point = player.getData(DoHySpawn.RETURN.get());
         player.setData(DoHySpawn.RETURN.get(), ReturnPoint.NONE);
         player.closeContainer();

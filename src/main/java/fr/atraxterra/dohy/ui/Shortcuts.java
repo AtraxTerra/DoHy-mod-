@@ -43,6 +43,8 @@ public final class Shortcuts {
     public static final int SLOTS = 5;
 
     static {
+        // Le voyage : le selecteur de serveurs, comme la boussole du hub de Paladium
+        add("serveurs", "Serveurs", "Spawn, Terre, minage, Landes, en un clic", "menu_servers", 0xFF2BC4C4);
         // Le commerce
         add("shop", "Commerce", "Acheter au shop, par categorie", "inv_shop", 0xFFEF3926);
         add("sell", "Vendre", "Vendre au shop ce que tu portes", "menu_sell", 0xFFFAC400);

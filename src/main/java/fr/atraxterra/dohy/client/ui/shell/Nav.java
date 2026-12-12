@@ -48,6 +48,9 @@ public final class Nav {
 
     public static final List<Section> SECTIONS = List.of(
             new Section("accueil", "Accueil", () -> ItemStack.EMPTY, List.of(page("accueil", "Accueil", "hub"))),
+            // Le selecteur de serveurs : les lieux du jeu, comme la boussole du hub de Paladium.
+            new Section("serveurs", "Serveurs", () -> new ItemStack(Items.COMPASS),
+                    List.of(page("serveurs", "Serveurs", "serveurs"))),
             // Le commerce : ses quatre onglets sont ses pages (« Acheter » et « Vendre » disent
             // ce qu'on y fait), puis la banque et le clicker, l'argent qui travaille.
             new Section("commerce", "Commerce", () -> new ItemStack(Items.EMERALD), List.of(
@@ -96,6 +99,7 @@ public final class Nav {
 
     static {
         VIEWS.put("hub", "accueil");
+        VIEWS.put("serveurs", "serveurs");
         VIEWS.put("shop", "acheter");
         VIEWS.put("sell", "vendre");
         VIEWS.put("boutique", "boutique");
