@@ -278,6 +278,7 @@ jobs:
           python3 -I tools/palavanillagui_assets.py --check
           python3 -I tools/guardiangolem_assets.py --check
           python3 -I tools/paladium_containers.py --check
+          python3 -I tools/mount_assets.py --check
           python3 -I tools/bcc_assets.py --check
           python3 -I tools/casino_assets.py --check
           python3 -I tools/unesco_assets.py --check
