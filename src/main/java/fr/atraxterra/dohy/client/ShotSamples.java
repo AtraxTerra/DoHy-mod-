@@ -348,6 +348,7 @@ public final class ShotSamples {
             look(player, 72.5, -60.0, 9.5, 180.0f, 10.0f);
         }));
         ShotHarness.SHOTS.add(say("s51_ordre_piece", 200, BOT + ", fais une piece de 4 de haut en briques"));
+        ShotHarness.SHOTS.add(say("s51b_tu_fais_quoi", 60, BOT + ", tu fais quoi ?"));
         ShotHarness.SHOTS.add(server("s52_piece_finie", 60, player -> until(ShotSamples::idle)));
         ShotHarness.SHOTS.add(server("s53_verif_piece", 10, player -> {
             ServerLevel level = player.level();
