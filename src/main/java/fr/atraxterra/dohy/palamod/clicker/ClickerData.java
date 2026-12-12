@@ -47,6 +47,48 @@ public final class ClickerData {
         }
     }
 
+    /**
+     * La galerie du clicker ({@link Gallery}) : les cartes obtenues, dans l'ordre ou elles
+     * sont venues, les eclats des doublons, et les pochettes offertes pas encore ouvertes.
+     */
+    public static final class GalleryState {
+
+        static final Codec<GalleryState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.listOf().optionalFieldOf("owned", List.of()).forGetter(state -> List.copyOf(state.owned)),
+                Codec.INT.optionalFieldOf("shards", 0).forGetter(state -> state.shards),
+                Codec.INT.optionalFieldOf("free", 0).forGetter(state -> state.free),
+                Codec.INT.optionalFieldOf("opened", 0).forGetter(state -> state.opened),
+                Codec.INT.optionalFieldOf("milestones", 0).forGetter(state -> state.milestones),
+                Codec.BOOL.optionalFieldOf("welcomed", false).forGetter(state -> state.welcomed)
+        ).apply(instance, GalleryState::new));
+
+        final Set<String> owned = new LinkedHashSet<>();
+        int shards;
+        /** Les pochettes offertes qui attendent d'etre ouvertes. */
+        int free;
+        int opened;
+        /** Les paliers de ClicCoins recoltes deja payes d'une pochette. */
+        int milestones;
+        /** La pochette de bienvenue est donnee. */
+        boolean welcomed;
+
+        GalleryState() {
+        }
+
+        private GalleryState(List<String> owned, int shards, int free, int opened, int milestones, boolean welcomed) {
+            this.owned.addAll(owned);
+            this.shards = shards;
+            this.free = free;
+            this.opened = opened;
+            this.milestones = milestones;
+            this.welcomed = welcomed;
+        }
+
+        public boolean owns(String id) {
+            return owned.contains(id);
+        }
+    }
+
     public static final MapCodec<ClickerData> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.DOUBLE.optionalFieldOf("points", 0.0d).forGetter(data -> data.points),
             Codec.DOUBLE.optionalFieldOf("total", 0.0d).forGetter(data -> data.total),
@@ -58,7 +100,8 @@ public final class ClickerData {
             Codec.STRING.listOf().optionalFieldOf("upgrades", List.of()).forGetter(data -> List.copyOf(data.upgrades)),
             Codec.unboundedMap(Codec.STRING, Shelf.CODEC).optionalFieldOf("shop", Map.of())
                     .forGetter(data -> Map.copyOf(data.shop)),
-            Codec.LONG.optionalFieldOf("paid", 0L).forGetter(data -> data.paid)
+            Codec.LONG.optionalFieldOf("paid", 0L).forGetter(data -> data.paid),
+            GalleryState.CODEC.optionalFieldOf("gallery").forGetter(data -> java.util.Optional.of(data.gallery))
     ).apply(instance, ClickerData::new));
 
     double points;
@@ -75,6 +118,7 @@ public final class ClickerData {
      * un clicker d'avant la production hors ligne : il repart de sa connexion.
      */
     long paid;
+    final GalleryState gallery;
 
     // Rien de ce qui suit n'est sauvegarde.
     /** La production par seconde, recalculee apres un achat et de temps en temps. */
@@ -84,12 +128,25 @@ public final class ClickerData {
     transient long lastClick;
     /** Les clics recus pendant cette session : le client s'en sert pour recaler son affichage. */
     transient int clicks;
+    /**
+     * La derniere carte sortie d'une pochette ou fabriquee, pour que l'ecran la retourne :
+     * {@code revealSeq} change a chaque fois.
+     */
+    transient int revealSeq;
+    transient String revealId = "";
+    transient boolean revealFresh;
+    transient int revealShards;
+    transient boolean revealFree;
+    transient boolean revealCrafted;
 
     public ClickerData() {
+        this.gallery = new GalleryState();
     }
 
     private ClickerData(double points, double total, long started, Map<String, Integer> buildings,
-                        Map<String, Double> production, List<String> upgrades, Map<String, Shelf> shop, long paid) {
+                        Map<String, Double> production, List<String> upgrades, Map<String, Shelf> shop, long paid,
+                        java.util.Optional<GalleryState> gallery) {
+        this.gallery = gallery.orElseGet(GalleryState::new);
         this.paid = paid;
         this.points = points;
         this.total = total;

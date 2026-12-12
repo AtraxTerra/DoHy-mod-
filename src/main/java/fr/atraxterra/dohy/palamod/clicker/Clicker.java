@@ -300,6 +300,8 @@ public final class Clicker {
             case "building" -> buyBuilding(player, data, action.argument());
             case "upgrade" -> buyUpgrade(player, data, action.argument());
             case "shop" -> buyOffer(player, data, action.argument());
+            case "gallery_pack" -> Gallery.openPack(player, data);
+            case "gallery_craft" -> Gallery.craft(player, data, action.argument());
             default -> false;
         };
         if (changed) {
@@ -502,6 +504,7 @@ public final class Clicker {
         if (data.rps < 0.0d) {
             recompute(player, data);
         }
+        Gallery.refresh(player, data);
         long days = data.days(now());
         List<Building> all = ClickerConfig.buildings();
 
@@ -581,7 +584,7 @@ public final class Clicker {
 
         return new ClickerView(data.points, data.rps(), clickValue(data), data.clicks, clickItem(data),
                 (int) Math.min(Integer.MAX_VALUE, days), data.upgrades.size(), ClickerConfig.upgrades().size(),
-                buildings, shown < all.size(), upgrades, shop);
+                buildings, shown < all.size(), upgrades, shop, Gallery.view(data));
     }
 
     /** Une amelioration se montre quand ses batiments sont possedes et ses ameliorations requises achetees. */

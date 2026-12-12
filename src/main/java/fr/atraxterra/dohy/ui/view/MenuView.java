@@ -83,6 +83,12 @@ public record MenuView(Identifier view, String title, String subtitle, List<Stat
      */
     public static final int CHART = 5;
     /**
+     * De grandes icones, comme le menu de Paladium : l'image du menu que la carte
+     * ouvre ({@code Shortcuts}, par son action), son nom dessous, sa pastille en
+     * haut a droite ; les lignes de la bulle disent ce qu'on y trouve.
+     */
+    public static final int ICONS = 6;
+    /**
      * Ajoute a une disposition : la section prend une demi-largeur, et la section
      * demi-largeur suivante se place a cote d'elle.
      */

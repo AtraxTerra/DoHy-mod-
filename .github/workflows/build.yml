@@ -122,6 +122,23 @@ jobs:
             tools/PaletteLayoutTest.java
           java -cp /tmp/palette fr.atraxterra.dohy.palette.PaletteLayoutTest
 
+      # Le coeur de l'EPR est de la physique pure : sa conduite automatique ne doit pas bouger
+      # (nombres de reference releves avant les grappes une par une), son pilotage manuel doit
+      # rester jouable, et les ecrans de son pupitre ne doivent rien dessiner hors de leur image.
+      - name: Le coeur de l'EPR et son pupitre doivent passer leur test
+        run: |
+          javac -d /tmp/epr \
+            src/main/java/fr/atraxterra/dohy/nuclear/epr/EprCore.java \
+            src/main/java/fr/atraxterra/dohy/nuclear/epr/EprFuel.java \
+            src/main/java/fr/atraxterra/dohy/nuclear/epr/EprRods.java \
+            src/main/java/fr/atraxterra/dohy/nuclear/epr/EprShapes.java \
+            src/main/java/fr/atraxterra/dohy/nuclear/epr/EprConsoleState.java \
+            src/main/java/fr/atraxterra/dohy/client/epr/EprConsolePainter.java \
+            tools/EprCoreTest.java \
+            tools/EprConsolePainterTest.java
+          java -cp /tmp/epr fr.atraxterra.dohy.nuclear.epr.EprCoreTest
+          java -cp /tmp/epr fr.atraxterra.dohy.client.epr.EprConsolePainterTest
+
       - name: Regenerer les prix
         run: python3 tools/gen_prices.py
 
@@ -278,6 +295,7 @@ jobs:
           python3 -I tools/palavanillagui_assets.py --check
           python3 -I tools/guardiangolem_assets.py --check
           python3 -I tools/paladium_containers.py --check
+          python3 -I tools/mount_assets.py --check
           python3 -I tools/bcc_assets.py --check
           python3 -I tools/casino_assets.py --check
           python3 -I tools/unesco_assets.py --check
@@ -295,6 +313,16 @@ jobs:
       # etats, miniatures, pieces mobiles et le Java des formes, tout est genere.
       - name: Les grandes machines de l'agriculture doivent etre a jour
         run: python3 -I tools/agri_machine_assets.py --check
+
+      # Le ratelier de piscine (le fut de piscine de NTM NEXT en 3D) : textures, modeles du
+      # ratelier et des assemblages, etat multipart et objet, generes.
+      - name: Le ratelier de piscine doit etre a jour
+        run: python3 -I tools/piscine_assets.py --check
+
+      # Le reacteur EPR (5 x 5 x 15) : textures, un modele par case, etats de la commande et
+      # des parties, miniature et le Java des boites de collision, generes.
+      - name: Le reacteur EPR doit etre a jour
+        run: python3 -I tools/epr_assets.py --check
 
       # Les objets des deblocages de metier (herbes colorees, racinier, rituel d'endium,
       # boussoles, table d'alchimiste...) : etats, modeles, objets, butins, recettes, tags.

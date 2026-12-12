@@ -2490,6 +2490,171 @@
       "buy_price": 40000,
       "sellable": true,
       "rate_per_hour": 1.2
+    },
+    "twilightforest:twilight_oak_log": {
+      "category": "CREPUSCULE",
+      "tier": "FARM",
+      "base_price": 15,
+      "s0": 2000,
+      "floor_pct": 0.15,
+      "ceiling_pct": 1.8,
+      "buy_price": 60,
+      "sellable": true,
+      "rate_per_hour": 1200.0
+    },
+    "twilightforest:canopy_log": {
+      "category": "CREPUSCULE",
+      "tier": "FARM",
+      "base_price": 20,
+      "s0": 2000,
+      "floor_pct": 0.15,
+      "ceiling_pct": 1.8,
+      "buy_price": 80,
+      "sellable": true,
+      "rate_per_hour": 900.0
+    },
+    "twilightforest:mangrove_log": {
+      "category": "CREPUSCULE",
+      "tier": "FARM",
+      "base_price": 20,
+      "s0": 2000,
+      "floor_pct": 0.15,
+      "ceiling_pct": 1.8,
+      "buy_price": 80,
+      "sellable": true,
+      "rate_per_hour": 900.0
+    },
+    "twilightforest:dark_log": {
+      "category": "CREPUSCULE",
+      "tier": "FARM",
+      "base_price": 30,
+      "s0": 2000,
+      "floor_pct": 0.15,
+      "ceiling_pct": 1.8,
+      "buy_price": 120,
+      "sellable": true,
+      "rate_per_hour": 600.0
+    },
+    "twilightforest:raw_venison": {
+      "category": "CREPUSCULE",
+      "tier": "FOOD",
+      "base_price": 40,
+      "s0": 2000,
+      "floor_pct": 0.15,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 300.0
+    },
+    "twilightforest:raw_meef": {
+      "category": "CREPUSCULE",
+      "tier": "FOOD",
+      "base_price": 100,
+      "s0": 2000,
+      "floor_pct": 0.15,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 120.0
+    },
+    "twilightforest:raven_feather": {
+      "category": "CREPUSCULE",
+      "tier": "MOB",
+      "base_price": 120,
+      "s0": 256,
+      "floor_pct": 0.2,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 200.0
+    },
+    "twilightforest:armor_shard": {
+      "category": "CREPUSCULE",
+      "tier": "MOB",
+      "base_price": 170,
+      "s0": 256,
+      "floor_pct": 0.2,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 150.0
+    },
+    "twilightforest:arctic_fur": {
+      "category": "CREPUSCULE",
+      "tier": "MOB",
+      "base_price": 210,
+      "s0": 256,
+      "floor_pct": 0.2,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 120.0
+    },
+    "twilightforest:borer_essence": {
+      "category": "CREPUSCULE",
+      "tier": "MOB",
+      "base_price": 250,
+      "s0": 256,
+      "floor_pct": 0.2,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 100.0
+    },
+    "twilightforest:naga_scale": {
+      "category": "CREPUSCULE",
+      "tier": "FOUND",
+      "base_price": 2000,
+      "s0": 64,
+      "floor_pct": 0.35,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 20.0
+    },
+    "twilightforest:alpha_yeti_fur": {
+      "category": "CREPUSCULE",
+      "tier": "FOUND",
+      "base_price": 4000,
+      "s0": 64,
+      "floor_pct": 0.35,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 10.0
+    },
+    "twilightforest:fiery_blood": {
+      "category": "CREPUSCULE",
+      "tier": "RARE",
+      "base_price": 7500,
+      "s0": 8,
+      "floor_pct": 0.5,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 8.0
+    },
+    "twilightforest:fiery_tears": {
+      "category": "CREPUSCULE",
+      "tier": "RARE",
+      "base_price": 20000,
+      "s0": 8,
+      "floor_pct": 0.5,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 3.0
+    },
+    "twilightforest:carminite": {
+      "category": "CREPUSCULE",
+      "tier": "RARE",
+      "base_price": 20000,
+      "s0": 8,
+      "floor_pct": 0.5,
+      "ceiling_pct": 1.8,
+      "buy_price": 0,
+      "sellable": true,
+      "rate_per_hour": 3.0
     }
   }
 }

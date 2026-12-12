@@ -7,6 +7,7 @@ import fr.atraxterra.dohy.faction.event.EventRun;
 import fr.atraxterra.dohy.util.MoneyFormat;
 import fr.atraxterra.dohy.util.RealClock;
 import fr.atraxterra.dohy.world.PlacedBlocks;
+import fr.atraxterra.dohy.util.ExplosionBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -640,7 +641,7 @@ public final class Unesco {
             return;
         }
         String dimension = FactionApi.dimension(level);
-        event.getAffectedBlocks().removeIf(pos -> {
+        ExplosionBlocks.remove(event, pos -> {
             for (UnescoData.Monument monument : monuments) {
                 if (monument.contains(dimension, pos)) {
                     return true;

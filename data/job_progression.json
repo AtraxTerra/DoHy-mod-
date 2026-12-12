@@ -167,7 +167,7 @@
     "hunter": {
       "display": "Chasseur",
       "sources": {
-        "_bedrock": "Bareme de Paladium Bedrock (tools/bedrock_jobs.py), animaux compris. Une creature nee d'un spawner, ou tuee au controleur, ne rapporte qu'un quarantieme ; un petit, rien. Les creatures de PalaMod (l'elephant, l'escargot, le serpent) : leur XP de PalaJobs au rapport des animaux.",
+        "_bedrock": "Bareme de Paladium Bedrock (tools/bedrock_jobs.py), animaux compris. Une creature nee d'un spawner, ou tuee au controleur, ne rapporte qu'un quarantieme ; un petit, rien. Les creatures de PalaMod (l'elephant, l'escargot, le serpent) : leur XP de PalaJobs au rapport des animaux. Celles de The Twilight Forest : l'XP et le niveau de la creature vanilla qui leur ressemble, sans les invocations ni le belier de la quete.",
         "entities": {
           "minecraft:cow": 80,
           "minecraft:sheep": {
@@ -213,6 +213,220 @@
           "minecraft:blaze": {
             "level": 80,
             "xp": 500
+          },
+          "twilightforest:deer": 80,
+          "twilightforest:bighorn_sheep": {
+            "level": 5,
+            "xp": 90
+          },
+          "twilightforest:penguin": {
+            "level": 10,
+            "xp": 100
+          },
+          "twilightforest:boar": {
+            "level": 15,
+            "xp": 110
+          },
+          "twilightforest:dwarf_rabbit": {
+            "level": 20,
+            "xp": 100
+          },
+          "twilightforest:squirrel": {
+            "level": 20,
+            "xp": 100
+          },
+          "twilightforest:tiny_bird": {
+            "level": 20,
+            "xp": 100
+          },
+          "twilightforest:raven": {
+            "level": 60,
+            "xp": 300
+          },
+          "twilightforest:kobold": {
+            "level": 20,
+            "xp": 160
+          },
+          "twilightforest:redcap": {
+            "level": 20,
+            "xp": 160
+          },
+          "twilightforest:rising_zombie": {
+            "level": 20,
+            "xp": 160
+          },
+          "twilightforest:towerwood_borer": {
+            "level": 30,
+            "xp": 160
+          },
+          "twilightforest:redcap_sapper": {
+            "level": 30,
+            "xp": 200
+          },
+          "twilightforest:skeleton_druid": {
+            "level": 30,
+            "xp": 200
+          },
+          "twilightforest:maze_slime": {
+            "level": 30,
+            "xp": 200
+          },
+          "twilightforest:helmet_crab": {
+            "level": 30,
+            "xp": 200
+          },
+          "twilightforest:mosquito_swarm": {
+            "level": 40,
+            "xp": 140
+          },
+          "twilightforest:hostile_wolf": {
+            "level": 40,
+            "xp": 210
+          },
+          "twilightforest:hedge_spider": {
+            "level": 40,
+            "xp": 210
+          },
+          "twilightforest:swarm_spider": {
+            "level": 40,
+            "xp": 50
+          },
+          "twilightforest:carminite_broodling": {
+            "level": 40,
+            "xp": 50
+          },
+          "twilightforest:mist_wolf": {
+            "level": 50,
+            "xp": 220
+          },
+          "twilightforest:winter_wolf": {
+            "level": 50,
+            "xp": 220
+          },
+          "twilightforest:fire_beetle": {
+            "level": 50,
+            "xp": 220
+          },
+          "twilightforest:slime_beetle": {
+            "level": 50,
+            "xp": 220
+          },
+          "twilightforest:pinch_beetle": {
+            "level": 50,
+            "xp": 220
+          },
+          "twilightforest:ice_crystal": {
+            "level": 50,
+            "xp": 220
+          },
+          "twilightforest:wraith": {
+            "level": 60,
+            "xp": 300
+          },
+          "twilightforest:death_tome": {
+            "level": 60,
+            "xp": 300
+          },
+          "twilightforest:snow_guardian": {
+            "level": 60,
+            "xp": 300
+          },
+          "twilightforest:roving_cube": {
+            "level": 60,
+            "xp": 300
+          },
+          "twilightforest:king_spider": {
+            "level": 70,
+            "xp": 400
+          },
+          "twilightforest:lower_goblin_knight": {
+            "level": 70,
+            "xp": 400
+          },
+          "twilightforest:upper_goblin_knight": {
+            "level": 70,
+            "xp": 400
+          },
+          "twilightforest:block_and_chain_goblin": {
+            "level": 70,
+            "xp": 440
+          },
+          "twilightforest:minotaur": {
+            "level": 70,
+            "xp": 440
+          },
+          "twilightforest:yeti": {
+            "level": 70,
+            "xp": 440
+          },
+          "twilightforest:stable_ice_core": {
+            "level": 70,
+            "xp": 440
+          },
+          "twilightforest:unstable_ice_core": {
+            "level": 70,
+            "xp": 440
+          },
+          "twilightforest:carminite_ghastling": {
+            "level": 80,
+            "xp": 500
+          },
+          "twilightforest:carminite_golem": {
+            "level": 80,
+            "xp": 660
+          },
+          "twilightforest:carminite_ghastguard": {
+            "level": 80,
+            "xp": 660
+          },
+          "twilightforest:troll": {
+            "level": 80,
+            "xp": 660
+          },
+          "twilightforest:adherent": {
+            "level": 80,
+            "xp": 660
+          },
+          "twilightforest:harbinger_cube": {
+            "level": 80,
+            "xp": 1100
+          },
+          "twilightforest:giant_miner": {
+            "level": 80,
+            "xp": 1300
+          },
+          "twilightforest:armored_giant": {
+            "level": 80,
+            "xp": 1300
+          },
+          "twilightforest:naga": 4400,
+          "twilightforest:lich": {
+            "level": 40,
+            "xp": 6600
+          },
+          "twilightforest:minoshroom": {
+            "level": 40,
+            "xp": 6600
+          },
+          "twilightforest:alpha_yeti": {
+            "level": 60,
+            "xp": 15000
+          },
+          "twilightforest:knight_phantom": {
+            "level": 80,
+            "xp": 4800
+          },
+          "twilightforest:hydra": {
+            "level": 80,
+            "xp": 29000
+          },
+          "twilightforest:ur_ghast": {
+            "level": 80,
+            "xp": 29000
+          },
+          "twilightforest:snow_queen": {
+            "level": 80,
+            "xp": 29000
           },
           "minecraft:rabbit": {
             "level": 20,

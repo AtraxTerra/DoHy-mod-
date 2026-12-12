@@ -58,7 +58,7 @@ public final class CollectionsController extends MenuController {
         int prestiges = 0;
         List<Card> cards = new ArrayList<>();
         for (ShopCategory category : ShopCategory.values()) {
-            if (!category.collectable()) {
+            if (!category.collectable() || !present(category)) {
                 continue;
             }
             List<Identifier> ids = itemsOf(player, category);
@@ -158,11 +158,14 @@ public final class CollectionsController extends MenuController {
                 .withTabs(tabs(category));
     }
 
-    /** Les plus avancees d'abord : ce qui est pres d'aboutir merite un dernier effort. */
+    /**
+     * Les plus avancees d'abord : ce qui est pres d'aboutir merite un dernier effort. Un objet d'un mod
+     * absent (NTM NEXT, The Twilight Forest) a son prix au catalogue mais n'existe pas : pas de collection.
+     */
     private static List<Identifier> itemsOf(ServerPlayer player, ShopCategory category) {
         List<Identifier> ids = new ArrayList<>();
         Prices.book().items().forEach((id, entry) -> {
-            if (category.key().equalsIgnoreCase(entry.category())) {
+            if (category.key().equalsIgnoreCase(entry.category()) && BuiltInRegistries.ITEM.containsKey(id)) {
                 ids.add(id);
             }
         });
@@ -171,6 +174,17 @@ public final class CollectionsController extends MenuController {
             return entry == null ? 1 : -CollectionApi.tierIndex(player, id, entry);
         }).thenComparing(Identifier::toString));
         return ids;
+    }
+
+    /** Une categorie dont aucun objet n'existe dans ce jeu (son mod est absent) : ni carte, ni onglet. */
+    private static boolean present(ShopCategory category) {
+        for (var item : Prices.book().items().entrySet()) {
+            if (category.key().equalsIgnoreCase(item.getValue().category())
+                    && BuiltInRegistries.ITEM.containsKey(item.getKey())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -187,7 +201,7 @@ public final class CollectionsController extends MenuController {
         List<MenuView.Tab> tabs = new ArrayList<>();
         tabs.add(new MenuView.Tab("Tout", "overview", active == null, ""));
         for (ShopCategory category : ShopCategory.values()) {
-            if (category.collectable()) {
+            if (category.collectable() && present(category)) {
                 tabs.add(new MenuView.Tab(category.display(), "category:" + category.key(), category == active, ""));
             }
         }

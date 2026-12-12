@@ -1,0 +1,8 @@
+{
+  "_comment": "Les trois processeurs d'Applied Energistics 2, pour le contrat a livrer deliver_processors (data/contracts.json). Facultatifs : sans AE2, le tag est vide et le contrat ne se tire pas.",
+  "values": [
+    {"id": "ae2:logic_processor", "required": false},
+    {"id": "ae2:calculation_processor", "required": false},
+    {"id": "ae2:engineering_processor", "required": false}
+  ]
+}

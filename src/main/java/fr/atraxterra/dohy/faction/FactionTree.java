@@ -189,12 +189,17 @@ public final class FactionTree {
 
     // -- Fabriques de recompenses ----------------------------------------------------
 
+    // Les claims de l'arbre sont doubles depuis le 2026-12-12 (FactionPerks.CLAIM_FACTOR) : le
+    // libelle suit, pour que l'ecran de l'arbre dise ce que la faction recoit vraiment.
+
     private static Reward slots(int count) {
-        return new Reward("+" + (count * 2) + " claims", builder -> builder.claims(count * 2));
+        int claims = count * 2 * FactionPerks.CLAIM_FACTOR;
+        return new Reward("+" + claims + " claims", builder -> builder.claims(claims));
     }
 
     private static Reward claimsReward(int count) {
-        return new Reward("+" + count + " claims", builder -> builder.claims(count));
+        int claims = count * FactionPerks.CLAIM_FACTOR;
+        return new Reward("+" + claims + " claims", builder -> builder.claims(claims));
     }
 
     private static Reward raids(int percent) {
