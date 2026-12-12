@@ -338,7 +338,9 @@ public final class ShotSamples {
             ServerLevel level = player.level();
             BlockPos a = new BlockPos(60, -63, 0);
             BlockPos b = new BlockPos(63, -61, 3);
-            check("trou comble de terre (4 x 4 x 3)", 48L, count(level, a, b, state -> state.is(Blocks.DIRT)));
+            // la terre au jour se couvre d'herbe (les blocs voisins la gagnent) : elle compte
+            check("trou comble de terre (4 x 4 x 3)", 48L, count(level, a, b,
+                    state -> state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK)));
             check("plus de vide dans le trou", 0L, count(level, a, b, BlockState::isAir));
         }));
 
