@@ -192,7 +192,7 @@ public final class ShotSamples {
     }
 
     static void register() {
-        ShotHarness.SHOTS.add(server("c_depart", 60, player -> {
+        ShotHarness.SHOTS.add(server("c_depart", 80, player -> {
             Ariane.skip(player);
             command(player, "time set noon");
             command(player, "weather clear 1000000");
@@ -200,6 +200,12 @@ public final class ShotSamples {
             command(player, "difficulty peaceful");
             Minecraft.getInstance().execute(() -> AtlasClient.options().minimap = false);
             SpawnApi.leave(player);
+            ServerLevel overworld = player.level().getServer().overworld();
+            player.teleportTo(overworld, 40.5, -60.0, -8.5, Set.of(), 0.0f, 20.0f, false);
+            // les chunks des essais restent charges (les commandes ne touchent qu'un monde charge)
+            command(player, "forceload add 16 -16 96 32");
+        }));
+        ShotHarness.SHOTS.add(server("c_monde", 60, player -> {
             ServerLevel level = player.level();
             // 1. un bloc de roche de 16 x 8 x 16 pose sur le sol (le monde est plat)
             command(player, "fill 20 -60 0 35 -53 15 stone");
@@ -216,7 +222,11 @@ public final class ShotSamples {
             // 5. la piece : des briques
             chest(player, new BlockPos(68, -60, 2), "minecraft:bricks", 3);
             look(player, 22.5, -52.0, 3.5, 0.0f, 20.0f);
-            check("monde pret", level.getBlockState(new BlockPos(26, -55, 6)).is(Blocks.CHEST), "coffre dans la zone");
+            check("monde pret : le bloc de roche", level.getBlockState(new BlockPos(30, -55, 12)).is(Blocks.STONE),
+                    level.getBlockState(new BlockPos(30, -55, 12)).toString());
+            check("monde pret : coffre dans la zone", level.getBlockState(new BlockPos(26, -55, 6)).is(Blocks.CHEST),
+                    "coffre");
+            check("monde pret : le trou", level.getBlockState(new BlockPos(61, -62, 1)).isAir(), "air");
         }));
         ShotHarness.SHOTS.add(server("c_invoque", 80, player -> as(player, "bot invoquer " + BOT)));
         ShotHarness.SHOTS.add(server("c_equipe", 40, player -> {
