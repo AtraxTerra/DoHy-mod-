@@ -2884,6 +2884,28 @@ Leviers, dans `config/dohy/galerie.json` du serveur : `pack.seconds` et `pack.mi
 `milestones.first` et `milestones.factor` (les pochettes offertes), et pour chaque rareté
 `weight`, `duplicate` et `craft`.
 
+## 6 novoquinquagesies. Claims doublés et claims achetés (2026-12-12)
+
+**Doublés.** La base passe de 5 à 10, l'arbre de 680 à 1 360 : l'arbre complet plus la base, de
+685 à 1 370 claims. Les pays (256 au plus), la notation (8 au plus) et les achats s'y ajoutent sans
+doublement.
+
+**Achetés.** Le n-ième claim acheté (n depuis 0) coûte 10 000 + 2 000 n dollars, payés par la
+banque de faction ; k claims coûtent donc 10 000 k + 1 000 k (k − 1).
+
+| Claims achetés | Le dernier | En tout |
+|---|---|---|
+| 1 | 10 000 $ | 10 000 $ |
+| 5 | 18 000 $ | 70 000 $ |
+| 10 | 28 000 $ | 190 000 $ |
+| 50 | 108 000 $ | 2,95 M$ |
+| 100 | 208 000 $ | 10,9 M$ |
+| 250 | 508 000 $ | 64,75 M$ |
+
+Avec les revenus du § 3 (25 k$/h au début, 200 k$/h avec les fermes, 1 M$/h et plus ensuite), les
+dix premiers valent quelques heures de début de partie, les cent premiers une dizaine d'heures de
+fin de partie : un usage pour la banque, sans remplacer l'arbre, qui reste la grosse source.
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

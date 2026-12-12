@@ -82,7 +82,18 @@ public final class FactionCommand {
                                                 List.of(), 14), "")))))
                 .then(Commands.literal("claim")
                         .executes(ctx -> as(ctx.getSource(), player -> result(player, FactionApi.claim(player),
-                                "Chunk revendique."))))
+                                "Chunk revendique.")))
+                        // les claims achetes avec la banque (ClaimShop) : /f claim acheter [nombre]
+                        .then(Commands.literal("acheter")
+                                .executes(ctx -> as(ctx.getSource(), player -> result(player,
+                                        ClaimShop.buy(player, 1), "+1 claim achete.")))
+                                .then(Commands.argument("nombre", IntegerArgumentType.integer(1,
+                                                ClaimShop.MAX_AT_ONCE))
+                                        .executes(ctx -> as(ctx.getSource(), player -> {
+                                            int count = IntegerArgumentType.getInteger(ctx, "nombre");
+                                            return result(player, ClaimShop.buy(player, count), "+" + count
+                                                    + (count > 1 ? " claims achetes." : " claim achete."));
+                                        })))))
                 .then(Commands.literal("unclaim")
                         .executes(ctx -> as(ctx.getSource(), player -> result(player, FactionApi.unclaimHere(player),
                                 "Chunk rendu."))))
