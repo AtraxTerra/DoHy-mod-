@@ -2906,6 +2906,28 @@ Avec les revenus du § 3 (25 k$/h au début, 200 k$/h avec les fermes, 1 M$/h et
 dix premiers valent quelques heures de début de partie, les cent premiers une dizaine d'heures de
 fin de partie : un usage pour la banque, sans remplacer l'arbre, qui reste la grosse source.
 
+## 6 sexagesies. Acheter un pays — 1 000 $ le point (2026-12-12)
+
+Le prix d'un pays à l'achat : ses points de conquête (§ 6 novodecies) moins ceux déjà gagnés
+dessus, fois **1 000 $**, payés par la banque de faction. Choix du joueur, parmi 250, 1 000 et
+5 000 $ le point.
+
+| Pays | Points | Prix |
+|---|---|---|
+| Cité du Vatican | 200 | 200 000 $ |
+| Belgique | 900 | 900 000 $ |
+| Royaume-Uni, Japon | 2 500 | 2,5 M$ |
+| France | 3 200 | 3,2 M$ |
+| Brésil | 8 800 | 8,8 M$ |
+| États-Unis | 12 400 | 12,4 M$ |
+| Russie | 22 000 | 22 M$ |
+| Les 256 pays | 459 700 | 459,7 M$ |
+
+La moitié des pays coûte 1,1 M$ ou moins. Aux revenus du § 3 (200 k$/h avec les fermes, 1 M$/h
+et plus ensuite), un petit voisin vaut une heure ou deux, la France trois heures de fin de
+partie, le monde entier quelques centaines d'heures : l'achat raccourcit la conquête sans la
+remplacer, et les events gardent leur prix (un KOTH gagné devant la France la fait tomber).
+
 ## 7. Ce qui n'est pas encore chiffré
 
 - **NTM NEXT** : la grille est cohérente, pas éprouvée. Les cotes que le wiki ne donne pas

@@ -527,6 +527,17 @@ par un, aux **nations rivales** que le jeu fait vivre.
   le chat, et il passe à ta faction.
 - **Le prix d'un pays** dépend de sa terre sur la grille : de 200 points pour le Vatican à 3 200
   pour la France et 22 000 pour la Russie (chiffrage : `docs/BALANCE.md` § 6 novodecies).
+- **L'acheter** (2026-12-12) : plutôt que d'attendre les events, la **banque de faction** paie
+  **1 000 $ par point** de conquête qui manque encore — le Vatican 200 000 $, la France
+  3 200 000 $, la Russie 22 000 000 $ ; les points déjà gagnés sur ce pays sont déduits (227
+  points sur la France : 2 973 000 $). Les mêmes pays que pour la conquête : celui de la
+  capitale d'abord, puis les voisins de tes terres et les îles sans voisin ; jamais le pays d'un
+  joueur. Le pays passe à ta faction comme s'il était tombé (un claim de plus, la cible levée,
+  titre et annonce dans le chat : « France : … l'achète à Arcanum pour 3 200 000 $ »), sans grief
+  de la nation, qui l'a vendu ; ses voisins s'achètent aussitôt, donc plusieurs d'affilée.
+  Pendant un assaut, la banque est sous scellés. Écran : section « ACHETER » de l'onglet Pays
+  (les mêmes douze voisins, leur prix en dollars, une confirmation, grisés s'il manque de
+  l'argent) et le solde de la banque en tête ; `/f pays acheter [pays]` (ici, ou par son nom).
 - **Ce que donne un pays** : **un claim de plus** par pays tenu, et dans la notation de la semaine,
   chaque pays compte pour quatre claims du territoire. Les pays tenus sont **en or** sur la carte
   du monde du spawn.
@@ -540,7 +551,8 @@ par un, aux **nations rivales** que le jeu fait vivre.
 - **Écran** : carte « Pays » sur la page de faction (avec une carte du monde de la Terre) : ta
   nation (capitale, pays tenus, cible et ses points), le pays sous tes pieds, les douze voisins les
   plus proches avec leur prix, et ce que tient chaque nation rivale. Commandes : `/f pays`,
-  `capitale`, `viser [pays]`, `renoncer`, `abandonner <pays>`, `liste` ; pour les opérateurs,
+  `capitale`, `viser [pays]`, `acheter [pays]`, `renoncer`, `abandonner <pays>`, `liste` ; pour
+  les opérateurs,
   `donner <pays>`.
 
 ### Les capitales
