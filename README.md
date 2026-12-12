@@ -100,8 +100,13 @@ Le script vérifie au passage que le revenu horaire reste constant à l'intérie
 - **Écrans du golem** (la machine à croquettes, sa jauge de lave, son feu et son livre de recettes
   aux sept pages ; la boîte à golem, ses cases, ses croix et ses quatre métaux ; l'écran du golem,
   sa barre de niveau et son cadre, son stockage et les trois boutons de navigation ; l'arbre de
-  compétences, son fond de lave, son cadre, ses cases et les icônes des compétences) : le jar
+  compétences, son fond de lave, son cadre, ses cases et les icônes des compétences ; le menu des
+  choix, ses trois fonds, ses cartes et ses plaques) : le jar
   GuardianGolem 6.1.0, de Paladium Games (welsymc).
+- **Écrans de la monture** (le fond de l'accueil, ses champs, ses hexagones de niveau, d'XP et de
+  vie, ses têtes d'état, son losange et sa croix ; le fond de l'inventaire, son fondu, ses cases et
+  son cadenas ; le fond de l'étable, sa ligne choisie, les icônes des espèces, des capacités et de
+  la santé, celles des boutons et le bandage) : le jar Mount 6.1.0, de Paladium Games.
 - **Fonds des écrans du jeu** (le parchemin rouge des coffres, de la boîte de shulker, de l'établi,
   des fours, de l'entonnoir, du distributeur et de la balise, la flamme et la flèche du four ;
   l'inventaire du joueur, son bois, ses lianes et son P) : le jar PalaMod 10.3.0, de Paladium Games,
