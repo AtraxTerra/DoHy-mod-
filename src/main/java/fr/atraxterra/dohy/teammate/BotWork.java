@@ -153,8 +153,12 @@ final class BotWork {
             return false;
         }
         BlockState state = level.getBlockState(pos);
+        if (state.is(BotHands.HANDS_OFF)) {
+            return false;
+        }
+        // les coffres et barils de Minecraft, et les rangements des mods (tiroirs, caisses, casiers...)
         return entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity
-                || state.is(Tags.Blocks.CHESTS) || state.is(Tags.Blocks.BARRELS);
+                || state.is(Tags.Blocks.CHESTS) || state.is(Tags.Blocks.BARRELS) || BotHands.storageLike(state);
     }
 
     /**
@@ -162,8 +166,13 @@ final class BotWork {
      * dans le claim d'un autre joueur).
      */
     static BlockPos nearestStorage(BotPlayer bot, ServerLevel level, BlockPos center, int radius) {
-        List<BlockPos> found = BotChests.around(bot, level, center, radius, 3);
-        return found.isEmpty() ? null : found.get(0);
+        for (BlockPos found : BotChests.around(bot, level, center, radius, 3)) {
+            // un tiroir ne recoit que ce qu'il contient deja : pas l'endroit ou tout poser
+            if (!BotHands.sorted(level.getBlockState(found))) {
+                return found;
+            }
+        }
+        return null;
     }
 
     /**
@@ -192,12 +201,17 @@ final class BotWork {
         int moved = 0;
         for (int index = 0; index < BotGear.BAG; index++) {
             ItemStack stack = bot.getInventory().getItem(index);
-            if (stack.isEmpty() || BotGear.keep(stack, seeds)) {
+            if (stack.isEmpty() || BotGear.keep(bot, stack, seeds)) {
                 continue;
             }
             List<BlockPos> order = new ArrayList<>(holders.getOrDefault(stack.getItem(), List.of()));
             order.add(pos);
-            order.addAll(near);
+            for (BlockPos chest : near) {
+                // un rangement trie (un tiroir) : seulement ce qu'il contient deja (il est dans « holders »)
+                if (!BotHands.sorted(level.getBlockState(chest))) {
+                    order.add(chest);
+                }
+            }
             for (BlockPos chest : order) {
                 if (stack.isEmpty()) {
                     break;

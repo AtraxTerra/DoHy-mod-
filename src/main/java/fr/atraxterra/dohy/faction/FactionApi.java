@@ -260,10 +260,14 @@ public final class FactionApi {
         return chunk == null ? ClaimOwner.NONE : chunk.getData(Factions.CLAIM.get());
     }
 
-    /** Les claims permis : ceux de l'arbre, un par pays tenu, et ceux gagnes en finissant premier de la notation. */
+    /**
+     * Les claims permis : ceux de l'arbre (doubles), un par pays tenu, ceux gagnes en finissant
+     * premier de la notation, et ceux achetes avec la banque ({@link ClaimShop}).
+     */
     public static int claimCap(ServerPlayer player) {
+        FactionData data = data(player);
         return perks(player).claims() + fr.atraxterra.dohy.earth.EarthNations.claimBonus(player)
-                + (int) data(player).stat(FactionNotation.PRESTIGE_CLAIMS);
+                + (int) data.stat(FactionNotation.PRESTIGE_CLAIMS) + (int) ClaimShop.bought(data);
     }
 
     public static boolean claimable(Level level) {

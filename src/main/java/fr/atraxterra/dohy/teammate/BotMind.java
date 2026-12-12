@@ -6,6 +6,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Ce que le coequipier garde d'une connexion a l'autre : combien il parle de lui-meme, ce que son
@@ -17,9 +18,12 @@ import java.util.List;
  * @param notes     ce qu'on lui a demande de retenir (« retiens que le portail est derriere la ferme »)
  * @param reminders les rappels (« rappelle-moi dans 10 minutes de sortir le pain du four »)
  * @param keep      les affaires de son proprietaire, ramassees la ou il est tombe, a lui rendre
+ * @param sights    ce qu'il a vu de precieux en passant (un filon de diamants, un generateur de monstres)
+ * @param site      son chantier en cours (la zone de l'outil, la forme, le bloc) : il le reprend apres un
+ *                  redemarrage, la ou il en est
  */
 public record BotMind(Chatter chatter, List<Place> places, List<Note> notes, List<Reminder> reminders,
-                      List<ItemStack> keep) {
+                      List<ItemStack> keep, List<Sight> sights, Optional<SiteJob> site) {
 
     /** Combien il parle de lui-meme. */
     public enum Chatter {
@@ -84,33 +88,59 @@ public record BotMind(Chatter chatter, List<Place> places, List<Note> notes, Lis
         ).apply(instance, Reminder::new));
     }
 
-    public static final BotMind NONE = new BotMind(Chatter.SOME, List.of(), List.of(), List.of(), List.of());
+    /**
+     * Ce qu'il a vu de precieux en passant : son genre (le bloc, sans « deepslate_ » : les deux
+     * minerais de diamant font un seul genre), le bloc tel qu'il l'a vu (pour son nom), ou, combien
+     * de blocs a l'air libre, et quand (l'heure reelle).
+     */
+    public record Sight(String kind, String block, GlobalPos pos, int count, long at) {
+        public static final Codec<Sight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("kind").forGetter(Sight::kind),
+                Codec.STRING.fieldOf("block").forGetter(Sight::block),
+                GlobalPos.CODEC.fieldOf("pos").forGetter(Sight::pos),
+                Codec.INT.optionalFieldOf("count", 1).forGetter(Sight::count),
+                Codec.LONG.fieldOf("at").forGetter(Sight::at)
+        ).apply(instance, Sight::new));
+    }
+
+    public static final BotMind NONE = new BotMind(Chatter.SOME, List.of(), List.of(), List.of(), List.of(),
+            List.of(), Optional.empty());
 
     public static final Codec<BotMind> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Chatter.CODEC.optionalFieldOf("chatter", Chatter.SOME).forGetter(BotMind::chatter),
             Place.CODEC.listOf().optionalFieldOf("places", List.of()).forGetter(BotMind::places),
             Note.CODEC.listOf().optionalFieldOf("notes", List.of()).forGetter(BotMind::notes),
             Reminder.CODEC.listOf().optionalFieldOf("reminders", List.of()).forGetter(BotMind::reminders),
-            ItemStack.CODEC.listOf().optionalFieldOf("keep", List.of()).forGetter(BotMind::keep)
+            ItemStack.CODEC.listOf().optionalFieldOf("keep", List.of()).forGetter(BotMind::keep),
+            Sight.CODEC.listOf().optionalFieldOf("sights", List.of()).forGetter(BotMind::sights),
+            SiteJob.CODEC.optionalFieldOf("site").forGetter(BotMind::site)
     ).apply(instance, BotMind::new));
 
     public BotMind withChatter(Chatter value) {
-        return new BotMind(value, places, notes, reminders, keep);
+        return new BotMind(value, places, notes, reminders, keep, sights, site);
     }
 
     public BotMind withPlaces(List<Place> value) {
-        return new BotMind(chatter, List.copyOf(value), notes, reminders, keep);
+        return new BotMind(chatter, List.copyOf(value), notes, reminders, keep, sights, site);
     }
 
     public BotMind withNotes(List<Note> value) {
-        return new BotMind(chatter, places, List.copyOf(value), reminders, keep);
+        return new BotMind(chatter, places, List.copyOf(value), reminders, keep, sights, site);
     }
 
     public BotMind withReminders(List<Reminder> value) {
-        return new BotMind(chatter, places, notes, List.copyOf(value), keep);
+        return new BotMind(chatter, places, notes, List.copyOf(value), keep, sights, site);
     }
 
     public BotMind withKeep(List<ItemStack> value) {
-        return new BotMind(chatter, places, notes, reminders, List.copyOf(value));
+        return new BotMind(chatter, places, notes, reminders, List.copyOf(value), sights, site);
+    }
+
+    public BotMind withSights(List<Sight> value) {
+        return new BotMind(chatter, places, notes, reminders, keep, List.copyOf(value), site);
+    }
+
+    public BotMind withSite(Optional<SiteJob> value) {
+        return new BotMind(chatter, places, notes, reminders, keep, sights, value);
     }
 }
