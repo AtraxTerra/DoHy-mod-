@@ -4,7 +4,7 @@
 > lire `PROGRESS.md`, `docs/DESIGN.md` et `docs/BALANCE.md` suffit à reprendre le travail.
 > **À mettre à jour à chaque fin de session.**
 
-Dernière mise à jour : 2026-12-11
+Dernière mise à jour : 2026-12-12
 
 ---
 
@@ -212,6 +212,39 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 ---
 
 ## Journal des sessions
+
+### 2026-12-12 — Le sélecteur de serveurs, comme la boussole du hub de Paladium
+
+Demandé : « Serait-il possible d'avoir la carte Terre sur un serveur et le spawn et les autres
+dimensions sur un autre avec minestrator ? », puis « Une structure comme paladium ». Proposé : un
+sélecteur sur un seul serveur (recommandé), ou deux ou trois vrais serveurs reliés par Velocity
+(tout DoHy à synchroniser d'un serveur à l'autre, plusieurs semaines ; la MyBox 14 ne tient que
+de justesse deux serveurs moddés). Choix du joueur : le sélecteur.
+
+- **`/serveurs`**, l'icône Serveurs (une boussole, en tête du `/menu`), l'entrée Serveurs de la
+  barre latérale et la palette de l'inventaire ouvrent `spawn.ServerSelector` : huit cartes
+  (spawn, Terre, minage, Landes, farmland, Arrakis, donjons, warzone) avec qui s'y trouve, et les
+  lieux des portails (Nether, End, Twilight Forest, dimension du Mineur, espace), pour information.
+- **Aucun passage nouveau** : au spawn, l'écran du PNJ du lieu ; ailleurs, `/minage`, `/landes`,
+  `/farmland` avec le grade Héros, sinon le spawn d'abord ; la Terre par le passeur
+  (`SpawnApi.sendBack`, tiré de `leave`) ; la warzone, l'écran des events (sans nation, sa
+  fondation, comme chez le gardien des donjons).
+- Le catalogue `ui.Shortcuts` passe à 26 menus, la barre latérale gagne une rubrique, la fiche du
+  spawn de l'encyclopédie décrit le sélecteur et `/serveurs`.
+
+| Vérifié en jeu (captures CI) | Résultat |
+|---|---|
+| `/menu`, barre latérale, palette de l'inventaire | la boussole en tête, l'entrée Serveurs sous Accueil, 26 icônes sur six rangées |
+| `/serveurs` sur Terre, sans grade | TERRE, PAR LE SPAWN ; Terre ICI ; minage, Landes, farmland et donjons SPAWN ; Arrakis grisé (pas de NTM en CI) ; warzone, prochain event en pastille |
+| Minage sans grade | envoyé au spawn, le chat dit « le contremaitre (MINE) et ses strates, ou /serveurs » |
+| Au spawn : minage, donjons, farmland | contremaître, gardien des donjons, écran de la farmland |
+| Warzone sans nation | bulle « Les events se jouent en nation », le clic mène à la fondation |
+| Terre depuis le spawn, la grotte, les Landes | sur Terre, au bloc près de là où l'on était |
+| Grade Héros | DIRECT ; minage en direct (trois secondes, grotte creusée), Landes en direct |
+| Dans le Nether | Terre grisée (« Reprends ton portail »), spawn ouvert, minage DIRECT |
+| Les 26 menus du catalogue | ouverts l'un après l'autre, 0 échec |
+
+Détails : `docs/CONTENU_DOHY.md` (« Le sélecteur de serveurs ») et `docs/INTERFACES.md`.
 
 ### 2026-12-11 (suite) — La galerie du clicker : des images et des vidéos à collectionner
 
