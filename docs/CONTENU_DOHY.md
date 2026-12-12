@@ -5063,9 +5063,9 @@ murs, remplir, pièce creuse), et **les blocs creusés au coffre, comme le mineu
   **seulement ce qu'il voit** (rien de plein entre ses yeux et le bloc : il ne creuse pas à travers
   un mur, une pièce dans une colline se creuse par sa porte), debout sur un sol sûr. Il pose chaque
   bloc **contre un autre** (un clic droit sur une face, dessous d'abord : une bûche se pose debout,
-  une dalle en bas), un bloc tous les quatre ticks au plus, **du bas vers le haut** (une case
-  au-dessus d'une case encore vide attend son tour : un trou se comble du fond, sans poche d'air) ;
-  un autre bloc à la place du bon est d'abord cassé. Il ne se tient pas là où un bloc doit aller, ne
+  une dalle en bas), un bloc tous les quatre ticks au plus, **couche par couche, du bas vers le
+  haut** (toute la couche du bas d'abord : un trou se comble à plat, sans poche d'air ni puits
+  étroit qu'il ne verrait plus) ; un autre bloc à la place du bon est d'abord cassé. Il ne se tient pas là où un bloc doit aller, ne
   remplace pas le bloc sous ses pieds, et ne casse celui-ci (en creusant) que s'il ne tombe pas de
   plus de trois blocs. Il creuse le haut d'abord, au plus près.
 - **Ce qu'il ne touche jamais** : un bloc **qui touche de l'eau ou de la lave** (la règle de

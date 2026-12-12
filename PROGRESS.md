@@ -213,6 +213,43 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-12 (suite) — Le chantier du coéquipier : creuser une zone, bâtir
+
+Demandé : « améliore le coéquipier pour qu'il creuse des zones définies, construit ». Choix du
+joueur : **un outil de chantier** (deux coins, la zone en contour), **des formes** dans la zone
+(sol, murs, remplir, pièce creuse), et **les blocs creusés au coffre, comme le mineur**.
+
+- **L'outil de chantier** (`teammate/SiteTool`, `dohy:outil_chantier` : bâton, ficelle, lingot de
+  fer) : deux coins cliqués, la zone en contour tant qu'il est dans le sac (`client/teammate/
+  SiteRenderer`), le menu d'un clic droit en l'air (`SiteMenu`, vue `dohy:teammate_site`), accroupi
+  pour l'effacer. Le chantier en cours y est recopié : son contour et les blocs encore à poser.
+- **L'ordre Chantier** (`BotOrder.SITE`, `BotSite`, gardé dans `BotMind.site` : il reprend après un
+  redémarrage) : creuser (du haut vers le bas, au coffre le plus proche hors de la zone ; sorti d'un
+  coup du fond d'un trou sans chemin), sol, murs (de l'extérieur), remplir (un trou se comble jusqu'au
+  fond, pas la grotte dessous), pièce creuse (porte de deux de haut de ton côté). Le bloc dit, tenu
+  ou choisi, pris dans son sac puis les coffres près du chantier ; il attend et le dit s'il en manque.
+  Comme un joueur : à portée de main, ce qu'il voit, contre un bloc, couche par couche ; jamais
+  contre un liquide, ni un coffre ou une machine, ni dans le claim d'un autre.
+- Le chat (`BotSite.understand`, avant les contenants et l'artisan : *creuse* seul reste le mineur),
+  `/bot chantier [ordre]`, la carte « Chantier » de son menu, l'IA `[chantier: …]` ; les noms des
+  blocs en composants (un serveur dédié ne connaît que l'anglais).
+
+| Vérifié en jeu (CI, monde plat, 24 contrôles) | Résultat |
+|---|---|
+| Creuser 6 × 6 sur 4 dans un bloc de roche (« creuse la zone sur 4 de profondeur ») | 139 blocs en 56 s ; le coffre plein et la source d'eau laissés, avec les 3 blocs qui la touchent (« J'en ai laissé 4 : contre de l'eau ou de la lave (3), un coffre ou une machine (1) ») ; 139 pierres au coffre hors de la zone ; il revient suivre |
+| Murs : coins cliqués avec l'outil, « fais des murs de 3 de haut en pierre » | 72 blocs pris au coffre et posés en 36 s ; l'intérieur vide ; lui dehors |
+| Sol : le bloc choisi dans le menu, l'ordre d'un clic | 25 planches, l'herbe remplacée, en 21 s |
+| Remplir : `/bot chantier remplis terre`, coins sur le bord d'un trou de 4 × 4 × 3 | 48 blocs de terre en 21 s, plus un vide |
+| Pièce 6 × 6, « fais une pièce de 4 de haut en briques » | 130 briques (sol, murs, plafond) en 66 s, la porte de 2 du côté du joueur ; « tu fais quoi ? » : « Je bâtis la pièce en Briques : 36 blocs sur 166. » |
+| Murs en verre sans verre nulle part, puis « arrête le chantier » | il attend et le dit, rien n'est posé ; arrêté, il revient suivre |
+| « creuse » seul, « vide le coffre » | le mineur ; les contenants : rien ne change |
+
+Corrigé en chemin (essais) : le butin allait dans le coffre laissé au milieu de la zone (il prend
+maintenant le coffre hors de la zone) ; un bout de lui dépassait sur la case à poser (il se met au
+milieu) ; un bloc du sol se voit par sa face, pas par son centre ; un trou comblé colonne par
+colonne laissait des puits qu'il ne voyait plus (il bâtit couche par couche). Détails :
+`docs/CONTENU_DOHY.md` (« Le chantier »), `docs/INTERFACES.md`.
+
 ### 2026-12-12 (suite) — L'achat de pays
 
 Demandé : « et aussi l'achat d'un ou plusieurs pays ». Choix du joueur : **1 000 $ par point**,
