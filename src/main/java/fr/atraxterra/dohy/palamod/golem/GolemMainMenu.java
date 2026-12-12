@@ -30,7 +30,8 @@ import net.minecraft.world.item.Items;
  * donne son nom au golem et s'use, comme sur un animal). Les cosmetiques n'existent pas sur Berskar.
  *
  * <p>Les boutons du bas ouvrent l'arbre ({@link #BUTTON_TREE}), le stockage ({@link #BUTTON_STORAGE},
- * avec la competence Stockeur) et les choix ({@link #BUTTON_CHOICES}), comme dans le jar.
+ * avec la competence Stockeur) et le menu des choix ({@link #BUTTON_CHOICES}, toujours : ses categories
+ * fermees y sont grisees), comme dans le jar.
  */
 public class GolemMainMenu extends AbstractContainerMenu {
 
@@ -155,14 +156,7 @@ public class GolemMainMenu extends AbstractContainerMenu {
                 }
                 GolemMenus.openStorage(server, golem);
             }
-            case BUTTON_CHOICES -> {
-                if (!GolemMenus.choicesAvailable(golem)) {
-                    server.sendSystemMessage(Component.literal("Aucune competence a choix pour l'instant")
-                            .withStyle(ChatFormatting.GRAY));
-                    return false;
-                }
-                GolemMenus.openChoices(server, golem);
-            }
+            case BUTTON_CHOICES -> GolemMenus.openChoices(server, golem);
             case BUTTON_WHITELIST -> {
                 return whitelist(server);
             }

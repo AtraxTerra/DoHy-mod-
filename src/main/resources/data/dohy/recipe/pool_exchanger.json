@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "hbm"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bucket",
+    "C": "hbm:coil_copper",
+    "L": "#hbm:pipes/steel",
+    "P": "#c:plates/steel"
+  },
+  "pattern": [
+    "PLP",
+    "CBC",
+    "PLP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dohy:pool_exchanger"
+  }
+}

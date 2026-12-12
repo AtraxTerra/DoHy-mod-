@@ -224,3 +224,18 @@ palamod:moonfish,FOOD,FOOD,30.0,400,2000,0.15,1600,peche de PalaJobs (mini-jeu)
 palamod:exp_fish,FOOD,FOOD,25.0,480,2000,0.15,1900,peche de PalaJobs (mini-jeu)
 palamod:whale,FOOD,FOOD,2.0,6000,2000,0.15,24000,peche de PalaJobs (mini-jeu)
 palamod:kraken,FOOD,FOOD,1.2,10000,2000,0.15,40000,peche de PalaJobs (mini-jeu)
+twilightforest:twilight_oak_log,CREPUSCULE,FARM,1200.0,15,2000,0.15,60,"Foret du Crepuscule : le chene commun, pousses replantables"
+twilightforest:canopy_log,CREPUSCULE,FARM,900.0,20,2000,0.15,80,"les grands arbres de la canopee, pousses replantables"
+twilightforest:mangrove_log,CREPUSCULE,FARM,900.0,20,2000,0.15,80,"les mangroves des marais, pousses replantables"
+twilightforest:dark_log,CREPUSCULE,FARM,600.0,30,2000,0.15,120,la foret sombre et ses tours ; pousses replantables
+twilightforest:raw_venison,CREPUSCULE,FOOD,300.0,40,2000,0.15,0,"le cerf (1 a 3), aussi commun que la vache ; non achetable"
+twilightforest:raw_meef,CREPUSCULE,FOOD,120.0,100,2000,0.15,0,"le minotaure, dans les labyrinthes seulement ; non achetable"
+twilightforest:raven_feather,CREPUSCULE,MOB,200.0,120,256,0.2,0,"le corbeau (0 a 2), dans toute la foret ; non achetable"
+twilightforest:armor_shard,CREPUSCULE,MOB,150.0,170,256,0.2,0,les gobelins chevaliers de la forteresse (0 a 2) ; non achetable
+twilightforest:arctic_fur,CREPUSCULE,MOB,120.0,210,256,0.2,0,les yetis des cavernes de neige (0 a 2) ; non achetable
+twilightforest:borer_essence,CREPUSCULE,MOB,100.0,250,256,0.2,0,les foreurs de la tour sombre (0 a 2) ; non achetable
+twilightforest:naga_scale,CREPUSCULE,FOUND,20.0,2000,64,0.35,0,"la Naga (6 a 11), une par cour ; non achetable"
+twilightforest:alpha_yeti_fur,CREPUSCULE,FOUND,10.0,4000,64,0.35,0,"le Yeti alpha (6 et plus), un par caverne ; non achetable"
+twilightforest:fiery_blood,CREPUSCULE,RARE,8.0,7500,8,0.5,0,"l'Hydre (7 a 10), une par marais de feu ; non achetable"
+twilightforest:fiery_tears,CREPUSCULE,RARE,3.0,20000,8,0.5,0,"l'Ur-Ghast (1 a 5), un par tour sombre ; non achetable"
+twilightforest:carminite,CREPUSCULE,RARE,3.0,20000,8,0.5,0,l'Ur-Ghast (1 a 3) et les coffres de la tour sombre ; non achetable
