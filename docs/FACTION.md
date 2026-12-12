@@ -700,6 +700,11 @@ points de conquête, et le pays tombe quand ses points sont réunis. Chaque pays
 claim, et compte pour quatre claims dans la notation. Pas de guerre entre joueurs : un pays tenu
 par un joueur ne se vise pas.
 
+**Depuis le 2026-12-12, un pays s'achète aussi** : 1 000 $ par point de conquête qui manque, payés
+par la banque de faction, pour les mêmes pays que la conquête (la capitale, puis les voisins),
+sans grief de la nation qui le vend (`EarthNations.buy`, section ACHETER de l'onglet Pays,
+`/f pays acheter [pays]`).
+
 Description complète : `docs/CONTENU_DOHY.md`, section « Les pays à prendre » ; chiffrage :
 `docs/BALANCE.md` § 6 novodecies. Code : `earth/EarthNations`, `NationMenu`, `NationCommand` ;
 `/f pays`.

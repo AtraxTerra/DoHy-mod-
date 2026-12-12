@@ -1050,8 +1050,8 @@ public final class EarthNations {
         conquer(player, target, holder);
     }
 
-    /** Le pays tombe : il passe a la faction du joueur. */
-    public static void conquer(ServerPlayer player, int country, Holder from) {
+    /** Le pays passe a la faction du joueur : le registre, ses points remis a zero, la cible levee. */
+    private static void take(ServerPlayer player, int country) {
         MinecraftServer server = player.level().getServer();
         FactionData data = FactionApi.data(player);
         save(server, ledger(server).with(new Held(country, player.getUUID(), data.name(), System.currentTimeMillis())));
@@ -1060,6 +1060,13 @@ public final class EarthNations {
             nation = nation.withTarget(0);
         }
         save(player, nation);
+    }
+
+    /** Le pays tombe : il passe a la faction du joueur. */
+    public static void conquer(ServerPlayer player, int country, Holder from) {
+        MinecraftServer server = player.level().getServer();
+        FactionData data = FactionApi.data(player);
+        take(player, country);
         String name = countryName(country);
         if (!from.player() && from.rival() >= 0) {
             // La nation depossedee s'en souviendra (lot 22l).
@@ -1075,6 +1082,109 @@ public final class EarthNations {
                 false);
         FactionApi.stat(player, "earth:countries", 1);
         DoHy.LOGGER.info("Pays a prendre : {} prend {} a {}", data.name(), name, from.name());
+    }
+
+    // -- L'achat d'un pays (2026-12-12) -------------------------------------------------------
+
+    /**
+     * Le prix d'un pays a l'achat : 1 000 $ par point de conquete qui manque encore. Les points
+     * deja gagnes sur ce pays aux events sont deduits (227 points sur la France : 2 973 000 $ au
+     * lieu de 3 200 000 $).
+     */
+    public static final long PRICE_PER_POINT = 1_000L;
+
+    public static long buyPrice(ServerPlayer player, int country) {
+        long missing = cost(player.level().getServer(), country) - nation(player).pointsOn(country);
+        return Math.max(0L, missing) * PRICE_PER_POINT;
+    }
+
+    /**
+     * Pourquoi ce pays ne s'achete pas ; {@code null} s'il s'achete. Les memes pays que pour la
+     * conquete : celui de la capitale d'abord, puis les voisins de ses terres (et les iles sans
+     * voisin) ; jamais celui d'un joueur.
+     */
+    public static String buyRefusal(ServerPlayer player, int country) {
+        String refusal = precheck(player);
+        if (refusal != null) {
+            return refusal;
+        }
+        MinecraftServer server = player.level().getServer();
+        Atlas atlas = atlas(server);
+        if (atlas == null || !atlas.land(country)) {
+            return "Ce pays n'a pas de terre sur la carte";
+        }
+        Holder holder = holder(server, country);
+        String name = countryName(country);
+        if (holder.ownedBy(player.getUUID())) {
+            return name + " est deja a toi";
+        }
+        if (holder.player()) {
+            return name + " est aux mains " + de(holder.name()) + ", la nation d'un joueur : il ne se vend pas";
+        }
+        Nation nation = nation(player);
+        if (ledger(server).of(player.getUUID()).isEmpty()) {
+            if (nation.capital() == 0) {
+                return "Pose d'abord ta capitale dans un de tes claims";
+            }
+            if (nation.capital() != country) {
+                return "Ton premier pays est celui de ta capitale : " + countryName(nation.capital());
+            }
+        } else if (!reachable(player, country)) {
+            return "Trop loin de tes terres : " + name + " (un voisin a " + NEAR_DISTANCE + " blocs environ)";
+        }
+        long price = buyPrice(player, country);
+        long bank = FactionApi.data(player).bank();
+        if (bank < price) {
+            return "Il faut " + MoneyFormat.exact(price) + " $ a la banque de faction (" + MoneyFormat.exact(bank)
+                    + " $)";
+        }
+        return null;
+    }
+
+    /**
+     * Achete un pays a la nation qui le tient, avec la banque de faction : il passe a la faction
+     * comme s'il etait tombe (un claim de plus, la cible levee), sans grief, puisqu'elle l'a vendu.
+     * Ses voisins deviennent achetables a leur tour.
+     */
+    public static String buy(ServerPlayer player, int country) {
+        String refusal = buyRefusal(player, country);
+        if (refusal != null) {
+            return refusal;
+        }
+        MinecraftServer server = player.level().getServer();
+        Holder from = holder(server, country);
+        String name = countryName(country);
+        long price = buyPrice(player, country);
+        // payFromBank refuse aussi pendant un assaut, et le dit
+        if (!FactionApi.payFromBank(player, price, "Achat : " + name)) {
+            return "La banque n'a pas pu payer";
+        }
+        FactionData data = FactionApi.data(player);
+        take(player, country);
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(name)
+                .withStyle(ChatFormatting.GOLD)));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(
+                "Achete " + a(from.name()) + ", +1 claim").withStyle(ChatFormatting.YELLOW)));
+        server.getPlayerList().broadcastSystemMessage(FactionApi.prefix().append(Component.literal(
+                name + " : " + data.name() + " l'achete " + a(from.name()) + " pour " + MoneyFormat.exact(price)
+                        + " $.").withStyle(ChatFormatting.YELLOW)), false);
+        FactionApi.stat(player, "earth:countries", 1);
+        FactionApi.stat(player, "earth:bought", 1);
+        DoHy.LOGGER.info("Pays a prendre : {} achete {} a {} pour {} $", data.name(), name, from.name(), price);
+        return null;
+    }
+
+    public static String buyHere(ServerPlayer player) {
+        EarthData earth = EarthData.get();
+        if (earth == null || !earth.covers(player.level())) {
+            return "Tu n'es pas sur la carte de la Terre";
+        }
+        EarthData.Country country = earth.countryAt(player.getBlockX(), player.getBlockZ());
+        if (country == null) {
+            return "Pas de pays ici";
+        }
+        return buy(player, country.id());
     }
 
     /**

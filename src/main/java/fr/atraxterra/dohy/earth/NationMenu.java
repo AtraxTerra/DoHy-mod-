@@ -203,6 +203,35 @@ public final class NationMenu extends MenuController {
                     .state(MenuView.DISABLED));
         }
 
+        // -- Acheter (2026-12-12) : les memes voisins, payes par la banque de faction
+        List<Card> buy = new ArrayList<>();
+        for (int id : targets.subList(0, shown)) {
+            EarthNations.Holder holder = EarthNations.holder(server, id);
+            String name = EarthNations.countryName(id);
+            long price = EarthNations.buyPrice(player, id);
+            long points = nation.pointsOn(id);
+            Card card = Card.of(banner(holder.rival()), name, List.of(holder.name(), MoneyFormat.exact(price) + " $"))
+                    .accent(color(holder.rival()));
+            if (points > 0) {
+                card = card.progress(points, EarthNations.cost(server, id));
+            }
+            if (data.bank() < price) {
+                buy.add(card.state(MenuView.DISABLED).tooltip(List.of("Il manque " + MoneyFormat.exact(
+                        price - data.bank()) + " $ a la banque de faction")));
+            } else {
+                buy.add(card.action("buy:" + id + "|acheter")
+                        .tooltip(points > 0 ? List.of("Paye par la banque de faction.", MoneyFormat.exact(points)
+                                + " points deja gagnes, deduits du prix.") : List.of("Paye par la banque de faction."))
+                        .confirm("!Acheter " + name + " ?|" + MoneyFormat.exact(price) + " $ de la banque, a "
+                                + holder.name()));
+            }
+        }
+        if (buy.isEmpty()) {
+            buy.add(Card.of(new ItemStack(Items.MAP), "Rien a acheter", List.of(
+                    nation.capital() == 0 ? "Pose d'abord ta capitale" : "Tous tes voisins sont pris", ""))
+                    .state(MenuView.DISABLED));
+        }
+
         // -- Nations rivales
         List<Card> rivals = new ArrayList<>();
         List<List<Integer>> holdings = EarthNations.rivalHoldings(server);
@@ -227,12 +256,15 @@ public final class NationMenu extends MenuController {
                 new MenuView.Stat("CIBLE", target == 0 ? "AUCUNE" : EarthNations.countryName(target).toUpperCase(),
                         target == 0 ? 0xFFFFFFFF : 0xFFEF3826),
                 new MenuView.Stat("POINTS", target == 0 ? "-" : MoneyFormat.shortForm(nation.pointsOn(target)) + " / "
-                        + MoneyFormat.shortForm(EarthNations.cost(server, target)), 0xFF22E558));
+                        + MoneyFormat.shortForm(EarthNations.cost(server, target)), 0xFF22E558),
+                new MenuView.Stat("BANQUE", MoneyFormat.shortForm(data.bank()) + " $", 0xFFFAC400));
         return new MenuView(id(), "Pays a prendre", "", stats, List.of(
                 new MenuView.Section("TA NATION", "resources", MenuView.GRID, own),
                 new MenuView.Section("ICI", "craft", MenuView.GRID, here),
                 new MenuView.Section(targets.size() > shown ? "VOISINS A PRENDRE - LES " + shown + " PLUS PROCHES SUR "
                         + targets.size() : "VOISINS A PRENDRE", "upgrade", MenuView.GRID, next),
+                new MenuView.Section("ACHETER - " + MoneyFormat.exact(EarthNations.PRICE_PER_POINT)
+                        + " $ LE POINT, PAR LA BANQUE", "upgrade", MenuView.GRID, buy),
                 new MenuView.Section("NATIONS RIVALES", "resources", MenuView.GRID, rivals)), true)
                 .withTabs(FactionMenus.tabs(player, FactionMenus.TERRITORY));
     }
@@ -247,6 +279,11 @@ public final class NationMenu extends MenuController {
             String refusal = EarthNations.target(player, id);
             report(player, refusal, refusal == null ? "Cible : " + EarthNations.countryName(id) + ", aux mains "
                     + EarthNations.de(EarthNations.holderName(player, id)) + "." : "");
+        } else if (key.startsWith("buy:")) {
+            // La fenetre de confirmation a deja pose la question.
+            int id = Integer.parseInt(key.substring(4));
+            report(player, EarthNations.buy(player, id), "Pays achete : " + EarthNations.countryName(id)
+                    + ". Ses voisins s'achetent a leur tour.");
         } else if (key.startsWith("abandon:")) {
             // La fenetre de confirmation a deja pose la question.
             int id = Integer.parseInt(key.substring(8));

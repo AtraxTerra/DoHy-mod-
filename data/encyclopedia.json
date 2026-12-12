@@ -4056,12 +4056,14 @@
       ],
       "summary": [
         "Pose ta capitale dans un claim, puis prends des pays entiers aux douze nations : finir devant la nation du pays aux events rapporte des points de conquete. Chaque pays ajoute un claim.",
+        "Ou achete-les : 1 000 $ par point de conquete qui manque, payes par la banque de faction, pour les memes pays (ta capitale, puis tes voisins). Onglet Pays, section ACHETER.",
         "Si son assaut reussit, la nation reprend le dernier pays que tu lui as pris. Le pays de ta capitale n'est jamais en jeu."
       ],
       "commands": [
         "/pays : ta nation et tes pays",
         "/pays capitale : poser ta capitale ici",
         "/pays viser <pays> : viser un pays",
+        "/pays acheter [pays] : acheter un pays (ici, ou par son nom)",
         "/pays liste : les nations et leurs pays"
       ],
       "see": [
