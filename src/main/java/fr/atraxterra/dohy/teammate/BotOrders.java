@@ -130,6 +130,11 @@ public final class BotOrders {
                         context.getSource().getPlayerOrException(), BotOrder.LUMBER, AfkAction.NONE)))
                 .then(Commands.literal("mine").executes(context -> order(
                         context.getSource().getPlayerOrException(), BotOrder.MINE, AfkAction.NONE)))
+                .then(Commands.literal("chantier")
+                        .executes(context -> site(context.getSource().getPlayerOrException(), ""))
+                        .then(Commands.argument("ordre", StringArgumentType.greedyString())
+                                .executes(context -> site(context.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(context, "ordre")))))
                 .then(Commands.literal("range").executes(context -> store(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("ravitaille")
                         .executes(context -> supply(context.getSource().getPlayerOrException())))
@@ -309,6 +314,72 @@ public final class BotOrders {
         return 1;
     }
 
+    /**
+     * {@code /bot chantier} : le menu du chantier ; avec un ordre (« creuse », « murs 4 pierre »,
+     * « arrete »), comme dans le chat.
+     */
+    static int site(ServerPlayer owner, String text) {
+        String said = text.trim();
+        if (said.isEmpty()) {
+            SiteMenu.INSTANCE.open(owner);
+            return 1;
+        }
+        BotRecord record = PlayerBots.of(owner);
+        BotPlayer bot = record == null ? null : PlayerBots.online(owner.level().getServer(), record);
+        if (bot == null) {
+            return fail(owner, record == null ? "Tu n'as pas de coequipier : /bot invoquer."
+                    : record.name() + " n'est pas connecte : /bot rappeler.");
+        }
+        String[] words = PlayerBots.plain(said).split("\\s+", 2);
+        if (words[0].matches("arrete|arreter|stop|stoppe|annule")) {
+            return BotSite.stop(owner);
+        }
+        BotSite.Request request = BotSite.understand(said);
+        if (request == null) {
+            // la commande dit le chantier d'un mot : « creuse 3 », « murs 4 pierre », « remplis terre »
+            SiteJob.Shape shape = switch (words[0]) {
+                case "creuse", "creuser" -> SiteJob.Shape.DIG;
+                case "sol", "plancher" -> SiteJob.Shape.FLOOR;
+                case "mur", "murs" -> SiteJob.Shape.WALLS;
+                case "remplis", "remplir", "comble" -> SiteJob.Shape.FILL;
+                case "piece", "pieces", "salle" -> SiteJob.Shape.ROOM;
+                default -> null;
+            };
+            if (shape != null) {
+                request = BotSite.understand(siteSentence(shape, words.length > 1 ? words[1] : ""));
+            }
+        }
+        if (request == null) {
+            return fail(owner, "Ordres : creuse, sol, murs, remplis, piece (avec la hauteur et le bloc : murs 4 "
+                    + "pierre), ou arrete.");
+        }
+        if (request.stop()) {
+            return BotSite.stop(owner);
+        }
+        return BotSite.order(owner, request.shape(), request.height(), request.down(), request.material(),
+                request.held());
+    }
+
+    /** La phrase d'apres la commande courte : « murs 4 pierre » donne « fais des murs de 4 de haut en pierre ». */
+    private static String siteSentence(SiteJob.Shape shape, String rest) {
+        String tail = rest.trim();
+        Matcher number = Pattern.compile("^(\\d{1,2})\\b\\s*(.*)$").matcher(tail);
+        String size = "";
+        if (number.matches()) {
+            size = shape == SiteJob.Shape.DIG || shape == SiteJob.Shape.FILL && tail.contains("profond")
+                    ? " sur " + number.group(1) + " de profondeur" : " de " + number.group(1) + " de haut";
+            tail = number.group(2).replaceAll("^(?:de )?(?:profondeur|profond|haut)\\s*", "");
+        }
+        String block = tail.isEmpty() ? "" : " en " + tail;
+        return switch (shape) {
+            case DIG -> "creuse la zone" + size;
+            case FLOOR -> "fais un sol" + block;
+            case WALLS -> "fais des murs" + size + block;
+            case FILL -> "remplis la zone" + size + (tail.isEmpty() ? "" : " de " + tail);
+            case ROOM -> "fais une piece" + size + block;
+        };
+    }
+
     private static String ack(BotOrder order, AfkAction afk) {
         return switch (order) {
             case FOLLOW -> "D'accord, je te suis.";
@@ -317,6 +388,7 @@ public final class BotOrders {
             case LUMBER -> "J'abats les arbres autour d'ici, je replante et je range le bois au coffre.";
             case MINE -> "Je creuse une galerie droit devant toi, avec des branches tous les trois blocs. Je prends "
                     + "les minerais et je range au coffre pres d'ici.";
+            case SITE -> "Je m'occupe du chantier.";
             case POST -> switch (afk) {
                 case ATTACK -> "Je reste ici et je tape ce qui passe devant moi.";
                 case FISH -> "Je m'installe pour pecher.";
@@ -1156,6 +1228,11 @@ public final class BotOrders {
         // « eclaire le coin » : des torches la ou il fait sombre (avant « coin » de « garde le coin »)
         if (has(rest, "eclaire", "pose des torches", "mets des torches", "torches partout", "allume le coin")) {
             bot.brain().light();
+            return;
+        }
+        // le chantier (la zone de l'outil) : « creuse la zone », « fais des murs en pierre », « remplis le
+        // trou de terre » (avant « mine », « vide le coffre », « remplis le four », « fais-moi... »)
+        if (BotSite.chat(owner, bot, rest)) {
             return;
         }
         // ses mains sur ce qui l'entoure : « ouvre la porte », « casse ca », « va la », « monte dans le

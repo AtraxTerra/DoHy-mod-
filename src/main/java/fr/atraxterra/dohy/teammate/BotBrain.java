@@ -80,6 +80,8 @@ final class BotBrain {
     private BotLumber lumber;
     /** Le mineur (son ordre « mineur ») : les galeries arretees, le filon en cours. */
     private BotMiner miner;
+    /** Le chantier (son ordre « chantier ») : la zone de l'outil, creusee ou batie. */
+    private BotSite site;
     private LivingEntity target;
     /** En l'air pour un coup critique : les ticks qu'il reste pour frapper en retombant. */
     private int critTimer;
@@ -203,6 +205,7 @@ final class BotBrain {
         this.nav = new BotNavigator(bot);
         this.lumber = new BotLumber(bot);
         this.miner = new BotMiner(bot);
+        this.site = new BotSite(bot);
     }
 
     // -- Le tick ---------------------------------------------------------------------------------------
@@ -326,6 +329,7 @@ final class BotBrain {
             case HARVEST -> harvest(owner);
             case LUMBER -> lumber(owner);
             case MINE -> mine(owner);
+            case SITE -> site(owner);
         }
         nav.tick();
     }
@@ -589,6 +593,90 @@ final class BotBrain {
         }
     }
 
+    /**
+     * Le chantier : la zone de l'outil de chantier, creusee ou batie ; le butin au coffre le plus proche
+     * du chantier quand son sac se remplit, et a la fin (comme le mineur). Fini, il le dit et revient te
+     * suivre (la suite de ce qu'on lui a demande reste a faire).
+     */
+    private void site(ServerPlayer owner) {
+        SiteJob job = record.mind().site().orElse(null);
+        ServerLevel level = job == null ? null : BotSite.level(bot.level().getServer(), job);
+        if (job == null || level == null) {
+            finishSite(null);
+            return;
+        }
+        site.load(job, level);
+        if (bot.level() != level) {
+            relocateTo(level, job.center().above());
+            return;
+        }
+        int radius = Math.max(job.width(), job.length()) / 2 + 12;
+        if (storing || BotGear.used(bot) >= 30 && BotGear.hasLoot(bot)) {
+            if (!store(level, job.center(), radius, true)) {
+                return;
+            }
+        }
+        if (site.tick(this, level) != BotSite.Result.DONE) {
+            return;
+        }
+        // fini : le butin au coffre d'abord, comme le mineur a la fin de sa mine
+        if (!site.stored() && BotGear.hasLoot(bot)) {
+            site.markStored();
+            storing = true;
+            return;
+        }
+        finishSite(site.summary());
+    }
+
+    /** Le chantier fini (ou disparu) : il le dit, l'oublie, et revient te suivre. */
+    private void finishSite(String text) {
+        if (text != null) {
+            say(text, true);
+        }
+        MinecraftServer server = bot.level().getServer();
+        float yaw = bot.getYRot();
+        doingLater = true;
+        try {
+            PlayerBots.update(server, record.id(), saved -> saved.withOrder(BotOrder.FOLLOW, Optional.empty(), yaw,
+                    AfkAction.NONE).withMind(saved.mind().withSite(Optional.empty())));
+            refresh();
+            reset();
+        } finally {
+            doingLater = false;
+        }
+        soon();
+    }
+
+    /** Le chantier en cours (pour le ravitaillement : une pioche qui manque). */
+    BotSite site() {
+        return site;
+    }
+
+    /** « Tu fais quoi ? » pendant un chantier. */
+    String siteDoing() {
+        return site.doing();
+    }
+
+    /** « 120 blocs sur 288 » : ou en est le chantier. */
+    String siteProgress() {
+        return site.progress();
+    }
+
+    /** Le bloc qu'il pose a son chantier : il le garde sur lui (l'air sans chantier a batir). */
+    Item siteMaterial() {
+        return record != null && record.order() == BotOrder.SITE ? site.material() : Items.AIR;
+    }
+
+    /** Un coup d'oeil tout de suite a ce qui lui manque (une pioche pour le chantier). */
+    void wantSupply() {
+        supplyTimer = Math.min(supplyTimer, 20);
+    }
+
+    /** Une course a faire avant de reprendre son ordre (aller chercher des blocs pour le chantier). */
+    void begin(BotErrand trip) {
+        start(trip);
+    }
+
     private BlockPos nearestCrop(ServerLevel level, long now) {
         BlockPos best = null;
         double nearest = Double.MAX_VALUE;
@@ -608,8 +696,16 @@ final class BotBrain {
 
     /** Un tour au coffre ; vrai quand c'est fini (range, ou rien ou ranger). */
     private boolean store(ServerLevel level, BlockPos around) {
+        return store(level, around, FIELD, false);
+    }
+
+    /**
+     * Un tour au coffre le plus proche de ce point, dans ce rayon. Pour un chantier, sans chemin jusqu'au
+     * coffre (le fond d'un trou), il en sort d'un coup, comme pour rejoindre son poste.
+     */
+    private boolean store(ServerLevel level, BlockPos around, int radius, boolean site) {
         if (chest == null || --chestTimer <= 0 || !BotWork.storage(level, chest)) {
-            chest = BotWork.nearestStorage(bot, level, around, FIELD);
+            chest = BotWork.nearestStorage(bot, level, around, radius);
             chestTimer = 200;
         }
         if (chest == null) {
@@ -618,7 +714,8 @@ final class BotBrain {
             long now = level.getGameTime();
             if (BotGear.used(bot) >= 30 && now - lastFull > 12_000L) {
                 lastFull = now;
-                say("Mon sac est plein et je ne trouve pas de coffre pres de mon poste.", true);
+                say(site ? "Mon sac est plein et je ne trouve pas de coffre pres du chantier."
+                        : "Mon sac est plein et je ne trouve pas de coffre pres de mon poste.", true);
             }
             return true;
         }
@@ -627,10 +724,14 @@ final class BotBrain {
             storing = true;
             nav.moveTo(middle, 2.0d, false);
             if (nav.failures() >= 3) {
+                nav.forgetFailures();
+                if (site) {
+                    relocateTo(level, chest);
+                    return false;
+                }
                 storing = false;
                 storeTimer = 1200;
                 chest = null;
-                nav.forgetFailures();
                 return true;
             }
             return false;
@@ -848,11 +949,14 @@ final class BotBrain {
             case GUARD -> 12.0d;
             case HARVEST, LUMBER -> 8.0d;
             case MINE -> 5.0d;
+            case SITE -> 6.0d;
             case POST -> 0.0d;
         };
         // une place a tenir (un poste, ou l'endroit ou le proprietaire l'a laisse) : il ne s'en eloigne
         // pas pour poursuivre ; en suivant son proprietaire connecte, pas de laisse
-        Spot spot = order.usesPost() ? spot() : order == BotOrder.FOLLOW && owner == null ? holdPoint : null;
+        // un chantier n'a pas de laisse : la zone peut etre loin de l'endroit ou l'ordre a ete donne
+        Spot spot = order == BotOrder.SITE ? null : order.usesPost() ? spot()
+                : order == BotOrder.FOLLOW && owner == null ? holdPoint : null;
         Vec3 anchor = spot != null && spot.level() == bot.level() ? spot.pos() : null;
         double leash = Math.max(radius, 6.0d) + 8.0d;
         if (target != null && fightable(target) && bot.distanceToSqr(target) < 24.0d * 24.0d
@@ -2246,6 +2350,7 @@ final class BotBrain {
         missingSeed = null;
         lumber = new BotLumber(bot);
         miner = new BotMiner(bot);
+        site = new BotSite(bot);
         nav.stop();
         nav.forgetFailures();
         teleportCooldown = 0;

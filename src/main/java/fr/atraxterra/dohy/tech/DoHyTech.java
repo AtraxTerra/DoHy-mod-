@@ -62,6 +62,7 @@ public final class DoHyTech {
                         output.accept(fr.atraxterra.dohy.spawn.DoHySpawn.TERMINAL_ITEM.get());
                         output.accept(fr.atraxterra.dohy.palette.DoHyPalette.PALETTE_ITEM.get());
                         output.accept(fr.atraxterra.dohy.guide.DoHyGuide.PLAN.get());
+                        output.accept(fr.atraxterra.dohy.teammate.DoHyTeammates.SITE_TOOL.get());
                         output.accept(fr.atraxterra.dohy.earth.mine.DoHyMines.BEACON_ITEM.get());
                         output.accept(fr.atraxterra.dohy.faction.garrison.DoHyGarrison.BARRACKS_ITEM.get());
                         output.accept(fr.atraxterra.dohy.faction.bcc.DoHyBcc.BCC_ITEM.get());

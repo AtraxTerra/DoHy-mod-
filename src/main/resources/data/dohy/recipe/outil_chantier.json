@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:string",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "dohy:outil_chantier",
+    "count": 1
+  }
+}

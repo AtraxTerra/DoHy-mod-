@@ -82,6 +82,11 @@ final class BotSupply extends BotErrand {
                 && BotGear.find(bot, stack -> stack.is(ItemTags.PICKAXES) && !BotGear.worn(stack)) < 0) {
             needs.add(Need.PICKAXE);
         }
+        if (record.order() == BotOrder.SITE && bot.brain().site().needsTool()
+                && BotGear.find(bot, stack -> stack.is(ItemTags.PICKAXES) && !BotGear.worn(stack)) < 0) {
+            // son chantier creuse de la pierre : sans pioche, elle ne donne rien
+            needs.add(Need.PICKAXE);
+        }
         if (record.order() == BotOrder.MINE && BotGear.find(bot, stack -> stack.is(Items.TORCH)) < 0) {
             needs.add(Need.TORCH);
         }

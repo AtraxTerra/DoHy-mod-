@@ -90,7 +90,7 @@ public final class BotAi {
             "ranger", "mange", "manger", "ravitaille", "golem", "xp", "experience", "apporte", "va", "affaires",
             "fabrique", "cuis", "eclaire", "ouvre", "ferme", "appuie", "actionne", "sonne", "casse", "monte",
             "descends", "extrais", "montre", "mets", "prends", "vide", "remplis", "recharge", "transfere", "coupe",
-            "attends", "previens", "releve", "rapporte", "nourris", "tonds", "trais", "ramasse");
+            "attends", "previens", "releve", "rapporte", "nourris", "tonds", "trais", "ramasse", "chantier");
     /** Une action en fin de reponse : « [bucheron] », « [apporte: 10 fer] », « [va: la mine] ». */
     private static final Pattern ACTION = Pattern.compile("\\[\\s*([A-Za-z\u00C0-\u00FF]+)\\s*(?::\\s*([^\\]]*))?\\]");
     /** Une phrase a conditions (« si », « quand », « sauf »...) : la vraie IA plutot que des mots-cles. */
@@ -315,6 +315,12 @@ public final class BotAi {
             }
             case "cuis" -> BotOrders.cook(owner, "cuis " + argument);
             case "eclaire" -> BotOrders.light(owner);
+            // la zone de l'outil de chantier : « [chantier: murs 4 pierre] », « [chantier: arrete] »
+            case "chantier" -> {
+                if (!argument.isBlank()) {
+                    BotOrders.site(owner, argument);
+                }
+            }
             case "fabrique" -> {
                 if (!argument.isBlank()) {
                     BotOrders.craft(owner, "fabrique " + argument);
@@ -472,7 +478,9 @@ public final class BotAi {
                     .append("qu'elle a produit des que c'est pret) [rapporte: le four] (tu le lui apportes des que ")
                     .append("c'est pret) ; les betes : [nourris: vaches] (deux par deux, elles font des petits) ")
                     .append("[tonds: moutons] [trais: 2] (le nombre de seaux de lait) [ramasse: oeufs] (ce qui ")
-                    .append("traine par terre ; sans rien : tout). ")
+                    .append("traine par terre ; sans rien : tout) ; dans la zone de son outil de chantier : ")
+                    .append("[chantier: creuse 5] (5 de profondeur) [chantier: sol planches] [chantier: murs 4 ")
+                    .append("pierre] [chantier: remplis terre] [chantier: piece 4 briques] [chantier: arrete]. ")
                     .append("Reprends les quantites, les objets et les lieux exacts de sa demande. Une condition que ")
                     .append("tu ne peux pas tenir avec ces actions (attendre autre chose qu'une machine, surveiller ")
                     .append("un joueur) : dis-le-lui franchement au lieu de faire semblant. ")

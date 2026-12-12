@@ -612,6 +612,7 @@ final class BotTalk {
             case HARVEST -> "Je m'occupe des cultures (" + Plural.of(done.harvested(), "recolte") + ").";
             case LUMBER -> "Je coupe du bois : " + Plural.of(done.trees(), "arbre abattu", "arbres abattus") + ".";
             case MINE -> "Je creuse ta mine : " + Plural.of(done.ores(), "minerai") + " pour l'instant.";
+            case SITE -> bot.brain().siteDoing();
         });
     }
 

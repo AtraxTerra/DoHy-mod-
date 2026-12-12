@@ -342,6 +342,15 @@ final class BotGear {
         return (plantable(stack) || stack.is(ItemTags.SAPLINGS)) && seeds.add(stack.getItem());
     }
 
+    /** Ce qu'il garde sur lui, et le bloc qu'il pose a son chantier (il ne le range pas au coffre). */
+    static boolean keep(BotPlayer bot, ItemStack stack, Set<Item> seeds) {
+        if (keep(stack, seeds)) {
+            return true;
+        }
+        Item material = bot.brain().siteMaterial();
+        return material != Items.AIR && stack.is(material);
+    }
+
     /** Le nombre de cases occupees du sac. */
     static int used(BotPlayer bot) {
         int count = 0;
@@ -358,7 +367,7 @@ final class BotGear {
         Set<Item> seeds = new HashSet<>();
         for (int index = 0; index < BAG; index++) {
             ItemStack stack = bot.getInventory().getItem(index);
-            if (!stack.isEmpty() && !keep(stack, seeds)) {
+            if (!stack.isEmpty() && !keep(bot, stack, seeds)) {
                 return true;
             }
         }

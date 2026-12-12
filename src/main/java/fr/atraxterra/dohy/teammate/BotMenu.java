@@ -95,6 +95,11 @@ public final class BotMenu extends MenuController {
         orders.add(order(record, BotOrder.HARVEST, AfkAction.NONE, bot != null));
         orders.add(order(record, BotOrder.LUMBER, AfkAction.NONE, bot != null));
         orders.add(order(record, BotOrder.MINE, AfkAction.NONE, bot != null));
+        boolean building = record.order() == BotOrder.SITE;
+        orders.add(Card.of(new ItemStack(DoHyTeammates.SITE_TOOL.get()), BotOrder.SITE.label(), List.of(
+                        building ? "Il y travaille" : "Creuser, batir une zone", SiteMenu.summary(player)))
+                .accent(building ? GREEN : BLUE).badge(building ? "ACTUEL" : "")
+                .state(bot == null ? MenuView.DISABLED : MenuView.NORMAL).action("site"));
         sections.add(new MenuView.Section("ORDRES (POSTE : LA OU TU ES)", "upgrade", MenuView.GRID, orders));
 
         List<Card> actions = new ArrayList<>();
@@ -169,6 +174,9 @@ public final class BotMenu extends MenuController {
                         "- garde : il defend le coin ; recolte : il recolte, replante et range",
                         "- bucheron (coupe du bois) : il abat les arbres autour, replante et range le bois",
                         "- mine (creuse) : une galerie droit devant toi et des branches, les minerais au coffre",
+                        "- le chantier (l'outil de chantier, deux coins) : creuse la zone (sur 5 de profondeur), "
+                                + "fais un sol en planches, fais des murs de 4 de haut en pierre, remplis la zone de "
+                                + "terre, fais une piece en briques ; arrete le chantier",
                         "- range, mange, sac",
                         "- ravitaille-toi : il prend au coffre ce qui lui manque (seul aussi, sans objet "
                                 + "enchante, renomme ou rare)",
@@ -315,6 +323,7 @@ public final class BotMenu extends MenuController {
             case "dismiss" -> BotOrders.dismiss(player);
             case "talk" -> BotOrders.talk(player);
             case "chatter" -> BotOrders.chatter(player, null);
+            case "site" -> SiteMenu.INSTANCE.open(player);
             default -> {
             }
         }

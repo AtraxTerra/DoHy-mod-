@@ -88,6 +88,7 @@ public final class Menus {
                 fr.atraxterra.dohy.grade.GradesController.INSTANCE,
                 fr.atraxterra.dohy.farmbot.FarmBotMenu.INSTANCE,
                 fr.atraxterra.dohy.teammate.BotMenu.INSTANCE,
+                fr.atraxterra.dohy.teammate.SiteMenu.INSTANCE,
                 fr.atraxterra.dohy.earth.mine.MineMenu.INSTANCE,
                 fr.atraxterra.dohy.spawn.ServerSelector.INSTANCE);
     }

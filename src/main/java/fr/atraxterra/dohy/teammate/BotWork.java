@@ -201,7 +201,7 @@ final class BotWork {
         int moved = 0;
         for (int index = 0; index < BotGear.BAG; index++) {
             ItemStack stack = bot.getInventory().getItem(index);
-            if (stack.isEmpty() || BotGear.keep(stack, seeds)) {
+            if (stack.isEmpty() || BotGear.keep(bot, stack, seeds)) {
                 continue;
             }
             List<BlockPos> order = new ArrayList<>(holders.getOrDefault(stack.getItem(), List.of()));
