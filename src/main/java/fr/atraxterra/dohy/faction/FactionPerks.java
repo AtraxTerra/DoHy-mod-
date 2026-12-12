@@ -24,7 +24,13 @@ public record FactionPerks(int claims, int homes, int homeDelay, float raidDamag
                            Set<String> unlocks, boolean customBanner, boolean motd, int reserveTier, long goldValue,
                            int interest) {
 
-    public static final int BASE_CLAIMS = 5;
+    /**
+     * Les claims de base et ceux de l'arbre sont doubles (demande du 2026-12-12) : 10 au depart,
+     * et chaque recompense de claims de l'arbre compte deux fois. Les pays tenus, la notation et
+     * les claims achetes ({@link ClaimShop}) ne le sont pas.
+     */
+    public static final int CLAIM_FACTOR = 2;
+    public static final int BASE_CLAIMS = 5 * CLAIM_FACTOR;
     public static final int BASE_HOME_DELAY = 10;
     /** {@code Java | Investissement} : 400 000 $ par bloc d'or liquide, jusqu'a 800 000 avec l'arbre. */
     public static final long BASE_GOLD_VALUE = 400_000L;

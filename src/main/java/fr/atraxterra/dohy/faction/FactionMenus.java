@@ -749,10 +749,42 @@ public final class FactionMenus {
             stats.add(new MenuView.Stat("ICI", owner.ownedBy(player.getUUID()) ? "A TOI" : owner.claimed() ? "PRIS"
                     : "LIBRE", owner.claimed() ? 0xFFEF3826 : 0xFFFFFFFF));
             sections.add(new MenuView.Section("ICI", "resources", MenuView.GRID, actions));
+            sections.add(new MenuView.Section("CLAIMS EN PLUS - BANQUE " + MoneyFormat.shortForm(data.bank()) + " $",
+                    "upgrade", MenuView.GRID, buyCards(data)));
             sections.add(new MenuView.Section("BASE CLAIM CONTROLLER", "craft", MenuView.GRID, List.of(bccCard(player))));
             sections.add(new MenuView.Section("TES CLAIMS", "upgrade", MenuView.ROWS, claims));
             return new MenuView(id(), "Territoire", nation.earth() ? "Tes claims, ta capitale et tes pays"
                     : "Tes claims", stats, sections, true).withTabs(tabs(player, TERRITORY));
+        }
+
+        /** Les claims achetes avec la banque (ClaimShop) : un, cinq ou dix d'un coup, chaque claim plus cher. */
+        private static List<Card> buyCards(FactionData data) {
+            List<Card> cards = new ArrayList<>();
+            long bought = ClaimShop.bought(data);
+            for (int count : new int[] {1, 5, 10}) {
+                long price = ClaimShop.price(data, count);
+                String next = count == 1 ? "Puis " + MoneyFormat.exact(ClaimShop.FIRST_PRICE + ClaimShop.STEP
+                        * (bought + 1)) + " $" : "Soit " + MoneyFormat.exact(price / count) + " $ le claim";
+                Card card = Card.of(new ItemStack(count == 1 ? Items.GRASS_BLOCK : count == 5 ? Items.MOSS_BLOCK
+                                : Items.EMERALD_BLOCK), "+" + Plural.of(count, "claim"),
+                        List.of(MoneyFormat.exact(price) + " $", next))
+                        .accent(0xFFFAC400);
+                if (data.bank() < price) {
+                    cards.add(card.state(MenuView.DISABLED).tooltip(List.of("Il manque " + MoneyFormat.exact(
+                            price - data.bank()) + " $ a la banque de faction")));
+                } else {
+                    cards.add(card.action("buyclaims:" + count + "|acheter").tooltip(List.of(
+                                    "Paye par la banque de faction.",
+                                    "Chaque claim achete rend le suivant plus cher de "
+                                            + MoneyFormat.exact(ClaimShop.STEP) + " $."))
+                            .confirm("!Acheter " + Plural.of(count, "claim") + " ?|" + MoneyFormat.exact(price)
+                                    + " $ de la banque de faction"));
+                }
+            }
+            cards.add(Card.of(new ItemStack(Items.WRITABLE_BOOK), "Deja achetes", List.of(
+                            Plural.of((int) bought, "claim"), "Sans plafond"))
+                    .accent(0xFF8A8F98));
+            return cards;
         }
 
         /** Le Base Claim Controller (lot 25) : l'acheter, ou ce que rapporte celui qui est pose. */
@@ -795,6 +827,13 @@ public final class FactionMenus {
             FactionData data = FactionApi.data(player);
             if ("bcc".equals(key)) {
                 report(player, fr.atraxterra.dohy.faction.bcc.Bccs.buy(player), "Base Claim Controller achete.");
+                return;
+            }
+            if (key.startsWith("buyclaims:")) {
+                // La fenetre de confirmation a deja pose la question.
+                int count = Integer.parseInt(key.substring(10));
+                report(player, ClaimShop.buy(player, count), "+" + Plural.of(count, "claim achete", "claims achetes")
+                        + " : " + FactionApi.claimCap(player) + " permis.");
                 return;
             }
             if ("claim".equals(key)) {

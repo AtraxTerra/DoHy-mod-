@@ -60,7 +60,8 @@ chapitre 24 : `docs/ORGANISATIONS.md`.
 - **Données** : `FactionData`, pièce jointe du joueur (conservée à la mort) ; chaque chunk
   revendiqué porte aussi son propriétaire (`ClaimOwner`), pour que la protection réponde sans le
   joueur.
-- **Claims** : 5 au départ (l'arbre en ajoute), dans le Monde, le Nether ou l'End. Tes propres
+- **Claims** : 10 au départ (5 avant le 2026-12-12 ; l'arbre en ajoute, et la banque en achète :
+  voir « Claims doublés et claims achetés » plus bas), dans le Monde, le Nether ou l'End. Tes propres
   explosions (TNT, dynamites) cassent ton claim, celles des monstres non. Depuis le 2026-11-23,
   aussi **sur la grande carte** (M, puce CLAIMS) : un clic ou une zone de 64 chunks au plus, à
   1 024 blocs de toi, avec les mêmes vérifications que `/f claim` (voir l'atlas dans
@@ -76,6 +77,28 @@ chapitre 24 : `docs/ORGANISATIONS.md`.
 - **Commandes** : `/f` (ou `/faction`), `create`, `claim`, `unclaim`, `unclaimall confirm`,
   `home [n]`, `sethome [n]`, `bank deposit|withdraw`, `info`, `map`, `disband confirm`.
 
+### Claims doublés et claims achetés (2026-12-12)
+
+Demandé : « augmente le nombre de claims que je peux avoir ». Choix du joueur : **tout doublé** et
+**l'achat de claims**.
+
+- **Doublés** : la base passe de 5 à **10** claims, et chaque récompense de claims de l'arbre compte
+  deux fois (`FactionPerks.CLAIM_FACTOR`) : quatre par emplacement de membre de la Globale, 20 à 400
+  par palier de la Défense ; l'écran de l'arbre affiche les nombres doublés. L'arbre complet donnait
+  685 claims, il en donne 1 370. Les pays tenus (un chacun), la notation et les claims achetés ne
+  sont pas doublés ; les conditions « N claims » de l'arbre ne changent pas.
+- **Achetés** (`faction/ClaimShop`) : la **banque de faction** paie, sans plafond. Le premier coûte
+  **10 000 $**, et chaque claim acheté rend le suivant plus cher de **2 000 $** (le 11e 30 000 $, le
+  51e 110 000 $) : dix claims coûtent 190 000 $, cent 10,9 M$. Pendant un assaut, la banque est
+  sous scellés et rien ne s'achète. Le compte (`claims:achetes`, dans les statistiques de la
+  faction) part avec elle si elle est dissoute.
+- **Où** : l'onglet Territoire, section « CLAIMS EN PLUS » (le solde de la banque dans son titre) :
+  +1, +5 ou +10 claims, le prix exact sur la carte et dans la fenêtre de confirmation, grisés s'il
+  manque de l'argent (la bulle dit combien), et le nombre déjà acheté ; ou `/f claim acheter
+  [nombre]` (100 au plus d'un coup).
+- Les claims permis (`FactionApi.claimCap`) : arbre doublé + pays tenus + notation + achetés ; le
+  HUD, l'onglet, la grande carte et `/f claim` lisent tous ce total.
+
 ## Arbre de technologie (22b)
 
 Quatre branches (`FactionTree`), douze paliers (six pour l'Économie). Un palier demande, tous
@@ -90,8 +113,9 @@ statistiques du jeu (blocs parcourus, temps de jeu, blocs cassés, objets fabriq
 de faction (`FactionStats` : stick of god, outil de construction, et ceux des lots suivants). Un
 objet pas encore porté affiche son lot et ne progresse pas.
 
-**Récompenses** : les « emplacements de membre » de la branche Globale deviennent deux claims
-chacun ; la Défense ajoute ses claims (10 à 200 par palier) ; F homes (1, 2 puis 3) et leur délai
+**Récompenses** : les « emplacements de membre » de la branche Globale deviennent quatre claims
+chacun ; la Défense ajoute ses claims (20 à 400 par palier) — deux et 10 à 200 avant le
+doublement du 2026-12-12 ; F homes (1, 2 puis 3) et leur délai
 (10, 5, 3 puis 0 s) ; réduction des dégâts en event (-5 à -20 %, contre les raids sur Paladium) ; XP de donjon (+5 à +20 %) ; blason
 personnalisé (palier 4 : copier une bannière à motifs) ; MOTD (palier 6) ; déblocages d'objets
 (`use:ninja_dynamite`, `craft:hood_helmet`…, vérifiés par les objets des lots 22c et 22d) ; réserve d'or
@@ -675,6 +699,11 @@ mise parmi les trois rivaux du prochain event ; finir devant elle fait compter l
 points de conquête, et le pays tombe quand ses points sont réunis. Chaque pays tenu ajoute un
 claim, et compte pour quatre claims dans la notation. Pas de guerre entre joueurs : un pays tenu
 par un joueur ne se vise pas.
+
+**Depuis le 2026-12-12, un pays s'achète aussi** : 1 000 $ par point de conquête qui manque, payés
+par la banque de faction, pour les mêmes pays que la conquête (la capitale, puis les voisins),
+sans grief de la nation qui le vend (`EarthNations.buy`, section ACHETER de l'onglet Pays,
+`/f pays acheter [pays]`).
 
 Description complète : `docs/CONTENU_DOHY.md`, section « Les pays à prendre » ; chiffrage :
 `docs/BALANCE.md` § 6 novodecies. Code : `earth/EarthNations`, `NationMenu`, `NationCommand` ;

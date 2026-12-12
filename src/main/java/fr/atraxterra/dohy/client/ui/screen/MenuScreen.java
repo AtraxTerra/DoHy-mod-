@@ -11,6 +11,7 @@ import fr.atraxterra.dohy.client.ui.UiGraphics;
 import fr.atraxterra.dohy.client.ui.UiScreen;
 import fr.atraxterra.dohy.client.ui.ViewScreen;
 import fr.atraxterra.dohy.client.ui.shell.Shell;
+import fr.atraxterra.dohy.ui.Shortcuts;
 import fr.atraxterra.dohy.ui.view.MenuView;
 import fr.atraxterra.dohy.ui.view.PriceChart;
 import net.minecraft.client.Minecraft;
@@ -53,6 +54,11 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
     /** La rangee « Aller a », au-dessus du contenu. */
     private static final float ANCHOR_ROW = 15.3f;
     private static final float ANCHOR_HEIGHT = 11.3f;
+    /** Une icone du menu principal ({@link MenuView#ICONS}) : sa largeur minimale, sa hauteur, son image. */
+    private static final float ICON_TILE = 44.0f;
+    private static final float ICON_TILE_HEIGHT = 42.7f;
+    private static final float ICON_IMAGE = 24.0f;
+    private static final float ICON_GAP = 5.3f;
 
     private MenuView view;
     private final Shell shell;
@@ -576,6 +582,20 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                     int rows = (cards.size() + columns - 1) / columns;
                     cursor += rows * pitch - (rows > 0 ? 2.7f : 0.0f);
                 }
+                case MenuView.ICONS -> {
+                    // Autant de colonnes que la largeur en tient, etirees pour la remplir.
+                    int columns = Math.max(1, (int) ((columnWidth + ICON_GAP) / (ICON_TILE + ICON_GAP)));
+                    float tileWidth = (columnWidth - ICON_GAP * (columns - 1)) / columns;
+                    for (int index = 0; index < cards.size(); index++) {
+                        int column = index % columns;
+                        int row = index / columns;
+                        placed.add(new Placed(cards.get(index), layout, left + column * (tileWidth + ICON_GAP),
+                                cursor + row * (ICON_TILE_HEIGHT + ICON_GAP), tileWidth, ICON_TILE_HEIGHT,
+                                List.of(), placed.size()));
+                    }
+                    int rows = (cards.size() + columns - 1) / columns;
+                    cursor += rows * (ICON_TILE_HEIGHT + ICON_GAP) - (rows > 0 ? ICON_GAP : 0.0f);
+                }
                 default -> {
                     int columns = columnWidth > 330 ? 4 : columnWidth > 220 ? 3 : 2;
                     // Trois cartes : trois colonnes, sans case vide au bout de la rangee. Et
@@ -671,6 +691,8 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
                     case MenuView.AGENDA -> agenda(g, p, card.card(), cardX, cardY, card.width(), card.height(),
                             hover);
                     case MenuView.TILES -> tile(g, p, card.card(), cardX, cardY, card.width(), hover, bars);
+                    case MenuView.ICONS -> icon(g, p, card.card(), cardX, cardY, card.width(), card.height(),
+                            hover);
                     case MenuView.CHART -> chart(g, p, card.card(), cardX, cardY, card.width(), card.height(), hover,
                             bars, inside ? mouseX : -1, inside ? mouseY : -1);
                     default -> grid(g, p, card.card(), cardX, cardY, card.width(), card.height(), hover, bars);
@@ -1041,6 +1063,46 @@ public class MenuScreen extends UiScreen implements ViewScreen<MenuView> {
             }
             if (!card.badge().isEmpty()) {
                 g.right(Ui.WIDE, card.badge(), tileX + size - 1.7f, tileY + 1.7f, 3.6f, Ui.Theme.TEXT);
+            }
+        }
+
+        /**
+         * Une icone du menu principal : l'image du menu, son nom dessous, sa pastille en
+         * haut a droite. L'image est posee a un multiple de 16 pixels de l'ecran, pour que
+         * le pixel art reste net a toutes les tailles d'interface.
+         */
+        private void icon(UiGraphics g, Paint p, MenuView.Card card, float tileX, float tileY, float tileWidth,
+                          float tileHeight, float hover) {
+            Shortcuts.Entry entry = Shortcuts.find(card.action());
+            int accent = card.accent();
+            float unit = p.unit();
+            int pixels = Math.max(16, Math.round(ICON_IMAGE * unit / 16.0f) * 16);
+            float size = pixels / unit;
+            float centerX = tileX + tileWidth / 2.0f;
+            if (hover > 0.01f) {
+                p.glow(centerX, tileY + 4.7f + size / 2.0f, tileWidth * 0.62f, Paint.alpha(accent, 0.34f * hover));
+            }
+            p.framed(tileX, tileY, tileWidth, tileHeight, 5.0f, Paint.mix(0xFF1C1D21, Ui.Theme.CARD_HOVER, hover),
+                    Paint.mix(0xFF2E3035, accent, hover), hover > 0.5f ? 2 : 1);
+            p.roundGradient(tileX + 1.0f, tileY + 1.0f, tileWidth - 2.0f, tileHeight * 0.62f, 4.3f,
+                    Paint.alpha(accent, 0.14f + 0.12f * hover), Paint.alpha(accent, 0.0f));
+            float imageX = Math.round((centerX - size / 2.0f) * unit) / unit;
+            float imageY = Math.round((tileY + 4.7f - 1.3f * hover) * unit) / unit;
+            if (entry != null) {
+                p.image(Ui.texture(entry.icon()), imageX, imageY, size, size, 0.0f, 0.0f, 64, 64, 64, 64,
+                        0xFFFFFFFF);
+            } else if (!card.icon().isEmpty()) {
+                g.item(card.icon(), imageX + 2.0f, imageY + 2.0f, size - 4.0f, false);
+            }
+            String name = g.fit(Ui.BOLD, card.title(), 4.7f, tileWidth - 4.0f);
+            g.centered(Ui.BOLD, name, centerX, tileY + tileHeight - 9.7f, 4.7f,
+                    hover > 0.5f ? Ui.Theme.TEXT : Ui.Theme.TEXT2);
+            if (!card.badge().isEmpty()) {
+                float pillWidth = Math.max(7.3f, g.width(Ui.WIDE, card.badge(), 3.6f) + 4.6f);
+                float pillX = tileX + tileWidth - pillWidth - 2.3f;
+                float pillY = tileY + 2.3f;
+                p.round(pillX, pillY, pillWidth, 7.3f, 3.65f, Ui.Theme.RED);
+                g.centered(Ui.WIDE, card.badge(), pillX + pillWidth / 2.0f, pillY + 1.9f, 3.6f, Ui.Theme.TEXT);
             }
         }
 

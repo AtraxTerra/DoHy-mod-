@@ -5,6 +5,7 @@ import fr.atraxterra.dohy.economy.Economy;
 import fr.atraxterra.dohy.faction.FactionNotation;
 import fr.atraxterra.dohy.economy.price.PriceEntry;
 import fr.atraxterra.dohy.economy.price.Prices;
+import fr.atraxterra.dohy.job.quest.JobQuests;
 import fr.atraxterra.dohy.upgrade.UpgradeApi;
 import fr.atraxterra.dohy.util.MoneyFormat;
 import fr.atraxterra.dohy.util.RealClock;
@@ -15,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -198,7 +200,7 @@ public final class ContractApi {
             if (chosen.size() >= slots) {
                 break;
             }
-            if (ContractType.byName(entry.type()) == ContractType.UNKNOWN) {
+            if (ContractType.byName(entry.type()) == ContractType.UNKNOWN || !entry.available()) {
                 continue;
             }
             chosen.add(ActiveContract.of(entry, weekly));
@@ -256,6 +258,89 @@ public final class ContractApi {
         }
     }
 
+    // -- Les contrats a livrer ---------------------------------------------------------------
+
+    /** Les 36 cases du sac et de la barre : ni l'armure ni la main gauche ne se livrent. */
+    private static final int CARRIED_SLOTS = 36;
+
+    /** Combien le joueur porte de ce que demande ce contrat a livrer. */
+    public static int carried(ServerPlayer player, ActiveContract contract) {
+        if (contract.kind() != ContractType.DELIVER || contract.target().isEmpty()) {
+            return 0;
+        }
+        String target = contract.target().get();
+        int count = 0;
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < CARRIED_SLOTS; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && JobQuests.itemTest(stack).test(target)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Livre au contrat {@code id} ce que le joueur porte, a hauteur de ce qui manque. Le contrat du
+     * jour passe avant celui de la semaine s'ils portent le meme identifiant ; les objets ne comptent
+     * qu'une fois, pour ce contrat-la, jamais pour un autre qui demanderait la meme chose.
+     *
+     * @return le refus a afficher, ou {@code null} si quelque chose a ete livre
+     */
+    public static String deliver(ServerPlayer player, String id) {
+        rollIfDue(player);
+        ContractData data = data(player);
+        for (boolean weekly : new boolean[]{false, true}) {
+            List<ActiveContract> list = weekly ? data.weekly() : data.daily();
+            for (int index = 0; index < list.size(); index++) {
+                ActiveContract contract = list.get(index);
+                if (!contract.id().equals(id) || contract.kind() != ContractType.DELIVER) {
+                    continue;
+                }
+                if (contract.done()) {
+                    return "Ce contrat est deja rempli.";
+                }
+                int taken = take(player, contract.target().orElse(""), contract.amount() - contract.progress());
+                if (taken <= 0) {
+                    return "Tu ne portes pas ce que demande le contrat.";
+                }
+                ActiveContract advanced = contract.advance(taken);
+                data.replace(weekly, index, advanced);
+                if (advanced.done()) {
+                    complete(player, advanced);
+                } else {
+                    player.sendSystemMessage(Component.literal("Contrat : " + taken + " livre(s), reste "
+                            + MoneyFormat.exact(advanced.amount() - advanced.progress()))
+                            .withStyle(ChatFormatting.GRAY));
+                }
+                return null;
+            }
+        }
+        return "Ce contrat n'est plus en cours.";
+    }
+
+    /** Retire du sac jusqu'a {@code wanted} objets de la cible ; rend ce qui a ete pris. */
+    private static int take(ServerPlayer player, String target, long wanted) {
+        if (target.isEmpty() || wanted <= 0) {
+            return 0;
+        }
+        long left = wanted;
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < CARRIED_SLOTS && left > 0; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.isEmpty() || !JobQuests.itemTest(stack).test(target)) {
+                continue;
+            }
+            int part = (int) Math.min(left, stack.getCount());
+            stack.shrink(part);
+            left -= part;
+        }
+        if (left < wanted) {
+            inventory.setChanged();
+        }
+        return (int) (wanted - left);
+    }
+
     private static void complete(ServerPlayer player, ActiveContract contract) {
         ContractConfig.Pool pool = contract.weekly()
                 ? ContractConfig.config().weekly()
@@ -310,9 +395,10 @@ public final class ContractApi {
 
         ContractConfig.Demand demand = ContractConfig.config().demand();
         List<Identifier> candidates = new ArrayList<>();
+        // Un objet d'un mod absent a son prix au catalogue mais ne se trouve pas : jamais demande.
         Prices.book().items().forEach((id, entry) -> {
             if (demand.eligibleTiers().stream().anyMatch(t -> t.equalsIgnoreCase(entry.tier()))
-                    && entry.sellable()) {
+                    && entry.sellable() && BuiltInRegistries.ITEM.containsKey(id)) {
                 candidates.add(id);
             }
         });

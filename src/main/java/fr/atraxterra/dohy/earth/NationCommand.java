@@ -77,6 +77,14 @@ public final class NationCommand {
                                     int id = country(ctx);
                                     return id == 0 ? "Pays inconnu" : describe(player, EarthNations.target(player, id));
                                 }, ""))))
+                // l'achat (2026-12-12) : ici, ou par son nom ; 1 000 $ le point, par la banque de faction
+                .then(Commands.literal("acheter")
+                        .executes(ctx -> act(ctx.getSource(), EarthNations::buyHere, "Pays achete."))
+                        .then(Commands.argument("pays", StringArgumentType.greedyString()).suggests(COUNTRIES)
+                                .executes(ctx -> act(ctx.getSource(), player -> {
+                                    int id = country(ctx);
+                                    return id == 0 ? "Pays inconnu" : EarthNations.buy(player, id);
+                                }, "Pays achete."))))
                 .then(Commands.literal("renoncer")
                         .executes(ctx -> act(ctx.getSource(), EarthNations::dropTarget,
                                 "Plus de cible : les points deja reunis restent acquis.")))

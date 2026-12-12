@@ -87,17 +87,15 @@ public final class GolemMenus {
     }
 
     /**
-     * Les pages du golem, en onglets : chacune reverifie que le golem est a portee. Le comportement
-     * n'est la qu'une fois une competence a choix acquise, le stockage qu'avec Stockeur, comme les
-     * boutons de l'ecran du golem ; l'arbre de Paladium ({@code GolemTreeScreen}) lit ces onglets.
+     * Les pages du golem, en onglets : chacune reverifie que le golem est a portee. Le stockage n'est
+     * la qu'avec Stockeur, comme le bouton de l'ecran du golem ; l'arbre et le menu des choix de
+     * Paladium ({@code GolemTreeScreen}, {@code GolemChoiceScreen}) lisent ces onglets.
      */
     private static List<MenuView.Tab> tabs(String active, GuardianGolem golem) {
         List<MenuView.Tab> tabs = new ArrayList<>();
         tabs.add(new MenuView.Tab("Golem", "tab:golem_main", "golem_main".equals(active), ""));
         tabs.add(new MenuView.Tab("Arbre", "tab:golem_tree", "golem_tree".equals(active), ""));
-        if (golem == null || choicesAvailable(golem) || "golem_choices".equals(active)) {
-            tabs.add(new MenuView.Tab("Comportement", "tab:golem_choices", "golem_choices".equals(active), ""));
-        }
+        tabs.add(new MenuView.Tab("Comportement", "tab:golem_choices", "golem_choices".equals(active), ""));
         if (golem != null && golem.has(GolemUpgrade.STOCKAGE)) {
             tabs.add(new MenuView.Tab("Stockage", "tab:golem_storage", false, ""));
         }
@@ -327,19 +325,22 @@ public final class GolemMenus {
             GuardianGolem golem = GOLEMS.get(player.getUUID());
             List<MenuView.Section> sections = new ArrayList<>();
             if (golem != null) {
+                // Toutes les categories, comme le menu de Paladium : celles dont la competence manque
+                // sont fermees (cartes grisees, sans action).
                 for (GolemChoice choice : GolemChoice.values()) {
-                    if (!golem.has(choice.gate())) {
-                        continue;
-                    }
+                    boolean open = golem.has(choice.gate());
                     List<Card> cards = new ArrayList<>();
                     for (int option = 1; option <= choice.options(); option++) {
-                        boolean active = golem.choice(choice) == option;
+                        boolean active = open && golem.choice(choice) == option;
                         Card card = Card.of(new ItemStack(active ? Items.EMERALD : Items.FLINT),
                                         active ? "Option " + option + " · choisie" : "Option " + option,
                                         wrap(choice.option(option), 34))
-                                .tooltip(List.of(choice.option(option), active ? "Choisi" : "Clic : choisir"));
-                        cards.add(active ? card.state(MenuView.DONE)
-                                : card.accent(0xFF2F5BEA).action("choice:" + choice.name() + ":" + option + "|choisir"));
+                                .tooltip(List.of(choice.option(option), !open
+                                        ? "Il faut la competence " + choice.gate().label()
+                                        : active ? "Choisi" : "Clic : choisir"));
+                        String action = "choice:" + choice.name() + ":" + option + "|choisir";
+                        cards.add(!open ? card.state(MenuView.DISABLED) : active ? card.state(MenuView.DONE)
+                                : card.accent(0xFF2F5BEA).action(action));
                     }
                     sections.add(new MenuView.Section(choice.label().toUpperCase(Locale.ROOT), "craft",
                             MenuView.GRID, cards));

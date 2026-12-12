@@ -33,6 +33,10 @@ import java.util.function.Supplier;
  * <p>{@code NTM_MACHINES} range a part les premieres machines de NTM NEXT, leurs
  * moules et la tenue de protection, en achat seul : une presse ne se « recolte »
  * pas, l'onglet n'a donc pas de collection ({@link #collectable()}).
+ *
+ * <p>{@code CREPUSCULE} regroupe ce que rapporte la Foret du Crepuscule (The
+ * Twilight Forest) : ses bois, ses viandes, les butins de ses creatures et de
+ * ses boss. Sans le mod, ses objets n'existent pas et l'onglet ne s'affiche pas.
  */
 public enum ShopCategory {
 
@@ -46,7 +50,9 @@ public enum ShopCategory {
     NTM_MACHINES("NTM_MACHINES", "Machines NTM", () -> BuiltInRegistries.ITEM
             .getOptional(Identifier.fromNamespaceAndPath("hbm", "machine_press")).orElse(Items.BLAST_FURNACE)),
     AGRI("AGRI", "Agriculture", () -> BuiltInRegistries.ITEM
-            .getOptional(Identifier.fromNamespaceAndPath("dohy", "corn")).orElse(Items.WHEAT_SEEDS));
+            .getOptional(Identifier.fromNamespaceAndPath("dohy", "corn")).orElse(Items.WHEAT_SEEDS)),
+    CREPUSCULE("CREPUSCULE", "Crepuscule", () -> BuiltInRegistries.ITEM
+            .getOptional(Identifier.fromNamespaceAndPath("twilightforest", "naga_scale")).orElse(Items.SPRUCE_SAPLING));
 
     private final String key;
     private final String display;

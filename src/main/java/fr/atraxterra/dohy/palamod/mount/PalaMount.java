@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -19,6 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -54,6 +56,8 @@ public final class PalaMount {
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, PalaMod.NAMESPACE);
     private static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, PalaMod.NAMESPACE);
+    private static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, PalaMod.NAMESPACE);
 
     // -- Donnees ---------------------------------------------------------------
 
@@ -162,6 +166,12 @@ public final class PalaMount {
     public static final List<DeferredItem<? extends Item>> ORDERED =
             List.of(MOUNT_GEMSTONE, BANDAGE, AMETHYST_HORN, TITANE_HORN, PALADIUM_HORN, HEAL_ORB);
 
+    // -- Menus ---------------------------------------------------------------------
+
+    /** L'inventaire de la monture ({@code MountContainer}), avec l'ecran de Paladium. */
+    public static final DeferredHolder<MenuType<?>, MenuType<MountInventoryMenu>> INVENTORY_MENU =
+            MENUS.register("mount_inventory", () -> IMenuTypeExtension.create(MountInventoryMenu::new));
+
     private PalaMount() {
     }
 
@@ -207,5 +217,6 @@ public final class PalaMount {
         COMPONENTS.register(modBus);
         ATTACHMENTS.register(modBus);
         SOUNDS.register(modBus);
+        MENUS.register(modBus);
     }
 }
