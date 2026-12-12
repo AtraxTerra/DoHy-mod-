@@ -4656,6 +4656,17 @@
           ]
         },
         {
+          "title": "Le chantier",
+          "text": [
+            "Avec l'outil de chantier (un baton, une ficelle et un lingot de fer) : clic droit sur un bloc, puis sur le coin oppose. La zone s'affiche en contour ; clic droit en l'air : le menu du chantier.",
+            "- creuse la zone (sur 5 de profondeur) : tout ce qui est dedans, du haut vers le bas, au coffre le plus proche, comme le mineur.",
+            "- fais un sol en planches : les blocs cliques, refaits ; fais des murs de 4 de haut en pierre : le tour de la zone, debout sur le sol (6 de haut au plus).",
+            "- remplis la zone de terre : les vides (des coins sur le bord d'un trou : il le comble jusqu'au fond) ; fais une piece de 4 de haut en briques : sol, murs, plafond, et une porte de ton cote.",
+            "Le bloc : celui que tu dis, avec ca (celui que tu tiens), ou celui choisi dans le menu. Il le prend dans son sac puis dans les coffres pres du chantier ; s'il en manque, il le dit et reprend des que tu en mets.",
+            "! Comme un joueur : a portee de main, ce qu'il voit, contre un bloc qui tient. Jamais un bloc contre de l'eau ou de la lave, ni un coffre ou une machine, ni dans le claim d'un autre. Arrete le chantier : il laisse tout la."
+          ]
+        },
+        {
           "title": "Sa vie",
           "text": [
             "Donne-lui armes, armure et nourriture par son sac : il prend la meilleure arme en main, la meilleure armure sur lui, et mange quand il a faim.",
@@ -4681,6 +4692,8 @@
         "/bot recolte : il recolte et range",
         "/bot bucheron : il abat les arbres",
         "/bot mine : il creuse une mine",
+        "/bot chantier : le menu du chantier",
+        "/bot chantier murs 4 pierre : un chantier",
         "/bot sac : ouvrir son sac",
         "/bot ravitaille : se servir au coffre",
         "/bot golem : la boite a golem",

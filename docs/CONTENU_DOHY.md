@@ -4500,6 +4500,7 @@ prennent **là où se tient le propriétaire, tourné comme lui**.
 | Garder | garde, protège, surveille | Il défend le coin (12 blocs autour de sa place) et y revient. |
 | Récolter | récolte, champ, culture | Les cultures mûres à 8 blocs (celles du bot de farming : blé, carottes, pommes de terre, betteraves, PalaMod, céréales, verrues, cacao, pastèques, citrouilles, canne à sucre, baies), replantées avec la récolte ; il range au coffre (ou baril) le plus proche quand son sac se remplit. |
 | Bûcheron | coupe, bûcheron, abats, arbre | Les arbres à 10 blocs de sa place, le plus proche d'abord : le tronc entier, du bas vers le haut, au meilleur outil du sac (la hache) et au temps qu'il faut (les fissures se voient), à portée de main (sous un petit chêne, le bas du feuillage l'empêche d'aller jusqu'au tronc). Un arbre n'est un arbre que s'il porte au moins six feuilles naturelles (non persistantes : un joueur ne peut pas en poser) — une cabane en bûches n'est jamais touchée, et une souche refusée n'est pas revue avant cinq minutes. Il ramasse ce qui tombe (bois, pousses, pommes, bâtons), replante une pousse de la même essence sur chaque souche (dès qu'il en a une), et range le bois au coffre le plus proche quand il n'y a plus rien à abattre ou que son sac se remplit. Sans hache, il en prend une au coffre (le ravitaillement), sinon il coupe à la main (c'est long). |
+| Chantier | creuse la zone, fais un sol, fais des murs, remplis la zone, fais une pièce | La zone montrée avec l'outil de chantier, creusée ou bâtie : voir « Le chantier » plus bas. |
 | Mineur | mine, creuse, minerai, galerie | Placé à l'entrée, face à la roche, à la hauteur voulue (−59 pour les diamants depuis 1.18) : une **galerie de 1 × 2** de 32 blocs droit devant, puis des **branches de 12 blocs de chaque côté, tous les trois blocs** (deux blocs pleins entre deux branches : aucun filon ne passe entre elles). Chaque bloc au meilleur outil et au temps du jeu (`BotDig`). Il prend les **minerais** qu'il voit dans les murs, le sol et le plafond (le filon à portée de main ; le tag des minerais, ceux des mods compris), pose une **torche** à ses pieds quand il fait sombre (sous 8 : une tous les sept blocs ; il garde ses torches), **comble un trou** sous ses pieds avec de la pierre de son sac. **Jamais un bloc qui touche un liquide** (la règle de Baritone) : la galerie s'arrête (« Il y a de la lave devant : j'arrête cette galerie »), comme devant un bloc incassable, un claim ou du gravier qui tombe sans fin. Le butin au coffre près de l'entrée quand son sac se remplit, et à la fin (« J'ai fini la mine »). La mine se relit dans le monde : après un redémarrage, il reprend où elle en est. Sans pioche, il en prend une au coffre ; des torches aussi. |
 
 Et : **range** (au coffre le plus proche), **mange**, **sac** (son inventaire, ouvert de loin par son
@@ -5024,6 +5025,88 @@ portée de main et qu'il la voit** (par-dessus une barrière, oui ; à travers u
   s'il y a de la laine par terre ou une vache par ici.
 - Avec l'IA branchée : `[nourris: vaches]`, `[tonds: moutons]`, `[trais: 2]`, `[ramasse: oeufs]`.
 
+### Le chantier (2026-12-12)
+
+Demandé le 2026-12-12 (« améliore le coéquipier pour qu'il creuse des zones définies, construit »).
+Choix du joueur : **un outil de chantier** pour montrer la zone, **des formes** à bâtir dedans (sol,
+murs, remplir, pièce creuse), et **les blocs creusés au coffre, comme le mineur**.
+
+- **L'outil de chantier** (`dohy:outil_chantier` : un bâton, une ficelle et un lingot de fer, sans
+  forme ; onglet des machines) : clic droit sur un bloc, puis sur le coin opposé — la zone (64 × 64
+  au plus, 32 de haut) **s'affiche en contour** tant que l'outil est dans le sac (un seul coin posé :
+  son cube, en jaune) ; clic droit en l'air : **le menu du chantier** ; accroupi + clic droit en
+  l'air : la zone s'efface. *Fabrique un outil de chantier* : il le fabrique et te l'apporte.
+- **Les coins sont des blocs cliqués** : *creuser* descend à partir d'eux (eux compris), un *sol* les
+  remplace, les *murs*, la *pièce* et le *remplissage* se dressent dessus. Deux coins à des hauteurs
+  différentes donnent la hauteur (ou la profondeur) ; sinon on la dit (« sur 5 de profondeur »,
+  « de 4 de haut », « un mur de 4 ») ou on la règle dans le menu.
+
+| Forme | Dans le chat (après son nom) | Ce qu'il fait |
+|---|---|---|
+| Creuser | creuse la zone (sur 5 de profondeur), vide le chantier, creuse le trou | Chaque bloc de la zone, du haut vers le bas, au meilleur outil et au temps du jeu (`BotDig`). Le butin dans son sac, puis au coffre le plus proche du chantier quand il se remplit, et à la fin. Sans rien dire, la hauteur des coins (une couche s'ils sont au même niveau). |
+| Sol | fais un sol en planches, refais le sol, pose du parquet | Les blocs cliqués, remplacés par le bloc choisi. |
+| Murs | fais des murs de 4 de haut en pierre, monte une enceinte | Le tour de la zone, debout sur le sol : 3 de haut sans rien dire, 6 au plus (ce qu'il atteint depuis le sol). Il les monte de l'extérieur : il ne s'enferme pas dedans. |
+| Remplir | remplis la zone de terre, comble le trou, bouche le trou | Les vides de la zone (air, herbes, neige, liquides) ; un bloc plein reste tel quel. Les coins cliqués sur le bord d'un trou : chaque colonne, du bord vers le bas, jusqu'au premier bloc plein — le trou se comble, pas la grotte qui passe dessous (32 de profondeur au plus). « De 2 de haut » : un massif sur le sol ; « sur 3 de profondeur » : vers le bas. |
+| Pièce creuse | fais une pièce de 4 de haut en briques, construis une cabane | Le sol (les blocs cliqués), les murs et le plafond (4 de haut sans rien dire : 3 pour passer, et le plafond ; 3 à 6), l'intérieur vidé d'abord (une pièce dans une colline se creuse), et une **porte de deux de haut au milieu du mur tourné vers toi**. 3 × 3 au moins. |
+
+- **Le bloc** : celui que tu dis (« en pierre », « de terre », « avec des planches de chêne » : le
+  dictionnaire de « apporte-moi », parmi ce qu'il a sous la main, sinon n'importe quel bloc du jeu),
+  *avec ça* (celui que tu tiens), celui choisi dans le menu, sinon celui que tu as en main. Un bloc
+  simple : ni porte, ni lit, ni grande fleur, ni coffre ou machine. Il le prend **dans son sac, puis
+  dans les coffres près du chantier, de lui et de toi** (une course au coffre dès qu'il n'en a plus,
+  le plus proche d'abord ; jamais un objet enchanté, renommé ou rare) et **le garde sur lui** (il ne
+  part pas au coffre avec le butin). Il en manque : « Il me manque Verre pour finir (encore 40) :
+  mets-en dans un coffre près du chantier, je reprends tout seul » (une fois toutes les cinq minutes
+  au plus), et il regarde de nouveau toutes les trente secondes. En donnant l'ordre, il dit déjà
+  s'il en a assez sous la main.
+- **Comme un joueur** : il casse et pose **à portée de main** (4,5 blocs des yeux, comme un joueur),
+  **seulement ce qu'il voit** (rien de plein entre ses yeux et le bloc : il ne creuse pas à travers
+  un mur, une pièce dans une colline se creuse par sa porte), debout sur un sol sûr. Il pose chaque
+  bloc **contre un autre** (un clic droit sur une face, dessous d'abord : une bûche se pose debout,
+  une dalle en bas), un bloc tous les quatre ticks au plus, **du bas vers le haut** (une case
+  au-dessus d'une case encore vide attend son tour : un trou se comble du fond, sans poche d'air) ;
+  un autre bloc à la place du bon est d'abord cassé. Il ne se tient pas là où un bloc doit aller, ne
+  remplace pas le bloc sous ses pieds, et ne casse celui-ci (en creusant) que s'il ne tombe pas de
+  plus de trois blocs. Il creuse le haut d'abord, au plus près.
+- **Ce qu'il ne touche jamais** : un bloc **qui touche de l'eau ou de la lave** (la règle de
+  Baritone, comme le mineur : la zone garde une paroi autour d'une source), un bloc incassable,
+  **un coffre ou une machine** (tout bloc qui a un contenu : coffres, fours, machines des mods,
+  générateurs de monstres…), un bloc du claim d'un autre, l'étiquette `dohy:teammate_hands_off`, du
+  gravier qui retomberait sans fin (douze fois). Une case qu'il n'atteint pas se retente trois fois,
+  puis il la laisse. À la fin, il dit ce qu'il a laissé et pourquoi (« J'en ai laissé 4 : contre de
+  l'eau ou de la lave (3), un coffre ou une machine (1). »).
+- **Une pioche** : la pierre sans pioche ne donne rien — il le dit, va en chercher une au coffre
+  (le ravitaillement), ou s'en fabrique une en pierre, et reprend ; il attend sans rien abandonner.
+- **Sortir d'un trou** : sans chemin jusqu'au coffre (le fond d'un trou de 4 sans échelle), il en
+  sort d'un coup, près du coffre, comme pour rejoindre son poste ; loin de la zone (il t'a rejoint),
+  il y revient de même. Rien à sa portée depuis un quart de minute : il se rapproche une fois d'un
+  coup de ce qui reste ; deux minutes sans rien pouvoir faire, il laisse le reste et le dit.
+- **L'hologramme** : son chantier est recopié sur ton outil (toutes les secondes) — le contour de la
+  zone de travail (rouge pour creuser, bleu pour bâtir) et, pour bâtir, chaque bloc encore à poser,
+  translucide, dans une coque bleue (rouge : un autre bloc à casser d'abord), à 48 blocs, les 1 500
+  plus proches.
+- **Le menu du chantier** (vue `dohy:teammate_site` : clic droit en l'air avec l'outil, la carte
+  « Chantier » de son menu, `/bot chantier`) : la tête (ZONE, HAUTEUR, BLOC) ; EN COURS (la forme,
+  où il en est, **Arrêter** avec confirmation) ; LA ZONE (ses coins, Plus haut, Moins haut — 0 : celle
+  des coins —, Effacer) ; LES ORDRES (les cinq formes, chacune avec sa taille et ce qu'elle demande
+  dans cette zone, « 72 blocs à poser » ; grisée avec la raison en bulle si elle ne se peut pas,
+  « Rien à faire » si tout y est ; un clic : il s'y met) ; LE BLOC À POSER (les plus abondants de son
+  sac, des coffres et de ton inventaire ; un clic : le choisir). Sans outil : la recette, et « Gaston
+  le fabrique ».
+- **La fin** : il range le butin au coffre, dit ce qu'il a fait (« J'ai fini de creuser la zone :
+  139 blocs creusés. », « La pièce est prête, la porte de ton côté : 130 blocs posés. ») et revient
+  te suivre (la suite de ce que tu lui as demandé reste à faire). *Arrête le chantier* : il laisse
+  tout là où il en est. *Tu fais quoi ?* : « Je monte les murs en Pierre : 40 sur 72 blocs. »,
+  « J'attends Verre pour finir le chantier (il en faut encore 40). » Le chantier se relit dans le
+  monde : après un redémarrage, il reprend où il en est (il le garde en tête, `BotMind.site`).
+- **Rien d'autre ne change** : *creuse* seul reste le mineur, *vide le coffre* et *remplis le four de
+  charbon* restent les contenants, *fabrique un mur* reste l'artisan (*fais-moi un mur* aussi, tant
+  qu'aucune zone n'est montrée), *monte sur le mur* n'est pas un ordre de bâtir.
+- **Commande** : `/bot chantier` (le menu), `/bot chantier creuse 5`, `/bot chantier sol planches`,
+  `/bot chantier murs 4 pierre`, `/bot chantier remplis terre`, `/bot chantier piece 4 briques`,
+  `/bot chantier arrete`, ou une phrase (`/bot chantier creuse la zone sur 3 de profondeur`). Avec
+  l'IA branchée : `[chantier: murs 4 pierre]`, `[chantier: arrete]`.
+
 ### La nuit (2026-12-03)
 
 - **Il ne t'empêche pas de dormir** : un coéquipier ne compte pas parmi les joueurs qui doivent
@@ -5058,7 +5141,7 @@ blesse ni son propriétaire, ni ses animaux, ni ses soldats.
 ### Commandes
 
 `/bot` (ou `/coequipier`) : le menu. `/bot invoquer [nom]`, `/bot suis|reste|tape|peche|garde|recolte`,
-`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot apporte <objet>`,
+`/bot range|mange|sac|ravitaille|golem|xp`, `/bot bucheron|mine`, `/bot chantier [ordre]` (voir « Le chantier »), `/bot apporte <objet>`,
 `/bot ouvre|ferme|actionne|sonne|casse|monte|descends`, `/bot va [lieu]` (voir « Ce qui l'entoure »), `/bot parle` (il se tait ou reparle), `/bot nom <nom>`, `/bot skin <pseudo>`
 (le skin signé d'un compte Minecraft, cherché hors du fil du serveur ; il se reconnecte avec),
 `/bot renvoyer` (il se déconnecte et ne revient pas au démarrage), `/bot rappeler`. Opérateurs :
@@ -5090,7 +5173,15 @@ Un `/kick` le renvoie comme `/bot renvoyer` ; l'arrêt du serveur, non.
   et `BotWords` (la demande en français : le nombre, l'objet), `PlayerBots` (le carnet, la connexion d'après le fichier du joueur,
   les événements), `BotOrders` (`/bot` et le chat), `BotMenu` et `BotBag` (le menu et le sac),
   `BotRecord`, `BotBook`, `BotStats`, `BotOrder`, `AfkAction`, `DoHyTeammates` (le carnet,
-  attachement `teammates` de l'Overworld).
+  attachement `teammates` de l'Overworld ; l'outil de chantier et son composant `dohy:chantier`).
+- Le chantier (2026-12-12) : `SiteTool` (l'objet : les coins, le menu, la copie du chantier en cours),
+  `SiteMark` (ce que porte l'outil), `SiteJob` (la forme, la boîte, le bloc, la porte ; ce que doit
+  devenir chaque case, le plan d'après les coins), `BotSite` (le chantier qui avance : creuser, poser,
+  où se tenir, la course aux coffres, la demande dans le chat, l'ordre), `SiteMenu` (vue
+  `dohy:teammate_site`), `client/teammate/SiteRenderer` (le contour et l'hologramme,
+  `SubmitCustomGeometryEvent`). `BotOrder.SITE`, `BotMind.site`, `BotGear.keep(bot, …)` (le bloc
+  du chantier reste sur lui), `BotBrain.store(…, site)` (sorti d'un coup d'un trou sans chemin),
+  `BotSupply` (une pioche pour le chantier). Icône (originale) : `tools/site_tool_assets.py`.
 - Mixins : `PlayerListBotMixin` (la connexion du coéquipier substituée dans `placeNewPlayer`),
   `SleepStatusMixin` (il ne compte pas pour passer la nuit),
   `ConnectionAccessor` (son canal en mémoire), `FishingHookAccessor` (le poisson qui mord).

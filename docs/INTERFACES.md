@@ -846,6 +846,32 @@ latérale (sous Accueil) ou la colonne de l'inventaire.
   fondation). Règles :
   `docs/CONTENU_DOHY.md`, « Le sélecteur de serveurs ».
 
+## Le chantier du coéquipier (2026-12-12)
+
+L'outil de chantier montre une zone au coéquipier ; il la creuse ou la bâtit
+(`teammate.SiteMenu`, vue `dohy:teammate_site`). On ouvre le menu d'un clic droit en l'air avec
+l'outil, par la carte « Chantier » des ordres du coéquipier, ou `/bot chantier`.
+
+- **La tête** : ZONE (« 7 X 7 », « 1 COIN », « - »), HAUTEUR (AUTO ou le nombre choisi), BLOC (celui
+  choisi, sinon celui qu'on tient).
+- **EN COURS** (s'il y travaille) : la forme, sa taille et où il en est ; **Arrêter**, avec
+  confirmation.
+- **LA ZONE** : les coins (A et B, en coordonnées), **Plus haut** et **Moins haut** (hauteur ou
+  profondeur ; 0 : celle des coins), **Effacer la zone**.
+- **LES ORDRES À GASTON** : Creuser (accent rouge), Sol, Murs, Remplir, Pièce creuse (accent bleu),
+  chacune avec ce qu'elle fera dans cette zone (« 7 x 7, 3 de haut », « 72 blocs à poser »).
+  Grisée sans zone, sans bloc pour bâtir, sans coéquipier, ou quand le plan est refusé (la raison
+  en bulle : « Plus haut que 6 blocs… ») ; « Rien à faire » (terminée) quand tout y est. Un clic :
+  il s'y met.
+- **LE BLOC À POSER** : les onze blocs les plus abondants de son sac, des coffres et de
+  l'inventaire du joueur (« x128 sous la main ») ; un clic le choisit (CHOISI).
+- **LUI PARLER** : les phrases du chat et les règles.
+- Sans outil : la carte de l'outil (sa recette) et « Gaston le fabrique ».
+- **Dans le monde**, tant que l'outil est dans le sac : le contour des coins (blanc ; un seul coin :
+  son cube jaune), et le chantier en cours (copié sur l'outil) — son contour rouge pour creuser,
+  bleu pour bâtir, et chaque bloc encore à poser, translucide dans une coque bleue (rouge : un bloc à
+  casser d'abord). Règles : `docs/CONTENU_DOHY.md`, « Le chantier ».
+
 ## Les écrans officiels (2026-12-04)
 
 Demandé le 2026-12-04 : « Pour les interfaces met les toutes a jour selon paladium officiel » ; à

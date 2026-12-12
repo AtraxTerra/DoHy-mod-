@@ -629,7 +629,7 @@ final class BotBrain {
     }
 
     /** Le chantier fini (ou disparu) : il le dit, l'oublie, et revient te suivre. */
-    private void finishSite(String text) {
+    private void finishSite(Component text) {
         if (text != null) {
             say(text, true);
         }
@@ -653,7 +653,7 @@ final class BotBrain {
     }
 
     /** « Tu fais quoi ? » pendant un chantier. */
-    String siteDoing() {
+    Component siteDoing() {
         return site.doing();
     }
 

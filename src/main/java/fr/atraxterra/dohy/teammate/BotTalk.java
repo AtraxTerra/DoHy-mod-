@@ -598,6 +598,10 @@ final class BotTalk {
         if (errand != null) {
             return errand;
         }
+        if (record.order() == BotOrder.SITE) {
+            // le nom du bloc du chantier, dans la langue de chacun
+            return brain.siteDoing();
+        }
         BotStats done = record.stats();
         return Component.literal(switch (record.order()) {
             case FOLLOW -> owner == null || owner.level() != bot.level() ? "Je t'attends la ou tu m'as laisse."
@@ -612,7 +616,7 @@ final class BotTalk {
             case HARVEST -> "Je m'occupe des cultures (" + Plural.of(done.harvested(), "recolte") + ").";
             case LUMBER -> "Je coupe du bois : " + Plural.of(done.trees(), "arbre abattu", "arbres abattus") + ".";
             case MINE -> "Je creuse ta mine : " + Plural.of(done.ores(), "minerai") + " pour l'instant.";
-            case SITE -> bot.brain().siteDoing();
+            case SITE -> "Je travaille a mon chantier.";
         });
     }
 
