@@ -213,6 +213,28 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-12 (suite) — Claims doublés et claims achetés
+
+Demandé : « augmente le nombre de claims que je peux avoir ». Choix du joueur : **tout doublé** et
+**l'achat de claims**.
+
+- **Doublés** : 10 claims de base au lieu de 5, et les récompenses de claims de l'arbre comptent
+  double (`FactionPerks.CLAIM_FACTOR`, libellés de l'arbre compris) : l'arbre complet et la base
+  passent de 685 à 1 370 claims.
+- **Achetés** (`faction/ClaimShop`) : par la banque de faction, sans plafond, 10 000 $ le premier
+  puis 2 000 $ de plus à chaque claim ; section « CLAIMS EN PLUS » de l'onglet Territoire (+1, +5,
+  +10, confirmation, grisés s'il manque de l'argent) et `/f claim acheter [nombre]`.
+
+| Vérifié en jeu (CI) | Résultat |
+|---|---|
+| Nation fondée sans arbre | 10 claims permis |
+| Arbre | Globale palier 1 : « +8 claims » ; première récompense de la Défense : « +20 claims » |
+| +1 claim, puis +5, à l'écran | 10 000 $, puis 80 000 $ (12 000 à 20 000) ; 11 puis 16 claims |
+| `/f claim acheter 10` | 310 000 $ ; 26 claims, 16 achetés ; l'écran affiche « +1 claim 42 000 $, puis 44 000 $ » |
+
+Détails : `docs/FACTION.md` (« Claims doublés et claims achetés »), `docs/BALANCE.md` § 6
+novoquinquagesies.
+
 ### 2026-12-12 — Le sélecteur de serveurs, comme la boussole du hub de Paladium
 
 Demandé : « Serait-il possible d'avoir la carte Terre sur un serveur et le spawn et les autres
