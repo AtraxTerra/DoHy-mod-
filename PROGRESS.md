@@ -213,6 +213,30 @@ PR #37 sans la #36 ; une heure de recherche dans du code déjà correct.
 
 ## Journal des sessions
 
+### 2026-12-12 (suite) — L'achat de pays
+
+Demandé : « et aussi l'achat d'un ou plusieurs pays ». Choix du joueur : **1 000 $ par point**,
+payés par la banque de faction, pour **les voisins** (comme la conquête).
+
+- `EarthNations.buy` : le pays de la capitale d'abord, puis les voisins de ses terres et les îles
+  sans voisin ; jamais le pays d'un joueur ; les points déjà gagnés aux events sont déduits. Le
+  pays passe à la faction comme s'il était tombé (`take`, partagé avec `conquer`), sans grief de
+  la nation qui vend ; titre et annonce dans le chat. Ses voisins s'achètent aussitôt.
+- Onglet Pays : section « ACHETER - 1 000 $ LE POINT, PAR LA BANQUE » (les douze voisins les plus
+  proches, leur prix, une confirmation, grisés s'il manque de l'argent) et le solde de la banque en
+  tête ; `/f pays acheter [pays]` (ici, ou par son nom).
+
+| Vérifié en jeu (CI, carte de la Terre du dépôt) | Résultat |
+|---|---|
+| Capitale en France, prix | 5 100 points : 5 100 000 $ |
+| Le Japon avant tout pays | refusé : « Ton premier pays est celui de ta capitale : France » |
+| La France à l'écran | achetée, 5 100 000 $ sortis de la banque, +1 claim (27) ; 57 voisins achetables |
+| Un voisin d'affilée, puis un troisième par la commande | Andorre 400 000 $, Jersey 300 000 $ ; trois pays |
+| Le Japon ensuite, la France une seconde fois | « Trop loin de tes terres », « France est déjà à toi » |
+| Banque vide | cartes ACHETER grisées, achat refusé, rien ne change |
+
+Détails : `docs/CONTENU_DOHY.md` (« Les pays à prendre »), `docs/BALANCE.md` § 6 sexagesies.
+
 ### 2026-12-12 (suite) — Claims doublés et claims achetés
 
 Demandé : « augmente le nombre de claims que je peux avoir ». Choix du joueur : **tout doublé** et

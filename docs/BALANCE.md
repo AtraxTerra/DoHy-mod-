@@ -2923,6 +2923,11 @@ dessus, fois **1 000 $**, payés par la banque de faction. Choix du joueur, parm
 | Russie | 22 000 | 22 M$ |
 | Les 256 pays | 459 700 | 459,7 M$ |
 
+Ces points sont ceux de la grille Earth24k (§ 6 novodecies). Le prix suit la grille de la carte :
+sur celle du datapack de la Terre du dépôt (l'essai en CI), les pays sont plus grands — la France
+5 100 points (5,1 M$), l'Espagne 4 400, l'Allemagne 4 300, le Royaume-Uni 3 900, Andorre 400,
+Jersey, Guernesey et Monaco 300.
+
 La moitié des pays coûte 1,1 M$ ou moins. Aux revenus du § 3 (200 k$/h avec les fermes, 1 M$/h
 et plus ensuite), un petit voisin vaut une heure ou deux, la France trois heures de fin de
 partie, le monde entier quelques centaines d'heures : l'achat raccourcit la conquête sans la

@@ -528,9 +528,11 @@ par un, aux **nations rivales** que le jeu fait vivre.
 - **Le prix d'un pays** dépend de sa terre sur la grille : de 200 points pour le Vatican à 3 200
   pour la France et 22 000 pour la Russie (chiffrage : `docs/BALANCE.md` § 6 novodecies).
 - **L'acheter** (2026-12-12) : plutôt que d'attendre les events, la **banque de faction** paie
-  **1 000 $ par point** de conquête qui manque encore — le Vatican 200 000 $, la France
-  3 200 000 $, la Russie 22 000 000 $ ; les points déjà gagnés sur ce pays sont déduits (227
-  points sur la France : 2 973 000 $). Les mêmes pays que pour la conquête : celui de la
+  **1 000 $ par point** de conquête qui manque encore — sur la grille Earth24k, le Vatican
+  200 000 $, la France 3 200 000 $, la Russie 22 000 000 $ ; sur celle du datapack de la Terre
+  du dépôt (l'essai en CI), la France vaut 5 100 points, donc 5 100 000 $, Andorre 400 000 $,
+  Jersey 300 000 $. Les points déjà gagnés sur ce pays sont déduits (227 points sur une France à
+  3 200 : 2 973 000 $). Les mêmes pays que pour la conquête : celui de la
   capitale d'abord, puis les voisins de tes terres et les îles sans voisin ; jamais le pays d'un
   joueur. Le pays passe à ta faction comme s'il était tombé (un claim de plus, la cible levée,
   titre et annonce dans le chat : « France : … l'achète à Arcanum pour 3 200 000 $ »), sans grief
