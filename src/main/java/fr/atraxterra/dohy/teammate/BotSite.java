@@ -254,11 +254,21 @@ final class BotSite {
      */
     private BlockPos pick(ServerLevel level, long now) {
         Vec3 eyes = bot.getEyePosition();
+        // en batissant, couche par couche : la plus basse qui reste d'abord, toute entiere (un trou se
+        // comble a plat, sans colonne pleine a cote d'un puits qu'il ne verrait plus)
+        int floor = Integer.MAX_VALUE;
+        if (phase == Phase.PLACE) {
+            for (BlockPos pos : todo) {
+                if (!left.containsKey(pos.asLong())) {
+                    floor = Math.min(floor, pos.getY());
+                }
+            }
+        }
         List<BlockPos> ranked = new ArrayList<>();
         Map<BlockPos, Double> scores = new HashMap<>();
         for (BlockPos pos : todo) {
             Long until = later.get(pos.asLong());
-            if (until != null && until > now) {
+            if (until != null && until > now || phase == Phase.PLACE && pos.getY() != floor) {
                 continue;
             }
             double distance = eyes.distanceToSqr(Vec3.atCenterOf(pos));
@@ -641,7 +651,7 @@ final class BotSite {
         Vec3 middle = Vec3.atCenterOf(cell);
         BlockPos best = null;
         double top = Double.MAX_VALUE;
-        for (int dy = -3; dy <= 2; dy++) {
+        for (int dy = -3; dy <= 3; dy++) {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
                     BlockPos spot = cell.offset(dx, dy, dz);
