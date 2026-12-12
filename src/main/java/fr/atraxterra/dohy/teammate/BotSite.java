@@ -86,7 +86,7 @@ final class BotSite {
     /** Le monde se relit toutes les cinq secondes (un joueur a pu casser ou poser). */
     private static final int RESCAN = 100;
     /** Une case hors de portee pour l'instant : elle se retente apres ces ticks, trois fois au plus. */
-    private static final int LATER = 600;
+    private static final int LATER = 200;
     /** Un bloc pose tous les quatre ticks au plus, comme la main d'un joueur. */
     private static final int PLACE_PAUSE = 4;
 
@@ -105,6 +105,8 @@ final class BotSite {
     private BlockPos target;
     private BlockPos stand;
     private BlockPos standFor;
+    /** Arrive a sa place : les ticks qu'il prend pour s'y mettre bien au milieu. */
+    private int settle;
     private final Set<Long> badStands = new HashSet<>();
     private int dug;
     private int placed;
@@ -580,6 +582,10 @@ final class BotSite {
         if (status == SiteJob.Status.TO_PLACE) {
             return !bot.getBoundingBox().intersects(new AABB(cell));
         }
+        if (status == SiteJob.Status.TO_REPLACE && flat(bot.position(), cell) > 1.6d) {
+            // un bloc a remplacer se casse de tout pres : le trou qu'il laisse se voit, il y pose aussitot
+            return false;
+        }
         if (cell.equals(under)) {
             return status == SiteJob.Status.TO_DIG && drop(level, cell) <= 2;
         }
@@ -652,6 +658,9 @@ final class BotSite {
                     if (spot.below().equals(cell) && (status != SiteJob.Status.TO_DIG || drop(level, cell) > 2)) {
                         continue;
                     }
+                    if (status == SiteJob.Status.TO_REPLACE && (Math.abs(dx) > 1 || Math.abs(dz) > 1)) {
+                        continue;
+                    }
                     if (!sees(level, eyes, cell)) {
                         continue;
                     }
@@ -687,6 +696,13 @@ final class BotSite {
         return status == SiteJob.Status.TO_PLACE || status == SiteJob.Status.TO_REPLACE;
     }
 
+    /** La distance a plat entre lui et le milieu d'une case. */
+    private static double flat(Vec3 from, BlockPos cell) {
+        double dx = cell.getX() + 0.5d - from.x;
+        double dz = cell.getZ() + 0.5d - from.z;
+        return Math.sqrt(dx * dx + dz * dz);
+    }
+
     /** Strictement a l'interieur du tour de la zone. */
     private boolean inside(BlockPos pos) {
         return pos.getX() > job.min().getX() && pos.getX() < job.max().getX() && pos.getZ() > job.min().getZ()
@@ -697,6 +713,7 @@ final class BotSite {
         if (stand == null || !cell.equals(standFor) || !BotWork.standable(level, stand)) {
             stand = findStand(level, cell);
             standFor = cell;
+            settle = 0;
             if (stand == null) {
                 postpone(cell, now);
                 target = null;
@@ -704,20 +721,24 @@ final class BotSite {
             }
         }
         Vec3 spot = Vec3.atBottomCenterOf(stand);
+        BotNavigator nav = brain.nav();
         if (bot.position().distanceToSqr(spot) < 0.36d && bot.onGround()) {
-            // arrive, et toujours hors d'atteinte (ou sans la voir) : cet endroit ne va pas
+            // arrive, et toujours hors d'atteinte : un bout de lui depasse sur la case a poser, il se met
+            // bien au milieu ; sinon cet endroit ne va pas, il en cherche un autre
+            if (++settle < 20 && bot.position().distanceToSqr(spot) > 0.0025d) {
+                nav.moveTo(spot, 0.04d, false);
+                return Result.WORKING;
+            }
+            settle = 0;
             badStands.add(stand.asLong());
             stand = null;
-            postpone(cell, now);
-            target = null;
             return Result.WORKING;
         }
-        BotNavigator nav = brain.nav();
         if (bot.position().distanceToSqr(spot) > 48.0d * 48.0d) {
             brain.teleportNear(level, stand);
             return Result.WORKING;
         }
-        nav.moveTo(spot, 0.3d, false);
+        nav.moveTo(spot, 0.2d, false);
         if (nav.failures() >= 3) {
             nav.forgetFailures();
             nav.stop();
@@ -767,7 +788,7 @@ final class BotSite {
 
     /** « 120 blocs sur 288 » (vide sans chantier). */
     String progress() {
-        return job == null ? "" : Math.min(total, dug + placed) + " blocs sur " + total;
+        return job == null ? "" : Plural.of(Math.min(total, dug + placed), "bloc") + " sur " + total;
     }
 
     /** Ce qu'il dit a la fin : ce qu'il a fait, et ce qu'il a laisse (et pourquoi). */

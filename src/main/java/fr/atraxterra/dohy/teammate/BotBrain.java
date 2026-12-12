@@ -705,7 +705,7 @@ final class BotBrain {
      */
     private boolean store(ServerLevel level, BlockPos around, int radius, boolean site) {
         if (chest == null || --chestTimer <= 0 || !BotWork.storage(level, chest)) {
-            chest = BotWork.nearestStorage(bot, level, around, radius);
+            chest = site ? siteChest(level, around, radius) : BotWork.nearestStorage(bot, level, around, radius);
             chestTimer = 200;
         }
         if (chest == null) {
@@ -759,6 +759,26 @@ final class BotBrain {
             storing = true;
         }
         return storingTrip();
+    }
+
+    /**
+     * Le coffre du chantier : le plus proche de la zone, hors de la zone d'abord (un coffre laisse au
+     * milieu de ce qu'il creuse n'est pas la ou son proprietaire range).
+     */
+    private BlockPos siteChest(ServerLevel level, BlockPos around, int radius) {
+        SiteJob job = site.job();
+        BlockPos inside = null;
+        for (BlockPos found : BotChests.around(bot, level, around, radius, 4)) {
+            if (BotHands.sorted(level.getBlockState(found))) {
+                continue;
+            }
+            if (job != null && job.contains(found)) {
+                inside = inside == null ? found : inside;
+                continue;
+            }
+            return found;
+        }
+        return inside;
     }
 
     /** Ranger tout de suite (l'ordre « range ») : le coffre le plus proche de lui. */
