@@ -286,7 +286,7 @@ public final class SiteMenu extends MenuController {
                                 + "donnent la hauteur (ou la profondeur).",
                         "! Il prend les blocs dans son sac et les coffres pres du chantier, et range ce qu'il "
                                 + "creuse au coffre le plus proche. Jamais un bloc contre de l'eau ou de la lave, "
-                                + "ni un coffre ou une machine, ni dans le claim d'un autre.")))));
+                                + "ni un coffre ou une machine, ni dans le claim d'un autre."))));
     }
 
     @Override
