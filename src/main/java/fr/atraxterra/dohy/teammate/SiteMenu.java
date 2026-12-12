@@ -74,7 +74,8 @@ public final class SiteMenu extends MenuController {
         List<MenuView.Stat> stats = List.of(
                 new MenuView.Stat("ZONE", mark.size().toUpperCase(Locale.ROOT), mark.complete() ? GREEN : GRAY),
                 new MenuView.Stat("HAUTEUR", mark.height() == 0 ? "AUTO" : String.valueOf(mark.height()), BLUE),
-                new MenuView.Stat("BLOC", block == null ? "-" : BotSite.name(block).toUpperCase(Locale.ROOT), GOLD));
+                new MenuView.Stat("BLOC", block == null ? "-" : MenuView.text(new ItemStack(block).getHoverName()),
+                        GOLD));
 
         List<MenuView.Section> sections = new ArrayList<>();
         if (tool.isEmpty()) {
@@ -93,10 +94,9 @@ public final class SiteMenu extends MenuController {
         BotRecord current = record;
         SiteJob job = current != null && current.order() == BotOrder.SITE ? current.mind().site().orElse(null) : null;
         if (job != null && bot != null) {
-            String doing = bot.brain().siteDoing();
             List<Card> now = new ArrayList<>();
             now.add(Card.of(new ItemStack(job.shape().icon()), job.shape().label(), List.of(job.size(),
-                    doing.length() > 60 ? doing.substring(0, 57) + "..." : doing)).accent(GREEN).badge("EN COURS"));
+                    bot.brain().siteProgress())).accent(GREEN).badge("EN COURS"));
             now.add(Card.of(new ItemStack(Items.BARRIER), "Arreter", List.of("Il laisse le chantier",
                     "la ou il en est")).accent(RED).action("stop").confirm("Arreter le chantier ?|" + name
                     + " laisse tout la ou il en est et revient te suivre."));

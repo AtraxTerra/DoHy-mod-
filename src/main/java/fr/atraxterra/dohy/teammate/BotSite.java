@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -585,10 +586,30 @@ final class BotSite {
         return true;
     }
 
-    /** Rien de solide entre ses yeux et la case (il ne creuse pas a travers un mur). */
+    /**
+     * Il voit la case : rien de solide entre ses yeux et elle (il ne creuse pas a travers un mur). Un
+     * joueur voit le dessus d'un bloc du sol sans en voir le centre : on vise le centre, puis le
+     * milieu de chaque face tournee vers ses yeux.
+     */
     private boolean sees(ServerLevel level, Vec3 eyes, BlockPos cell) {
-        BlockHitResult hit = level.clip(new ClipContext(eyes, Vec3.atCenterOf(cell), ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, bot));
+        Vec3 center = Vec3.atCenterOf(cell);
+        if (clear(level, eyes, center, cell)) {
+            return true;
+        }
+        for (Direction face : Direction.values()) {
+            Vec3 point = center.add(face.getStepX() * 0.49d, face.getStepY() * 0.49d, face.getStepZ() * 0.49d);
+            double toward = (eyes.x - point.x) * face.getStepX() + (eyes.y - point.y) * face.getStepY()
+                    + (eyes.z - point.z) * face.getStepZ();
+            if (toward > 0.0d && clear(level, eyes, point, cell)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean clear(ServerLevel level, Vec3 eyes, Vec3 point, BlockPos cell) {
+        BlockHitResult hit = level.clip(new ClipContext(eyes, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                bot));
         return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(cell);
     }
 
@@ -724,23 +745,23 @@ final class BotSite {
 
     // -- Ce qu'il en dit ------------------------------------------------------------------------------------
 
-    /** « Tu fais quoi ? » */
-    String doing() {
+    /** « Tu fais quoi ? » (le nom du bloc dans la langue de chacun). */
+    Component doing() {
         if (job == null) {
-            return "Je travaille a mon chantier.";
+            return Component.literal("Je travaille a mon chantier.");
         }
         if (missing > 0 && waitUntil > bot.level().getGameTime()) {
-            return "J'attends " + name(job.item()) + " pour finir le chantier (il en faut encore " + missing + ").";
+            return Component.literal("J'attends ").append(label(job.item()))
+                    .append(" pour finir le chantier (il en faut encore " + missing + ").");
         }
-        int done = Math.min(total, dug + placed);
-        String progress = done + " sur " + total;
+        String progress = " : " + progress() + ".";
         return switch (job.shape()) {
-            case DIG -> "Je creuse la zone (" + job.size() + ") : " + progress + " blocs.";
-            case FLOOR -> "Je refais le sol en " + name(job.item()) + " : " + progress + " blocs.";
-            case WALLS -> "Je monte les murs en " + name(job.item()) + " : " + progress + " blocs.";
-            case FILL -> "Je remplis la zone de " + name(job.item()) + " : " + progress + " blocs.";
-            case ROOM -> (phase == Phase.DIG ? "Je vide la piece" : "Je bats la piece en " + name(job.item()))
-                    + " : " + progress + " blocs.";
+            case DIG -> Component.literal("Je creuse la zone (" + job.size() + ")" + progress);
+            case FLOOR -> Component.literal("Je refais le sol en ").append(label(job.item())).append(progress);
+            case WALLS -> Component.literal("Je monte les murs en ").append(label(job.item())).append(progress);
+            case FILL -> Component.literal("Je remplis la zone de ").append(label(job.item())).append(progress);
+            case ROOM -> phase == Phase.DIG ? Component.literal("Je vide la piece" + progress)
+                    : Component.literal("Je batis la piece en ").append(label(job.item())).append(progress);
         };
     }
 
@@ -750,14 +771,18 @@ final class BotSite {
     }
 
     /** Ce qu'il dit a la fin : ce qu'il a fait, et ce qu'il a laisse (et pourquoi). */
-    String summary() {
-        String done = switch (job.shape()) {
-            case DIG -> "J'ai fini de creuser la zone : " + Plural.of(dug, "bloc creuse", "blocs creuses") + ".";
-            case FLOOR -> "Le sol est fait : " + Plural.of(placed, "bloc pose", "blocs poses") + ".";
-            case WALLS -> "Les murs sont montes : " + Plural.of(placed, "bloc pose", "blocs poses") + ".";
-            case FILL -> "C'est rempli : " + Plural.of(placed, "bloc pose", "blocs poses") + ".";
-            case ROOM -> "La piece est prete, la porte de ton cote : " + Plural.of(placed, "bloc pose", "blocs poses")
-                    + ".";
+    Component summary() {
+        MutableComponent done = switch (job.shape()) {
+            case DIG -> Component.literal("J'ai fini de creuser la zone : " + Plural.of(dug, "bloc creuse",
+                    "blocs creuses") + ".");
+            case FLOOR -> Component.literal("Le sol est fait : " + Plural.of(placed, "bloc pose", "blocs poses")
+                    + " (").append(label(job.item())).append(").");
+            case WALLS -> Component.literal("Les murs sont montes : " + Plural.of(placed, "bloc pose", "blocs poses")
+                    + " (").append(label(job.item())).append(").");
+            case FILL -> Component.literal("C'est rempli : " + Plural.of(placed, "bloc pose", "blocs poses")
+                    + " (").append(label(job.item())).append(").");
+            case ROOM -> Component.literal("La piece est prete, la porte de ton cote : " + Plural.of(placed,
+                    "bloc pose", "blocs poses") + " (").append(label(job.item())).append(").");
         };
         if (left.isEmpty()) {
             return done;
@@ -766,11 +791,7 @@ final class BotSite {
         left.values().forEach(reason -> why.merge(reason, 1, Integer::sum));
         List<String> parts = new ArrayList<>();
         why.forEach((reason, count) -> parts.add(reason + " (" + count + ")"));
-        return done + " J'en ai laisse " + left.size() + " : " + String.join(", ", parts) + ".";
-    }
-
-    static String name(Item item) {
-        return new ItemStack(item).getHoverName().getString();
+        return done.append(" J'en ai laisse " + left.size() + " : " + String.join(", ", parts) + ".");
     }
 
     /** Ce que demande un chantier dans le monde : a creuser, a poser. */
@@ -1072,23 +1093,23 @@ final class BotSite {
         tool.set(DoHyTeammates.SITE.get(), mark.withJob(Optional.of(job)));
         brain.reset();
         brain.refresh();
-        String what = name(item);
-        String start = switch (shape) {
-            case DIG -> "Je creuse la zone (" + job.size() + ", " + Plural.of(counts[0], "bloc") + "). Les blocs vont "
-                    + "au coffre le plus proche.";
-            case FLOOR -> "Je refais le sol en " + what + " (" + job.size() + ", " + Plural.of(counts[1], "bloc")
-                    + ").";
-            case WALLS -> "Je monte les murs en " + what + " (" + job.size() + ", " + Plural.of(counts[1], "bloc")
-                    + ").";
-            case FILL -> "Je remplis la zone de " + what + " (" + Plural.of(counts[1], "bloc") + ").";
-            case ROOM -> "Je construis la piece en " + what + " (" + job.size() + "), la porte de ton cote ("
-                    + Plural.of(counts[1], "bloc") + ").";
+        MutableComponent start = switch (shape) {
+            case DIG -> Component.literal("Je creuse la zone (" + job.size() + ", " + Plural.of(counts[0], "bloc")
+                    + "). Les blocs vont au coffre le plus proche.");
+            case FLOOR -> Component.literal("Je refais le sol en ").append(label(item)).append(" (" + job.size() + ", "
+                    + Plural.of(counts[1], "bloc") + ").");
+            case WALLS -> Component.literal("Je monte les murs en ").append(label(item)).append(" (" + job.size()
+                    + ", " + Plural.of(counts[1], "bloc") + ").");
+            case FILL -> Component.literal("Je remplis la zone de ").append(label(item)).append(" ("
+                    + Plural.of(counts[1], "bloc") + ").");
+            case ROOM -> Component.literal("Je construis la piece en ").append(label(item)).append(" (" + job.size()
+                    + "), la porte de ton cote (" + Plural.of(counts[1], "bloc") + ").");
         };
         if (shape.builds()) {
             int have = BotGear.count(bot, item) + stocked(bot, level, job, owner, item);
-            start += have >= counts[1] ? " Je prends ce qu'il faut dans mon sac et les coffres pres d'ici."
+            start.append(have >= counts[1] ? " Je prends ce qu'il faut dans mon sac et les coffres pres d'ici."
                     : " J'en ai " + have + " sous la main, il en faut " + counts[1] + " : mets le reste dans un coffre "
-                    + "pres du chantier.";
+                    + "pres du chantier.");
         }
         brain.say(start, true);
         return 1;
@@ -1166,15 +1187,25 @@ final class BotSite {
         return null;
     }
 
-    /** Un bloc a batir : un bloc simple (ni porte, ni lit, ni grande fleur, ni coffre ou machine). */
+    /**
+     * Un bloc a batir : un bloc simple qui arrete les pas (une dalle, un escalier, une barriere
+     * comptent ; ni torche, ni fleur, ni rail), ni porte, ni lit, ni coffre ou machine.
+     */
     static boolean buildable(Item item) {
         if (!(item instanceof BlockItem blockItem)) {
             return false;
         }
         Block block = blockItem.getBlock();
-        return block != Blocks.AIR && !(block instanceof DoorBlock) && !(block instanceof BedBlock)
-                && !(block instanceof DoublePlantBlock) && !(block instanceof EntityBlock)
-                && !(block instanceof LiquidBlock);
+        if (block == Blocks.AIR || block instanceof DoorBlock || block instanceof BedBlock
+                || block instanceof DoublePlantBlock || block instanceof EntityBlock || block instanceof LiquidBlock) {
+            return false;
+        }
+        try {
+            return !block.defaultBlockState().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        } catch (RuntimeException error) {
+            // un bloc de mod qui veut un vrai monde pour sa forme : on le laisse proposer
+            return true;
+        }
     }
 
     /** Les blocs a batir qu'il a sous la main : son sac, les coffres pres de lui et de son proprietaire. */
